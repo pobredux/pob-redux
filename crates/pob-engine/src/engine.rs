@@ -25,6 +25,19 @@ const RU_ITEM_NAMES_LUA: &str = include_str!("../lua/ru/poe2/ItemNamesRU.lua");
 const RU_UI_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/UITranslationsRU.lua");
 const RU_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/ModTranslationsRU.lua");
 
+// Display-only Russian dictionaries from the PoE1 fork (PoB1Fork/PathOfBuilding).
+// Same module names as PoE2; loaded into the same globals at boot, keyed by game.
+const RU1_CONFIG_TOOLTIPS_LUA: &str = include_str!("../lua/ru/poe1/ConfigTooltipsRU.lua");
+const RU1_CALC_BREAKDOWN_LUA: &str = include_str!("../lua/ru/poe1/CalcBreakdownRU.lua");
+const RU1_GEM_NAMES_LUA: &str = include_str!("../lua/ru/poe1/GemNamesRU.lua");
+const RU1_TREE_NODES_LUA: &str = include_str!("../lua/ru/poe1/TreeNodesRU.lua");
+const RU1_ITEM_NAMES_LUA: &str = include_str!("../lua/ru/poe1/ItemNamesRU.lua");
+const RU1_UI_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe1/UITranslationsRU.lua");
+const RU1_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe1/ModTranslationsRU.lua");
+const RU1_TREE_PASSIVES_LUA: &str = include_str!("../lua/ru/poe1/TreePassivesRU.lua");
+const RU1_REMINDER_TEXTS_LUA: &str = include_str!("../lua/ru/poe1/ReminderTextsRU.lua");
+const RU1_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe1/SkillDescriptionsRU.lua");
+
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
     /// Directory containing PoB's `Launch.lua`, `Modules/`, `Data/`, `TreeData/`, `lua/`.
@@ -62,11 +75,13 @@ fn slash(p: &Path) -> String {
     s.replace('\\', "/").trim_end_matches('/').to_string()
 }
 
-/// Loads the PoE2 RU display dictionaries into globals. The fork's modules
-/// reach each other through `LoadModule`, so a small registry is consulted
-/// first and the host's real loader handles everything else. (Replacing
-/// `LoadModule` outright would break PoB's own module loading.)
-fn load_ru_modules(lua: &Lua) -> Result<()> {
+/// Loads the Russian display dictionaries for the right game into globals.
+/// PoE1 (`pob1`) and PoE2 (`pob`) use different forks/dictionaries, but the
+/// module names are the same, so globals are overwritten at each boot. The
+/// fork's modules reach each other through `LoadModule`, so a small registry
+/// is consulted first and the host's real loader handles everything else.
+/// (Replacing `LoadModule` outright would break PoB's own module loading.)
+fn load_ru_modules(lua: &Lua, game_poe1: bool) -> Result<()> {
     lua.load(
         r#"
         __ru_modules = {}
@@ -93,13 +108,41 @@ fn load_ru_modules(lua: &Lua) -> Result<()> {
 
     // Order matters: the UI module reads ConfigTooltipsRU/CalcBreakdownRU at
     // load time, and ModTranslationsRU looks up GemNamesRU/TreeNodesRU.
-    load(lua, "ConfigTooltipsRU.lua", RU_CONFIG_TOOLTIPS_LUA, "ConfigTooltipsRU")?;
-    load(lua, "CalcBreakdownRU.lua", RU_CALC_BREAKDOWN_LUA, "CalcBreakdownRU")?;
-    load(lua, "GemNamesRU.lua", RU_GEM_NAMES_LUA, "GemNamesRU")?;
-    load(lua, "TreeNodesRU.lua", RU_TREE_NODES_LUA, "TreeNodesRU")?;
-    load(lua, "ItemNamesRU.lua", RU_ITEM_NAMES_LUA, "ItemNamesRU")?;
-    load(lua, "UITranslationsRU.lua", RU_UI_TRANSLATIONS_LUA, "UITranslationsRU")?;
-    load(lua, "ModTranslationsRU.lua", RU_MOD_TRANSLATIONS_LUA, "ModTranslationsRU")?;
+    let (cfg_tooltips, calc_breakdown, gem_names, tree_nodes, item_names, ui, mod_translations) =
+        if game_poe1 {
+            (
+                RU1_CONFIG_TOOLTIPS_LUA,
+                RU1_CALC_BREAKDOWN_LUA,
+                RU1_GEM_NAMES_LUA,
+                RU1_TREE_NODES_LUA,
+                RU1_ITEM_NAMES_LUA,
+                RU1_UI_TRANSLATIONS_LUA,
+                RU1_MOD_TRANSLATIONS_LUA,
+            )
+        } else {
+            (
+                RU_CONFIG_TOOLTIPS_LUA,
+                RU_CALC_BREAKDOWN_LUA,
+                RU_GEM_NAMES_LUA,
+                RU_TREE_NODES_LUA,
+                RU_ITEM_NAMES_LUA,
+                RU_UI_TRANSLATIONS_LUA,
+                RU_MOD_TRANSLATIONS_LUA,
+            )
+        };
+    load(lua, "ConfigTooltipsRU.lua", cfg_tooltips, "ConfigTooltipsRU")?;
+    load(lua, "CalcBreakdownRU.lua", calc_breakdown, "CalcBreakdownRU")?;
+    load(lua, "GemNamesRU.lua", gem_names, "GemNamesRU")?;
+    load(lua, "TreeNodesRU.lua", tree_nodes, "TreeNodesRU")?;
+    load(lua, "ItemNamesRU.lua", item_names, "ItemNamesRU")?;
+    load(lua, "UITranslationsRU.lua", ui, "UITranslationsRU")?;
+    load(lua, "ModTranslationsRU.lua", mod_translations, "ModTranslationsRU")?;
+    // PoE1-only dictionaries with no PoE2 counterpart.
+    if game_poe1 {
+        load(lua, "TreePassivesRU.lua", RU1_TREE_PASSIVES_LUA, "TreePassivesRU")?;
+        load(lua, "ReminderTextsRU.lua", RU1_REMINDER_TEXTS_LUA, "ReminderTextsRU")?;
+        load(lua, "SkillDescriptionsRU.lua", RU1_SKILL_DESCRIPTIONS_LUA, "SkillDescriptionsRU")?;
+    }
     Ok(())
 }
 
@@ -144,7 +187,12 @@ impl Engine {
         // Load Russian display-only translations into a global table so bridge.lua
         // can use them in translate_for_render without touching internal identifiers.
         lua.load(RU_TRANSLATIONS_LUA).set_name("ru_translations.lua").exec()?;
-        load_ru_modules(&lua)?;
+        let is_poe1 = cfg
+            .pob_root
+            .file_name()
+            .map(|n| n == "pob1")
+            .unwrap_or(false);
+        load_ru_modules(&lua, is_poe1)?;
         let methods: Table = lua.load(BRIDGE_LUA).set_name("bridge.lua").eval()?;
 
         let boot_ms = t0.elapsed().as_millis();
