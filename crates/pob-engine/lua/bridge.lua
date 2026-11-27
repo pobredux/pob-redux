@@ -12628,4 +12628,33 @@ M.sanity_check = function()
 	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low }
 end
 
+-- ---------------------------------------------------------------------------
+-- Display-only translation layer (RU)
+-- ---------------------------------------------------------------------------
+-- labelSlug mirrors the TypeScript version in src/lib/pob-label-slug.ts.
+-- It turns a display string (e.g. "Armour") into a lookup key ("armour")
+-- that matches the keys in RU_TRANSLATIONS (generated from messages/pob/ru.json).
+local function labelSlug(text)
+	text = text:gsub("%^x[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]", "")
+	text = text:gsub("%^%d", "")
+	text = text:lower()
+	text = text:gsub("%%", " pct ")
+	text = text:gsub("[^a-z0-9]+", "_")
+	text = text:gsub("^_+", ""):gsub("_+$", "")
+	return text
+end
+
+-- translate_for_render(text) returns the Russian translation of `text` for
+-- display purposes only. Internal identifiers (item.baseName, modLine.modList,
+-- ModDB) are never passed through this function, so calculations and pobb.in
+-- import/export remain in English.
+M.translate_for_render = function(text)
+	if type(text) ~= "string" then return text end
+	local key = labelSlug(text)
+	if RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
+		return RU_TRANSLATIONS[key]
+	end
+	return text
+end
+
 return M

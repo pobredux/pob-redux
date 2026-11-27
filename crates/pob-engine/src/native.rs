@@ -27,6 +27,12 @@ pub fn build_table(lua: &Lua, epoch: Instant, builds_dir: Option<PathBuf>) -> Lu
                 path
             };
             if let Some(root) = builds_dir.as_deref() {
+                // Ensure parent dir exists so canonicalize can resolve the target path
+                if let Some(parent) = path.parent() {
+                    std::fs::create_dir_all(parent).map_err(mlua::Error::external)?;
+                }
+                // Touch the file so canonicalize can resolve it (it may not exist yet)
+                std::fs::File::create(path).map_err(mlua::Error::external)?;
                 let canon = path.canonicalize().map_err(mlua::Error::external)?;
                 let root = root.canonicalize().map_err(mlua::Error::external)?;
                 if !canon.starts_with(&root) {

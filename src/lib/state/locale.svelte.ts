@@ -27,6 +27,18 @@ export const LOCALE_LABEL: Record<Locale, string> = {
   "zh-TW": "繁體中文",
 };
 
+/** itemLanguage governs translation of PoB game entities (items, gems, mods,
+ * tree nodes, breakdown). Independent of uiLanguage. */
+export type ItemLanguage = "EN" | "RU" | "DUAL";
+
+export const ITEM_LANGUAGE_LABEL: Record<ItemLanguage, string> = {
+  EN: "English",
+  RU: "Русский",
+  DUAL: "RU + EN (Dual)",
+};
+
+const ITEM_LANGUAGE_KEY = "pob-redux-item-language";
+
 /** Tags the OS may report that no shipped locale matches exactly. */
 const ALIASES: Record<string, Locale> = {
   pt: "pt-BR",
@@ -62,6 +74,7 @@ class LocaleStore {
   preference = $state<LocalePreference>("system");
   system = $state<Locale>(baseLocale as Locale);
   current = $state<Locale>(baseLocale as Locale);
+  itemLanguage = $state<ItemLanguage>("EN");
 
   constructor() {
     let saved: string | null = null;
@@ -73,6 +86,14 @@ class LocaleStore {
     this.current = this.preference === "system" ? this.system : this.preference;
     overwriteGetLocale(() => this.current);
     this.applyDocument();
+
+    // Restore itemLanguage from localStorage
+    try {
+      const savedItemLang = localStorage.getItem(ITEM_LANGUAGE_KEY);
+      if (savedItemLang === "EN" || savedItemLang === "RU" || savedItemLang === "DUAL") {
+        this.itemLanguage = savedItemLang;
+      }
+    } catch {}
   }
 
   set(preference: LocalePreference) {
@@ -83,6 +104,13 @@ class LocaleStore {
       else localStorage.setItem(localStorageKey, preference);
     } catch {}
     this.applyDocument();
+  }
+
+  setItemLanguage(lang: ItemLanguage) {
+    this.itemLanguage = lang;
+    try {
+      localStorage.setItem(ITEM_LANGUAGE_KEY, lang);
+    } catch {}
   }
 
   private applyDocument() {

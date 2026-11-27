@@ -11,6 +11,7 @@ use crate::{Error, Result};
 
 const HOST_LUA: &str = include_str!("../lua/host.lua");
 const BRIDGE_LUA: &str = include_str!("../lua/bridge.lua");
+const RU_TRANSLATIONS_LUA: &str = include_str!("../lua/ru_translations.lua");
 const MOD_FAMILIES_LUA: &str = include_str!("../lua/mod_families.lua");
 
 #[derive(Debug, Clone)]
@@ -88,6 +89,9 @@ impl Engine {
 
         let families: Table = lua.load(MOD_FAMILIES_LUA).set_name("mod_families.lua").eval()?;
         globals.set("__mod_families", families)?;
+        // Load Russian display-only translations into a global table so bridge.lua
+        // can use them in translate_for_render without touching internal identifiers.
+        lua.load(RU_TRANSLATIONS_LUA).set_name("ru_translations.lua").exec()?;
         let methods: Table = lua.load(BRIDGE_LUA).set_name("bridge.lua").eval()?;
 
         let boot_ms = t0.elapsed().as_millis();
