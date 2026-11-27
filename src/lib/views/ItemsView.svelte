@@ -37,6 +37,7 @@
   import ItemDetailHead from "$lib/components/ItemDetailHead.svelte";
   import ItemDetailPane from "$lib/components/ItemDetailPane.svelte";
   import ItemTooltipBox from "$lib/components/ItemTooltipBox.svelte";
+  import PobText from "$lib/components/PobText.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
@@ -1013,7 +1014,7 @@
             onmouseleave={hideTip}
           >
             <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
-              {it.name}
+              <PobText text={it.name} />
             </button>
             <span class="itag dim">{it.equippedSlot ?? (squireHeld.has(it.id) ? m.squire_tag() : "")}</span>
             <span class="iops">
@@ -1134,8 +1135,8 @@
               onmouseenter={(e) => showTip(e, `h${it.raw}`, () => engine.itemTooltip({ raw: it.raw }))}
               onmouseleave={hideTip}
             >
-              <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}>{it.name}</button>
-              <span class="itag dim">{it.baseName ?? ""}</span>
+              <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}><PobText text={it.name} /></button>
+              <span class="itag dim"><PobText text={it.baseName ?? ""} /></span>
               <span class="iops">
                 <button class="mini w" title={m.items_shared_equip_title()} onclick={() => equipShared(it.index)}>{m.items_equip()}</button>
                 <button class="mini x" title={m.items_shared_remove_title()} onclick={() => removeShared(it)}>✕</button>

@@ -37,8 +37,10 @@
   "settings_diagnostics_desc": "Logs and a report file for bug reports.",
 
   "settings_language": "Language",
-  "settings_language_hint": "System follows your operating system. Game data from Path of Building stays in English.",
+  "settings_language_hint": "System follows your operating system.",
   "settings_language_system": "System ({language})",
+  "settings_item_language": "Game data language",
+  "settings_item_language_hint": "Items, modifiers, gems and passive nodes. Dual shows English with Russian underneath.",
 
   "settings_theme": "Theme",
   "theme_system": "System",

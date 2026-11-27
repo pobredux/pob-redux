@@ -20,20 +20,29 @@
   let ruText = $state<string | null>(null);
   let ruTranslated = $state<boolean>(false);
 
+  // Text that already contains Cyrillic is Russian already: render it as-is and
+  // never send it to the translator (that would only pollute the untranslated
+  // log with paraglide labels and other localized strings).
+  const alreadyRu = $derived(/[\u0400-\u04FF]/.test(text ?? ""));
+
   $effect(() => {
     const mode = locale.itemLanguage;
     const t = text;
-    if (t && (mode === "RU" || mode === "DUAL")) {
+    // Reset before any async work so a stale translation never flashes when
+    // the line changes (lists re-render rows in place).
+    ruText = null;
+    ruTranslated = false;
+    if (!t || alreadyRu) return;
+    if (mode === "RU" || mode === "DUAL") {
       translateForRender(t).then(({ text: ru, translated }) => {
+        // Guard against a late reply for a line that is no longer shown.
+        if (text !== t) return;
         ruText = ru;
         ruTranslated = translated;
         if (!translated) {
           void logUntranslated(plain);
         }
       });
-    } else {
-      ruText = null;
-      ruTranslated = false;
     }
   });
 

@@ -14,6 +14,17 @@ const BRIDGE_LUA: &str = include_str!("../lua/bridge.lua");
 const RU_TRANSLATIONS_LUA: &str = include_str!("../lua/ru_translations.lua");
 const MOD_FAMILIES_LUA: &str = include_str!("../lua/mod_families.lua");
 
+// Display-only Russian dictionaries from the PoE2 fork. They are embedded so
+// the engine works without a second checkout, and loaded into globals that
+// bridge.lua's translate_for_render consults.
+const RU_CONFIG_TOOLTIPS_LUA: &str = include_str!("../lua/ru/poe2/ConfigTooltipsRU.lua");
+const RU_CALC_BREAKDOWN_LUA: &str = include_str!("../lua/ru/poe2/CalcBreakdownRU.lua");
+const RU_GEM_NAMES_LUA: &str = include_str!("../lua/ru/poe2/GemNamesRU.lua");
+const RU_TREE_NODES_LUA: &str = include_str!("../lua/ru/poe2/TreeNodesRU.lua");
+const RU_ITEM_NAMES_LUA: &str = include_str!("../lua/ru/poe2/ItemNamesRU.lua");
+const RU_UI_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/UITranslationsRU.lua");
+const RU_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/ModTranslationsRU.lua");
+
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
     /// Directory containing PoB's `Launch.lua`, `Modules/`, `Data/`, `TreeData/`, `lua/`.
@@ -49,6 +60,47 @@ fn slash(p: &Path) -> String {
         .or_else(|| s.strip_prefix(r"\\?\").map(str::to_string))
         .unwrap_or_else(|| s.to_string());
     s.replace('\\', "/").trim_end_matches('/').to_string()
+}
+
+/// Loads the PoE2 RU display dictionaries into globals. The fork's modules
+/// reach each other through `LoadModule`, so a small registry is consulted
+/// first and the host's real loader handles everything else. (Replacing
+/// `LoadModule` outright would break PoB's own module loading.)
+fn load_ru_modules(lua: &Lua) -> Result<()> {
+    lua.load(
+        r#"
+        __ru_modules = {}
+        __ru_load_module = LoadModule
+        function LoadModule(name, ...)
+            local module = __ru_modules[name] or __ru_modules[name:gsub("%.lua$", "")]
+            if module then return module end
+            return __ru_load_module(name, ...)
+        end
+        __ru_modules["Modules/RULogger"] = { Log = function() end }
+        "#,
+    )
+    .set_name("ru_modules_bootstrap.lua")
+    .exec()?;
+
+    fn load(lua: &Lua, name: &str, source: &str, global: &str) -> Result<()> {
+        let table: Table = lua.load(source).set_name(name).eval()?;
+        let globals = lua.globals();
+        let registry: Table = globals.get("__ru_modules")?;
+        registry.set(format!("Data/{}", name.trim_end_matches(".lua")), table.clone())?;
+        globals.set(global, table)?;
+        Ok(())
+    }
+
+    // Order matters: the UI module reads ConfigTooltipsRU/CalcBreakdownRU at
+    // load time, and ModTranslationsRU looks up GemNamesRU/TreeNodesRU.
+    load(lua, "ConfigTooltipsRU.lua", RU_CONFIG_TOOLTIPS_LUA, "ConfigTooltipsRU")?;
+    load(lua, "CalcBreakdownRU.lua", RU_CALC_BREAKDOWN_LUA, "CalcBreakdownRU")?;
+    load(lua, "GemNamesRU.lua", RU_GEM_NAMES_LUA, "GemNamesRU")?;
+    load(lua, "TreeNodesRU.lua", RU_TREE_NODES_LUA, "TreeNodesRU")?;
+    load(lua, "ItemNamesRU.lua", RU_ITEM_NAMES_LUA, "ItemNamesRU")?;
+    load(lua, "UITranslationsRU.lua", RU_UI_TRANSLATIONS_LUA, "UITranslationsRU")?;
+    load(lua, "ModTranslationsRU.lua", RU_MOD_TRANSLATIONS_LUA, "ModTranslationsRU")?;
+    Ok(())
 }
 
 impl Engine {
@@ -92,6 +144,7 @@ impl Engine {
         // Load Russian display-only translations into a global table so bridge.lua
         // can use them in translate_for_render without touching internal identifiers.
         lua.load(RU_TRANSLATIONS_LUA).set_name("ru_translations.lua").exec()?;
+        load_ru_modules(&lua)?;
         let methods: Table = lua.load(BRIDGE_LUA).set_name("bridge.lua").eval()?;
 
         let boot_ms = t0.elapsed().as_millis();

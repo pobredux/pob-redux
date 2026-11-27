@@ -10,7 +10,7 @@
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, openUrl, revealLogs } from "$lib/engine.svelte";
-  import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
+  import { locale, LOCALES, LOCALE_LABEL, ITEM_LANGUAGE_LABEL, type LocalePreference, type ItemLanguage } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
@@ -95,6 +95,11 @@
   const languages = $derived<[LocalePreference, string][]>([
     ["system", m.settings_language_system({ language: LOCALE_LABEL[locale.system] })],
     ...LOCALES.map((l): [LocalePreference, string] => [l, LOCALE_LABEL[l]]),
+  ]);
+  const itemLanguages = $derived<[ItemLanguage, string][]>([
+    ["EN", ITEM_LANGUAGE_LABEL.EN],
+    ["RU", ITEM_LANGUAGE_LABEL.RU],
+    ["DUAL", ITEM_LANGUAGE_LABEL.DUAL],
   ]);
   const languageNames = $derived.by(() => {
     try {
@@ -238,6 +243,24 @@
               >
                 {#snippet lead(id)}
                   {#if id === "system"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale={id} />{/if}
+                {/snippet}
+              </SearchSelect>
+            </div>
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_item_language()}
+              <span class="hint">{m.settings_item_language_hint()}</span>
+            </span>
+            <div class="langpick">
+              <SearchSelect
+                value={locale.itemLanguage}
+                options={itemLanguages.map(([value, label]) => ({ value, label }))}
+                label={m.settings_item_language()}
+                onchange={(v) => locale.setItemLanguage(v as ItemLanguage)}
+              >
+                {#snippet lead(id)}
+                  {#if id === "EN"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale="ru" />{/if}
                 {/snippet}
               </SearchSelect>
             </div>

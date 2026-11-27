@@ -25,6 +25,7 @@
     "check:tools": "bun scripts/check-tools.ts",
     "release:tag": "bun scripts/release.mjs",
     "i18n:labels": "bun scripts/pob-labels.ts",
+    "i18n:ru": "bun scripts/ru-translations.ts",
     "check:labels": "bun scripts/pob-labels.ts --check",
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },

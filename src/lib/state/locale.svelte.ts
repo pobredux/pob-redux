@@ -87,6 +87,11 @@ class LocaleStore {
     overwriteGetLocale(() => this.current);
     this.applyDocument();
 
+    // Game entities (items, mods, gems, tree nodes) follow the UI language on
+    // first run: a Russian UI gets Russian game data, everything else stays
+    // English. A saved choice always wins.
+    this.itemLanguage = this.current === "ru" ? "RU" : "EN";
+
     // Restore itemLanguage from localStorage
     try {
       const savedItemLang = localStorage.getItem(ITEM_LANGUAGE_KEY);

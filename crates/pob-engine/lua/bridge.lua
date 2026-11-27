@@ -12644,17 +12644,85 @@ local function labelSlug(text)
 	return text
 end
 
+-- Cyrillic text is already Russian. Re-translating it would either miss (and
+-- pollute the untranslated log) or, worse, match an English key by accident.
+local function hasCyrillic(text)
+	return text:find("[\208\209]") ~= nil
+end
+
+-- Splits a leading colour prefix (^xRRGGBB or ^N) off a line so dictionaries
+-- that store plain English can be consulted. The prefix is re-attached by the
+-- caller when a translation is found.
+local function splitColour(text)
+	local prefix, core = "", text
+	while true do
+		local p = core:match("^(%^x%x%x%x%x%x%x)") or core:match("^(%^%d)")
+		if not p then break end
+		prefix, core = prefix .. p, core:sub(#p + 1)
+	end
+	return prefix, core
+end
+
+-- Calls `module:method(arg)` and returns the result only when it is a real
+-- replacement. Dictionaries signal "no match" by returning the input unchanged.
+local function ruLookup(module, method, arg)
+	if type(module) ~= "table" or type(module[method]) ~= "function" then return nil end
+	local ok, out = pcall(module[method], module, arg)
+	if ok and type(out) == "string" and out ~= "" and out ~= arg then return out end
+	return nil
+end
+
+-- UITranslationsRU:Get returns the input untouched while the UI language is
+-- English, so flip it for the duration of the lookup and restore it after.
+local function uiTranslate(text)
+	if type(UITranslationsRU) ~= "table" or type(UITranslationsRU.Get) ~= "function" then return nil end
+	local prevUI, prevItem
+	if main then
+		prevUI, prevItem = main.uiLanguage, main.itemLanguage
+		main.uiLanguage, main.itemLanguage = "RU", "RU"
+	end
+	local ok, out = pcall(UITranslationsRU.Get, UITranslationsRU, text)
+	if main then
+		main.uiLanguage, main.itemLanguage = prevUI, prevItem
+	end
+	if ok and type(out) == "string" and out ~= "" and out ~= text then return out end
+	return nil
+end
+
 -- translate_for_render(text) returns the Russian translation of `text` for
 -- display purposes only, plus a `translated` flag telling the caller whether a
 -- real translation exists (the bridge falls back to the original English text
 -- when the key is missing). Internal identifiers (item.baseName,
 -- modLine.modList, ModDB) are never passed through this function, so
 -- calculations and pobb.in import/export remain in English.
-M.translate_for_render = function(text)
+--
+-- Lookup order: generated label slugs (fast path) -> UI strings -> item names
+-- -> gem names -> tree nodes -> item modifiers (template/regex engine).
+M.translate_for_render = function(p)
+	-- The host passes the params table ({ text = "..." }); accept a bare string
+	-- too so the method stays callable from Lua/pobctl.
+	local text = type(p) == "table" and p.text or p
 	if type(text) ~= "string" then return { text = text, translated = false } end
+	if text == "" then return { text = text, translated = false } end
+	-- Already Russian: report it as translated so the caller renders it as-is
+	-- and does not log it as untranslated.
+	if hasCyrillic(text) then return { text = text, translated = true } end
+
 	local key = labelSlug(text)
 	if RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
 		return { text = RU_TRANSLATIONS[key], translated = true }
+	end
+
+	local colour, core = splitColour(text)
+
+	local ru = uiTranslate(core)
+		or ruLookup(ItemNamesRU, "Get", core)
+		or ruLookup(GemNamesRU, "Get", core)
+		or ruLookup(TreeNodesRU, "Get", core)
+		or ruLookup(ModTranslationsRU, "Translate", core)
+
+	if ru then
+		return { text = colour .. ru, translated = true }
 	end
 	return { text = text, translated = false }
 end
