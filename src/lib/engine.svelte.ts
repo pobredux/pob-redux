@@ -52,6 +52,21 @@ export async function call<T = unknown>(method: string, params?: unknown): Promi
   }
 }
 
+/** Cache for `translate_for_render` results so repeated texts don't round-trip to Lua. */
+const translationCache = new Map<string, string>();
+
+/**
+ * Returns the Russian translation of `text` via the Lua `translate_for_render`
+ * bridge (display-only layer). Falls back to the original English text when no
+ * translation exists. Results are cached keyed by the original English string.
+ */
+export async function translateForRender(text: string): Promise<string> {
+  if (translationCache.has(text)) return translationCache.get(text)!;
+  const ru = await call<string>("translate_for_render", { text });
+  translationCache.set(text, ru);
+  return ru;
+}
+
 export function status(): Promise<EngineStatus> {
   return invoke<EngineStatus>("engine_status");
 }
