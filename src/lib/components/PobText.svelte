@@ -4,6 +4,7 @@
   import { stripPobText } from "$lib/pobtext";
   import { locale } from "$lib/state/locale.svelte";
   import { translateForRender } from "$lib/engine.svelte";
+  import { logUntranslated } from "$lib/state/rulogger.svelte";
 
   let {
     text,
@@ -17,24 +18,28 @@
   // Russian translation (display-only layer). Fetched asynchronously and cached
   // by the engine; only needed for RU / DUAL itemLanguage modes.
   let ruText = $state<string | null>(null);
+  let ruTranslated = $state<boolean>(false);
 
   $effect(() => {
     const mode = locale.itemLanguage;
     const t = text;
     if (t && (mode === "RU" || mode === "DUAL")) {
-      translateForRender(t).then((ru) => {
+      translateForRender(t).then(({ text: ru, translated }) => {
         ruText = ru;
+        ruTranslated = translated;
+        if (!translated) {
+          void logUntranslated(plain);
+        }
       });
     } else {
       ruText = null;
+      ruTranslated = false;
     }
   });
 
   // In DUAL mode, skip the grey Russian line when there is no real translation
   // (i.e. the bridge fell back to the English original).
-  const hasRu = $derived(
-    locale.itemLanguage === "DUAL" && ruText && ruText !== plain && ruText !== text,
-  );
+  const hasRu = $derived(locale.itemLanguage === "DUAL" && ruText && ruTranslated);
 </script>
 
 {#if locale.itemLanguage === "RU" && ruText}

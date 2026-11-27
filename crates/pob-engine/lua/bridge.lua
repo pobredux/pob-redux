@@ -12645,16 +12645,18 @@ local function labelSlug(text)
 end
 
 -- translate_for_render(text) returns the Russian translation of `text` for
--- display purposes only. Internal identifiers (item.baseName, modLine.modList,
--- ModDB) are never passed through this function, so calculations and pobb.in
--- import/export remain in English.
+-- display purposes only, plus a `translated` flag telling the caller whether a
+-- real translation exists (the bridge falls back to the original English text
+-- when the key is missing). Internal identifiers (item.baseName,
+-- modLine.modList, ModDB) are never passed through this function, so
+-- calculations and pobb.in import/export remain in English.
 M.translate_for_render = function(text)
-	if type(text) ~= "string" then return text end
+	if type(text) ~= "string" then return { text = text, translated = false } end
 	local key = labelSlug(text)
 	if RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
-		return RU_TRANSLATIONS[key]
+		return { text = RU_TRANSLATIONS[key], translated = true }
 	end
-	return text
+	return { text = text, translated = false }
 end
 
 return M
