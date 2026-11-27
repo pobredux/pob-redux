@@ -30,7 +30,8 @@ fn check_save(env: &str, resource: &str) {
     };
     let tmp = std::env::temp_dir().join(format!("pob-engine-test-{resource}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
-    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: tmp.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    let builds_dir = tmp.join("Builds");
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: tmp.clone(), builds_dir: Some(builds_dir.clone()), cache_dir: None, data_dir: None }).expect("boot");
 
     // The contract is `file: string | null`; an unsaved build reports null.
     let info: Value = engine.call("get_build", &json!(null)).expect("get_build");
@@ -52,7 +53,7 @@ fn check_save(env: &str, resource: &str) {
     assert_eq!(info["file"], json!(null), "a code import leaves the build unsaved, got {}", info["file"]);
 
     // The Save button's target: write to a path.
-    let out = tmp.join("saved.xml");
+    let out = builds_dir.join("saved.xml");
     let r: Value = engine
         .call("save_build_file", &json!({ "path": out.to_string_lossy(), "snapshot": true }))
         .expect("save_build_file");

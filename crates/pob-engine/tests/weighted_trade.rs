@@ -63,6 +63,7 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) 
         user_dir,
         cache_dir: None,
         data_dir: None,
+        builds_dir: None,
     })
     .unwrap();
     engine

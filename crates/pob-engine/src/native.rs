@@ -2,7 +2,7 @@
 //! cannot be no-op stubs: compression, time, and filesystem access.
 
 use std::io::{Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Instant, UNIX_EPOCH};
 
 use flate2::read::{DeflateDecoder, MultiGzDecoder, ZlibDecoder};
@@ -10,14 +10,14 @@ use flate2::write::{GzEncoder, ZlibEncoder};
 use flate2::Compression;
 use mlua::{Lua, LuaSerdeExt, LuaString, Result as LuaResult, Table, Value};
 
-pub fn build_table(lua: &Lua, epoch: Instant) -> LuaResult<Table> {
+pub fn build_table(lua: &Lua, epoch: Instant, builds_dir: Option<PathBuf>) -> LuaResult<Table> {
     let t = lua.create_table()?;
 
     t.set("null", lua.null())?;
 
     t.set(
         "save_build_file",
-        lua.create_function(|_, (path, xml): (String, LuaString)| {
+        lua.create_function(move |_, (path, xml): (String, LuaString)| {
             let path = Path::new(&path);
             let target;
             let path = if path.is_symlink() {
@@ -26,6 +26,13 @@ pub fn build_table(lua: &Lua, epoch: Instant) -> LuaResult<Table> {
             } else {
                 path
             };
+            if let Some(root) = builds_dir.as_deref() {
+                let canon = path.canonicalize().map_err(mlua::Error::external)?;
+                let root = root.canonicalize().map_err(mlua::Error::external)?;
+                if !canon.starts_with(&root) {
+                    return Err(mlua::Error::external("path is outside the builds folder"));
+                }
+            }
             crate::cache::replace_file(path, &[&xml.as_bytes()], true).map_err(mlua::Error::external)
         })?,
     )?;

@@ -952,11 +952,13 @@ fn read_text_file(path: String) -> Result<String, String> {
 }
 
 #[tauri::command]
-fn write_text_file(path: String, contents: String) -> Result<(), String> {
-    if let Some(parent) = Path::new(&path).parent() {
+fn write_text_file(state: State<'_, AppState>, path: String, contents: String) -> Result<(), String> {
+    let src = PathBuf::from(&path);
+    ensure_in_builds(&state.builds_dir(), &src)?;
+    if let Some(parent) = src.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    std::fs::write(&path, contents).map_err(|e| format!("{path}: {e}"))
+    std::fs::write(&src, contents).map_err(|e| format!("{path}: {e}"))
 }
 
 /// The assistant's log file: one JSON line per run, written by the panel so
@@ -1070,7 +1072,8 @@ fn boot_runtime(app: &tauri::AppHandle, game: Game, user_dir: &Path) -> Runtime 
     log::info!("pob root: {}", pob_root.display());
     // Safe mode compiles PoB from source, so a bad cache cannot keep the app from starting.
     let cache_dir = if safe_mode() { None } else { app.path().app_cache_dir().ok().map(|d| d.join("engine")) };
-    let cfg = EngineConfig { pob_root: pob_root.clone(), user_dir: user_dir.to_path_buf(), cache_dir, data_dir: game_data::dir(app, game) };
+    let builds_dir = Some(builds_dir(user_dir, game));
+    let cfg = EngineConfig { pob_root: pob_root.clone(), user_dir: user_dir.to_path_buf(), builds_dir, cache_dir, data_dir: game_data::dir(app, game) };
     let engine = EngineHandle::spawn_with_idle_work(cfg.clone());
     // Workers boot on the first scan and are released again once the pool
     // goes idle. Warming them here cost every session ~240 MB per worker for

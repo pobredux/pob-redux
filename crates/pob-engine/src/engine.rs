@@ -21,6 +21,8 @@ pub struct EngineConfig {
     /// `Settings.xml` under it. Pointing it at the user's Documents folder makes
     /// builds interoperate with an installed Path of Building.
     pub user_dir: PathBuf,
+    /// Builds directory that `save_build_file` is confined to. `None` disables the check (tests).
+    pub builds_dir: Option<PathBuf>,
     /// Where compiled Lua is kept between runs. `None` compiles every source on every boot.
     pub cache_dir: Option<PathBuf>,
     /// Files the app downloads instead of shipping, by PoB path. `None` uses `<pob_root>-data` when it exists.
@@ -73,7 +75,7 @@ impl Engine {
         if let Some(dir) = cfg.data_dir.clone().or_else(sibling) {
             globals.set("__data_dir", slash(&dir))?;
         }
-        let native = native::build_table(&lua, t0)?;
+        let native = native::build_table(&lua, t0, cfg.builds_dir.clone())?;
         if let Some(dir) = &cfg.cache_dir {
             let runtime: String = lua.load("return jit.version .. ' ' .. jit.arch").eval()?;
             native.set("cache", cache::table(&lua, LuaCache::open(dir, &slash(&pob_root), &runtime))?)?;
