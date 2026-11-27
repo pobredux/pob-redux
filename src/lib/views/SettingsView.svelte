@@ -10,7 +10,7 @@
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, openUrl, revealLogs } from "$lib/engine.svelte";
-  import { locale, LOCALES, LOCALE_LABEL, ITEM_LANGUAGE_LABEL, type LocalePreference, type ItemLanguage } from "$lib/state/locale.svelte";
+  import { locale, LOCALES, LOCALE_LABEL, ITEM_LANGUAGE_LABEL, ITEM_DUAL_MODE_LABEL, type LocalePreference, type ItemLanguage, type ItemDualMode } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
@@ -96,10 +96,12 @@
     ["system", m.settings_language_system({ language: LOCALE_LABEL[locale.system] })],
     ...LOCALES.map((l): [LocalePreference, string] => [l, LOCALE_LABEL[l]]),
   ]);
-  const itemLanguages = $derived<[ItemLanguage, string][]>([
-    ["EN", ITEM_LANGUAGE_LABEL.EN],
-    ["RU", ITEM_LANGUAGE_LABEL.RU],
-    ["DUAL", ITEM_LANGUAGE_LABEL.DUAL],
+  const itemLanguages = $derived<[ItemLanguage, string][]>(
+    LOCALES.map((l): [ItemLanguage, string] => [l, ITEM_LANGUAGE_LABEL[l]]),
+  );
+  const itemDualModes = $derived<[ItemDualMode, string][]>([
+    ["off", ITEM_DUAL_MODE_LABEL.off],
+    ["on", ITEM_DUAL_MODE_LABEL.on],
   ]);
   const languageNames = $derived.by(() => {
     try {
@@ -260,7 +262,25 @@
                 onchange={(v) => locale.setItemLanguage(v as ItemLanguage)}
               >
                 {#snippet lead(id)}
-                  {#if id === "EN"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale="ru" />{/if}
+                  <LocaleFlag locale={id} />
+                {/snippet}
+              </SearchSelect>
+            </div>
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_item_dual()}
+              <span class="hint">{m.settings_item_dual_hint()}</span>
+            </span>
+            <div class="langpick">
+              <SearchSelect
+                value={locale.itemLanguageDual}
+                options={itemDualModes.map(([value, label]) => ({ value, label }))}
+                label={m.settings_item_dual()}
+                onchange={(v) => locale.setItemDualMode(v as ItemDualMode)}
+              >
+                {#snippet lead(id)}
+                  {#if id === "on"}<Icon name="check" size={14} />{:else}<Icon name="x" size={14} />{/if}
                 {/snippet}
               </SearchSelect>
             </div>

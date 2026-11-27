@@ -28,16 +28,35 @@ export const LOCALE_LABEL: Record<Locale, string> = {
 };
 
 /** itemLanguage governs translation of PoB game entities (items, gems, mods,
- * tree nodes, breakdown). Independent of uiLanguage. */
-export type ItemLanguage = "EN" | "RU" | "DUAL";
+ * tree nodes, breakdown). Independent of uiLanguage. Any UI locale code may be
+ * used; when no dictionary exists for a language, English is shown. */
+export type ItemLanguage = Locale;
 
+/** Label for each item language (shown in its own name, like LOCALE_LABEL). */
 export const ITEM_LANGUAGE_LABEL: Record<ItemLanguage, string> = {
-  EN: "English",
-  RU: "Русский",
-  DUAL: "RU + EN (Dual)",
+  en: "English",
+  de: "Deutsch",
+  es: "Español",
+  fr: "Français",
+  ja: "日本語",
+  ko: "한국어",
+  "pt-BR": "Português (Brasil)",
+  ru: "Русский",
+  th: "ไทย",
+  "zh-CN": "简体中文",
+  "zh-TW": "繁體中文",
+};
+
+/** Whether to show English text together with the item language (dual mode). */
+export type ItemDualMode = "off" | "on";
+
+export const ITEM_DUAL_MODE_LABEL: Record<ItemDualMode, string> = {
+  off: "Только язык предметов",
+  on: "Английский + язык предметов",
 };
 
 const ITEM_LANGUAGE_KEY = "pob-redux-item-language";
+const ITEM_DUAL_KEY = "pob-redux-item-dual";
 
 /** Tags the OS may report that no shipped locale matches exactly. */
 const ALIASES: Record<string, Locale> = {
@@ -74,7 +93,8 @@ class LocaleStore {
   preference = $state<LocalePreference>("system");
   system = $state<Locale>(baseLocale as Locale);
   current = $state<Locale>(baseLocale as Locale);
-  itemLanguage = $state<ItemLanguage>("EN");
+  itemLanguage = $state<ItemLanguage>(baseLocale as Locale);
+  itemLanguageDual = $state<ItemDualMode>("off");
 
   constructor() {
     let saved: string | null = null;
@@ -90,13 +110,21 @@ class LocaleStore {
     // Game entities (items, mods, gems, tree nodes) follow the UI language on
     // first run: a Russian UI gets Russian game data, everything else stays
     // English. A saved choice always wins.
-    this.itemLanguage = this.current === "ru" ? "RU" : "EN";
+    this.itemLanguage = this.current;
 
     // Restore itemLanguage from localStorage
     try {
       const savedItemLang = localStorage.getItem(ITEM_LANGUAGE_KEY);
-      if (savedItemLang === "EN" || savedItemLang === "RU" || savedItemLang === "DUAL") {
-        this.itemLanguage = savedItemLang;
+      if (savedItemLang && LOCALES.includes(savedItemLang as Locale)) {
+        this.itemLanguage = savedItemLang as Locale;
+      }
+    } catch {}
+
+    // Restore dual mode from localStorage
+    try {
+      const savedDual = localStorage.getItem(ITEM_DUAL_KEY);
+      if (savedDual === "off" || savedDual === "on") {
+        this.itemLanguageDual = savedDual;
       }
     } catch {}
   }
@@ -115,6 +143,13 @@ class LocaleStore {
     this.itemLanguage = lang;
     try {
       localStorage.setItem(ITEM_LANGUAGE_KEY, lang);
+    } catch {}
+  }
+
+  setItemDualMode(mode: ItemDualMode) {
+    this.itemLanguageDual = mode;
+    try {
+      localStorage.setItem(ITEM_DUAL_KEY, mode);
     } catch {}
   }
 

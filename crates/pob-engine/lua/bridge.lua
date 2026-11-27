@@ -12672,57 +12672,72 @@ local function ruLookup(module, method, arg)
 	return nil
 end
 
--- UITranslationsRU:Get returns the input untouched while the UI language is
--- English, so flip it for the duration of the lookup and restore it after.
-local function uiTranslate(text)
-	if type(UITranslationsRU) ~= "table" or type(UITranslationsRU.Get) ~= "function" then return nil end
-	local prevUI, prevItem
-	if main then
-		prevUI, prevItem = main.uiLanguage, main.itemLanguage
-		main.uiLanguage, main.itemLanguage = "RU", "RU"
-	end
-	local ok, out = pcall(UITranslationsRU.Get, UITranslationsRU, text)
-	if main then
-		main.uiLanguage, main.itemLanguage = prevUI, prevItem
-	end
-	if ok and type(out) == "string" and out ~= "" and out ~= text then return out end
+-- Direct map lookup for UITranslations (bypasses UITranslationsRU:Get's
+-- internal uiLanguage/itemLanguage gate). Returns nil when absent.
+local function uiMapLookup(module, text)
+	if type(module) ~= "table" then return nil end
+	local m = type(module.map) == "table" and module.map[text]
+	if type(m) == "string" and m ~= "" and m ~= text then return m end
 	return nil
 end
 
--- translate_for_render(text) returns the Russian translation of `text` for
--- display purposes only, plus a `translated` flag telling the caller whether a
--- real translation exists (the bridge falls back to the original English text
--- when the key is missing). Internal identifiers (item.baseName,
--- modLine.modList, ModDB) are never passed through this function, so
--- calculations and pobb.in import/export remain in English.
+-- Calls `module.method(arg)` on a dictionary table and returns a real
+-- replacement or nil.
+local function dictLookup(dict, method, arg)
+	if type(dict) ~= "table" then return nil end
+	local fn = dict[method]
+	if type(fn) ~= "function" then return nil end
+	local ok, out = pcall(fn, dict, arg)
+	if ok and type(out) == "string" and out ~= "" and out ~= arg then return out end
+	return nil
+end
+
+-- translate_for_render({ text = "...", lang = "ru" }) returns the translation
+-- of `text` into `lang` for display purposes only, plus a `translated` flag
+-- telling the caller whether a real translation exists (the bridge falls back
+-- to the original English text when the key is missing). Internal identifiers
+-- (item.baseName, modLine.modList, ModDB) are never passed through this
+-- function, so calculations and pobb.in import/export remain in English.
+--
+-- All embedded language dictionaries live in __item_dicts[lang][moduleName].
+-- If a language has no dictionaries, English is returned unchanged.
 --
 -- Lookup order: generated label slugs (fast path) -> UI strings -> item names
 -- -> gem names -> tree nodes -> item modifiers (template/regex engine).
 M.translate_for_render = function(p)
-	-- The host passes the params table ({ text = "..." }); accept a bare string
-	-- too so the method stays callable from Lua/pobctl.
-	local text = type(p) == "table" and p.text or p
+	-- The host passes the params table ({ text = "...", lang = "..." });
+	-- accept a bare string too so the method stays callable from Lua/pobctl.
+	local text, lang
+	if type(p) == "table" then
+		text, lang = p.text, p.lang
+	else
+		text, lang = p, "en"
+	end
 	if type(text) ~= "string" then return { text = text, translated = false } end
 	if text == "" then return { text = text, translated = false } end
-	-- Already Russian: report it as translated so the caller renders it as-is
-	-- and does not log it as untranslated.
+	-- No translation needed: English target.
+	if lang == "en" then return { text = text, translated = false } end
+	-- Already in a non-Latin script: render as-is, do not log as untranslated.
 	if hasCyrillic(text) then return { text = text, translated = true } end
 
 	local key = labelSlug(text)
-	if RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
+	if lang == "ru" and RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
 		return { text = RU_TRANSLATIONS[key], translated = true }
 	end
 
 	local colour, core = splitColour(text)
 
-	local ru = uiTranslate(core)
-		or ruLookup(ItemNamesRU, "Get", core)
-		or ruLookup(GemNamesRU, "Get", core)
-		or ruLookup(TreeNodesRU, "Get", core)
-		or ruLookup(ModTranslationsRU, "Translate", core)
+	local dicts = type(__item_dicts) == "table" and __item_dicts[lang]
+	if dicts then
+		local tr = uiMapLookup(dicts.UITranslations, core)
+			or dictLookup(dicts.ItemNames, "Get", core)
+			or dictLookup(dicts.GemNames, "Get", core)
+			or dictLookup(dicts.TreeNodes, "Get", core)
+			or dictLookup(dicts.ModTranslations, "Translate", core)
 
-	if ru then
-		return { text = colour .. ru, translated = true }
+		if tr then
+			return { text = colour .. tr, translated = true }
+		end
 	end
 	return { text = text, translated = false }
 end

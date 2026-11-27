@@ -40,7 +40,9 @@
   "settings_language_hint": "System follows your operating system.",
   "settings_language_system": "System ({language})",
   "settings_item_language": "Game data language",
-  "settings_item_language_hint": "Items, modifiers, gems and passive nodes. Dual shows English with Russian underneath.",
+  "settings_item_language_hint": "Items, modifiers, gems and passive nodes. Dual shows English with the chosen language underneath.",
+  "settings_item_dual": "Show English alongside",
+  "settings_item_dual_hint": "When on, each item line shows the English original above the translation.",
 
   "settings_theme": "Theme",
   "theme_system": "System",

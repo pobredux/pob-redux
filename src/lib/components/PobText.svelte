@@ -15,48 +15,56 @@
   const spans = $derived(calcs ? parseCalcText(text ?? "") : parsePobText(text ?? ""));
   const plain = $derived(stripPobText(text ?? ""));
 
-  // Russian translation (display-only layer). Fetched asynchronously and cached
-  // by the engine; only needed for RU / DUAL itemLanguage modes.
-  let ruText = $state<string | null>(null);
-  let ruTranslated = $state<boolean>(false);
+  // Translation of PoB game entities (display-only layer). Fetched asynchronously
+  // and cached by the engine; only needed when itemLanguage differs from English.
+  let transText = $state<string | null>(null);
+  let translated = $state<boolean>(false);
 
-  // Text that already contains Cyrillic is Russian already: render it as-is and
-  // never send it to the translator (that would only pollute the untranslated
-  // log with paraglide labels and other localized strings).
-  const alreadyRu = $derived(/[\u0400-\u04FF]/.test(text ?? ""));
+  const targetLang = $derived(locale.itemLanguage);
+  const dual = $derived(locale.itemLanguageDual === "on");
+
+  // English is the base language: nothing to translate. Also skip text that is
+  // already in a non-Latin script (e.g. Cyrillic for Russian) — re-translating
+  // it would only pollute the untranslated log.
+  const alreadyTarget = $derived(
+    targetLang === "en" ||
+      /[\u0400-\u04FF]/.test(text ?? "") || // Cyrillic (Russian)
+      /\p{Script=Han}/u.test(text ?? "") || // CJK (Chinese/Japanese)
+      /\p{Script=Hangul}/u.test(text ?? "") || // Korean
+      /\p{Script=Thai}/u.test(text ?? ""), // Thai
+  );
 
   $effect(() => {
-    const mode = locale.itemLanguage;
     const t = text;
     // Reset before any async work so a stale translation never flashes when
     // the line changes (lists re-render rows in place).
-    ruText = null;
-    ruTranslated = false;
-    if (!t || alreadyRu) return;
-    if (mode === "RU" || mode === "DUAL") {
-      translateForRender(t).then(({ text: ru, translated }) => {
+    transText = null;
+    translated = false;
+    if (!t || alreadyTarget) return;
+    if (targetLang !== "en") {
+      translateForRender(t, targetLang).then(({ text: tr, translated: ok }) => {
         // Guard against a late reply for a line that is no longer shown.
         if (text !== t) return;
-        ruText = ru;
-        ruTranslated = translated;
-        if (!translated) {
+        transText = tr;
+        translated = ok;
+        if (!ok) {
           void logUntranslated(plain);
         }
       });
     }
   });
 
-  // In DUAL mode, skip the grey Russian line when there is no real translation
+  // In dual mode, skip the grey second line when there is no real translation
   // (i.e. the bridge fell back to the English original).
-  const hasRu = $derived(locale.itemLanguage === "DUAL" && ruText && ruTranslated);
+  const hasTrans = $derived(dual && transText && translated);
 </script>
 
-{#if locale.itemLanguage === "RU" && ruText}
-  {#each parsePobText(ruText) as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
-{:else if locale.itemLanguage === "DUAL" && hasRu}
+{#if targetLang !== "en" && transText && !dual}
+  {#each parsePobText(transText ?? "") as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
+{:else if hasTrans}
   <div class="dual">
     {#each spans as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
-    <span class="dual-ru">{ruText}</span>
+    <span class="dual-ru">{transText}</span>
   </div>
 {:else}
   {#each spans as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
