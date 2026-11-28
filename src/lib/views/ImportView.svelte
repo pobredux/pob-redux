@@ -48,6 +48,7 @@
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
   import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
+  import { confirm } from "$lib/state/confirm.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
@@ -725,10 +726,30 @@
 
   async function pasteImport() {
     const t = (await readText().catch(() => "")) ?? "";
-    if (t) {
-      code = t;
-      await doImport();
+    if (!t) return;
+
+    // Если есть несохранённые изменения — спросить перед заменой билда
+    if (build.info?.unsaved) {
+      const ok = await confirm.ask({
+        title: m.import_clipboard_title(),
+        message: m.import_clipboard_unsaved(),
+        ok: m.import_clipboard_ok(),
+        cancel: m.import_clipboard_cancel(),
+      });
+      if (!ok) return;
     }
+
+    // Подтверждение импорта из буфера обмена
+    const confirmed = await confirm.ask({
+      title: m.import_clipboard_title(),
+      message: m.import_clipboard_message(),
+      ok: m.import_clipboard_ok(),
+      cancel: m.import_clipboard_cancel(),
+    });
+    if (!confirmed) return;
+
+    code = t;
+    await doImport();
   }
 
   async function copyToClipboard(text: string, what: string) {
