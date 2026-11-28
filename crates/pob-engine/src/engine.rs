@@ -44,6 +44,7 @@ const RU1_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe1/FlavorTextRU.lua"
 // PoE2-only dictionaries (no PoE1 counterpart in this checkout).
 const RU2_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe2/SkillDescriptionsRU.lua");
 const RU2_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe2/FlavorTextRU.lua");
+const RU2_STAT_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe2/StatDescriptionsRU.lua");
 
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
@@ -176,6 +177,7 @@ fn load_item_dictionaries(lua: &Lua, game_poe1: bool) -> Result<()> {
     if !game_poe1 {
         load(lua, "ru", "SkillDescriptionsRU.lua", RU2_SKILL_DESCRIPTIONS_LUA, "SkillDescriptions")?;
         load(lua, "ru", "FlavorTextRU.lua", RU2_FLAVOR_TEXT_LUA, "FlavorText")?;
+        load(lua, "ru", "StatDescriptionsRU.lua", RU2_STAT_DESCRIPTIONS_LUA, "StatDescriptions")?;
     }
     Ok(())
 }

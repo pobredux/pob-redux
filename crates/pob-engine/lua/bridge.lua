@@ -12758,6 +12758,7 @@ M.translate_for_render = function(p)
 			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.byDesc) == "table" and dicts.SkillDescriptions.byDesc[lookupKey])
 			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.map) == "table" and dicts.SkillDescriptions.map[lookupKey])
 			or (type(dicts.FlavorText) == "table" and type(dicts.FlavorText.map) == "table" and dicts.FlavorText.map[lookupKey])
+			or statDescriptionsLookup(dicts, lookupKey)
 
 		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
 			return { text = colour .. tr, translated = true }
@@ -12773,6 +12774,25 @@ M.translate_for_render = function(p)
 		end
 	end
 	return { text = text, translated = false }
+end
+
+-- StatDescriptionsRU has a nested structure: scopes[scope_name][stat_key] =
+-- {{limit=..., text="translation"}, ...}. Search all scopes for a matching key.
+local function statDescriptionsLookup(dicts, key)
+	local sd = dicts.StatDescriptions
+	if type(sd) ~= "table" or type(sd.scopes) ~= "table" then return nil end
+	for _, scope in pairs(sd.scopes) do
+		if type(scope) == "table" then
+			local entry = scope[key]
+			if type(entry) == "table" and #entry > 0 then
+				local first = entry[1]
+				if type(first) == "table" and type(first.text) == "string" and first.text ~= "" then
+					return first.text
+				end
+			end
+		end
+	end
+	return nil
 end
 
 return M
