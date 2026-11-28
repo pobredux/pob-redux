@@ -12771,12 +12771,6 @@ M.translate_for_render = function(p)
 				return { text = colour .. numTr, translated = true }
 			end
 		end
-		-- DEBUG: log untranslated lookup keys to console for troubleshooting.
-		local dictKeys = {}
-		if dicts then
-			for k in pairs(dicts) do table.insert(dictKeys, k) end
-		end
-		print("[RU DEBUG] lang=" .. tostring(lang) .. " text=" .. tostring(text) .. " lookupKey=" .. tostring(lookupKey) .. " dicts=" .. table.concat(dictKeys, ",") .. " translated=false")
 	end
 	return { text = text, translated = false }
 end
