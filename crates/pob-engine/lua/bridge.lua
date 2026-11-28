@@ -12652,13 +12652,20 @@ end
 
 -- Splits a leading colour prefix (^xRRGGBB or ^N) off a line so dictionaries
 -- that store plain English can be consulted. The prefix is re-attached by the
--- caller when a translation is found.
+-- caller when a translation is found. Also strips a trailing colour reset so
+-- strings like "^xAF6025Ashrend^7" match the dictionary key "Ashrend".
 local function splitColour(text)
 	local prefix, core = "", text
 	while true do
 		local p = core:match("^(%^x%x%x%x%x%x%x)") or core:match("^(%^%d)")
 		if not p then break end
 		prefix, core = prefix .. p, core:sub(#p + 1)
+	end
+	-- Strip trailing colour codes (^xRRGGBB or ^N at the end).
+	while true do
+		local p = core:match("(%^x%x%x%x%x%x%x)$") or core:match("(%^%d)$")
+		if not p then break end
+		core = core:sub(1, #core - #p)
 	end
 	return prefix, core
 end
@@ -12730,12 +12737,14 @@ M.translate_for_render = function(p)
 	local dicts = type(__item_dicts) == "table" and __item_dicts[lang]
 	if dicts then
 		local tr = uiMapLookup(dicts.UITranslations, core)
+			or uiMapLookup(dicts.ItemNames, core)
+			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byName) == "table" and dicts.GemNames.byName[core])
+			or (type(dicts.ModTranslations) == "table" and type(dicts.ModTranslations.exact) == "table" and dicts.ModTranslations.exact[core])
 			or dictLookup(dicts.ItemNames, "Get", core)
 			or dictLookup(dicts.GemNames, "Get", core)
-			or dictLookup(dicts.TreeNodes, "Get", core)
 			or dictLookup(dicts.ModTranslations, "Translate", core)
 
-		if tr then
+		if type(tr) == "string" and tr ~= "" and tr ~= core then
 			return { text = colour .. tr, translated = true }
 		end
 	end

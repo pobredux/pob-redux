@@ -30,17 +30,25 @@ export async function logUntranslated(text: string): Promise<void> {
   if (logged.has(text)) return;
   logged.add(text);
 
-  const path = await ensureLogPath();
-  let existing = "";
+  // Запись лога не должна валить приложение: если путь недоступен (например,
+  // вне builds_dir, куда write_text_file confinement не пускает), просто
+  // пропускаем запись. Дедупликация в памяти уже сработала, поэтому повторных
+  // попыток для той же строки не будет.
   try {
-    existing = await readTextFile(path);
+    const path = await ensureLogPath();
+    let existing = "";
+    try {
+      existing = await readTextFile(path);
+    } catch {
+      /* файл ещё не существует — создадим */
+    }
+    const lines = existing ? existing.split("\n") : [];
+    if (lines.includes(text)) {
+      return;
+    }
+    lines.push(text);
+    await writeTextFile(path, lines.join("\n"));
   } catch {
-    /* файл ещё не существует — создадим */
+    /* логирование недоступно — продолжаем без записи */
   }
-  const lines = existing ? existing.split("\n") : [];
-  if (lines.includes(text)) {
-    return;
-  }
-  lines.push(text);
-  await writeTextFile(path, lines.join("\n"));
 }
