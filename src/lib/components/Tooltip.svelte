@@ -1,9 +1,13 @@
 <script lang="ts">
   import PobText from "$lib/components/PobText.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
+  import { locale } from "$lib/state/locale.svelte";
 
   const GAP = 6;
   const PAD = 8;
+
+  /** Компактный вид тулпита: меньше шрифта, уже отступы, без флейвор-текста (фильтруется движком при запросе с `compact`). */
+  const compact = $derived(locale.compactTooltips);
 
   let el = $state<HTMLDivElement | null>(null);
   let pos = $state<{ x: number; y: number; below: boolean } | null>(null);
@@ -26,6 +30,7 @@
 {#if tooltip.open}
   <div
     class="tip"
+    class:compact={compact}
     class:below={pos?.below}
     role="tooltip"
     aria-hidden="true"
@@ -56,6 +61,11 @@
     overflow-wrap: anywhere;
     pointer-events: none;
     animation: tip-in 90ms ease-out;
+  }
+  .tip.compact {
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 3px 7px;
   }
   .tip.below {
     animation-name: tip-in-below;

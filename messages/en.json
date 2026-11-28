@@ -75,6 +75,8 @@
   "settings_tab_icons_hint": "The tabs switch to icons on their own when the window is too narrow for their names. Turn this on to keep the icons at any width.",
   "settings_tree_asc_centre": "Ascendancy in the tree center",
   "settings_tree_asc_centre_hint": "Path of Exile 2: draws the chosen ascendancy over the class art in the middle of the tree and hides the others, as the game does.",
+  "settings_compact_tooltips": "Compact tooltips",
+  "settings_compact_tooltips_hint": "Show item tooltips in a compact form: smaller fonts, no flavour text, only key stats.",
 
   "settings_thousands_show": "Show thousands separators",
   "settings_thousands_separator": "Thousands separator",

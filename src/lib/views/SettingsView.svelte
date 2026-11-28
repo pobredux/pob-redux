@@ -373,6 +373,13 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.treeAscCentre} onchange={(e) => ui.setTreeAscCentre((e.target as HTMLInputElement).checked)} />
           </label>
+          <label class="opt">
+            <span>
+              {m.settings_compact_tooltips()}
+              <span class="hint">{m.settings_compact_tooltips_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={locale.compactTooltips} onchange={(e) => locale.setCompactTooltips((e.target as HTMLInputElement).checked)} />
+          </label>
         </div>
       {:else if active === "startup"}
         {@render head(m.settings_startup(), m.settings_startup_desc())}

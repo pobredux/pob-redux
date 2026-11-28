@@ -166,16 +166,22 @@ end
 -- A PoB tooltip as sized, colour-coded lines. `header` names the rarity art
 -- PoB would frame it with (UNIQUE, RARE, MAGIC, NORMAL, RELIC, GEM); `font`
 -- is set on the lines PoB draws in the game font ("FONTIN SC").
-local function tooltipPayload(tt)
+-- When `compact` is set, flavour text (centred quote lines under an item's
+-- name) is dropped so the tooltip keeps only the key stats.
+local function tooltipPayload(tt, compact)
 	local lines = array({})
 	for _, l in ipairs(tt.lines) do
-		lines[#lines + 1] = {
-			size = l.size or 14,
-			text = l.text or "",
-			center = l.center == true,
-			sep = (l.separatorImage ~= nil or l.text == nil) and true or false,
-			font = opt(l.font),
-		}
+		if compact and l.center == true and l.text and l.text ~= "" then
+			-- centred flavour/header text: skipped in compact mode
+		else
+			lines[#lines + 1] = {
+				size = l.size or 14,
+				text = l.text or "",
+				center = l.center == true,
+				sep = (l.separatorImage ~= nil or l.text == nil) and true or false,
+				font = opt(l.font),
+			}
+		end
 	end
 	return {
 		lines = lines,
@@ -4232,7 +4238,7 @@ M.gem_tooltip = function(p)
 	local ok, err = pcall(gemUtil.gemTooltipModule.AddGemTooltip, tt, build, gem)
 	if not ok then error("tooltip failed: " .. tostring(err), 0) end
 	if p.compare and not p.gemId then gemUtil.addToggleCompare(tt, gem) end
-	local out = tooltipPayload(tt)
+	local out = tooltipPayload(tt, p.compact == true)
 	-- A minion build puts the "Minion:" caption in the compare header line itself.
 	local NL = string.char(10)
 	local lines = array({})
@@ -5002,7 +5008,7 @@ M.item_tooltip = function(p)
 	end
 	local tt = new("Tooltip"):Tooltip()
 	build.itemsTab:AddItemTooltip(tt, item, slot, dbMode and p.itemId == nil and p.dbMode ~= false)
-	local r = tooltipPayload(tt)
+	local r = tooltipPayload(tt, p.compact == true)
 	-- PoB's Shift-hover tip describes its own window; there is no such hover here.
 	local kept = array({})
 	for _, l in ipairs(r.lines) do

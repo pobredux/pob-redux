@@ -57,6 +57,7 @@ export const ITEM_DUAL_MODE_LABEL: Record<ItemDualMode, string> = {
 
 const ITEM_LANGUAGE_KEY = "pob-redux-item-language";
 const ITEM_DUAL_KEY = "pob-redux-item-dual";
+const COMPACT_TOOLTIPS_KEY = "pob-redux-compact-tooltips";
 
 /** Tags the OS may report that no shipped locale matches exactly. */
 const ALIASES: Record<string, Locale> = {
@@ -95,6 +96,7 @@ class LocaleStore {
   current = $state<Locale>(baseLocale as Locale);
   itemLanguage = $state<ItemLanguage>(baseLocale as Locale);
   itemLanguageDual = $state<ItemDualMode>("off");
+  compactTooltips = $state<boolean>(false);
 
   constructor() {
     let saved: string | null = null;
@@ -127,6 +129,14 @@ class LocaleStore {
         this.itemLanguageDual = savedDual;
       }
     } catch {}
+
+    // Restore compact tooltips from localStorage
+    try {
+      const savedCompact = localStorage.getItem(COMPACT_TOOLTIPS_KEY);
+      if (savedCompact === "true" || savedCompact === "false") {
+        this.compactTooltips = savedCompact === "true";
+      }
+    } catch {}
   }
 
   set(preference: LocalePreference) {
@@ -150,6 +160,13 @@ class LocaleStore {
     this.itemLanguageDual = mode;
     try {
       localStorage.setItem(ITEM_DUAL_KEY, mode);
+    } catch {}
+  }
+
+  setCompactTooltips(enabled: boolean) {
+    this.compactTooltips = enabled;
+    try {
+      localStorage.setItem(COMPACT_TOOLTIPS_KEY, String(enabled));
     } catch {}
   }
 
