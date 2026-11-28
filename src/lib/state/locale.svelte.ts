@@ -1,3 +1,4 @@
+import { invoke } from "@tauri-apps/api/core";
 import {
   baseLocale,
   locales,
@@ -100,6 +101,8 @@ class LocaleStore {
   compactTooltips = $state<boolean>(false);
   /** Currently compared equipped item (side-by-side tooltip comparison). */
   comparisonTarget = $state<{ itemId: number; generation: number; rev: number } | null>(null);
+  /** Main window position/size/maximised state, persisted across runs. */
+  windowState = $state<{ x?: number; y?: number; width?: number; height?: number; maximized?: boolean }>({});
 
   constructor() {
     let saved: string | null = null;
@@ -161,6 +164,22 @@ class LocaleStore {
       else localStorage.setItem(localStorageKey, preference);
     } catch {}
     this.applyDocument();
+
+    // Persist window size changes to Tauri so the next launch restores them.
+    // Position and maximised state are also saved by Rust on window close.
+    const persistWindowState = () => {
+      void invoke("save_window_state", { state: this.windowState }).catch(() => {});
+    };
+    window.addEventListener("resize", () => {
+      this.windowState = {
+        ...this.windowState,
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+      persistWindowState();
+    });
+    // Also persist on page visibility change (covers maximise/restore toggles).
+    window.addEventListener("visibilitychange", persistWindowState);
   }
 
   setItemLanguage(lang: ItemLanguage) {

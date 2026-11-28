@@ -104,11 +104,46 @@ impl BuildsDirs {
     }
 }
 
+/// Last window position, size and maximised state, restored on startup.
+#[derive(Serialize, Deserialize, Default, Clone, Copy)]
+#[serde(rename_all = "camelCase")]
+pub struct WindowState {
+    pub x: Option<i32>,
+    pub y: Option<i32>,
+    pub width: Option<i32>,
+    pub height: Option<i32>,
+    pub maximized: Option<bool>,
+}
+
+impl WindowState {
+    pub fn apply_to_window(&self, window: &tauri::WebviewWindow) {
+        if let Some(size) = self
+            .width
+            .zip(self.height)
+            .map(|(w, h)| tauri::Size::Physical(tauri::PhysicalSize { width: w as u32, height: h as u32 }))
+        {
+            let _ = window.set_size(size);
+        }
+        if let Some(pos) = self.x.zip(self.y).map(|(x, y)| {
+            tauri::Position::Physical(tauri::PhysicalPosition { x: x as i32, y: y as i32 })
+        }) {
+            let _ = window.set_position(pos);
+        }
+        if self.maximized == Some(true) {
+            let _ = window.maximize();
+        } else if self.maximized == Some(false) {
+            let _ = window.unmaximize();
+        }
+    }
+}
+
 #[derive(Serialize, Deserialize, Default, Clone)]
 pub struct Settings {
     pub game: Option<Game>,
     #[serde(default)]
     pub builds_dirs: BuildsDirs,
+    #[serde(default)]
+    pub window_state: WindowState,
 }
 
 fn settings_path(app: &tauri::AppHandle) -> Option<PathBuf> {

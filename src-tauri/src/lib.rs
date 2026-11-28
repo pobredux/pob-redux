@@ -39,7 +39,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tauri::{Emitter, Manager, State};
 
-use game::Game;
+use game::{Game, WindowState};
 
 /// The engine and pool booted on one game's PoB. Replaced whole when the
 /// user switches game, so every clone taken before the switch keeps driving
@@ -103,6 +103,14 @@ fn session_info(state: State<'_, AppState>) -> SessionInfo {
         unclean_exit: state.recovery_pending.swap(false, std::sync::atomic::Ordering::Relaxed),
         safe_mode: state.session.safe_mode,
     }
+}
+
+/// Persist the main window's position, size and maximised state between runs.
+#[tauri::command]
+fn save_window_state(app: tauri::AppHandle, state: WindowState) -> Result<(), String> {
+    let mut settings = game::load_settings(&app);
+    settings.window_state = state;
+    game::save_settings(&app, &settings)
 }
 
 #[tauri::command]
@@ -1307,6 +1315,15 @@ pub fn run() {
             app.manage(wake::WakeState::default());
             app.manage(tts::TtsState::default());
             app.manage(ggg::GggState::default());
+
+            // Restore the main window's saved position/size/maximised state.
+            // `center: true` in tauri.conf.json only applies on the very first run
+            // (when there is no saved state), so this never fights the user's choice.
+            if let Some(window) = app.get_webview_window("main") {
+                let settings = game::load_settings(app.handle());
+                settings.window_state.apply_to_window(&window);
+            }
+
             // POB_REDUX_MCP=<port> brings the MCP server up at launch (scripts, tests)
             if let Some(port) = std::env::var("POB_REDUX_MCP").ok().and_then(|v| v.parse::<u16>().ok()) {
                 let handle = app.handle().clone();
@@ -1334,6 +1351,7 @@ pub fn run() {
             update_method,
             take_open_link,
             session_info,
+            save_window_state,
             export_diagnostics,
             diagnostics::log_frontend,
             diagnostics::reveal_logs,
@@ -1446,12 +1464,30 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
         .run(|app, event| {
-            if let tauri::RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } = &event {
+            if let tauri::RunEvent::WindowEvent { label, event, .. } = &event {
+                // Persist the window's final position/size/maximised state before it is destroyed.
                 if label == "main" {
-                    trade::close(app);
-                    assistant::close(app);
-                    item_window::close(app);
-                    tab_window::close_all(app);
+                    if let tauri::WindowEvent::CloseRequested { .. } = event {
+                        if let Some(window) = app.get_webview_window("main") {
+                            let mut settings = game::load_settings(app);
+                            settings.window_state = WindowState {
+                                x: window.outer_position().ok().map(|p| p.x as i32),
+                                y: window.outer_position().ok().map(|p| p.y as i32),
+                                width: window.inner_size().ok().map(|s| s.width as i32),
+                                height: window.inner_size().ok().map(|s| s.height as i32),
+                                maximized: window.is_maximized().ok(),
+                            };
+                            let _ = game::save_settings(app, &settings);
+                        }
+                    }
+                }
+                if let tauri::WindowEvent::Destroyed = event {
+                    if label == "main" {
+                        trade::close(app);
+                        assistant::close(app);
+                        item_window::close(app);
+                        tab_window::close_all(app);
+                    }
                 }
                 // Closed by its own button, the OS or a crash: the main window docks the conversation back.
                 if label == assistant::LABEL {
