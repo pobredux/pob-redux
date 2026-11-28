@@ -14,37 +14,9 @@ const BRIDGE_LUA: &str = include_str!("../lua/bridge.lua");
 const RU_TRANSLATIONS_LUA: &str = include_str!("../lua/ru_translations.lua");
 const MOD_FAMILIES_LUA: &str = include_str!("../lua/mod_families.lua");
 
-// Display-only Russian dictionaries from the PoE2 fork. They are embedded so
-// the engine works without a second checkout, and loaded into
-// __item_dicts["RU"][moduleName] at boot. The structure is language-agnostic:
-// adding a new language means adding its include_str! constants here and a
-// matching entry in the load loop below.
-const RU_CONFIG_TOOLTIPS_LUA: &str = include_str!("../lua/ru/poe2/ConfigTooltipsRU.lua");
-const RU_CALC_BREAKDOWN_LUA: &str = include_str!("../lua/ru/poe2/CalcBreakdownRU.lua");
-const RU_GEM_NAMES_LUA: &str = include_str!("../lua/ru/poe2/GemNamesRU.lua");
-const RU_TREE_NODES_LUA: &str = include_str!("../lua/ru/poe2/TreeNodesRU.lua");
-const RU_ITEM_NAMES_LUA: &str = include_str!("../lua/ru/poe2/ItemNamesRU.lua");
-const RU_UI_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/UITranslationsRU.lua");
-const RU_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe2/ModTranslationsRU.lua");
-
-// Display-only Russian dictionaries from the PoE1 fork (PoB1Fork/PathOfBuilding).
-// Same module names as PoE2, loaded into the same __item_dicts["RU"] table.
-const RU1_CONFIG_TOOLTIPS_LUA: &str = include_str!("../lua/ru/poe1/ConfigTooltipsRU.lua");
-const RU1_CALC_BREAKDOWN_LUA: &str = include_str!("../lua/ru/poe1/CalcBreakdownRU.lua");
-const RU1_GEM_NAMES_LUA: &str = include_str!("../lua/ru/poe1/GemNamesRU.lua");
-const RU1_TREE_NODES_LUA: &str = include_str!("../lua/ru/poe1/TreeNodesRU.lua");
-const RU1_ITEM_NAMES_LUA: &str = include_str!("../lua/ru/poe1/ItemNamesRU.lua");
-const RU1_UI_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe1/UITranslationsRU.lua");
-const RU1_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe1/ModTranslationsRU.lua");
-const RU1_TREE_PASSIVES_LUA: &str = include_str!("../lua/ru/poe1/TreePassivesRU.lua");
-const RU1_REMINDER_TEXTS_LUA: &str = include_str!("../lua/ru/poe1/ReminderTextsRU.lua");
-const RU1_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe1/SkillDescriptionsRU.lua");
-const RU1_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe1/FlavorTextRU.lua");
-
-// PoE2-only dictionaries (no PoE1 counterpart in this checkout).
-const RU2_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe2/SkillDescriptionsRU.lua");
-const RU2_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe2/FlavorTextRU.lua");
-const RU2_STAT_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe2/StatDescriptionsRU.lua");
+// DISABLED: Russian dictionaries were obtained via GGPK client datamining,
+// which violates GGG Terms of Use (clauses 7b, 7c, 7f). Constants removed
+// until GGG provides an official localisation API.
 
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
@@ -91,94 +63,11 @@ fn slash(p: &Path) -> String {
 ///
 /// Only Russian dictionaries exist today; the table is keyed by language so
 /// additional languages can be embedded here later without changing bridge.lua.
-fn load_item_dictionaries(lua: &Lua, game_poe1: bool) -> Result<()> {
-    lua.load(
-        r#"
-        __item_dicts = {}
-        __item_dicts["ru"] = {}
-        __item_load_module = LoadModule
-        function LoadModule(name, ...)
-            if not name:match("%.lua$") then
-                name = name .. ".lua"
-            end
-            -- 1. Stub for PoB's RULogger (not shipped in this checkout).
-            if name == "Modules/RULogger.lua" then
-                return { Log = function() end }
-            end
-            -- 2. Embedded dictionaries: Data/ConfigTooltipsRU.lua -> "ConfigTooltips".
-            local core = name:gsub("^Data/", ""):gsub("%.lua$", "")
-            core = core:gsub("RU$", "")
-            local dicts = __item_dicts["ru"]
-            if dicts and dicts[core] then
-                return dicts[core]
-            end
-            -- 3. Fall back to PoB's real loader.
-            return __item_load_module(name, ...)
-        end
-        "#,
-    )
-    .set_name("item_dicts_bootstrap.lua")
-    .exec()?;
-
-    fn load(
-        lua: &Lua,
-        lang: &str,
-        name: &str,
-        source: &str,
-        module_key: &str,
-    ) -> Result<()> {
-        let table: Table = lua.load(source).set_name(name).eval()?;
-        let globals = lua.globals();
-        let dicts: Table = globals.get("__item_dicts")?;
-        let lang_dict: Table = dicts.get(lang)?;
-        lang_dict.set(module_key, table.clone())?;
-        Ok(())
-    }
-
-    // Order matters: the UI module reads ConfigTooltips/CalcBreakdown at load
-    // time, and ModTranslations looks up GemNames/TreeNodes.
-    let (cfg_tooltips, calc_breakdown, gem_names, tree_nodes, item_names, ui, mod_translations) =
-        if game_poe1 {
-            (
-                RU1_CONFIG_TOOLTIPS_LUA,
-                RU1_CALC_BREAKDOWN_LUA,
-                RU1_GEM_NAMES_LUA,
-                RU1_TREE_NODES_LUA,
-                RU1_ITEM_NAMES_LUA,
-                RU1_UI_TRANSLATIONS_LUA,
-                RU1_MOD_TRANSLATIONS_LUA,
-            )
-        } else {
-            (
-                RU_CONFIG_TOOLTIPS_LUA,
-                RU_CALC_BREAKDOWN_LUA,
-                RU_GEM_NAMES_LUA,
-                RU_TREE_NODES_LUA,
-                RU_ITEM_NAMES_LUA,
-                RU_UI_TRANSLATIONS_LUA,
-                RU_MOD_TRANSLATIONS_LUA,
-            )
-        };
-    load(lua, "ru", "ConfigTooltipsRU.lua", cfg_tooltips, "ConfigTooltips")?;
-    load(lua, "ru", "CalcBreakdownRU.lua", calc_breakdown, "CalcBreakdown")?;
-    load(lua, "ru", "GemNamesRU.lua", gem_names, "GemNames")?;
-    load(lua, "ru", "TreeNodesRU.lua", tree_nodes, "TreeNodes")?;
-    load(lua, "ru", "ItemNamesRU.lua", item_names, "ItemNames")?;
-    load(lua, "ru", "UITranslationsRU.lua", ui, "UITranslations")?;
-    load(lua, "ru", "ModTranslationsRU.lua", mod_translations, "ModTranslations")?;
-    // PoE1-only dictionaries with no PoE2 counterpart.
-    if game_poe1 {
-        load(lua, "ru", "TreePassivesRU.lua", RU1_TREE_PASSIVES_LUA, "TreePassives")?;
-        load(lua, "ru", "ReminderTextsRU.lua", RU1_REMINDER_TEXTS_LUA, "ReminderTexts")?;
-        load(lua, "ru", "SkillDescriptionsRU.lua", RU1_SKILL_DESCRIPTIONS_LUA, "SkillDescriptions")?;
-        load(lua, "ru", "FlavorTextRU.lua", RU1_FLAVOR_TEXT_LUA, "FlavorText")?;
-    }
-    // PoE2-only dictionaries with no PoE1 counterpart in this checkout.
-    if !game_poe1 {
-        load(lua, "ru", "SkillDescriptionsRU.lua", RU2_SKILL_DESCRIPTIONS_LUA, "SkillDescriptions")?;
-        load(lua, "ru", "FlavorTextRU.lua", RU2_FLAVOR_TEXT_LUA, "FlavorText")?;
-        load(lua, "ru", "StatDescriptionsRU.lua", RU2_STAT_DESCRIPTIONS_LUA, "StatDescriptions")?;
-    }
+///
+/// DISABLED: Russian dictionaries were obtained via GGPK client datamining,
+/// which violates GGG Terms of Use (clauses 7b, 7c, 7f). Function is a no-op
+/// until GGG provides an official localisation API.
+fn load_item_dictionaries(_lua: &Lua, _game_poe1: bool) -> Result<()> {
     Ok(())
 }
 

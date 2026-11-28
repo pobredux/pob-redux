@@ -12670,13 +12670,6 @@ local function splitColour(text)
 	return prefix, core
 end
 
--- Removes every colour code (^xRRGGBB or ^N) from anywhere in the string so
--- dictionary lookups can match plain English text that carries internal colour
--- escapes. Used for the lookup key; the caller re-attaches the leading colour.
-local function stripAllColours(text)
-	return text:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
-end
-
 -- Calls `module:method(arg)` and returns the result only when it is a real
 -- replacement. Dictionaries signal "no match" by returning the input unchanged.
 local function ruLookup(module, method, arg)
@@ -12731,68 +12724,10 @@ M.translate_for_render = function(p)
 	if text == "" then return { text = text, translated = false } end
 	-- No translation needed: English target.
 	if lang == "en" then return { text = text, translated = false } end
-	-- Already in a non-Latin script: render as-is, do not log as untranslated.
-	if hasCyrillic(text) then return { text = text, translated = true } end
-
-	local key = labelSlug(text)
-	if lang == "ru" and RU_TRANSLATIONS and RU_TRANSLATIONS[key] then
-		return { text = RU_TRANSLATIONS[key], translated = true }
-	end
-
-	local colour, core = splitColour(text)
-	-- Remove colour codes from anywhere in the string so a phrase with internal
-	-- colour escapes (^x7F7F7FRequires ^x7F7F7FLevel ^711) matches the
-	-- plain-English dictionary key.
-	local lookupKey = stripAllColours(core)
-
-	local dicts = type(__item_dicts) == "table" and __item_dicts[lang]
-	if dicts then
-		local tr = uiMapLookup(dicts.UITranslations, lookupKey)
-			or uiMapLookup(dicts.ItemNames, lookupKey)
-			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byName) == "table" and dicts.GemNames.byName[lookupKey])
-			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byGameId) == "table" and dicts.GemNames.byGameId[lookupKey])
-			or (type(dicts.ModTranslations) == "table" and type(dicts.ModTranslations.exact) == "table" and dicts.ModTranslations.exact[lookupKey])
-			or dictLookup(dicts.ItemNames, "Get", lookupKey)
-			or dictLookup(dicts.GemNames, "Get", lookupKey)
-			or dictLookup(dicts.ModTranslations, "Translate", lookupKey)
-			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.byDesc) == "table" and dicts.SkillDescriptions.byDesc[lookupKey])
-			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.map) == "table" and dicts.SkillDescriptions.map[lookupKey])
-			or (type(dicts.FlavorText) == "table" and type(dicts.FlavorText.map) == "table" and dicts.FlavorText.map[lookupKey])
-			or statDescriptionsLookup(dicts, lookupKey)
-
-		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
-			return { text = colour .. tr, translated = true }
-		end
-		-- TreeNodesRU.bySkill uses numeric keys; try numeric lookup if the key
-		-- looks like a number.
-		local numericKey = tonumber(lookupKey)
-		if numericKey then
-			local numTr = type(dicts.TreeNodes) == "table" and type(dicts.TreeNodes.bySkill) == "table" and dicts.TreeNodes.bySkill[numericKey]
-			if type(numTr) == "string" and numTr ~= "" and numTr ~= tostring(numericKey) then
-				return { text = colour .. numTr, translated = true }
-			end
-		end
-	end
+	-- Russian localization is disabled: translations were obtained via GGPK
+	-- client datamining, which violates GGG Terms of Use (clauses 7b, 7c, 7f).
+	-- Return English unchanged until GGG provides an official localisation API.
 	return { text = text, translated = false }
-end
-
--- StatDescriptionsRU has a nested structure: scopes[scope_name][stat_key] =
--- {{limit=..., text="translation"}, ...}. Search all scopes for a matching key.
-local function statDescriptionsLookup(dicts, key)
-	local sd = dicts.StatDescriptions
-	if type(sd) ~= "table" or type(sd.scopes) ~= "table" then return nil end
-	for _, scope in pairs(sd.scopes) do
-		if type(scope) == "table" then
-			local entry = scope[key]
-			if type(entry) == "table" and #entry > 0 then
-				local first = entry[1]
-				if type(first) == "table" and type(first.text) == "string" and first.text ~= "" then
-					return first.text
-				end
-			end
-		end
-	end
-	return nil
 end
 
 return M

@@ -54,9 +54,8 @@
     }
   });
 
-  // In dual mode, the translated text (itemLanguage) is primary and the English
-  // original is shown as an additional grey line below. Skip the second line
-  // when there is no real translation (i.e. the bridge fell back to the English original).
+  // In dual mode, skip the grey second line when there is no real translation
+  // (i.e. the bridge fell back to the English original).
   const hasTrans = $derived(dual && transText && translated);
 </script>
 
@@ -65,7 +64,7 @@
 {:else if hasTrans}
   <div class="dual">
     {#each parsePobText(transText ?? "") as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
-    <span class="dual-additional">{#each spans as s}<span>{s.text}</span>{/each}</span>
+    <span class="dual-ru">{transText}</span>
   </div>
 {:else}
   {#each spans as s}<span style:color={s.color ?? defaultColor ?? undefined}>{s.text}</span>{/each}
@@ -78,7 +77,7 @@
     gap: 1px;
     line-height: 1.2;
   }
-  .dual-additional {
+  .dual-ru {
     font-size: 0.75em;
     color: var(--fg-2);
     opacity: 0.8;
