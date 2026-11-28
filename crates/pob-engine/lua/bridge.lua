@@ -12750,11 +12750,13 @@ M.translate_for_render = function(p)
 		local tr = uiMapLookup(dicts.UITranslations, lookupKey)
 			or uiMapLookup(dicts.ItemNames, lookupKey)
 			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byName) == "table" and dicts.GemNames.byName[lookupKey])
+			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byGameId) == "table" and dicts.GemNames.byGameId[lookupKey])
 			or (type(dicts.ModTranslations) == "table" and type(dicts.ModTranslations.exact) == "table" and dicts.ModTranslations.exact[lookupKey])
 			or dictLookup(dicts.ItemNames, "Get", lookupKey)
 			or dictLookup(dicts.GemNames, "Get", lookupKey)
 			or dictLookup(dicts.ModTranslations, "Translate", lookupKey)
 			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.byDesc) == "table" and dicts.SkillDescriptions.byDesc[lookupKey])
+			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.map) == "table" and dicts.SkillDescriptions.map[lookupKey])
 			or (type(dicts.FlavorText) == "table" and type(dicts.FlavorText.map) == "table" and dicts.FlavorText.map[lookupKey])
 
 		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
