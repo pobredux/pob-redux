@@ -12670,6 +12670,13 @@ local function splitColour(text)
 	return prefix, core
 end
 
+-- Removes every colour code (^xRRGGBB or ^N) from anywhere in the string so
+-- dictionary lookups can match plain English text that carries internal colour
+-- escapes. Used for the lookup key; the caller re-attaches the leading colour.
+local function stripAllColours(text)
+	return text:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+end
+
 -- Calls `module:method(arg)` and returns the result only when it is a real
 -- replacement. Dictionaries signal "no match" by returning the input unchanged.
 local function ruLookup(module, method, arg)
@@ -12733,18 +12740,22 @@ M.translate_for_render = function(p)
 	end
 
 	local colour, core = splitColour(text)
+	-- Remove colour codes from anywhere in the string so a phrase with internal
+	-- colour escapes (^x7F7F7FRequires ^x7F7F7FLevel ^711) matches the
+	-- plain-English dictionary key.
+	local lookupKey = stripAllColours(core)
 
 	local dicts = type(__item_dicts) == "table" and __item_dicts[lang]
 	if dicts then
-		local tr = uiMapLookup(dicts.UITranslations, core)
-			or uiMapLookup(dicts.ItemNames, core)
-			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byName) == "table" and dicts.GemNames.byName[core])
-			or (type(dicts.ModTranslations) == "table" and type(dicts.ModTranslations.exact) == "table" and dicts.ModTranslations.exact[core])
-			or dictLookup(dicts.ItemNames, "Get", core)
-			or dictLookup(dicts.GemNames, "Get", core)
-			or dictLookup(dicts.ModTranslations, "Translate", core)
+		local tr = uiMapLookup(dicts.UITranslations, lookupKey)
+			or uiMapLookup(dicts.ItemNames, lookupKey)
+			or (type(dicts.GemNames) == "table" and type(dicts.GemNames.byName) == "table" and dicts.GemNames.byName[lookupKey])
+			or (type(dicts.ModTranslations) == "table" and type(dicts.ModTranslations.exact) == "table" and dicts.ModTranslations.exact[lookupKey])
+			or dictLookup(dicts.ItemNames, "Get", lookupKey)
+			or dictLookup(dicts.GemNames, "Get", lookupKey)
+			or dictLookup(dicts.ModTranslations, "Translate", lookupKey)
 
-		if type(tr) == "string" and tr ~= "" and tr ~= core then
+		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
 			return { text = colour .. tr, translated = true }
 		end
 	end
