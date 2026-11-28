@@ -1,11 +1,11 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { keepScroll } from "$lib/view-memory";
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { flip } from "svelte/animate";
   import { overviewLayout, type Column, type PanelId } from "$lib/state/overview-layout.svelte";
   import { sortDrag } from "$lib/sortable";
-  import { engine, type BuildSummary, type ItemInfo, type SanityCheck, type SlotInfo, type Tooltip } from "$lib/engine.svelte";
+  import { engine, fetchBuildCode, type BuildSummary, type ItemInfo, type SanityCheck, type SlotInfo, type Tooltip } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { type Jump } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
@@ -43,6 +43,54 @@
   let model = $state<TreeModel | null>(null);
   let ascOpen = $state(false);
   let loadedKey = "";
+  let importStatus = $state<{ kind: "ok" | "fail"; message: string } | null>(null);
+
+  $effect(() => {
+    if (importStatus) {
+      const t = setTimeout(() => (importStatus = null), 3000);
+      return () => clearTimeout(t);
+    }
+  });
+
+  /** Быстрый импортビルда из буфера обмена по Ctrl+V. */
+  async function handleQuickImport() {
+    let text: string | null;
+    try {
+      const res = await engine.takeClipboard();
+      text = res.text ?? null;
+    } catch {
+      importStatus = { kind: "fail", message: m.ov_quick_import_failed() };
+      return;
+    }
+    if (!text || !text.trim()) {
+      importStatus = { kind: "fail", message: m.ov_quick_import_empty() };
+      return;
+    }
+    const input = text.trim();
+
+    // Распознаём URL (pobb.in, Maxroll, poe.ninja и т.п.) — забираем код через fetch_build_code.
+    let code: string;
+    let name: string | undefined;
+    try {
+      const url = new URL(input);
+      if (url.protocol === "http:" || url.protocol === "https:") {
+        const fetched = await fetchBuildCode(input);
+        code = fetched.code;
+        name = fetched.site;
+      } else {
+        code = input;
+      }
+    } catch {
+      code = input;
+    }
+
+    try {
+      await engine.loadBuildCode(code, name);
+      importStatus = { kind: "ok", message: m.ov_quick_imported() };
+    } catch {
+      importStatus = { kind: "fail", message: m.ov_quick_import_failed() };
+    }
+  }
 
   $effect(() => {
     const key = `${build.info?.generation}:${build.rev}`;
@@ -259,6 +307,19 @@
     await tick();
     pageEl?.querySelector<HTMLElement>(`[data-grip="${id}"]`)?.focus();
   }
+
+  // Глобальный слушатель Ctrl+V для быстрого импортаビルда из буфера обмена.
+  // Срабатывает только когда приложение в фокусе и пользователь на странице Обзора.
+  onMount(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || e.key !== "v") return;
+      if (!document.hasFocus()) return;
+      e.preventDefault();
+      void handleQuickImport();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 </script>
 
 {#snippet pin(stat: string | null)}
@@ -271,6 +332,11 @@
 
 {#if info}
   <div class="page scroll-hint" {@attach scrollHint} {@attach keepScroll("overview")} class:sorting={dragging !== null} bind:this={pageEl}>
+    {#if importStatus}
+      <div class="import-toast" class:ok={importStatus.kind === "ok"}>
+        {importStatus.message}
+      </div>
+    {/if}
     <div class="col" bind:this={colEls.left}>
       <section class="panel">
         <div class="hero">
@@ -987,5 +1053,27 @@
   .s2 {
     color: var(--ok);
     font-weight: 600;
+  }
+  .import-toast {
+    grid-column: 1 / -1;
+    padding: 8px 12px;
+    border-radius: var(--r-2);
+    font-size: var(--fs-sm);
+    margin-bottom: 8px;
+    animation: toast-in 180ms ease-out;
+  }
+  .import-toast.ok {
+    background: color-mix(in srgb, var(--ok) 15%, transparent);
+    color: var(--fg-0);
+    border: 1px solid var(--ok);
+  }
+  .import-toast:not(.ok) {
+    background: color-mix(in srgb, var(--bad) 15%, transparent);
+    color: var(--fg-0);
+    border: 1px solid var(--bad);
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 </style>
