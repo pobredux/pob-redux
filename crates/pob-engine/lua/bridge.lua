@@ -12762,8 +12762,15 @@ M.translate_for_render = function(p)
 		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
 			return { text = colour .. tr, translated = true }
 		end
-		-- DEBUG: log untranslated lookup keys to console
-		print("[RU DEBUG] no translation for: " .. tostring(lookupKey))
+		-- TreeNodesRU.bySkill uses numeric keys; try numeric lookup if the key
+		-- looks like a number.
+		local numericKey = tonumber(lookupKey)
+		if numericKey then
+			local numTr = type(dicts.TreeNodes) == "table" and type(dicts.TreeNodes.bySkill) == "table" and dicts.TreeNodes.bySkill[numericKey]
+			if type(numTr) == "string" and numTr ~= "" and numTr ~= tostring(numericKey) then
+				return { text = colour .. numTr, translated = true }
+			end
+		end
 	end
 	return { text = text, translated = false }
 end
