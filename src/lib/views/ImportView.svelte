@@ -335,7 +335,19 @@
     // The game's Build Planner is a PoE2 feature.
     gameBuilds = game.isPoe2 ? await listGameBuilds(plannerDir || undefined).catch(() => null) : null;
   }
-  onMount(refresh);
+  onMount(() => {
+    refresh();
+    // Global Ctrl+V (latin and cyrillic) to paste from clipboard into the import code box.
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.ctrlKey || (e.key !== "v" && e.key !== "м")) return;
+      // Don't steal paste when the user is already typing in an input.
+      if (document.activeElement?.tagName === "INPUT" || document.activeElement?.tagName === "TEXTAREA") return;
+      e.preventDefault();
+      void pasteImport();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   function setPlannerDir(dir: string) {
     plannerDir = dir.trim();
