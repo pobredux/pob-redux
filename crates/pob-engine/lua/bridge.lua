@@ -12754,6 +12754,8 @@ M.translate_for_render = function(p)
 			or dictLookup(dicts.ItemNames, "Get", lookupKey)
 			or dictLookup(dicts.GemNames, "Get", lookupKey)
 			or dictLookup(dicts.ModTranslations, "Translate", lookupKey)
+			or (type(dicts.SkillDescriptions) == "table" and type(dicts.SkillDescriptions.byDesc) == "table" and dicts.SkillDescriptions.byDesc[lookupKey])
+			or (type(dicts.FlavorText) == "table" and type(dicts.FlavorText.map) == "table" and dicts.FlavorText.map[lookupKey])
 
 		if type(tr) == "string" and tr ~= "" and tr ~= lookupKey then
 			return { text = colour .. tr, translated = true }

@@ -39,6 +39,11 @@ const RU1_MOD_TRANSLATIONS_LUA: &str = include_str!("../lua/ru/poe1/ModTranslati
 const RU1_TREE_PASSIVES_LUA: &str = include_str!("../lua/ru/poe1/TreePassivesRU.lua");
 const RU1_REMINDER_TEXTS_LUA: &str = include_str!("../lua/ru/poe1/ReminderTextsRU.lua");
 const RU1_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe1/SkillDescriptionsRU.lua");
+const RU1_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe1/FlavorTextRU.lua");
+
+// PoE2-only dictionaries (no PoE1 counterpart in this checkout).
+const RU2_SKILL_DESCRIPTIONS_LUA: &str = include_str!("../lua/ru/poe2/SkillDescriptionsRU.lua");
+const RU2_FLAVOR_TEXT_LUA: &str = include_str!("../lua/ru/poe2/FlavorTextRU.lua");
 
 #[derive(Debug, Clone)]
 pub struct EngineConfig {
@@ -102,7 +107,7 @@ fn load_item_dictionaries(lua: &Lua, game_poe1: bool) -> Result<()> {
             -- 2. Embedded dictionaries: Data/ConfigTooltipsRU.lua -> "ConfigTooltips".
             local core = name:gsub("^Data/", ""):gsub("%.lua$", "")
             core = core:gsub("RU$", "")
-            local dicts = __item_dicts["RU"]
+            local dicts = __item_dicts["ru"]
             if dicts and dicts[core] then
                 return dicts[core]
             end
@@ -165,6 +170,12 @@ fn load_item_dictionaries(lua: &Lua, game_poe1: bool) -> Result<()> {
         load(lua, "ru", "TreePassivesRU.lua", RU1_TREE_PASSIVES_LUA, "TreePassives")?;
         load(lua, "ru", "ReminderTextsRU.lua", RU1_REMINDER_TEXTS_LUA, "ReminderTexts")?;
         load(lua, "ru", "SkillDescriptionsRU.lua", RU1_SKILL_DESCRIPTIONS_LUA, "SkillDescriptions")?;
+        load(lua, "ru", "FlavorTextRU.lua", RU1_FLAVOR_TEXT_LUA, "FlavorText")?;
+    }
+    // PoE2-only dictionaries with no PoE1 counterpart in this checkout.
+    if !game_poe1 {
+        load(lua, "ru", "SkillDescriptionsRU.lua", RU2_SKILL_DESCRIPTIONS_LUA, "SkillDescriptions")?;
+        load(lua, "ru", "FlavorTextRU.lua", RU2_FLAVOR_TEXT_LUA, "FlavorText")?;
     }
     Ok(())
 }
