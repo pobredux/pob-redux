@@ -6,6 +6,27 @@
   import { translateForRender } from "$lib/engine.svelte";
   import { logUntranslated } from "$lib/state/rulogger.svelte";
 
+  /** Approximated glyph width in em units (Geist variable sans-serif), shared with scripts/string-width-check.ts. */
+  function charWidthDev(ch: string): number {
+    const code = ch.codePointAt(0)!;
+    if (code >= 0x4e00 && code <= 0x9fff) return 1.0;
+    if (code >= 0x3400 && code <= 0x4dbf) return 1.0;
+    if (code >= 0xf900 && code <= 0xfaff) return 1.0;
+    if (code >= 0xac00 && code <= 0xd7af) return 1.0;
+    if (code >= 0x0400 && code <= 0x04ff) return 0.62;
+    if (code >= 0x0e00 && code <= 0x0e7f) return 0.66;
+    if (code <= 0x007f) return 0.52;
+    return 0.60;
+  }
+
+  /** Approximated line width in pixels at the given font size. */
+  function measureTextWidthDev(text: string | null | undefined, fontSize: number): number {
+    if (!text) return 0;
+    let width = 0;
+    for (const ch of text) width += charWidthDev(ch);
+    return width * fontSize;
+  }
+
   let {
     text,
     defaultColor = null,
@@ -57,6 +78,22 @@
   // In dual mode, skip the grey second line when there is no real translation
   // (i.e. the bridge fell back to the English original).
   const hasTrans = $derived(dual && transText && translated);
+
+  // Dev-only QA: warn when a rendered line is likely to overflow the sidebar/tooltip
+  // width limits (180px / 148px at ~13px font). Approximated from character widths;
+  // see scripts/string-width-check.ts for the same measurement logic.
+  $effect(() => {
+    if (!import.meta.env.DEV) return;
+    const devWidth = measureTextWidthDev(plain, 13);
+    const devLimit = 180; // sidebar/tooltip line limit
+    if (devWidth > devLimit) {
+      console.warn(
+        `[PobText] line likely overflows ${devLimit}px: ${Math.round(devWidth)}px — "${plain.slice(0, 60)}${
+          plain.length > 60 ? "…" : ""
+        }"`,
+      );
+    }
+  });
 </script>
 
 {#if targetLang !== "en" && transText && !dual}

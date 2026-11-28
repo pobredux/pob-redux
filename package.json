@@ -27,6 +27,7 @@
     "i18n:labels": "bun scripts/pob-labels.ts",
     "i18n:ru": "bun scripts/ru-translations.ts",
     "check:labels": "bun scripts/pob-labels.ts --check",
+    "string-width-check": "bun scripts/string-width-check.ts",
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },
   "dependencies": {
