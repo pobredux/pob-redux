@@ -58,6 +58,7 @@ export const ITEM_DUAL_MODE_LABEL: Record<ItemDualMode, string> = {
 const ITEM_LANGUAGE_KEY = "pob-redux-item-language";
 const ITEM_DUAL_KEY = "pob-redux-item-dual";
 const COMPACT_TOOLTIPS_KEY = "pob-redux-compact-tooltips";
+const COMPARISON_KEY = "pob-redux-comparison";
 
 /** Tags the OS may report that no shipped locale matches exactly. */
 const ALIASES: Record<string, Locale> = {
@@ -97,6 +98,8 @@ class LocaleStore {
   itemLanguage = $state<ItemLanguage>(baseLocale as Locale);
   itemLanguageDual = $state<ItemDualMode>("off");
   compactTooltips = $state<boolean>(false);
+  /** Currently compared equipped item (side-by-side tooltip comparison). */
+  comparisonTarget = $state<{ itemId: number; generation: number; rev: number } | null>(null);
 
   constructor() {
     let saved: string | null = null;
@@ -137,6 +140,17 @@ class LocaleStore {
         this.compactTooltips = savedCompact === "true";
       }
     } catch {}
+
+    // Restore comparison target from localStorage
+    try {
+      const saved = localStorage.getItem(COMPARISON_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.itemId === "number" && typeof parsed.generation === "number") {
+          this.comparisonTarget = { itemId: parsed.itemId, generation: parsed.generation, rev: parsed.rev ?? 0 };
+        }
+      }
+    } catch {}
   }
 
   set(preference: LocalePreference) {
@@ -167,6 +181,14 @@ class LocaleStore {
     this.compactTooltips = enabled;
     try {
       localStorage.setItem(COMPACT_TOOLTIPS_KEY, String(enabled));
+    } catch {}
+  }
+
+  setComparisonTarget(target: { itemId: number; generation: number; rev: number } | null) {
+    this.comparisonTarget = target;
+    try {
+      if (target) localStorage.setItem(COMPARISON_KEY, JSON.stringify(target));
+      else localStorage.removeItem(COMPARISON_KEY);
     } catch {}
   }
 

@@ -1504,6 +1504,7 @@
   "items_preview_slot": "Equip in slot",
   "items_preview_no_slot": "No compatible active slot. You can still add this item to the build unequipped.",
   "items_preview_action": "Preview item",
+  "items_compare_shift_hint": "Hold SHIFT to switch comparison slot",
   "items_customize": "Customize item",
   "items_quality": "Quality",
   "items_item_level": "Item level",

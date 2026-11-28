@@ -38,6 +38,7 @@
   import ItemDetailPane from "$lib/components/ItemDetailPane.svelte";
   import ItemTooltipBox from "$lib/components/ItemTooltipBox.svelte";
   import PobText from "$lib/components/PobText.svelte";
+  import { locale } from "$lib/state/locale.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
@@ -554,7 +555,7 @@
   }
 
   function slotTip(e: MouseEvent | FocusEvent | HTMLElement, slot: string, itemId: number) {
-    showTip(e, `s${slot}:${itemId}`, () => engine.itemTooltip({ itemId, slotName: slot }));
+    showTip(e, `s${slot}:${itemId}`, () => engine.itemTooltip({ itemId, slotName: slot }), itemId);
   }
 
   function slotOptions(slot: string) {
@@ -580,7 +581,7 @@
   }
 
   function itemTip(e: MouseEvent | FocusEvent | HTMLElement, id: number) {
-    showTip(e, `i${id}`, () => engine.itemTooltip({ itemId: id }));
+    showTip(e, `i${id}`, () => engine.itemTooltip({ itemId: id }), id);
   }
 
   function craftTip(anchor: HTMLElement, baseName: string) {
@@ -655,7 +656,7 @@
   // Beside the hovered row rather than under the pointer, so the row's own
   // buttons and the rows below stay visible.
   let tipRequest = 0;
-  function showTip(e: MouseEvent | FocusEvent | HTMLElement, key: string, fetch: () => Promise<Tooltip>) {
+  function showTip(e: MouseEvent | FocusEvent | HTMLElement, key: string, fetch: () => Promise<Tooltip>, compareItemId?: number) {
     clearTimeout(tipTimer);
     const request = ++tipRequest;
     tip = null;
@@ -677,10 +678,29 @@
         if (request !== tipRequest) return;
         tipCache.set(key, r);
         tip = { tt: r, x, y };
+        if (compareItemId !== undefined) {
+          void setComparisonFromItemId(compareItemId);
+        }
       } catch {
         if (request === tipRequest) tip = null;
       }
     }, 120);
+  }
+
+  /** After hovering an item, pick the equipped item in the same slot for side-by-side comparison. */
+  async function setComparisonFromItemId(itemId: number) {
+    try {
+      const items = (await engine.getItems()).items ?? [];
+      const hovered = items.find((i) => i.id === itemId);
+      const slot = hovered?.equippedSlot;
+      if (!slot) { locale.setComparisonTarget(null); return; }
+      const equipped = items.find((i) => i.equippedSlot === slot && i.id !== itemId);
+      if (equipped) {
+        locale.setComparisonTarget({ itemId: equipped.id, generation: 0, rev: 0 });
+      } else {
+        locale.setComparisonTarget(null);
+      }
+    } catch {}
   }
   function hideTip() {
     tipRequest++;
@@ -982,7 +1002,7 @@
           onempty={(slot) => findForSlot(slot)}
           onslotmenu={openSlotMenu}
           onactive={setSlotActive}
-          onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
+          onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }), id)}
           ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
           onleave={hideTip} />
         {#each gearSlots as s (s.slot)}

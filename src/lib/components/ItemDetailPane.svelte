@@ -17,6 +17,7 @@
     onedited,
     onmissing,
     children,
+    compareTarget,
   }: {
     itemId: number;
     generation: number;
@@ -28,6 +29,8 @@
     onedited?: () => void;
     onmissing?: () => void;
     children?: Snippet;
+    /** Equipped item to show side-by-side with this pane's tooltip. */
+    compareTarget?: { itemId: number; generation: number; rev: number };
   } = $props();
 
   let detail = $state<{ itemId: number; tt: Tooltip; customization: ItemCustomization } | null>(null);
@@ -114,7 +117,7 @@
 <div class="pane scroll-hint" {@attach scrollHint} bind:this={pane} onscroll={scroll.follow}>
   <div class="detailcontent">
     {#if detail?.itemId === itemId}
-      <ItemTooltipBox tt={detail.tt} />
+      <ItemTooltipBox tt={detail.tt} {compareTarget} />
       <ItemCustomizationControls
         data={detail.customization}
         target={{ itemId, generation }}

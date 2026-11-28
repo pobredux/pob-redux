@@ -1534,6 +1534,7 @@
   "items_preview_slot": "Надеть в ячейку",
   "items_preview_no_slot": "Нет подходящей активной ячейки. Вы всё равно можете добавить предмет в сборку, не надевая его.",
   "items_preview_action": "Предпросмотр предмета",
+  "items_compare_shift_hint": "Удерживайте SHIFT для смены ячейки сравнения",
   "items_customize": "Настроить предмет",
   "items_quality": "Качество",
   "items_item_level": "Уровень предмета",
