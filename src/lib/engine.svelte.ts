@@ -117,6 +117,10 @@ export function readTreeJson(version: string): Promise<string> {
   return invoke<string>("read_tree_json", { version });
 }
 
+export function readTreeKeywords(version: string): Promise<string | null> {
+  return invoke<string | null>("read_tree_keywords", { version });
+}
+
 export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
@@ -238,6 +242,22 @@ export function revealLogs(): Promise<string> {
   return invoke<string>("reveal_logs");
 }
 
+export interface LinkHandler {
+  scheme: "pob" | "pob2";
+  game: "poe1" | "poe2";
+  owner: "redux" | "other" | "none";
+  app: string | null;
+}
+
+/** Empty outside Windows, where the system decides which app opens links. */
+export function linkHandlers(): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("link_handlers");
+}
+
+export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
+}
+
 /** Opens an http(s) link in the user's browser. */
 export function openUrl(url: string): Promise<void> {
   return invoke<void>("open_link", { url });
@@ -325,7 +345,7 @@ export interface TradeResult {
   weight: number;
   /** Weighted mean of `stats`, in percent. */
   score: number | null;
-  stats: { label: string; stat: string; change: number }[];
+  stats: { label: string; stat: string; change: number; weight: number }[];
 }
 
 export interface TradeLive {
@@ -902,6 +922,12 @@ export interface SocketGroup {
   enabled: boolean;
   includeInFullDPS: boolean;
   slot: string | null;
+  /** False when the group sits in the inactive weapon set, which PoB skips. */
+  slotEnabled: boolean;
+  /** PoE1: the socket line of the item in `slot`; null in PoE2, for granted groups, or with no item there. */
+  itemSockets: { text: string | null; socketable: boolean; canOptimise: boolean } | null;
+  /** PoE1: the item's imbued support as it applies to this group; null in PoE2 and for granted groups. */
+  imbued: { name: string | null; gemId: string | null; color: string | null; editable: boolean } | null;
   source: string | null;
   /** How many copies of an item-granted group apply; null when the player socketed it. */
   groupCount: number | null;
@@ -927,6 +953,8 @@ export interface Skills {
   mainSocketGroup: number | null;
   skillSets: SkillSetInfo[];
   activeSkillSet: number | null;
+  /** PoE1: PoB's "Socketed in" choices with the item equipped in each; null in PoE2. */
+  socketSlots: { slot: string; label: string; item: string | null }[] | null;
 }
 
 export interface GemSearchRow {
@@ -1844,6 +1872,7 @@ export const engine = {
   socketNodes: (id: number, radiusIndex: number) =>
     call<{ id: number; radiusIndex: number | null; nodes: number[] }>("socket_nodes", { id, radiusIndex }),
   powerStats: () => call<{ stats: PowerStat[] }>("power_stats"),
+  powerStatValues: (stats: string[]) => call<{ values: Record<string, number | null> }>("power_stat_values", { stats }),
   treePower: (stat: string | null, maxDepth: number | null) => call<TreePower>("tree_power", { stat, maxDepth }),
   treePowerStart: (stat: string | null, maxDepth: number | null) =>
     call<{ done: boolean; progress: number }>("tree_power_start", { stat, maxDepth }),
@@ -1870,7 +1899,7 @@ export const engine = {
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
-  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean }) =>
+  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),
@@ -1891,6 +1920,9 @@ export const engine = {
   deleteSkillSet: (id: number) => call<Skills>("delete_skill_set", { id }),
   setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">>) =>
     call<Skills>("set_socket_group", { index, ...patch }),
+  /** PoE1: pass no gemId to remove it. */
+  setImbuedSupport: (index: number, gemId?: string) => call<Skills>("set_imbued_support", { index, gemId }),
+  optimiseSockets: (index: number) => call<Skills>("optimise_sockets", { index }),
   setGem: (
     groupIndex: number,
     gemIndex: number,
@@ -1908,7 +1940,14 @@ export const engine = {
   itemDbList: (opts: { db: ItemDbName; query?: string; type?: string; slot?: string; limit?: number; offset?: number }) =>
     call<{ items: ItemDbRow[]; total: number; offset: number; types: { type: string; count: number }[] }>("item_db_list", opts),
   statDifferences: (show?: boolean) => call<{ show: boolean }>("stat_differences", show === undefined ? undefined : { show }),
-  itemTooltip: (opts: { itemId?: number; db?: ItemDbName; name?: string; raw?: string; slotName?: string | false }) =>
+  itemTooltip: (opts: {
+    itemId?: number;
+    db?: ItemDbName;
+    name?: string;
+    raw?: string;
+    craft?: { type: string; baseName: string; rarity: string; title?: string };
+    slotName?: string | false;
+  }) =>
     call<Tooltip & { rarity: string | null }>("item_tooltip", opts),
   prepareItemPreview: (raw: string, generation: number, normalise: boolean) =>
     call<{ raw?: string }>("item_prepare_preview", { raw, generation, normalise }),

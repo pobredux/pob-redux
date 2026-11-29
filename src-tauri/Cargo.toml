@@ -44,6 +44,9 @@ tauri-plugin-log = "2"
 tokio = { version = "1", features = ["net", "rt", "sync", "macros", "process", "io-util", "time"] }
 cpal = "0.18"
 whisper-rs = { version = "0.16", features = ["log_backend"] }
+ptts = { version = "0.7", features = ["hf"] }
+rubato = "5.1"
+rustfft = "6"
 
 # The updater has no mobile target, so it is scoped to desktop.
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
@@ -58,6 +61,7 @@ open = "5"
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading"] }
+windows-registry = "0.6"
 
 [lints]
 workspace = true

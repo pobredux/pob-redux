@@ -1,12 +1,14 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { keepScroll } from "$lib/view-memory";
   import { tick } from "svelte";
   import { flip } from "svelte/animate";
   import { overviewLayout, type Column, type PanelId } from "$lib/state/overview-layout.svelte";
   import { sortDrag } from "$lib/sortable";
   import { engine, type BuildSummary, type ItemInfo, type SanityCheck, type SlotInfo, type Tooltip } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
-  import { ui, type Jump } from "$lib/state/ui.svelte";
+  import { type Jump } from "$lib/state/ui.svelte";
+  import { goTo } from "$lib/state/tabs.svelte";
   import { game } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
   import { ascendancyPlate, portraitPins, type TNode, type TreeModel } from "$lib/tree/model";
@@ -21,6 +23,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { calcBreakdownKey, type StatBreakdownRef } from "$lib/calc-breakdown";
   import { m } from "$lib/paraglide/messages";
+  import { formatNumber } from "$lib/i18n/format";
 
   const FIELDS = [
     "FullDPS", "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage", "AverageHit",
@@ -70,7 +73,7 @@
 
   const info = $derived(build.info);
   const n = (k: string) => stats[k] ?? 0;
-  const fmt = (v: number, digits = 0) => v.toLocaleString(undefined, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+  const fmt = (v: number, digits = 0) => formatNumber(v, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
   const headline = $derived.by(() => {
     for (const [k, label] of [["FullDPS", m.ov_dps()], ["CombinedDPS", m.ov_dps()], ["TotalDPS", m.ov_dps()], ["TotalDotDPS", m.ov_dot_dps()], ["AverageDamage", m.ov_average_damage()], ["AverageHit", m.ov_average_hit()]] as const) {
@@ -80,8 +83,7 @@
   });
 
   function go(view: ViewId, jump?: Jump) {
-    if (jump) ui.jump = jump;
-    build.view = view;
+    goTo(view, jump ?? null);
   }
 
   const ORDER: Record<string, number> = { active: 0, trigger: 1, meta: 2, persistent: 3, granted: 4 };
@@ -268,7 +270,7 @@
 {/snippet}
 
 {#if info}
-  <div class="page scroll-hint" {@attach scrollHint} class:sorting={dragging !== null} bind:this={pageEl}>
+  <div class="page scroll-hint" {@attach scrollHint} {@attach keepScroll("overview")} class:sorting={dragging !== null} bind:this={pageEl}>
     <div class="col" bind:this={colEls.left}>
       <section class="panel">
         <div class="hero">

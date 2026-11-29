@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { listen } from "@tauri-apps/api/event";
   import { readText } from "@tauri-apps/plugin-clipboard-manager";
@@ -20,10 +21,11 @@
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
+  import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
@@ -48,6 +50,9 @@
   let items = $state<ItemInfo[]>([]);
   let itemSets = $state<ItemSetInfo[]>([]);
   let selectedItem = $state<number | null>(null);
+  const memoryScope = buildScope();
+  let restoreItem = recall<number | null>("items:selected", memoryScope) ?? null;
+  onDestroy(() => remember("items:selected", memoryScope, selectedItem));
   let squire = $state<SquireState | null>(null);
   let doll = $state<"character" | "squire" | "wickerman">("character");
   const squireOffered = $derived(game.current === "poe2" && (ui.squirePreview || !!squire?.present));
@@ -443,6 +448,8 @@
       items = i.items;
       itemSets = sets.itemSets;
       squire = sq;
+      if (restoreItem != null && items.some((it) => it.id === restoreItem)) selectedItem = restoreItem;
+      restoreItem = null;
     });
     return () => { live = false; };
   });
@@ -575,10 +582,15 @@
     showTip(e, `i${id}`, () => engine.itemTooltip({ itemId: id }));
   }
 
+  function craftTip(anchor: HTMLElement, baseName: string) {
+    const craft = { type: craftType, baseName, rarity: craftRarity, title: craftTitle };
+    const slotName = craftSlot ?? undefined;
+    showTip(anchor, `c${craftType}:${baseName}:${craftRarity}:${craftTitle}:${slotName ?? ""}`, () => engine.itemTooltip({ craft, slotName }));
+  }
+
   function openSquireSkill() {
     if (squire?.group == null) return;
-    ui.jump = { view: "skills", group: squire.group };
-    build.view = "skills";
+    goTo("skills", { view: "skills", group: squire.group });
   }
 
   function setSlotActive(slot: string, active: boolean) {
@@ -618,7 +630,7 @@
   let dbSearchEl = $state<HTMLInputElement>();
   function onKey(e: KeyboardEvent) {
     if (e.defaultPrevented) return;
-    if (modKey(e) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
       e.preventDefault();
       dbSearchEl?.focus();
       dbSearchEl?.select();
@@ -628,12 +640,12 @@
     if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="dialog"]')) return;
     if (document.querySelector('[aria-modal="true"]')) return;
     if (editOpen || craftOpen || traderOpen || buySimilarFor != null || confirm.current) return;
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "v") {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "v") {
       e.preventDefault();
       if (!e.repeat) void pasteItem();
       return;
     }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "d" && statDiff !== null) {
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "d" && statDiff !== null) {
       e.preventDefault();
       void setStatDiff(!statDiff);
     }
@@ -887,7 +899,7 @@
     <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
     <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
     <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={m.items_paste_hint()}>{m.items_paste()}</button>
-    <button class="btn sm ghost" title={m.items_trader_title()} onclick={() => openTrader(null)}>{m.items_trader()}</button>
+    <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
     {#if statDiff !== null}
       <span class="vr"></span>
       <label class="chk small" title={m.items_stat_diff_title()}>
@@ -962,7 +974,7 @@
         <p class="sqnote">{m.squire_note()}</p>
       </div>
       {:else}
-      <div class="scroll scroll-hint" {@attach scrollHint}>
+      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:equipment")}>
         <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
           targetSlot={preview ? previewSlot : selectedItem == null ? dbSlot : null}
           onselect={(id) => selectItem(selectedItem === id ? null : id)}
@@ -991,7 +1003,7 @@
     <section class="col" bind:this={listCol}>
       {@render grip("list")}
       <div class="panel-head"><span class="label">{m.items_in_build()}</span><span class="dim num">{items.length}</span></div>
-      <div class="scroll scroll-hint" {@attach scrollHint}>
+      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:list")}>
         {#each items as it (it.id)}
           <div
             class="item"
@@ -1113,7 +1125,7 @@
           <button class="mini x" title={m.items_db_clear_slot()} aria-label={m.items_db_clear_slot()} onclick={() => (dbSlot = null)}>✕</button>
         </div>
       {/if}
-      <div class="scroll scroll-hint" {@attach scrollHint}>
+      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:side")}>
         {#if sharedTab}
           {#each sharedRows as it (it.index)}
             <div
@@ -1198,6 +1210,7 @@
             options={(craftData?.bases[craftType] ?? []).map((b) => ({ value: b.name, label: b.subType ? `${b.name} (${b.subType})` : b.name }))}
             label={m.items_base()}
             onchange={(b) => (craftBase = b)}
+            onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
           />
         </div>
         <div class="crow">

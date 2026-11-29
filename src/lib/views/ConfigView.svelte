@@ -1,12 +1,13 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { keepScroll } from "$lib/view-memory";
   import { engine, type ConfigOption, type ConfigState, type CustomModBlock } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import { stripPobText } from "$lib/pobtext";
   import { untrack } from "svelte";
   import { ui } from "$lib/state/ui.svelte";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
@@ -174,7 +175,7 @@
 
   let filterEl = $state<HTMLInputElement>();
   function onKey(e: KeyboardEvent) {
-    if (modKey(e) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f") {
       e.preventDefault();
       filterEl?.focus();
       filterEl?.select();
@@ -250,7 +251,7 @@
       {/if}
     </span>
   </div>
-  <div class="scroll scroll-hint" {@attach scrollHint}>
+  <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("config")}>
     <section class="card custom">
       <button class="chead" aria-expanded={!collapsed.has("__custom")} onclick={() => toggle("__custom")}>
         <span class="caret" class:open={!collapsed.has("__custom")}>▸</span>

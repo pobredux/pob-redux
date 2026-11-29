@@ -14,8 +14,9 @@ macOS.
   switching restarts the engine and asks first if the build has unsaved changes), the tabs,
   **Search** (Ctrl+K), the **Settings** gear (Ctrl+,), and the window buttons.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
-  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, the main-skill switcher,
-  then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
+  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, the main-skill switcher
+  and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
+  beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown.
 - **Status bar** at the bottom: engine state, worker count, PoB version, the MCP port when the
@@ -28,6 +29,14 @@ macOS.
 All tabs exist in both games. Everything except Builds is disabled until a build is open.
 Ctrl+1 to Ctrl+9 open Builds, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
 Overview and Compare have no shortcut. Ctrl+Tab cycles tabs.
+
+Any tab except Builds can move to its own window: drag it out of the title bar and drop it, or
+right-click it and choose **Open in new window**. The window shows only that tab, without the
+sidebar, and stays in step with every other window. Its tab in the main window shows a small arrow;
+clicking it brings the window forward, and right-click offers **Show window** and **Dock in the main
+window**. The window's dock button (or closing it) puts the tab back. Torn-off windows reopen where
+they were on the next start. In a torn-off window Ctrl+S saves and Ctrl+Z and Ctrl+Y undo and redo
+the tree.
 
 ### Builds
 
@@ -75,8 +84,12 @@ them. "Reset layout" restores the panels.
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
-- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc clears,
-  Ctrl+Z and Ctrl+Y undo and redo on this tab.
+- Keywords: underlined words in a node tooltip are the game's keywords. Hold Alt over a node to keep
+  its tooltip in place, then hover an underlined word to read the game's definition; definitions
+  link further. Click a word to pin its definition; pinned ones stay after Alt is released, drag
+  by their title, and close with their X or Esc. Only the current tree version of each game has them.
+- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc closes
+  pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
 - The toolbar can dock at the bottom. In PoE2, Settings, Appearance has "Ascendancy in the tree
   center".
 
@@ -85,13 +98,22 @@ them. "Reset layout" restores the panels.
 The skill set dropdown and its actions, **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
 socket groups (set the main skill, reorder, right-click or Delete to remove). The right side edits
-the selected group: label, Full DPS and Enabled checkboxes, and the gem table. The gem adder
-("Add a gem…") has a **DPS** button that scores each support for the selected skill.
+the selected group: label, Full DPS and Enabled checkboxes, the skill's options (skill part, stages,
+minion, minion skill), and the gem table. For Raise Spectre (and Companion in PoE2) the **Minion**
+row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
+from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
+in the library. The gem adder
+("Add a gem…") has a **DPS** button that scores each support for the selected skill. In PoE1 a row
+under the label sets **Socketed in** (the item the group's gems sit in, so they get its "socketed
+gems" modifiers), shows that item's sockets with an **Optimise sockets** button that recolours them
+to fit the gems, and picks the item's **Imbued support** (one per item; set Socketed in first).
 
 ### Items
 
 - Toolbar: item set dropdown, weapon set I or II, **Craft item…**, **New item from text**, **Paste
-  item** (Ctrl+V), **Trader…**, **Stat differences** (Ctrl+D).
+  item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
+- Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
+  what equipping it would change.
 - Column 1, Equipment: every slot with a picker; the magnifier is **Buy similar**; right-click a slot
   for Add unique, Add template, Craft item… and Remove from slot. Sub-tabs Squire (PoE2) and
   Wickerman appear only when the build uses them.
@@ -152,15 +174,26 @@ into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
   Delirium), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
   "Always show tabs as icons", and in PoE2 "Ascendancy in the tree center".
 - **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the
-  Builds tab still offers the last build under Unsaved session.
+  Builds tab still offers the last build under Unsaved session. On Windows, "Open PoE1 build links
+  (pob://)" and "Open PoE2 build links (pob2://)" choose whether those links open in PoB Redux; each
+  row says which app opens them now. Turning one off gives the links back to the app that had them
+  before, or to Path of Building if it is installed. The installer never takes these links from
+  another app, and uninstalling gives them back the same way.
 - **Numbers and defaults**: thousands and decimal separators, default gem quality, default level
   for new builds, default affix roll.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
-  Kimi Code, OpenCode, Antigravity, or Ollama on this computer), sign in, pick models, and "Ask
-  before each change".
+  Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
+  as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
+  provider has an on/off switch; the app never starts a provider that is off and shows it as Off. Ollama
+  and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
+  (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client.
-- **Experimental**: decision models, voice input (speech is turned into text on this computer),
+- **Experimental**: decision models, voice input (speech is turned into text on this computer, with
+  a choice of Whisper speech models and, for the multilingual ones, the language you speak), the
+  "Hey Redux" **Wake word** with **Your voice** (a two-minute setup: say it eight times, read a
+  paragraph, say it three more), **Read answers aloud** with a downloadable Phonon voice and a
+  voice picker,
   "Open trade searches in the app", and the Squire panel.
 - **Updates**: version, **Check for updates**, then Update and Restart. The app also checks once
   shortly after start.
@@ -170,17 +203,35 @@ into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
 
 Opened with the status bar icon, Ctrl+L or Search. It sits on the right; drag its edge to resize,
 or **Pop out** to its own window. It runs on the user's own plan with the provider chosen in
-Settings, Assistant. The header has the thread list (search, pin, rename, delete) and a new-thread
-button. The composer has the model picker, reasoning effort, speed, and **Auto** or **Supervised**
+Settings, Assistant. A thread sidebar runs down the panel's left edge: a new-thread button and one
+coloured icon per thread, two letters from its title. The sidebar button at its top shows the thread titles
+with search, pin, rename and delete. In a wide panel or window the titles stay beside the chat; in a
+narrow one they open over it. Right-click a thread for Pin, Rename and Delete. Ctrl+N starts a
+thread, Ctrl+Shift+[ and ] switch threads. Each reply is headed by the model that wrote it. The
+composer has the model picker, reasoning effort, speed, and **Auto** or **Supervised**
 for changes; Supervised asks before each change. Every web lookup asks first. After a reply that
 changed the build, a bar shows the stat changes with **Keep** and **Undo**. Enter sends,
-Shift+Enter adds a line, "/" lists the tools.
+Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
+while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
+"Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
+ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
+is on, and each reply has a read-aloud button once the Phonon voice is downloaded.
 
 ## Trade
 
-- **Trader…** on the Items tab searches upgrades for every slot, weighted by the build. Live prices
+- **Trader** on the Items tab searches upgrades for every slot, weighted by the build. Live prices
   and whispers need **Sign in with Path of Exile** with trade permission; without it the Trader
   still builds the search links.
+- **Weight set** loads a set of stat weights: the starter sets Damage, Defence and Balanced, or
+  one saved with **Save as**. **Delete** removes a saved set. Saved sets are kept per game. The
+  **Weigh by** box lists the weights two per row; each shows the build's current value of that stat
+  under **Now**, and after **Import** the value before and after. **Add stat** is the last cell of
+  the box. Clicking the **Weigh by** or **Slots** header collapses that box to one line, and the
+  Trader remembers it. **Find all slots** opens the slot list again.
+- Each slot lists its top three listings with price, score and the change in every weighted
+  stat; **Show N more** lists the rest. Clicking a listing's stat changes opens how each weight
+  adds up to the score. Clicking the name picks the listing for the total. **Import** and
+  **Whisper** (or **Open listing**) act on that listing.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
   dialog with league, listing status and the item's mods to tick, then **Open search**.
 - Searches open in the browser, or in an app window when Settings, Experimental, "Open trade

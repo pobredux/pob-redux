@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { keepScroll } from "$lib/view-memory";
   import { tick, untrack } from "svelte";
   import { flip } from "svelte/animate";
   import { sortDrag } from "$lib/sortable";
@@ -8,7 +9,7 @@
   import { engine, type CalcEffect, type CalcRow, type CalcSection, type CalcSkillSelection, type CalcSubSection } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { game } from "$lib/state/game.svelte";
   import { statusEffectArtUrls } from "$lib/item-art";
@@ -20,6 +21,7 @@
   import { calcBreakdownKey, type CalcBreakdownRef } from "$lib/calc-breakdown";
   import { CHARGE_COLOURS, ROW_COLOURS } from "$lib/calc-colours";
   import { m } from "$lib/paraglide/messages";
+  import { formatNumber } from "$lib/i18n/format";
 
   let actor = $state<"player" | "minion">("player");
 
@@ -32,7 +34,7 @@
   const rowShown = (sec: CalcSection, sub: CalcSubSection, row: CalcRow) => !needle || sectionHit(sec) || hit(sub.label) || hit(row.label);
 
   function onKey(e: KeyboardEvent) {
-    if (modKey(e) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f") {
       e.preventDefault();
       searchEl?.focus();
       searchEl?.select();
@@ -276,7 +278,7 @@
     if (magnitude >= 1_000_000_000) return compact(1_000_000_000, "b");
     if (magnitude >= 1_000_000) return compact(1_000_000, "m");
     if (magnitude >= 1_000) return compact(1_000, "k");
-    return Math.round(value).toLocaleString("en-US");
+    return formatNumber(Math.round(value));
   }
 
   function compactHitDamage(text: string) {
@@ -462,7 +464,7 @@
   </div>
 
   <div class="body">
-      <div class="cards scroll-hint" {@attach scrollHint} class:sorting={sorting !== null} bind:this={cardsEl}>
+      <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
         {#if effects.length > 0}
           <div class="effectbar" role="list">
             {#each effects as effect (`${effect.kind}:${effect.name}`)}

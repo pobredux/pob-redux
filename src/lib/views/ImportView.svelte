@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { keepScroll } from "$lib/view-memory";
   import { onMount } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
@@ -50,8 +51,9 @@
   import Icon from "$lib/components/Icon.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
+  import { formatDate, formatDateTime } from "$lib/i18n/format";
 
   let { paths }: { paths: AppPaths | null } = $props();
 
@@ -61,7 +63,7 @@
   let filter = $state("");
   let filterEl = $state<HTMLInputElement>();
   function onFindKey(e: KeyboardEvent) {
-    if (!modKey(e) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "f" || document.querySelector('[aria-modal="true"]')) return;
+    if (!modKey(e) || e.shiftKey || e.altKey || shortcutKey(e).toLowerCase() !== "f" || document.querySelector('[aria-modal="true"]')) return;
     e.preventDefault();
     filterEl?.focus();
     filterEl?.select();
@@ -853,10 +855,10 @@
 
   function fmtDate(t: number) {
     const d = new Date(t * 1000);
-    return d.toLocaleDateString(undefined, { year: "2-digit", month: "short", day: "numeric" });
+    return formatDate(d, { year: "2-digit", month: "short", day: "numeric" });
   }
   function fmtTime(ms: number) {
-    return new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    return formatDateTime(ms, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
   }
 </script>
 
@@ -960,7 +962,7 @@
       <button class="btn sm" onclick={() => (newFolder = "")}>{m.import_new_folder()}</button>
       <button class="btn sm primary" onclick={() => build.newBuild().then((r) => r && (ui.newBuildOpen = true))} disabled={build.busy > 0}>{m.import_new_build()}</button>
     </div>
-    <div class="list scroll-hint" {@attach scrollHint}>
+    <div class="list scroll-hint" {@attach scrollHint} {@attach keepScroll("builds", false)}>
       {#if welcome}
         <div class="welcome">
           <div class="whead">
