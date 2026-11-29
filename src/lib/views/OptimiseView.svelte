@@ -404,7 +404,18 @@
 </div>
 
 {#if buyFor}
-  <BuySimilarDialog target={{ raw: buyFor.raw, slot: buyFor.slot }} onclose={() => (buyFor = null)} />
+  {@const w = opt.result?.weights}
+  <BuySimilarDialog
+    target={{ raw: buyFor.raw, slot: buyFor.slot }}
+    weights={w
+      ? [
+          { stat: "FullDPS", weightMult: w.dps, label: m.opt_stat_dps() },
+          { stat: "Life", weightMult: w.life, label: m.opt_stat_life() },
+          { stat: "TotalEHP", weightMult: w.ehp, label: m.opt_stat_ehp() },
+        ].filter((x) => x.weightMult > 0)
+      : null}
+    onclose={() => (buyFor = null)}
+  />
 {/if}
 
 <style>

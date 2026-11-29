@@ -431,7 +431,7 @@ export interface WeightedTradeLinkOptions {
   item_text: string;
   slot: string;
   league: string;
-  max_price: number;
+  max_price?: number;
   currency: string;
   realm?: "pc" | "xbox" | "sony" | "poe2";
   stat_weights?: TradeWeight[];

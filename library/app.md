@@ -234,7 +234,9 @@ is on, and each reply has a read-aloud button once the Phonon voice is downloade
   adds up to the score. Clicking the name picks the listing for the total. **Import** and
   **Whisper** (or **Open listing**) act on that listing.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
-  dialog with league, listing status and the item's mods to tick, then **Open search**.
+  dialog with league, listing status and the item's mods to tick, then **Open search**. From an
+  Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
+  Life and Effective HP weights and an optional max price; **Exact mods** is the tick-list search.
 - Searches open in the browser, or in an app window when Settings, Experimental, "Open trade
   searches in the app" is on.
 

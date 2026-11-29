@@ -686,6 +686,12 @@
   "buy_no_mods": "This item has no mods to search for.",
   "buy_open": "Open search",
   "buy_opened": "Opened in your browser. The link is on your clipboard too.",
+  "buy_mode_weighted": "Weighted by build",
+  "buy_mode_exact": "Exact mods",
+  "buy_max_price": "Max price",
+  "buy_any_price": "Any",
+  "buy_weighs": "Weighs:",
+  "buy_weighted_hint": "Path of Building weighs each mod by what it adds to your build. The trade site then lists items whose weighted sum is at least half of this item's. Lower that minimum on the site to see more items.",
 
   "party_import_placeholder": "Support build's share code or link (exported with 'Export support' enabled)",
   "party_fetching": "Fetching…",
