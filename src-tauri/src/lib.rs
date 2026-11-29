@@ -1280,12 +1280,25 @@ pub fn run() {
     diagnostics::install_panic_hook();
     pob_engine::install_tls_provider();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(diagnostics::log_plugin())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
-        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_process::init());
+    // Registered on the builder: Tauri creates the main window before setup runs.
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::new()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::POSITION
+                    | tauri_plugin_window_state::StateFlags::SIZE
+                    | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+            )
+            .with_filter(|label| label == "main")
+            .build(),
+    );
+    builder
         .register_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .setup(|app| {
