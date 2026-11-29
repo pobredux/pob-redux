@@ -29,11 +29,16 @@ permissions:
   contents: write
   actions: read
 
+env:
+  POLICY: ${{ inputs.signing-policy != 'none' && inputs.signing-policy || '' }}
+
 jobs:
-  windows:
+  build:
     runs-on: windows-latest
-    env:
-      POLICY: ${{ inputs.signing-policy != 'none' && inputs.signing-policy || '' }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      installer: ${{ steps.version.outputs.installer }}
+      app-artifact: ${{ steps.app.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -110,7 +115,7 @@ jobs:
         run: |
           version=$(bun -e "console.log(require('./src-tauri/tauri.conf.json').version)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "installer=out/PoB.Redux_${version}_x64-setup.exe" >> "$GITHUB_OUTPUT"
+          echo "installer=PoB.Redux_${version}_x64-setup.exe" >> "$GITHUB_OUTPUT"
           if [ -n "$POLICY" ] && [ -z "$TOKEN" ]; then
             echo "::error::Signing policy $POLICY needs the SIGNPATH_API_TOKEN secret"
             exit 1
@@ -135,15 +140,22 @@ jobs:
             await Bun.write(file, bytes);
           "
 
-      - name: Upload the unsigned app for SignPath
-        if: env.POLICY != ''
-        id: unsigned-app
+      - name: Upload the unsigned app
+        id: app
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-app
           path: target/release/pob-redux.exe
           if-no-files-found: error
+          overwrite: true
 
+  # Release signing waits for a manual approval, so a missed one re-runs this job instead of the Rust build.
+  bundle:
+    needs: build
+    runs-on: windows-latest
+    outputs:
+      installer-artifact: ${{ steps.installer.outputs.artifact-id }}
+    steps:
       - name: Sign the app
         if: env.POLICY != ''
         uses: signpath/github-action-submit-signing-request@v3
@@ -153,16 +165,62 @@ jobs:
           project-slug: pob-redux
           signing-policy-slug: ${{ env.POLICY }}
           artifact-configuration-slug: app
-          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          github-artifact-id: ${{ needs.build.outputs.app-artifact }}
           wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: signed/app
+          output-artifact-directory: ${{ runner.temp }}/signed-app
           parameters: |
-            version: "${{ steps.version.outputs.version }}"
+            version: "${{ needs.build.outputs.version }}"
+
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Read pinned PoB commits
+        id: pin
+        shell: bash
+        run: |
+          pin() { awk -v s="[$1]" '$0 == s {f=1; next} /^\[/ {f=0} f && /^commit/' pob-sync.toml | cut -d'"' -f2; }
+          echo "commit=$(pin poe2)" >> "$GITHUB_OUTPUT"
+          echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
+
+      - name: Restore vendored Path of Building
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            src-tauri/resources/pob
+            src-tauri/resources/pob1
+            src-tauri/resources/pob1-data
+          key: pob-${{ runner.os }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.commit1 }}-${{ hashFiles('crates/pob-sync/**/*.rs', 'crates/pob-sync/Cargo.toml', 'pob-sync.toml', 'patches/**', 'trees/**') }}
+          fail-on-cache-miss: true
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Cache bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+      - uses: dtolnay/rust-toolchain@stable
+
+      - run: bun install --frozen-lockfile
 
       - name: Use the signed app
         if: env.POLICY != ''
-        shell: bash
-        run: cp signed/app/pob-redux.exe target/release/pob-redux.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force target/release | Out-Null
+          Copy-Item "$env:RUNNER_TEMP/signed-app/pob-redux.exe" target/release/pob-redux.exe
+
+      - name: Use the unsigned app
+        if: env.POLICY == ''
+        uses: actions/download-artifact@v8
+        with:
+          name: unsigned-app
+          path: target/release
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
 
       - name: Build the installer
         env:
@@ -173,21 +231,27 @@ jobs:
       - name: Name the installer as the release does
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-          INSTALLER: ${{ steps.version.outputs.installer }}
+          VERSION: ${{ needs.build.outputs.version }}
+          INSTALLER: ${{ needs.build.outputs.installer }}
         run: |
           mkdir -p out
-          cp "target/release/bundle/nsis/PoB Redux_${VERSION}_x64-setup.exe" "$INSTALLER"
+          cp "target/release/bundle/nsis/PoB Redux_${VERSION}_x64-setup.exe" "out/$INSTALLER"
 
-      - name: Upload the unsigned installer for SignPath
-        if: env.POLICY != ''
-        id: unsigned-installer
+      - name: Upload the unsigned installer
+        id: installer
         uses: actions/upload-artifact@v7
         with:
           name: unsigned-installer
-          path: ${{ steps.version.outputs.installer }}
+          path: out/${{ needs.build.outputs.installer }}
           if-no-files-found: error
+          overwrite: true
 
+  publish:
+    needs: [build, bundle]
+    runs-on: windows-latest
+    env:
+      INSTALLER: out/${{ needs.build.outputs.installer }}
+    steps:
       - name: Sign the installer
         if: env.POLICY != ''
         uses: signpath/github-action-submit-signing-request@v3
@@ -197,24 +261,49 @@ jobs:
           project-slug: pob-redux
           signing-policy-slug: ${{ env.POLICY }}
           artifact-configuration-slug: installer
-          github-artifact-id: ${{ steps.unsigned-installer.outputs.artifact-id }}
+          github-artifact-id: ${{ needs.bundle.outputs.installer-artifact }}
           wait-for-completion-timeout-in-seconds: 7200
-          output-artifact-directory: signed/installer
+          output-artifact-directory: ${{ runner.temp }}/signed-installer
           parameters: |
-            version: "${{ steps.version.outputs.version }}"
+            version: "${{ needs.build.outputs.version }}"
+
+      # Cone mode always checks out the root files, which is all bun install needs.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          sparse-checkout: .github
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Cache bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+
+      - run: bun install --frozen-lockfile
 
       - name: Use the signed installer
         if: env.POLICY != ''
-        shell: bash
-        env:
-          INSTALLER: ${{ steps.version.outputs.installer }}
-        run: cp "signed/installer/$(basename "$INSTALLER")" "$INSTALLER"
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP "signed-installer/$(Split-Path -Leaf $env:INSTALLER)") $env:INSTALLER
+
+      - name: Use the unsigned installer
+        if: env.POLICY == ''
+        uses: actions/download-artifact@v8
+        with:
+          name: unsigned-installer
+          path: out
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
 
       - name: Check the installer and the app inside it carry intact signatures
         if: env.POLICY != ''
         shell: pwsh
-        env:
-          INSTALLER: ${{ steps.version.outputs.installer }}
         run: |
           7z e $env:INSTALLER -oinside pob-redux.exe -r -y | Out-Null
           foreach ($f in $env:INSTALLER, 'inside/pob-redux.exe') {
@@ -229,8 +318,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          VERSION: ${{ steps.version.outputs.version }}
-          INSTALLER: ${{ steps.version.outputs.installer }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: bun run tauri signer sign --app-version "$VERSION" "$INSTALLER"
 
       - name: Upload to the draft release
@@ -239,7 +327,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ inputs.ref }}
-          INSTALLER: ${{ steps.version.outputs.installer }}
         run: gh release upload "$TAG" "$INSTALLER" "$INSTALLER.sig" --clobber -R "$GITHUB_REPOSITORY"
 
       - name: Keep the installer as a workflow artifact
