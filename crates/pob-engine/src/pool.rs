@@ -4,6 +4,7 @@
 //! engine's build by XML before a scatter, and are dropped again once the
 //! pool goes idle.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -21,6 +22,10 @@ pub struct EnginePool {
     /// sync so a second caller with the same build waits and then skips.
     synced_xml: Mutex<Option<String>>,
     last_used: Mutex<Instant>,
+    /// Cached tree_power results keyed by (build_rev, stat, max_depth).
+    /// Invalidated whenever the build revision changes.
+    /// max_depth is stored as its string form because f64 is not Hash/Eq.
+    power_scan_cache: Mutex<HashMap<(u64, String, Option<String>), Value>>,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -38,6 +43,7 @@ impl EnginePool {
             workers: Mutex::new(Vec::new()),
             synced_xml: Mutex::new(None),
             last_used: Mutex::new(Instant::now()),
+            power_scan_cache: Mutex::new(HashMap::new()),
         }
     }
 
@@ -294,6 +300,11 @@ pub fn power_scan(engine: &EngineHandle, pool: &EnginePool, stat: Option<&str>, 
 }
 
 /// `power_scan`, calling `progress(done, total)` as each chunk of nodes is scored.
+///
+/// Results are cached in `pool` keyed by `(build_rev, stat, max_depth)` so that
+/// switching between specs of the same build reuses the previous calculation
+/// instead of re-scoring every node. The cache is invalidated automatically when
+/// `build_rev` changes (e.g. after a tree or equipment edit).
 pub fn power_scan_with(
     engine: &EngineHandle,
     pool: &EnginePool,
@@ -301,6 +312,27 @@ pub fn power_scan_with(
     max_depth: Option<f64>,
     progress: &(dyn Fn(usize, usize) + Sync),
 ) -> Result<Value> {
+    // Read the build revision from Lua so the cache key changes whenever the
+    // build itself changes (new tree, new items, new levels, etc.).
+    let build_rev = engine
+        .call("get_build", Value::Null)
+        .and_then(|v| v.result.get("rev").and_then(Value::as_u64).ok_or_else(|| Error::Other("build rev missing".into())))
+        .unwrap_or(0);
+    let key = (
+        build_rev,
+        stat.unwrap_or_default().to_string(),
+        max_depth.map(|d| d.to_string()),
+    );
+
+    // Cache hit: return the stored result without touching Lua or the pool.
+    {
+        let cache = pool.power_scan_cache.lock().unwrap();
+        if let Some(cached) = cache.get(&key) {
+            return Ok(cached.clone());
+        }
+    }
+
+    // Cache miss: run the full calculation through Lua + the worker pool.
     let part = engine
         .call("tree_power_partition", serde_json::json!({ "stat": stat, "maxDepth": max_depth }))?
         .result;
@@ -334,6 +366,13 @@ pub fn power_scan_with(
     if let Ok(m) = engine.call("mem", Value::Null) {
         log::info!("power scan: main engine heap {} MB", m.result.get("mb").and_then(Value::as_u64).unwrap_or(0));
     }
+
+    // Store the result in the cache for the next call with the same key.
+    {
+        let mut cache = pool.power_scan_cache.lock().unwrap();
+        cache.insert(key, applied.clone());
+    }
+
     Ok(applied)
 }
 
