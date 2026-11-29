@@ -292,7 +292,7 @@ fn defs_poe2() -> Vec<ToolDef> {
         rw(
             "save_build",
             "Save the open build to disk as PoB XML. Uses the build's own file unless `path` is given.",
-            obj(json!({ "path": prop("string", "Absolute path of the .xml file to write (optional)") }), &[]),
+            obj(json!({ "path": prop("string", "Absolute .xml path in the builds folder (optional)") }), &[]),
         ).no_output_schema(),
         ro(
             "export_build",
@@ -1131,7 +1131,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         }
         "save_build" => {
             let params = match arg_str(args, "path") {
-                Some(p) => json!({ "path": p }),
+                Some(p) => {
+                    let root = {
+                        use tauri::Manager;
+                        ctx.app.state::<crate::AppState>().builds_dir()
+                    };
+                    crate::ensure_build_target_in_builds(&root, Path::new(p.trim())).map_err(ToolError::Failed)?;
+                    json!({ "path": p.trim() })
+                }
                 None => Value::Null,
             };
             Ok((ctx.call("save_build_file", params)?, true))

@@ -707,6 +707,20 @@ fn ensure_in_builds(root: &Path, path: &Path) -> Result<(), String> {
     }
 }
 
+pub(crate) fn ensure_build_target_in_builds(root: &Path, path: &Path) -> Result<(), String> {
+    if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("xml")) {
+        return Err(format!("{}: a build file must end in .xml", path.display()));
+    }
+    if !path.is_absolute() || path.components().any(|c| c == std::path::Component::ParentDir) {
+        return Err(format!("{}: give a full path without ..", path.display()));
+    }
+    if path.exists() {
+        return ensure_in_builds(root, path);
+    }
+    let existing = path.ancestors().skip(1).find(|a| a.exists()).ok_or_else(|| format!("{}: no such folder", path.display()))?;
+    ensure_in_builds(root, existing)
+}
+
 fn safe_name(name: &str) -> Result<&str, String> {
     let name = name.trim();
     if name.is_empty() || name.contains(['/', '\\', ':', '*', '?', '"', '<', '>', '|']) || name == "." || name == ".." {
@@ -1479,8 +1493,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::rename_folder;
-    use std::path::PathBuf;
+    use super::{ensure_build_target_in_builds, rename_folder};
+    use std::path::{Path, PathBuf};
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("pob-redux-test-{name}-{}", std::process::id()));
@@ -1519,5 +1533,24 @@ mod tests {
         assert!(rename_folder(&root, "a", "../escape").is_err());
         assert!(rename_folder(&root, "a", " ").is_err());
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn build_targets_stay_in_the_builds_folder() {
+        let base = scratch("target");
+        let root = base.join("Builds");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("old.xml"), "<PathOfBuilding/>").unwrap();
+        std::fs::write(base.join("outside.xml"), "<PathOfBuilding/>").unwrap();
+        assert!(ensure_build_target_in_builds(&root, &root.join("old.xml")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &root.join("new.xml")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &root.join("leagues/new/a.XML")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &base.join("outside.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &base.join("elsewhere/new.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &root.join("missing/../../escape.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &root.join("notes.txt")).is_err());
+        assert!(ensure_build_target_in_builds(&root, Path::new("Builds/relative.xml")).is_err());
+        assert!(!root.join("new.xml").exists() && !root.join("leagues").exists());
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }
