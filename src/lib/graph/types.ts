@@ -438,7 +438,7 @@ export interface ChainReaction {
 }
 
 export const DAMAGE_TYPES = ["Physical", "Fire", "Cold", "Lightning", "Chaos"] as const;
-export const CHAIN_KINDS = ["self_feed", "enabler", "graft", "bridge", "reaction"] as const;
+export const CHAIN_KINDS = ["self_feed", "enabler", "graft", "bridge", "reaction", "kit", "combo"] as const;
 export const CONSTRAINT_CHOICES = ["one_button", "no_cast", "no_cast:strict", "no_minions"] as const;
 
 export function defaultRequirements(): GraphRequirements {

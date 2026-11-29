@@ -80,6 +80,8 @@
     graft: m.graph_kind_graft(),
     bridge: m.graph_kind_bridge(),
     reaction: m.graph_kind_reaction(),
+    kit: m.graph_kind_kit(),
+    combo: m.graph_kind_combo(),
   });
 
   function reactionLines(c: GraphChain): string[] {

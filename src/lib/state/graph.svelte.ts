@@ -4,8 +4,11 @@ import { CHAIN_KINDS, defaultRequirements, type ChainBuildResult, type ChainJob,
 const REQ_KEY = "pob-redux:graph-requirements";
 const DOC_KEY = "pob-redux:graph-doc";
 
-/** The kinds that existed before "reaction". A saved filter with all four meant "every kind". */
-const FIRST_KINDS = ["self_feed", "enabler", "graft", "bridge"];
+/** The kinds of each earlier version. A saved filter with all the kinds of its day meant "every kind". */
+const KIND_ERAS = [
+  ["self_feed", "enabler", "graft", "bridge"],
+  ["self_feed", "enabler", "graft", "bridge", "reaction"],
+];
 
 /**
  * Saved chain kinds, read again against today's list: unknown kinds are dropped, and a filter that had every kind
@@ -14,7 +17,7 @@ const FIRST_KINDS = ["self_feed", "enabler", "graft", "bridge"];
 export function savedKinds(saved: unknown): string[] {
   const known: readonly string[] = CHAIN_KINDS;
   const kinds = Array.isArray(saved) ? saved.filter((k): k is string => typeof k === "string" && known.includes(k)) : [];
-  const allThen = FIRST_KINDS.every((k) => kinds.includes(k)) && kinds.length === FIRST_KINDS.length;
+  const allThen = KIND_ERAS.some((era) => era.every((k) => kinds.includes(k)) && kinds.length === era.length);
   return allThen || kinds.length === known.length ? [] : kinds;
 }
 
