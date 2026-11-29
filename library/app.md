@@ -75,7 +75,8 @@ them. "Reset layout" restores the panels.
 ### Tree
 
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree; **Compare** to overlay another
-  tree (green to add, red to remove); in PoE2, **Allocate into** All, I or II for weapon sets; the
+  tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
+  compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
   level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**,
   **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).

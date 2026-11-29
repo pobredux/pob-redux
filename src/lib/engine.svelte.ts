@@ -1867,7 +1867,8 @@ export const engine = {
   exportTreeUrl: () => call<{ url: string }>("export_tree_url"),
   importTreeUrl: (url: string) => call<TreeState>("import_tree_url", { url }),
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
-  specAlloc: (index: number) => call<{ index: number; allocatedNodes: number[] }>("spec_alloc", { index }),
+  specAlloc: (index: number) =>
+    call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
   allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0) => call<TreeState>("alloc_trace", { ids, weaponSet }),
   socketNodes: (id: number, radiusIndex: number) =>
     call<{ id: number; radiusIndex: number | null; nodes: number[] }>("socket_nodes", { id, radiusIndex }),

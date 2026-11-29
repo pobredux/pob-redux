@@ -1342,6 +1342,8 @@
   "tree_compare_title": "Overlay another tree: green = allocate to match it, red = remove to match it",
   "tree_compare_off": "Compare: off",
   "tree_compare_vs": "vs {title}",
+  "tree_compare_effect": "The compared tree takes",
+  "tree_compare_effect_tag": "in the compared tree",
   "tree_allocate_into": "Allocate into",
   "tree_allocate_into_title": "Where a click allocates passives. I and II also dim the other set's passives. Alt + scroll over the tree changes it.",
   "tree_set_all": "All",

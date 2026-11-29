@@ -1838,7 +1838,12 @@ M.spec_alloc = function(p)
 		if node.alloc then ids[#ids + 1] = id end
 	end
 	table.sort(ids)
-	return { index = tonumber(p.index), allocatedNodes = ids }
+	local masteries = array({})
+	for id, effect in pairs(spec.masterySelections or {}) do
+		if spec.nodes[id] and spec.nodes[id].alloc then masteries[#masteries + 1] = { id = id, effect = effect } end
+	end
+	table.sort(masteries, function(a, b) return a.id < b.id end)
+	return { index = tonumber(p.index), allocatedNodes = ids, masteries = masteries }
 end
 
 -- Only the tree view sends a weapon set, so every other caller allocates into the main tree.

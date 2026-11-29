@@ -234,6 +234,7 @@
   // spec compare overlay (green = allocate to match, red = remove to match)
   let compareIdx = $state(0);
   let compareAlloc = $state<Set<number> | null>(null);
+  let compareMasteries = $state<Map<number, number>>(new Map());
 
   // shift-hover path tracing (PoB's trace mode)
   let shiftDown = $state(false);
@@ -2119,6 +2120,7 @@
       if (!valid) {
         if (compareAlloc) {
           compareAlloc = null;
+          compareMasteries = new Map();
           invalidate();
         }
         return;
@@ -2128,6 +2130,7 @@
         .then((r) => {
           if (compareIdx === idx) {
             compareAlloc = new Set(r.allocatedNodes);
+            compareMasteries = new Map((r.masteries ?? []).map((x) => [x.id, x.effect]));
             invalidate();
           }
         })
@@ -2541,6 +2544,7 @@
             onclick={() => pickMastery(e.effect)}
           >
             {#each e.stats as s}<span>{s}</span>{/each}
+            {#if e.effect === compareMasteries.get(masteryMenu.id)}<span class="cmptag">{m.tree_compare_effect_tag()}</span>{/if}
           </button>
         {/each}
         <button class="mi dim" onclick={() => (masteryMenu = null)}>{m.common_cancel()}</button>
@@ -2605,6 +2609,9 @@
       {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
       {@const linked = keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s])}
       {@const place = held ?? { ...tipPlacement, top: tipTop() }}
+      {@const cmpEffect = hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined}
+      {@const cmpStats = cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null}
+      {@const sameAsCompare = cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n")}
       <NodeTooltip
         node={hover}
         bind:el={tipEl}
@@ -2621,6 +2628,7 @@
         grant={hoverGrant}
         {notCalc}
         showMastery={!allocated.has(hover.id)}
+        compareEffect={sameAsCompare ? null : cmpStats}
         recipe={hoverRecipe}
         blocked={hoverBlocked}
         diff={ui.treeStatDiff && statDiff && statDiff.id === hover.id ? statDiff : null}
@@ -3125,6 +3133,10 @@
   }
   .mi.effect.on {
     color: var(--ok);
+  }
+  .cmptag {
+    color: var(--ok);
+    font-size: var(--fs-xs);
   }
   .mi:disabled {
     color: var(--fg-4);
