@@ -6,6 +6,7 @@ use crate::game::Game;
 
 #[derive(Serialize, Clone, Copy, PartialEq, Debug)]
 #[serde(rename_all = "lowercase")]
+#[cfg_attr(not(windows), allow(dead_code))]
 pub enum Owner {
     Redux,
     Other,
@@ -13,6 +14,7 @@ pub enum Owner {
 }
 
 #[derive(Serialize, Clone, Debug)]
+#[cfg_attr(not(windows), allow(dead_code))]
 pub struct LinkHandler {
     pub scheme: &'static str,
     pub game: Game,
