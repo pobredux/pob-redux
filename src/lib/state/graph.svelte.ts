@@ -8,6 +8,7 @@ const DOC_KEY = "pob-redux:graph-doc";
 const KIND_ERAS = [
   ["self_feed", "enabler", "graft", "bridge"],
   ["self_feed", "enabler", "graft", "bridge", "reaction"],
+  ["self_feed", "enabler", "graft", "bridge", "reaction", "kit", "combo"],
 ];
 
 /**

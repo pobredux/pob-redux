@@ -1973,6 +1973,7 @@
   "graph_kind_reaction": "Reaction",
   "graph_kind_kit": "Ladder kit",
   "graph_kind_combo": "Combo",
+  "graph_kind_rule": "Rule link",
   "graph_reaction_line": "{meta} ({spirit} Spirit) casts {spell} when {event}.",
   "graph_reaction_energy": "Estimate: {per_event} Energy per event, {per_cast} per cast, so about {events} events per cast, assuming {assumes}. Reliability judged {boss} on a boss, {clearing} while clearing.",
   "graph_reaction_scaled": "The Energy is scaled {how}.",

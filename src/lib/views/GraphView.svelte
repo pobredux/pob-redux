@@ -82,6 +82,7 @@
     reaction: m.graph_kind_reaction(),
     kit: m.graph_kind_kit(),
     combo: m.graph_kind_combo(),
+    rule: m.graph_kind_rule(),
   });
 
   function reactionLines(c: GraphChain): string[] {
