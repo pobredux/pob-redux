@@ -174,7 +174,11 @@ into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
   Delirium), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
   "Always show tabs as icons", and in PoE2 "Ascendancy in the tree center".
 - **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the
-  Builds tab still offers the last build under Unsaved session.
+  Builds tab still offers the last build under Unsaved session. On Windows, "Open PoE1 build links
+  (pob://)" and "Open PoE2 build links (pob2://)" choose whether those links open in PoB Redux; each
+  row says which app opens them now. Turning one off gives the links back to the app that had them
+  before, or to Path of Building if it is installed. The installer never takes these links from
+  another app, and uninstalling gives them back the same way.
 - **Numbers and defaults**: thousands and decimal separators, default gem quality, default level
   for new builds, default affix roll.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,

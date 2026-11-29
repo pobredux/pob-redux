@@ -9,7 +9,7 @@
   import { ui, type Theme } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, openUrl, revealLogs } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, revealLogs, setLinkHandler, type LinkHandler } from "$lib/engine.svelte";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
@@ -37,6 +37,25 @@
       reportNote = m.settings_report_failed({ error: String(e) });
     }
   }
+
+  let links = $state<LinkHandler[]>([]);
+  let linkBusy = $state(false);
+  let linkNote = $state("");
+  linkHandlers().then((v) => (links = v)).catch(() => {});
+  async function toggleLink(scheme: LinkHandler["scheme"], on: boolean) {
+    linkBusy = true;
+    linkNote = "";
+    try {
+      links = await setLinkHandler(scheme, on);
+    } catch (e) {
+      linkNote = m.settings_links_failed({ error: String(e) });
+      links = await linkHandlers().catch(() => links);
+    } finally {
+      linkBusy = false;
+    }
+  }
+  const linkHint = (h: LinkHandler) =>
+    h.owner === "redux" ? m.settings_links_redux() : h.owner === "other" && h.app ? m.settings_links_other({ app: h.app }) : m.settings_links_none();
 
   const mcpUrl = $derived(mcp.status?.running ? mcp.status.url : null);
   const mcpToken = $derived(mcp.status?.token ?? "");
@@ -341,6 +360,23 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
           </label>
+          {#each links as h (h.scheme)}
+            <label class="opt">
+              <span>
+                {h.game === "poe1" ? m.settings_links_poe1() : m.settings_links_poe2()}
+                <span class="hint">{linkHint(h)}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={h.owner === "redux"}
+                disabled={linkBusy}
+                onchange={(e) => toggleLink(h.scheme, (e.target as HTMLInputElement).checked)}
+              />
+            </label>
+          {/each}
+          {#if linkNote}<span class="hint warn">{linkNote}</span>{/if}
         </div>
       {:else if active === "numbers"}
         {@render head(m.settings_numbers(), m.settings_numbers_desc())}

@@ -242,6 +242,22 @@ export function revealLogs(): Promise<string> {
   return invoke<string>("reveal_logs");
 }
 
+export interface LinkHandler {
+  scheme: "pob" | "pob2";
+  game: "poe1" | "poe2";
+  owner: "redux" | "other" | "none";
+  app: string | null;
+}
+
+/** Empty outside Windows, where the system decides which app opens links. */
+export function linkHandlers(): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("link_handlers");
+}
+
+export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
+}
+
 /** Opens an http(s) link in the user's browser. */
 export function openUrl(url: string): Promise<void> {
   return invoke<void>("open_link", { url });

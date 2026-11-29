@@ -18,6 +18,7 @@ mod maxroll;
 mod character;
 mod ggg;
 mod links;
+mod link_handler;
 mod diagnostics;
 mod game;
 mod trade;
@@ -1253,6 +1254,9 @@ fn take_open_link(state: State<'_, AppState>) -> Option<links::Link> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if link_handler::installer_step() {
+        return;
+    }
     // A link clicked while an instance runs goes to that instance, and this process stops.
     if let Some(raw) = std::env::args().skip(1).find(|a| links::parse(a).is_some()) {
         if links::hand_off(&raw) {
@@ -1330,6 +1334,8 @@ pub fn run() {
             set_builds_dir,
             update_method,
             take_open_link,
+            link_handler::link_handlers,
+            link_handler::set_link_handler,
             session_info,
             export_diagnostics,
             diagnostics::log_frontend,
