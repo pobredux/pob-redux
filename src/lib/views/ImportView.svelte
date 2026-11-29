@@ -48,6 +48,7 @@
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
   import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
+  import { confirm } from "$lib/state/confirm.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
@@ -713,10 +714,18 @@
 
   async function pasteImport() {
     const t = (await readText().catch(() => "")) ?? "";
-    if (t) {
-      code = t;
-      await doImport();
+    if (!t) return;
+    if (build.info?.unsaved) {
+      const ok = await confirm.ask({
+        title: m.import_paste_unsaved_title(),
+        message: m.import_paste_unsaved_message(),
+        ok: m.import_paste_unsaved_ok(),
+        cancel: m.import_paste_unsaved_cancel(),
+      });
+      if (!ok) return;
     }
+    code = t;
+    await doImport();
   }
 
   async function copyToClipboard(text: string, what: string) {
