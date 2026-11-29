@@ -31,6 +31,8 @@
     "headless-audit:check": "bun scripts/headless-audit.ts --check",
     "ast-dict-audit": "bun scripts/ast-dict-audit.ts",
     "ast-dict-audit:check": "bun scripts/ast-dict-audit.ts --check",
+    "placeholder-validation": "bun scripts/placeholder-validation.ts",
+    "placeholder-validation:check": "bun scripts/placeholder-validation.ts --check",
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },
   "dependencies": {
