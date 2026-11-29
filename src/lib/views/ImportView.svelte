@@ -728,21 +728,15 @@
     const t = (await readText().catch(() => "")) ?? "";
     if (!t) return;
 
-    // Если есть несохранённые изменения — спросить перед заменой билда
+    // Подтверждение импорта из буфера обмена.
+    // Если есть несохранённые изменения — предупреждаем в том же диалоге.
+    let message = m.import_clipboard_message();
     if (build.info?.unsaved) {
-      const ok = await confirm.ask({
-        title: m.import_clipboard_title(),
-        message: m.import_clipboard_unsaved(),
-        ok: m.import_clipboard_ok(),
-        cancel: m.import_clipboard_cancel(),
-      });
-      if (!ok) return;
+      message = m.import_clipboard_unsaved_with_import();
     }
-
-    // Подтверждение импорта из буфера обмена
     const confirmed = await confirm.ask({
       title: m.import_clipboard_title(),
-      message: m.import_clipboard_message(),
+      message,
       ok: m.import_clipboard_ok(),
       cancel: m.import_clipboard_cancel(),
     });
