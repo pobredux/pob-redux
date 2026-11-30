@@ -2,20 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { openUrl } from "$lib/engine.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { listen } from "@tauri-apps/api/event";
-  import {
-    cancelSignIn,
-    clearKey,
-    installAgent,
-    openTerminal,
-    setAgentPath,
-    setBase,
-    setKey,
-    signInAgent,
-    signOutAgent,
-    uninstallAgent,
-    type ProviderStatus,
-  } from "$lib/ai/providers";
+  import { clearKey, openTerminal, setAgentPath, setBase, setKey, type ProviderStatus } from "$lib/ai/providers";
   import { chat } from "$lib/state/chat.svelte";
   import ProviderIcon from "$lib/components/ProviderIcon.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -27,9 +14,6 @@
   let error = $state<string | null>(null);
   let checking = $state(false);
   let notes = $state<Record<string, string>>({});
-  let installing = $state<Record<string, string>>({});
-  let signingIn = $state<string | null>(null);
-  let signInLink = $state<string | null>(null);
   let location = $state("");
   let keyDraft = $state("");
   let filter = $state("");
@@ -125,46 +109,6 @@
       notes[x.id] = action === "install" ? m.assistant_terminal_install({ command: cmd }) : m.assistant_terminal_login({ command: cmd });
       watch(x.id);
     });
-  }
-
-  function download(x: ProviderStatus) {
-    installing[x.id] = m.assistant_downloading({ percent: 0 });
-    void run(async () => {
-      try {
-        await installAgent(x.id, (e) => {
-          installing[x.id] = e.kind === "unpack" ? m.assistant_unpacking() : m.assistant_downloading({ percent: Math.floor((e.done * 100) / e.total) });
-        });
-        await chat.refreshProviders();
-      } finally {
-        delete installing[x.id];
-      }
-    });
-  }
-
-  async function signIn(x: ProviderStatus) {
-    signingIn = x.id;
-    signInLink = null;
-    const unlisten = await listen<{ provider: string; url: string }>("agent:sign-in", (e) => {
-      if (e.payload.provider === x.id) signInLink = e.payload.url;
-    });
-    await run(async () => {
-      try {
-        await signInAgent(x.id);
-        await chat.refreshProviders();
-        void chat.loadCatalog(x.id, true);
-      } catch (e) {
-        if (signingIn) throw e;
-      } finally {
-        unlisten();
-        signingIn = null;
-        signInLink = null;
-      }
-    });
-  }
-
-  function stopSignIn() {
-    signingIn = null;
-    void cancelSignIn();
   }
 
   function saveLocation(x: ProviderStatus) {
@@ -263,31 +207,18 @@
               <span class="hint mono">{p.agent.installed ? p.agent.path : m.assistant_program_missing()}</span>
             </span>
             <div class="acts">
-              {#if p.download}
-                {#if installing[p.id]}
-                  <span class="hint mono">{installing[p.id]}</span>
-                {:else if p.agent.installed}
-                  <button class="btn sm ghost" title={m.assistant_remove()} aria-label={m.assistant_remove()} onclick={() => run(async () => { await uninstallAgent(p.id); await chat.refreshProviders(); })}><Icon name="trash" size={12} /></button>
-                  <button class="btn sm ghost" onclick={() => download(p)}>{m.assistant_reinstall()}</button>
-                {:else}
-                  <button class="btn sm" onclick={() => download(p)}>{m.assistant_download({ size: Math.round(p.download / 1e6) })}</button>
-                {/if}
-              {:else if p.install_command}
+              {#if p.install_command}
                 <button class={["btn", "sm", { ghost: p.agent.installed }]} onclick={() => terminal(p, "install")}>{p.agent.installed ? m.assistant_reinstall() : m.assistant_install()}</button>
               {/if}
             </div>
           </div>
-          {#if !p.agent.installed && (p.install_command || p.download)}
+          {#if !p.agent.installed && p.install_command}
             <div class="opt col">
-              {#if p.download}
-                <span class="hint">{m.assistant_download_note()}</span>
-              {:else if p.install_command}
-                <span class="hint">{m.assistant_install_hint()}</span>
-                <div class="cmdrow">
-                  <code class="cmd">{p.install_command}</code>
-                  <button class="btn sm ghost" onclick={() => copy(`i-${p.id}`, p.install_command!)}>{copied === `i-${p.id}` ? m.common_copied() : m.common_copy()}</button>
-                </div>
-              {/if}
+              <span class="hint">{m.assistant_install_hint()}</span>
+              <div class="cmdrow">
+                <code class="cmd">{p.install_command}</code>
+                <button class="btn sm ghost" onclick={() => copy(`i-${p.id}`, p.install_command!)}>{copied === `i-${p.id}` ? m.common_copied() : m.common_copy()}</button>
+              </div>
               {#if p.install}<button class="link" onclick={() => openUrl(p.install!)}>{m.provider_install_link({ name: p.label })}</button>{/if}
             </div>
           {:else if !p.agent.installed}
@@ -300,23 +231,11 @@
                 <span class={["hint", { warn: st.tone !== "ok" }]}>{p.agent.error ?? st.text}</span>
               </span>
               <div class="acts">
-                {#if p.download}
-                  {#if signingIn === p.id}
-                    {#if signInLink}<button class="link" onclick={() => openUrl(signInLink!)}>{m.assistant_open_sign_in()}</button>{/if}
-                    <button class="btn sm ghost" onclick={stopSignIn}>{m.common_cancel()}</button>
-                  {:else if p.agent.signed_in}
-                    <button class="btn sm ghost" onclick={() => run(async () => { await signOutAgent(p.id); await chat.refreshProviders(); })}>{m.assistant_sign_out()}</button>
-                  {:else}
-                    <button class="btn sm" disabled={!!signingIn} onclick={() => signIn(p)}>{m.assistant_sign_in_google()}</button>
-                  {/if}
-                {:else if p.login}
+                {#if p.login}
                   <button class={["btn", "sm", { ghost: p.agent.signed_in !== false }]} onclick={() => terminal(p, "login")}>{p.agent.signed_in ? m.assistant_sign_in_again() : m.assistant_sign_in()}</button>
                 {/if}
               </div>
             </div>
-            {#if signingIn === p.id}
-              <div class="opt col"><span class="hint">{m.assistant_signing_in()}</span></div>
-            {/if}
           {/if}
           {#if notes[p.id]}
             <div class="opt col"><span class="hint">{notes[p.id]}</span></div>

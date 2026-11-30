@@ -119,8 +119,6 @@ pub(super) struct Conn {
     pub rpc: Arc<Rpc>,
     pub events: mpsc::UnboundedReceiver<Value>,
     stderr: Arc<Mutex<String>>,
-    /// Lines on stdout that were not JSON, such as a sign-in link.
-    noise: Arc<Mutex<String>>,
 }
 
 impl Conn {
@@ -135,18 +133,11 @@ impl Conn {
         let rpc = Arc::new(Rpc { name, jsonrpc, stdin: tokio::sync::Mutex::new(stdin), pending: Pending::default(), next: AtomicU64::new(1) });
         let (tx, events) = mpsc::unbounded_channel();
         let reader = rpc.clone();
-        let noise = Arc::new(Mutex::new(String::new()));
-        let heard = noise.clone();
         tokio::spawn(async move {
             let mut lines = BufReader::new(stdout).lines();
             while let Ok(Some(line)) = lines.next_line().await {
                 let Ok(msg) = serde_json::from_str::<Value>(&line) else {
                     log::debug!("{name}: {line}");
-                    let mut n = heard.lock().unwrap();
-                    if n.len() < 16_000 {
-                        n.push_str(&line);
-                        n.push('\n');
-                    }
                     continue;
                 };
                 match (msg.get("id").filter(|id| !id.is_null()), msg["method"].as_str()) {
@@ -175,12 +166,7 @@ impl Conn {
             }
             reader.pending.lock().unwrap().clear();
         });
-        Ok(Self { _child: child, _tree: tree, rpc, events, stderr, noise })
-    }
-
-    /// Everything the child printed that was not protocol traffic.
-    pub fn chatter(&self) -> String {
-        format!("{}\n{}", self.noise.lock().unwrap(), self.stderr.lock().unwrap())
+        Ok(Self { _child: child, _tree: tree, rpc, events, stderr })
     }
 
     pub fn explain(&self, e: String) -> String {

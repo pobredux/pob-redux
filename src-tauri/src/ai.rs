@@ -222,8 +222,6 @@ pub struct ProviderStatus {
     agent: Option<AgentStatus>,
     login: Option<&'static str>,
     install: Option<&'static str>,
-    /// Bytes the app downloads itself, for an agent it installs; such an agent also signs in from the app.
-    download: Option<u64>,
     /// The vendor's install command, run in a terminal from the settings page.
     install_command: Option<&'static str>,
     /// Usable now, as far as the app can tell.
@@ -250,7 +248,6 @@ pub async fn ai_providers(app: AppHandle, refresh: Option<bool>, only: Option<St
             agent: Some(status),
             login: cli.login(),
             install: Some(cli.install()),
-            download: cli.download(),
             install_command: cli.install_command(),
         }
     });
@@ -269,7 +266,6 @@ pub async fn ai_providers(app: AppHandle, refresh: Option<bool>, only: Option<St
             agent: None,
             login: None,
             install: None,
-            download: None,
             install_command: None,
         }
     });

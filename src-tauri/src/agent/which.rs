@@ -197,6 +197,7 @@ fn known_dirs() -> Vec<PathBuf> {
             dirs.push(l.join("Programs").join("nodejs"));
             dirs.push(l.join("Programs").join("OpenAI").join("Codex").join("bin"));
             dirs.push(l.join("cursor-agent"));
+            dirs.push(l.join("agy").join("bin"));
         }
         if let Some(p) = env("ProgramFiles") {
             dirs.push(p.join("nodejs"));
