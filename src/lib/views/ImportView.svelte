@@ -22,7 +22,6 @@
     resolveMaxroll,
     gggCharacters,
     gggCharacter,
-    type ReimportOptions,
     saveGameBuildFiles,
     listGameBuilds,
     setGameBuildMeta,
@@ -48,6 +47,7 @@
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
   import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
+  import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
@@ -623,7 +623,7 @@
     try {
       const name = [list.account.replace(/[#-]\d+$/, ""), c.name].filter(Boolean).join(" - ");
       const data = await gggCharacter(charRealm, c.name);
-      const r = await build.run(() => engine.importCharacter({ data, name }));
+      const r = await build.run(() => engine.importCharacter({ data, name, realm: charRealm, account: list.account }));
       if (r) {
         build.say(m.import_imported({ name: c.name }));
         build.view = "overview";
@@ -637,7 +637,7 @@
   }
 
   let updating = $state<string | null>(null);
-  let reimport = $state<ReimportOptions>({ tree: true, gear: true, deleteJewels: true, deleteEquipment: true, deleteSkills: true, ignoreWeaponSwap: false });
+  const reimport = characterSync.options;
 
   async function reimportCharacter(c: CharRow) {
     const list = shownList;
@@ -645,7 +645,7 @@
     charBusy = c.key;
     try {
       const data = await gggCharacter(charRealm, c.name);
-      const r = await build.run(() => engine.importCharacterInto({ data, ...reimport }));
+      const r = await build.run(() => engine.importCharacterInto({ data, ...reimport, realm: charRealm, account: list.account }));
       if (r) {
         updating = null;
         build.say(m.import_reimported({ name: c.name }));
@@ -1279,6 +1279,23 @@
       <span class="label">{m.import_character()}</span>
     </div>
     <div class="block">
+      {#if characterSync.done}
+        <div class="linked">
+          <span class="small">{m.import_sync_done_line({ name: characterSync.done.name })}</span>
+          <button class="btn sm" onclick={() => characterSync.undo()} disabled={build.busy > 0}>{m.import_sync_undo()}</button>
+        </div>
+      {:else if build.info?.characterLinked}
+        <div class="linked">
+          <span class="dim small">{ggg.account ? m.import_sync_linked() : m.import_sync_sign_in()}</span>
+          {#if ggg.account}
+            <button
+              class="btn sm primary"
+              onclick={() => characterSync.update()}
+              disabled={characterSync.busy || charBusy !== null || build.busy > 0 || (!reimport.tree && !reimport.gear)}
+            >{characterSync.busy ? m.import_updating() : m.import_sync_update()}</button>
+          {/if}
+        </div>
+      {/if}
       {#if ggg.account}
         <div class="charform">
           {#if !game.isPoe2}
@@ -2057,6 +2074,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+  .linked {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    background: var(--bg-1);
   }
   .charlist {
     display: flex;

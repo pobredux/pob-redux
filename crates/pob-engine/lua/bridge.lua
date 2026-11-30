@@ -959,6 +959,7 @@ M.get_build = function()
 		unsaved = build.unsaved == true,
 		title = __window_title,
 		targetVersion = build.targetVersion,
+		characterLinked = type(build.importTab.lastCharacterHash) == "string" and build.importTab.lastCharacterHash ~= "",
 	}
 end
 
@@ -7483,6 +7484,20 @@ function cmpUtil.importCharacterParts(character, tree, gear)
 	end
 end
 
+-- PoB's own fields, saved as hashes in the build file; Update from account finds the character by them.
+function cmpUtil.linkCharacter(character, p)
+	if type(character.name) ~= "string" then return end
+	local importTab = build.importTab
+	importTab.lastCharacterHash = common.sha1(character.name)
+	importTab.lastLeague = type(character.league) == "string" and character.league or importTab.lastLeague
+	if IS_POE2 then
+		importTab.lastRealm = "PoE2"
+	elseif type(p.realm) == "string" and p.realm ~= "" then
+		importTab.lastRealm = p.realm:upper()
+	end
+	if type(p.account) == "string" and p.account ~= "" then importTab.lastAccountHash = common.sha1(p.account) end
+end
+
 M.import_character = function(p)
 	local character = cmpUtil.characterData(p)
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
@@ -7490,6 +7505,7 @@ M.import_character = function(p)
 	build = main.modes["BUILD"]
 	ensureBuild()
 	cmpUtil.importCharacterParts(character, { deleteJewels = true }, { deleteEquipment = true, deleteSkills = true, ignoreWeaponSwap = false })
+	cmpUtil.linkCharacter(character, p)
 	refresh()
 	return M.get_build()
 end
@@ -7501,10 +7517,31 @@ M.import_character_into = function(p)
 	cmpUtil.importCharacterParts(character,
 		p.tree and { deleteJewels = p.deleteJewels == true } or nil,
 		p.gear and { deleteEquipment = p.deleteEquipment == true, deleteSkills = p.deleteSkills == true, ignoreWeaponSwap = p.ignoreWeaponSwap == true } or nil)
+	cmpUtil.linkCharacter(character, p)
 	build.itemsTab:AddUndoState()
 	build.modFlag = true
 	refresh()
 	return M.get_build()
+end
+
+M.linked_character = function(p)
+	ensureBuild()
+	local importTab = build.importTab
+	local hash = importTab.lastCharacterHash
+	if type(hash) ~= "string" or hash == "" then return { linked = false, realm = null, league = null, name = null } end
+	local name = null
+	for _, n in ipairs(p and type(p.names) == "table" and p.names or {}) do
+		if type(n) == "string" and common.sha1(n) == hash then
+			name = n
+			break
+		end
+	end
+	return {
+		linked = true,
+		realm = type(importTab.lastRealm) == "string" and importTab.lastRealm:lower() or null,
+		league = opt(importTab.lastLeague),
+		name = name,
+	}
 end
 
 function cmpUtil.copyItem(theirs)

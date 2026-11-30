@@ -317,6 +317,15 @@ export function gggCharacter(realm: string, name: string): Promise<string> {
   return invoke<string>("ggg_character", { realm, name });
 }
 
+export function gggLinkedCharacter(): Promise<{ name: string; data: string }> {
+  return invoke<{ name: string; data: string }>("ggg_linked_character");
+}
+
+export interface CharacterSource {
+  realm?: string;
+  account?: string;
+}
+
 export type GggTradeReply = { kind: "reply"; status: number; body: string } | { kind: "wait"; seconds: number };
 
 /** Sends one request from `engine.tradeResultsStart`. On "wait", send it again after that many seconds. */
@@ -576,6 +585,7 @@ export interface BuildInfo {
   title: string;
   points: Points;
   targetVersion: string;
+  characterLinked: boolean;
 }
 
 export interface SidebarRow {
@@ -2032,8 +2042,10 @@ export const engine = {
   tradeStatusOptions: () => call<{ options: { id: string; label: string }[] }>("trade_status_options"),
   tradeLeagues: (realm?: string) => call<{ leagues: { id: string; text: string; realm: string | null }[] }>("trade_leagues", { realm }),
   importGameBuild: (json: string, name?: string) => call<GameBuildImportResult>("import_game_build", { json, name }),
-  importCharacter: (p: { data: string; name?: string }) => call<BuildInfo>("import_character", p),
-  importCharacterInto: (p: { data: string } & ReimportOptions) => call<BuildInfo>("import_character_into", p),
+  importCharacter: (p: { data: string; name?: string } & CharacterSource) => call<BuildInfo>("import_character", p),
+  importCharacterInto: (p: { data: string } & ReimportOptions & CharacterSource) => call<BuildInfo>("import_character_into", p),
+  checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
+  rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
   exportGameBuild: (p?: { mode?: PlannerMode; author?: string; link?: string; description?: string }) =>
     call<{ files: GameBuildExport[] }>("export_game_build", p ?? {}),

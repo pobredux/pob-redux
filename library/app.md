@@ -59,6 +59,12 @@ the tree.
   account's own characters are listed. For anyone else's character, open it on poe.ninja and click
   **Open in Path of Building**, or copy the code under Import Code for Path of Building and paste
   it into Import.
+- A build imported from the signed-in account remembers its character. The Character section then
+  shows **Update from account**, which brings the open build up to date with the live character in
+  one click, using the same tree, items and skills checkboxes, followed by **Undo**. Ctrl+K offers
+  it as "Update build from account". A build with no link yet, such as one imported by an older
+  version, gets one from a single **update open build** in the character list. The
+  `sync_character` tool does the same for the assistant and MCP clients.
 - Right, **Current build**: rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy
   code**, **Link** (uploads to the chosen site and copies the address), **XML…**, and in PoE2
   **.build file…**, which saves to the game's Build Planner.

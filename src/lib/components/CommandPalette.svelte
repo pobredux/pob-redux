@@ -6,6 +6,7 @@
   import { ui, type Jump } from "$lib/state/ui.svelte";
   import { goTo as show } from "$lib/state/tabs.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
@@ -102,6 +103,17 @@
         { id: "undo", group: g, label: m.palette_undo(), keys: "Mod+Z", run: () => build.undo() },
         { id: "redo", group: g, label: m.palette_redo(), keys: "Mod+Y", run: () => build.redo() },
       );
+    }
+    if (characterSync.available) {
+      list.push({
+        id: "account-update",
+        group: g,
+        label: m.palette_account_update(),
+        run: () => {
+          goTo("import");
+          return characterSync.update();
+        },
+      });
     }
     list.push(
       { id: "new", group: g, label: m.palette_new_build(), run: () => build.newBuild().then((r) => r && (ui.newBuildOpen = true)) },

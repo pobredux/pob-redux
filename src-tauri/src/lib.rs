@@ -1390,6 +1390,7 @@ pub fn run() {
             ggg::ggg_sign_out,
             ggg::ggg_characters,
             ggg::ggg_character,
+            ggg::ggg_linked_character,
             ggg::ggg_trade_request,
             save_game_build_files,
             share_build_code,

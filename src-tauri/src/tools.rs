@@ -299,6 +299,17 @@ fn defs_poe2() -> Vec<ToolDef> {
             "Export the open build as a shareable PoB code (default) or as full PoB XML.",
             obj(json!({ "format": { "type": "string", "enum": ["code", "xml"], "description": "Output format (default: code)" } }), &[]),
         ),
+        rw(
+            "sync_character",
+            "Update the open build from the live character it was imported from, on the Path of Exile account signed in to the app. Replaces the tree and jewels, and the items and skills; set `tree` or `gear` to false to keep that part. Fails with the reason when the build did not come from that account.",
+            obj(
+                json!({
+                    "tree": prop("boolean", "Passive tree and jewels (default true)"),
+                    "gear": prop("boolean", "Items and skills (default true)"),
+                }),
+                &[],
+            ),
+        ).open_world().destructive(),
         // Character
         ro("get_character", "Class, ascendancy, level, passive points used, main skill group, and file name of the open build.", none()),
         rw("set_level", "Set the character level (1 to 100).", obj(json!({ "level": prop("integer", "Character level") }), &["level"])).idempotent(),
@@ -1060,6 +1071,14 @@ pub(crate) async fn dispatch(
             args.insert("site".into(), Value::String(fetched.site));
         }
     }
+    if name == "sync_character" {
+        if arg_bool(&args, "tree") == Some(false) && arg_bool(&args, "gear") == Some(false) {
+            return Err(ToolError::Invalid("tree and gear are both false; nothing to update".into()));
+        }
+        let linked = crate::ggg::linked_character(&ctx.app).await.map_err(ToolError::Failed)?;
+        args.insert("character".into(), Value::String(linked.name));
+        args.insert("data".into(), Value::String(linked.data));
+    }
     let run_ctx = ctx.clone();
     let tool = name.clone();
     let out = tokio::task::spawn_blocking(move || run_tool(&run_ctx, &tool, &args))
@@ -1150,6 +1169,23 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "xml" => read(ctx.call("save_build_xml", Value::Null)?),
                 _ => Err(ToolError::Invalid("format must be \"code\" or \"xml\"".into())),
             }
+        }
+        "sync_character" => {
+            let tree = arg_bool(args, "tree").unwrap_or(true);
+            let gear = arg_bool(args, "gear").unwrap_or(true);
+            let info = ctx.call(
+                "import_character_into",
+                json!({
+                    "data": req_str(args, "data")?,
+                    "tree": tree,
+                    "gear": gear,
+                    "deleteJewels": true,
+                    "deleteEquipment": true,
+                    "deleteSkills": true,
+                    "ignoreWeaponSwap": false,
+                }),
+            )?;
+            stats(json!({ "updated": true, "character": arg_str(args, "character"), "build": info }))
         }
         // Character
         "get_character" => read(ctx.call("get_build", Value::Null)?),
@@ -1737,7 +1773,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 86, "PoE1 tool count changed");
+        assert_eq!(d.len(), 87, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -1755,7 +1791,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 81, "tool count changed");
+        assert_eq!(d.len(), 82, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -1777,7 +1813,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 60_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 62_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]

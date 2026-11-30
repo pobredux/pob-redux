@@ -77,6 +77,8 @@ export const ALLOWED = new Set([
   "set_flask_active",
   "apply_cluster_jewel",
   "rollback",
+  // Replaces the tree and gear, but the reply's checkpoint undoes it like any other write.
+  "sync_character",
   // Removing a whole skill setup is what "get rid of that skill" means, and
   // the approval gate plus checkpoint cover the missing undo.
   "remove_socket_group",
