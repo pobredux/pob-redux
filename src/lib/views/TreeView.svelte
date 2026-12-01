@@ -682,7 +682,7 @@
   // Blitting tiles magnified past this looks soft, so they are redrawn.
   const ZOOM_BAND = 1.7;
   function layerKey(S: Scene): unknown[] {
-    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.match, S.cmp, S.heat];
+    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.cmp, S.heat];
   }
   function dropSet(set: TileSet | null) {
     if (!set) return;
@@ -919,6 +919,7 @@
     standIn("nodes");
     blitTiles(ctx, T, V, "nodes");
     if (H) drawHoverNodes(ctx, S, V, H);
+    drawMarks(ctx, S, V);
     drawRings(ctx, S, V);
     const pulsing = drawFocus(ctx, V);
     if (more || pulsing) invalidate();
@@ -1318,32 +1319,6 @@
         ctx.fillStyle = "rgba(240,106,106,0.35)";
         ctx.fill();
       }
-      if (isGranted) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 3, 0, Math.PI * 2);
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = palette.edgeAlloc;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      if (S.match.has(n.id)) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = palette.search;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      if (S.cmp) {
-        const ca = S.cmp.has(n.id);
-        if (ca !== isAlloc) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 4, 0, Math.PI * 2);
-          ctx.strokeStyle = ca ? "#67d38a" : "#f06a6a";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-      }
       if (hoverSocketSet?.has(n.id)) {
         ctx.beginPath();
         ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 5, 0, Math.PI * 2);
@@ -1493,6 +1468,52 @@
         ctx.stroke();
       }
     }
+  }
+
+  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
+  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const M = model;
+    if (!M) return;
+    const { tx, ty, inView } = viewMath(V);
+    const rings = (ids: Iterable<number>, pad: number, skip?: Set<number>) => {
+      const out: [number, number, number][] = [];
+      for (const id of ids) {
+        if (skip?.has(id)) continue;
+        const n = M.nodes.get(id);
+        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart" || !inView(n.x, n.y, nodeReach(n))) continue;
+        out.push([tx(n.x), ty(n.y), Math.max(n.r, 30) * scale + pad]);
+      }
+      return out;
+    };
+    const stroke = (list: [number, number, number][], color: string, width: number) => {
+      if (!list.length) return;
+      ctx.beginPath();
+      for (const [x, y, r] of list) {
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = palette.edgeAlloc;
+    ctx.lineWidth = 1.25;
+    for (const [x, y, r] of rings(S.granted.keys(), 3)) {
+      const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
+      ctx.setLineDash([dash, dash]);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    stroke(rings(S.match, 6), palette.search, 1.5);
+    if (S.cmp) {
+      stroke(rings(S.cmp, 4, S.alloc), "#67d38a", 2);
+      stroke(rings(S.alloc, 4, S.cmp), "#f06a6a", 2);
+    }
+    ctx.restore();
   }
 
   function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
