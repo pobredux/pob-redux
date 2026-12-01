@@ -463,6 +463,14 @@ pub(crate) struct BuildEntry {
     pub(crate) ascend_class_name: Option<String>,
     pub(crate) level: Option<u32>,
     pub(crate) modified: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) life: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) energy_shield: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) ehp: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) dps: Option<f64>,
 }
 
 #[tauri::command]
@@ -490,7 +498,7 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             .and_then(|m| m.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_secs_f64())
             .unwrap_or(0.0);
-        let head = read_head(path, 8192);
+        let head = read_head(path, 16384);
         // Attributes of the <Build> element only; gems further down also carry level="".
         let tag: &str = head
             .find("<Build ")
@@ -505,6 +513,12 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             let j = tag[i..].find('"')? + i;
             Some(tag[i..j].to_string())
         };
+        let stat = |name: &str| -> Option<f64> {
+            let key = format!("<PlayerStat stat=\"{name}\" value=\"");
+            let i = head.find(&key)? + key.len();
+            let j = head[i..].find('"')? + i;
+            head[i..j].parse().ok().filter(|v: &f64| v.is_finite())
+        };
         let folder = path
             .parent()
             .and_then(|p| p.strip_prefix(root).ok())
@@ -518,6 +532,10 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             ascend_class_name: attr("ascendClassName").filter(|s| s != "None"),
             level: attr("level").and_then(|l| l.parse().ok()),
             modified,
+            life: stat("Life"),
+            energy_shield: stat("EnergyShield"),
+            ehp: stat("TotalEHP"),
+            dps: stat("FullDPS").filter(|v| *v > 0.0).or_else(|| stat("CombinedDPS")).or_else(|| stat("TotalDPS")),
         });
     }
     out.sort_by(|a, b| b.modified.partial_cmp(&a.modified).unwrap_or(std::cmp::Ordering::Equal));

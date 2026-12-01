@@ -102,6 +102,10 @@ export interface BuildEntry {
   ascend_class_name: string | null;
   level: number | null;
   modified: number;
+  life?: number;
+  energy_shield?: number;
+  ehp?: number;
+  dps?: number;
 }
 
 export function listBuilds(): Promise<BuildEntry[]> {

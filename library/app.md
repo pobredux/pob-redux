@@ -40,34 +40,44 @@ the tree.
 
 ### Builds
 
-- Left: the build list. "Filter builds…" (Ctrl+F), sort, **Open file…** (.xml, or a PoE2 `.build`
-  planner file), **New folder**, **New build** (Class, Ascendancy, Level, then **Start**).
-  "Recently opened", then "Path of Building builds": the same folders the original PoB uses
-  (Documents/Path of Building (PoE2)/Builds and Documents/Path of Building/Builds), with
-  **Browse…**, **Show in folder** and **Reset**. Each build has buttons to rename it, move it to a
-  folder, or delete it.
-- PoE2 only: "Build Planner files (.build)" lists the game's own planner files. Clicking one opens
-  it as a new build and leaves the file unchanged.
-- "Unsaved session" offers the last session's build with **Restore**.
-- Right, **Path of Exile account**: **Sign in with Path of Exile** (finishes in the browser).
-- Right, **Import**: paste a share code, PoB XML or a link and click **Import**, or **Paste and
-  import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics, poe.ninja, poe2db, poedb, Pastebin
-  and Rentry work. A Maxroll guide with several PoB links asks which one; a Mobalytics build offers
-  its PoB code and its Build Planner files.
-- Right, **Character** (needs sign-in): **List my characters**, then per character **import**, or
-  **update open build** with checkboxes for the tree, items and skills. Only the signed-in
-  account's own characters are listed. For anyone else's character, open it on poe.ninja and click
-  **Open in Path of Building**, or copy the code under Import Code for Path of Building and paste
-  it into Import.
-- A build imported from the signed-in account remembers its character. The Character section then
-  shows **Update from account**, which brings the open build up to date with the live character in
-  one click, using the same tree, items and skills checkboxes, followed by **Undo**. Ctrl+K offers
-  it as "Update build from account". A build with no link yet, such as one imported by an older
-  version, gets one from a single **update open build** in the character list. The
+- Header: **My builds** and **Community** (greyed out: community builds are not available yet),
+  the search box "Filter builds…" (Ctrl+F), **Import**, **Open file…** (.xml, or a
+  PoE2 `.build` planner file) and **New build** (Class, Ascendancy, Level, then **Start**).
+- **Import** opens a menu with two tabs. **Code or link**: paste a share code, PoB XML or a link and
+  click **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
+  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
+  which one; a Mobalytics build offers its PoB code and its Build Planner files. **Character**: the
+  Path of Exile account (**Sign in with Path of Exile**, which finishes in the browser, and **Sign
+  out**), **List my characters**, then per character **import**, or **update open build** with
+  checkboxes for the tree, items and skills. Only the signed-in account's own characters are
+  listed. For anyone else's character, open it on poe.ninja and click **Open in Path of
+  Building**, or copy the code under Import Code for Path of Building and paste it in **Code or
+  link**.
+- Left column, in four sections. "Library": **All builds** (in PoE2 this includes the Build
+  Planner files, marked "Build planner" in the Folder column) and **Recently opened**. "PoB builds":
+  the same folders the original PoB uses (Documents/Path of Building (PoE2)/Builds and
+  Documents/Path of Building/Builds), one entry per folder (hover for new build here, rename,
+  delete when empty); the icons in its heading are new folder, show in folder (its tooltip shows
+  the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
+  **All .build files**, the game's own planner files, with show in folder, choose folder and
+  reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
+- Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
+  build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
+  to folder and delete. "Unsaved session" offers the last session's build with **Restore**. Build
+  Planner files are grouped by author; the person icon on a group sets the author on all of them.
+- Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
+  file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
+  Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
+  author**. With no build selected, or the open build selected, it shows the current build:
+  rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
+  to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
+  to the game's Build Planner. **Show** under "Current build" returns to it.
+- A build imported from the signed-in account remembers its character. The current build's
+  details then show **Update from account**, which brings the open build up to date with the live
+  character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
+  Ctrl+K offers it as "Update build from account". A build with no link yet, such as one imported
+  by an older version, gets one from a single **update open build** in the character list. The
   `sync_character` tool does the same for the assistant and MCP clients.
-- Right, **Current build**: rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy
-  code**, **Link** (uploads to the chosen site and copies the address), **XML…**, and in PoE2
-  **.build file…**, which saves to the game's Build Planner.
 - `pob://` and `pob2://` links (the "Open in Path of Building" buttons on build sites) open the
   build in the app.
 
