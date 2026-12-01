@@ -200,6 +200,24 @@ A build missing a whole layer is fragile even if one layer is large. When
 reviewing someone's build, look for the gap before suggesting more of what they
 already have.
 
+## Answering "what hit can I survive"
+
+"What is the largest hit I survive", "will I get one-shot", "is my max hit low"
+and "how tanky am I" are all this question.
+
+1. Read the five `…MaximumHitTaken` values in `get_stats` (physical, fire,
+   cold, lightning, chaos) and name the lowest type.
+2. Call `get_calcs` with section `Maximum Hit` and row `Maximum Hit Taken`. The
+   breakdown shows what decides each number: the pool it uses, resistance,
+   armour and other reductions.
+3. Compare with our PoE2 corpus: 951 characters at level 90 to 100 have a median
+   physical maximum hit of **6,269** (3,942 to 10,138) and a median `TotalEHP`
+   of **27,466** (12,934 to 48,921).
+4. Check `get_config`: the enemy PoB assumes (`enemyIsBoss`), and any defence
+   the build has in play that the config leaves off, such as Endurance Charges
+   (`useEnduranceCharges`) or a flask's effect (`conditionUsingFlask`). Say what
+   turning each on would add, and change the config only when the user agrees.
+
 ## Sources
 
 Mobalytics guides, read and condensed: defences-basics, armour, evasion,

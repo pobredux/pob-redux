@@ -50,6 +50,7 @@ const intents: [string, string][] = [
   ["add a gem to the group", "add_gem"],
   ["find an item in the database", "search_item_db"],
   ["undo the last tree change", "tree_undo"],
+  ["what is the largest hit I can survive", "get_calcs"],
   ["find a timeless jewel seed", "search_timeless_seeds"],
   ["set the imbued support on my body armour", "set_imbued_support"],
   ["fix the socket colours on this item", "optimise_sockets"],

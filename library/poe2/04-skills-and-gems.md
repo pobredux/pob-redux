@@ -113,8 +113,9 @@ tools that report it.
   on top of a gem's own cost. Off-colour supports on a low-level character are
   where it bites; same-colour supports on a build that already meets its
   weapon's requirement change nothing.
-- **The same support cannot be used twice** across your gems — check
-  `list_valid_supports` rather than assuming.
+- **The same support can sit in several skills** (allowed since 0.3), but only
+  once in each. Lineage supports have their own limit, which PoB warns about.
+  Check `list_valid_supports` for what a group can use rather than assuming.
 
 Some skills are not gems at all. **A weapon or shield can grant a skill**
 (Raise Shield from a shield, for instance): it appears as a socket group whose

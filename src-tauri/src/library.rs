@@ -78,6 +78,10 @@ pub(crate) fn index(game: Game) -> String {
     topics(game).iter().map(|t| format!("{}: {}", t.slug, t.covers)).collect::<Vec<_>>().join("; ")
 }
 
+pub(crate) fn slugs(game: Game) -> String {
+    topics(game).iter().map(|t| t.slug).collect::<Vec<_>>().join(", ")
+}
+
 #[cfg(test)]
 mod tests {
     use super::TOPICS_POE1;

@@ -12,6 +12,7 @@ export const ALLOWED = new Set([
   "list_classes",
   "get_stats",
   "get_sidebar",
+  "get_calcs",
   "list_stat_keys",
   "sanity_check",
   "build_summary",
@@ -37,6 +38,7 @@ export const ALLOWED = new Set([
   "list_gems",
   "list_valid_supports",
   "search_item_db",
+  "preview_item",
   // Scores every unique jewel against the build; the one call that answers
   // "which jewel", where equipping them one by one would take a dozen.
   "suggest_unique_jewels",

@@ -228,7 +228,23 @@ points by removing the weakest allocated nodes that the build no longer needs
 (for a dropped skill, its dedicated notables), then spend them where
 tree_suggest says. Stay inside the point budget. Unspent points are always
 worth spending: when build_summary shows fewer main-tree points used than
-the budget, spend the rest before finishing.
+the budget, spend the rest before finishing. alloc_node and alloc_path refuse
+a change that spends more points than the level has; the refusal says how
+many are missing. Free that many first, or set the level the user plans for.
+
+`;
+
+const SURVIVAL = `## Survivability questions
+
+"What is the largest hit I survive", "will I get one-shot", "is my max hit
+low" and "how tanky am I" are one question. Read the five MaximumHitTaken
+values in get_stats and name the lowest type. Call get_calcs with section
+"Maximum Hit" and row "Maximum Hit Taken" to see what decides each number,
+and compare with the corpus medians in the library's defences topic. Then
+check get_config: the enemy PoB assumes, and any defence the build has in
+play that the config leaves off, such as charges or a flask's effect. Say
+what turning each one on would change, and change the config only when the
+user agrees.
 
 `;
 
@@ -379,7 +395,8 @@ make, concretely enough to act on: the node, the item, the gem, the config
 value, and what it would cost. Make it only if they ask.
 
 When a request has two or three candidate answers, try each one and read its
-delta rather than reasoning about which is better. Put the build back to the
+delta rather than reasoning about which is better. For items, preview_item
+scores each one without touching the build. Put the build back to the
 best one before you finish, and end with the comparison, one row per option,
 with the stat that decides it. Say which you left applied.`;
 
@@ -620,8 +637,8 @@ The library topic evaluating-changes has the full rules.
  */
 export function style(game: Game): string {
   return game === "poe1"
-    ? ANSWER + POE1_GAME + POE1_BEFORE + CHANGING + POE1_SKILLS + POE1_GEAR + TREE + POE1_GEMS + POE1_GUARD + POE1_LOOKUPS + CLOSING
-    : ANSWER + POE2_GAME + POE2_BEFORE + CHANGING + POE2_SKILLS + POE2_GEAR + TREE + POE2_GEMS + POE2_GUARD + POE2_LOOKUPS + CLOSING;
+    ? ANSWER + POE1_GAME + POE1_BEFORE + CHANGING + POE1_SKILLS + POE1_GEAR + TREE + SURVIVAL + POE1_GEMS + POE1_GUARD + POE1_LOOKUPS + CLOSING
+    : ANSWER + POE2_GAME + POE2_BEFORE + CHANGING + POE2_SKILLS + POE2_GEAR + TREE + SURVIVAL + POE2_GEMS + POE2_GUARD + POE2_LOOKUPS + CLOSING;
 }
 
 /** For the panel's own loop, which starts with part of the registry. */

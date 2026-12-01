@@ -594,6 +594,21 @@ function gemUtil.requirementSummary()
 		end
 		out[attr:lower()] = { need = need, have = have, met = have >= need, from = from }
 	end
+	local need, from = 0, null
+	for _, slot in ipairs(build.itemsTab.orderedSlots) do
+		local item = not slot.inactive and (not slot.nodeId or build.spec.allocNodes[slot.nodeId]) and build.itemsTab.items[slot.selItemId or 0]
+		local req = item and item.requirements and tonumber(item.requirements.level)
+		if req and req > need then need, from = req, string.format("item %s (%s)", item.name or "?", slot.slotName) end
+	end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.enabled ~= false and group.gemList or {}) do
+			local ge = gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect
+			local lvl = ge and ge.levels and ge.levels[gem.level] and ge.levels[gem.level].levelRequirement
+			if lvl and lvl > need then need, from = lvl, string.format("gem %s %d", gem.gemData.name or gem.nameSpec or "?", gem.level or 0) end
+		end
+	end
+	local level = build.characterLevel or 1
+	out.level = { need = need, have = level, met = level >= need, from = from }
 	return out
 end
 
@@ -1056,6 +1071,16 @@ M.get_sidebar = function()
 	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), rev = build.outputRevision }
 end
 
+M.build_warnings = function()
+	ensureBuild()
+	local function plain(s) return (tostring(s):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")) end
+	local lines = {}
+	for _, l in ipairs(build.controls.warnings and build.controls.warnings.lines or {}) do lines[#lines + 1] = plain(l) end
+	local env = build.calcsTab.mainEnv
+	local main = env and env.player and env.player.mainSkill
+	return { warnings = strArray(lines), mainSkillDisabled = main and main.disableReason and plain(main.disableReason) or null }
+end
+
 -- Lines PoB parsed only partly or not at all; its calcs skip them (Item:BuildModList, PassiveTree:ProcessStats).
 M._nc = {
 	itemTables = { "implicitModLines", "explicitModLines", "enchantModLines", "buffModLines", "runeModLines", "scourgeModLines", "crucibleModLines" },
@@ -1476,6 +1501,69 @@ M.calc_cell_breakdown = function(p)
 	return { sections = sections, rev = build.outputRevision }
 end
 
+M.calc_report = function(p)
+	ensureBuild()
+	p = p or {}
+	local function plain(s) return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")) end
+	local want = type(p.section) == "string" and p.section ~= "" and p.section:lower() or nil
+	local rowWant = type(p.row) == "string" and p.row ~= "" and p.row:lower() or nil
+	local function breakdown(sec, sub, row)
+		local lines = {}
+		for _, cell in ipairs(row.cells) do
+			if cell.hasBreakdown then
+				local ok, res = pcall(M.calc_cell_breakdown, { section = sec.index, sub = sub.index, row = row.index, col = cell.index, actor = p.actor })
+				for _, part in ipairs(ok and res.sections or {}) do
+					if part.type == "text" then
+						for _, l in ipairs(part.lines) do lines[#lines + 1] = plain(l) end
+					elseif part.type == "table" then
+						for _, tr in ipairs(part.rows) do
+							local bits = {}
+							for _, c in ipairs(part.cols) do
+								if tr[c.key] then bits[#bits + 1] = (c.label ~= "" and plain(c.label) .. " " or "") .. plain(tr[c.key]) end
+							end
+							lines[#lines + 1] = table.concat(bits, " | ")
+						end
+					end
+				end
+			end
+		end
+		-- Mod-list breakdowns can run to hundreds of lines; the head carries the total and the biggest sources.
+		if #lines > 80 then
+			local more = #lines - 80
+			for i = #lines, 81, -1 do lines[i] = nil end
+			lines[#lines + 1] = string.format("(%d more lines)", more)
+		end
+		return strArray(lines)
+	end
+	local out = array({})
+	for _, sec in ipairs(M.calc_sections({ actor = p.actor }).sections) do
+		if sec.enabled then
+			local labels = {}
+			for _, sub in ipairs(sec.subSections) do labels[#labels + 1] = plain(sub.label) end
+			if not want then
+				out[#out + 1] = { id = sec.id, subSections = strArray(labels) }
+			elseif sec.id:lower():find(want, 1, true) or table.concat(labels, "\n"):lower():find(want, 1, true) then
+				local subs = array({})
+				for _, sub in ipairs(sec.subSections) do
+					local rows = array({})
+					for _, row in ipairs(sub.rows) do
+						local label = row.label ~= null and plain(row.label) or ""
+						local values = {}
+						for _, cell in ipairs(row.cells) do values[#values + 1] = plain(cell.text) end
+						local r = { label = label, values = strArray(values) }
+						if rowWant and label:lower():find(rowWant, 1, true) then r.breakdown = breakdown(sec, sub, row) end
+						rows[#rows + 1] = r
+					end
+					subs[#subs + 1] = { label = plain(sub.label), extra = sub.extra ~= null and plain(sub.extra) or null, rows = rows }
+				end
+				out[#out + 1] = { id = sec.id, subSections = subs }
+			end
+		end
+	end
+	if want and #out == 0 then error("no Calcs section matches " .. p.section .. "; call get_calcs without a section for the list", 0) end
+	return { sections = out }
+end
+
 -- Which config options PoB would show for the current build (each control's
 -- `shown` closure evaluates ifSkill/ifFlag/ifCond/... against the live env).
 M.config_visibility = function()
@@ -1539,6 +1627,21 @@ M.select_class = function(p)
 	if not p then error("params.classId or params.ascendClassId is required", 0) end
 	-- SelectClass mutates before validating; snapshot so a bad id never leaves
 	-- a half-applied state.
+	local function allocated()
+		local n = 0
+		for _ in pairs(build.spec.allocNodes) do n = n + 1 end
+		return n
+	end
+	local before = allocated()
+	local newClass = tonumber(p.classId)
+	if p.classId ~= nil and not (newClass and build.spec.tree.classes[newClass]) then
+		error(string.format("No class %s; list_classes gives the ids.", tostring(p.classId)), 0)
+	end
+	if p.strict and not p.resetTree and newClass and newClass ~= build.spec.curClassId and build.spec.tree.classes[newClass]
+		and not build.spec:IsClassConnected(newClass) and before > 1 then
+		error(string.format("%s starts away from the allocated tree, so the allocated nodes it cannot reach would be dropped. Pass reset_tree to do it anyway; nodesDropped then says how many went.",
+			build.spec.tree.classes[newClass].name or tostring(newClass)), 0)
+	end
 	local snapshot = build:SaveDB("snapshot")
 	local ok, err = pcall(function()
 		if p.classId ~= nil and tonumber(p.classId) ~= build.spec.curClassId then
@@ -1557,7 +1660,9 @@ M.select_class = function(p)
 	end
 	build.spec:AddUndoState()
 	refresh()
-	return M.get_build()
+	local info = M.get_build()
+	if p.strict then info.nodesDropped = math.max(0, before - allocated()) end
+	return info
 end
 
 -- ---------------------------------------------------------------------------
@@ -2227,6 +2332,11 @@ M.select_mastery = function(p)
 	if node.type ~= "Mastery" or not node.masteryEffects then error("params.id must be a mastery node", 0) end
 	local effect = spec.tree.masteryEffects and spec.tree.masteryEffects[tonumber(p.effect) or -1]
 	if not effect then error("unknown mastery effect " .. tostring(p.effect), 0) end
+	local own = false
+	for _, option in ipairs(node.masteryEffects) do
+		if option.effect == effect.id then own = true break end
+	end
+	if not own then error(string.format("effect %d belongs to another mastery; node_info lists mastery %d's own effects", effect.id, node.id), 0) end
 	for nid, eid in pairs(spec.masterySelections) do
 		if eid == effect.id and nid ~= node.id then error("that effect is already taken by mastery " .. tostring(nid), 0) end
 	end
@@ -2672,6 +2782,35 @@ M.node_info = function(p)
 	return info
 end
 
+M.alloc_cost = function(p)
+	ensureBuild()
+	local ids = p and p.ids or {}
+	local blocked = null
+	if p and p.id then
+		local node = requireNode(p)
+		ids = {}
+		if not node.alloc then
+			for i, n in ipairs((nodeUtil.mainPath(node))) do ids[i] = n.id end
+		end
+		local spec = build.spec
+		if not node.alloc and node.ascendancyName and node.ascendancyName ~= spec.curAscendClassName and node.ascendancyName ~= spec.curSecondaryAscendClassName then
+			local cur = spec.curAscendClassName
+			blocked = string.format("%s belongs to the %s ascendancy, and the build %s", node.dn or node.id, node.ascendancyName,
+				(cur and cur ~= "None") and ("is " .. cur) or "has no ascendancy yet (select_class sets one)")
+		elseif not node.alloc and not node.path then
+			blocked = string.format("%s has no path from the allocated tree", node.dn or node.id)
+		end
+	end
+	local main, asc = 0, 0
+	for _, id in ipairs(ids) do
+		local n = build.spec.nodes[tonumber(id)]
+		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" then
+			if n.ascendancyName then asc = asc + 1 else main = main + 1 end
+		end
+	end
+	return { main = main, ascendancy = asc, blocked = blocked }
+end
+
 M.node_path = function(p)
 	ensureBuild()
 	local node = requireNode(p)
@@ -2865,7 +3004,7 @@ M.search_tree = function(p)
 	p = p or {}
 	local query = p.query and tostring(p.query):lower() or nil
 	local limit = tonumber(p.limit) or 200
-	local results = array({})
+	local results, matched = array({}), {}
 	for id, node in pairs(build.spec.nodes) do
 		local include = true
 		if p.type and node.type ~= p.type then include = false end
@@ -2885,13 +3024,13 @@ M.search_tree = function(p)
 				end
 			end
 		end
-		if include then
-			results[#results + 1] = nodeSummary(id, node)
-			if #results >= limit then break end
-		end
+		if include then matched[#matched + 1] = id end
 	end
-	table.sort(results, function(a, b) return a.id < b.id end)
-	return { nodes = results, truncated = (#results >= limit) }
+	table.sort(matched)
+	for i = 1, math.min(limit, #matched) do
+		results[i] = nodeSummary(matched[i], build.spec.nodes[matched[i]])
+	end
+	return { nodes = results, truncated = (#matched > limit) }
 end
 
 M.alloc_node = function(p)
@@ -3228,6 +3367,41 @@ function itemUtil.resolveSlotName(name)
 	error("unknown slot " .. raw .. "; slots: " .. table.concat(names, ", "), 0)
 end
 
+-- The slot a tool call means. PoB's own pick is the first valid slot, even when an identical one is empty.
+function itemUtil.strictSlot(item, requested)
+	local itemsTab, spec = build.itemsTab, build.spec
+	local family = requested and tostring(requested):lower():gsub("[%s_%-]", "") or nil
+	local generic = requested == nil or family == "ring" or family == "flask" or family == "charm" or family == "jewel"
+	if not generic then
+		local slotName = itemUtil.resolveSlotName(requested)
+		local slot = itemsTab.slots[slotName]
+		if slot.nodeId and not spec.allocNodes[slot.nodeId] then
+			error(string.format("%s is not allocated, so a jewel there would do nothing. Allocate node %d first.", slotName, slot.nodeId), 0)
+		end
+		return slotName
+	end
+	local fits, taken = {}, {}
+	local function shown(slot)
+		if type(slot.shown) ~= "function" then return true end
+		local ok, s = pcall(slot.shown)
+		return ok and s and true or false
+	end
+	for _, slot in ipairs(itemsTab.orderedSlots) do
+		local name = slot.slotName
+		if (requested == nil or name:lower():find("^" .. family)) and not slot.inactive and shown(slot)
+			and (not slot.nodeId or spec.allocNodes[slot.nodeId]) and itemsTab:IsItemValidForSlot(item, name) then
+			if (slot.selItemId or 0) == 0 then return name end
+			fits[#fits + 1] = name
+			local held = itemsTab.items[slot.selItemId]
+			taken[#taken + 1] = string.format("%s holds %s", name, held and held.name or "an item")
+		end
+	end
+	if #fits > 1 then
+		error(string.format("Every slot this item fits is taken (%s). Pass the slot to replace.", table.concat(taken, "; ")), 0)
+	end
+	return fits[1]
+end
+
 M.equip_item_raw = function(p)
 	ensureBuild(p)
 	if not p or type(p.text) ~= "string" then error("params.text (raw item text) is required", 0) end
@@ -3237,7 +3411,15 @@ M.equip_item_raw = function(p)
 		error("this Timeless Jewel has no seed line, so it would change no passive"
 			.. (IS_POE2 and "" or "; use itemText from search_timeless_seeds"), 0)
 	end
-	local slotName = itemUtil.resolveSlotName(p.slot)
+	local slotName
+	if p.strict then
+		slotName = itemUtil.strictSlot(item, p.slot)
+		if not slotName then
+			error(string.format("No open slot fits %s%s.", item.name, item.type == "Jewel" and "; allocate a jewel socket first" or ""), 0)
+		end
+	else
+		slotName = itemUtil.resolveSlotName(p.slot)
+	end
 	if slotName and not build.itemsTab:IsItemValidForSlot(item, slotName) then
 		error(item.name .. " does not fit " .. slotName, 0)
 	end
@@ -3252,11 +3434,16 @@ M.equip_item_raw = function(p)
 	if not slotName or not build.itemsTab.slots[slotName] then
 		error("no compatible slot found for this item; pass params.slot", 0)
 	end
+	local held = build.itemsTab.items[build.itemsTab.slots[slotName].selItemId or 0]
 	build.itemsTab:AddItem(item, true)
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
 	build.itemsTab:AddUndoState()
 	refresh()
-	return { ok = true, itemId = item.id, slot = slotName, itemName = item.name }
+	return {
+		ok = true, itemId = item.id, slot = slotName, itemName = item.name,
+		replaced = held and held.name or null,
+		notCounted = strArray(M._nc.itemLines(item)),
+	}
 end
 
 M.equip_item = function(p)
@@ -3267,6 +3454,9 @@ M.equip_item = function(p)
 	if id ~= 0 and not build.itemsTab.items[id] then error("unknown item id", 0) end
 	if id ~= 0 and not build.itemsTab:IsItemValidForSlot(build.itemsTab.items[id], slot.slotName) then
 		error(build.itemsTab.items[id].name .. " does not fit " .. slot.slotName, 0)
+	end
+	if p.strict and id ~= 0 and slot.nodeId and not build.spec.allocNodes[slot.nodeId] then
+		error(string.format("%s is not allocated, so a jewel there would do nothing. Allocate node %d first.", slot.slotName, slot.nodeId), 0)
 	end
 	itemUtil.fillSlot(slot, id)
 	build.itemsTab:AddUndoState()
@@ -3923,6 +4113,39 @@ end
 
 gemUtil.gemDpsCache = nil
 
+-- PoB sockets any support anywhere; the calculation then ignores one that fits none of the group's skills.
+function gemUtil.unsupported(group, gem)
+	local ge = gem.gemData and gem.gemData.grantedEffect
+	if not (ge and ge.support) then return nil end
+	local names = {}
+	for _, activeSkill in ipairs(group.displaySkillList or {}) do
+		local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
+		if ok and fits then return nil end
+		local active = activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect
+		names[#names + 1] = active and active.name or "?"
+	end
+	if #names == 0 then return nil end
+	local rule = type(ge.description) == "string" and ge.description:match("Cannot support[^%.]*%.")
+	return string.format("%s cannot support %s.%s", gem.gemData.name or ge.name or "This support", table.concat(names, ", "), rule and (" " .. rule) or "")
+end
+
+-- What a tool call may not do that PoB's own Skills tab leaves to the player; nil when the gem is fine.
+function gemUtil.strictProblem(group, gem, p, swapped)
+	local gd = gem.gemData
+	if not gd then return string.format("No gem matches %s. list_gems gives the ids.", tostring(p.gemId or p.skillId or p.nameSpec or gem.nameSpec)) end
+	local maxLevel = (gd.naturalMaxLevel or 20) + (gem.corrupted and 1 or 0)
+	if p.level ~= nil and (tonumber(p.level) or 1) > maxLevel then
+		return string.format("%s goes to level %d at most, not %s.", gd.name or "This gem", maxLevel, tostring(p.level))
+	end
+	local maxQuality = (not IS_POE2 and gem.corrupted) and 23 or 20
+	local quality = tonumber(gem.quality) or 0
+	if p.quality ~= nil and (quality < 0 or quality > maxQuality) then
+		return string.format("Quality must be 0 to %d, not %s.", maxQuality, tostring(p.quality))
+	end
+	local why = swapped and gemUtil.unsupported(group, gem)
+	return why and (why .. " list_valid_supports lists the supports this group can use.") or nil
+end
+
 -- Gems worth scoring for a group: supports valid for one of its active
 -- skills, plus actives with a global effect.
 function gemUtil.gemDpsCandidates(group)
@@ -4542,6 +4765,8 @@ M.add_gem = function(p)
 		corrupted = build.skillsTab.defaultCorruptionState or false,
 		corruptLevel = build.skillsTab.defaultCorruptionLevel or 0,
 	}
+	local warnedBefore = {}
+	for _, l in ipairs(build.controls.warnings and build.controls.warnings.lines or {}) do warnedBefore[l] = true end
 	table.insert(group.gemList, gem)
 	build.skillsTab:ProcessSocketGroup(group)
 	-- A gem named by nameSpec is only resolved by ProcessSocketGroup; give it
@@ -4550,8 +4775,25 @@ M.add_gem = function(p)
 		gem.level = gemUtil.usableGemLevel(gem.gemData, build.characterLevel)
 		build.skillsTab:ProcessSocketGroup(group)
 	end
-	build.skillsTab:AddUndoState()
 	refresh()
+	local why = p.strict and gemUtil.strictProblem(group, gem, p, true)
+	if p.strict and not why then
+		for _, l in ipairs(build.controls.warnings and build.controls.warnings.lines or {}) do
+			if not warnedBefore[l] and l:find("too many", 1, true) then
+				why = (l:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")) .. ". Remove a gem from the group first, or put this one in another group."
+				break
+			end
+		end
+	end
+	if why then
+		for i, g in ipairs(group.gemList) do
+			if g == gem then table.remove(group.gemList, i) break end
+		end
+		build.skillsTab:ProcessSocketGroup(group)
+		refresh()
+		error("Nothing was added. " .. why, 0)
+	end
+	build.skillsTab:AddUndoState()
 	return M.get_skills()
 end
 
@@ -4563,6 +4805,7 @@ M.set_gem = function(p)
 	local group = requireGroup(p.groupIndex)
 	local gem = group.gemList[tonumber(p.gemIndex)]
 	if not gem then error("unknown gem index", 0) end
+	local was = copyTable(gem, true)
 	if p.level ~= nil then gem.level = tonumber(p.level) end
 	if p.quality ~= nil then gem.quality = tonumber(p.quality) end
 	if p.enabled ~= nil then gem.enabled = p.enabled end
@@ -4587,8 +4830,16 @@ M.set_gem = function(p)
 	if p.gemId ~= nil then gem.gemId = p.gemId; gem.skillId = nil end
 	if p.nameSpec ~= nil then gem.nameSpec = p.nameSpec end
 	build.skillsTab:ProcessSocketGroup(group)
-	build.skillsTab:AddUndoState()
 	refresh()
+	local why = p.strict and gemUtil.strictProblem(group, gem, p, p.gemId ~= nil or p.nameSpec ~= nil)
+	if why then
+		for k in pairs(gem) do gem[k] = nil end
+		for k, v in pairs(was) do gem[k] = v end
+		build.skillsTab:ProcessSocketGroup(group)
+		refresh()
+		error("The gem was not changed. " .. why, 0)
+	end
+	build.skillsTab:AddUndoState()
 	return M.get_skills()
 end
 
@@ -4618,6 +4869,7 @@ M.list_gems = function(p)
 		attrs = { str = o.Str or 0, dex = o.Dex or 0, int = o.Int or 0 }
 	end
 	local out = array({})
+	local cands = {}
 	local total, hiddenByLevel = 0, 0
 	for gemId, gemData in pairs(data.gems) do
 		local isSupport = (gemData.grantedEffect and gemData.grantedEffect.support) and true or false
@@ -4640,7 +4892,22 @@ M.list_gems = function(p)
 		end
 		if include then
 			total = total + 1
-			if #out < limit then
+			cands[#cands + 1] = { gemId = gemId, gemData = gemData, isSupport = isSupport, tier = tier, reqLevel = reqLevel }
+		end
+	end
+	-- Earliest gems first, cut only after sorting, or a capped call returns an arbitrary set.
+	local function rankOf(c)
+		if IS_POE2 then return c.tier or 999 end
+		return c.reqLevel or 999
+	end
+	table.sort(cands, function(a, b)
+		local at, bt = rankOf(a), rankOf(b)
+		if at ~= bt then return at < bt end
+		return (a.gemData.name or a.gemId) < (b.gemData.name or b.gemId)
+	end)
+	for i = 1, math.min(limit, #cands) do
+		local gemId, gemData, isSupport, tier, reqLevel = cands[i].gemId, cands[i].gemData, cands[i].isSupport, cands[i].tier, cands[i].reqLevel
+		do
 				local gemLevel = gemUtil.usableGemLevel(gemData, maxLevel or (build and build.characterLevel) or 100)
 				local req = gemUtil.gemRequirements(gemData, gemLevel)
 				local rs = req.str > 0 and req.str or nil
@@ -4681,19 +4948,8 @@ M.list_gems = function(p)
 					-- Set when the open build does not meet the attribute cost.
 					short_by = shortBy,
 				}
-			end
 		end
 	end
-	-- Earliest first: a caller building for a given level wants the gems that
-	-- exist by then, not an alphabetical mix of tier 1 and tier 14. An untiered
-	-- gem carries the `null` sentinel rather than nil, so sort on type.
-	local rank = IS_POE2 and "tier" or "req_level"
-	table.sort(out, function(a, b)
-		local at = type(a[rank]) == "number" and a[rank] or 999
-		local bt = type(b[rank]) == "number" and b[rank] or 999
-		if at ~= bt then return at < bt end
-		return (a.name or "") < (b.name or "")
-	end)
 	return {
 		gems = out,
 		total = total,
@@ -4915,6 +5171,87 @@ function itemUtil.activeModLines(item)
 	return lines
 end
 
+M.item_detail = function(p)
+	ensureBuild()
+	local slotName = itemUtil.resolveSlotName(p and p.slot)
+	local slot = slotName and build.itemsTab.slots[slotName]
+	local item = slot and build.itemsTab.items[slot.selItemId or 0]
+	if not item then error(tostring(slotName or (p and p.slot)) .. " is empty", 0) end
+	local function lines(key)
+		local out = array({})
+		for _, ml in ipairs(item[key] or {}) do
+			if not item.CheckModLineVariant or item:CheckModLineVariant(ml) then out[#out + 1] = ml.line end
+		end
+		return out
+	end
+	local req = item.requirements or {}
+	return {
+		slot = slotName,
+		name = item.name,
+		baseName = opt(item.baseName),
+		rarity = opt(item.rarity),
+		itemLevel = opt(item.itemLevel),
+		corrupted = item.corrupted == true,
+		enchants = lines("enchantModLines"),
+		implicits = lines("implicitModLines"),
+		explicits = lines("explicitModLines"),
+		runes = lines("runeModLines"),
+		requirements = { level = opt(req.level), str = opt(req.str), dex = opt(req.dex), int = opt(req.int) },
+		notCounted = strArray(M._nc.itemLines(item)),
+	}
+end
+
+-- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.
+M.preview_item = function(p)
+	ensureBuild()
+	p = p or {}
+	local item
+	if type(p.text) == "string" and p.text ~= "" then
+		item = new("Item"):Item(p.text)
+	elseif p.name then
+		itemUtil.ensureItemDb()
+		local dbItem = itemUtil.dbFor(p.db).list[p.name]
+		if not dbItem then error("unknown database item " .. tostring(p.name) .. "; search_item_db gives the names", 0) end
+		item = new("Item"):Item(dbItem:BuildRaw())
+		local picks = {}
+		for i, v in ipairs(type(p.variants) == "table" and p.variants or {}) do picks[i] = itemUtil.resolveVariant(item, v) end
+		if #picks > 0 then
+			itemUtil.setPicks(item, picks)
+			item:BuildAndParseRaw()
+		end
+	else
+		error("item_text or name is required", 0)
+	end
+	if not item.base then error("could not parse the item (unrecognised base type or format)", 0) end
+	local slotName = itemUtil.strictSlot(item, p.slot)
+	if not slotName then error(string.format("No open slot fits %s.", item.name), 0) end
+	if not build.itemsTab:IsItemValidForSlot(item, slotName) then error(item.name .. " does not fit " .. slotName, 0) end
+	local slot = build.itemsTab.slots[slotName]
+	local before = build.calcsTab.mainOutput or {}
+	local after = withoutFullDPS(build.calcsTab:GetMiscCalculator(), { repSlotName = slotName, repItem = item })
+	local delta = {}
+	for _, k in ipairs({ "Life", "EnergyShield", "Mana", "Spirit", "TotalEHP", "CombinedDPS", "TotalDPS", "Armour", "Evasion",
+		"FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "EffectiveMovementSpeedMod" }) do
+		local a, b = before[k], after[k]
+		if type(a) == "number" and type(b) == "number" and math.abs(b - a) > 1e-6 then delta[k] = { from = a, to = b } end
+	end
+	local req = item.requirements or {}
+	local short = {}
+	if (tonumber(req.level) or 0) > (build.characterLevel or 1) then short[#short + 1] = "level " .. req.level end
+	for key, stat in pairs({ str = "Str", dex = "Dex", int = "Int" }) do
+		if (tonumber(req[key]) or 0) > (after[stat] or 0) then short[#short + 1] = string.format("%s %d", stat, req[key]) end
+	end
+	local held = build.itemsTab.items[slot.selItemId or 0]
+	return {
+		slot = slotName,
+		item = item.name,
+		replaces = held and held.name or null,
+		delta = delta,
+		requirementsShort = strArray(short),
+		notCounted = strArray(M._nc.itemLines(item)),
+	}
+end
+
 M.item_db_list = function(p)
 	ensureBuild()
 	p = p or {}
@@ -5081,7 +5418,7 @@ M.item_db_equip = function(p)
 		itemUtil.setPicks(item, picks)
 		item:BuildAndParseRaw()
 	end
-	local r = M.equip_item_raw({ text = item.raw, slot = p.slotName })
+	local r = M.equip_item_raw({ text = item.raw, slot = p.slotName, strict = p.strict })
 	local equipped = build.itemsTab.items[r.itemId]
 	r.variants = equipped and equipped.variantList and itemUtil.pickNamesOf(equipped) or array({})
 	r.mods = equipped and itemUtil.activeModLines(equipped) or array({})
@@ -5357,7 +5694,14 @@ function itemUtil.fillSlot(slot, itemId)
 	end
 end
 
-function itemUtil.equipFirstValid(item, slotName)
+function itemUtil.equipFirstValid(item, slotName, strict)
+	if strict then
+		local name = itemUtil.strictSlot(item, slotName)
+		if not name then error(string.format("No open slot fits %s%s.", item.name, item.type == "Jewel" and "; allocate a jewel socket first" or ""), 0) end
+		if not build.itemsTab:IsItemValidForSlot(item, name) then error(item.baseName .. " does not fit slot " .. name, 0) end
+		itemUtil.fillSlot(build.itemsTab.slots[name], item.id)
+		return name
+	end
 	slotName = itemUtil.resolveSlotName(slotName)
 	if slotName then
 		local slot = build.itemsTab.slots[slotName]
@@ -5388,7 +5732,7 @@ M.craft_item = function(p)
 	if not p or not p.type or not p.baseName then error("params.type and params.baseName are required", 0) end
 	local item = itemUtil.newCraftedItem(p)
 	build.itemsTab:AddItem(item, true)
-	if p.equip or p.slotName then itemUtil.equipFirstValid(item, p.slotName) end
+	if p.equip or p.slotName then itemUtil.equipFirstValid(item, p.slotName, p.strict) end
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
@@ -5617,7 +5961,7 @@ M.craft_rare = function(p)
 	item:BuildAndParseRaw()
 	build.itemsTab:AddItem(item, true)
 	local slotName
-	if p.equip ~= false then slotName = itemUtil.equipFirstValid(item, p.slot) end
+	if p.equip ~= false then slotName = itemUtil.equipFirstValid(item, p.slot, p.strict) end
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
@@ -8430,14 +8774,60 @@ M.set_config = function(p)
 	if not p or not p.var then error("params.var is required", 0) end
 	local configTab = build.configTab
 	local input = configTab.configSets[configTab.activeConfigSetId].input
-	if p.value == nil or p.value == null then
-		input[p.var] = nil
-	else
-		input[p.var] = p.value
+	local value = p.value
+	if value == null then value = nil end
+	local previous = input[p.var]
+	if p.strict then
+		-- PoB's ConfigTab stores whatever it is given: "false" is truthy, and a list option left nil is not its default.
+		local options = M.list_config_options().options
+		local option
+		for _, o in ipairs(options) do
+			if o.var == p.var then option = o break end
+		end
+		if not option then
+			local want, near = tostring(p.var):lower(), {}
+			for _, o in ipairs(options) do
+				local label = o.label ~= null and o.label:lower() or ""
+				if #near < 6 and (o.var:lower():find(want, 1, true) or want:find(o.var:lower(), 1, true) or label:find(want, 1, true)) then near[#near + 1] = o.var end
+			end
+			error(string.format("No config option %s.%s list_config_options gives the vars.", tostring(p.var), #near > 0 and (" Close: " .. table.concat(near, ", ") .. ".") or ""), 0)
+		end
+		local function refuse(what) error(string.format("%s takes %s, not %s.", p.var, what, tostring(p.value)), 0) end
+		if value == nil then
+			value = option.defaultState ~= null and option.defaultState or nil
+		elseif option.type == "check" then
+			local s = tostring(value):lower()
+			if s == "true" or s == "1" or s == "yes" or s == "on" then value = true
+			elseif s == "false" or s == "0" or s == "no" or s == "off" then value = false
+			else refuse("true or false") end
+		elseif option.type == "count" or option.type == "countAllowZero" or option.type == "integer" or option.type == "float" then
+			value = tonumber(value) or refuse("a number")
+		elseif option.type == "list" then
+			local match
+			for _, e in ipairs(option.list or {}) do
+				if tostring(e.val) == tostring(value) or (type(value) == "string" and tostring(e.label):lower() == value:lower()) then match = e break end
+			end
+			if not match then
+				local allowed = {}
+				for _, e in ipairs(option.list or {}) do allowed[#allowed + 1] = string.format("%s (%s)", tostring(e.val), tostring(e.label)) end
+				refuse("one of " .. table.concat(allowed, "; "))
+			end
+			value = match.val ~= null and match.val or nil
+		end
 	end
+	input[p.var] = value
 	configTab:BuildModList()
 	configTab.modFlag = true
 	refresh()
+	if p.strict then
+		local ok, vis = pcall(M.config_visibility)
+		return {
+			var = p.var,
+			value = value == nil and null or value,
+			previous = (previous == nil or previous == null) and null or (isScalar(previous) and previous or tostring(previous)),
+			shown = ok and vis.visibility[p.var] or false,
+		}
+	end
 	return M.get_config()
 end
 
@@ -11317,14 +11707,15 @@ M.set_gem_levels = function(p)
 	p = p or {}
 	local level = tonumber(p.level) or build.characterLevel or 1
 	local cap = IS_POE2 and gearUtil.maxGemLevelFor(level) or nil
-	local changed = 0
-	for _, group in ipairs(build.skillsTab.socketGroupList) do
+	local changed = array({})
+	for gi, group in ipairs(build.skillsTab.socketGroupList) do
 		for _, gem in ipairs(group.gemList) do
 			local gd = gem.gemData
 			if gd and gd.grantedEffect and (not IS_POE2 or not gd.grantedEffect.support) then
 				local want
 				if IS_POE2 then
 					want = math.min(cap, gd.naturalMaxLevel or 20)
+					if not p.raise and gem.level < want then want = gem.level end
 				else
 					-- PoE1 gem levels, supports and corrupted 21s included, carry their own requirement; only lower.
 					local levels = gd.grantedEffect.levels or {}
@@ -11337,8 +11728,8 @@ M.set_gem_levels = function(p)
 					end
 				end
 				if gem.level ~= want then
+					changed[#changed + 1] = { group = gi, gem = gd.name or gem.nameSpec, from = gem.level, to = want }
 					gem.level = want
-					changed = changed + 1
 				end
 			end
 		end
@@ -12331,6 +12722,7 @@ M.build_summary = function()
 	local active, persistent, trigger, meta = 0, 0, 0, 0
 	local mainSupports, mainName = 0, null
 	local skills = array({})
+	local deadSupports = array({})
 	local granted = 0
 	local calculated = {}
 	local env = build.calcsTab.mainEnv
@@ -12343,7 +12735,12 @@ M.build_summary = function()
 		for _, gem in ipairs(group.gemList) do
 			local gd = gem.gemData
 			if gd and gd.grantedEffect and gd.grantedEffect.support then
-				supports = supports + 1
+				local why = gemUtil.unsupported(group, gem)
+				if why then
+					deadSupports[#deadSupports + 1] = { group = gi, gem = gd.name or gem.nameSpec, reason = why }
+				else
+					supports = supports + 1
+				end
 			elseif IS_POE2 and #picked == 0 then
 				picked[1] = gem
 			elseif not IS_POE2 and gem.enabled ~= false then
@@ -12412,6 +12809,8 @@ M.build_summary = function()
 		mainSkill = mainName,
 		mainSkillGroup = build.mainSocketGroup,
 		mainSkillSupports = mainSupports,
+		mainSkillDisabled = M.build_warnings().mainSkillDisabled,
+		deadSupports = deadSupports,
 		-- Only `active` skills cost the player a keypress. See the buttons file in
 		-- library/ for why this matters more than total gem count.
 		activeSkills = active,
@@ -12559,6 +12958,21 @@ M.sanity_check = function()
 		add(s.mainSkillSupports < 3 and "high" or "medium", "supports", string.format("main skill %s has %d supports", tostring(s.mainSkill), s.mainSkillSupports),
 			"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
 	end
+	for _, d in ipairs(s.deadSupports) do
+		add(d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
+			"Replace it with a support from list_valid_supports for that group.")
+	end
+	local pobWarnings = M.build_warnings()
+	for _, line in ipairs(pobWarnings.warnings) do
+		-- These two have their own, more specific findings here.
+		if not line:find("passive points allocated", 1, true) and not line:lower():find("requirement", 1, true) then
+			add(line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
+		end
+	end
+	if pobWarnings.mainSkillDisabled ~= null then
+		add("high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
+			"Equip what the skill needs, or choose another main skill with set_main_skill.")
+	end
 	if s.activeSkills > (IS_POE2 and 6 or 10) then
 		add("low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
 			IS_POE2 and "Most builds settle at 4-5. Extra power is usually better spent on a persistent buff, trigger or meta gem."
@@ -12629,6 +13043,11 @@ M.sanity_check = function()
 				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
 		end
 	end
+	local lr = s.requirements.level
+	if lr and not lr.met then
+		add("high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
+			"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
+	end
 
 	-- Affixes that spend a slot on nothing the build can use.
 	local deadLines = {}
@@ -12657,7 +13076,7 @@ M.sanity_check = function()
 	end
 	if #gemErrors > 0 then
 		add("high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
-			"Usually an unmet attribute requirement or a missing weapon type.")
+			"PoB sets these for a gem name it does not recognise, or a support where an active skill is needed. Fix the name, or replace the gem.")
 	end
 
 	local order = { high = 1, medium = 2, low = 3 }
