@@ -22,6 +22,10 @@ window.addEventListener("error", (e) => {
   }
   logError(`${e.message} (${e.filename}:${e.lineno}:${e.colno})`);
 });
+// A bare Alt release puts the frameless window in system-menu mode, which holds the mouse until the next click.
+window.addEventListener("keyup", (e) => {
+  if (e.key === "Alt") e.preventDefault();
+});
 window.addEventListener("unhandledrejection", (e) => {
   const r = e.reason;
   logError(`unhandled rejection: ${r instanceof Error ? (r.stack ?? r.message) : String(r)}`);
