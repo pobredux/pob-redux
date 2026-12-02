@@ -143,6 +143,8 @@ them. "Reset layout" restores the panels.
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
 - The toolbar can dock at the bottom. In PoE2, Settings, Appearance has "Ascendancy in the tree
   center".
+- The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
+  GPU" in Settings, Appearance; it then draws the slower way, redrawing patches after each zoom.
 
 ### Skills
 
@@ -223,7 +225,8 @@ into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
 
 - **Appearance**: language, theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual,
   Delirium), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
-  "Always show tabs as icons", and in PoE2 "Ascendancy in the tree center".
+  "Always show tabs as icons", in PoE2 "Ascendancy in the tree center", and "Draw the passive tree
+  on the GPU" (on by default; greyed out with a note when the graphics card or driver cannot do it).
 - **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the
   Builds tab still offers the last build under Unsaved session. On Windows, "Open PoE1 build links
   (pob://)" and "Open PoE2 build links (pob2://)" choose whether those links open in PoB Redux; each

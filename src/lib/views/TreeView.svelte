@@ -9,6 +9,7 @@
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
   import type { AssetStore } from "$lib/tree/assets";
+  import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
   import { loadTree } from "$lib/tree/load";
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
@@ -667,8 +668,8 @@
     tiles: Map<string, Tile>;
   }
   const TILE = 256;
-  // Tiles that something else can stand in for wait for a frame with time left.
-  const TILE_BUDGET = 6;
+  // Tiles that something else can stand in for wait for a frame with time left; nothing moves once input stops.
+  const TILE_BUDGET = { busy: 6, idle: 12 };
   let tileSet: TileSet | null = null;
   let fallbackSet: TileSet | null = null;
   // The whole tree, small, so whatever a zoom reveals has a stand-in at once.
@@ -679,10 +680,16 @@
   let assetsGen = 0;
   let zooming = false;
   let zoomTimer = 0;
+  let zoomAt: [number, number] | null = null;
   // Blitting tiles magnified past this looks soft, so they are redrawn.
   const ZOOM_BAND = 1.7;
   function layerKey(S: Scene): unknown[] {
     return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.cmp, S.heat];
+  }
+  // Zooming back by the same steps lands a rounding error away from the scale the old tiles were drawn at.
+  function snapScale(s: number): number {
+    for (const set of [tileSet, fallbackSet]) if (set && Math.abs(set.scale / s - 1) < 1e-9) return set.scale;
+    return s;
   }
   function dropSet(set: TileSet | null) {
     if (!set) return;
@@ -784,20 +791,24 @@
     } else if (T0.scale !== scale) {
       const z = scale / T0.scale;
       if (!zooming || z < 1 / ZOOM_BAND || z > ZOOM_BAND) {
-        if (fallbackSet && coverage(fallbackSet, V) > coverage(T0, V)) {
-          dropSet(T0);
-        } else {
-          dropSet(fallbackSet);
+        if (fallbackSet?.scale === scale) {
+          tileSet = fallbackSet;
           fallbackSet = T0;
+        } else {
+          if (fallbackSet && coverage(fallbackSet, V) > coverage(T0, V)) {
+            dropSet(T0);
+          } else {
+            dropSet(fallbackSet);
+            fallbackSet = T0;
+          }
+          tileSet = { scale, dpr, key, tiles: new Map() };
         }
-        tileSet = { scale, dpr, key, tiles: new Map() };
       }
     }
     const T = tileSet!;
     const r = tileRange(T, V);
-    const deadline = performance.now() + TILE_BUDGET;
+    const deadline = performance.now() + (zooming || drag?.moved ? TILE_BUDGET.busy : TILE_BUDGET.idle);
     const late: [number, number][] = [];
-    let missing = false;
     for (let j = r.j0; j <= r.j1; j++) {
       for (let i = r.i0; i <= r.i1; i++) {
         const t = T.tiles.get(`${i},${j}`);
@@ -805,12 +816,15 @@
           if (t.gen !== assetsGen) late.push([i, j]);
         } else if (overviewReady || (fallbackSet && covers(fallbackSet, T, i, j))) {
           late.push([i, j]);
-          missing = true;
         } else {
           renderTile(T, i, j, S);
         }
       }
     }
+    const tw = TILE / T.dpr / T.scale;
+    const [fx, fy] = zoomAt ?? [V.cx, V.cy];
+    const away = ([i, j]: [number, number]) => ((i + 0.5) * tw - fx) ** 2 + ((j + 0.5) * tw - fy) ** 2;
+    late.sort((a, b) => away(a) - away(b));
     let left = false;
     for (const [i, j] of late) {
       if (performance.now() > deadline) {
@@ -818,10 +832,6 @@
         break;
       }
       renderTile(T, i, j, S);
-    }
-    if (!left && fallbackSet && !missing) {
-      dropSet(fallbackSet);
-      fallbackSet = null;
     }
     const ring = tileRange(T, V, 1);
     if (!left && T.scale === scale) {
@@ -857,7 +867,7 @@
       overviewReady = O.tiles.size === (i1 - i0 + 1) * (j1 - j0 + 1);
     }
     const keep = (ring.i1 - ring.i0 + 1) * (ring.j1 - ring.j0 + 1) + 12;
-    if (T.tiles.size > keep) {
+    if (T.scale === scale && T.tiles.size > keep) {
       // From the ring's edge: by distance from its centre, a wide ring evicts its own corners and redraws them every frame.
       const beyond = (t: Tile) => Math.hypot(Math.max(ring.i0 - t.i, 0, t.i - ring.i1), Math.max(ring.j0 - t.j, 0, t.j - ring.j1));
       const far = [...T.tiles.entries()].sort(([, a], [, b]) => beyond(b) - beyond(a));
@@ -881,9 +891,20 @@
         invalidate();
       }, 50);
     });
-    const ctx = canvas.getContext("2d", { alpha: false })!;
+    if (gl === undefined) startGL();
+    const ctx = canvas.getContext("2d", { alpha: gl !== null })!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const S = scene();
+    if (gl && assets) {
+      const V: View = { cx, cy, w, h };
+      syncGL(gl, S);
+      const uploading = gl.draw({ cx, cy, scale, w, h, dpr }, cssColor(palette.bg));
+      ctx.clearRect(0, 0, w, h);
+      drawMarks(ctx, S, V);
+      drawRings(ctx, S, V);
+      if (drawFocus(ctx, V) || uploading) invalidate();
+      return;
+    }
     // Snapped to device pixels so tiles at the view's scale blit unscaled.
     let V: View = { cx, cy, w, h };
     if (!zooming) {
@@ -923,6 +944,271 @@
     drawRings(ctx, S, V);
     const pulsing = drawFocus(ctx, V);
     if (more || pulsing) invalidate();
+  }
+
+  // Undefined until the first frame tries WebGL2; null means the canvas tiles draw instead.
+  let gl: TreeGL | null | undefined;
+  let glCanvas = $state<HTMLCanvasElement | null>(null);
+  let glActive = $state(false);
+  let glModel: TreeModel | null = null;
+  let glArt: AssetStore | null = null;
+  let glKey: unknown[] | null = null;
+  let glHoverKey: unknown[] | null = null;
+  let edgeIds: { model: TreeModel; map: Map<TEdge, number> } | null = null;
+  const EVERYWHERE: View = { cx: 0, cy: 0, w: 1e12, h: 1e12 };
+  const EFFECT_SCALE = 0.045;
+
+  function startGL() {
+    gl =
+      glCanvas && ui.treeGpu
+        ? TreeGL.create(
+            glCanvas,
+            (file, fmax) => assets?.sheet(file, fmax) ?? null,
+            () => {
+              gl = null;
+              glActive = false;
+              invalidate();
+            },
+          )
+        : null;
+    glActive = gl !== null;
+    resize();
+  }
+
+  let gpuChosen = ui.treeGpu;
+  $effect(() => {
+    if (ui.treeGpu === gpuChosen) return;
+    gpuChosen = ui.treeGpu;
+    gl?.destroy();
+    gl = undefined;
+    glActive = false;
+    glModel = null;
+    glArt = null;
+    glKey = null;
+    glHoverKey = null;
+    dropSet(tileSet);
+    dropSet(fallbackSet);
+    dropSet(overviewSet);
+    tileSet = fallbackSet = overviewSet = null;
+    overviewReady = false;
+    invalidate();
+  });
+
+  function syncGL(G: TreeGL, S: Scene) {
+    const M = model!;
+    if (glArt !== assets) {
+      G.dropTextures();
+      glArt = assets;
+      glKey = null;
+    }
+    if (glModel !== M) {
+      G.setModel(M);
+      glModel = M;
+      glKey = null;
+    }
+    const key = layerKey(S);
+    if (!glKey || glKey.length !== key.length || glKey.some((v, i) => v !== key[i])) {
+      const B = baseScene(S);
+      G.set("below", glBelow(B));
+      G.set("nodes", glNodes(B));
+      glKey = key;
+      glHoverKey = null;
+    }
+    const hk = [S.hover, S.path, S.dep, S.hover?.kind === "socket" ? socketRadius.get(S.hover.id) : undefined];
+    if (!glHoverKey || hk.some((v, i) => v !== glHoverKey![i])) {
+      const H = hoverParts(S, EVERYWHERE);
+      G.set("hoverBelow", H ? glHoverBelow(H) : null);
+      G.set("hoverNodes", H ? glHoverNodes(S, H) : null);
+      glHoverKey = hk;
+    }
+  }
+
+  function glPut(l: Layer, name: string | null | undefined, x: number, y: number, hw: number, hh: number, o?: SpriteOpts, disabled = false) {
+    const r = name ? assets?.rect(name, disabled) : undefined;
+    if (r) l.sprite(r.file, r, x, y, hw, hh, o);
+  }
+  function glRound(l: Layer, name: string, x: number, y: number, half: number, disabled: boolean, o: SpriteOpts) {
+    const r = assets?.rect(name, disabled);
+    if (r) l.sprite(r.file, r, x, y, half, half, { ...o, circle: !r.round });
+  }
+  const glDot = (size: number): CircleShape => ({ r: size * 0.75, min: 0.5, w: size * 0.5, wMin: 0.7 });
+  const withAlpha = (c: RGBA, a: number): RGBA => [c[0], c[1], c[2], c[3] * a];
+  function glEdgeId(M: TreeModel, e: TEdge): number {
+    if (edgeIds?.model !== M) edgeIds = { model: M, map: new Map(M.edges.map((x, i) => [x, i])) };
+    return edgeIds.map.get(e) ?? -1;
+  }
+  function glEdges(l: Layer, buckets: number[][]) {
+    for (let i = 0; i < EDGE_ORDER.length; i++) {
+      for (let d = 1; d >= 0; d--) {
+        const style = LINE[EDGE_ORDER[i]];
+        const a = d === 1 ? 0.45 : 1;
+        l.edges(buckets[i * 2 + d], [
+          { color: withAlpha(cssColor(style.outer), a), w: style.ow, min: 1.2 },
+          { color: withAlpha(cssColor(style.inner), a), w: style.iw, min: 0.6 },
+        ]);
+      }
+    }
+  }
+
+  function glBelow(S: Scene): DrawList {
+    const M = model!;
+    const A = assets!;
+    const list = new DrawList();
+    const back = A.rect("Background2");
+    if (back) list.layer().backdrop(back.file, back, 100);
+    if (M.poe1) {
+      const [area, groups, starts] = [list.layer(), list.layer(), list.layer()];
+      const art = (l: Layer, name: string, x: number, y: number, mirrored = false) => {
+        const r = name ? A.rect(name) : undefined;
+        if (!r) return;
+        const hw = r.ow * 1.33;
+        const hh = r.oh * 1.33;
+        if (!(mirrored && r.oh * 1.5 < r.ow)) return l.sprite(r.file, r, x, y, hw, hh);
+        l.sprite(r.file, r, x, y - hh, hw, hh);
+        l.sprite(r.file, r, x, y + hh, hw, hh, { flipY: true });
+      };
+      const cls = M.classes.find((c) => c.name === S.cls);
+      if (cls?.area) art(area, cls.area.bg, cls.area.x, cls.area.y);
+      for (const g of M.groups) art(groups, g.bg, g.x, g.y, g.mirrored);
+      for (const c of M.classes) if (c.name !== S.cls && c.startNode != null) art(starts, "PSStartNodeBackgroundInactive", c.bgX, c.bgY);
+    }
+    const [hub, active, ring, ascs] = [list.layer(), list.layer(), list.layer(), list.layer()];
+    const cls = M.classes.find((c) => c.name === S.cls);
+    if (cls && cls.bg) {
+      const ascBg = S.asc && cls.hubAsc ? cls.ascendancies.find((a) => a.name === S.asc)?.bg : null;
+      glPut(hub, ascBg ?? cls.bg, cls.bgX, cls.bgY, cls.bgHalf, cls.bgHalf);
+      const start = cls.startNode != null ? M.nodes.get(cls.startNode) : null;
+      if (start) glPut(active, "BGTreeActive", cls.bgX, cls.bgY, cls.activeHalf, cls.activeHalf, { rot: Math.PI / 2 + Math.atan2(start.y - cls.bgY, start.x - cls.bgX) });
+      glPut(ring, "BGTree", cls.bgX, cls.bgY, cls.ringHalf, cls.ringHalf);
+    }
+    const curAscId = M.classes.flatMap((c) => c.ascendancies).find((a) => a.name === S.asc)?.id ?? S.asc;
+    for (const c of M.ascOnHub ? [] : M.classes) {
+      for (const a of c.ascendancies) {
+        if (a.replaceBy && (a.replaceBy === curAscId || a.replaceBy === S.asc)) continue;
+        if (a.replace && a.name !== S.asc && a.id !== curAscId) continue;
+        glPut(ascs, a.bg, a.x, a.y, a.half, a.half, { alpha: a.name === S.asc ? 1 : 0.45 });
+      }
+    }
+    if (S.heat === null) {
+      const glow = list.layer();
+      for (const n of M.nodes.values()) {
+        if (n.hidden || n.kind === "classStart" || n.kind === "onlyImage") continue;
+        const ov = S.ovAny ? S.ov[String(n.id)] : undefined;
+        const effect = ov?.effect ?? n.effect;
+        if (!effect) continue;
+        let reach = n.size.effect;
+        if (ov?.effect) {
+          const r = A.rect(ov.effect);
+          if (!r) continue;
+          reach = r.ow * (M.poe1 ? 1.33 : 1);
+        } else if (reach <= 0) continue;
+        const lit = !!ov?.effect || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
+        const dimAsc = n.asc !== null && n.asc !== S.ascNodes;
+        glPut(glow, effect, n.x, n.y, reach, reach, { alpha: (lit ? 1 : 0.15) * (dimAsc ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1), lo: EFFECT_SCALE });
+      }
+    } else {
+      const heat = list.layer();
+      for (const n of M.nodes.values()) {
+        if (n.hidden || S.alloc.has(n.id) || S.granted.has(n.id)) continue;
+        const h = heatOf(n.id, S);
+        if (!h) continue;
+        const [r, g, b] = h.rgb.split(",").map((v) => Number(v) / 255);
+        heat.heat(n.x, n.y, n.kind === "mastery" ? n.size.base * 0.4 : n.size.overlay || n.size.base, h.k, [r, g, b, 1]);
+      }
+    }
+    const buckets: number[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => []);
+    M.edges.forEach((e, i) => {
+      const dim = (e.asc !== null && e.asc !== S.ascNodes) || otherSet(e.a, S) || otherSet(e.b, S);
+      buckets[EDGE_INDEX[edgeState(M.nodes.get(e.a)!, M.nodes.get(e.b)!, S)] * 2 + (dim ? 1 : 0)].push(i);
+    });
+    glEdges(list.layer(), buckets);
+    return list;
+  }
+
+  function glNodes(S: Scene): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    const [effects, ascs, icons, shades, frames, jewels, dotLayer] = Array.from({ length: 7 }, () => list.layer());
+    const shade = cssColor(M.poe1 ? OFF_SHADE.poe1 : OFF_SHADE.poe2);
+    for (const n of M.nodes.values()) {
+      if (n.hidden || n.kind === "classStart") continue;
+      if (n.kind === "onlyImage") {
+        if (n.effect) glPut(effects, n.effect, n.x, n.y, n.size.base, n.size.base, { alpha: 0.15, lo: EFFECT_SCALE });
+        continue;
+      }
+      if (n.kind === "ascStart") {
+        glPut(ascs, n.overlay?.unalloc ?? "AscendancyMiddle", n.x, n.y, n.size.overlay, n.size.overlay, { alpha: n.asc === S.ascNodes ? 1 : 0.5 });
+        continue;
+      }
+      const lit = S.alloc.has(n.id) || S.granted.has(n.id);
+      const st = nodeState(n, S);
+      const alpha = (n.asc !== null && n.asc !== S.ascNodes ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1);
+      if (n.kind === "socket") {
+        const size = n.size.base;
+        const cut = DOT_PX / size;
+        dotLayer.circle(n.x, n.y, glDot(size), cssColor(DOT_FILL[dotBucket(n, st)]), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, lo: cut });
+        const jewel = S.sockets.get(n.id);
+        if (jewel && lit) {
+          const art = socketArt(jewel.baseName, n.overlay?.alloc === "JewelSocketAltActive") ?? (jewel.title && assets?.has(jewel.title) ? jewel.title : jewel.baseName);
+          if (art) glRound(jewels, art, n.x, n.y, n.size.overlay, false, { alpha, lo: cut });
+        }
+        continue;
+      }
+      if (n.size.base > 0) {
+        const off = !lit && !(S.heat && heatOf(n.id, S));
+        const lo = ICON_PX / n.size.base;
+        glRound(icons, iconFor(n, S, lit), n.x, n.y, n.size.base, off, { alpha, lo });
+        if (off) shades.circle(n.x, n.y, { r: n.size.base, fill: true }, withAlpha(shade, alpha), lo);
+      }
+      const size = n.size.overlay;
+      if (size > 0) {
+        const cut = DOT_PX / size;
+        const tint = tintFor(n, S);
+        dotLayer.circle(n.x, n.y, glDot(size), cssColor(DOT_FILL[dotBucket(n, st, tint)]), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
+      }
+    }
+    return list;
+  }
+
+  function glHoverBelow(H: Hover): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    glEdges(
+      list.layer(),
+      H.edges.map((es) => es.map((e) => glEdgeId(M, e)).filter((i) => i >= 0)),
+    );
+    return list;
+  }
+
+  function glHoverNodes(S: Scene, H: Hover): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    const [frames, deps, rings] = [list.layer(), list.layer(), list.layer()];
+    const B = H.base;
+    for (const id of H.hot) {
+      const n = M.nodes.get(id);
+      if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart") continue;
+      const st = nodeState(n, S);
+      const size = n.kind === "socket" ? n.size.base : n.size.overlay;
+      const tint = tintFor(n, S);
+      if ((st !== nodeState(n, B) || tint !== tintFor(n, B)) && size > 0) {
+        const alpha = n.asc !== null && n.asc !== S.ascNodes ? 0.6 : 1;
+        const cut = DOT_PX / size;
+        frames.circle(n.x, n.y, glDot(size), withAlpha(cssColor(DOT_FILL[dotBucket(n, st, tint)]), alpha), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
+      }
+      if (S.dep.has(n.id) && S.hover?.id !== n.id) deps.circle(n.x, n.y, { r: n.r, min: 3, fill: true }, cssColor("rgba(240,106,106,0.35)"));
+    }
+    if (H.socketSet) {
+      const c = cssColor(H.socketColor);
+      for (const id of H.socketSet) {
+        const n = M.nodes.get(id);
+        if (n) rings.circle(n.x, n.y, { r: Math.max(n.r, 30), pad: 5, wMin: 1.75 }, c);
+      }
+    }
+    return list;
   }
 
   /** True while the jump pulse is still running. */
@@ -1760,6 +2046,12 @@
     canvas.height = Math.floor(h * dpr);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+    if (glCanvas && gl) {
+      glCanvas.width = canvas.width;
+      glCanvas.height = canvas.height;
+      glCanvas.style.width = `${w}px`;
+      glCanvas.style.height = `${h}px`;
+    }
     invalidate();
   }
 
@@ -1820,16 +2112,17 @@
     const sy = e.clientY - rect.top;
     const [wx, wy] = toWorld(sx, sy);
     const factor = Math.exp(-e.deltaY * 0.0015);
-    scale = Math.min(1.2, Math.max(0.012, scale * factor));
+    scale = snapScale(Math.min(1.2, Math.max(0.012, scale * factor)));
     cx = wx - (sx - w / 2) / scale;
     cy = wy - (sy - h / 2) / scale;
+    zoomAt = [wx, wy];
     zooming = true;
     if (zoomTimer) clearTimeout(zoomTimer);
     zoomTimer = window.setTimeout(() => {
       zoomTimer = 0;
       zooming = false;
       invalidate();
-    }, 120);
+    }, 80);
     invalidate();
   }
 
@@ -1839,6 +2132,7 @@
     tattooMenu = null;
     if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
     canvas!.setPointerCapture(e.pointerId);
+    zoomAt = null;
     drag = { sx: e.clientX, sy: e.clientY, cx0: cx, cy0: cy, moved: false, button: e.button };
   }
 
@@ -2071,7 +2365,8 @@
   }
 
   function zoomBy(factor: number) {
-    scale = Math.min(1.2, Math.max(0.012, scale * factor));
+    scale = snapScale(Math.min(1.2, Math.max(0.012, scale * factor)));
+    zoomAt = null;
     invalidate();
   }
 
@@ -2323,6 +2618,7 @@
       if (spinTimer) clearTimeout(spinTimer);
       if (zoomTimer) clearTimeout(zoomTimer);
       if (assets) assets.onReady = () => {};
+      gl?.destroy();
     };
   });
 </script>
@@ -2464,16 +2760,20 @@
     </button>
   </div>
   <div class="tree scope-dark" bind:this={wrap}>
-    <canvas
-      bind:this={canvas}
-      class:panning
-      onwheel={onWheel}
-      onpointerdown={onPointerDown}
-      onpointermove={onPointerMove}
-      onpointerup={onPointerUp}
-      onpointerleave={onLeave}
-      oncontextmenu={(e) => e.preventDefault()}
-    ></canvas>
+    <!-- A lost WebGL context cannot be revived and an opaque 2D one would hide it, so a switch takes fresh canvases. -->
+    {#key ui.treeGpu}
+      <canvas class="gl" class:off={!glActive} bind:this={glCanvas} aria-hidden="true"></canvas>
+      <canvas
+        bind:this={canvas}
+        class:panning
+        onwheel={onWheel}
+        onpointerdown={onPointerDown}
+        onpointermove={onPointerMove}
+        onpointerup={onPointerUp}
+        onpointerleave={onLeave}
+        oncontextmenu={(e) => e.preventDefault()}
+      ></canvas>
+    {/key}
   
   
     {#if wsMode > 0}
@@ -2721,9 +3021,18 @@
     background: var(--bg-0);
   }
   canvas {
+    position: relative;
     display: block;
     cursor: var(--cursor-arrow, default);
     touch-action: none;
+  }
+  canvas.gl {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  canvas.gl.off {
+    display: none;
   }
   canvas.panning {
     cursor: grabbing;

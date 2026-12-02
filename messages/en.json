@@ -77,6 +77,9 @@
   "settings_tab_icons_hint": "The tabs switch to icons on their own when the window is too narrow for their names. Turn this on to keep the icons at any width.",
   "settings_tree_asc_centre": "Ascendancy in the tree center",
   "settings_tree_asc_centre_hint": "Path of Exile 2: draws the chosen ascendancy over the class art in the middle of the tree and hides the others, as the game does.",
+  "settings_tree_gpu": "Draw the passive tree on the GPU",
+  "settings_tree_gpu_hint": "Keeps zooming and panning smooth on large screens. Turn this off if the tree draws wrong or flickers.",
+  "settings_tree_gpu_unavailable": "Your graphics card or driver cannot do this, so the tree draws without it.",
 
   "settings_thousands_show": "Show thousands separators",
   "settings_thousands_separator": "Thousands separator",

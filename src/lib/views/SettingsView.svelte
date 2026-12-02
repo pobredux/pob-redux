@@ -22,8 +22,11 @@
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { TreeGL } from "$lib/tree/gl";
 
   type Tone = "ok" | "warn" | "off" | undefined;
+
+  const gpuSupported = TreeGL.supported();
 
   let reportNote = $state("");
   async function saveReport() {
@@ -348,6 +351,16 @@
               <span class="hint">{m.settings_tree_asc_centre_hint()}</span>
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.treeAscCentre} onchange={(e) => ui.setTreeAscCentre((e.target as HTMLInputElement).checked)} />
+          </label>
+          <label class="opt">
+            <span>
+              {m.settings_tree_gpu()}
+              <span class="hint">{m.settings_tree_gpu_hint()}</span>
+              {#if !gpuSupported}
+                <span class="hint warn">{m.settings_tree_gpu_unavailable()}</span>
+              {/if}
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.treeGpu && gpuSupported} disabled={!gpuSupported} onchange={(e) => ui.setTreeGpu((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
       {:else if active === "startup"}

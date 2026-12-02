@@ -38,6 +38,7 @@ class UiStore {
   treeWeaponSet = $state<WeaponSetMode>(0);
   treeStatDiff = $state(true);
   treeAscCentre = $state(true);
+  treeGpu = $state(true);
   tabIcons = $state(false);
   squirePreview = $state(false);
   startEmpty = $state(false);
@@ -89,6 +90,7 @@ class UiStore {
       if (typeof saved.scale === "number") this.scale = clampScale(saved.scale);
       if (typeof saved.treeStatDiff === "boolean") this.treeStatDiff = saved.treeStatDiff;
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
+      if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
@@ -112,6 +114,11 @@ class UiStore {
 
   setTreeAscCentre(centre: boolean) {
     this.treeAscCentre = centre;
+    this.save();
+  }
+
+  setTreeGpu(on: boolean) {
+    this.treeGpu = on;
     this.save();
   }
 
@@ -241,6 +248,7 @@ class UiStore {
           scale: this.scale,
           treeStatDiff: this.treeStatDiff,
           treeAscCentre: this.treeAscCentre,
+          treeGpu: this.treeGpu,
           tabIcons: this.tabIcons,
           squirePreview: this.squirePreview,
           startEmpty: this.startEmpty,
