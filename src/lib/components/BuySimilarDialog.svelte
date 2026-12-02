@@ -20,6 +20,7 @@
 
   type Row = { checked: boolean; min: string; max: string };
   const KEY = "pob-redux:buy-similar";
+  const TRADE_REALM: Record<string, WeightedTradeLinkOptions["realm"]> = { PC: "pc", PS4: "sony", Xbox: "xbox", PoE2: "poe2" };
 
   let weighted = $state(false);
   let maxPrice = $state("");
@@ -103,7 +104,7 @@
                 item_text: target.raw,
                 slot: target.slot,
                 league,
-                realm: realm as WeightedTradeLinkOptions["realm"],
+                realm: TRADE_REALM[realm],
                 currency,
                 max_price: num(maxPrice) ?? undefined,
                 stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
