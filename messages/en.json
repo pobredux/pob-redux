@@ -1861,7 +1861,7 @@
   "import_recent_desc": "Builds you opened in this app, newest first.",
   "import_pob_title": "Path of Building builds",
   "import_pob_desc": "Build files (.xml) in Path of Building's own folder. This app and Path of Building open and save the same files.",
-  "import_top_level_group": "Top level",
+  "import_top_level_group": "Builds",
   "import_show_folder": "Show in folder",
   "import_browse": "Browse…",
   "import_browse_title": "Choose the game's BuildPlanner folder",

@@ -277,7 +277,8 @@
     activeSource === "recent" ? recentShown : activeSource.startsWith("dir:") ? visible.filter((b) => b.folder === activeSource.slice(4)) : visible,
   );
   const showFolderCol = $derived(activeSource === "all" || activeSource === "recent");
-  const folderLabel = (f: string) => (f === "" ? m.import_top_level_group() : f);
+  const rootName = $derived(paths?.builds_dir.split(/[\\/]/).filter(Boolean).pop() || m.import_top_level_group());
+  const folderLabel = (f: string) => (f === "" ? rootName : f);
 
   // GGG Build Planner (*.build) files
   let gameBuilds = $state<GameBuildList | null>(null);
@@ -1328,7 +1329,7 @@
               />
             {:else}
               <button class="nav" class:on={activeSource === id} aria-current={activeSource === id ? "true" : undefined} onclick={() => pickSource(id)}>
-                <span class="nlabel"><Icon name={activeSource === id ? "folder-open" : "folder"} size={13} /><span class="ftext">{f === "" ? m.import_top_level_group() : f.split("/").pop()}</span></span>
+                <span class="nlabel"><Icon name={activeSource === id ? "folder-open" : "folder"} size={13} /><span class="ftext">{f === "" ? rootName : f.split("/").pop()}</span></span>
                 <span class="num ncount">{inDirCount(f)}</span>
               </button>
               {#if f !== ""}
