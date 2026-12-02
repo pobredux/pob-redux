@@ -39,7 +39,7 @@ export function communityMessage(e: unknown): string {
 class CommunityStore {
   meta = $state<CommunityMeta | null>(null);
   view = $state<"browse" | "mine">("browse");
-  league = $state("");
+  patch = $state("");
   cls = $state("");
   asc = $state("");
   tag = $state("");
@@ -66,7 +66,7 @@ class CommunityStore {
   }
 
   get filtered() {
-    return !!(this.league || this.cls || this.asc || this.tag || this.q.trim());
+    return !!(this.patch || this.cls || this.asc || this.tag || this.q.trim());
   }
 
   owns(slug: string) {
@@ -89,7 +89,7 @@ class CommunityStore {
   async open() {
     if (this.#game !== game.current) {
       this.#game = game.current;
-      this.league = this.cls = this.asc = this.tag = this.q = "";
+      this.patch = this.cls = this.asc = this.tag = this.q = "";
       this.selected = null;
       this.view = "browse";
       this.builds = [];
@@ -107,14 +107,14 @@ class CommunityStore {
   }
 
   clearFilters() {
-    this.league = this.cls = this.asc = this.tag = this.q = "";
+    this.patch = this.cls = this.asc = this.tag = this.q = "";
     void this.search();
   }
 
   #query(page: number): CommunityQuery {
     return {
       game: game.current,
-      league: this.league,
+      patch: this.patch,
       class: this.cls,
       ascendancy: this.asc,
       q: this.q.trim(),

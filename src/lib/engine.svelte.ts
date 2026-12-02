@@ -331,7 +331,9 @@ export type CommunitySort = "new" | "top" | "updated";
 export interface CommunityBuild {
   slug: string;
   game: CommunityGame;
-  league: string;
+  /** The build's passive tree version, such as `0_5`; `patch_name` is its label, such as "0.5". */
+  patch: string;
+  patch_name: string;
   class: string;
   ascendancy: string | null;
   title: string;
@@ -355,13 +357,16 @@ export interface CommunityDetail extends CommunityBuild {
 }
 
 export interface CommunityMeta {
-  games: Record<CommunityGame, { leagues: string[]; classes: { name: string; ascendancies: string[] }[] }>;
+  games: Record<
+    CommunityGame,
+    { patches: { id: string; name: string; builds: number }[]; classes: { name: string; ascendancies: string[] }[] }
+  >;
   tags: string[];
 }
 
 export interface CommunityQuery {
   game: CommunityGame;
-  league?: string;
+  patch?: string;
   class?: string;
   ascendancy?: string;
   q?: string;
@@ -373,14 +378,20 @@ export interface CommunityQuery {
 
 export interface CommunityDraft {
   game: CommunityGame;
-  league: string;
   title: string;
   notes: string;
   tags: string[];
   code: string;
 }
 
-export type CommunityChanges = Partial<Pick<CommunityDraft, "league" | "title" | "notes" | "tags" | "code">>;
+export type CommunityChanges = Partial<Pick<CommunityDraft, "title" | "notes" | "tags" | "code">>;
+
+/** The label the API gives a tree version: `3_26_ruthless` is "3.26 Ruthless". */
+export function communityPatchName(treeVersion: string): string {
+  const [major, minor, ...variants] = treeVersion.split("_");
+  const number = [major, minor].filter(Boolean).join(".");
+  return [number, ...variants.map((v) => v.charAt(0).toUpperCase() + v.slice(1))].join(" ");
+}
 
 export class CommunityError extends Error {
   constructor(

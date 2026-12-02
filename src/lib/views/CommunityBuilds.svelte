@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, CommunityError, type CommunityBuild, type CommunitySort } from "$lib/engine.svelte";
+  import { engine, communityPatchName, CommunityError, type CommunityBuild, type CommunitySort } from "$lib/engine.svelte";
   import { community, communityMessage } from "$lib/state/community.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
@@ -41,7 +41,6 @@
   let error = $state<string | null>(null);
   let duplicate = $state<string | null>(null);
   let title = $state("");
-  let league = $state("");
   let tags = $state<string[]>([]);
   let notes = $state("");
   let reporting = $state(false);
@@ -66,7 +65,8 @@
 
   const meta = $derived(community.gameMeta);
   const classes = $derived(meta?.classes ?? []);
-  const leagues = $derived(meta?.leagues ?? []);
+  const patches = $derived(meta?.patches ?? []);
+  const openPatch = $derived(build.info?.treeVersion ? communityPatchName(build.info.treeVersion) : null);
   const ascendancies = $derived(community.cls ? (classes.find((c) => c.name === community.cls)?.ascendancies ?? []) : classes.flatMap((c) => c.ascendancies));
   const shown = $derived(community.view === "mine" ? (community.mine ?? []) : community.builds);
   const listBusy = $derived(community.view === "mine" ? community.mineLoading : community.loading);
@@ -77,9 +77,13 @@
   const own = $derived(sel ? community.owns(sel.slug) : false);
   const voted = $derived(sel ? community.voted.includes(sel.slug) : false);
 
-  function pickLeague(l: string) {
+  function pickPatch(p: string) {
     community.view = "browse";
-    community.league = l;
+    community.patch = p;
+    void community.search();
+  }
+  function clearDropdowns() {
+    community.patch = community.cls = community.asc = "";
     void community.search();
   }
   function pickClass(c: string) {
@@ -194,7 +198,6 @@
     error = null;
     duplicate = null;
     title = build.info?.name ?? "";
-    league = leagues[0] ?? "";
     tags = [];
     notes = "";
   }
@@ -204,7 +207,6 @@
     panel = "edit";
     error = null;
     title = sel.title;
-    league = leagues.includes(sel.league) ? sel.league : (leagues[0] ?? "");
     tags = [...sel.tags];
     notes = sel.notes;
   }
@@ -219,7 +221,7 @@
     duplicate = null;
     await run("publish", async () => {
       try {
-        await community.publish({ game: game.current, league, title, notes, tags, code: await openCode() });
+        await community.publish({ game: game.current, title, notes, tags, code: await openCode() });
         panel = "detail";
         say(m.community_published());
       } catch (e) {
@@ -244,7 +246,7 @@
     const b = sel;
     if (!b) return;
     await run("save", async () => {
-      await community.update(b.slug, { title, league, tags, notes });
+      await community.update(b.slug, { title, tags, notes });
       panel = "detail";
       say(m.community_updated());
     });
@@ -330,12 +332,10 @@
       <span class="label">{m.community_title()}</span>
       <input class="input" bind:value={title} maxlength="80" disabled={busy} />
     </label>
-    <label class="field">
-      <span class="label">{m.community_league()}</span>
-      <select class="select" bind:value={league} disabled={busy}>
-        {#each leagues as l (l)}<option value={l}>{l}</option>{/each}
-      </select>
-    </label>
+    <div class="field">
+      <span class="label">{m.community_patch()}</span>
+      <span class="small dim">{m.community_patch_from_tree({ patch: (mode === "share" ? openPatch : sel?.patch_name) ?? "?" })}</span>
+    </div>
     <div class="field">
       <span class="label">{m.community_tags()} <span class="dim">{m.community_tags_hint({ count: MAX_TAGS })}</span></span>
       <div class="chips">
@@ -356,11 +356,11 @@
     {/if}
     <div class="dacts">
       {#if mode === "share"}
-        <button class="btn primary" onclick={publish} disabled={busy || ggg.signingIn || build.busy > 0 || title.trim().length < 3 || !league}>
+        <button class="btn primary" onclick={publish} disabled={busy || ggg.signingIn || build.busy > 0 || title.trim().length < 3}>
           {#if pending !== "publish"}<Icon name="paper-plane" size={13} />{/if}{@render busyLabel("publish", m.community_publish(), m.community_publishing())}
         </button>
       {:else}
-        <button class="btn primary" onclick={saveEdit} disabled={busy || title.trim().length < 3 || !league}>
+        <button class="btn primary" onclick={saveEdit} disabled={busy || title.trim().length < 3}>
           {@render busyLabel("save", m.common_save(), m.community_saving())}
         </button>
       {/if}
@@ -399,26 +399,19 @@
     </button>
   </section>
 
-  <section class="rsec" aria-label={m.community_league()}>
-    <div class="rhead"><span class="label">{m.community_league()}</span></div>
-    <button class="nav" class:on={!community.league} onclick={() => pickLeague("")}><span class="nlabel">{m.community_all_leagues()}</span></button>
-    {#each leagues as l (l)}
-      <button class="nav" class:on={community.league === l} onclick={() => pickLeague(l)}><span class="nlabel">{l}</span></button>
-    {/each}
-    {#if !meta && !community.error}
-      {#each [62, 48] as w (w)}<span class="skel navskel" style:width="{w}%" aria-hidden="true"></span>{/each}
-    {/if}
-  </section>
-
   <section class="rsec" aria-label={m.builds_filter()}>
     <div class="rhead">
       <span class="label">{m.builds_filter()}</span>
-      {#if community.cls || community.asc}
+      {#if community.patch || community.cls || community.asc}
         <span class="ricons">
-          <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={() => pickClass("")}><Icon name="x" size={12} /></button>
+          <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={clearDropdowns}><Icon name="x" size={12} /></button>
         </span>
       {/if}
     </div>
+    <select class="select" value={community.patch} aria-label={m.community_all_patches()} disabled={!meta} onchange={(e) => pickPatch((e.target as HTMLSelectElement).value)}>
+      <option value="">{m.community_all_patches()}</option>
+      {#each patches as p (p.id)}<option value={p.id}>{m.community_patch_option({ patch: p.name, count: p.builds })}</option>{/each}
+    </select>
     <select class="select" value={community.cls} aria-label={m.builds_any_class()} disabled={!meta} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
       <option value="">{m.builds_any_class()}</option>
       {#each classes as c (c.name)}<option value={c.name}>{c.name}</option>{/each}
@@ -472,7 +465,7 @@
             <span class="ntext">
               <span class="nname"><span class="ntrunc">{b.title}</span>{#if b.hidden}<span class="mark warn">{m.community_hidden_mark()}</span>{/if}</span>
               <span class="sub"
-                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span><span class="dim">{` · ${m.builds_level({ level: b.level ?? "?" })} · ${b.author} · ${b.league}`}</span></span
+                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span><span class="dim">{` · ${m.builds_level({ level: b.level ?? "?" })} · ${b.author} · ${m.community_patch_short({ patch: b.patch_name })}`}</span></span
               >
             </span>
           </button>
@@ -538,7 +531,7 @@
         <span class="sub"
           ><span style:color={colour(sel.class, sel.ascendancy)}>{who(sel)}</span>{#if sel.ascendancy}<span class="dim">{` · ${sel.class}`}</span>{/if}<span class="dim">{` · ${m.builds_level({ level: sel.level ?? "?" })}`}</span></span
         >
-        <span class="dpath">{m.community_by({ author: sel.author })} · {sel.league} · {fmtDate(sel.updated_at)}</span>
+        <span class="dpath">{m.community_by({ author: sel.author })} · {m.community_patch_short({ patch: sel.patch_name })} · {fmtDate(sel.updated_at)}</span>
       </div>
     </div>
     {#if sel.hidden}<p class="small warntext">{m.community_hidden()}</p>{/if}
@@ -1108,10 +1101,6 @@
     width: 100%;
     height: 30px;
     border-radius: var(--r-1);
-  }
-  .skel.navskel {
-    height: 10px;
-    margin: 8px 6px;
   }
   .skel.chipskel {
     display: inline-block;
