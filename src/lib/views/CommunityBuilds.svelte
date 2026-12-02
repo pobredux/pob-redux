@@ -20,6 +20,7 @@
   import { ggg } from "$lib/state/ggg.svelte";
   import { game, GAME_LABEL } from "$lib/state/game.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
+  import CardHead from "$lib/components/CardHead.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
   import { scrollHint } from "$lib/scroll-hint";
@@ -127,9 +128,65 @@
     return Array.isArray(v) ? v : v ? [v] : [];
   }
 
-  const detailFacets = $derived(
-    sel?.facets ? FACET_KEYS.map((key) => ({ key, values: facetList(sel.facets, key) })).filter((g) => g.values.length > 0) : [],
+  type FacetCard = "skills" | "passives" | "items";
+  type CardKey = "stats" | "notes" | FacetCard | "versions";
+  const CARD_FACETS: Record<FacetCard, FacetKey[]> = {
+    skills: ["main_skill", "supports", "skills", "spirit"],
+    passives: ["keystones", "notables", "anoints"],
+    items: ["uniques", "weapon"],
+  };
+  const CARD_LABEL: Record<FacetCard, () => string> = {
+    skills: m.community_card_skills,
+    passives: m.community_card_passives,
+    items: m.community_card_items,
+  };
+  const CARDS_KEY = "pob-redux:community-cards";
+  const CLOSED_FIRST: CardKey[] = ["versions"];
+
+  let toggledCards = $state<CardKey[]>(loadCards());
+  function loadCards(): CardKey[] {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CARDS_KEY) ?? "[]");
+      return Array.isArray(saved) ? saved.filter((k): k is CardKey => typeof k === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  const cardOpen = (key: CardKey) => toggledCards.includes(key) === CLOSED_FIRST.includes(key);
+  function toggleCard(key: CardKey) {
+    toggledCards = toggledCards.includes(key) ? toggledCards.filter((k) => k !== key) : [...toggledCards, key];
+    try {
+      localStorage.setItem(CARDS_KEY, JSON.stringify(toggledCards));
+    } catch {}
+  }
+
+  const detailCards = $derived(
+    sel?.facets
+      ? (Object.keys(CARD_FACETS) as FacetCard[])
+          .map((card) => ({ card, groups: CARD_FACETS[card].map((key) => ({ key, values: facetList(sel.facets, key) })).filter((g) => g.values.length > 0) }))
+          .filter((c) => c.groups.length > 0)
+      : [],
   );
+
+  type NoteBlock = { kind: "p" | "ul" | "ol"; lines: string[] };
+  const BULLET = /^\s*[-*•]\s+/;
+  const NUMBERED = /^\s*\d+[.)]\s+/;
+  function noteBlocks(text: string): NoteBlock[] {
+    const blocks: NoteBlock[] = [];
+    for (const chunk of text.replace(/\r\n/g, "\n").split(/\n\s*\n/)) {
+      const start = blocks.length;
+      for (const raw of chunk.split("\n")) {
+        if (!raw.trim()) continue;
+        const kind: NoteBlock["kind"] = BULLET.test(raw) ? "ul" : NUMBERED.test(raw) ? "ol" : "p";
+        const line = raw.replace(kind === "ul" ? BULLET : kind === "ol" ? NUMBERED : /^\s+/, "").trimEnd();
+        const last = blocks.length > start ? blocks[blocks.length - 1] : undefined;
+        if (last?.kind === kind) last.lines.push(line);
+        else blocks.push({ kind, lines: [line] });
+      }
+    }
+    return blocks;
+  }
+  const noteView = $derived(sel?.notes ? noteBlocks(sel.notes) : []);
 
   function percent(count: number, of: number) {
     if (!of || !count) return "0%";
@@ -416,6 +473,13 @@
   {/each}
 {/snippet}
 
+{#snippet cardHead(key: CardKey, label: string, summary: string)}
+  {@const open = cardOpen(key)}
+  {#snippet name()}{label}{/snippet}
+  {#snippet extra()}<span class="csum">{summary}</span>{/snippet}
+  <CardHead {open} onclick={() => toggleCard(key)} {name} extra={!open && summary ? extra : undefined} />
+{/snippet}
+
 {#snippet busyLabel(action: Action, idle: string, working: string)}
   {#if pending === action}<Spinner />{working}{:else}{idle}{/if}
 {/snippet}
@@ -685,6 +749,7 @@
       {#if active}<button class="btn sm" onclick={() => active && community.select(active)}>{m.community_retry()}</button>{/if}
     </div>
   {:else if sel}
+    {@const cells = statCells(sel)}
     <div class="dhead">
       {@render art(sel.class, sel.ascendancy, 40)}
       <div class="dtitle">
@@ -701,15 +766,6 @@
         {#each sel.tags as t (t)}<span class="chip static">{t}</span>{/each}
       </div>
     {/if}
-    <div class="stats">
-      {#each statCells(sel) as c (c.label)}
-        <div class="stat">
-          <span class="label">{c.label}</span>
-          <span class="num sval" style:color={c.value ? c.color : undefined}>{c.value ?? "—"}</span>
-        </div>
-      {/each}
-    </div>
-    <p class="dim small">{m.community_reported_stats()}</p>
     <button class="btn primary wide" onclick={openSelected} disabled={busy || build.busy > 0}>
       {@render busyLabel("open", m.community_open(), m.community_opening())}
     </button>
@@ -764,40 +820,85 @@
       </div>
     {/if}
     {#if error}<div class="err"><span>{error}</span></div>{/if}
-    {#if detailFacets.length}
-      <div class="contents">
-        <span class="label">{m.community_contents()}</span>
-        {#each detailFacets as g (g.key)}
-          {@const open = detailOpen.includes(g.key)}
-          <div class="fgroup">
-            <span class="dim small">{FACET_LABEL[g.key]()}</span>
-            <div class="chips">
-              {#each open ? g.values : g.values.slice(0, DETAIL_SHOWN) as v (v)}
-                {@const on = community.hasFacet(g.key, v)}
-                <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: v }) : m.community_facet_add({ value: v })} onclick={() => pickFacet(g.key, v)}>{v}</button>
-              {/each}
-              {#if !open && g.values.length > DETAIL_SHOWN}
-                <button class="chip more" onclick={() => (detailOpen = [...detailOpen, g.key])}>{m.community_facet_more({ count: g.values.length - DETAIL_SHOWN })}</button>
-              {/if}
-            </div>
+    <div class="cards">
+      <section class="dcard" aria-label={m.community_card_stats()}>
+        {@render cardHead(
+          "stats",
+          m.community_card_stats(),
+          [(sel.stats.energy_shield ?? 0) > (sel.stats.life ?? 0) ? cells[1] : cells[0], cells[3]]
+            .filter((c) => c.value)
+            .map((c) => `${c.label} ${c.value}`)
+            .join(" · "),
+        )}
+        {#if cardOpen("stats")}
+          <div class="stats">
+            {#each cells as c (c.label)}
+              <div class="stat">
+                <span class="label">{c.label}</span>
+                <span class="num sval" style:color={c.value ? c.color : undefined}>{c.value ?? "—"}</span>
+              </div>
+            {/each}
           </div>
-        {/each}
-      </div>
-    {/if}
-    {#if sel.notes}
-      <div class="notes">
-        <span class="label">{m.community_notes()}</span>
-        <p>{sel.notes}</p>
-      </div>
-    {/if}
-    {#if sel.revisions.length > 1}
-      <div class="notes">
-        <span class="label">{m.community_versions()}</span>
-        {#each sel.revisions as r (r.rev)}
-          <span class="dim small num">{m.community_revision({ rev: r.rev, date: fmtDate(r.created_at) })}</span>
-        {/each}
-      </div>
-    {/if}
+          <p class="dim small cnote">{m.community_reported_stats()}</p>
+        {/if}
+      </section>
+      {#if noteView.length || own}
+        <section class="dcard" aria-label={m.community_notes()}>
+          {@render cardHead("notes", m.community_notes(), noteView[0]?.lines[0] ?? "")}
+          {#if cardOpen("notes")}
+            <div class="cbody notetext">
+              {#each noteView as block, i (i)}
+                {#if block.kind === "p"}
+                  <p>{block.lines.join("\n")}</p>
+                {:else if block.kind === "ul"}
+                  <ul>{#each block.lines as line, j (j)}<li>{line}</li>{/each}</ul>
+                {:else}
+                  <ol>{#each block.lines as line, j (j)}<li>{line}</li>{/each}</ol>
+                {/if}
+              {:else}
+                <p class="dim">{m.community_no_notes()}</p>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {/if}
+      {#each detailCards as c (c.card)}
+        <section class="dcard" aria-label={CARD_LABEL[c.card]()}>
+          {@render cardHead(c.card, CARD_LABEL[c.card](), c.groups[0].values.join(", "))}
+          {#if cardOpen(c.card)}
+            <div class="cbody">
+              {#each c.groups as g (g.key)}
+                {@const open = detailOpen.includes(g.key)}
+                <div class="fgroup">
+                  <span class="glabel">{FACET_LABEL[g.key]()}</span>
+                  <div class="chips">
+                    {#each open ? g.values : g.values.slice(0, DETAIL_SHOWN) as v (v)}
+                      {@const on = community.hasFacet(g.key, v)}
+                      <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: v }) : m.community_facet_add({ value: v })} onclick={() => pickFacet(g.key, v)}>{v}</button>
+                    {/each}
+                    {#if !open && g.values.length > DETAIL_SHOWN}
+                      <button class="chip more" onclick={() => (detailOpen = [...detailOpen, g.key])}>{m.community_facet_more({ count: g.values.length - DETAIL_SHOWN })}</button>
+                    {/if}
+                  </div>
+                </div>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {/each}
+      {#if sel.revisions.length > 1}
+        <section class="dcard" aria-label={m.community_versions()}>
+          {@render cardHead("versions", m.community_versions(), String(sel.revisions.length))}
+          {#if cardOpen("versions")}
+            <div class="cbody versions">
+              {#each sel.revisions as r (r.rev)}
+                <span class="dim small num">{m.community_revision({ rev: r.rev, date: fmtDate(r.created_at) })}</span>
+              {/each}
+            </div>
+          {/if}
+        </section>
+      {/if}
+    </div>
   {:else}
     <p class="dhint">{m.community_select_hint()}</p>
     {#if !ggg.account && community.view !== "mine"}{@render signInBox(m.community_sign_in_needed())}{/if}
@@ -1069,10 +1170,68 @@
   .sub .skill {
     color: var(--fg-1);
   }
-  .contents {
+  .cards {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
+  }
+  .dcard {
+    background: var(--bg-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    overflow: clip;
+  }
+  .dcard .stats {
+    border: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .cnote {
+    margin: 0;
+    padding: 8px 10px 10px;
+  }
+  .cbody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 10px;
+  }
+  .csum {
+    color: var(--fg-2);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .glabel {
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .versions {
+    gap: 4px;
+  }
+  .notetext {
+    gap: 8px;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--fg-1);
+  }
+  .notetext p,
+  .notetext ul,
+  .notetext ol {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .notetext p {
+    white-space: pre-line;
+  }
+  .notetext ul,
+  .notetext ol {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-left: 18px;
+  }
+  .notetext li::marker {
+    color: var(--fg-3);
   }
   .fgroup {
     display: flex;
@@ -1335,18 +1494,6 @@
   }
   .field .chips {
     padding: 0;
-  }
-  .notes {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .notes p {
-    margin: 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: var(--fs-sm);
-    color: var(--fg-1);
   }
   .err {
     display: flex;

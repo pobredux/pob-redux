@@ -1768,7 +1768,7 @@
   "community_error_not_found": "This build is no longer shared.",
   "community_facet_main_skill": "Main skill",
   "community_facet_supports": "Main skill supports",
-  "community_facet_skills": "Skills",
+  "community_facet_skills": "All skills",
   "community_facet_spirit": "Spirit skills",
   "community_facet_uniques": "Unique items",
   "community_facet_keystones": "Keystones",
@@ -1787,7 +1787,11 @@
   "community_facet_limit": "You can filter by up to {count} values at once.",
   "community_facet_more": "{count} more",
   "community_active_filters": "Active filters",
-  "community_contents": "In this build",
+  "community_card_stats": "Stats",
+  "community_card_skills": "Skills",
+  "community_card_passives": "Passives",
+  "community_card_items": "Items",
+  "community_no_notes": "No notes yet. Use Edit details to say how to play it.",
   "community_facet_count": [
     {
       "declarations": [

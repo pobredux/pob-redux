@@ -50,7 +50,7 @@ the tree.
   "Filter" (patch, class and ascendancy dropdowns; the patch list shows each patch's build count, and the
   x clears all three), "Tags" (click one
   to filter, again to clear), then build contents like poe.ninja: **Main skill**, **Main skill
-  supports**, **Skills**, **Spirit skills** (PoE2), **Unique items**, **Keystones**, **Notable
+  supports**, **All skills**, **Spirit skills** (PoE2), **Unique items**, **Keystones**, **Notable
   passives**, **Anoints** and **Weapons**. Each lists the most common values among the builds the
   current filters show, with the share of builds as a bar and a percentage. Click a value to filter,
   again to clear; **Show all** lists every value with a "Find in…" box, and the x clears that group.
@@ -58,14 +58,16 @@ the tree.
   matches. Up to 20 values at once. Active values show as chips above the list (click to remove).
   Middle: builds with main skill, votes and last update; the sort dropdown has
   **Newest**, **Most votes** and **Recently updated**; **Load more** at the end. Right: the
-  selected build's author, patch, tags, the stats the uploader's PoB saved (opening the build
-  recalculates them), "In this build" (its main skill, skills, uniques, passives and weapons as
-  chips; click one to filter by it), notes and versions, with **Open build** (replaces the open build, asking
+  selected build's title, author, patch and tags, then **Open build** (replaces the open build, asking
   first if it has unsaved changes), the vote button, **Copy code**, in PoE2 **.build file…** (saves
   the build for the game's Build Planner without opening it, credited to its author) and
   **Report**. Your own
   builds also show **Replace with current build** (adds a new version), **Edit details** and
-  **Delete**.
+  **Delete**. Below are collapsible sections: **Stats** (as the uploader's PoB saved them; opening
+  the build recalculates them), **Notes** (paragraphs, and lists from lines starting with "-" or
+  "1."), **Skills**, **Passives** and **Items** (chips; click one to filter by it) and **Versions**
+  (starts closed). Click a section header to open or close it; a closed section shows a short
+  summary, and the app remembers which sections are open.
 - **Share current build** asks for a title, up to five tags and notes, then **Publish**. There
   is no league to pick: PoB builds don't record one, so each build is listed under its patch,
   taken from the passive tree version it uses (0.5, or 3.26 Ruthless for a Ruthless tree).
