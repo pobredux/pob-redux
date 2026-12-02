@@ -50,6 +50,7 @@
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
@@ -68,11 +69,25 @@
   let folders = $state<string[]>([]);
   let filter = $state("");
   let filterEl = $state<HTMLInputElement>();
+  let communitySearchEl = $state<HTMLInputElement>();
   function onFindKey(e: KeyboardEvent) {
     if (!modKey(e) || e.shiftKey || e.altKey || shortcutKey(e).toLowerCase() !== "f" || document.querySelector('[aria-modal="true"]')) return;
     e.preventDefault();
-    filterEl?.focus();
-    filterEl?.select();
+    const el = pageView === "community" ? communitySearchEl : filterEl;
+    el?.focus();
+    el?.select();
+  }
+
+  const VIEW_KEY = "pob-redux:builds-view";
+  let pageView = $state<"mine" | "community">("mine");
+  try {
+    if (localStorage.getItem(VIEW_KEY) === "community") pageView = "community";
+  } catch {}
+  function pickView(v: "mine" | "community") {
+    pageView = v;
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {}
   }
   let sort = $state<"modified" | "name" | "level" | "class">("modified");
   let flash = $state<string | null>(null);
@@ -1113,16 +1128,24 @@
   </div>
 {/snippet}
 
-<div class="page">
-  <header class="bhead">
-    <div class="hcell hrail">
-      <div class="seg" role="group" aria-label={m.builds_source()}>
-        <button class="segb on" aria-pressed="true">{m.builds_mine()}</button>
-        <button class="segb" aria-pressed="false" disabled title={m.builds_community_soon()}>
-          <Icon name="users-three" size={13} />{m.builds_community()}
-        </button>
-      </div>
+{#snippet viewSwitch()}
+  <div class="hcell hrail">
+    <div class="seg" role="group" aria-label={m.builds_source()}>
+      <button class="segb" class:on={pageView === "mine"} aria-pressed={pageView === "mine"} onclick={() => pickView("mine")}>{m.builds_mine()}</button>
+      <button class="segb" class:on={pageView === "community"} aria-pressed={pageView === "community"} title={m.builds_community_title()} onclick={() => pickView("community")}>
+        <Icon name="users-three" size={13} />{m.builds_community()}
+      </button>
     </div>
+  </div>
+{/snippet}
+
+<div class="page">
+  {#if pageView === "community"}
+  <header class="bhead">{@render viewSwitch()}</header>
+  <CommunityBuilds {art} colour={buildColour} bind:searchEl={communitySearchEl} />
+  {:else}
+  <header class="bhead">
+    {@render viewSwitch()}
     <div class="hcell hmain">
       <span class="hinted search">
         <span class="sicon"><Icon name="magnifying-glass" size={13} /></span>
@@ -1767,6 +1790,7 @@
       {#if flash}<div class="flash">{flash}</div>{/if}
     </aside>
   </div>
+  {/if}
 
   {#if plannerOpen}
     <div class="overlay" role="presentation" onclick={() => !plannerBusy && (plannerOpen = false)} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>

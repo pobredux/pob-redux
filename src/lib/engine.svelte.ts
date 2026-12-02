@@ -325,6 +325,107 @@ export function gggLinkedCharacter(): Promise<{ name: string; data: string }> {
   return invoke<{ name: string; data: string }>("ggg_linked_character");
 }
 
+export type CommunityGame = "poe1" | "poe2";
+export type CommunitySort = "new" | "top" | "updated";
+
+export interface CommunityBuild {
+  slug: string;
+  game: CommunityGame;
+  league: string;
+  class: string;
+  ascendancy: string | null;
+  title: string;
+  tags: string[];
+  author: string;
+  votes: number;
+  imports: number;
+  rev: number;
+  code_hash: string;
+  level: number | null;
+  tree_version: string | null;
+  stats: { life: number | null; energy_shield: number | null; ehp: number | null; dps: number | null };
+  created_at: string;
+  updated_at: string;
+  hidden?: boolean;
+}
+
+export interface CommunityDetail extends CommunityBuild {
+  notes: string;
+  revisions: { rev: number; code_hash: string; level: number | null; created_at: string }[];
+}
+
+export interface CommunityMeta {
+  games: Record<CommunityGame, { leagues: string[]; classes: { name: string; ascendancies: string[] }[] }>;
+  tags: string[];
+}
+
+export interface CommunityQuery {
+  game: CommunityGame;
+  league?: string;
+  class?: string;
+  ascendancy?: string;
+  q?: string;
+  tag?: string;
+  author?: string;
+  sort?: CommunitySort;
+  page?: number;
+}
+
+export interface CommunityDraft {
+  game: CommunityGame;
+  league: string;
+  title: string;
+  notes: string;
+  tags: string[];
+  code: string;
+}
+
+export type CommunityChanges = Partial<Pick<CommunityDraft, "league" | "title" | "notes" | "tags" | "code">>;
+
+export class CommunityError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status: number,
+    readonly slug?: string,
+  ) {
+    super(message);
+  }
+}
+
+async function communityCall<T>(method: string, path: string, opts: { body?: unknown; auth?: boolean } = {}): Promise<T> {
+  const r = await invoke<{ status: number; body: unknown }>("community_call", { method, path, body: opts.body ?? null, auth: opts.auth ?? false });
+  if (r.status >= 200 && r.status < 300) return r.body as T;
+  const error = (r.body as { error?: { code?: string; message?: string; slug?: string } } | null)?.error;
+  throw new CommunityError(error?.code ?? "http", error?.message ?? `HTTP ${r.status}`, r.status, error?.slug);
+}
+
+function communityQuery(q: CommunityQuery): string {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "" && v !== null) params.set(k, String(v));
+  return params.toString();
+}
+
+export const communityApi = {
+  meta: () => communityCall<CommunityMeta>("GET", "/v1/meta"),
+  list: (q: CommunityQuery) => communityCall<{ builds: CommunityBuild[]; page: number; more: boolean }>("GET", `/v1/builds?${communityQuery(q)}`),
+  /** `fresh` changes the URL so Cloudflare's cached copy is skipped. */
+  detail: (slug: string, fresh = false) =>
+    communityCall<CommunityDetail>("GET", `/v1/builds/${encodeURIComponent(slug)}${fresh ? `?v=${Date.now()}` : ""}`),
+  code: (hash: string) => communityCall<string>("GET", `/v1/codes/${encodeURIComponent(hash)}`),
+  publish: (draft: CommunityDraft) => communityCall<CommunityBuild>("POST", "/v1/builds", { body: draft, auth: true }),
+  update: (slug: string, changes: CommunityChanges) =>
+    communityCall<CommunityBuild>("PUT", `/v1/builds/${encodeURIComponent(slug)}`, { body: changes, auth: true }),
+  remove: (slug: string) => communityCall<null>("DELETE", `/v1/builds/${encodeURIComponent(slug)}`, { auth: true }),
+  vote: (slug: string, on: boolean) =>
+    communityCall<{ voted: boolean; votes: number }>(on ? "PUT" : "DELETE", `/v1/builds/${encodeURIComponent(slug)}/vote`, { auth: true }),
+  report: (slug: string, reason: string) =>
+    communityCall<null>("POST", `/v1/builds/${encodeURIComponent(slug)}/reports`, { body: { reason }, auth: true }),
+  imported: (slug: string) => communityCall<null>("POST", `/v1/builds/${encodeURIComponent(slug)}/imports`),
+  mine: () => communityCall<{ builds: CommunityBuild[] }>("GET", "/v1/me/builds", { auth: true }),
+  myVotes: () => communityCall<{ slugs: string[] }>("GET", "/v1/me/votes", { auth: true }),
+};
+
 export interface CharacterSource {
   realm?: string;
   account?: string;

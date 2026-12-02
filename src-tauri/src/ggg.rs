@@ -187,7 +187,7 @@ async fn request_token(form: String) -> Result<TokenResponse, TokenError> {
 }
 
 /// `stale` is a token the API just refused, which forces a refresh unless another call already made one.
-async fn access_token(app: &AppHandle, state: &GggState, stale: Option<&str>) -> Result<String, String> {
+pub(crate) async fn access_token(app: &AppHandle, state: &GggState, stale: Option<&str>) -> Result<String, String> {
     let mut store = state.store(app).await;
     let session = store.session.clone().ok_or(SIGNED_OUT)?;
     if session.expires_at > now() + 60 && stale != Some(session.access.as_str()) {
@@ -419,6 +419,7 @@ pub async fn ggg_sign_in(app: AppHandle, state: State<'_, GggState>) -> Result<O
     let session = Session::new(tokens, None);
     let account = Account::from(&session);
     state.store(&app).await.set(&app, session);
+    crate::community::forget(&app).await;
     Ok(Some(account))
 }
 
@@ -431,6 +432,7 @@ pub fn ggg_sign_in_cancel(state: State<'_, GggState>) {
 
 #[tauri::command]
 pub async fn ggg_sign_out(app: AppHandle, state: State<'_, GggState>) -> Result<(), String> {
+    crate::community::forget(&app).await;
     state.store(&app).await.clear(&app);
     Ok(())
 }

@@ -17,6 +17,7 @@ mod mobalytics;
 mod maxroll;
 mod character;
 mod ggg;
+mod community;
 mod links;
 mod link_handler;
 mod diagnostics;
@@ -134,6 +135,7 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
     let mut secrets = ai::stored_keys(&app);
     secrets.extend(mcp::saved_token(&app));
     secrets.extend(ggg::secrets(&app));
+    secrets.extend(community::secrets(&app));
     tauri::async_runtime::spawn_blocking(move || diagnostics::write_report(&app, &path, &facts, &secrets))
         .await
         .map_err(|e| e.to_string())?
@@ -1353,6 +1355,7 @@ pub fn run() {
             app.manage(wake::WakeState::default());
             app.manage(tts::TtsState::default());
             app.manage(ggg::GggState::default());
+            app.manage(community::CommunityState::default());
             // POB_REDUX_MCP=<port> brings the MCP server up at launch (scripts, tests)
             if let Some(port) = std::env::var("POB_REDUX_MCP").ok().and_then(|v| v.parse::<u16>().ok()) {
                 let handle = app.handle().clone();
@@ -1410,6 +1413,7 @@ pub fn run() {
             ggg::ggg_character,
             ggg::ggg_linked_character,
             ggg::ggg_trade_request,
+            community::community_call,
             save_game_build_files,
             share_build_code,
             set_game_build_meta,
