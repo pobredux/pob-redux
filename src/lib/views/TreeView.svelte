@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { engine, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
@@ -12,12 +13,15 @@
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
+  import KeywordPopup from "$lib/components/KeywordPopup.svelte";
+  import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
   import { stripPobText } from "$lib/pobtext";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
+  import { buildScope, recall, remember } from "$lib/view-memory";
   import { m } from "$lib/paraglide/messages";
   import { recipeArt } from "$lib/item-art";
 
@@ -44,6 +48,17 @@
   let dpr = 1;
 
   let hover = $state<TNode | null>(null);
+  let keywords = $state<TreeKeywords | null>(null);
+  let keywordsFor = "";
+  let altHeld = false;
+  // While Alt is held the node tip stays put and takes the pointer, so its keyword links can be reached.
+  let held = $state<{ node: number; jewel: number; showJewel: boolean; top: number } | null>(null);
+  type KeywordPop = { key: number; id: string; x: number; y: number; up: boolean };
+  let peeks = $state<KeywordPop[]>([]);
+  let pins = $state<KeywordPop[]>([]);
+  let popKey = 0;
+  let peekTimer = 0;
+  let overCanvas = false;
   // The socketed jewel's item tooltip, shown under the node tip while its socket is hovered.
   let jewelTip = $state<Tooltip | null>(null);
   let tipEl = $state<HTMLDivElement | null>(null);
@@ -219,6 +234,7 @@
   // spec compare overlay (green = allocate to match, red = remove to match)
   let compareIdx = $state(0);
   let compareAlloc = $state<Set<number> | null>(null);
+  let compareMasteries = $state<Map<number, number>>(new Map());
 
   // shift-hover path tracing (PoB's trace mode)
   let shiftDown = $state(false);
@@ -666,7 +682,7 @@
   // Blitting tiles magnified past this looks soft, so they are redrawn.
   const ZOOM_BAND = 1.7;
   function layerKey(S: Scene): unknown[] {
-    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.match, S.cmp, S.heat];
+    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.cmp, S.heat];
   }
   function dropSet(set: TileSet | null) {
     if (!set) return;
@@ -903,6 +919,7 @@
     standIn("nodes");
     blitTiles(ctx, T, V, "nodes");
     if (H) drawHoverNodes(ctx, S, V, H);
+    drawMarks(ctx, S, V);
     drawRings(ctx, S, V);
     const pulsing = drawFocus(ctx, V);
     if (more || pulsing) invalidate();
@@ -1102,11 +1119,14 @@
       // PoB's DrawAsset: half extents are the sheet size × 1.33 tree units.
       const drawArt = (name: string, x: number, y: number, mirrored = false) => {
         const r = store.rect(name);
-        if (!r || !inView(x, y, Math.max(r.ow, r.oh * (mirrored ? 2 : 1)) * 1.33)) return;
+        if (!r) return;
+        // 3.30+ trees exported from the game files hold the full cluster ring under PoB's half-image name.
+        const half = mirrored && r.oh * 1.5 < r.ow;
+        if (!inView(x, y, Math.max(r.ow, r.oh * (half ? 2 : 1)) * 1.33)) return;
         const [sx, sy] = toScreen(x, y);
         const hw = r.ow * 1.33 * scale;
         const hh = r.oh * 1.33 * scale;
-        if (!mirrored) {
+        if (!half) {
           store.draw(ctx, name, sx, sy, hw, hh);
           return;
         }
@@ -1299,32 +1319,6 @@
         ctx.fillStyle = "rgba(240,106,106,0.35)";
         ctx.fill();
       }
-      if (isGranted) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 3, 0, Math.PI * 2);
-        ctx.setLineDash([3, 3]);
-        ctx.strokeStyle = palette.edgeAlloc;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      if (S.match.has(n.id)) {
-        ctx.beginPath();
-        ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 6, 0, Math.PI * 2);
-        ctx.strokeStyle = palette.search;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      if (S.cmp) {
-        const ca = S.cmp.has(n.id);
-        if (ca !== isAlloc) {
-          ctx.beginPath();
-          ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 4, 0, Math.PI * 2);
-          ctx.strokeStyle = ca ? "#67d38a" : "#f06a6a";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-        }
-      }
       if (hoverSocketSet?.has(n.id)) {
         ctx.beginPath();
         ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 5, 0, Math.PI * 2);
@@ -1474,6 +1468,52 @@
         ctx.stroke();
       }
     }
+  }
+
+  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
+  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const M = model;
+    if (!M) return;
+    const { tx, ty, inView } = viewMath(V);
+    const rings = (ids: Iterable<number>, pad: number, skip?: Set<number>) => {
+      const out: [number, number, number][] = [];
+      for (const id of ids) {
+        if (skip?.has(id)) continue;
+        const n = M.nodes.get(id);
+        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart" || !inView(n.x, n.y, nodeReach(n))) continue;
+        out.push([tx(n.x), ty(n.y), Math.max(n.r, 30) * scale + pad]);
+      }
+      return out;
+    };
+    const stroke = (list: [number, number, number][], color: string, width: number) => {
+      if (!list.length) return;
+      ctx.beginPath();
+      for (const [x, y, r] of list) {
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+    ctx.save();
+    ctx.lineCap = "butt";
+    ctx.strokeStyle = palette.edgeAlloc;
+    ctx.lineWidth = 1.25;
+    for (const [x, y, r] of rings(S.granted.keys(), 3)) {
+      const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
+      ctx.setLineDash([dash, dash]);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    stroke(rings(S.match, 6), palette.search, 1.5);
+    if (S.cmp) {
+      stroke(rings(S.cmp, 4, S.alloc), "#67d38a", 2);
+      stroke(rings(S.alloc, 4, S.cmp), "#f06a6a", 2);
+    }
+    ctx.restore();
   }
 
   function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
@@ -1802,11 +1842,55 @@
     drag = { sx: e.clientX, sy: e.clientY, cx0: cx, cy0: cy, moved: false, button: e.button };
   }
 
+  function tipTop() {
+    return Math.max(8, Math.min(mouse.y + 18, h - tipH - 8));
+  }
+
+  function holdTip() {
+    if (held || !hover || !keywords) return;
+    held = { ...tipPlacement, top: tipTop() };
+  }
+
+  function releaseTip() {
+    clearTimeout(peekTimer);
+    held = null;
+    peeks = [];
+    if (!overCanvas) setHover(null);
+  }
+
+  // Opens beside the whole tip or popup the link sits in, so the lines around the link stay reachable.
+  function popAt(id: string, el: HTMLElement): KeywordPop {
+    const word = el.getBoundingClientRect();
+    const around = (el.closest(".tip, .kwpop") ?? el).getBoundingClientRect();
+    const box = wrap!.getBoundingClientRect();
+    const above = around.top - box.top;
+    const up = above >= 220 || above > h - (around.bottom - box.top);
+    const x = Math.max(8, Math.min(word.left - box.left, w - 388));
+    return { key: ++popKey, id, x, y: up ? around.top - box.top - 6 : around.bottom - box.top + 6, up };
+  }
+
+  // A short delay, so crossing other links on the way to a popup does not replace it.
+  function peekKeyword(level: number, id: string, el: HTMLElement) {
+    clearTimeout(peekTimer);
+    if (!held || peeks[level]?.id === id) return;
+    peekTimer = window.setTimeout(() => {
+      if (held) peeks = [...peeks.slice(0, level), popAt(id, el)];
+    }, 120);
+  }
+
+  function cancelPeek() {
+    clearTimeout(peekTimer);
+  }
+
+  function pinKeyword(id: string, el: HTMLElement) {
+    if (!pins.some((p) => p.id === id)) pins = [...pins, popAt(id, el)];
+  }
+
   function setWeaponSet(mode: WeaponSetMode) {
     if (mode === ui.treeWeaponSet) return;
     ui.treeWeaponSet = mode;
     const n = hover;
-    if (n && !shiftDown) {
+    if (n && !shiftDown && !held) {
       hover = null;
       setHover(n);
     }
@@ -1814,7 +1898,7 @@
   }
 
   function setHover(n: TNode | null) {
-    if (n?.id === hover?.id) return;
+    if (held || n?.id === hover?.id) return;
     hover = n;
     hoverBlocked = null;
     if (shiftDown) {
@@ -1878,6 +1962,7 @@
       }
       return;
     }
+    overCanvas = true;
     const rect = canvas!.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -1885,6 +1970,7 @@
     if (!index) return;
     const [wx, wy] = toWorld(sx, sy);
     setHover(index.nearest(wx, wy));
+    if (altHeld) holdTip();
   }
 
   async function extendTrace(n: TNode) {
@@ -1927,7 +2013,7 @@
     panning = false;
     if (wasClick) clearFocus();
     else invalidate();
-    if (!wasClick || !hover || build.busy > 0) return;
+    if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
     if (button === 0 && shiftDown && trace.length) {
       const ids = trace;
@@ -1980,6 +2066,7 @@
   }
 
   function onLeave() {
+    overCanvas = false;
     setHover(null);
   }
 
@@ -1991,16 +2078,18 @@
   function onKey(e: KeyboardEvent) {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
-    if (e.key === "+" || e.key === "=" || e.key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
-    else if (e.key === "-" || e.key === "PageDown") zoomBy(e.shiftKey ? 1 / 2.2 : 1 / 1.3);
-    else if (e.key === "Home" || e.key === "h") focusClass();
-    else if (e.key === "a") focusAscendancy();
-    else if (e.key === "p") powerOn = !powerOn;
-    else if (e.key === "r" && powerOn) showReport = !showReport;
-    else if (e.key === "Escape" && focusNode !== null) clearFocus();
-    else if (e.key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
-    else if (e.key === "f" && !e.ctrlKey && !e.metaKey) fitAll();
-    else if (e.key === "/" || (e.key === "f" && modKey(e))) {
+    const key = shortcutKey(e);
+    if (key === "+" || key === "=" || key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
+    else if (key === "-" || key === "PageDown") zoomBy(e.shiftKey ? 1 / 2.2 : 1 / 1.3);
+    else if (key === "Home" || key === "h") focusClass();
+    else if (key === "a") focusAscendancy();
+    else if (key === "p") powerOn = !powerOn;
+    else if (key === "r" && powerOn) showReport = !showReport;
+    else if (key === "Escape" && pins.length) pins = [];
+    else if (key === "Escape" && focusNode !== null) clearFocus();
+    else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
+    else if (key === "f" && !e.ctrlKey && !e.metaKey) fitAll();
+    else if (key === "/" || (key === "f" && modKey(e))) {
       e.preventDefault();
       searchEl?.focus();
     } else return;
@@ -2052,6 +2141,7 @@
       if (!valid) {
         if (compareAlloc) {
           compareAlloc = null;
+          compareMasteries = new Map();
           invalidate();
         }
         return;
@@ -2061,6 +2151,7 @@
         .then((r) => {
           if (compareIdx === idx) {
             compareAlloc = new Set(r.allocatedNodes);
+            compareMasteries = new Map((r.masteries ?? []).map((x) => [x.id, x.effect]));
             invalidate();
           }
         })
@@ -2123,12 +2214,23 @@
 
   let loadedVersion = "";
   let loadedArt = 0;
+  type TreeCamera = { version: string; spec: number | undefined; cx: number; cy: number; scale: number };
+  let resumeCamera = true;
   $effect(() => {
     const v = build.tree?.treeVersion;
     const art = treeArt.generation;
     if (!v || (v === loadedVersion && art === loadedArt)) return;
     loadedVersion = v;
     loadedArt = art;
+    if (keywordsFor !== v) {
+      keywordsFor = v;
+      keywords = null;
+      pins = [];
+      releaseTip();
+      loadKeywords(v).then((k) => {
+        if (keywordsFor === v) keywords = k;
+      });
+    }
     (async () => {
       try {
         const [tree, radii, pstats] = await Promise.all([
@@ -2157,7 +2259,16 @@
         }
         loadError = null;
         resize();
-        focusClass();
+        const cam = resumeCamera ? recall<TreeCamera>("tree:camera", buildScope()) : undefined;
+        resumeCamera = false;
+        if (cam && cam.version === v && cam.spec === activeSpec?.index) {
+          cx = cam.cx;
+          cy = cam.cy;
+          scale = cam.scale;
+          invalidate();
+        } else {
+          focusClass();
+        }
       } catch (e) {
         loadError = String(e);
       }
@@ -2185,11 +2296,29 @@
     };
     window.addEventListener("keydown", onShift);
     window.addEventListener("keyup", onShift);
+    const onAlt = (e: KeyboardEvent) => {
+      if (e.key !== "Alt") return;
+      altHeld = e.type === "keydown";
+      if (altHeld) holdTip();
+      else releaseTip();
+    };
+    // Alt+Tab moves focus away before the keyup arrives.
+    const onBlur = () => {
+      altHeld = false;
+      releaseTip();
+    };
+    window.addEventListener("keydown", onAlt);
+    window.addEventListener("keyup", onAlt);
+    window.addEventListener("blur", onBlur);
     return () => {
+      if (model && !resumeCamera) remember("tree:camera", buildScope(), { version: loadedVersion, spec: activeSpec?.index, cx, cy, scale } satisfies TreeCamera);
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keydown", onShift);
       window.removeEventListener("keyup", onShift);
+      window.removeEventListener("keydown", onAlt);
+      window.removeEventListener("keyup", onAlt);
+      window.removeEventListener("blur", onBlur);
       if (raf) cancelAnimationFrame(raf);
       if (spinTimer) clearTimeout(spinTimer);
       if (zoomTimer) clearTimeout(zoomTimer);
@@ -2393,7 +2522,7 @@
             <span>{m.tree_col_node()}</span><span class="r">{reportSort === "node" ? m.tree_col_off() : m.tree_col_off_per_point()}</span><span class="r">{reportSort === "node" ? m.tree_col_def() : m.tree_col_def_per_point()}</span><span class="r">{m.tree_col_points()}</span>
           {/if}
         </div>
-        <div class="report-list" class:stale={powerBusy}>
+        <div class="report-list scroll-hint" {@attach scrollHint} class:stale={powerBusy}>
           {#each reportRows as r (r.key)}
             <button class="report-row" class:sel={focusNode === r.id} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
               <span class="rn" class:notable={r.kind === "notable"} class:keystone={r.kind === "keystone"}>{r.name}</span>
@@ -2436,6 +2565,7 @@
             onclick={() => pickMastery(e.effect)}
           >
             {#each e.stats as s}<span>{s}</span>{/each}
+            {#if e.effect === compareMasteries.get(masteryMenu.id)}<span class="cmptag">{m.tree_compare_effect_tag()}</span>{/if}
           </button>
         {/each}
         <button class="mi dim" onclick={() => (masteryMenu = null)}>{m.common_cancel()}</button>
@@ -2461,7 +2591,7 @@
           />
           {m.tree_legacy_tattoos()}
         </label>
-        <div class="tatlist">
+        <div class="tatlist scroll-hint" {@attach scrollHint}>
           {#each tattooMenu.info.options as t (t.id)}
             <button class="mi effect" class:on={t.name === tattooMenu.info.applied?.name} onclick={() => pickTattoo(t.id)}>
               <span class="tatname">{t.name}</span>
@@ -2498,16 +2628,28 @@
       {@const ov = overrides[String(hover.id)]}
       {@const socketed = hover.kind === "socket" ? sockets.get(hover.id) : undefined}
       {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
+      {@const linked = keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s])}
+      {@const place = held ?? { ...tipPlacement, top: tipTop() }}
+      {@const cmpEffect = hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined}
+      {@const cmpStats = cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null}
+      {@const sameAsCompare = cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n")}
       <NodeTooltip
         node={hover}
         bind:el={tipEl}
-        left={tipPlacement.node}
-        top={Math.max(8, Math.min(mouse.y + 18, h - tipH - 8))}
+        left={place.node}
+        top={place.top}
+        {keywords}
+        interactive={held != null}
+        hint={linked ? (held ? m.tree_keywords_pin_hint() : m.tree_keywords_hint()) : null}
+        onpeek={(id, el) => peekKeyword(0, id, el)}
+        onleave={cancelPeek}
+        onpin={pinKeyword}
         override={ov}
         {socketed}
         grant={hoverGrant}
         {notCalc}
         showMastery={!allocated.has(hover.id)}
+        compareEffect={sameAsCompare ? null : cmpStats}
         recipe={hoverRecipe}
         blocked={hoverBlocked}
         diff={ui.treeStatDiff && statDiff && statDiff.id === hover.id ? statDiff : null}
@@ -2530,10 +2672,36 @@
           {/if}
         {/snippet}
       </NodeTooltip>
-      {#if socketed && jewelTip && tipPlacement.showJewel}
+      {#if socketed && jewelTip && place.showJewel}
         {@const r = wrap?.getBoundingClientRect()}
-        <PobTooltip lines={jewelTip.lines} header={jewelTip.header} itemArt={jewelTip.itemArt} x={(r?.left ?? 0) + tipPlacement.jewel} y={(r?.top ?? 0) + Math.min(mouse.y + 18, h - 60)} width={jewelTipW} />
+        <PobTooltip lines={jewelTip.lines} header={jewelTip.header} itemArt={jewelTip.itemArt} x={(r?.left ?? 0) + place.jewel} y={(r?.top ?? 0) + (held ? held.top : Math.min(mouse.y + 18, h - 60))} width={jewelTipW} />
       {/if}
+    {/if}
+    {#if keywords}
+      {@const all = keywords.keywords}
+      {#each pins as p (p.key)}
+        <KeywordPopup
+          keyword={all[p.id]}
+          keywords={all}
+          x={p.x}
+          y={p.y}
+          area={{ w, h }}
+          up={p.up}
+          pinned
+          onpeek={(id, el) => peekKeyword(0, id, el)}
+          onleave={cancelPeek}
+          onpin={pinKeyword}
+          onclose={() => (pins = pins.filter((q) => q.key !== p.key))}
+          onmove={(x, y) => {
+            p.x = x;
+            p.y = y;
+            p.up = false;
+          }}
+        />
+      {/each}
+      {#each peeks as p, i (p.key)}
+        <KeywordPopup keyword={all[p.id]} keywords={all} x={p.x} y={p.y} area={{ w, h }} up={p.up} onpeek={(id, el) => peekKeyword(i + 1, id, el)} onleave={cancelPeek} onpin={pinKeyword} />
+      {/each}
     {/if}
   </div>
 </div>
@@ -2986,6 +3154,10 @@
   }
   .mi.effect.on {
     color: var(--ok);
+  }
+  .cmptag {
+    color: var(--ok);
+    font-size: var(--fs-xs);
   }
   .mi:disabled {
     color: var(--fg-4);

@@ -187,7 +187,7 @@ async fn request_token(form: String) -> Result<TokenResponse, TokenError> {
 }
 
 /// `stale` is a token the API just refused, which forces a refresh unless another call already made one.
-async fn access_token(app: &AppHandle, state: &GggState, stale: Option<&str>) -> Result<String, String> {
+pub(crate) async fn access_token(app: &AppHandle, state: &GggState, stale: Option<&str>) -> Result<String, String> {
     let mut store = state.store(app).await;
     let session = store.session.clone().ok_or(SIGNED_OUT)?;
     if session.expires_at > now() + 60 && stale != Some(session.access.as_str()) {
@@ -419,6 +419,7 @@ pub async fn ggg_sign_in(app: AppHandle, state: State<'_, GggState>) -> Result<O
     let session = Session::new(tokens, None);
     let account = Account::from(&session);
     state.store(&app).await.set(&app, session);
+    crate::community::forget(&app).await;
     Ok(Some(account))
 }
 
@@ -431,6 +432,7 @@ pub fn ggg_sign_in_cancel(state: State<'_, GggState>) {
 
 #[tauri::command]
 pub async fn ggg_sign_out(app: AppHandle, state: State<'_, GggState>) -> Result<(), String> {
+    crate::community::forget(&app).await;
     state.store(&app).await.clear(&app);
     Ok(())
 }
@@ -447,10 +449,9 @@ fn realm_path(game: Game, realm: &str) -> Result<&'static str, String> {
     }
 }
 
-#[tauri::command]
-pub async fn ggg_characters(app: AppHandle, state: State<'_, GggState>, game: State<'_, AppState>, realm: String) -> Result<Vec<Value>, String> {
-    let realm = realm_path(game.game(), &realm)?;
-    let mut reply = api_get(&app, &state, &format!("list{realm}"), &format!("/character{realm}")).await?;
+async fn characters(app: &AppHandle, state: &GggState, game: Game, realm: &str) -> Result<Vec<Value>, String> {
+    let realm = realm_path(game, realm)?;
+    let mut reply = api_get(app, state, &format!("list{realm}"), &format!("/character{realm}")).await?;
     match reply.get_mut("characters").map(Value::take) {
         Some(Value::Array(characters)) if characters.is_empty() => Err("That account has no characters to import.".into()),
         Some(Value::Array(characters)) => Ok(characters),
@@ -458,14 +459,66 @@ pub async fn ggg_characters(app: AppHandle, state: State<'_, GggState>, game: St
     }
 }
 
-#[tauri::command]
-pub async fn ggg_character(app: AppHandle, state: State<'_, GggState>, game: State<'_, AppState>, realm: String, name: String) -> Result<String, String> {
-    let realm = realm_path(game.game(), &realm)?;
-    let reply = api_get(&app, &state, &format!("character{realm}"), &format!("/character{realm}/{}", query_value(&name))).await?;
+async fn character(app: &AppHandle, state: &GggState, game: Game, realm: &str, name: &str) -> Result<String, String> {
+    let realm = realm_path(game, realm)?;
+    let reply = api_get(app, state, &format!("character{realm}"), &format!("/character{realm}/{}", query_value(name))).await?;
     match reply.get("character") {
         Some(character) if character.is_object() => Ok(character.to_string()),
         _ => Err("pathofexile.com has no such character.".into()),
     }
+}
+
+#[tauri::command]
+pub async fn ggg_characters(app: AppHandle, state: State<'_, GggState>, game: State<'_, AppState>, realm: String) -> Result<Vec<Value>, String> {
+    characters(&app, &state, game.game(), &realm).await
+}
+
+#[tauri::command]
+pub async fn ggg_character(app: AppHandle, state: State<'_, GggState>, game: State<'_, AppState>, realm: String, name: String) -> Result<String, String> {
+    character(&app, &state, game.game(), &realm, &name).await
+}
+
+#[derive(Serialize)]
+pub struct LinkedCharacter {
+    pub name: String,
+    pub data: String,
+}
+
+async fn engine_call(engine: &pob_engine::EngineHandle, method: &'static str, params: Value) -> Result<Value, String> {
+    let engine = engine.clone();
+    tauri::async_runtime::spawn_blocking(move || engine.call(method, params).map(|o| o.result).map_err(|e| e.to_string()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// The build keeps only a hash of the character's name, so the account's list is matched against it.
+pub async fn linked_character(app: &AppHandle) -> Result<LinkedCharacter, String> {
+    use tauri::Manager;
+    let state = app.state::<GggState>();
+    if state.store(app).await.session.is_none() {
+        return Err("Sign in with Path of Exile in the Import tab first.".into());
+    }
+    let (game, engine) = {
+        let app_state = app.state::<AppState>();
+        (app_state.game(), app_state.engine())
+    };
+    let link = engine_call(&engine, "linked_character", Value::Null).await?;
+    if link.get("linked").and_then(Value::as_bool) != Some(true) {
+        return Err("This build was not imported from a Path of Exile account. Import the character once from the Import tab to link it.".into());
+    }
+    let realm = link.get("realm").and_then(Value::as_str).unwrap_or("pc").to_string();
+    let names: Vec<Value> = characters(app, &state, game, &realm).await?.into_iter().filter_map(|c| c.get("name").cloned()).collect();
+    let found = engine_call(&engine, "linked_character", serde_json::json!({ "names": names })).await?;
+    let Some(name) = found.get("name").and_then(Value::as_str).map(str::to_string) else {
+        return Err("None of the characters on the signed-in account match this build. It may come from another account, or the character was renamed or deleted.".into());
+    };
+    let data = character(app, &state, game, &realm, &name).await?;
+    Ok(LinkedCharacter { name, data })
+}
+
+#[tauri::command]
+pub async fn ggg_linked_character(app: AppHandle) -> Result<LinkedCharacter, String> {
+    linked_character(&app).await
 }
 
 fn trade_policy(url: &str) -> Result<&'static str, String> {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { onMount } from "svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
@@ -21,6 +22,8 @@
   import { ggg } from "$lib/state/ggg.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
+  import Icon from "$lib/components/Icon.svelte";
+  import { formatNumber } from "$lib/i18n/format";
   import { m } from "$lib/paraglide/messages";
 
   let { onclose, focusSlot = null }: { onclose: () => void; focusSlot?: string | null } = $props();
@@ -41,6 +44,9 @@
     hint: string | null;
     results: TradeResult[] | null;
     picked: number;
+    more: boolean;
+    /** PoB's index of the listing whose score breakdown is open. */
+    open: number | null;
     equipSlot: string | null;
     nodeId: number | null;
     ringSlot: string | null;
@@ -67,6 +73,8 @@
     sort: TradeSort;
     pages: number;
     weights: TradeWeight[];
+    weightsOpen: boolean;
+    slotsOpen: boolean;
     corrupted: boolean;
     mirrored: boolean;
     maxPrice: number;
@@ -95,6 +103,8 @@
         { stat: "FullDPS", weightMult: 1 },
         { stat: "TotalEHP", weightMult: 0.5 },
       ],
+      weightsOpen: true,
+      slotsOpen: true,
       corrupted: true,
       mirrored: true,
       maxPrice: 0,
@@ -131,6 +141,8 @@
   let sort = $state<TradeSort>(saved.sort);
   let pages = $state(saved.pages);
   let weights = $state(saved.weights);
+  let weightsOpen = $state(saved.weightsOpen);
+  let slotsOpen = $state(saved.slotsOpen);
   let corrupted = $state(saved.corrupted);
   let mirrored = $state(saved.mirrored);
   let maxPrice = $state(saved.maxPrice);
@@ -173,9 +185,80 @@
   // PoB offers scourge mods only where they still exist.
   const scourgeLeague = $derived(league === "Standard" || league === "Hardcore");
 
+  interface WeightSet {
+    name: string;
+    weights: TradeWeight[];
+  }
+
+  const SETS_KEY = `pob-redux:trade-weight-sets:${game.current}`;
+
+  function loadSets(): WeightSet[] {
+    try {
+      const raw = localStorage.getItem(SETS_KEY);
+      if (raw) return JSON.parse(raw) as WeightSet[];
+    } catch {}
+    return [];
+  }
+
+  let userSets = $state(loadSets());
+  let naming = $state<string | null>(null);
+  const starterSets = $derived<WeightSet[]>([
+    { name: m.trader_set_damage(), weights: [{ stat: "FullDPS", weightMult: 1 }] },
+    { name: m.trader_set_defence(), weights: [{ stat: "TotalEHP", weightMult: 1 }] },
+    { name: m.trader_set_balanced(), weights: [{ stat: "FullDPS", weightMult: 1 }, { stat: "TotalEHP", weightMult: 0.5 }] },
+  ]);
+  const sameWeights = (a: TradeWeight[], b: TradeWeight[]) => a.length === b.length && a.every((w, i) => w.stat === b[i].stat && w.weightMult === b[i].weightMult);
+  const currentSet = $derived.by(() => {
+    const mine = userSets.find((s) => sameWeights(s.weights, activeWeights));
+    if (mine) return `u:${mine.name}`;
+    const starter = starterSets.findIndex((s) => sameWeights(s.weights, activeWeights));
+    return starter >= 0 ? `s:${starter}` : "";
+  });
+
+  function storeSets() {
+    try {
+      localStorage.setItem(SETS_KEY, JSON.stringify(userSets));
+    } catch {}
+  }
+
+  function useSet(id: string) {
+    const set = id.startsWith("s:") ? starterSets[Number(id.slice(2))] : userSets.find((s) => `u:${s.name}` === id);
+    if (!set) return;
+    weights = set.weights.map((w) => ({ ...w }));
+    void weightsChanged();
+  }
+
+  function saveSet() {
+    const name = naming?.trim();
+    if (!name) return;
+    const set = { name, weights: activeWeights.map((w) => ({ ...w })) };
+    userSets = [...userSets.filter((s) => s.name !== name), set].sort((a, b) => a.name.localeCompare(b.name));
+    storeSets();
+    naming = null;
+  }
+
+  function deleteSet() {
+    userSets = userSets.filter((s) => `u:${s.name}` !== currentSet);
+    storeSets();
+  }
+
+  let values = $state<Record<string, number | null>>({});
+  let before = $state<Record<string, number | null> | null>(null);
+  let valuesAsked = 0;
+
+  $effect(() => {
+    void build.rev;
+    const stats = [...new Set(weights.map((w) => w.stat))];
+    const asked = ++valuesAsked;
+    engine
+      .powerStatValues(stats)
+      .then((r) => asked === valuesAsked && (values = r.values))
+      .catch(() => {});
+  });
+
   function remember() {
     const state: Saved = {
-      league, realm, status, sort, pages, weights, corrupted, mirrored, maxPrice, maxPriceType, maxLevel, sockets, links,
+      league, realm, status, sort, pages, weights, weightsOpen, slotsOpen, corrupted, mirrored, maxPrice, maxPriceType, maxLevel, sockets, links,
       jewelType, runeBehaviour, anointBehaviour, eldritch, enchantMode, scourge, talisman,
     };
     try {
@@ -203,6 +286,8 @@
           hint: null,
           results: null,
           picked: 0,
+          more: false,
+          open: null,
           equipSlot: null,
           allMods: false,
           filtersOpen: false,
@@ -254,6 +339,7 @@
   }
 
   onMount(() => {
+    if (focusSlot !== null) slotsOpen = true;
     void loadRows(false);
     engine.powerStats().then((r) => (powerStats = r.stats)).catch(() => {});
     engine.tradeStatusOptions().then((r) => (statuses = r.options)).catch(() => {});
@@ -385,7 +471,7 @@
     const r = rows.find((row) => row.key === key);
     if (!r) return false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0 });
+    patch(key, { error: null, hint: null, results: null, picked: 0, open: null });
     try {
       await engine.tradeSearchStart(queryOptions(r));
       for (let i = 0; i < 600; i++) {
@@ -419,7 +505,7 @@
     note = "";
     cancel = false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0 });
+    patch(key, { error: null, hint: null, results: null, picked: 0, open: null });
     try {
       await withListings(r, { url: r.url.trim() });
     } finally {
@@ -429,6 +515,7 @@
   }
 
   async function all() {
+    slotsOpen = true;
     remember();
     runAll = true;
     cancel = false;
@@ -501,12 +588,12 @@
     }
   }
 
-  async function importResult(r: Row) {
-    const result = r.results?.[r.picked];
-    if (!result) return;
+  async function importResult(r: Row, result: TradeResult) {
     const slot = r.equipSlot ?? r.slot ?? undefined;
+    const was = { ...values };
     const equipped = await build.run(() => engine.equipItemRaw(result.raw, slot));
     if (!equipped) return;
+    before = was;
     note = m.trader_imported({ name: equipped.itemName });
     await loadRows(true);
     await relist();
@@ -515,9 +602,7 @@
   const whispers = (result: TradeResult | undefined) => !!result?.whisper && result.priceType !== "~b/o";
 
   /** A listing with no whisper is bought on the trade site, so that opens a search for the one listing. */
-  async function contact(r: Row) {
-    const result = r.results?.[r.picked];
-    if (!result) return;
+  async function contact(r: Row, result: TradeResult) {
     try {
       if (whispers(result)) {
         await writeText(result.whisper ?? "");
@@ -546,13 +631,11 @@
     patch(r.key, kind === "required" ? { required: list } : { blocked: list });
   }
 
-  function showTip(e: MouseEvent, r: Row) {
-    const result = r.results?.[r.picked];
-    if (!result) return;
+  function showTip(e: MouseEvent, r: Row, result: TradeResult) {
     const key = `${r.key}/${result.index}`;
     tipFor = key;
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const room = box.left + RESULT_INDENT - 16;
+    const room = box.left - 16;
     const width = Math.min(540, Math.max(320, room));
     engine
       .itemTooltip({ raw: result.raw, slotName: r.equipSlot ?? r.slot ?? undefined })
@@ -567,13 +650,41 @@
     tip = null;
   }
 
-  const signed = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
+  const statLabel = (stat: string) => (stat === "FullDPS" ? m.trader_full_dps() : (powerStats.find((s) => s.stat === stat)?.label ?? stat));
+  const weightList = $derived(weights.map((w) => `${statLabel(w.stat)} ${formatNumber(w.weightMult)}`).join(", "));
 
-  function label(result: TradeResult) {
-    return `${result.name} · ${result.amount} ${result.currency}${result.score === null ? "" : ` · ${signed(result.score)}`}`;
+  function toggleWeights() {
+    weightsOpen = !weightsOpen;
+    remember();
   }
 
-  const breakdown = (result: TradeResult | undefined) => (result?.stats ?? []).map((s) => `${s.label} ${signed(s.change)}`).join(" · ");
+  function toggleSlots() {
+    slotsOpen = !slotsOpen;
+    remember();
+  }
+
+  function addStat() {
+    weights = [...weights, { stat: "TotalEHP", weightMult: 0.5 }];
+    void weightsChanged();
+  }
+
+  const signed = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
+  const tone = (change: number | null) => (change === null || change === 0 ? undefined : change > 0 ? "var(--ok)" : "var(--bad)");
+  // PoB's power list negates these, so less damage taken counts as the gain.
+  const lowerIsBetter = (stat: string) => stat.endsWith("TakenHit");
+  const weightTotal = (result: TradeResult) => result.stats.reduce((sum, s) => sum + s.weight, 0);
+
+  function fmt(value: number | null | undefined) {
+    if (value == null) return "–";
+    const size = Math.abs(value);
+    return formatNumber(value, { maximumFractionDigits: size >= 100 ? 0 : size >= 10 ? 1 : 2 });
+  }
+
+  const SHOWN = 3;
+
+  function shown(r: Row) {
+    return (r.results ?? []).map((result, i) => ({ result, i })).filter(({ i }) => r.more || i < SHOWN || i === r.picked);
+  }
 
   const sortLabel = $derived<Record<TradeSort, string>>({
     StatValue: m.trader_sort_value(),
@@ -618,7 +729,7 @@
 </script>
 
 <div class="modal">
-  <div class="panel dialog trdlg">
+  <div class="panel dialog trdlg" class:tall={slotsOpen}>
     <div class="head">
       <span class="label">{m.trader_title()}</span>
       <span class="dim small">{ggg.account ? m.trader_signed_in({ name: ggg.account.name }) : m.trader_subtitle()}</span>
@@ -671,59 +782,141 @@
         </div>
       {/if}
 
-      {#each weights as w, i}
-        <div class="orow">
-          <span class="olabel">{i === 0 ? m.trader_weigh_by() : ""}</span>
-          <select
-            class="select sm grow"
-            value={w.stat}
-            onchange={(e) => {
-              weights[i] = { ...w, stat: (e.target as HTMLSelectElement).value };
-              void weightsChanged();
-            }}
-          >
-            <option value="FullDPS">{m.trader_full_dps()}</option>
-            {#each powerStats as s (s.stat)}
-              <option value={s.stat}>{s.label}</option>
-            {/each}
-          </select>
+      <div class="orow">
+        <span class="olabel">{m.trader_weight_set()}</span>
+        {#if naming !== null}
+          <!-- svelte-ignore a11y_autofocus -->
           <input
-            class="input sm wnum"
-            type="number"
-            min="0"
-            max="10"
-            step="0.1"
-            value={w.weightMult}
-            title={m.trader_weight_title()}
-            onchange={(e) => {
-              weights[i] = { ...w, weightMult: Number((e.target as HTMLInputElement).value) };
-              void weightsChanged();
+            class="input sm grow"
+            bind:value={naming}
+            placeholder={m.trader_set_name()}
+            autofocus
+            onkeydown={(e) => {
+              if (e.key === "Enter") saveSet();
+              if (e.key === "Escape") naming = null;
             }}
           />
-          {#if weights.length > 1}
-            <button
-              class="x"
-              onclick={() => {
-                weights = weights.filter((_, j) => j !== i);
-                void weightsChanged();
-              }}
-              title={m.common_remove()}>✕</button
-            >
-          {:else}
-            <span class="x"></span>
+          <button class="btn sm" onclick={saveSet} disabled={!naming.trim()}>{m.common_save()}</button>
+          <button class="btn sm ghost" onclick={() => (naming = null)}>{m.common_cancel()}</button>
+        {:else}
+          <select class="select sm grow" value={currentSet} onchange={(e) => useSet((e.target as HTMLSelectElement).value)}>
+            {#if !currentSet}<option value="">{m.trader_set_custom()}</option>{/if}
+            <optgroup label={m.trader_sets_starter()}>
+              {#each starterSets as s, i (i)}<option value={`s:${i}`}>{s.name}</option>{/each}
+            </optgroup>
+            {#if userSets.length}
+              <optgroup label={m.trader_sets_saved()}>
+                {#each userSets as s (s.name)}<option value={`u:${s.name}`}>{s.name}</option>{/each}
+              </optgroup>
+            {/if}
+          </select>
+          <button
+            class="btn sm ghost"
+            onclick={() => (naming = currentSet.startsWith("u:") ? currentSet.slice(2) : "")}
+            disabled={!activeWeights.length}
+            title={m.trader_set_save_title()}>{m.trader_set_save()}</button
+          >
+          <button class="btn sm ghost" onclick={deleteSet} disabled={!currentSet.startsWith("u:")} title={m.trader_set_delete_title()}>{m.common_delete()}</button>
+        {/if}
+      </div>
+
+      <div class="wbox">
+        <button
+          class="shead"
+          onclick={toggleWeights}
+          aria-expanded={weightsOpen}
+          title={weightsOpen ? m.trader_weights_hide_title() : m.trader_weights_show_title()}
+        >
+          <span class="htitle">{m.trader_weigh_by()}</span>
+          <span class="dim num">{weights.length}</span>
+          {#if !weightsOpen}
+            <span class="wline" title={weightList}>
+              {#each weights as w, i (i)}
+                <span class="chip">{statLabel(w.stat)} <span class="num">{formatNumber(w.weightMult)}</span></span>
+              {/each}
+            </span>
           {/if}
-        </div>
-      {/each}
+          <span class="hcaret" class:open={weightsOpen}><Icon name="caret-down" size={11} /></span>
+        </button>
+        {#if weightsOpen}
+          <div class="wbody">
+            <div class="wgrid whead">
+              {#each weights.length > 1 ? [0, 1] : [0] as col (col)}
+                <div class="wcell">
+                  <span class="grow"></span>
+                  <span class="cur">{m.trader_col_now()}</span>
+                  <span class="wcol">{m.trader_col_weight()}</span>
+                  <span class="x"></span>
+                </div>
+              {/each}
+            </div>
+            <div class="wgrid">
+              {#each weights as w, i}
+                {@const was = before?.[w.stat] ?? null}
+                {@const now = values[w.stat] ?? null}
+                {@const gain = was !== null && now !== null && was !== now ? (lowerIsBetter(w.stat) ? was - now : now - was) : null}
+                <div class="wcell">
+                  <select
+                    class="select sm grow"
+                    value={w.stat}
+                    onchange={(e) => {
+                      weights[i] = { ...w, stat: (e.target as HTMLSelectElement).value };
+                      void weightsChanged();
+                    }}
+                  >
+                    <option value="FullDPS">{m.trader_full_dps()}</option>
+                    {#each powerStats as s (s.stat)}
+                      <option value={s.stat}>{s.label}</option>
+                    {/each}
+                  </select>
+                  <span class="cur num" title={gain === null ? m.trader_current_title() : m.trader_before_after_title()}>
+                    {#if gain !== null}
+                      <span class="dim">{fmt(was)} →</span>
+                      <span style:color={tone(gain)}>{fmt(now)}</span>
+                    {:else}
+                      {fmt(now)}
+                    {/if}
+                  </span>
+                  <input
+                    class="input sm wnum"
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    value={w.weightMult}
+                    title={m.trader_weight_title()}
+                    onchange={(e) => {
+                      weights[i] = { ...w, weightMult: Number((e.target as HTMLInputElement).value) };
+                      void weightsChanged();
+                    }}
+                  />
+                  {#if weights.length > 1}
+                    <button
+                      class="x"
+                      onclick={() => {
+                        weights = weights.filter((_, j) => j !== i);
+                        void weightsChanged();
+                      }}
+                      title={m.common_remove()}>✕</button
+                    >
+                  {:else}
+                    <span class="x"></span>
+                  {/if}
+                </div>
+              {/each}
+              <div class="wcell">
+                <button class="wadd grow" onclick={addStat}><Icon name="plus" size={12} />{m.trader_add_stat()}</button>
+                <span class="cur"></span>
+                <span class="wcol"></span>
+                <span class="x"></span>
+              </div>
+            </div>
+          </div>
+        {/if}
+      </div>
 
       <div class="orow wrap">
         <span class="olabel"></span>
-        <button
-          class="btn sm ghost"
-          onclick={() => {
-            weights = [...weights, { stat: "TotalEHP", weightMult: 0.5 }];
-            void weightsChanged();
-          }}>{m.trader_add_stat()}</button
-        >
         <label class="chk small"><input type="checkbox" bind:checked={corrupted} /> {m.trader_corrupted()}</label>
         <label class="chk small"><input type="checkbox" bind:checked={mirrored} /> {m.trader_mirrored()}</label>
         <span class="olabel wide">{m.trader_max_price()}</span>
@@ -784,13 +977,14 @@
       </div>
     </div>
 
-    <div class="side">
-      <div class="shead">
-        {m.trader_slots()}
+    <div class="side" class:open={slotsOpen}>
+      <button class="shead" onclick={toggleSlots} aria-expanded={slotsOpen} title={slotsOpen ? m.trader_slots_hide_title() : m.trader_slots_show_title()}>
+        <span class="htitle">{m.trader_slots()}</span>
         <span class="dim num">{rows.length}</span>
         {#if ready}<span class="dim small">{m.trader_with_search({ count: ready })}</span>{/if}
-      </div>
-      <div class="scroll">
+        <span class="hcaret" class:open={slotsOpen}><Icon name="caret-down" size={11} /></span>
+      </button>
+      <div class="scroll scroll-hint" hidden={!slotsOpen} {@attach scrollHint}>
         {#each rows as r, index (r.key)}
           {#if r.special && !rows[index - 1]?.special}
             <div class="other dim small">{m.trader_other_trades()}</div>
@@ -892,28 +1086,52 @@
           {#if r.error}
             <div class="rrow small bad" style:padding-left={`${RESULT_INDENT}px`}>{r.error}</div>
           {:else if r.results?.length}
-            {@const pickedResult = r.results[r.picked]}
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="rrow" style:padding-left={`${RESULT_INDENT}px`} onmouseenter={(e) => showTip(e, r)} onmouseleave={hideTip}>
-              <select
-                class="select sm grow"
-                value={r.picked}
-                onchange={(e) => {
-                  hideTip();
-                  patch(r.key, { picked: Number((e.target as HTMLSelectElement).value) });
-                }}
-              >
-                {#each r.results as result, i (result.index)}
-                  <option value={i}>{label(result)}</option>
-                {/each}
-              </select>
-              {#if (pickedResult?.stats.length ?? 0) > 1}
-                <span class="dim small parts" title={breakdown(pickedResult)}>{breakdown(pickedResult)}</span>
+            <div class="lists" style:padding-left={`${RESULT_INDENT}px`}>
+              {#each shown(r) as { result, i } (result.index)}
+                {@const open = r.open === result.index}
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <div class="lrow" class:picked={i === r.picked} onmouseenter={(e) => showTip(e, r, result)} onmouseleave={hideTip}>
+                  <button class="lpick" onclick={() => patch(r.key, { picked: i })} title={m.trader_pick_title()}>
+                    <span class="lname" style:color={rarityColor[result.rarity ?? ""] ?? "var(--fg-1)"}>{result.name}</span>
+                    <span class="lprice num">{formatNumber(result.amount)} {result.currency}</span>
+                    <span class="lscore num" style:color={tone(result.score)} title={m.trader_score_title()}>{result.score === null ? "" : signed(result.score)}</span>
+                  </button>
+                  <button class="lstats" onclick={() => patch(r.key, { open: open ? null : result.index })} aria-expanded={open} title={m.trader_why_title()}>
+                    <span class="caret"><Icon name={open ? "caret-down" : "caret-right"} size={9} /></span>
+                    {#each result.stats as s, j (j)}
+                      <span class="chip">{s.label} <span class="num" style:color={tone(s.change)}>{signed(s.change)}</span></span>
+                    {/each}
+                  </button>
+                  <span class="lacts">
+                    <button class="btn sm" onclick={() => importResult(r, result)} disabled={build.busy > 0} title={m.trader_import_title()}>{m.trader_import()}</button>
+                    <button class="btn sm ghost contact" onclick={() => contact(r, result)} title={whispers(result) ? m.trader_whisper_title() : m.trader_listing_title()}>
+                      {whispers(result) ? m.trader_whisper() : m.trader_listing()}
+                    </button>
+                  </span>
+                </div>
+                {#if open}
+                  {@const sum = weightTotal(result)}
+                  <div class="why small">
+                    <span class="dim">{m.trader_why_stat()}</span>
+                    <span class="dim">{m.trader_why_change()}</span>
+                    <span class="dim">{m.trader_why_weight()}</span>
+                    <span class="dim">{m.trader_why_counts()}</span>
+                    {#each result.stats as s, j (j)}
+                      <span>{s.label}</span>
+                      <span class="num" style:color={tone(s.change)}>{signed(s.change)}</span>
+                      <span class="num">{formatNumber(s.weight)}</span>
+                      <span class="num">{sum > 0 ? signed((s.change * s.weight) / sum) : "–"}</span>
+                    {/each}
+                    <span class="wsum dim">{m.trader_why_note({ total: formatNumber(sum) })}</span>
+                    <span class="num" style:color={tone(result.score)}>{result.score === null ? "–" : signed(result.score)}</span>
+                  </div>
+                {/if}
+              {/each}
+              {#if r.results.length > SHOWN}
+                <button class="btn sm ghost more" onclick={() => patch(r.key, { more: !r.more })}>
+                  {r.more ? m.trader_fewer() : m.trader_more({ count: r.results.length - SHOWN })}
+                </button>
               {/if}
-              <button class="btn sm" onclick={() => importResult(r)} disabled={build.busy > 0} title={m.trader_import_title()}>{m.trader_import()}</button>
-              <button class="btn sm ghost contact" onclick={() => contact(r)} title={whispers(pickedResult) ? m.trader_whisper_title() : m.trader_listing_title()}>
-                {whispers(pickedResult) ? m.trader_whisper() : m.trader_listing()}
-              </button>
             </div>
             {#if r.hint}<div class="rrow dim small" style:padding-left={`${RESULT_INDENT}px`}>{r.hint}</div>{/if}
           {:else if r.hint}
@@ -975,17 +1193,21 @@
     position: absolute;
     inset: 0;
     display: grid;
-    place-items: center;
+    place-items: start center;
+    padding: 12px 0;
     background: var(--backdrop);
     z-index: 6;
   }
   .trdlg {
     width: 980px;
-    max-height: 92vh;
+    max-height: 100%;
     padding: 16px 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+  }
+  .trdlg.tall {
+    height: 100%;
   }
   .head {
     display: flex;
@@ -1006,7 +1228,8 @@
   .orow.wrap {
     flex-wrap: wrap;
   }
-  .orow .grow {
+  .orow .grow,
+  .wcell .grow {
     flex: 1;
     min-width: 0;
   }
@@ -1023,7 +1246,7 @@
     width: 70px;
     text-align: right;
   }
-  .orow .x,
+  .wcell .x,
   .frow .x {
     width: 18px;
     flex: none;
@@ -1033,36 +1256,76 @@
     font: inherit;
     cursor: var(--cursor-pointer, pointer);
   }
-  .orow button.x:hover,
+  .wcell button.x:hover,
   .frow button.x:hover {
     color: var(--bad);
   }
   .side {
     display: flex;
     flex-direction: column;
-    min-height: 0;
     border: 1px solid var(--line-1);
     border-radius: var(--r-2);
   }
+  .side.open {
+    flex: 1;
+    min-height: 80px;
+  }
   .shead {
+    width: 100%;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
     padding: 6px 10px;
+    background: none;
+    border: 0;
+    border-radius: var(--r-2);
+    font: inherit;
     font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--fg-2);
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .shead[aria-expanded="true"] {
     border-bottom: 1px solid var(--line-0);
+    border-radius: var(--r-2) var(--r-2) 0 0;
+  }
+  .shead:hover {
+    background: var(--bg-hover);
+    color: var(--fg-1);
+  }
+  .shead:focus-visible {
+    outline: 1px solid var(--focus);
+    outline-offset: -1px;
   }
   .shead .small {
     margin-left: auto;
     text-transform: none;
     letter-spacing: 0;
   }
+  .shead .small + .hcaret {
+    margin-left: 0;
+  }
+  .htitle {
+    flex: none;
+    white-space: nowrap;
+  }
+  .hcaret {
+    flex: none;
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    color: var(--fg-3);
+    transition: transform 160ms ease;
+  }
+  .hcaret.open {
+    transform: rotate(180deg);
+  }
   .scroll {
+    flex: 1;
+    min-height: 0;
     overflow: auto;
-    height: 40vh;
   }
   .other {
     padding: 8px 10px 2px;
@@ -1113,19 +1376,183 @@
     gap: 8px;
     padding: 0 10px 5px;
   }
-  .rrow .grow {
-    flex: 1;
-    min-width: 0;
-  }
   .rrow.bad {
     color: var(--bad);
   }
-  .parts {
-    max-width: 230px;
+  .cur {
     flex: none;
+    min-width: 72px;
+    text-align: right;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .wbox {
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+  }
+  .wline {
+    min-width: 0;
+    margin-left: 6px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .wline .chip + .chip {
+    margin-left: 12px;
+  }
+  .wbody {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 10px 10px;
+  }
+  .whead {
+    margin-bottom: -4px;
+  }
+  .wgrid {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 24px;
+  }
+  .wcell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .wadd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-1);
+    background: none;
+    color: var(--fg-1);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .wadd:hover {
+    border-color: var(--fg-3);
+    background: var(--bg-hover);
+    color: var(--fg-0);
+  }
+  .wadd:focus-visible {
+    outline: 1px solid var(--focus);
+    outline-offset: -1px;
+  }
+  .whead .cur,
+  .wcol {
+    font-size: var(--fs-2xs);
+    color: var(--fg-3);
+  }
+  .wcol {
+    width: 70px;
+    flex: none;
+    text-align: center;
+  }
+  .lists {
+    display: flex;
+    flex-direction: column;
+    padding: 0 10px 6px;
+  }
+  .lrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: var(--r-1);
+  }
+  .lrow:hover {
+    background: var(--bg-hover);
+  }
+  .lrow.picked {
+    background: var(--bg-active);
+  }
+  .lpick,
+  .lstats {
+    display: flex;
+    align-items: center;
+    background: none;
+    border: 0;
+    padding: 3px 4px;
+    font: inherit;
+    font-size: var(--fs-xs);
+    color: var(--fg-1);
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .lpick {
+    flex: none;
+    gap: 8px;
+  }
+  .lname {
+    width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lprice {
+    width: 96px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .lscore {
+    width: 58px;
+    text-align: right;
+  }
+  .lstats {
+    flex: 1;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    color: var(--fg-2);
+  }
+  .caret {
+    display: inline-flex;
+    color: var(--fg-3);
+  }
+  .chip {
+    white-space: nowrap;
+  }
+  .lacts {
+    display: flex;
+    flex: none;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 80ms linear;
+  }
+  .lrow:hover .lacts,
+  .lrow:focus-within .lacts,
+  .lrow.picked .lacts {
+    opacity: 1;
+  }
+  .why {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) 64px 56px 72px;
+    gap: 2px 14px;
+    padding: 4px 4px 8px;
+  }
+  .why .num {
+    text-align: right;
+  }
+  .wsum {
+    grid-column: 1 / 4;
+    padding-top: 3px;
+    border-top: 1px solid var(--line-0);
+  }
+  .wsum + .num {
+    padding-top: 3px;
+    border-top: 1px solid var(--line-0);
+  }
+  .more {
+    align-self: flex-start;
+    margin-top: 2px;
   }
   .contact {
     width: 96px;

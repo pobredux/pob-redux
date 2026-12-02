@@ -28,7 +28,9 @@ levels, what published builds do, what belongs in each gear slot); read advising
 recommendation and the topic that matches the question. \
 Set the level with set_level before anything else if the user names one: it changes every number, and gates \
 which gems exist. Inspect further with get_stats / list_stat_keys / get_sidebar / get_tree_state / \
-get_items / get_skills / get_config. Explore the passive tree with search_tree, node_info and \
+get_items / get_skills / get_config; get_calcs reads the Calcs tab with PoB's breakdowns. For the largest hit the \
+character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", row \"Maximum \
+Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges. Explore the passive tree with search_tree, node_info and \
 node_path_cost; tree_suggest scores every reachable node for one stat and returns the best unallocated \
 ones per point plus the weakest allocated ones. To reach a notable, find it with search_tree, then path_plan \
 for a route — it takes an objective (defence, damage, speed, attributes, or a stat substring) and a max_extra \
@@ -40,14 +42,16 @@ gear, optimise_gear searches the real mod pool for every slot and scores each ca
 resistances capped; apply its proposals with `apply` or equip_item_raw. For unique jewels, suggest_unique_jewels \
 scores every one PoB knows in every allocated socket, variants included, and ranks them; equip a pick with \
 equip_from_item_db and its `variants`. For one specific item, list_bases \
-then list_affixes for the mod pool, then craft_rare, which builds it from PoB's own affix tables. For a \
+then list_affixes for the mod pool, then craft_rare, which builds it from PoB's own affix tables. For shopping, \
+pass the rare's raw text and slot to weighted_trade_link. Ask for the league and price cap with currency per slot if unclear. \
+If given a total budget for multiple items, ask for the per-slot caps. Give one search per item with its cap. For a \
 whole-build search, optimise_build reworks tree, supports and triggers under honest scoring (locked boss \
 config, conditional gems discounted, trigger energy), build_from_idea builds a class + skill + uniques idea \
 from nothing, and meta_search_start runs a background search for new archetypes; these take minutes. Before a \
 run of changes call checkpoint; every write returns `stats` and a `delta` \
 against the previous state, and rollback restores a checkpoint if the result is worse. Manage alternate \
 trees and gear sets with the list/select/create/copy/rename/delete _spec and _item_set tools. Use \
-save_build or export_build to persist the result. The user is watching the app while you work.";
+save_build or export_build to persist the result. The loaded build is usually the plan the user follows: when they ask what to use, wear or look for, answer with what the build lists (get_items for the slot: base, rarity, main mods; get_skills for gems), and advise only when asked to improve something. The user is watching the app while you work.";
 
 const INSTRUCTIONS_POE1: &str = "This server drives the build that is open in PoB Redux (Path of Building for \
 Path of Exile 1). Every number comes from Path of Building's own calculation engine, and every change is \
@@ -59,7 +63,10 @@ reserve count as persistent), the passive point budget for that level, mana and 
 bandit and pantheon, and resistances — then sanity_check for ranked findings with fixes. \
 Set the level with set_level before anything else if the user names one: it changes every number, and gates \
 which gem levels the character can use. Inspect further with get_stats / list_stat_keys / get_sidebar / \
-get_tree_state / get_items / get_skills / get_config. Explore the passive tree with search_tree, node_info and \
+get_tree_state / get_items / get_skills / get_config; get_calcs reads the Calcs tab with PoB's breakdowns. For the \
+largest hit the character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", \
+row \"Maximum Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges or a \
+flask's effect. Explore the passive tree with search_tree, node_info and \
 node_path_cost; tree_suggest scores every reachable node for one stat and returns the best unallocated \
 ones per point plus the weakest allocated ones. To reach a notable, find it with search_tree, then path_plan \
 for a route — it takes an objective (defence, damage, speed, attributes, or a stat substring) and a max_extra \
@@ -73,11 +80,13 @@ scores every one PoB knows in every allocated socket, variants included, and ran
 equip_from_item_db and its `variants`. For cluster jewels, suggest_cluster_jewels tries each size, enchant and \
 notable set in the empty cluster sockets and ranks them by gain per point; apply_cluster_jewel puts one in. \
 For one specific item, list_bases \
-then list_affixes for the mod pool, then craft_rare, which builds it from PoB's own affix tables. Before a \
+then list_affixes for the mod pool, then craft_rare, which builds it from PoB's own affix tables. For shopping, \
+pass the rare's raw text and slot to weighted_trade_link. Ask for the league and price cap with currency per slot if unclear. \
+If given a total budget for multiple items, ask for the per-slot caps. Give one search per item with its cap. Before a \
 run of changes call checkpoint; every write returns `stats` and a `delta` \
 against the previous state, and rollback restores a checkpoint if the result is worse. Manage alternate \
 trees and gear sets with the list/select/create/copy/rename/delete _spec and _item_set tools. Use \
-save_build or export_build to persist the result. The user is watching the app while you work.";
+save_build or export_build to persist the result. The loaded build is usually the plan the user follows: when they ask what to use, wear or look for, answer with what the build lists (get_items for the slot: base, rarity, main mods; get_skills for gems), and advise only when asked to improve something. The user is watching the app while you work.";
 
 pub(crate) fn instructions(game: Game) -> &'static str {
     match game {
@@ -148,20 +157,44 @@ impl ToolContext {
             .unwrap_or(Value::Null)
     }
 
+    /// A crafted mod's level sets the item's requirement, so the pool defaults to what the character can wear.
+    fn default_item_level(&self) -> i64 {
+        let level = self.call("get_build", Value::Null).ok().and_then(|b| b.get("level").and_then(Value::as_i64)).unwrap_or(100);
+        level.clamp(1, if self.game() == Game::Poe1 { 86 } else { 82 })
+    }
+
+    fn snapshot(&self) -> (Value, Value) {
+        (self.headline(), self.call("build_warnings", Value::Null).unwrap_or(Value::Null))
+    }
+
     /// Attach the headline stats to a write's result, with the change against
     /// `before` for every number that moved, so a caller can judge an edit
     /// from the result alone.
-    fn with_stats(&self, mut v: Value, before: Option<&Value>) -> Value {
-        let after = self.headline();
-        let delta = before.map(|b| stat_delta(b, &after)).unwrap_or(Value::Null);
-        match &mut v {
-            Value::Object(m) => {
-                m.insert("stats".into(), after);
-                m.insert("delta".into(), delta);
-                v
-            }
-            _ => json!({ "result": v, "stats": after, "delta": delta }),
+    fn with_stats(&self, mut v: Value, before: Option<&(Value, Value)>) -> Value {
+        let (after, warnings) = self.snapshot();
+        let delta = before.map(|b| stat_delta(&b.0, &after)).unwrap_or(Value::Null);
+        let lines = |w: &Value| -> Vec<String> {
+            w.get("warnings").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default()
+        };
+        let (now, was) = (lines(&warnings), before.map(|b| lines(&b.1)).unwrap_or_default());
+        let added: Vec<&String> = now.iter().filter(|l| !was.contains(l)).collect();
+        let cleared: Vec<&String> = was.iter().filter(|l| !now.contains(l)).collect();
+        let mut m = match v.take() {
+            Value::Object(m) => m,
+            other => Map::from_iter([("result".to_string(), other)]),
+        };
+        m.insert("stats".into(), after);
+        m.insert("delta".into(), delta);
+        if !added.is_empty() {
+            m.insert("newWarnings".into(), json!(added));
         }
+        if !cleared.is_empty() {
+            m.insert("clearedWarnings".into(), json!(cleared));
+        }
+        if let Some(reason) = warnings.get("mainSkillDisabled").and_then(Value::as_str) {
+            m.insert("mainSkillDisabled".into(), json!(reason));
+        }
+        Value::Object(m)
     }
 }
 
@@ -252,8 +285,8 @@ fn write_output() -> Value {
     json!({
         "type": "object",
         "properties": {
-            "stats": { "type": ["object", "null"], "description": "Headline stats after the change" },
-            "delta": { "type": ["object", "null"], "description": "Change against the previous state, per stat that moved" }
+            "stats": { "type": ["object", "null"] },
+            "delta": { "type": ["object", "null"] }
         },
         "additionalProperties": true
     })
@@ -264,6 +297,7 @@ pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
     if game == Game::Poe1 {
         adapt_for_poe1(&mut all);
     }
+    all.extend(crate::web::defs(game));
     all
 }
 
@@ -296,21 +330,39 @@ fn defs_poe2_engine() -> Vec<ToolDef> {
         rw(
             "save_build",
             "Save the open build to disk as PoB XML. Uses the build's own file unless `path` is given.",
-            obj(json!({ "path": prop("string", "Absolute path of the .xml file to write (optional)") }), &[]),
+            obj(json!({ "path": prop("string", "Absolute .xml path in the builds folder (optional)") }), &[]),
         ).no_output_schema(),
         ro(
             "export_build",
             "Export the open build as a shareable PoB code (default) or as full PoB XML.",
             obj(json!({ "format": { "type": "string", "enum": ["code", "xml"], "description": "Output format (default: code)" } }), &[]),
         ),
+        rw(
+            "sync_character",
+            "Update the open build from the live character it was imported from, on the Path of Exile account signed in to the app. Replaces the tree and jewels, and the items and skills; set `tree` or `gear` to false to keep that part. Fails with the reason when the build did not come from that account.",
+            obj(
+                json!({
+                    "tree": prop("boolean", "Passive tree and jewels (default true)"),
+                    "gear": prop("boolean", "Items and skills (default true)"),
+                }),
+                &[],
+            ),
+        ).open_world().destructive(),
         // Character
         ro("get_character", "Class, ascendancy, level, passive points used, main skill group, and file name of the open build.", none()),
         rw("set_level", "Set the character level (1 to 100).", obj(json!({ "level": prop("integer", "Character level") }), &["level"])).idempotent(),
         ro("list_classes", "Every class and its ascendancies with ids for select_class.", none()),
         rw(
             "select_class",
-            "Change class and/or ascendancy. Omit an id to leave it unchanged. Changing class deallocates nodes the new class cannot reach. An invalid id leaves the build untouched.",
-            obj(json!({ "class_id": prop("integer", "Class id from list_classes"), "ascend_class_id": prop("integer", "Ascendancy id from list_classes (0 for none)") }), &[]),
+            "Change class and/or ascendancy. Omit an id to leave it unchanged. A class whose start is not connected to the allocated tree drops the nodes it cannot reach, so that is refused unless `reset_tree` is true; `nodesDropped` says how many went. An invalid id leaves the build untouched.",
+            obj(
+                json!({
+                    "class_id": prop("integer", "Class id from list_classes"),
+                    "ascend_class_id": prop("integer", "Ascendancy id from list_classes (0 for none)"),
+                    "reset_tree": prop("boolean", "Allow a class change that resets the tree"),
+                }),
+                &[],
+            ),
         ).idempotent(),
         // Stats
         ro(
@@ -320,6 +372,18 @@ fn defs_poe2_engine() -> Vec<ToolDef> {
         ),
         ro("list_stat_keys", "Every stat key get_stats can return for the open build.", none()),
         ro("get_sidebar", "The stat panel exactly as the app shows it: labelled rows, PoB's warnings, and the item and passive lines PoB cannot calculate (notCounted). Good for a quick human-style summary.", none()),
+        ro(
+            "get_calcs",
+            "PoB's Calcs tab as the user sees it. Without `section`, lists its sections; with one (\"DamageTaken\", \"Maximum Hit\", \"Armour\", \"Charges\"), returns every row and value; `row` adds PoB's breakdown of the matching rows (\"Maximum Hit Taken\"). Use it to explain a number, e.g. what decides the largest hit the character survives.",
+            obj(
+                json!({
+                    "section": prop("string", "Section id or subsection name, matched in part"),
+                    "row": prop("string", "Row label, matched in part, to break down"),
+                    "minion": prop("boolean", "Read the minion's calcs"),
+                }),
+                &[],
+            ),
+        ),
         ro(
             "sanity_check",
             "Review the open build and return ranked findings, each with `severity` (high/medium/low), `area`, `message` and a suggested `fix`. Covers resistances, the passive point budget against the character's level, ascendancy points, support count on the main skill, spirit reservation, charm slots (empty, or more charms than the belt allows), life and energy shield for the level, movement speed, unused weapon set points, unmet attribute requirements with the item or gem that sets them, affixes spent on reduced attribute requirements, and gem errors. Run it again after a change: it is the cheapest check that the change did not break something else. An empty list is not proof the build is sound, and a finding is about numbers only: it cannot see how skills interact in play.",
@@ -333,8 +397,8 @@ fn defs_poe2_engine() -> Vec<ToolDef> {
         ro(
             "library",
             &format!(
-                "Game knowledge PoB does not carry, written for advising on builds. Pass `topic` to read one; omit it for the index. Topics: {}.",
-                crate::library::index(Game::Poe2)
+                "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` to read one; omit it for the index with descriptions. Topics: {}.",
+                crate::library::slugs(Game::Poe2)
             ),
             obj(json!({ "topic": prop("string", "Topic slug from the list, or a word from its description") }), &[]),
         ),
@@ -438,8 +502,29 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         rw("rename_spec", "Rename a tree spec.", obj(json!({ "index": index("spec"), "title": title() }), &["index", "title"])).no_output_schema().idempotent(),
         del("delete_spec", "Delete a tree spec. Fails if it is the only one.", obj(json!({ "index": index("spec") }), &["index"])),
         // Items
-        ro("get_items", "Every visible equipment, flask, charm and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask and charm slots carry `active`: PoB applies the item's effect only while it is true (set_flask_active).", none()),
-        ro("list_items", "Every item the build owns, equipped or not, with its id and slot.", none()),
+        ro(
+            "get_items",
+            "Every visible equipment, flask, charm and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask and charm slots carry `active`: PoB applies the item's effect only while it is true (set_flask_active). Pass `slot` for that item's base, mod lines, requirements and the lines PoB cannot calculate.",
+            obj(json!({ "slot": prop("string", "One slot to describe in full") }), &[]),
+        ),
+        ro(
+            "preview_item",
+            "What an item would change in a slot, scored by PoB, without equipping it: the stat `delta`, the item it `replaces`, any requirement the character falls short of, and lines PoB cannot calculate. Pass `item_text`, or `name` (and `variants`) from search_item_db. Use it to compare candidates before equipping one.",
+            obj(
+                json!({
+                    "item_text": prop("string", "Item text, as in-game Ctrl+C"),
+                    "name": prop("string", "Unique name from search_item_db"),
+                    "variants": { "type": "array", "items": { "type": "string" }, "description": "Variant picks for `name`" },
+                    "slot": prop("string", "Slot to score it in (default: an open slot it fits)"),
+                }),
+                &[],
+            ),
+        ),
+        ro(
+            "list_items",
+            "Every item the build owns, equipped or not, with its id and slot. `raw` adds each item's text, for equip_item_raw or weighted_trade_link.",
+            obj(json!({ "raw": prop("boolean", "Include item text and variant names") }), &[]),
+        ),
         rw(
             "equip_item_raw",
             "Parse in-game item text (as copied from the game or written in PoB's item format) and equip it. Without `slot`, the first slot the item fits is used.",
@@ -498,12 +583,34 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                 json!({
                     "aim": { "type": "string", "enum": ["balanced", "defence", "damage"], "description": "What to weight (default balanced)" },
                     "slots": { "type": "array", "items": { "type": "string" }, "description": "Slot names to optimise (default: every equipped non-unique slot)" },
-                    "item_level": prop("integer", "Item level for the mod pool (default 82)"),
+                    "item_level": prop("integer", "Item level for the mod pool (default: the character's level, at most 82)"),
                     "range": prop("number", "Roll within each tier, 0 to 1 (default 1)"),
                     "apply": prop("boolean", "Equip every proposal (default false)")
                 }),
                 &[],
             ),
+        ).slow(),
+        ro(
+            "weighted_trade_link",
+            "Return an official trade search for a rare from craft_rare or optimise_gear (use its raw text), with a price cap for this item. PoB estimates weighted mod values for the open build and uses the reference item's strength to set the minimum weighted sum. Works before equipping. Use one call per item and share the returned tradeUrl as-is when there is no in-app button.",
+            obj(json!({
+                "item_text": prop("string", "Raw item text from the proposal"),
+                "slot": prop("string", "Target slot from the proposal or get_items"),
+                "league": prop("string", "Exact trade league name"),
+                "max_price": { "type": "number", "exclusiveMinimum": 0, "description": "Maximum listing price for this item" },
+                "currency": prop("string", "Trade currency ID, e.g. divine, chaos, exalted, or equivalent (exalted equivalent)"),
+                "stat_weights": {
+                    "type": "array", "minItems": 1,
+                    "items": obj(json!({
+                        "stat": prop("string", "PoB Trader stat key, e.g. FullDPS, TotalEHP, Life"),
+                        "weightMult": { "type": "number", "exclusiveMinimum": 0 }
+                    }), &["stat", "weightMult"]),
+                    "description": "Override the build's Trader weights (default FullDPS=1, TotalEHP=0.5 if the build has none)"
+                },
+                "status": { "type": "string", "enum": ["securable", "available", "onlineleague", "online", "any"], "description": "Listing status (default online)" },
+                "max_level": { "type": "integer", "minimum": 1, "description": "Maximum required character level" },
+                "sockets": { "type": "integer", "minimum": 1, "description": "Minimum rune sockets, for supported slots" }
+            }), &["item_text", "slot", "league", "max_price", "currency"]),
         ).slow(),
         ro(
             "suggest_unique_jewels",
@@ -521,8 +628,14 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ).slow(),
         rw(
             "set_gem_levels",
-            "Cap every skill gem at the highest level the character's level allows (tier ladder: level 40 allows level 10 gems, 58 allows 14, 90 allows 20). Imported planner builds carry max-level gems at every stage, which inflates attribute requirements and damage; call this after set_level on a levelling build.",
-            obj(json!({ "level": prop("integer", "Character level to cap for (default: the build's level)") }), &[]),
+            "Lower every skill gem above the level the character's level allows to that level (tier ladder: level 40 allows level 10 gems, 58 allows 14, 90 allows 20). Imported planner builds carry max-level gems at every stage, which inflates attribute requirements and damage; call this after set_level on a levelling build. `changed` lists each gem moved.",
+            obj(
+                json!({
+                    "level": prop("integer", "Character level to cap for (default: the build's level)"),
+                    "raise": prop("boolean", "Also raise lower gems to that level (default false)"),
+                }),
+                &[],
+            ),
         ).idempotent(),
         ro(
             "list_bases",
@@ -536,7 +649,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                 json!({
                     "type": prop("string", "Item type or family, as list_bases"),
                     "base_name": prop("string", "Base name from list_bases"),
-                    "item_level": prop("integer", "Item level (default 82)"),
+                    "item_level": prop("integer", "Item level (default: the character's level, at most 82)"),
                     "query": prop("string", "Substring to filter mod text or family")
                 }),
                 &["type", "base_name"],
@@ -550,7 +663,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                     "type": prop("string", "Item type or family, as list_bases"),
                     "base_name": prop("string", "Base name from list_bases"),
                     "title": prop("string", "Item name"),
-                    "item_level": prop("integer", "Item level (default 82)"),
+                    "item_level": prop("integer", "Item level (default: the character's level, at most 82)"),
                     "prefixes": { "type": "array", "items": { "type": "string" }, "description": "Up to 3 wanted prefixes" },
                     "suffixes": { "type": "array", "items": { "type": "string" }, "description": "Up to 3 wanted suffixes" },
                     "range": prop("number", "Roll within each tier, 0 to 1 (default 1)"),
@@ -615,7 +728,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         rw(
             "set_gem",
-            "Change a gem's level, quality, enabled state, or swap it for another gem id. Omit a field to leave it unchanged.",
+            "Change a gem's level, quality, enabled state or corruption, or swap it for another gem id. Omit a field to leave it unchanged.",
             obj(
                 json!({
                     "group_index": group_index(),
@@ -623,7 +736,9 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                     "level": prop("integer", "Gem level"),
                     "quality": prop("integer", "Gem quality"),
                     "enabled": prop("boolean", "Enable or disable the gem"),
-                    "gem_id": prop("string", "Replace with this gem id")
+                    "gem_id": prop("string", "Replace with this gem id"),
+                    "corrupted": prop("boolean", "PoE2 only, active skill gems whose get_skills entry has corruptible true: mark the gem corrupted. false also clears corrupt_level"),
+                    "corrupt_level": prop("integer", "PoE2 only: gem levels the corruption adds, -1, 0 or 1. A non-zero value marks the gem corrupted")
                 }),
                 &["group_index", "gem_index"],
             ),
@@ -660,8 +775,8 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ro("get_config", "Current configuration values of the active config set (buffs, enemy stats, map mods, and similar assumptions).", none()),
         rw(
             "set_config",
-            "Set a configuration option. Pass null to reset it to its default. See list_config_options for var names and value types.",
-            obj(json!({ "var": prop("string", "Option var from list_config_options"), "value": { "type": ["boolean", "number", "string", "null"], "description": "New value, or null to reset" } }), &["var"]),
+            "Set a configuration option by its var from list_config_options. The value is checked against the option's type (a list option takes its value or label); null restores PoB's default. `shown` in the result is false when PoB hides the option for this build, so it likely changes nothing.",
+            obj(json!({ "var": prop("string", "Option var from list_config_options"), "value": { "type": ["boolean", "number", "string", "null"], "description": "New value, or null for the default" } }), &["var"]),
         ).idempotent(),
         // Notes and loadouts
         ro("get_notes", "The build's notes text.", none()),
@@ -685,10 +800,10 @@ const POE1_TEXT: &[(&str, &str)] = &[
     ("set_gem_levels", "Lower every gem, supports included, that the character's level cannot use to the highest level it can, from each gem level's own level requirement. Gems the level allows stay as they are, corrupted level 21 gems included. Call this after set_level on a levelling build."),
     ("list_gems", "Find gem ids for add_gem. Matches the query against display names and ids. Returns `req_level` (the character level the gem needs at gem level 1), `gem_level` (the highest gem level the character's level allows), `req_str` / `req_dex` / `req_int` (what that gem level asks of the character, by PoB's formula) and `attr` (the gem's colour). Legacy gems are left out, as in PoB's gem list. **Gems above the open build's level are excluded by default** — set max_level to 0 to see them all, or to a number to plan for a future level. `short_by` names any attribute the build is missing."),
     ("list_valid_supports", "Support gems PoB considers valid for a group's main active skill, excluding any above the character's level and legacy gems. Each carries its req_level, `attr` (its colour) and whether it is already `socketed`. With `sort_by_dps`, PoB scores each one as if added to the group and returns `dps_delta` (CombinedDPS change, best first; takes about a second), which is how to choose supports on a damage skill. Each support has its own attribute requirement by gem level; the character needs the highest single source, never the sum. `requirements` reports need, have and the binding source for each attribute."),
-    ("get_items", "Every visible equipment, flask and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask slots carry `active`: PoB applies the flask's effect only while it is true (set_flask_active)."),
+    ("get_items", "Every visible equipment, flask and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask slots carry `active`: PoB applies the flask's effect only while it is true (set_flask_active). Pass `slot` for that item's base, mod lines, requirements and the lines PoB cannot calculate."),
     ("set_flask_active", "Turn an equipped flask on or off, like the checkbox beside its slot in PoB's Items tab. PoB applies its effect only while it is active, and a build can arrive with all of them off. To compare two flasks, equip each and turn it on."),
     ("list_classes", "Every class and its ascendancies, and the bloodlines (`secondaryAscendancies`), with ids for select_class."),
-    ("select_class", "Change class, ascendancy and/or bloodline. Omit an id to leave it unchanged. Changing class deallocates nodes the new class cannot reach. An invalid id leaves the build untouched."),
+    ("select_class", "Change class, ascendancy and/or bloodline. Omit an id to leave it unchanged. A class whose start is not connected to the allocated tree drops the nodes it cannot reach, so that is refused unless `reset_tree` is true; `nodesDropped` says how many went. An invalid id leaves the build untouched."),
     ("list_bases", "Item bases of one type with the numbers that decide between them: weapon damage, attack rate and crit; armour, evasion and energy shield; requirements; implicit. `type` is a family (Boots, Helmet, Ring, Two Hand Mace) or a typed list (Boots: Armour); omit it for the list of types. The best endgame bases are usually the highest requirement ones."),
 ];
 
@@ -727,6 +842,31 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         read_only: false,
         destructive: false,
         idempotent: false,
+        open_world: false,
+        slow: false,
+    });
+    let group = || json!({ "index": prop("integer", "1-based socket group index (see get_skills)"), "skill": prop("string", "Name of the group's active skill, instead of index") });
+    let mut imbued_schema = group();
+    imbued_schema["gem_id"] = prop("string", "Support gem id from list_valid_supports with imbued true; omit to remove the imbued support");
+    defs.push(ToolDef {
+        name: "set_imbued_support",
+        description: "Set or remove the imbued support of the item a socket group is socketed in, like the Skills tab's Imbued support picker. The group needs a `slot` first (set_socket_group). An item holds one imbued support, at gem level 1, and it supports the groups in that item that carry it (get_skills `imbued`). Find candidates with list_valid_supports and imbued true.".into(),
+        schema: obj(imbued_schema, &[]),
+        output_schema: Some(write_output()),
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        slow: false,
+    });
+    defs.push(ToolDef {
+        name: "optimise_sockets",
+        description: "Rebuild the sockets of the item a socket group is in, like the Skills tab's Optimise sockets button: one socket per gem in the gem's colour, each group in that item its own link, up to the item's socket limit. Empty sockets go; abyssal sockets stay. get_skills `itemSockets.canOptimise` says whether any socket is the wrong colour.".into(),
+        schema: obj(group(), &[]),
+        output_schema: Some(write_output()),
+        read_only: false,
+        destructive: false,
+        idempotent: true,
         open_world: false,
         slow: false,
     });
@@ -785,11 +925,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         }
         let props = &mut d.schema["properties"];
         if props.get("item_level").is_some() {
-            props["item_level"]["description"] = json!(if d.name == "optimise_gear" {
-                "Item level for the mod pool (default: the character's level, at most 86)"
-            } else {
-                "Item level (default 86)"
-            });
+            props["item_level"]["description"] = json!("Item level (default: the character's level, at most 86)");
         }
         match d.name {
             "alloc_node" => {
@@ -798,7 +934,16 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
                     p.remove("promote");
                 }
             }
+            "set_gem_levels" => {
+                if let Some(p) = props.as_object_mut() {
+                    p.remove("raise");
+                }
+            }
             "select_class" => props["secondary_ascend_class_id"] = prop("integer", "Bloodline id from list_classes' secondaryAscendancies (0 for none)"),
+            "add_socket_group" | "set_socket_group" => {
+                props["slot"] = prop("string", "Item the group's gems are socketed in, from get_skills' socketSlots, or empty string for none. Gems get that item's socketed-gem modifiers; an imbued support moves with the group unless the new item has one");
+            }
+            "list_valid_supports" => props["imbued"] = prop("boolean", "List the supports that can be this group's imbued support (set_imbued_support) instead"),
             "craft_rare" => {
                 if let Some(p) = props.as_object_mut() {
                     p.remove("runes");
@@ -812,10 +957,16 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
                 d.description.push_str(" For a cluster jewel, `cluster` gives the enchant skills and the passive count range.");
             }
             "optimise_gear" => d.description.push_str(" Flasks are left alone. Influence, sockets and Eldritch implicits also carry over from the item a proposal replaces, and `carried` lists the implicits too."),
+            "weighted_trade_link" => {
+                props["currency"]["description"] = json!("Trade currency ID, e.g. divine, chaos, exalted, or equivalent (chaos equivalent)");
+                props["realm"] = json!({ "type": "string", "enum": ["pc", "xbox", "sony"], "description": "Default: pc" });
+                props["sockets"]["description"] = json!("Exact socket count, for supported slots");
+                props["links"] = json!({ "type": "integer", "minimum": 1, "description": "Exact link count, for supported slots" });
+            }
             "library" => {
                 d.description = format!(
-                    "Game knowledge PoB does not carry, written for advising on builds. Pass `topic` to read one; omit it for the index. Topics: {}.",
-                    crate::library::index(Game::Poe1)
+                    "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` to read one; omit it for the index with descriptions. Topics: {}.",
+                    crate::library::slugs(Game::Poe1)
                 )
             }
             _ => {}
@@ -912,6 +1063,50 @@ fn req_i64(args: &JsonObject, key: &str) -> Result<i64, ToolError> {
     arg_i64(args, key)?.ok_or_else(|| ToolError::Invalid(format!("{key} is required")))
 }
 
+fn weighted_trade_params(args: &JsonObject) -> Result<Value, ToolError> {
+    let positive = |v: &Value| {
+        match v {
+            Value::Number(n) => n.as_f64(),
+            Value::String(s) => s.trim().parse::<f64>().ok(),
+            _ => None,
+        }
+        .filter(|n| n.is_finite() && *n > 0.0)
+    };
+    let mut params = Map::new();
+    for key in ["item_text", "slot", "league", "currency"] {
+        params.insert(key.into(), json!(req_str(args, key)?));
+    }
+    let price = args.get("max_price").and_then(positive)
+        .ok_or_else(|| ToolError::Invalid("max_price must be a positive number".into()))?;
+    params.insert("max_price".into(), json!(price));
+    for key in ["max_level", "sockets", "links"] {
+        if let Some(v) = args.get(key).filter(|v| !v.is_null()) {
+            let n = positive(v)
+                .filter(|n| n.fract() == 0.0 && *n <= f64::from(u32::MAX))
+                .ok_or_else(|| ToolError::Invalid(format!("{key} must be a positive integer")))?;
+            params.insert(key.into(), json!(n as u32));
+        }
+    }
+    for key in ["realm", "status"] {
+        if args.get(key).is_some_and(|v| !v.is_null()) {
+            params.insert(key.into(), json!(req_str(args, key)?));
+        }
+    }
+    if let Some(v) = args.get("stat_weights").filter(|v| !v.is_null()) {
+        let weights: Option<Vec<Value>> = v.as_array().filter(|w| !w.is_empty()).and_then(|weights| {
+            weights.iter().map(|w| {
+                let stat = w["stat"].as_str().map(str::trim).filter(|s| !s.is_empty())?;
+                Some(json!({ "stat": stat, "weightMult": positive(&w["weightMult"])? }))
+            }).collect()
+        });
+        let weights = weights.ok_or_else(|| {
+            ToolError::Invalid("stat_weights must contain stat keys with positive weightMult values".into())
+        })?;
+        params.insert("stat_weights".into(), Value::Array(weights));
+    }
+    Ok(Value::Object(params))
+}
+
 /// Remove PoB colour escapes (`^7`, `^xRRGGBB`) from a display string.
 fn strip_escapes(s: &str) -> String {
     let c: Vec<char> = s.chars().collect();
@@ -944,6 +1139,10 @@ pub(crate) async fn dispatch(
     name: String,
     mut args: JsonObject,
 ) -> Result<(Value, bool), ToolError> {
+    if let Some(out) = crate::web::run(ctx.game(), &name, &args).await {
+        ctx.calls.fetch_add(1, Ordering::Relaxed);
+        return out.map(|v| (v, false));
+    }
     if name == "load_build" {
         let url = args
             .get("source")
@@ -957,6 +1156,14 @@ pub(crate) async fn dispatch(
             args.insert("site".into(), Value::String(fetched.site));
         }
     }
+    if name == "sync_character" {
+        if arg_bool(&args, "tree") == Some(false) && arg_bool(&args, "gear") == Some(false) {
+            return Err(ToolError::Invalid("tree and gear are both false; nothing to update".into()));
+        }
+        let linked = crate::ggg::linked_character(&ctx.app).await.map_err(ToolError::Failed)?;
+        args.insert("character".into(), Value::String(linked.name));
+        args.insert("data".into(), Value::String(linked.data));
+    }
     let run_ctx = ctx.clone();
     let tool = name.clone();
     let out = tokio::task::spawn_blocking(move || run_tool(&run_ctx, &tool, &args))
@@ -969,10 +1176,89 @@ pub(crate) async fn dispatch(
     out
 }
 
+/// The renderer's per-node art and the whole tree's unsupported lines would fill a model's context.
+fn lean_tree(mut state: Value) -> Value {
+    if let Some(o) = state.as_object_mut() {
+        for key in ["unsupported", "dynamicNodes", "dynamicGroups"] {
+            o.remove(key);
+        }
+        if let Some(Value::Object(overrides)) = o.get_mut("overrides") {
+            for v in overrides.values_mut() {
+                if let Some(m) = v.as_object_mut() {
+                    m.retain(|k, _| k == "name" || k == "stats");
+                }
+            }
+        }
+    }
+    state
+}
+
+fn lean_slots(mut v: Value) -> Value {
+    if let Some(Value::Array(slots)) = v.get_mut("slots") {
+        slots.retain(|s| s.get("shown").and_then(Value::as_bool) != Some(false));
+    }
+    v
+}
+
+/// A gem write returns every group; the changed one is enough. `Some(0)` means the newest group.
+fn lean_skills(v: Value, index: Option<i64>) -> Value {
+    let Some(index) = index else { return v };
+    let groups = v.get("socketGroups").and_then(Value::as_array).cloned().unwrap_or_default();
+    let i = if index == 0 { groups.len() as i64 } else { index };
+    json!({
+        "mainSocketGroup": v.get("mainSocketGroup").cloned().unwrap_or(Value::Null),
+        "groupCount": groups.len(),
+        "groupIndex": i,
+        "group": groups.get((i - 1).max(0) as usize).cloned().unwrap_or(Value::Null),
+    })
+}
+
+fn budget(state: &Value) -> Value {
+    let pick = |k: &str| state.get(k).cloned().unwrap_or(Value::Null);
+    json!({
+        "characterLevel": pick("characterLevel"),
+        "passivePointsSpent": pick("passivePointsSpent"),
+        "pointsAvailableMin": pick("pointsAvailableMin"),
+        "pointsAvailableMax": pick("pointsAvailableMax"),
+        "ascendancyPointsUsed": pick("ascendancyPointsUsed"),
+        "ascendancyPointsAvailable": pick("ascendancyPointsAvailable"),
+    })
+}
+
+/// PoB lets a tree spend more points than the level has; a tool call must not, so `cost` is checked before allocating.
+fn refuse_over_budget(ctx: &ToolContext, cost: &Value) -> Result<(), ToolError> {
+    if let Some(why) = cost.get("blocked").and_then(Value::as_str) {
+        return Err(ToolError::Failed(format!("Not allocated: {why}.")));
+    }
+    let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_i64).unwrap_or(0);
+    let (main, asc) = (n(cost, "main"), n(cost, "ascendancy"));
+    if main == 0 && asc == 0 {
+        return Ok(());
+    }
+    let tree = ctx.call("get_tree_state", Value::Null)?;
+    // Live characters hold one point more than PoB's quest data allows, as sanity_check also accepts.
+    let limit = n(&tree, "pointsAvailableMax") + 1;
+    let spent = n(&tree, "passivePointsSpent");
+    if main > 0 && spent + main > limit {
+        return Err(ToolError::Failed(format!(
+            "Not allocated: this needs {main} passive points, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
+            n(&tree, "characterLevel"),
+            spent + main - limit
+        )));
+    }
+    let (asc_used, asc_limit) = (n(&tree, "ascendancyPointsUsed"), n(&tree, "ascendancyPointsAvailable"));
+    if asc > 0 && asc_limit > 0 && asc_used + asc > asc_limit {
+        return Err(ToolError::Failed(format!(
+            "Not allocated: this needs {asc} ascendancy points, {asc_used} of {asc_limit} are already used. Deallocate an ascendancy node first."
+        )));
+    }
+    Ok(())
+}
+
 /// Runs one tool. Returns the result and whether the build changed.
 pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Result<(Value, bool), ToolError> {
     // Snapshot the headline before a write so the result can carry the change.
-    let before = if is_read_only(name) { None } else { Some(ctx.headline()) };
+    let before = if is_read_only(name) { None } else { Some(ctx.snapshot()) };
     let stats = |v: Value| Ok((ctx.with_stats(v, before.as_ref()), true));
     let read = |v: Value| Ok((v, false));
     let tree_summary = |state: Value| -> Value {
@@ -985,6 +1271,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             "allocatedNodeCount": state.get("allocatedNodeCount").cloned().unwrap_or(Value::Null),
             "pointsUsed": state.get("pointsUsed").cloned().unwrap_or(Value::Null),
             "points": points,
+            "budget": budget(&state),
         })
     };
     match name {
@@ -1028,7 +1315,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         }
         "save_build" => {
             let params = match arg_str(args, "path") {
-                Some(p) => json!({ "path": p }),
+                Some(p) => {
+                    let root = {
+                        use tauri::Manager;
+                        ctx.app.state::<crate::AppState>().builds_dir()
+                    };
+                    crate::ensure_build_target_in_builds(&root, Path::new(p.trim())).map_err(ToolError::Failed)?;
+                    json!({ "path": p.trim() })
+                }
                 None => Value::Null,
             };
             Ok((ctx.call("save_build_file", params)?, true))
@@ -1041,9 +1335,49 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 _ => Err(ToolError::Invalid("format must be \"code\" or \"xml\"".into())),
             }
         }
+        "sync_character" => {
+            let tree = arg_bool(args, "tree").unwrap_or(true);
+            let gear = arg_bool(args, "gear").unwrap_or(true);
+            let info = ctx.call(
+                "import_character_into",
+                json!({
+                    "data": req_str(args, "data")?,
+                    "tree": tree,
+                    "gear": gear,
+                    "deleteJewels": true,
+                    "deleteEquipment": true,
+                    "deleteSkills": true,
+                    "ignoreWeaponSwap": false,
+                }),
+            )?;
+            stats(json!({ "updated": true, "character": arg_str(args, "character"), "build": info }))
+        }
+        "get_calcs" => read(ctx.call(
+            "calc_report",
+            json!({
+                "section": arg_str(args, "section"),
+                "row": arg_str(args, "row"),
+                "actor": if arg_bool(args, "minion") == Some(true) { "minion" } else { "player" },
+            }),
+        )?),
         // Character
-        "get_character" => read(ctx.call("get_build", Value::Null)?),
-        "set_level" => stats(ctx.call("set_level", json!({ "level": req_i64(args, "level")? }))?),
+        "get_character" => {
+            let mut info = ctx.call("get_build", Value::Null)?;
+            // PoB's points.max is the level-100 total; the level's own budget replaces it.
+            if let Some(points) = info.get_mut("points").and_then(Value::as_object_mut) {
+                points.remove("max");
+            }
+            info["budget"] = budget(&ctx.call("get_tree_state", Value::Null)?);
+            read(info)
+        }
+        "set_level" => {
+            let mut info = ctx.call("set_level", json!({ "level": req_i64(args, "level")? }))?;
+            let need = ctx.call("build_summary", Value::Null)?.pointer("/requirements/level").cloned().unwrap_or(Value::Null);
+            if need.get("met").and_then(Value::as_bool) == Some(false) {
+                info["overLevel"] = need;
+            }
+            stats(info)
+        }
         "list_classes" => read(ctx.call("list_classes", Value::Null)?),
         "select_class" => {
             let class_id = arg_i64(args, "class_id")?;
@@ -1052,7 +1386,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if class_id.is_none() && ascend.is_none() && bloodline.is_none() {
                 return Err(ToolError::Invalid("class_id, ascend_class_id or secondary_ascend_class_id is required".into()));
             }
-            let mut params = json!({ "classId": class_id, "ascendClassId": ascend });
+            let mut params = json!({ "classId": class_id, "ascendClassId": ascend, "strict": true, "resetTree": arg_bool(args, "reset_tree") });
             if let Some(id) = bloodline {
                 params["secondaryAscendClassId"] = json!(id);
             }
@@ -1108,13 +1442,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         "checkpoint" => read(ctx.call("checkpoint", json!({ "label": arg_str(args, "label") }))?),
         "rollback" => stats(ctx.call("rollback", json!({ "label": arg_str(args, "label") }))?),
         // Tree
-        "get_tree_state" => {
-            let mut state = ctx.call("get_tree_state", Value::Null)?;
-            if let Some(o) = state.as_object_mut() {
-                o.remove("unsupported");
-            }
-            read(state)
-        }
+        "get_tree_state" => read(lean_tree(ctx.call("get_tree_state", Value::Null)?)),
         "search_tree" => {
             let ascendancy = match (arg_str(args, "ascendancy_name"), arg_bool(args, "main_tree_only")) {
                 (Some(a), _) if !a.trim().is_empty() => json!(a),
@@ -1234,15 +1562,16 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if ids.is_empty() {
                 return Err(ToolError::Invalid("node_ids must be a non-empty array of node ids".into()));
             }
-            stats(ctx.call("alloc_trace", json!({ "ids": ids }))?)
+            refuse_over_budget(ctx, &ctx.call("alloc_cost", json!({ "ids": ids }))?)?;
+            stats(tree_summary(ctx.call("alloc_trace", json!({ "ids": ids }))?))
         }
-        "set_attribute_choice" => stats(ctx.call(
+        "set_attribute_choice" => stats(tree_summary(ctx.call(
             "set_attribute_choice",
             json!({
                 "attribute": req_i64(args, "attribute")?,
                 "apply_to_allocated": arg_bool(args, "apply_to_allocated"),
             }),
-        )?),
+        )?)),
         "alloc_node" => {
             let mut params = json!({ "id": req_i64(args, "node_id")? });
             if let Some(effect) = arg_i64(args, "effect")? {
@@ -1251,12 +1580,15 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if arg_bool(args, "promote") == Some(true) {
                 params["promote"] = json!(true);
             }
-            let state = ctx.call("alloc_node", params)?;
-            stats(tree_summary(state))
+            refuse_over_budget(ctx, &ctx.call("alloc_cost", json!({ "id": params["id"] }))?)?;
+            stats(tree_summary(ctx.call("alloc_node", params)?))
         }
         "dealloc_node" => {
-            let state = ctx.call("dealloc_node", json!({ "id": req_i64(args, "node_id")? }))?;
-            stats(tree_summary(state))
+            let id = req_i64(args, "node_id")?;
+            if ctx.call("node_path", json!({ "id": id }))?.get("allocated").and_then(Value::as_bool) == Some(false) {
+                return Err(ToolError::Failed(format!("Node {id} is not allocated, so nothing was removed.")));
+            }
+            stats(tree_summary(ctx.call("dealloc_node", json!({ "id": id }))?))
         }
         "tree_undo" => {
             let state = ctx.call("tree_undo", Value::Null)?;
@@ -1279,6 +1611,9 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         "delete_spec" => stats(ctx.call("delete_spec", json!({ "index": req_i64(args, "index")? }))?),
         // Items
         "get_items" => {
+            if let Some(slot) = arg_str(args, "slot").filter(|s| !s.trim().is_empty()) {
+                return read(ctx.call("item_detail", json!({ "slot": slot }))?);
+            }
             let mut v = ctx.call("list_slots", Value::Null)?;
             if let Some(slots) = v.get_mut("slots").and_then(Value::as_array_mut) {
                 slots.retain(|s| s.get("shown") != Some(&Value::Bool(false)) && s.get("inactive") != Some(&Value::Bool(true)));
@@ -1286,21 +1621,44 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(v)
         }
 
-        "list_items" => read(ctx.call("get_items", Value::Null)?),
-        "equip_item_raw" => stats(ctx.call(
+        "preview_item" => {
+            let variants: Vec<Value> = arg_list(args, "variants").into_iter().filter(|v| v.as_str().is_some() || v.is_number()).collect();
+            read(ctx.call(
+                "preview_item",
+                json!({ "text": arg_str(args, "item_text"), "name": arg_str(args, "name"), "variants": variants, "slot": arg_str(args, "slot") }),
+            )?)
+        }
+        "list_items" => {
+            let mut v = ctx.call("get_items", Value::Null)?;
+            if arg_bool(args, "raw") != Some(true) {
+                if let Some(items) = v.get_mut("items").and_then(Value::as_array_mut) {
+                    for item in items.iter_mut().filter_map(Value::as_object_mut) {
+                        item.remove("raw");
+                        item.remove("variantNames");
+                    }
+                }
+            }
+            read(v)
+        }
+        "equip_item_raw" => stats(lean_slots(ctx.call(
             "equip_item_raw",
-            json!({ "text": req_str(args, "item_text")?, "slot": arg_str(args, "slot") }),
-        )?),
-        "equip_item" => stats(ctx.call(
+            json!({ "text": req_str(args, "item_text")?, "slot": arg_str(args, "slot"), "strict": true }),
+        )?)),
+        "equip_item" => stats(lean_slots(ctx.call(
             "equip_item",
-            json!({ "itemId": req_i64(args, "item_id")?, "slot": req_str(args, "slot")? }),
-        )?),
-        "unequip_item" => stats(ctx.call("unequip_item", json!({ "slot": req_str(args, "slot")? }))?),
+            json!({ "itemId": req_i64(args, "item_id")?, "slot": req_str(args, "slot")?, "strict": true }),
+        )?)),
+        "unequip_item" => stats(lean_slots(ctx.call("unequip_item", json!({ "slot": req_str(args, "slot")? }))?)),
         "set_flask_active" => {
             let active = arg_bool(args, "active").ok_or_else(|| ToolError::Invalid("active must be true or false".into()))?;
-            stats(ctx.call("set_slot_active", json!({ "slot": req_str(args, "slot")?, "active": active }))?)
+            stats(lean_slots(ctx.call("set_slot_active", json!({ "slot": req_str(args, "slot")?, "active": active }))?))
         }
-        "delete_item" => stats(ctx.call("delete_item", json!({ "itemId": req_i64(args, "item_id")? }))?),
+        "delete_item" => {
+            let id = req_i64(args, "item_id")?;
+            let items = ctx.call("delete_item", json!({ "itemId": id }))?;
+            let left = items.get("items").and_then(Value::as_array).map_or(0, Vec::len);
+            stats(json!({ "deleted": id, "itemsLeft": left }))
+        }
         "search_item_db" => read(ctx.call(
             "item_db_list",
             json!({
@@ -1315,7 +1673,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let variants: Vec<Value> = arg_list(args, "variants").into_iter().filter(|v| v.as_str().is_some() || v.is_number()).collect();
             stats(ctx.call(
                 "item_db_equip",
-                json!({ "name": req_str(args, "name")?, "db": arg_str(args, "db"), "slotName": arg_str(args, "slot"), "variants": variants }),
+                json!({ "name": req_str(args, "name")?, "db": arg_str(args, "db"), "slotName": arg_str(args, "slot"), "variants": variants, "strict": true }),
             )?)
         }
         "set_item_variant" => {
@@ -1392,6 +1750,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let notables: Vec<Value> = arg_list(args, "notables").into_iter().filter(|v| v.as_str().is_some()).collect();
             stats(ctx.call("apply_cluster_jewel", json!({ "socket": req_i64(args, "socket")?, "raw": req_str(args, "item_text")?, "notables": notables }))?)
         }
+        "weighted_trade_link" => read(ctx.call("weighted_trade_link", weighted_trade_params(args)?)?),
         "optimise_gear" => {
             let slots: Vec<Value> = arg_list(args, "slots").into_iter().filter(|v| v.as_str().is_some()).collect();
             let mut result = ctx.call(
@@ -1436,7 +1795,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 read(result)
             }
         }
-        "set_gem_levels" => stats(ctx.call("set_gem_levels", json!({ "level": arg_i64(args, "level")? }))?),
+        "set_gem_levels" => stats(ctx.call("set_gem_levels", json!({ "level": arg_i64(args, "level")?, "raise": arg_bool(args, "raise") }))?),
         "list_bases" => read(ctx.call(
             "list_bases",
             json!({ "type": arg_str(args, "type"), "query": arg_str(args, "query"), "limit": arg_i64(args, "limit")?.unwrap_or(60) }),
@@ -1446,7 +1805,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             json!({
                 "type": req_str(args, "type")?,
                 "baseName": req_str(args, "base_name")?,
-                "itemLevel": arg_i64(args, "item_level")?,
+                "itemLevel": arg_i64(args, "item_level")?.unwrap_or_else(|| ctx.default_item_level()),
                 "query": arg_str(args, "query"),
                 "clusterSkill": arg_str(args, "cluster_skill"),
             }),
@@ -1459,13 +1818,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                     "type": req_str(args, "type")?,
                     "baseName": req_str(args, "base_name")?,
                     "title": arg_str(args, "title"),
-                    "itemLevel": arg_i64(args, "item_level")?,
+                    "itemLevel": arg_i64(args, "item_level")?.unwrap_or_else(|| ctx.default_item_level()),
                     "prefixes": list("prefixes"),
                     "suffixes": list("suffixes"),
                     "range": args.get("range").and_then(Value::as_f64),
                     "runes": list("runes"),
                     "slot": arg_str(args, "slot"),
                     "equip": arg_bool(args, "equip"),
+                    "strict": true,
                     "clusterSkill": arg_str(args, "cluster_skill"),
                     "clusterPassives": arg_i64(args, "cluster_passives")?,
                 }),
@@ -1492,10 +1852,10 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }
             read(ctx.call("skill_info", json!({ "gemId": gem_id, "groupIndex": group, "skill": skill, "gemIndex": arg_i64(args, "gem_index")? }))?)
         }
-        "add_socket_group" => stats(ctx.call(
-            "add_socket_group",
-            json!({ "label": arg_str(args, "label"), "slot": arg_str(args, "slot") }),
-        )?),
+        "add_socket_group" => stats(lean_skills(
+            ctx.call("add_socket_group", json!({ "label": arg_str(args, "label"), "slot": arg_str(args, "slot") }))?,
+            Some(0),
+        )),
         "remove_socket_group" => {
             let index = arg_i64(args, "index")?;
             let skill = arg_str(args, "skill").filter(|s| !s.trim().is_empty());
@@ -1512,19 +1872,29 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "skills": summary.get("skills").cloned().unwrap_or(Value::Null),
             }))
         }
-        "set_socket_group" => stats(ctx.call(
-            "set_socket_group",
-            json!({
-                "index": arg_i64(args, "index")?,
-                "skill": arg_str(args, "skill"),
-                "enabled": arg_bool(args, "enabled"),
-                "label": arg_str(args, "label"),
-                "slot": arg_str(args, "slot"),
-                "includeInFullDPS": arg_bool(args, "include_in_full_dps"),
-                "mainActiveSkill": arg_i64(args, "main_active_skill")?,
-            }),
-        )?),
-        "set_main_skill" => stats(ctx.call("set_main_skill", json!({ "index": arg_i64(args, "group_index")?, "skill": arg_str(args, "skill") }))?),
+        "set_socket_group" => {
+            let index = arg_i64(args, "index")?;
+            stats(lean_skills(
+                ctx.call(
+                    "set_socket_group",
+                    json!({
+                        "index": index,
+                        "skill": arg_str(args, "skill"),
+                        "enabled": arg_bool(args, "enabled"),
+                        "label": arg_str(args, "label"),
+                        "slot": arg_str(args, "slot"),
+                        "includeInFullDPS": arg_bool(args, "include_in_full_dps"),
+                        "mainActiveSkill": arg_i64(args, "main_active_skill")?,
+                    }),
+                )?,
+                index,
+            ))
+        }
+        "set_main_skill" => {
+            let v = ctx.call("set_main_skill", json!({ "index": arg_i64(args, "group_index")?, "skill": arg_str(args, "skill") }))?;
+            let main = v.get("mainSocketGroup").and_then(Value::as_i64);
+            stats(lean_skills(v, main))
+        }
         "add_gem" => {
             let gem_id = arg_str(args, "gem_id");
             let skill_id = arg_str(args, "skill_id");
@@ -1532,33 +1902,50 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if gem_id.is_none() && skill_id.is_none() && name_spec.is_none() {
                 return Err(ToolError::Invalid("gem_id, skill_id, or name_spec is required".into()));
             }
-            stats(ctx.call(
-                "add_gem",
-                json!({
-                    "groupIndex": req_i64(args, "group_index")?,
-                    "gemId": gem_id,
-                    "skillId": skill_id,
-                    "nameSpec": name_spec,
-                    "level": arg_i64(args, "level")?,
-                    "quality": arg_i64(args, "quality")?,
-                }),
-            )?)
+            let group = req_i64(args, "group_index")?;
+            stats(lean_skills(
+                ctx.call(
+                    "add_gem",
+                    json!({
+                        "groupIndex": group,
+                        "gemId": gem_id,
+                        "skillId": skill_id,
+                        "nameSpec": name_spec,
+                        "level": arg_i64(args, "level")?,
+                        "quality": arg_i64(args, "quality")?,
+                        "strict": true,
+                    }),
+                )?,
+                Some(group),
+            ))
         }
-        "set_gem" => stats(ctx.call(
-            "set_gem",
-            json!({
-                "groupIndex": req_i64(args, "group_index")?,
-                "gemIndex": req_i64(args, "gem_index")?,
-                "level": arg_i64(args, "level")?,
-                "quality": arg_i64(args, "quality")?,
-                "enabled": arg_bool(args, "enabled"),
-                "gemId": arg_str(args, "gem_id"),
-            }),
-        )?),
-        "remove_gem" => stats(ctx.call(
-            "remove_gem",
-            json!({ "groupIndex": req_i64(args, "group_index")?, "gemIndex": req_i64(args, "gem_index")? }),
-        )?),
+        "set_gem" => {
+            let group = req_i64(args, "group_index")?;
+            stats(lean_skills(
+                ctx.call(
+                    "set_gem",
+                    json!({
+                        "groupIndex": group,
+                        "gemIndex": req_i64(args, "gem_index")?,
+                        "level": arg_i64(args, "level")?,
+                        "quality": arg_i64(args, "quality")?,
+                        "enabled": arg_bool(args, "enabled"),
+                        "gemId": arg_str(args, "gem_id"),
+                        "corrupted": arg_bool(args, "corrupted"),
+                        "corruptLevel": arg_i64(args, "corrupt_level")?,
+                        "strict": true,
+                    }),
+                )?,
+                Some(group),
+            ))
+        }
+        "remove_gem" => {
+            let group = req_i64(args, "group_index")?;
+            stats(lean_skills(
+                ctx.call("remove_gem", json!({ "groupIndex": group, "gemIndex": req_i64(args, "gem_index")? }))?,
+                Some(group),
+            ))
+        }
         "list_gems" => read(ctx.call(
             "list_gems",
             json!({
@@ -1575,14 +1962,20 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "skill": arg_str(args, "skill"),
                 "sortByDps": arg_bool(args, "sort_by_dps"),
                 "limit": arg_i64(args, "limit")?,
+                "imbued": arg_bool(args, "imbued"),
             }),
         )?),
+        "set_imbued_support" => stats(ctx.call(
+            "set_imbued_support",
+            json!({ "index": arg_i64(args, "index")?, "skill": arg_str(args, "skill"), "gemId": arg_str(args, "gem_id") }),
+        )?),
+        "optimise_sockets" => stats(ctx.call("optimise_sockets", json!({ "index": arg_i64(args, "index")?, "skill": arg_str(args, "skill") }))?),
         // Config
         "list_config_options" => read(ctx.call("list_config_options", Value::Null)?),
         "get_config" => read(ctx.call("get_config", Value::Null)?),
         "set_config" => stats(ctx.call(
             "set_config",
-            json!({ "var": req_str(args, "var")?, "value": args.get("value").cloned().unwrap_or(Value::Null) }),
+            json!({ "var": req_str(args, "var")?, "value": args.get("value").cloned().unwrap_or(Value::Null), "strict": true }),
         )?),
         // Notes and loadouts
         "get_notes" => read(ctx.call("get_notes", Value::Null)?),
@@ -1596,13 +1989,30 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use super::{defs, instructions, POE1_TEXT};
+    use super::{defs, instructions, weighted_trade_params, POE1_TEXT};
     use crate::game::Game;
+    use serde_json::json;
+
+    #[test]
+    fn trade_params_accept_numeric_strings_and_whole_numbers() {
+        let mut input = json!({
+            "item_text": "Test item", "slot": "Boots", "league": "Standard",
+            "currency": "divine", "max_price": "2.5", "sockets": "2", "max_level": 80.0,
+            "stat_weights": [{ "stat": "Life", "weightMult": "0.5" }]
+        });
+        let params = weighted_trade_params(input.as_object().unwrap()).ok().expect("valid trade inputs");
+        assert_eq!(params["max_price"], json!(2.5));
+        assert_eq!(params["max_level"], json!(80));
+        assert_eq!(params["sockets"], json!(2));
+        assert_eq!(params["stat_weights"][0]["weightMult"], json!(0.5));
+        input["max_level"] = json!(80.5);
+        assert!(weighted_trade_params(input.as_object().unwrap()).is_err());
+    }
 
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 80, "PoE1 tool count changed");
+        assert_eq!(d.len(), 89, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -1620,7 +2030,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 83, "tool count changed");
+        assert_eq!(d.len(), 90, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -1642,7 +2052,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 60_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 62_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]

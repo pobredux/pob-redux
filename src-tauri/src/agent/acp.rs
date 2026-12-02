@@ -94,8 +94,20 @@ pub(crate) static KIMI: Spec = Spec {
     list_models: None,
 };
 
-/// Google's agent, downloaded and run with a private profile by `antigravity.rs`.
+/// Google's CLI only offers HTTP MCP servers with a worker process per session.
 pub(crate) static ANTIGRAVITY: Spec = Spec {
+    name: "Antigravity",
+    args: &["acp", "--process-per-session"],
+    auth: None,
+    key: None,
+    env: &[],
+    login: Some("agy acp --login"),
+    check: Check::Session,
+    list_models: None,
+};
+
+/// The standalone server older releases downloaded, run with a private profile by `antigravity.rs`.
+pub(crate) static ANTIGRAVITY_LEGACY: Spec = Spec {
     name: "Antigravity",
     args: &[],
     auth: Some("oauth-personal"),
@@ -231,60 +243,8 @@ fn handler(allowed: Vec<String>) -> Handler {
 pub(crate) fn signed_out(spec: &Spec) -> String {
     match spec.login {
         Some(cmd) => format!("{} is not signed in. Run `{cmd}` in a terminal, then check again in the assistant settings.", spec.name),
-        None => format!("{} is not signed in. Sign in under Settings > Assistant.", spec.name),
+        None => format!("{} is not signed in. Install its CLI under Settings > Assistant, then sign in.", spec.name),
     }
-}
-
-/// Run the agent's own sign-in. It opens the browser itself; the link it
-/// prints is passed to `on_link` in case the browser did not open.
-pub(crate) async fn sign_in(spec: &Spec, launch: &Launch, cwd: &std::path::Path, on_link: impl Fn(String)) -> Result<(), String> {
-    let mut cmd = launch.command();
-    cmd.current_dir(cwd).args(spec.args);
-    let conn = Conn::spawn(cmd, spec.name, true, handler(Vec::new()))?;
-    conn.rpc
-        .request_for(
-            "initialize",
-            json!({
-                "protocolVersion": 1,
-                "clientCapabilities": {
-                    "fs": { "readTextFile": false, "writeTextFile": false },
-                    "terminal": false,
-                    "session": { "configOptions": { "boolean": {} } },
-                },
-                "clientInfo": { "name": "pob-redux", "title": "PoB Redux", "version": env!("CARGO_PKG_VERSION") },
-            }),
-            Some(Duration::from_secs(180)),
-        )
-        .await
-        .map_err(|e| conn.explain(e))?;
-    let link = regex::Regex::new(r#"https://accounts\.google\.com/o/oauth2/[^\s"'<>]+"#).expect("valid regex");
-    let rpc = conn.rpc.clone();
-    let mut auth = Box::pin(async move { rpc.request_for("authenticate", json!({ "methodId": spec.auth }), Some(Duration::from_secs(300))).await });
-    let mut shown = false;
-    let mut tick = tokio::time::interval(Duration::from_millis(500));
-    loop {
-        tokio::select! {
-            out = &mut auth => {
-                out.map_err(|e| conn.explain(e))?;
-                break;
-            }
-            _ = tick.tick(), if !shown => {
-                if let Some(m) = link.find(&conn.chatter()) {
-                    shown = true;
-                    on_link(m.as_str().to_string());
-                }
-            }
-        }
-    }
-    let session = conn
-        .rpc
-        .request_for("session/new", json!({ "cwd": cwd.to_string_lossy(), "mcpServers": [] }), Some(Duration::from_secs(120)))
-        .await
-        .map_err(|e| if auth_error(&e) { signed_out(spec) } else { conn.explain(e) })?;
-    if let Some(id) = session["sessionId"].as_str() {
-        let _ = conn.rpc.request_for("session/close", json!({ "sessionId": id }), Some(Duration::from_secs(5))).await;
-    }
-    Ok(())
 }
 
 /// Start the agent and open a session; the reply also lists its models. Listing

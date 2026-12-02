@@ -68,6 +68,8 @@
   --c-currency: oklch(74.1% 0.117 72);
   --c-author: oklch(79.0% 0.110 350);
   --c-class: oklch(78.0% 0.100 250);
+  --c-thread-l: 74%;
+  --c-thread-c: 0.110;
 
   --accent: var(--fg-0);
   --accent-fg: var(--bg-0);
@@ -129,6 +131,8 @@
   --c-currency: oklch(45.5% 0.087 68);
   --c-author: oklch(44.0% 0.075 195);
   --c-class: oklch(45.0% 0.150 262);
+  --c-thread-l: 47%;
+  --c-thread-c: 0.130;
 
   --accent: var(--fg-0);
   --accent-fg: var(--bg-0);
@@ -192,6 +196,8 @@
   --c-currency: oklch(76.6% 0.114 72);
   --c-author: oklch(81.0% 0.100 350);
   --c-class: oklch(80.0% 0.090 250);
+  --c-thread-l: 78%;
+  --c-thread-c: 0.095;
 
   --accent: oklch(80.0% 0.120 82);
   --accent-fg: oklch(20.0% 0.020 82);
@@ -364,6 +370,8 @@
   --c-currency: oklch(45.5% 0.087 68);
   --c-author: oklch(44.0% 0.075 195);
   --c-class: oklch(45.0% 0.150 262);
+  --c-thread-l: 47%;
+  --c-thread-c: 0.130;
 
   --accent: oklch(50.0% 0.125 232);
   --accent-fg: oklch(98.6% 0.004 235);
@@ -379,8 +387,8 @@
 }
 
 :root {
-  /* Geist carries Latin and Cyrillic only; the rest cover Japanese, Korean and Thai. */
-  --font-cjk: "Yu Gothic UI", "Meiryo", "Malgun Gothic", "Leelawadee UI", "Noto Sans CJK JP", "Noto Sans Thai", "Hiragino Sans", "Apple SD Gothic Neo", "Thonburi";
+  /* Yu Gothic UI draws shared glyphs such as 直, 骨, 次 in Japanese forms, so each CJK language gets its own chain below. */
+  --font-cjk: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Leelawadee UI", "Noto Sans Thai", "Thonburi", sans-serif;
   --font-ui: "Geist Variable", ui-sans-serif, system-ui, "Segoe UI", var(--font-cjk), sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", Consolas, var(--font-cjk), monospace;
 
@@ -425,27 +433,69 @@ body {
   height: 100%;
 }
 
+html:lang(ja) {
+  --font-cjk: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Malgun Gothic", sans-serif;
+}
+
+html:lang(ko) {
+  --font-cjk: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Yu Gothic UI", sans-serif;
+}
+
+html:lang(zh-TW),
+html:lang(zh-HK),
+html:lang(zh-MO) {
+  --font-cjk: "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Hiragino Sans TC", "Noto Sans TC", "Source Han Sans TC", "Noto Sans CJK TC", sans-serif;
+}
+
+/* CJK glyphs fill the em box, so they need more leading than Latin at the same size. */
+html:lang(zh) body,
+html:lang(ja) body,
+html:lang(ko) body {
+  line-height: 1.5;
+}
+
+html:lang(zh) .label,
+html:lang(ja) .label,
+html:lang(ko) .label {
+  letter-spacing: 0.02em;
+}
+
+/* CJK has no spaces to break on, so a long label would widen a fixed column instead of wrapping. */
+html:lang(zh) .label,
+html:lang(zh) .dim,
+html:lang(ja) .label,
+html:lang(ja) .dim,
+html:lang(ko) .label,
+html:lang(ko) .dim {
+  overflow-wrap: break-word;
+}
+
 ::selection {
   background: rgba(127, 157, 255, 0.28);
 }
 
-/* Scrollbars: thin, hairline, never bright */
 * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-2) transparent;
+  scrollbar-width: none;
 }
 *::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  display: none;
 }
-*::-webkit-scrollbar-thumb {
-  background: var(--line-2);
-  border-radius: 4px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
+
+/* --scroll-more and --scroll-fade-bg come from the scrollHint attachment in src/lib/scroll-hint.ts. */
+.scroll-hint::after {
+  content: "";
+  position: sticky;
+  /* Sticky stops at the scroller's padding edge; the negative inset reaches the real bottom edge. */
+  bottom: calc(-1 * var(--scroll-pad, 0px));
+  display: block;
+  grid-column: 1 / -1;
+  flex: none;
+  height: 40px;
+  margin-top: -40px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--scroll-fade-bg, var(--bg-0)) 85%);
+  opacity: var(--scroll-more, 0);
+  transition: opacity 150ms;
 }
 
 /* Base controls */
@@ -624,7 +674,6 @@ optgroup {
     background: var(--bg-2);
     color: var(--fg-1);
     box-shadow: var(--shadow-pop);
-    scrollbar-width: thin;
   }
   select option {
     padding: 5px 8px;

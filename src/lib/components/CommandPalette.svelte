@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { tick } from "svelte";
   import { engine, listBuilds, type BuildEntry, type ConfigOption, type ItemInfo } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
+  import { goTo as show } from "$lib/state/tabs.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
@@ -37,9 +40,7 @@
   }
 
   function goTo(view: ViewId, jump: Jump | null = null) {
-    appOptions.open = false;
-    ui.jump = jump;
-    build.view = view;
+    show(view, jump);
   }
 
   $effect(() => {
@@ -103,6 +104,17 @@
         { id: "redo", group: g, label: m.palette_redo(), keys: "Mod+Y", run: () => build.redo() },
       );
     }
+    if (characterSync.available) {
+      list.push({
+        id: "account-update",
+        group: g,
+        label: m.palette_account_update(),
+        run: () => {
+          goTo("import");
+          return characterSync.update();
+        },
+      });
+    }
     list.push(
       { id: "new", group: g, label: m.palette_new_build(), run: () => build.newBuild().then((r) => r && (ui.newBuildOpen = true)) },
       { id: "assistant", group: g, label: m.palette_assistant(), keys: "Mod+L", run: () => chat.toggle() },
@@ -128,7 +140,7 @@
       ["notes", m.view_notes(), "7"],
       ["party", m.view_party(), "8"],
       ["optimise", m.view_optimise(), "9"],
-      ["compare", m.view_compare(), "0"],
+      ["compare", m.view_compare(), ""],
     ];
     return all
       .filter(([id]) => build.loaded || id === "import")
@@ -279,7 +291,7 @@
           oninput={() => (active = 0)}
         />
       </div>
-      <div class="plist" id="palette-list" role="listbox" aria-label={m.palette_title()}>
+      <div class="plist scroll-hint" {@attach scrollHint} id="palette-list" role="listbox" aria-label={m.palette_title()}>
         {#each groups as g (g.name)}
           <div class="ghead" role="presentation">{g.name}</div>
           {#each g.entries as e (e.id)}

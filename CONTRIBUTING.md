@@ -13,6 +13,18 @@ Keep the numbers PoB's own. Do not reimplement calculations in Rust or TypeScrip
 Add a code comment only where the code cannot show why, such as a PoB quirk, a workaround or an invariant
 that is easy to break. Keep it to one short line.
 
+## AI tools
+
+You can use AI tools to write a change. If you do:
+
+- Name the tool and the model in the pull request.
+- Read every line before you open the pull request, and be ready to explain any of it.
+- Run the checks yourself and report what they printed. A tool's own report that the checks passed does not count.
+- Keep one feature or fix per pull request, branched from current `main`.
+- Commit under your own name and email.
+
+We may close a pull request that skips these steps without a full review.
+
 ## Build
 
 You need:

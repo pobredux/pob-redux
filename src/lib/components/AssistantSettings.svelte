@@ -1,18 +1,8 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { openUrl } from "$lib/engine.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { listen } from "@tauri-apps/api/event";
-  import {
-    cancelSignIn,
-    installAgent,
-    openTerminal,
-    setAgentPath,
-    setBase,
-    signInAgent,
-    signOutAgent,
-    uninstallAgent,
-    type ProviderStatus,
-  } from "$lib/ai/providers";
+  import { clearKey, openTerminal, setAgentPath, setBase, setKey, type ProviderStatus } from "$lib/ai/providers";
   import { chat } from "$lib/state/chat.svelte";
   import ProviderIcon from "$lib/components/ProviderIcon.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -24,19 +14,27 @@
   let error = $state<string | null>(null);
   let checking = $state(false);
   let notes = $state<Record<string, string>>({});
-  let installing = $state<Record<string, string>>({});
-  let signingIn = $state<string | null>(null);
-  let signInLink = $state<string | null>(null);
   let location = $state("");
+  let keyDraft = $state("");
   let filter = $state("");
   let copied = $state("");
   let now = $state(Date.now());
 
   const version = (v: string | null | undefined) => v?.match(/\d+(?:\.\d+)+/)?.[0] ?? "";
 
+  function host(url: string) {
+    try {
+      return new URL(url).host;
+    } catch {
+      return url;
+    }
+  }
+
   function status(x: ProviderStatus): { text: string; tone: "ok" | "warn" | "bad" } {
     const a = x.agent;
-    if (!a) return { text: m.assistant_status_local(), tone: "ok" };
+    if (!a && !x.base_url) return { text: m.assistant_status_no_address(), tone: "warn" };
+    if (!a) return { text: x.default_base ? m.assistant_status_local() : host(x.base_url!), tone: "ok" };
+    if (!a.checked) return { text: m.status_off(), tone: "warn" };
     if (!a.installed) return { text: m.assistant_status_missing(), tone: "bad" };
     if (a.error) return { text: m.assistant_status_broken(), tone: "bad" };
     if (a.signed_in === false) return { text: m.assistant_status_signed_out(), tone: "warn" };
@@ -62,6 +60,7 @@
     selected = id;
     filter = "";
     location = "";
+    keyDraft = "";
     error = null;
     const x = chat.providers.find((y) => y.id === id);
     if (x?.ready) void chat.loadCatalog(id);
@@ -112,53 +111,30 @@
     });
   }
 
-  function download(x: ProviderStatus) {
-    installing[x.id] = m.assistant_downloading({ percent: 0 });
-    void run(async () => {
-      try {
-        await installAgent(x.id, (e) => {
-          installing[x.id] = e.kind === "unpack" ? m.assistant_unpacking() : m.assistant_downloading({ percent: Math.floor((e.done * 100) / e.total) });
-        });
-        await chat.refreshProviders();
-      } finally {
-        delete installing[x.id];
-      }
-    });
-  }
-
-  async function signIn(x: ProviderStatus) {
-    signingIn = x.id;
-    signInLink = null;
-    const unlisten = await listen<{ provider: string; url: string }>("agent:sign-in", (e) => {
-      if (e.payload.provider === x.id) signInLink = e.payload.url;
-    });
-    await run(async () => {
-      try {
-        await signInAgent(x.id);
-        await chat.refreshProviders();
-        void chat.loadCatalog(x.id, true);
-      } catch (e) {
-        if (signingIn) throw e;
-      } finally {
-        unlisten();
-        signingIn = null;
-        signInLink = null;
-      }
-    });
-  }
-
-  function stopSignIn() {
-    signingIn = null;
-    void cancelSignIn();
-  }
-
   function saveLocation(x: ProviderStatus) {
     void run(async () => {
       if (x.agent) await setAgentPath(x.id, location);
       else await setBase(x.id, location);
-      await chat.refreshProviders(!!x.agent, x.agent ? x.id : undefined);
-      if (x.id === chat.provider) await chat.refreshModels();
       location = "";
+      if (x.agent) await chat.refreshProviders(true, x.id);
+      else await reconnect(x.id);
+      if (x.id === chat.provider) await chat.refreshModels();
+    });
+  }
+
+  async function reconnect(id: string) {
+    await chat.refreshProviders();
+    if (chat.providers.find((y) => y.id === id)?.ready) void chat.loadCatalog(id, true);
+    else delete chat.catalog[id];
+  }
+
+  function saveKey(x: ProviderStatus, remove = false) {
+    void run(async () => {
+      if (remove) await clearKey(x.id);
+      else await setKey(x.id, keyDraft);
+      keyDraft = "";
+      await reconnect(x.id);
+      if (x.id === chat.provider) await chat.refreshModels();
     });
   }
 
@@ -222,38 +198,27 @@
 
       <h3 class="sub">{m.assistant_setup()}</h3>
       <div class="rows">
-        {#if p.agent}
+        {#if p.agent && !p.agent.checked}
+          <div class="opt col"><span class="hint">{m.assistant_switched_off({ name: p.label })}</span></div>
+        {:else if p.agent}
           <div class="opt">
             <span>
               {m.assistant_program()}
               <span class="hint mono">{p.agent.installed ? p.agent.path : m.assistant_program_missing()}</span>
             </span>
             <div class="acts">
-              {#if p.download}
-                {#if installing[p.id]}
-                  <span class="hint mono">{installing[p.id]}</span>
-                {:else if p.agent.installed}
-                  <button class="btn sm ghost" title={m.assistant_remove()} aria-label={m.assistant_remove()} onclick={() => run(async () => { await uninstallAgent(p.id); await chat.refreshProviders(); })}><Icon name="trash" size={12} /></button>
-                  <button class="btn sm ghost" onclick={() => download(p)}>{m.assistant_reinstall()}</button>
-                {:else}
-                  <button class="btn sm" onclick={() => download(p)}>{m.assistant_download({ size: Math.round(p.download / 1e6) })}</button>
-                {/if}
-              {:else if p.install_command}
+              {#if p.install_command}
                 <button class={["btn", "sm", { ghost: p.agent.installed }]} onclick={() => terminal(p, "install")}>{p.agent.installed ? m.assistant_reinstall() : m.assistant_install()}</button>
               {/if}
             </div>
           </div>
-          {#if !p.agent.installed && (p.install_command || p.download)}
+          {#if !p.agent.installed && p.install_command}
             <div class="opt col">
-              {#if p.download}
-                <span class="hint">{m.assistant_download_note()}</span>
-              {:else if p.install_command}
-                <span class="hint">{m.assistant_install_hint()}</span>
-                <div class="cmdrow">
-                  <code class="cmd">{p.install_command}</code>
-                  <button class="btn sm ghost" onclick={() => copy(`i-${p.id}`, p.install_command!)}>{copied === `i-${p.id}` ? m.common_copied() : m.common_copy()}</button>
-                </div>
-              {/if}
+              <span class="hint">{m.assistant_install_hint()}</span>
+              <div class="cmdrow">
+                <code class="cmd">{p.install_command}</code>
+                <button class="btn sm ghost" onclick={() => copy(`i-${p.id}`, p.install_command!)}>{copied === `i-${p.id}` ? m.common_copied() : m.common_copy()}</button>
+              </div>
               {#if p.install}<button class="link" onclick={() => openUrl(p.install!)}>{m.provider_install_link({ name: p.label })}</button>{/if}
             </div>
           {:else if !p.agent.installed}
@@ -266,23 +231,11 @@
                 <span class={["hint", { warn: st.tone !== "ok" }]}>{p.agent.error ?? st.text}</span>
               </span>
               <div class="acts">
-                {#if p.download}
-                  {#if signingIn === p.id}
-                    {#if signInLink}<button class="link" onclick={() => openUrl(signInLink!)}>{m.assistant_open_sign_in()}</button>{/if}
-                    <button class="btn sm ghost" onclick={stopSignIn}>{m.common_cancel()}</button>
-                  {:else if p.agent.signed_in}
-                    <button class="btn sm ghost" onclick={() => run(async () => { await signOutAgent(p.id); await chat.refreshProviders(); })}>{m.assistant_sign_out()}</button>
-                  {:else}
-                    <button class="btn sm" disabled={!!signingIn} onclick={() => signIn(p)}>{m.assistant_sign_in_google()}</button>
-                  {/if}
-                {:else if p.login}
+                {#if p.login}
                   <button class={["btn", "sm", { ghost: p.agent.signed_in !== false }]} onclick={() => terminal(p, "login")}>{p.agent.signed_in ? m.assistant_sign_in_again() : m.assistant_sign_in()}</button>
                 {/if}
               </div>
             </div>
-            {#if signingIn === p.id}
-              <div class="opt col"><span class="hint">{m.assistant_signing_in()}</span></div>
-            {/if}
           {/if}
           {#if notes[p.id]}
             <div class="opt col"><span class="hint">{notes[p.id]}</span></div>
@@ -291,13 +244,41 @@
         <div class="opt">
           <span>
             {p.agent ? m.assistant_path() : m.assistant_address()}
-            <span class="hint">{p.agent ? m.provider_path_hint({ name: p.id }) : m.provider_base_hint({ base: p.default_base ?? "" })}</span>
+            <span class="hint">{p.agent ? m.provider_path_hint({ name: p.id }) : p.default_base ? m.provider_base_hint({ base: p.default_base }) : m.provider_server_hint()}</span>
           </span>
           <div class="acts">
-            <input class="input mono addr" bind:value={location} placeholder={p.agent ? m.provider_path_placeholder() : (p.base_url ?? "")} />
-            <button class="btn sm ghost" disabled={!location.trim() && !!p.agent} onclick={() => saveLocation(p)}>{m.common_save()}</button>
+            <input
+              class="input mono addr"
+              bind:value={location}
+              placeholder={p.agent ? m.provider_path_placeholder() : (p.base_url ?? "http://localhost:4000/v1")}
+              aria-label={p.agent ? m.assistant_path() : m.assistant_address()}
+              onkeydown={(e) => e.key === "Enter" && (location.trim() || !p.agent) && saveLocation(p)}
+            />
+            <button class={["btn", "sm", { ghost: p.agent || p.base_url }]} disabled={!location.trim() && (!!p.agent || !p.base_url)} onclick={() => saveLocation(p)}>{m.common_save()}</button>
           </div>
         </div>
+        {#if !p.agent}
+          <div class="opt">
+            <span>
+              {m.experimental_key()}
+              <span class={["hint", { mono: p.has_key }]}>{p.has_key ? `···${p.key_hint}` : m.provider_key_optional()}</span>
+            </span>
+            <div class="acts">
+              <input
+                class="input addr"
+                type="password"
+                bind:value={keyDraft}
+                placeholder={p.has_key ? m.provider_replace_key() : m.provider_paste_key()}
+                aria-label={m.experimental_key()}
+                onkeydown={(e) => e.key === "Enter" && keyDraft.trim() && saveKey(p)}
+              />
+              <button class="btn sm ghost" disabled={!keyDraft.trim()} onclick={() => saveKey(p)}>{m.common_save()}</button>
+              {#if p.has_key}
+                <button class="btn sm ghost" onclick={() => saveKey(p, true)}>{m.provider_remove()}</button>
+              {/if}
+            </div>
+          </div>
+        {/if}
       </div>
 
       <h3 class="sub">
@@ -319,7 +300,7 @@
               <button class="btn sm ghost" onclick={() => chat.setHidden(p.id, listed.filter((x) => !(p.id === chat.provider && x.id === chat.model)).map((x) => x.id), true)}>{m.assistant_hide_all()}</button>
             </div>
           </div>
-          <div class="mlist">
+          <div class="mlist scroll-hint" {@attach scrollHint}>
             {#each listed as x (x.id)}
               {@const inUse = p.id === chat.provider && x.id === chat.model}
               <label class="mrow">

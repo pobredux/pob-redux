@@ -18,14 +18,20 @@ mod mobalytics;
 mod maxroll;
 mod character;
 mod ggg;
-mod ninja;
+mod community;
 mod links;
+mod link_handler;
 mod diagnostics;
 mod game;
 mod trade;
 mod assistant;
+mod item_window;
+mod tab_window;
 mod threads;
+mod tts;
 mod voice;
+mod wake;
+mod web;
 
 use std::sync::Arc;
 
@@ -130,6 +136,7 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
     let mut secrets = ai::stored_keys(&app);
     secrets.extend(mcp::saved_token(&app));
     secrets.extend(ggg::secrets(&app));
+    secrets.extend(community::secrets(&app));
     tauri::async_runtime::spawn_blocking(move || diagnostics::write_report(&app, &path, &facts, &secrets))
         .await
         .map_err(|e| e.to_string())?
@@ -437,6 +444,19 @@ fn read_tree_json(state: State<'_, AppState>, version: String) -> Result<String,
     std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+#[tauri::command]
+fn read_tree_keywords(state: State<'_, AppState>, version: String) -> Result<Option<String>, String> {
+    if !version.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return Err("invalid tree version".into());
+    }
+    let path = state.pob_root().join("TreeData").join(&version).join("keywords.json");
+    match std::fs::read_to_string(&path) {
+        Ok(text) => Ok(Some(text)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
 #[derive(Serialize)]
 pub(crate) struct BuildEntry {
     pub(crate) path: String,
@@ -446,6 +466,14 @@ pub(crate) struct BuildEntry {
     pub(crate) ascend_class_name: Option<String>,
     pub(crate) level: Option<u32>,
     pub(crate) modified: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) life: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) energy_shield: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) ehp: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) dps: Option<f64>,
 }
 
 #[tauri::command]
@@ -473,7 +501,7 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             .and_then(|m| m.duration_since(UNIX_EPOCH).ok())
             .map(|d| d.as_secs_f64())
             .unwrap_or(0.0);
-        let head = read_head(path, 8192);
+        let head = read_head(path, 16384);
         // Attributes of the <Build> element only; gems further down also carry level="".
         let tag: &str = head
             .find("<Build ")
@@ -488,6 +516,12 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             let j = tag[i..].find('"')? + i;
             Some(tag[i..j].to_string())
         };
+        let stat = |name: &str| -> Option<f64> {
+            let key = format!("<PlayerStat stat=\"{name}\" value=\"");
+            let i = head.find(&key)? + key.len();
+            let j = head[i..].find('"')? + i;
+            head[i..j].parse().ok().filter(|v: &f64| v.is_finite())
+        };
         let folder = path
             .parent()
             .and_then(|p| p.strip_prefix(root).ok())
@@ -501,6 +535,10 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             ascend_class_name: attr("ascendClassName").filter(|s| s != "None"),
             level: attr("level").and_then(|l| l.parse().ok()),
             modified,
+            life: stat("Life"),
+            energy_shield: stat("EnergyShield"),
+            ehp: stat("TotalEHP"),
+            dps: stat("FullDPS").filter(|v| *v > 0.0).or_else(|| stat("CombinedDPS")).or_else(|| stat("TotalDPS")),
         });
     }
     out.sort_by(|a, b| b.modified.partial_cmp(&a.modified).unwrap_or(std::cmp::Ordering::Equal));
@@ -582,16 +620,6 @@ async fn share_build_code(state: State<'_, AppState>, site: String, code: String
 #[tauri::command]
 async fn mobalytics_resolve(url: String) -> Result<mobalytics::Resolved, String> {
     mobalytics::resolve(&url).await
-}
-
-#[tauri::command]
-async fn ninja_characters(state: State<'_, AppState>, account: String) -> Result<ninja::CharacterList, String> {
-    ninja::list(state.game(), &account).await
-}
-
-#[tauri::command]
-async fn ninja_character_code(state: State<'_, AppState>, account: String, character: String, league: String) -> Result<String, String> {
-    ninja::build_code(state.game(), &account, &character, &league).await
 }
 
 /// Resolve a Maxroll build guide or planner to the PoB links it offers.
@@ -698,6 +726,20 @@ fn ensure_in_builds(root: &Path, path: &Path) -> Result<(), String> {
     } else {
         Err("path is outside the builds folder".into())
     }
+}
+
+pub(crate) fn ensure_build_target_in_builds(root: &Path, path: &Path) -> Result<(), String> {
+    if !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("xml")) {
+        return Err(format!("{}: a build file must end in .xml", path.display()));
+    }
+    if !path.is_absolute() || path.components().any(|c| c == std::path::Component::ParentDir) {
+        return Err(format!("{}: give a full path without ..", path.display()));
+    }
+    if path.exists() {
+        return ensure_in_builds(root, path);
+    }
+    let existing = path.ancestors().skip(1).find(|a| a.exists()).ok_or_else(|| format!("{}: no such folder", path.display()))?;
+    ensure_in_builds(root, existing)
 }
 
 fn safe_name(name: &str) -> Result<&str, String> {
@@ -1247,6 +1289,9 @@ fn take_open_link(state: State<'_, AppState>) -> Option<links::Link> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if link_handler::installer_step() {
+        return;
+    }
     // A link clicked while an instance runs goes to that instance, and this process stops.
     if let Some(raw) = std::env::args().skip(1).find(|a| links::parse(a).is_some()) {
         if links::hand_off(&raw) {
@@ -1256,12 +1301,25 @@ pub fn run() {
     diagnostics::install_panic_hook();
     pob_engine::install_tls_provider();
 
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(diagnostics::log_plugin())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
-        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_process::init());
+    // Registered on the builder: Tauri creates the main window before setup runs.
+    #[cfg(desktop)]
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::new()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::POSITION
+                    | tauri_plugin_window_state::StateFlags::SIZE
+                    | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+            )
+            .with_filter(|label| label == "main")
+            .build(),
+    );
+    builder
         .register_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .setup(|app| {
@@ -1293,13 +1351,12 @@ pub fn run() {
             spawn_pool_reaper(app.handle().clone());
             app.manage(ai::AiState::new(&app.handle().clone()));
             app.manage(agent::AgentState::new(&app.handle().clone()));
-            let handle = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                agent::statuses(&handle, false, None).await;
-            });
             app.manage(decide::DecideState::new(&app.handle().clone()));
             app.manage(voice::VoiceState::new());
+            app.manage(wake::WakeState::default());
+            app.manage(tts::TtsState::default());
             app.manage(ggg::GggState::default());
+            app.manage(community::CommunityState::default());
             // POB_REDUX_MCP=<port> brings the MCP server up at launch (scripts, tests)
             if let Some(port) = std::env::var("POB_REDUX_MCP").ok().and_then(|v| v.parse::<u16>().ok()) {
                 let handle = app.handle().clone();
@@ -1326,6 +1383,8 @@ pub fn run() {
             set_builds_dir,
             update_method,
             take_open_link,
+            link_handler::link_handlers,
+            link_handler::set_link_handler,
             session_info,
             export_diagnostics,
             diagnostics::log_frontend,
@@ -1339,6 +1398,7 @@ pub fn run() {
             tree_art::tree_art_retry,
             game_data::game_data_status,
             read_tree_json,
+            read_tree_keywords,
             list_builds,
             list_game_builds,
             read_text_file,
@@ -1352,9 +1412,10 @@ pub fn run() {
             ggg::ggg_sign_out,
             ggg::ggg_characters,
             ggg::ggg_character,
+            ggg::ggg_linked_character,
             ggg::ggg_trade_request,
-            ninja_characters,
-            ninja_character_code,
+            community::community_call,
+            community::community_game_build,
             save_game_build_files,
             share_build_code,
             set_game_build_meta,
@@ -1388,12 +1449,7 @@ pub fn run() {
             agent::agent_close,
             agent::agent_resume_id,
             agent::agent_path_set,
-            agent::agent_install,
-            agent::agent_sign_in,
-            agent::agent_sign_in_cancel,
-            agent::agent_sign_out,
             agent::agent_terminal,
-            agent::agent_uninstall,
             decide::decide_status,
             decide::decide_select,
             decide::decide_configure,
@@ -1404,12 +1460,34 @@ pub fn run() {
             voice::voice_start,
             voice::voice_stop,
             voice::voice_cancel,
+            wake::wake_status,
+            wake::wake_start,
+            wake::wake_stop,
+            wake::wake_resume,
+            wake::wake_cancel,
+            wake::wake_setup_start,
+            wake::wake_setup_cancel,
+            wake::wake_setup_next,
+            wake::wake_setup_save,
+            wake::wake_profile_reset,
+            wake::wake_transcribe,
+            tts::tts_status,
+            tts::tts_install,
+            tts::tts_voice_install,
+            tts::tts_remove,
+            tts::tts_speak,
+            tts::tts_stop,
             trade::trade_window_open,
             assistant::assistant_window_open,
             assistant::assistant_window_close,
             assistant::main_window_focus,
             assistant::chat_handoff_put,
             assistant::chat_handoff_take,
+            item_window::item_window_open,
+            item_window::item_window_close,
+            item_window::item_window_current,
+            tab_window::tab_window_open,
+            tab_window::tab_window_close,
             threads::threads_list,
             threads::thread_load,
             threads::thread_save,
@@ -1422,10 +1500,19 @@ pub fn run() {
                 if label == "main" {
                     trade::close(app);
                     assistant::close(app);
+                    item_window::close(app);
+                    tab_window::close_all(app);
                 }
                 // Closed by its own button, the OS or a crash: the main window docks the conversation back.
                 if label == assistant::LABEL {
                     let _ = app.emit_to("main", "assistant:closed", ());
+                }
+                // A torn-off Items tab follows the item window too.
+                if label == item_window::LABEL {
+                    let _ = app.emit("item-window:closed", ());
+                }
+                if let Some(view) = tab_window::view_of(label) {
+                    let _ = app.emit_to("main", "tab-window:closed", view);
                 }
             }
             if let tauri::RunEvent::Exit = event {
@@ -1439,8 +1526,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::rename_folder;
-    use std::path::PathBuf;
+    use super::{ensure_build_target_in_builds, rename_folder};
+    use std::path::{Path, PathBuf};
 
     fn scratch(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("pob-redux-test-{name}-{}", std::process::id()));
@@ -1479,5 +1566,24 @@ mod tests {
         assert!(rename_folder(&root, "a", "../escape").is_err());
         assert!(rename_folder(&root, "a", " ").is_err());
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn build_targets_stay_in_the_builds_folder() {
+        let base = scratch("target");
+        let root = base.join("Builds");
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("old.xml"), "<PathOfBuilding/>").unwrap();
+        std::fs::write(base.join("outside.xml"), "<PathOfBuilding/>").unwrap();
+        assert!(ensure_build_target_in_builds(&root, &root.join("old.xml")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &root.join("new.xml")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &root.join("leagues/new/a.XML")).is_ok());
+        assert!(ensure_build_target_in_builds(&root, &base.join("outside.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &base.join("elsewhere/new.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &root.join("missing/../../escape.xml")).is_err());
+        assert!(ensure_build_target_in_builds(&root, &root.join("notes.txt")).is_err());
+        assert!(ensure_build_target_in_builds(&root, Path::new("Builds/relative.xml")).is_err());
+        assert!(!root.join("new.xml").exists() && !root.join("leagues").exists());
+        std::fs::remove_dir_all(&base).unwrap();
     }
 }

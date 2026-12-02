@@ -1,17 +1,31 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { onMount } from "svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, type BuySimilarInfo, type BuySimilarTarget } from "$lib/engine.svelte";
+  import { engine, type BuySimilarInfo, type BuySimilarTarget, type WeightedTradeLinkOptions } from "$lib/engine.svelte";
   import { game } from "$lib/state/game.svelte";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
 
-  let { target, onclose }: { target: BuySimilarTarget; onclose: () => void } = $props();
+  let {
+    target,
+    weights = null,
+    onclose,
+  }: {
+    target: BuySimilarTarget;
+    weights?: { stat: string; weightMult: number; label: string }[] | null;
+    onclose: () => void;
+  } = $props();
 
   type Row = { checked: boolean; min: string; max: string };
   const KEY = "pob-redux:buy-similar";
+  const TRADE_REALM: Record<string, WeightedTradeLinkOptions["realm"]> = { PC: "pc", PS4: "sony", Xbox: "xbox", PoE2: "poe2" };
 
+  let weighted = $state(false);
+  let maxPrice = $state("");
+  let currency = $state("");
+  let currencies = $state<{ id: string; name: string }[]>([]);
   let info = $state<BuySimilarInfo | null>(null);
   let error = $state<string | null>(null);
   let note = $state<string | null>(null);
@@ -35,11 +49,22 @@
   const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
 
   onMount(async () => {
-    let saved: { realm?: string; league?: string; listed?: number } = {};
+    let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: string; currency?: string } = {};
     try {
       saved = JSON.parse(localStorage.getItem(prefsKey()) ?? "{}");
       league = saved.league ?? localStorage.getItem("pob-redux:trade-league") ?? "";
     } catch {}
+    if (weights?.length && "raw" in target) {
+      weighted = saved.weighted ?? true;
+      maxPrice = saved.maxPrice ?? "";
+      engine
+        .tradeOptions()
+        .then((o) => {
+          currencies = o.currencies;
+          currency = o.currencies.some((c) => c.id === saved.currency) ? saved.currency! : (o.currencies[0]?.id ?? "");
+        })
+        .catch(() => {});
+    }
     engine
       .tradeLeagues()
       .then((r) => {
@@ -56,7 +81,7 @@
       listed = saved.listed && saved.listed >= 1 && saved.listed <= i.listed.length ? saved.listed : 1;
       defences = i.defences.map((d) => ({ checked: false, min: String(d.value), max: "" }));
       mods = i.mods.map((mod) => ({
-        checked: false,
+        checked: "raw" in target && mod.searchable,
         min: mod.ranged && typeof mod.value === "number" && mod.value !== 0 ? String(mod.value) : "",
         max: "",
       }));
@@ -72,19 +97,35 @@
     error = null;
     note = null;
     try {
-      const { url } = await engine.buySimilarUrl({
-        ...target,
-        realm,
-        league,
-        listed,
-        baseType,
-        ilvlMin: num(ilvlMin),
-        ilvlMax: num(ilvlMax),
-        defences: defences.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
-        mods: mods.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
-      });
+      const url =
+        weighted && weights?.length && "raw" in target
+          ? (
+              await engine.weightedTradeLink({
+                item_text: target.raw,
+                slot: target.slot,
+                league,
+                realm: TRADE_REALM[realm],
+                currency,
+                max_price: num(maxPrice) ?? undefined,
+                stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
+              })
+            ).tradeUrl
+          : (
+              await engine.buySimilarUrl({
+                ...target,
+                realm,
+                league,
+                listed,
+                baseType,
+                ilvlMin: num(ilvlMin),
+                ilvlMax: num(ilvlMax),
+                defences: defences.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
+                mods: mods.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
+              })
+            ).url;
       try {
-        localStorage.setItem(prefsKey(), JSON.stringify({ realm, league, listed }));
+        const prefs = weights?.length ? { realm, league, listed, weighted, maxPrice, currency } : { realm, league, listed };
+        localStorage.setItem(prefsKey(), JSON.stringify(prefs));
       } catch {}
       await writeText(url).catch(() => {});
       await tradeWindow.open(url);
@@ -113,10 +154,16 @@
       <button class="btn sm ghost" onclick={onclose}>{m.common_close()}</button>
     </div>
 
-    <div class="mbody">
+    <div class="mbody scroll-hint" {@attach scrollHint}>
       {#if !info && !error}
         <div class="dim small">{m.buy_reading()}</div>
       {:else if info}
+        {#if weights?.length && "raw" in target}
+          <div class="seg" role="radiogroup" aria-label={m.buy_title()}>
+            <button role="radio" aria-checked={weighted} class:on={weighted} onclick={() => (weighted = true)}>{m.buy_mode_weighted()}</button>
+            <button role="radio" aria-checked={!weighted} class:on={!weighted} onclick={() => (weighted = false)}>{m.buy_mode_exact()}</button>
+          </div>
+        {/if}
         <div class="row">
           {#if info.realms.length > 1}
             <label class="fld">
@@ -133,15 +180,31 @@
               {#each leagues as l (l.id)}<option value={l.id}>{l.text}</option>{/each}
             </select>
           </label>
-          <label class="fld">
-            <span class="label">{m.buy_listed()}</span>
-            <select class="select sm" bind:value={listed}>
-              {#each info.listed as l, i}<option value={i + 1}>{l}</option>{/each}
-            </select>
-          </label>
+          {#if weighted}
+            <label class="fld">
+              <span class="label">{m.buy_max_price()}</span>
+              <input class="input sm num price" type="number" min="0" placeholder={m.buy_any_price()} bind:value={maxPrice} />
+              <select class="select sm" bind:value={currency} disabled={currencies.length === 0}>
+                {#each currencies as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
+              </select>
+            </label>
+          {:else}
+            <label class="fld">
+              <span class="label">{m.buy_listed()}</span>
+              <select class="select sm" bind:value={listed}>
+                {#each info.listed as l, i}<option value={i + 1}>{l}</option>{/each}
+              </select>
+            </label>
+          {/if}
         </div>
 
-        {#if info.unique}
+        {#if weighted && weights?.length}
+          <div class="small">
+            <span class="dim">{m.buy_weighs()}</span>
+            {#each weights as w, i (w.stat)}{#if i > 0}<span class="dim">{", "}</span>{/if}{w.label} <span class="num">×{w.weightMult}</span>{/each}
+          </div>
+          <div class="dim small">{m.buy_weighted_hint()}</div>
+        {:else if info.unique}
           <div class="dim small">{m.buy_unique_note({ name: info.name })}</div>
         {:else}
           <div class="grid">
@@ -166,7 +229,7 @@
           </div>
         {/if}
 
-        <div class="grid mods">
+        <div class="grid mods" hidden={weighted}>
           {#each info.mods as mod, i}
             <label class="chk small span2" class:off={!mod.searchable} title={mod.searchable ? "" : m.buy_mod_unsearchable()}>
               <input type="checkbox" bind:checked={mods[i].checked} disabled={!mod.searchable} />
@@ -257,6 +320,34 @@
   }
   .span2 {
     grid-column: span 2;
+  }
+  .grid[hidden] {
+    display: none;
+  }
+  .price {
+    width: 80px;
+  }
+  .seg {
+    display: inline-flex;
+    align-self: flex-start;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    overflow: hidden;
+  }
+  .seg button {
+    padding: 3px 10px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--line-1);
+  }
+  .seg button:last-child {
+    border-right: 0;
+  }
+  .seg button.on {
+    color: var(--fg-0);
+    background: var(--bg-3);
   }
   .chk {
     display: flex;

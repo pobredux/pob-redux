@@ -9,8 +9,10 @@
 export const ALLOWED = new Set([
   // read
   "get_character",
+  "list_classes",
   "get_stats",
   "get_sidebar",
+  "get_calcs",
   "list_stat_keys",
   "sanity_check",
   "build_summary",
@@ -36,6 +38,7 @@ export const ALLOWED = new Set([
   "list_gems",
   "list_valid_supports",
   "search_item_db",
+  "preview_item",
   // Scores every unique jewel against the build; the one call that answers
   // "which jewel", where equipping them one by one would take a dozen.
   "suggest_unique_jewels",
@@ -44,6 +47,11 @@ export const ALLOWED = new Set([
   "search_timeless_seeds",
   "list_bases",
   "list_affixes",
+  "weighted_trade_link",
+  // Web lookups, limited to the game's own sites. The panel asks before each one.
+  "search_poedb",
+  "search_wiki",
+  "read_web_page",
   // write, approval-gated
   "alloc_node",
   "alloc_path",
@@ -51,10 +59,13 @@ export const ALLOWED = new Set([
   "dealloc_node",
   "tree_undo",
   "set_level",
+  "select_class",
   "set_config",
   "set_main_skill",
   "add_socket_group",
   "set_socket_group",
+  "set_imbued_support",
+  "optimise_sockets",
   "add_gem",
   "set_gem",
   "remove_gem",
@@ -73,6 +84,8 @@ export const ALLOWED = new Set([
   "set_flask_active",
   "apply_cluster_jewel",
   "rollback",
+  // Replaces the tree and gear, but the reply's checkpoint undoes it like any other write.
+  "sync_character",
   // Removing a whole skill setup is what "get rid of that skill" means, and
   // the approval gate plus checkpoint cover the missing undo.
   "remove_socket_group",

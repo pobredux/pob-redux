@@ -31,6 +31,8 @@ pub(crate) use which::restore_host_env;
 
 /// Characters of one tool result the model sees; the panel still gets all of it.
 const MAX_RESULT_CHARS: usize = 6000;
+const DECLINED_CHANGE: &str = "The user declined this change. Do not retry it; suggest an alternative or ask why.";
+const DECLINED_LOOKUP: &str = "The user declined this lookup. Do not retry it; answer from the app's own tools, and say what you could not check.";
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Debug)]
 #[serde(rename_all = "lowercase")]
@@ -65,7 +67,7 @@ impl Cli {
             Cli::Grok => ("grok", "Grok", "grok", Some("grok login"), "https://www.npmjs.com/package/@xai-official/grok"),
             Cli::Kimi => ("kimi", "Kimi", "kimi", Some("kimi login"), "https://github.com/MoonshotAI/kimi-code"),
             Cli::OpenCode => ("opencode", "OpenCode", "opencode", Some("opencode auth login"), "https://opencode.ai/docs/"),
-            Cli::Antigravity => ("antigravity", "Antigravity", "agy_acp_server", None, "https://antigravity.google/docs/ide/extensions"),
+            Cli::Antigravity => ("antigravity", "Antigravity", "agy", Some("agy acp --login"), "https://antigravity.google/docs/getting-started"),
         };
         Info { id, label, binary, login, install }
     }
@@ -96,7 +98,7 @@ impl Cli {
             Cli::Grok => ("irm https://x.ai/cli/install.ps1 | iex", "curl -fsSL https://x.ai/cli/install.sh | bash"),
             Cli::Kimi => ("irm https://code.kimi.com/kimi-code/install.ps1 | iex", "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash"),
             Cli::OpenCode => ("npm install -g opencode-ai", "curl -fsSL https://opencode.ai/install | bash"),
-            Cli::Antigravity => return None,
+            Cli::Antigravity => ("irm https://antigravity.google/cli/install.ps1 | iex", "curl -fsSL https://antigravity.google/cli/install.sh | bash"),
         };
         Some(if cfg!(windows) { windows } else { unix })
     }
@@ -105,26 +107,22 @@ impl Cli {
         match self {
             Cli::Claude | Cli::OpenCode => &["auth", "login"],
             Cli::Codex | Cli::Copilot | Cli::Cursor | Cli::Grok | Cli::Kimi => &["login"],
-            Cli::Antigravity => &[],
+            Cli::Antigravity => &["acp", "--login"],
         }
-    }
-
-    /// Bytes the app downloads itself, for an agent it installs rather than finds.
-    pub fn download(self) -> Option<u64> {
-        (self == Cli::Antigravity).then(antigravity::asset).flatten().map(|a| a.bytes)
     }
 
     pub fn install(self) -> &'static str {
         self.info().install
     }
 
-    fn acp(self) -> Option<&'static acp::Spec> {
+    fn acp(self, launch: &Launch) -> Option<&'static acp::Spec> {
         match self {
             Cli::Copilot => Some(&acp::COPILOT),
             Cli::Cursor => Some(&acp::CURSOR),
             Cli::Grok => Some(&acp::GROK),
             Cli::Kimi => Some(&acp::KIMI),
             Cli::OpenCode => Some(&acp::OPENCODE),
+            Cli::Antigravity if antigravity::is_legacy(launch) => Some(&acp::ANTIGRAVITY_LEGACY),
             Cli::Antigravity => Some(&acp::ANTIGRAVITY),
             Cli::Claude | Cli::Codex => None,
         }
@@ -235,7 +233,8 @@ impl Gate {
         }
 
         let id = format!("{}-{}", self.prefix, self.seq.fetch_add(1, Ordering::Relaxed) + 1);
-        let awaiting = !def.read_only;
+        let lookup = def.read_only && def.open_world;
+        let awaiting = !def.read_only || lookup;
         let rx = awaiting.then(|| {
             let (tx, rx) = oneshot::channel();
             self.pending.lock().unwrap().insert(id.clone(), tx);
@@ -245,7 +244,7 @@ impl Gate {
         if let Some(rx) = rx {
             if !rx.await.unwrap_or(false) {
                 self.emit(AgentEvent::ToolFailed { id, error: String::new(), skipped: true });
-                return Err("The user declined this change. Do not retry it; suggest an alternative or ask why.".into());
+                return Err(if lookup { DECLINED_LOOKUP } else { DECLINED_CHANGE }.into());
             }
         }
 
@@ -346,6 +345,8 @@ pub struct AgentStatus {
     pub signed_in: Option<bool>,
     pub account: Option<String>,
     pub error: Option<String>,
+    /// False for a switched-off CLI the app has not started.
+    pub checked: bool,
 }
 
 #[derive(Default)]
@@ -355,7 +356,6 @@ pub struct AgentState {
     paths: Mutex<HashMap<String, String>>,
     /// Listing an agent's models starts it, which for some takes seconds; kept until "Check again".
     models: Mutex<HashMap<Cli, Vec<crate::ai::ModelInfo>>>,
-    signing_in: Mutex<Option<tauri::async_runtime::JoinHandle<()>>>,
 }
 
 fn paths_file(app: &AppHandle) -> Option<PathBuf> {
@@ -408,7 +408,7 @@ async fn detect(launch: Option<Launch>, cli: Cli) -> AgentStatus {
     if status.error.is_some() {
         return status;
     }
-    match (cli, cli.acp()) {
+    match (cli, cli.acp(&launch)) {
         (_, Some(spec)) => acp::auth(spec, &launch, &mut status).await,
         (Cli::Codex, None) => codex::auth(&launch, &mut status).await,
         _ => claude::auth(&launch, &mut status).await,
@@ -417,34 +417,44 @@ async fn detect(launch: Option<Launch>, cli: Cli) -> AgentStatus {
 }
 
 /// Installed, version and sign-in state per CLI. Cached; `refresh` checks again,
-/// all of them or `only` one.
-pub(crate) async fn statuses(app: &AppHandle, refresh: bool, only: Option<Cli>) -> HashMap<Cli, AgentStatus> {
+/// all of them or `only` one. A CLI in `skip` is never started.
+pub(crate) async fn statuses(app: &AppHandle, refresh: bool, only: Option<Cli>, skip: &[Cli]) -> HashMap<Cli, AgentStatus> {
     let state = app.state::<AgentState>();
     let mut cache = state.status.lock().await;
-    if refresh || cache.len() < CLIS.len() {
-        if refresh {
-            which::refresh_search_path();
-            match only {
-                Some(cli) => {
-                    state.models.lock().unwrap().remove(&cli);
-                }
-                None => state.models.lock().unwrap().clear(),
+    if refresh {
+        which::refresh_search_path();
+        match only {
+            Some(cli) => {
+                state.models.lock().unwrap().remove(&cli);
             }
+            None => state.models.lock().unwrap().clear(),
         }
-        let probed: Vec<Cli> =
-            CLIS.into_iter().filter(|c| *c != Cli::Antigravity && (cache.len() < CLIS.len() || only.is_none_or(|o| o == *c))).collect();
-        let checks: Vec<_> = probed.iter().map(|&cli| tauri::async_runtime::spawn(detect(state.launch(app, cli), cli))).collect();
-        for (cli, check) in probed.into_iter().zip(checks) {
-            cache.insert(cli, check.await.unwrap_or_default());
-        }
-        cache.insert(Cli::Antigravity, antigravity::status(app, state.configured(Cli::Antigravity).as_deref()));
+    }
+    let probed: Vec<Cli> = CLIS
+        .into_iter()
+        .filter(|c| only.is_none_or(|o| o == *c) && !skip.contains(c) && (refresh || !cache.contains_key(c)))
+        .collect();
+    let checks: Vec<_> = probed
+        .iter()
+        .map(|&cli| {
+            let (app, launch) = (app.clone(), state.launch(app, cli));
+            tauri::async_runtime::spawn(async move {
+                match cli {
+                    Cli::Antigravity => antigravity::status(&app, launch).await,
+                    _ => detect(launch, cli).await,
+                }
+            })
+        })
+        .collect();
+    for (cli, check) in probed.into_iter().zip(checks) {
+        cache.insert(cli, AgentStatus { checked: true, ..check.await.unwrap_or_default() });
     }
     cache.clone()
 }
 
 pub(crate) async fn models(app: &AppHandle, cli: Cli) -> Result<Vec<crate::ai::ModelInfo>, String> {
     if cli == Cli::Claude {
-        let installed = statuses(app, false, None).await.remove(&cli).and_then(|s| s.version);
+        let installed = statuses(app, false, Some(cli), &[]).await.remove(&cli).and_then(|s| s.version);
         return Ok(claude::models(installed.as_deref()));
     }
     let state = app.state::<AgentState>();
@@ -452,7 +462,7 @@ pub(crate) async fn models(app: &AppHandle, cli: Cli) -> Result<Vec<crate::ai::M
         return Ok(list.clone());
     }
     let launch = state.launch(app, cli).ok_or_else(|| format!("{} is not installed", cli.label()))?;
-    let list = match cli.acp() {
+    let list = match cli.acp(&launch) {
         Some(spec) => acp::models(spec, &launch).await,
         None => codex::models(&launch).await,
     };
@@ -464,45 +474,6 @@ pub(crate) async fn models(app: &AppHandle, cli: Cli) -> Result<Vec<crate::ai::M
     Ok(list)
 }
 
-fn managed_cli(provider: &str) -> Result<Cli, String> {
-    Cli::from_id(provider).filter(|c| *c == Cli::Antigravity).ok_or_else(|| format!("{provider} is not installed by the app"))
-}
-
-/// Download and unpack an agent the app installs itself.
-#[tauri::command]
-pub async fn agent_install(app: AppHandle, provider: String, on_progress: Channel<antigravity::Progress>) -> Result<(), String> {
-    managed_cli(&provider)?;
-    antigravity::install(&app, &on_progress).await?;
-    statuses(&app, true, Some(Cli::Antigravity)).await;
-    Ok(())
-}
-
-/// Run the agent's own sign-in. Resolves when it finishes; the sign-in link
-/// arrives as an `agent:sign-in` event in case the browser did not open.
-#[tauri::command]
-pub async fn agent_sign_in(app: AppHandle, provider: String) -> Result<(), String> {
-    let cli = managed_cli(&provider)?;
-    let state = app.state::<AgentState>();
-    let launch = state.launch(&app, cli).ok_or("Antigravity is not installed")?;
-    let profile = antigravity::profile(&app)?;
-    let (tx, rx) = oneshot::channel();
-    let emitter = app.clone();
-    let task = tauri::async_runtime::spawn(async move {
-        let out = acp::sign_in(&acp::ANTIGRAVITY, &launch, &profile, |url| {
-            let _ = tauri::Emitter::emit(&emitter, "agent:sign-in", serde_json::json!({ "provider": "antigravity", "url": url }));
-        })
-        .await;
-        let _ = tx.send(out);
-    });
-    if let Some(old) = state.signing_in.lock().unwrap().replace(task) {
-        old.abort();
-    }
-    let out = rx.await.unwrap_or_else(|_| Err("Sign-in was cancelled.".into()));
-    antigravity::mark_signed_in(&app, out.is_ok());
-    statuses(&app, true, Some(cli)).await;
-    out
-}
-
 /// Open a terminal running the vendor's install command, or its sign-in with
 /// the program the app found. Returns the command shown to the user.
 #[tauri::command]
@@ -511,11 +482,15 @@ pub async fn agent_terminal(app: AppHandle, provider: String, action: String) ->
     let path = which::search_path();
     let title = format!("PoB Redux: {} {}", cli.label(), if action == "install" { "install" } else { "sign-in" });
     if action == "install" {
-        let cmd = cli.install_command().ok_or_else(|| format!("{} is installed from the app", cli.label()))?;
+        let cmd = cli.install_command().ok_or_else(|| format!("{} has no install command", cli.label()))?;
         terminal::open(&title, cmd, cmd, &path)?;
         return Ok(cmd.to_string());
     }
     let launch = app.state::<AgentState>().launch(&app, cli).ok_or_else(|| format!("{} is not installed", cli.label()))?;
+    if cli == Cli::Antigravity && antigravity::is_legacy(&launch) {
+        remove_launch(&launch);
+        return Err("This is the old Antigravity server, which cannot sign in from a terminal. Click Reinstall to install the Antigravity CLI, then sign in.".into());
+    }
     let parts: Vec<String> = std::iter::once(launch.program.to_string_lossy().into_owned())
         .chain(launch.prefix.iter().map(|p| p.to_string_lossy().into_owned()))
         .chain(cli.login_args().iter().map(|a| a.to_string()))
@@ -526,30 +501,6 @@ pub async fn agent_terminal(app: AppHandle, provider: String, action: String) ->
     let sh = format!("{env_sh}{}", parts.iter().map(|p| terminal::sh_quote(p)).collect::<Vec<_>>().join(" "));
     terminal::open(&title, &ps, &sh, &path)?;
     Ok(cli.login().unwrap_or_default().to_string())
-}
-
-/// Delete an agent the app downloaded.
-#[tauri::command]
-pub async fn agent_uninstall(app: AppHandle, provider: String) -> Result<(), String> {
-    managed_cli(&provider)?;
-    antigravity::uninstall(&app)?;
-    statuses(&app, true, Some(Cli::Antigravity)).await;
-    Ok(())
-}
-
-#[tauri::command]
-pub fn agent_sign_in_cancel(app: AppHandle) {
-    if let Some(task) = app.state::<AgentState>().signing_in.lock().unwrap().take() {
-        task.abort();
-    }
-}
-
-#[tauri::command]
-pub async fn agent_sign_out(app: AppHandle, provider: String) -> Result<(), String> {
-    managed_cli(&provider)?;
-    antigravity::sign_out(&app)?;
-    statuses(&app, true, Some(Cli::Antigravity)).await;
-    Ok(())
 }
 
 fn session(app: &AppHandle, id: &str) -> Result<Arc<Session>, String> {
@@ -581,7 +532,7 @@ pub async fn agent_path_set(app: AppHandle, provider: String, path: String) -> R
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     std::fs::write(&file, serde_json::to_string_pretty(&snapshot).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-    statuses(&app, true, Some(cli)).await;
+    statuses(&app, true, Some(cli), &[]).await;
     Ok(())
 }
 
@@ -653,8 +604,8 @@ pub async fn agent_send(
         Ok(Outcome::Stopped) => Ok("stopped".into()),
         Err(e) => {
             *proc = None;
-            if s.cli == Cli::Antigravity && e == acp::signed_out(&acp::ANTIGRAVITY) {
-                antigravity::mark_signed_in(&app, false);
+            if s.cli == Cli::Antigravity && e == acp::signed_out(&acp::ANTIGRAVITY_LEGACY) {
+                antigravity::mark_signed_out(&app);
             }
             Err(e)
         }
@@ -666,7 +617,7 @@ async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, stop: w
         *proc = None;
     }
     if proc.is_none() {
-        *proc = Some(match (s.cli, s.cli.acp()) {
+        *proc = Some(match (s.cli, s.cli.acp(&s.launch)) {
             (_, Some(spec)) => Proc::Acp(acp::Proc::start(spec, s, &s.launch, s.gate.names()).await?),
             (Cli::Codex, None) => Proc::Codex(codex::Proc::start(s, &s.launch).await?),
             _ => Proc::Claude(claude::Proc::start(s, &s.launch).await?),

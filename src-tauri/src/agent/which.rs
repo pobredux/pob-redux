@@ -168,45 +168,114 @@ fn home() -> Option<PathBuf> {
     std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).map(PathBuf::from)
 }
 
+fn under(base: &Path, rel: &str) -> PathBuf {
+    rel.split('/').fold(base.to_path_buf(), |p, part| p.join(part))
+}
+
 /// Where installers put these CLIs when the app's own PATH does not say.
 fn known_dirs() -> Vec<PathBuf> {
     let mut dirs = Vec::new();
-    let env = |k: &str| std::env::var_os(k).map(PathBuf::from);
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if let Some(h) = home() {
-        dirs.push(h.join(".local").join("bin"));
-        dirs.push(h.join(".bun").join("bin"));
-        dirs.push(h.join(".volta").join("bin"));
-        dirs.push(h.join(".claude").join("local"));
-        dirs.push(h.join(".cargo").join("bin"));
-        dirs.push(h.join(".grok").join("bin"));
-        dirs.push(h.join(".kimi-code").join("bin"));
-        if cfg!(windows) {
-            dirs.push(h.join("scoop").join("shims"));
-        } else {
-            dirs.push(h.join(".npm-global").join("bin"));
-            dirs.push(h.join(".opencode").join("bin"));
+        for rel in [".local/bin", ".bun/bin", ".volta/bin", ".claude/local", ".cargo/bin", ".grok/bin", ".kimi-code/bin", ".opencode/bin"] {
+            dirs.push(under(&h, rel));
         }
     }
     if cfg!(windows) {
+        if let Some(h) = home() {
+            dirs.push(under(&h, "scoop/shims"));
+        }
         if let Some(a) = env("APPDATA") {
             dirs.push(a.join("npm"));
         }
+        if let Some(fnm) = env("FNM_DIR").or_else(|| env("APPDATA").map(|a| a.join("fnm"))) {
+            dirs.push(under(&fnm, "aliases/default"));
+        }
         if let Some(l) = env("LOCALAPPDATA") {
-            dirs.push(l.join("pnpm"));
-            dirs.push(l.join("Volta").join("bin"));
-            dirs.push(l.join("Programs").join("nodejs"));
-            dirs.push(l.join("Programs").join("OpenAI").join("Codex").join("bin"));
-            dirs.push(l.join("cursor-agent"));
+            for rel in ["pnpm", "Volta/bin", "Programs/nodejs", "Programs/OpenAI/Codex/bin", "cursor-agent", "agy/bin", "Microsoft/WinGet/Links", "Yarn/bin", "mise/shims"] {
+                dirs.push(under(&l, rel));
+            }
+        }
+        for var in ["SCOOP", "SCOOP_GLOBAL"] {
+            if let Some(s) = env(var) {
+                dirs.push(s.join("shims"));
+            }
+        }
+        if let Some(n) = env("NVM_SYMLINK") {
+            dirs.push(n);
+        }
+        if let Some(p) = env("ProgramData") {
+            dirs.push(env("ChocolateyInstall").unwrap_or_else(|| p.join("chocolatey")).join("bin"));
+            dirs.push(under(&p, "scoop/shims"));
         }
         if let Some(p) = env("ProgramFiles") {
             dirs.push(p.join("nodejs"));
+            dirs.push(under(&p, "WinGet/Links"));
         }
     } else {
-        dirs.push(PathBuf::from("/opt/homebrew/bin"));
-        dirs.push(PathBuf::from("/usr/local/bin"));
-        dirs.push(PathBuf::from("/home/linuxbrew/.linuxbrew/bin"));
+        if let Some(h) = home() {
+            for rel in [".npm-global/bin", ".yarn/bin", ".local/share/pnpm", ".local/share/mise/shims", ".asdf/shims", ".nix-profile/bin", ".local/share/fnm/aliases/default/bin", "bin"] {
+                dirs.push(under(&h, rel));
+            }
+            if cfg!(target_os = "macos") {
+                dirs.push(under(&h, "Library/pnpm"));
+                dirs.push(under(&h, "Library/Application Support/fnm/aliases/default/bin"));
+            }
+            dirs.extend(newest_nvm_bin(&env("NVM_DIR").unwrap_or_else(|| h.join(".nvm"))));
+        }
+        for d in ["/opt/homebrew/bin", "/usr/local/bin", "/home/linuxbrew/.linuxbrew/bin", "/nix/var/nix/profiles/default/bin", "/run/current-system/sw/bin", "/snap/bin"] {
+            dirs.push(PathBuf::from(d));
+        }
     }
     dirs
+}
+
+/// npm's global installs live inside the node version nvm selected, which only a shell that sourced nvm knows.
+fn newest_nvm_bin(nvm: &Path) -> Option<PathBuf> {
+    let version = |name: &str| -> Option<(u32, u32, u32)> {
+        let mut parts = name.strip_prefix('v')?.split('.').map(|p| p.parse::<u32>().ok());
+        Some((parts.next()??, parts.next()??, parts.next()??))
+    };
+    std::fs::read_dir(nvm.join("versions").join("node"))
+        .ok()?
+        .flatten()
+        .filter_map(|e| Some((version(e.file_name().to_str()?)?, e.path().join("bin"))))
+        .filter(|(_, bin)| bin.is_dir())
+        .max_by_key(|(v, _)| *v)
+        .map(|(_, bin)| bin)
+}
+
+/// The text a probe printed between two `marker` lines, ignoring whatever a profile printed around it.
+fn between_markers<'a>(text: &'a str, marker: &str) -> Option<&'a str> {
+    let end = text.rfind(marker)?;
+    let start = text[..end].rfind(marker)? + marker.len();
+    Some(text[start..end].trim()).filter(|s| !s.is_empty())
+}
+
+fn capture(cmd: &mut std::process::Command, timeout: Duration) -> Option<String> {
+    use std::io::Read;
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let mut child = cmd
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut stdout = child.stdout.take()?;
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut s = String::new();
+        let _ = stdout.read_to_string(&mut s);
+        let _ = tx.send(s);
+    });
+    let text = rx.recv_timeout(timeout).ok();
+    let _ = child.kill();
+    let _ = child.wait();
+    text
 }
 
 /// A GUI app on macOS or Linux starts with a bare PATH, so ask the login shell.
@@ -229,32 +298,14 @@ fn launchctl_path() -> Option<OsString> {
     (!path.is_empty()).then(|| path.into())
 }
 
+/// `printenv` rather than `$PATH`: fish expands `$PATH` with spaces between the entries.
 #[cfg(not(windows))]
 fn shell_path(shell: &OsString) -> Option<OsString> {
-    use std::io::Read;
     let mut cmd = std::process::Command::new(shell);
     restore_host_env(&mut cmd);
-    let mut child = cmd
-        .args(["-ilc", "printf '\\n__PATH__%s__PATH__' \"$PATH\""])
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::null())
-        .spawn()
-        .ok()?;
-    let mut stdout = child.stdout.take()?;
-    let (tx, rx) = std::sync::mpsc::channel();
-    std::thread::spawn(move || {
-        let mut s = String::new();
-        let _ = stdout.read_to_string(&mut s);
-        let _ = tx.send(s);
-    });
-    let text = rx.recv_timeout(Duration::from_secs(4)).ok();
-    let _ = child.kill();
-    let _ = child.wait();
-    let text = text?;
-    let start = text.rfind("__PATH__").map(|end| &text[..end])?;
-    let path = &start[start.rfind("__PATH__")? + "__PATH__".len()..];
-    (!path.is_empty()).then(|| path.into())
+    cmd.args(["-ilc", "printf '\\n__PATH__\\n'; printenv PATH; printf '\\n__PATH__\\n'"]);
+    let text = capture(&mut cmd, Duration::from_secs(4))?;
+    between_markers(&text, "__PATH__").map(OsString::from)
 }
 
 #[cfg(windows)]
@@ -262,8 +313,43 @@ fn login_shell_path() -> Option<OsString> {
     None
 }
 
-/// The app's own PATH is fixed at launch, so a CLI installed since then is only
-/// on the PATH Windows keeps in the registry.
+/// fnm and mise add node to PATH only in the PowerShell profile; the registry has CLIs installed after launch.
+#[cfg(windows)]
+fn powershell_paths() -> Vec<PathBuf> {
+    const SCRIPT: &str = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Write-Output '__PATH__'; $env:PATH; \
+        [Environment]::GetEnvironmentVariable('Path', 'User'); [Environment]::GetEnvironmentVariable('Path', 'Machine'); Write-Output '__PATH__'";
+    let probes = [("powershell.exe", false), ("pwsh.exe", true), ("powershell.exe", true)];
+    let outputs: Vec<Option<String>> = std::thread::scope(|scope| {
+        let handles: Vec<_> = probes
+            .iter()
+            .map(|&(exe, profile)| {
+                scope.spawn(move || {
+                    let mut cmd = std::process::Command::new(exe);
+                    cmd.args(["-NoLogo", "-NonInteractive"]);
+                    if !profile {
+                        cmd.arg("-NoProfile");
+                    }
+                    cmd.args(["-Command", SCRIPT]);
+                    capture(&mut cmd, Duration::from_secs(6))
+                })
+            })
+            .collect();
+        handles.into_iter().map(|h| h.join().ok().flatten()).collect()
+    });
+    outputs.iter().flatten().filter_map(|text| between_markers(text, "__PATH__")).flat_map(split_windows_path).collect()
+}
+
+#[cfg(windows)]
+fn split_windows_path(text: &str) -> Vec<PathBuf> {
+    text.split([';', '\n', '\r']).map(|s| s.trim().trim_matches('"')).filter(|s| !s.is_empty()).map(PathBuf::from).collect()
+}
+
+#[cfg(not(windows))]
+fn powershell_paths() -> Vec<PathBuf> {
+    Vec::new()
+}
+
+/// Read when PowerShell gives nothing back; `reg` prints in the console code page, so names outside it come out garbled.
 #[cfg(windows)]
 fn registry_path() -> Vec<PathBuf> {
     use std::os::windows::process::CommandExt;
@@ -300,7 +386,11 @@ pub(crate) fn search_path() -> OsString {
         return p;
     }
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default();
-    dirs.extend(registry_path());
+    let shells = powershell_paths();
+    if shells.is_empty() {
+        dirs.extend(registry_path());
+    }
+    dirs.extend(shells);
     if let Some(shell) = login_shell_path() {
         dirs.extend(std::env::split_paths(&shell));
     }
@@ -359,12 +449,17 @@ fn versioned_node(shim: &Path) -> Option<Launch> {
     })
 }
 
-/// cmd.exe cannot carry these arguments, so follow an npm or pnpm `.cmd` shim to its target.
+/// cmd.exe cannot carry these arguments, so follow an npm, pnpm or Yarn `.cmd` shim to its target.
 #[cfg(windows)]
 fn follow_shim(shim: &Path) -> Option<Launch> {
+    follow_shim_from(shim, 0)
+}
+
+#[cfg(windows)]
+fn follow_shim_from(shim: &Path, depth: u8) -> Option<Launch> {
     let text = std::fs::read_to_string(shim).ok()?;
     let dir = shim.parent()?;
-    let re = regex::Regex::new(r#"(?i)"%(?:~dp0|dp0%)\\?([^"%]+?\.(?:exe|js|cjs|mjs))""#).ok()?;
+    let re = regex::Regex::new(r#"(?i)"%(?:~dp0|dp0%)\\?([^"%]+)""#).ok()?;
     for cap in re.captures_iter(&text) {
         let target: PathBuf = dir.join(&cap[1]).components().fold(PathBuf::new(), |mut p, c| {
             if c == std::path::Component::ParentDir {
@@ -377,12 +472,23 @@ fn follow_shim(shim: &Path) -> Option<Launch> {
         if !target.is_file() {
             continue;
         }
-        let is_exe = target.extension().is_some_and(|e| e.eq_ignore_ascii_case("exe"));
-        if is_exe && target.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("node")) {
-            continue;
-        }
-        if is_exe {
-            return Some(Launch { program: target, ..Default::default() });
+        let ext = target.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+        match ext.as_deref() {
+            Some("exe") => {
+                if target.file_stem().is_some_and(|s| s.eq_ignore_ascii_case("node")) || windowed(&target) {
+                    continue;
+                }
+                return Some(Launch { program: target, ..Default::default() });
+            }
+            Some("cmd" | "bat") => {
+                if let Some(launch) = (depth < 2).then(|| follow_shim_from(&target, depth + 1)).flatten() {
+                    return Some(launch);
+                }
+                continue;
+            }
+            Some("js" | "cjs" | "mjs") => {}
+            _ if node_script(&target) => {}
+            _ => continue,
         }
         if let Some(exe) = native_codex(&target) {
             return Some(Launch { program: exe, ..Default::default() });
@@ -392,6 +498,39 @@ fn follow_shim(shim: &Path) -> Option<Launch> {
     None
 }
 
+/// Grok's npm bin is `bin/grok`, a node script with no extension.
+#[cfg(windows)]
+fn node_script(path: &Path) -> bool {
+    use std::io::Read;
+    let mut head = [0u8; 128];
+    let n = std::fs::File::open(path).and_then(|mut f| f.read(&mut head)).unwrap_or(0);
+    let first = head[..n].split(|&b| b == b'\n').next().unwrap_or_default();
+    first.starts_with(b"#!") && first.windows(4).any(|w| w == b"node")
+}
+
+/// A desktop app can share a CLI's name (OpenCode's is `OpenCode.exe`), and starting it opens its window.
+#[cfg(windows)]
+fn windowed(exe: &Path) -> bool {
+    use std::io::{Read, Seek, SeekFrom};
+    const GUI_SUBSYSTEM: u16 = 2;
+    let read = || -> std::io::Result<bool> {
+        let mut f = std::fs::File::open(exe)?;
+        let mut offset = [0u8; 4];
+        f.seek(SeekFrom::Start(0x3c))?;
+        f.read_exact(&mut offset)?;
+        let mut header = [0u8; 94];
+        f.seek(SeekFrom::Start(u32::from_le_bytes(offset).into()))?;
+        f.read_exact(&mut header)?;
+        Ok(header.starts_with(b"PE\0\0") && u16::from_le_bytes([header[92], header[93]]) == GUI_SUBSYSTEM)
+    };
+    read().unwrap_or(false)
+}
+
+#[cfg(not(windows))]
+fn windowed(_: &Path) -> bool {
+    false
+}
+
 pub(crate) fn find(name: &str, configured: Option<&str>) -> Option<Launch> {
     if let Some(p) = configured.map(str::trim).filter(|p| !p.is_empty()) {
         let p = PathBuf::from(p);
@@ -399,13 +538,13 @@ pub(crate) fn find(name: &str, configured: Option<&str>) -> Option<Launch> {
         if p.extension().is_some_and(|e| e.eq_ignore_ascii_case("cmd") || e.eq_ignore_ascii_case("bat")) {
             return follow_shim(&p);
         }
-        return p.is_file().then(|| Launch { program: p, ..Default::default() });
+        return (p.is_file() && !windowed(&p)).then(|| Launch { program: p, ..Default::default() });
     }
     for dir in std::env::split_paths(&search_path()) {
         #[cfg(windows)]
         {
             let exe = dir.join(format!("{name}.exe"));
-            if exe.is_file() {
+            if exe.is_file() && !windowed(&exe) {
                 return Some(Launch { program: exe, ..Default::default() });
             }
             let shim = dir.join(format!("{name}.cmd"));
@@ -464,6 +603,90 @@ mod tests {
         let found = super::native_codex(&script);
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(found.as_deref(), Some(exe.as_path()));
+    }
+
+    fn scratch(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("pobredux-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn npm_shim_runs_an_extensionless_node_script() {
+        let dir = scratch("grok");
+        let bin = dir.join("node_modules").join("@xai-official").join("grok").join("bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join("grok"), "#!/usr/bin/env node\nrequire('./grok-bootstrap.js');\n").unwrap();
+        let shim = dir.join("grok.cmd");
+        std::fs::write(&shim, "@ECHO off\r\nendLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & \"%_prog%\"  \"%dp0%\\node_modules\\@xai-official\\grok\\bin\\grok\" %*\r\n").unwrap();
+        let launch = super::follow_shim(&shim);
+        let _ = std::fs::remove_dir_all(&dir);
+        if super::node().is_none() {
+            return;
+        }
+        let launch = launch.expect("shim resolves");
+        assert!(launch.display().ends_with("grok"), "{}", launch.display());
+    }
+
+    #[test]
+    fn yarn_shim_is_followed_to_the_package_shim() {
+        let dir = scratch("yarn");
+        let bin = dir.join("Yarn").join("bin");
+        let pkg = dir.join("Yarn").join("Data").join("global").join("node_modules");
+        let exe = pkg.join("opencode-ai").join("bin").join("opencode.exe");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::create_dir_all(exe.parent().unwrap()).unwrap();
+        std::fs::create_dir_all(pkg.join(".bin")).unwrap();
+        std::fs::copy(std::env::current_exe().unwrap(), &exe).unwrap();
+        std::fs::write(pkg.join(".bin").join("opencode.cmd"), "@\"%~dp0\\..\\opencode-ai\\bin\\opencode.exe\"   %*\r\n").unwrap();
+        std::fs::write(bin.join("opencode.cmd"), "@\"%~dp0\\..\\Data\\global\\node_modules\\.bin\\opencode.cmd\"   %*\r\n").unwrap();
+        let found = super::follow_shim(&bin.join("opencode.cmd")).map(|l| l.program);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(found.as_deref(), Some(exe.as_path()));
+    }
+
+    #[test]
+    fn a_shim_that_calls_itself_stops() {
+        let dir = scratch("loop");
+        let shim = dir.join("loop.cmd");
+        std::fs::write(&shim, "@\"%~dp0\\loop.cmd\" %*\r\n").unwrap();
+        let found = super::follow_shim(&shim);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(found.is_none());
+    }
+
+    #[test]
+    fn windows_path_text_splits_into_folders() {
+        let text = "Loading personal profile...\r\n__PATH__\r\nC:\\a;\"C:\\b c\";\r\nC:\\d\r\n__PATH__\r\n";
+        let dirs = super::split_windows_path(super::between_markers(text, "__PATH__").unwrap());
+        assert_eq!(dirs, ["C:\\a", "C:\\b c", "C:\\d"].map(std::path::PathBuf::from));
+    }
+
+    #[test]
+    fn powershell_reports_the_machine_path() {
+        let system = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into()).to_ascii_lowercase();
+        let dirs = super::powershell_paths();
+        assert!(dirs.iter().any(|d| d.to_string_lossy().to_ascii_lowercase().starts_with(&system)), "{dirs:?}");
+    }
+
+    #[test]
+    fn desktop_apps_are_not_taken_for_clis() {
+        let system = std::env::var_os("SystemRoot").map(std::path::PathBuf::from).unwrap_or_else(|| "C:\\Windows".into()).join("System32");
+        assert!(super::windowed(&system.join("notepad.exe")));
+        assert!(!super::windowed(&system.join("cmd.exe")));
+        assert!(!super::windowed(&std::env::current_exe().unwrap()));
+    }
+}
+
+#[cfg(test)]
+mod marker_tests {
+    #[test]
+    fn markers_skip_what_a_shell_profile_prints() {
+        let text = "Welcome to fish\n\n__PATH__\n/usr/bin:/opt/homebrew/bin\n\n__PATH__\n";
+        assert_eq!(super::between_markers(text, "__PATH__"), Some("/usr/bin:/opt/homebrew/bin"));
+        assert_eq!(super::between_markers("__PATH__\n\n__PATH__", "__PATH__"), None);
+        assert_eq!(super::between_markers("no markers", "__PATH__"), None);
     }
 }
 

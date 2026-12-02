@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import {
@@ -10,6 +11,7 @@
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { formatNumber } from "$lib/i18n/format";
   import SearchSelect from "./SearchSelect.svelte";
   import SocketPreview from "./SocketPreview.svelte";
 
@@ -140,7 +142,7 @@
       result = await engine.timelessSearchResult(200);
       const ms = performance.now() - started;
       const took = ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
-      note = m.timeless_summary({ found: result.found.toLocaleString(), total: result.total.toLocaleString(), took });
+      note = m.timeless_summary({ found: formatNumber(result.found), total: formatNumber(result.total), took });
     } catch (e) {
       build.error = String(e);
     } finally {
@@ -234,7 +236,7 @@
           <span class="dim num">{options.length}</span>
         </div>
         <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={search} />
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each options as n (n.id)}
             <button class="row" onclick={() => add(n)} title={n.stats.join("\n")}>
               <span class="nm">{n.name}</span>
@@ -256,7 +258,7 @@
             </span>
           {/if}
         </div>
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each wanted as w (w.id)}
             <div class="want">
               <span class="nm" title={w.id}>{w.name}</span>
@@ -296,7 +298,7 @@
         </div>
         {#if jewelType === 4 && radiusNotables.length}
           <div class="shead">{m.timeless_keep()}</div>
-          <div class="scroll short">
+          <div class="scroll short scroll-hint" {@attach scrollHint}>
             {#each radiusNotables as n (n.id)}
               <label class="chk small keeprow">
                 <input
@@ -323,11 +325,11 @@
       {#if running}
         <button class="btn ghost sm" onclick={() => (cancel = true)}>{m.common_stop()}</button>
         <div class="prog"><span style:width={`${Math.round(progress * 100)}%`}></span></div>
-        <span class="dim num small">{checked.toLocaleString()} / {total.toLocaleString()}</span>
+        <span class="dim num small">{formatNumber(checked)} / {formatNumber(total)}</span>
       {:else if note}
         <span class="dim small">{note}</span>
       {:else if jewel}
-        <span class="dim num small">{m.timeless_seed_range({ min: jewel.seedMin.toLocaleString(), max: jewel.seedMax.toLocaleString() })}</span>
+        <span class="dim num small">{m.timeless_seed_range({ min: formatNumber(jewel.seedMin), max: formatNumber(jewel.seedMax) })}</span>
       {/if}
     </div>
 
@@ -338,10 +340,10 @@
           <span class="dim num">{result.results.length}</span>
           <span class="dim small">{m.timeless_pick_hint()}</span>
         </div>
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each result.results as r (r.seed)}
             <button class="res" class:on={selected.includes(r.seed)} onclick={(e) => toggle(r.seed, e)}>
-              <span class="seed num">{r.seed.toLocaleString()}</span>
+              <span class="seed num">{formatNumber(r.seed)}</span>
               <span class="score num">{r.weight.toFixed(1)}</span>
               <span class="hits">
                 {#each r.nodes as n}

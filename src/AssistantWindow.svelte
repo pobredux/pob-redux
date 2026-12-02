@@ -4,20 +4,18 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import "$lib/state/ui.svelte";
   import ChatPanel from "$lib/components/ChatPanel.svelte";
-  import ThreadList from "$lib/components/ThreadList.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { handsfree } from "$lib/state/handsfree.svelte";
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { m } from "$lib/paraglide/messages";
 
   const win = getCurrentWindow();
   let ready = $state(false);
-  let width = $state(window.innerWidth);
-  const wide = $derived(width >= 760);
 
   onMount(() => {
     const offTips = tooltip.install();
@@ -48,6 +46,7 @@
       await game.init().catch(() => {});
       await build.mirror().catch(() => {});
       await chat.initWindow();
+      void handsfree.init();
       ready = true;
     })();
     return () => {
@@ -56,8 +55,6 @@
     };
   });
 </script>
-
-<svelte:window bind:innerWidth={width} />
 
 <div class="win">
   <header class="bar" data-tauri-drag-region>
@@ -77,10 +74,7 @@
   </header>
   {#if ready}
     <div class="body">
-      {#if wide}
-        <aside class="side"><ThreadList /></aside>
-      {/if}
-      <ChatPanel windowed threadsInline={wide} />
+      <ChatPanel windowed />
     </div>
   {/if}
   <Tooltip />
@@ -97,12 +91,6 @@
     flex: 1;
     min-height: 0;
     display: flex;
-  }
-  .side {
-    flex: none;
-    width: 270px;
-    border-right: 1px solid var(--line-1);
-    background: var(--bg-0);
   }
   .bar {
     flex: none;

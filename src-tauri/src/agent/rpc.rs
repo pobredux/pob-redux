@@ -14,6 +14,34 @@ use tokio::sync::{mpsc, oneshot};
 
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>;
 
+struct PendingRequest<'a> {
+    pending: &'a Pending,
+    id: u64,
+}
+
+impl Drop for PendingRequest<'_> {
+    fn drop(&mut self) {
+        self.pending.lock().unwrap().remove(&self.id);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn abandoning_a_request_removes_only_its_entry() {
+        let pending = Pending::default();
+        let (request, _) = oneshot::channel();
+        let (other, _) = oneshot::channel();
+        pending.lock().unwrap().extend([(1, request), (2, other)]);
+        drop(PendingRequest { pending: &pending, id: 1 });
+        let waiting = pending.lock().unwrap();
+        assert!(!waiting.contains_key(&1));
+        assert!(waiting.contains_key(&2));
+    }
+}
+
 /// Answers a request from the child: `{"result": ...}` or `{"error": {...}}`.
 pub(super) type Handler = Box<dyn Fn(&str, &Value) -> Value + Send + Sync>;
 
@@ -40,12 +68,12 @@ impl Rpc {
         let id = self.next.fetch_add(1, Ordering::Relaxed);
         let (tx, rx) = oneshot::channel();
         self.pending.lock().unwrap().insert(id, tx);
+        let _request = PendingRequest { pending: &self.pending, id };
         self.send(json!({ "id": id, "method": method, "params": params })).await?;
         let out = match timeout {
             Some(t) => tokio::time::timeout(t, rx).await.map_err(|_| format!("{} did not answer {method}", self.name))?,
             None => rx.await,
         };
-        self.pending.lock().unwrap().remove(&id);
         out.map_err(|_| format!("{} stopped before answering {method}", self.name))?
     }
 
@@ -91,8 +119,6 @@ pub(super) struct Conn {
     pub rpc: Arc<Rpc>,
     pub events: mpsc::UnboundedReceiver<Value>,
     stderr: Arc<Mutex<String>>,
-    /// Lines on stdout that were not JSON, such as a sign-in link.
-    noise: Arc<Mutex<String>>,
 }
 
 impl Conn {
@@ -107,18 +133,11 @@ impl Conn {
         let rpc = Arc::new(Rpc { name, jsonrpc, stdin: tokio::sync::Mutex::new(stdin), pending: Pending::default(), next: AtomicU64::new(1) });
         let (tx, events) = mpsc::unbounded_channel();
         let reader = rpc.clone();
-        let noise = Arc::new(Mutex::new(String::new()));
-        let heard = noise.clone();
         tokio::spawn(async move {
             let mut lines = BufReader::new(stdout).lines();
             while let Ok(Some(line)) = lines.next_line().await {
                 let Ok(msg) = serde_json::from_str::<Value>(&line) else {
                     log::debug!("{name}: {line}");
-                    let mut n = heard.lock().unwrap();
-                    if n.len() < 16_000 {
-                        n.push_str(&line);
-                        n.push('\n');
-                    }
                     continue;
                 };
                 match (msg.get("id").filter(|id| !id.is_null()), msg["method"].as_str()) {
@@ -147,12 +166,7 @@ impl Conn {
             }
             reader.pending.lock().unwrap().clear();
         });
-        Ok(Self { _child: child, _tree: tree, rpc, events, stderr, noise })
-    }
-
-    /// Everything the child printed that was not protocol traffic.
-    pub fn chatter(&self) -> String {
-        format!("{}\n{}", self.noise.lock().unwrap(), self.stderr.lock().unwrap())
+        Ok(Self { _child: child, _tree: tree, rpc, events, stderr })
     }
 
     pub fn explain(&self, e: String) -> String {

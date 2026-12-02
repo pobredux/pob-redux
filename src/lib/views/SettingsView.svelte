@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { onMount } from "svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { mcp, mcpConfigJson } from "$lib/state/mcp.svelte";
@@ -8,13 +9,18 @@
   import { ui, type Theme } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, openUrl, revealLogs } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, revealLogs, setLinkHandler, type LinkHandler } from "$lib/engine.svelte";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
-  import { voice } from "$lib/state/voice.svelte";
+  import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import AssistantSettings from "$lib/components/AssistantSettings.svelte";
+  import WakeSetup from "$lib/components/WakeSetup.svelte";
+  import { handsfree } from "$lib/state/handsfree.svelte";
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
+  import LocaleFlag from "$lib/components/LocaleFlag.svelte";
+  import Icon from "$lib/components/Icon.svelte";
   import { m } from "$lib/paraglide/messages";
 
   type Tone = "ok" | "warn" | "off" | undefined;
@@ -31,6 +37,25 @@
       reportNote = m.settings_report_failed({ error: String(e) });
     }
   }
+
+  let links = $state<LinkHandler[]>([]);
+  let linkBusy = $state(false);
+  let linkNote = $state("");
+  linkHandlers().then((v) => (links = v)).catch(() => {});
+  async function toggleLink(scheme: LinkHandler["scheme"], on: boolean) {
+    linkBusy = true;
+    linkNote = "";
+    try {
+      links = await setLinkHandler(scheme, on);
+    } catch (e) {
+      linkNote = m.settings_links_failed({ error: String(e) });
+      links = await linkHandlers().catch(() => links);
+    } finally {
+      linkBusy = false;
+    }
+  }
+  const linkHint = (h: LinkHandler) =>
+    h.owner === "redux" ? m.settings_links_redux() : h.owner === "other" && h.app ? m.settings_links_other({ app: h.app }) : m.settings_links_none();
 
   const mcpUrl = $derived(mcp.status?.running ? mcp.status.url : null);
   const mcpToken = $derived(mcp.status?.token ?? "");
@@ -90,6 +115,33 @@
     ["system", m.settings_language_system({ language: LOCALE_LABEL[locale.system] })],
     ...LOCALES.map((l): [LocalePreference, string] => [l, LOCALE_LABEL[l]]),
   ]);
+  const languageNames = $derived.by(() => {
+    try {
+      return new Intl.DisplayNames([locale.current], { type: "language", languageDisplay: "standard" });
+    } catch {
+      return null;
+    }
+  });
+  const languageName = (tag: string) => languageNames?.of(tag);
+  let wakeSetupOpen = $state(false);
+  const WHISPER_NAMES: Record<string, string> = { tiny: "Tiny", base: "Base", small: "Small", "large-v3-turbo": "Large v3 Turbo" };
+  const modelSize = (x: VoiceModel | undefined) => m.voice_size({ size: Math.round((x?.bytes ?? 0) / 1e6) });
+  const modelLabel = (x: VoiceModel) =>
+    [`${WHISPER_NAMES[x.id.replace(/\.en$/, "")] ?? x.id}, ${x.english ? m.voice_english_only() : m.voice_any_language()}`, modelSize(x), x.installed ? m.voice_downloaded() : ""]
+      .filter(Boolean)
+      .join(" · ");
+  const speechLanguages = $derived([
+    { value: "auto", label: m.voice_language_auto() },
+    ...(voice.status?.languages ?? [])
+      .map((code) => {
+        let label = code;
+        try {
+          label = languageName(code) ?? code;
+        } catch {}
+        return { value: code, label, detail: code };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label, locale.current)),
+  ]);
   const scalePresets = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
   const scales = $derived(scalePresets.includes(ui.scale) ? scalePresets : [...scalePresets, ui.scale].sort((a, b) => a - b));
   const pct = (s: number) => `${Math.round(s * 100)}%`;
@@ -116,6 +168,7 @@
 
   const sections = $derived<{ id: string; label: string; tone?: Tone }[]>([
     { id: "appearance", label: m.settings_appearance() },
+    { id: "startup", label: m.settings_startup() },
     { id: "numbers", label: m.settings_numbers() },
     { id: "assistant", label: m.settings_assistant(), tone: assistantTone },
     { id: "mcp", label: m.settings_mcp(), tone: mcpTone },
@@ -147,8 +200,9 @@
   onMount(() => {
     void decider.init();
     void voice.init();
+    void handsfree.refresh();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || document.querySelector('[role="alertdialog"]')) return;
+      if (e.key !== "Escape" || document.querySelector('[role="alertdialog"], [aria-modal="true"]')) return;
       close();
     };
     window.addEventListener("keydown", onKey);
@@ -173,7 +227,7 @@
 
 <div class="settings">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <nav class="snav" aria-label={m.settings_sections()} onkeydown={onNavKey}>
+  <nav class="snav scroll-hint" {@attach scrollHint} aria-label={m.settings_sections()} onkeydown={onNavKey}>
     <div class="label ntitle">{m.settings_title()}</div>
     {#each sections as s (s.id)}
       <button class="nitem" class:on={active === s.id} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
@@ -184,22 +238,29 @@
     <button class="btn sm ghost back" onclick={close}>{m.common_close()} <kbd>Esc</kbd></button>
   </nav>
 
-  <div class="sbody" bind:this={scroller}>
+  <div class="sbody scroll-hint" {@attach scrollHint} bind:this={scroller}>
     <div class="sinner">
       {#if active === "appearance"}
         {@render head(m.settings_appearance(), m.settings_appearance_desc())}
         <div class="rows">
-          <label class="opt">
+          <div class="opt">
             <span>
               {m.settings_language()}
               <span class="hint">{m.settings_language_hint()}</span>
             </span>
-            <select class="select" value={locale.preference} onchange={(e) => locale.set((e.target as HTMLSelectElement).value as LocalePreference)}>
-              {#each languages as [id, label] (id)}
-                <option value={id}>{label}</option>
-              {/each}
-            </select>
-          </label>
+            <div class="langpick">
+              <SearchSelect
+                value={locale.preference}
+                options={languages.map(([value, label]) => ({ value, label, detail: value === "system" ? undefined : languageName(value) }))}
+                label={m.settings_language()}
+                onchange={(v) => locale.set(v as LocalePreference)}
+              >
+                {#snippet lead(id)}
+                  {#if id === "system"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale={id} />{/if}
+                {/snippet}
+              </SearchSelect>
+            </div>
+          </div>
           <div class="opt themeopt">
             <span>
               {m.settings_theme()}
@@ -288,6 +349,34 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.treeAscCentre} onchange={(e) => ui.setTreeAscCentre((e.target as HTMLInputElement).checked)} />
           </label>
+        </div>
+      {:else if active === "startup"}
+        {@render head(m.settings_startup(), m.settings_startup_desc())}
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.settings_start_empty()}
+              <span class="hint">{m.settings_start_empty_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
+          </label>
+          {#each links as h (h.scheme)}
+            <label class="opt">
+              <span>
+                {h.game === "poe1" ? m.settings_links_poe1() : m.settings_links_poe2()}
+                <span class="hint">{linkHint(h)}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={h.owner === "redux"}
+                disabled={linkBusy}
+                onchange={(e) => toggleLink(h.scheme, (e.target as HTMLInputElement).checked)}
+              />
+            </label>
+          {/each}
+          {#if linkNote}<span class="hint warn">{linkNote}</span>{/if}
         </div>
       {:else if active === "numbers"}
         {@render head(m.settings_numbers(), m.settings_numbers_desc())}
@@ -570,22 +659,109 @@
             <span>
               {m.voice_model()}
               <span class="hint">
-                {voice.status?.installed ? m.voice_model_ready() : m.voice_model_missing({ size: Math.round((voice.status?.bytes ?? 0) / 1e6) })}
+                {m.voice_model_hint()}
+                {voice.current?.installed ? m.voice_model_downloaded() : m.voice_model_download({ size: modelSize(voice.current) })}
               </span>
             </span>
-            {#if voice.progress !== null}
-              <span class="dim mono">{m.voice_downloading({ pct: voice.progress })}</span>
-            {:else if voice.status?.installed}
-              <button class="btn sm ghost" disabled={voice.phase !== "idle"} onclick={() => voice.remove()}>{m.provider_remove()}</button>
-            {:else}
-              <button class="btn sm" onclick={() => voice.install()}>{m.voice_download()}</button>
-            {/if}
+            <div class="row">
+              <select
+                class="select"
+                value={voice.model}
+                disabled={voice.phase !== "idle" || voice.progress !== null}
+                aria-label={m.voice_model()}
+                onchange={(e) => voice.setModel((e.target as HTMLSelectElement).value)}
+              >
+                {#each voice.status?.models ?? [] as x (x.id)}
+                  <option value={x.id}>{modelLabel(x)}</option>
+                {/each}
+              </select>
+              {#if voice.progress !== null}
+                <span class="dim mono">{m.voice_downloading({ pct: voice.progress })}</span>
+              {:else if voice.current?.installed}
+                <button class="btn sm ghost" disabled={voice.phase !== "idle"} onclick={() => voice.remove()}>{m.provider_remove()}</button>
+              {:else}
+                <button class="btn sm" disabled={!voice.current} onclick={() => voice.install()}>{m.voice_download()}</button>
+              {/if}
+            </div>
+          </div>
+          {#if voice.current && !voice.current.english}
+            <div class="opt">
+              <span>
+                {m.voice_language()}
+                <span class="hint">{m.voice_language_hint()}</span>
+              </span>
+              <div class="langpick">
+                <SearchSelect value={voice.language ?? appSpeech()} options={speechLanguages} label={m.voice_language()} onchange={(v) => voice.setLanguage(v)} />
+              </div>
+            </div>
+          {/if}
+          <label class="opt">
+            <span>
+              {m.wake_enable()}
+              <span class="hint">{m.wake_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={handsfree.wake} onchange={(e) => handsfree.setWake((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.wake_profile()}
+              <span class="hint">{handsfree.profile ? m.wake_profile_set({ date: new Date(handsfree.profile * 1000).toLocaleDateString(locale.current) }) : m.wake_profile_none()}</span>
+            </span>
+            <div class="row">
+              {#if handsfree.profile}
+                <button class="btn sm ghost" onclick={() => handsfree.resetProfile()}>{m.wake_profile_reset()}</button>
+              {/if}
+              <button class="btn sm" disabled={!voice.current?.installed} onclick={() => (wakeSetupOpen = true)}>{handsfree.profile ? m.wake_profile_redo() : m.wake_profile_setup()}</button>
+            </div>
+          </div>
+          <label class="opt">
+            <span>
+              {m.tts_enable()}
+              <span class="hint">{m.tts_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={handsfree.speak} onchange={(e) => handsfree.setSpeak((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.tts_voice()}
+              <span class="hint">{handsfree.tts?.installed ? m.tts_voice_ready() : m.tts_voice_missing({ size: m.voice_size({ size: Math.round((handsfree.tts?.bytes ?? 0) / 1e6) }) })}</span>
+            </span>
+            <div class="row">
+              <select class="select voicepick" value={handsfree.voiceId} disabled={!handsfree.tts?.installed} aria-label={m.tts_voice()} onchange={(e) => handsfree.setVoice((e.target as HTMLSelectElement).value)}>
+                <option value="default">{m.tts_default_voice()}</option>
+                {#each handsfree.tts?.voices ?? [] as v (v.id)}
+                  <option value={v.id}>{v.name}</option>
+                {/each}
+              </select>
+              <button
+                class="btn sm ghost sq"
+                disabled={!handsfree.tts?.installed || handsfree.switching}
+                title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
+              >
+                <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
+              </button>
+              <span class="ttsact">
+                {#if handsfree.tts?.installed}
+                  <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
+                {:else if handsfree.progress !== null}
+                  <span class="dim mono">{m.voice_downloading({ pct: handsfree.progress })}</span>
+                {:else}
+                  <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
+                {/if}
+              </span>
+            </div>
           </div>
           {#if voice.error}
             <div class="opt err mono">{voice.error}</div>
           {/if}
+          {#if handsfree.error}
+            <div class="opt err mono">{handsfree.error}</div>
+          {/if}
         </div>
         <p class="note">{m.voice_privacy()}</p>
+        {#if wakeSetupOpen}<WakeSetup onclose={() => (wakeSetupOpen = false)} />{/if}
         <h2 class="label ghead">{m.tradewin_title()}</h2>
         <div class="rows">
           <label class="opt">
@@ -689,7 +865,7 @@
     gap: 2px;
     padding: 14px 8px 10px;
     border-right: 1px solid var(--line-1);
-    background: var(--bg-1);
+    background-color: var(--bg-1);
     overflow-y: auto;
   }
   .ntitle {
@@ -739,7 +915,7 @@
     flex: 1;
     min-width: 0;
     overflow-y: auto;
-    background: var(--bg-0);
+    background-color: var(--bg-0);
   }
   .sinner {
     max-width: 1080px;
@@ -998,6 +1174,9 @@
   .input.addr {
     width: 180px;
   }
+  .langpick {
+    width: 220px;
+  }
   .input.model {
     width: 110px;
   }
@@ -1044,6 +1223,18 @@
   .row > .dim {
     width: 84px;
     flex: none;
+  }
+  .voicepick {
+    width: 170px;
+  }
+  .sq {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    padding: 0;
+  }
+  .ttsact {
+    display: flex;
   }
   .row > code {
     flex: 1;
