@@ -24,7 +24,7 @@ A build opened by any bridge method starts a session with the exported main skil
 | `stats` | `search_stats` | |
 | `skills` | `search_skills` | |
 | `valid_supports` | `search_valid_supports` | `attrCost` is 0 on PoE1 |
-| `tree` | `search_tree` | adds `pathFree`, `grantedAllocated`, `leap` on frontier entries and nodes |
+| `tree` | `search_frontier` (also `search_tree` with these params) | adds `pathFree`, `grantedAllocated`, `leap` on frontier entries and nodes |
 | `whatif` | `search_whatif` | |
 | `whatif_many` | `search_whatif_many` | |
 | `apply` | `search_apply` | |
@@ -44,7 +44,7 @@ A build opened by any bridge method starts a session with the exported main skil
   Item-granted nodes (PoE2 "Allocates N Sinister Jewel sockets") are never pruned and are handed back to PoB's
   `SetGrantedPassiveNodes` after an apply or restore. Removing a source prunes exactly what PoB's own
   `DeallocNode` prunes. A source added in the same change is not yet seen as a source.
-- **`search_tree`:** `pathFree {id: [source ids]}` for allocated nodes, `grantedAllocated [ids]`,
+- **`search_frontier`:** `pathFree {id: [source ids]}` for allocated nodes, `grantedAllocated [ids]`,
   `jewelSockets[].granted` / `.pathFree`, and `leap [source ids]` on frontier entries and node facts.
   `allocated` no longer includes item-granted sockets.
 - **Item snapshots:** `search_snapshot` keeps PoB's own items undo state (every item, slot and jewel socket

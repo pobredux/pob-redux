@@ -77,7 +77,7 @@ fn plain_frontier_node(tree: &Value) -> u64 {
 #[test]
 fn whatif_equals_apply_for_nodes_gems_and_attributes() {
     let Some(engine) = poe2("whatif") else { return };
-    let tree = call(&engine, "search_tree", json!({ "max_dist": 1 }));
+    let tree = call(&engine, "search_frontier", json!({ "max_dist": 1 }));
     let node = plain_frontier_node(&tree);
     let token = call(&engine, "search_snapshot", json!({}))["token"].clone();
 
@@ -117,7 +117,7 @@ fn whatif_equals_apply_for_nodes_gems_and_attributes() {
     let whatif = call(&engine, "search_whatif", change.clone());
     let applied = call(&engine, "search_apply", change);
     assert_eq!(whatif, applied);
-    let after = call(&engine, "search_tree", json!({ "frontier": false }));
+    let after = call(&engine, "search_frontier", json!({ "frontier": false }));
     assert_eq!(after["attributeChoices"][id], json!(other));
 }
 
@@ -125,7 +125,7 @@ fn whatif_equals_apply_for_nodes_gems_and_attributes() {
 fn snapshot_restores_tree_gems_and_items() {
     let Some(engine) = poe2("snapshot") else { return };
     let base = call(&engine, "search_stats", json!({ "fields": ["core"] }));
-    let base_tree = call(&engine, "search_tree", json!({ "max_dist": 1 }));
+    let base_tree = call(&engine, "search_frontier", json!({ "max_dist": 1 }));
     let slots = call(&engine, "list_slots", json!({}));
     let token = call(&engine, "search_snapshot", json!({}))["token"].clone();
 
@@ -139,7 +139,7 @@ fn snapshot_restores_tree_gems_and_items() {
     call(&engine, "search_restore", json!({ "token": token }));
     assert_eq!(call(&engine, "search_stats", json!({ "fields": ["core"] })), base);
     assert_eq!(call(&engine, "list_slots", json!({})), slots);
-    let tree = call(&engine, "search_tree", json!({ "frontier": false }));
+    let tree = call(&engine, "search_frontier", json!({ "frontier": false }));
     assert_eq!(tree_ids(&tree, "allocated"), tree_ids(&base_tree, "allocated"));
     assert_eq!(tree_ids(&tree, "grantedAllocated"), tree_ids(&base_tree, "grantedAllocated"));
 
@@ -176,7 +176,7 @@ fn profile_switches_are_reproducible() {
 #[test]
 fn path_free_and_granted_nodes_survive_tree_changes() {
     let Some(engine) = poe2("pathfree") else { return };
-    let tree = call(&engine, "search_tree", json!({ "max_dist": 1 }));
+    let tree = call(&engine, "search_frontier", json!({ "max_dist": 1 }));
     let free = path_free(&tree);
     let granted = tree_ids(&tree, "grantedAllocated");
     assert!(!free.is_empty(), "the fixture allocates nodes through From Nothing");
@@ -188,7 +188,7 @@ fn path_free_and_granted_nodes_survive_tree_changes() {
 
     let applied = call(&engine, "search_apply", json!({ "add_nodes": [node], "fields": ["dps"] }));
     assert!(applied.get("pruned").is_none());
-    let after = call(&engine, "search_tree", json!({ "frontier": false }));
+    let after = call(&engine, "search_frontier", json!({ "frontier": false }));
     assert_eq!(path_free(&after), free);
     assert_eq!(tree_ids(&after, "grantedAllocated"), granted);
     assert!(tree_ids(&after, "allocated").contains(&node));
@@ -200,7 +200,7 @@ fn path_free_and_granted_nodes_survive_tree_changes() {
     pruned.push(source);
     pruned.sort_unstable();
     call(&engine, "dealloc_node", json!({ "id": source }));
-    let dealloc = call(&engine, "search_tree", json!({ "frontier": false }));
+    let dealloc = call(&engine, "search_frontier", json!({ "frontier": false }));
     let kept = tree_ids(&dealloc, "allocated");
     let gone: Vec<u64> = tree_ids(&after, "allocated").into_iter().filter(|id| !kept.contains(id)).collect();
     assert_eq!(pruned, gone);
@@ -246,7 +246,7 @@ fn poe1_stats_and_node_whatif() {
     let gems = json!([{ "group": group, "slot": 1, "gem": "Fireball" }, { "group": group, "slot": 2, "gem": "Added Fire Damage" }]);
     call(&engine, "search_apply", json!({ "gem_changes": gems, "fields": false }));
     call(&engine, "search_select_main", json!({ "main": group }));
-    let tree = call(&engine, "search_tree", json!({ "max_dist": 2 }));
+    let tree = call(&engine, "search_frontier", json!({ "max_dist": 2 }));
     let path = tree["frontier"][0]["path"].clone();
     call(&engine, "search_apply", json!({ "add_nodes": path, "fields": false }));
 
@@ -255,11 +255,23 @@ fn poe1_stats_and_node_whatif() {
     assert!(stats["dps"]["best"].as_f64().unwrap() > 0.0);
     assert!(stats.get("energy").is_none() && stats.get("spirit").is_none(), "PoE1 has no meta gems or Spirit");
 
-    let tree = call(&engine, "search_tree", json!({ "max_dist": 1 }));
+    let tree = call(&engine, "search_frontier", json!({ "max_dist": 1 }));
     let node = plain_frontier_node(&tree);
     let whatif = call(&engine, "search_whatif", json!({ "add_nodes": [node] }));
     let applied = call(&engine, "search_apply", json!({ "add_nodes": [node] }));
     assert_eq!(whatif, applied);
     let supports = call(&engine, "search_valid_supports", json!({ "group": group }));
     assert!(!supports["supports"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn search_tree_keeps_the_bridge_node_search() {
+    let Some(engine) = poe2("treesearch") else { return };
+    // the app's search_tree tool: PoB's node search
+    let found = call(&engine, "search_tree", json!({ "type": "Notable", "limit": 3 }));
+    assert!(found["nodes"].as_array().is_some_and(|n| !n.is_empty()), "node search: {found}");
+    // exilegen's `tree` op still sends frontier params to search_tree and gets the frontier view
+    let legacy = call(&engine, "search_tree", json!({ "frontier": false }));
+    let frontier = call(&engine, "search_frontier", json!({ "frontier": false }));
+    assert_eq!(tree_ids(&legacy, "allocated"), tree_ids(&frontier, "allocated"));
 }

@@ -1678,9 +1678,20 @@ end
 
 -- Allocation, frontier (unallocated nodes with their PoB path), path-free sources and points.
 -- params: { frontier? (true), max_dist?, graph? (false), ascendancy? (true) }
-M.search_tree = function(p)
+M.search_frontier = function(p)
 	session()
 	return treeView(p or {})
+end
+
+-- search_tree is also the bridge's own node search (query/type/limit), which the app's search_tree tool
+-- calls. Keep it, and serve the frontier view under that name only for callers that pass one of its
+-- params (exilegen's `tree` op always sends `frontier`), so older clients keep working.
+local bridgeSearchTree = M.search_tree
+M.search_tree = function(p)
+	if type(p) == "table" and (p.frontier ~= nil or p.max_dist ~= nil or p.graph ~= nil or p.ascendancy ~= nil) then
+		return M.search_frontier(p)
+	end
+	return bridgeSearchTree(p)
 end
 
 -- Evaluate a change without keeping it. params: change (SEARCH_API.md) plus { fields? ("core"), skip_ehp?, marginals? }
