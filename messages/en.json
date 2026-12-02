@@ -1766,6 +1766,45 @@
   "community_error_sign_in": "Sign in with your Path of Exile account again.",
   "community_error_unavailable": "Community builds are not available right now. Try again later.",
   "community_error_not_found": "This build is no longer shared.",
+  "community_facet_main_skill": "Main skill",
+  "community_facet_supports": "Main skill supports",
+  "community_facet_skills": "Skills",
+  "community_facet_spirit": "Spirit skills",
+  "community_facet_uniques": "Unique items",
+  "community_facet_keystones": "Keystones",
+  "community_facet_notables": "Notable passives",
+  "community_facet_anoints": "Anoints",
+  "community_facet_weapon": "Weapons",
+  "community_facet_any": "Shows builds that have any of the picked values.",
+  "community_facet_all": "Shows builds that have all of the picked values.",
+  "community_facet_show_all": "Show all {count}",
+  "community_facet_show_less": "Show fewer",
+  "community_facet_find": "Find in {facet}",
+  "community_facet_none": "Nothing matches.",
+  "community_facet_add": "Show builds with {value}",
+  "community_facet_remove": "Remove filter: {value}",
+  "community_facet_clear": "Clear {facet} filters",
+  "community_facet_limit": "You can filter by up to {count} values at once.",
+  "community_facet_more": "{count} more",
+  "community_active_filters": "Active filters",
+  "community_contents": "In this build",
+  "community_facet_count": [
+    {
+      "declarations": [
+        "input value",
+        "input count",
+        "input total",
+        "local totalPlural = total: plural"
+      ],
+      "selectors": [
+        "totalPlural"
+      ],
+      "match": {
+        "totalPlural=one": "{value}: {count} of {total} build",
+        "totalPlural=*": "{value}: {count} of {total} builds"
+      }
+    }
+  ],
   "builds_import_code": "Code or link",
   "builds_library": "Library",
   "builds_pob": "PoB builds",

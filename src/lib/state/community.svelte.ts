@@ -5,16 +5,31 @@ import {
   type CommunityChanges,
   type CommunityDetail,
   type CommunityDraft,
+  type CommunityFacetCounts,
+  type CommunityFacets,
   type CommunityGame,
   type CommunityMeta,
   type CommunityQuery,
   type CommunitySort,
+  type FacetKey,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
 import { ggg } from "$lib/state/ggg.svelte";
 import { m } from "$lib/paraglide/messages";
 
 const CACHE_MS = 5 * 60_000;
+const MAX_FACET_VALUES = 20;
+const NO_FACETS: CommunityFacets = {
+  main_skill: null,
+  weapon: null,
+  supports: [],
+  skills: [],
+  spirit: [],
+  keystones: [],
+  notables: [],
+  anoints: [],
+  uniques: [],
+};
 
 export function communityMessage(e: unknown): string {
   if (!(e instanceof CommunityError)) return e instanceof Error ? e.message : String(e);
@@ -45,6 +60,9 @@ class CommunityStore {
   tag = $state("");
   q = $state("");
   sort = $state<CommunitySort>("new");
+  facets = $state<Partial<Record<FacetKey, string[]>>>({});
+  counts = $state<CommunityFacetCounts | null>(null);
+  countsLoading = $state(false);
   builds = $state<CommunityBuild[]>([]);
   page = $state(1);
   more = $state(false);
@@ -65,8 +83,39 @@ class CommunityStore {
     return this.meta?.games[game.current] ?? null;
   }
 
+  get facetCount() {
+    return Object.values(this.facets).reduce((n, v) => n + (v?.length ?? 0), 0);
+  }
+
   get filtered() {
-    return !!(this.patch || this.cls || this.asc || this.tag || this.q.trim());
+    return !!(this.patch || this.cls || this.asc || this.tag || this.q.trim() || this.facetCount);
+  }
+
+  get facetsFull() {
+    return this.facetCount >= MAX_FACET_VALUES;
+  }
+
+  hasFacet(key: FacetKey, value: string) {
+    return this.facets[key]?.includes(value) ?? false;
+  }
+
+  clearFacet(key: FacetKey) {
+    const { [key]: _, ...others } = this.facets;
+    this.facets = others;
+    void this.search();
+  }
+
+  toggleFacet(key: FacetKey, value: string) {
+    const current = this.facets[key] ?? [];
+    if (current.includes(value)) {
+      const rest = current.filter((v) => v !== value);
+      const { [key]: _, ...others } = this.facets;
+      this.facets = rest.length ? { ...others, [key]: rest } : others;
+    } else {
+      if (this.facetCount >= MAX_FACET_VALUES) return;
+      this.facets = { ...this.facets, [key]: [...current, value] };
+    }
+    void this.search();
   }
 
   owns(slug: string) {
@@ -90,6 +139,8 @@ class CommunityStore {
     if (this.#game !== game.current) {
       this.#game = game.current;
       this.patch = this.cls = this.asc = this.tag = this.q = "";
+      this.facets = {};
+      this.counts = null;
       this.selected = null;
       this.view = "browse";
       this.builds = [];
@@ -108,6 +159,7 @@ class CommunityStore {
 
   clearFilters() {
     this.patch = this.cls = this.asc = this.tag = this.q = "";
+    this.facets = {};
     void this.search();
   }
 
@@ -121,7 +173,20 @@ class CommunityStore {
       tag: this.tag,
       sort: this.sort,
       page,
+      facets: this.facets,
     };
+  }
+
+  async #loadCounts(query: CommunityQuery, seq: number) {
+    this.countsLoading = true;
+    try {
+      const counts = await this.#cached(`facets:${JSON.stringify({ ...query, page: 1, sort: "" })}`, () => communityApi.facets(query));
+      if (seq === this.#seq) this.counts = counts;
+    } catch {
+      if (seq === this.#seq) this.counts = null;
+    } finally {
+      if (seq === this.#seq) this.countsLoading = false;
+    }
   }
 
   async search(next = false) {
@@ -131,6 +196,7 @@ class CommunityStore {
     this.loading = true;
     this.loadingMore = next;
     this.error = null;
+    if (!next) void this.#loadCounts(query, seq);
     try {
       const r = await this.#cached(`list:${JSON.stringify(query)}`, () => communityApi.list(query));
       if (seq !== this.#seq) return;
@@ -164,7 +230,7 @@ class CommunityStore {
     } catch (e) {
       if (this.selecting !== slug) return;
       const own = this.mine?.find((b) => b.slug === slug);
-      if (own && e instanceof CommunityError && e.code === "not_found") this.selected = { ...own, notes: "", revisions: [] };
+      if (own && e instanceof CommunityError && e.code === "not_found") this.selected = { ...own, notes: "", revisions: [], facets: NO_FACETS };
       else this.selectError = communityMessage(e);
     } finally {
       if (this.selecting === slug) this.selecting = null;

@@ -45,14 +45,22 @@ the tree.
   (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
-  sign-in. The header has "Search community builds…" (Ctrl+F; searches titles, classes and
-  ascendancies) and **Share current build**. Left column: **Browse** and **My shared builds**,
+  sign-in. The header has "Search community builds…" (Ctrl+F; searches titles, classes,
+  ascendancies and main skills) and **Share current build**. Left column: **Browse** and **My shared builds**,
   "Filter" (patch, class and ascendancy dropdowns; the patch list shows each patch's build count, and the
-  x clears all three) and "Tags" (click one
-  to filter, again to clear). Middle: builds with votes and last update; the sort dropdown has
+  x clears all three), "Tags" (click one
+  to filter, again to clear), then build contents like poe.ninja: **Main skill**, **Main skill
+  supports**, **Skills**, **Spirit skills** (PoE2), **Unique items**, **Keystones**, **Notable
+  passives**, **Anoints** and **Weapons**. Each lists the most common values among the builds the
+  current filters show, with the share of builds as a bar and a percentage. Click a value to filter,
+  again to clear; **Show all** lists every value with a "Find in…" box, and the x clears that group.
+  Several values in one group must all be in a build, except Main skill and Weapons, where any of them
+  matches. Up to 20 values at once. Active values show as chips above the list (click to remove).
+  Middle: builds with main skill, votes and last update; the sort dropdown has
   **Newest**, **Most votes** and **Recently updated**; **Load more** at the end. Right: the
   selected build's author, patch, tags, the stats the uploader's PoB saved (opening the build
-  recalculates them), notes and versions, with **Open build** (replaces the open build, asking
+  recalculates them), "In this build" (its main skill, skills, uniques, passives and weapons as
+  chips; click one to filter by it), notes and versions, with **Open build** (replaces the open build, asking
   first if it has unsaved changes), the vote button, **Copy code**, in PoE2 **.build file…** (saves
   the build for the game's Build Planner without opening it, credited to its author) and
   **Report**. Your own
@@ -61,7 +69,8 @@ the tree.
 - **Share current build** asks for a title, up to five tags and notes, then **Publish**. There
   is no league to pick: PoB builds don't record one, so each build is listed under its patch,
   taken from the passive tree version it uses (0.5, or 3.26 Ruthless for a Ruthless tree).
-  Replacing the build updates its patch. Sharing, voting and reporting use the Path of Exile sign-in from Import →
+  Replacing the build updates its patch and its contents. Publishing reads the contents filters
+  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in from Import →
   Character; there is no separate community account. Signing out of Path of Exile also ends the
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and

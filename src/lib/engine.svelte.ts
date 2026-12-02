@@ -338,6 +338,8 @@ export interface CommunityBuild {
   ascendancy: string | null;
   title: string;
   tags: string[];
+  main_skill: string | null;
+  weapon: string | null;
   author: string;
   votes: number;
   imports: number;
@@ -351,9 +353,43 @@ export interface CommunityBuild {
   hidden?: boolean;
 }
 
+export type FacetKey = "main_skill" | "supports" | "skills" | "spirit" | "keystones" | "notables" | "anoints" | "uniques" | "weapon";
+export const FACET_KEYS: FacetKey[] = ["main_skill", "supports", "skills", "spirit", "uniques", "keystones", "notables", "anoints", "weapon"];
+
+export interface CommunityFacets {
+  main_skill: string | null;
+  weapon: string | null;
+  supports: string[];
+  skills: string[];
+  spirit: string[];
+  keystones: string[];
+  notables: string[];
+  anoints: string[];
+  uniques: string[];
+}
+
+export interface CommunityFacetsInput {
+  mainSkill: string | null;
+  supports: string[];
+  skills: string[];
+  spirit: string[];
+  keystones: { name: string; node: number | null }[];
+  notables: { name: string; node: number | null }[];
+  anoints: string[];
+  uniques: string[];
+  weapon: string | null;
+}
+
+export interface CommunityFacetCounts {
+  total: number;
+  totals: Partial<Record<FacetKey, number>>;
+  facets: Record<FacetKey, { value: string; count: number }[]>;
+}
+
 export interface CommunityDetail extends CommunityBuild {
   notes: string;
   revisions: { rev: number; code_hash: string; level: number | null; created_at: string }[];
+  facets: CommunityFacets;
 }
 
 export interface CommunityMeta {
@@ -374,6 +410,7 @@ export interface CommunityQuery {
   author?: string;
   sort?: CommunitySort;
   page?: number;
+  facets?: Partial<Record<FacetKey, string[]>>;
 }
 
 export interface CommunityDraft {
@@ -382,9 +419,10 @@ export interface CommunityDraft {
   notes: string;
   tags: string[];
   code: string;
+  facets?: CommunityFacetsInput;
 }
 
-export type CommunityChanges = Partial<Pick<CommunityDraft, "title" | "notes" | "tags" | "code">>;
+export type CommunityChanges = Partial<Pick<CommunityDraft, "title" | "notes" | "tags" | "code" | "facets">>;
 
 export function communityGameBuild(code: string, name: string, author?: string): Promise<{ files: GameBuildExport[] }> {
   return invoke<{ files: GameBuildExport[] }>("community_game_build", { code, name, author: author ?? null });
@@ -417,13 +455,17 @@ async function communityCall<T>(method: string, path: string, opts: { body?: unk
 
 function communityQuery(q: CommunityQuery): string {
   const params = new URLSearchParams();
-  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "" && v !== null) params.set(k, String(v));
+  const { facets, ...rest } = q;
+  for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== "" && v !== null) params.set(k, String(v));
+  for (const [k, values] of Object.entries(facets ?? {})) for (const v of values ?? []) params.append(k, v);
   return params.toString();
 }
 
 export const communityApi = {
   meta: () => communityCall<CommunityMeta>("GET", "/v1/meta"),
   list: (q: CommunityQuery) => communityCall<{ builds: CommunityBuild[]; page: number; more: boolean }>("GET", `/v1/builds?${communityQuery(q)}`),
+  facets: (q: CommunityQuery) =>
+    communityCall<CommunityFacetCounts>("GET", `/v1/builds/facets?${communityQuery({ ...q, page: undefined, sort: undefined })}`),
   /** `fresh` changes the URL so Cloudflare's cached copy is skipped. */
   detail: (slug: string, fresh = false) =>
     communityCall<CommunityDetail>("GET", `/v1/builds/${encodeURIComponent(slug)}${fresh ? `?v=${Date.now()}` : ""}`),
@@ -1961,6 +2003,7 @@ export const engine = {
   loadBuildFile: (path: string) => call<BuildInfo>("load_build_file", { path }),
   saveBuildXml: () => call<{ xml: string; fileModified: number | null; unsaved: boolean }>("save_build_xml"),
   saveBuildCode: () => call<{ code: string }>("save_build_code"),
+  communityFacets: () => call<CommunityFacetsInput>("community_facets"),
   saveBuildFile: (path?: string) => call<SavedBuildFile>("save_build_file", { path, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),

@@ -12896,6 +12896,74 @@ M.build_summary = function()
 	return out
 end
 
+M.community_facets = function()
+	ensureBuild()
+	local summary = M.build_summary()
+	local out = {
+		mainSkill = summary.mainSkill,
+		supports = array({}),
+		skills = array({}),
+		spirit = array({}),
+		keystones = array({}),
+		notables = array({}),
+		anoints = array({}),
+		uniques = array({}),
+		weapon = null,
+	}
+	local seen = {}
+	local function add(kind, value)
+		if type(value) ~= "string" or value == "" or seen[kind .. "\0" .. value] then return end
+		seen[kind .. "\0" .. value] = true
+		out[kind][#out[kind] + 1] = value
+	end
+	-- Item-granted skills and weapon attacks come with the gear, so they are not what the build plays.
+	for _, s in ipairs(summary.skills) do
+		if s.enabled and s.press ~= "granted" and s.granted == null and not s.duplicateOf then
+			add("skills", s.skill)
+			if IS_POE2 and (s.press == "persistent" or s.press == "meta") then add("spirit", s.skill) end
+		end
+	end
+	local main = build.skillsTab.socketGroupList[build.mainSocketGroup]
+	for _, gem in ipairs(main and main.gemList or {}) do
+		local gd = gem.gemData
+		if gem.enabled ~= false and gd and gd.grantedEffect and gd.grantedEffect.support and not gemUtil.unsupported(main, gem) then
+			add("supports", gd.name or gem.nameSpec)
+		end
+	end
+	local keystoneNode, notables = {}, {}
+	for id, node in pairs(build.spec.allocNodes) do
+		if node.type == "Keystone" then keystoneNode[node.dn] = id end
+		if node.type == "Notable" and not node.ascendancyName and node.dn and not seen["notable\0" .. node.dn] then
+			seen["notable\0" .. node.dn] = true
+			notables[#notables + 1] = { name = node.dn, node = id }
+		end
+	end
+	table.sort(notables, function(a, b) return a.name < b.name end)
+	for _, n in ipairs(notables) do out.notables[#out.notables + 1] = n end
+	for _, name in ipairs(summary.keystones) do
+		out.keystones[#out.keystones + 1] = { name = name, node = keystoneNode[name] or null }
+	end
+	local amuletSlot = build.itemsTab.slots["Amulet"]
+	local amulet = amuletSlot and build.itemsTab.items[amuletSlot.selItemId or 0]
+	for _, name in ipairs(amulet and build.itemsTab:getAnoint(amulet) or {}) do add("anoints", name) end
+	for _, slot in ipairs(build.itemsTab.orderedSlots) do
+		local item = not slot.inactive and (not slot.nodeId or build.spec.allocNodes[slot.nodeId]) and build.itemsTab.items[slot.selItemId or 0]
+		if item and (item.rarity == "UNIQUE" or item.rarity == "RELIC") then add("uniques", item.title or item.name) end
+	end
+	local function weaponType(slotName)
+		local slot = build.itemsTab.slots[slotName]
+		local item = slot and build.itemsTab.items[slot.selItemId or 0]
+		return item and item.base and item.base.type or nil
+	end
+	local w1, w2 = weaponType("Weapon 1"), weaponType("Weapon 2")
+	if w1 and w2 then
+		out.weapon = w1 .. " / " .. w2
+	elseif w1 or w2 then
+		out.weapon = w1 or w2
+	end
+	return out
+end
+
 M.sanity_check = function()
 	ensureBuild()
 	local o = build.calcsTab.mainOutput or {}

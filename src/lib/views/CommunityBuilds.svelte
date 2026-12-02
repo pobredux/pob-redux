@@ -9,8 +9,11 @@
     listGameBuilds,
     writeTextFile,
     CommunityError,
+    FACET_KEYS,
     type CommunityBuild,
+    type CommunityFacets,
     type CommunitySort,
+    type FacetKey,
   } from "$lib/engine.svelte";
   import { community, communityMessage } from "$lib/state/community.svelte";
   import { build } from "$lib/state/build.svelte";
@@ -34,6 +37,21 @@
   } = $props();
 
   const MAX_TAGS = 5;
+  const MAX_FACET_VALUES = 20;
+  const FACET_SHOWN = 6;
+  const DETAIL_SHOWN = 12;
+  const SINGLE_FACETS: FacetKey[] = ["main_skill", "weapon"];
+  const FACET_LABEL: Record<FacetKey, () => string> = {
+    main_skill: m.community_facet_main_skill,
+    supports: m.community_facet_supports,
+    skills: m.community_facet_skills,
+    spirit: m.community_facet_spirit,
+    uniques: m.community_facet_uniques,
+    keystones: m.community_facet_keystones,
+    notables: m.community_facet_notables,
+    anoints: m.community_facet_anoints,
+    weapon: m.community_facet_weapon,
+  };
 
   let flash = $state<string | null>(null);
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -55,6 +73,9 @@
   let notes = $state("");
   let reporting = $state(false);
   let reason = $state("");
+  let expanded = $state<Partial<Record<FacetKey, boolean>>>({});
+  let facetFind = $state<Partial<Record<FacetKey, string>>>({});
+  let detailOpen = $state<FacetKey[]>([]);
 
   onMount(() => void community.open());
 
@@ -86,6 +107,49 @@
   const active = $derived(community.selecting ?? sel?.slug);
   const own = $derived(sel ? community.owns(sel.slug) : false);
   const voted = $derived(sel ? community.voted.includes(sel.slug) : false);
+  const total = $derived(community.counts?.total ?? 0);
+
+  const facetGroups = $derived(
+    FACET_KEYS.map((key) => {
+      const counted = community.counts?.facets[key] ?? [];
+      const picked = community.facets[key] ?? [];
+      const values = [...picked.filter((v) => !counted.some((c) => c.value === v)).map((value) => ({ value, count: 0 })), ...counted];
+      const find = (facetFind[key] ?? "").trim().toLowerCase();
+      const matched = find ? values.filter((v) => v.value.toLowerCase().includes(find)) : values;
+      const open = !!expanded[key];
+      const shown = open ? matched : matched.filter((v, i) => i < FACET_SHOWN || picked.includes(v.value));
+      return { key, values, shown, open, total: community.counts?.totals?.[key] ?? total };
+    }).filter((g) => g.values.length > 0),
+  );
+
+  function facetList(f: CommunityFacets, key: FacetKey): string[] {
+    const v = f[key];
+    return Array.isArray(v) ? v : v ? [v] : [];
+  }
+
+  const detailFacets = $derived(
+    sel?.facets ? FACET_KEYS.map((key) => ({ key, values: facetList(sel.facets, key) })).filter((g) => g.values.length > 0) : [],
+  );
+
+  function percent(count: number, of: number) {
+    if (!of || !count) return "0%";
+    const p = (count / of) * 100;
+    return p < 1 ? "<1%" : `${Math.round(p)}%`;
+  }
+
+  function pickFacet(key: FacetKey, value: string) {
+    community.view = "browse";
+    if (!community.hasFacet(key, value) && community.facetsFull) {
+      say(m.community_facet_limit({ count: MAX_FACET_VALUES }));
+      return;
+    }
+    community.toggleFacet(key, value);
+  }
+
+  function toggleExpanded(key: FacetKey) {
+    expanded = { ...expanded, [key]: !expanded[key] };
+    if (!expanded[key]) facetFind = { ...facetFind, [key]: "" };
+  }
 
   function pickPatch(p: string) {
     community.view = "browse";
@@ -125,6 +189,7 @@
     panel = "detail";
     reporting = false;
     error = null;
+    detailOpen = [];
     void community.select(b.slug);
   }
 
@@ -223,6 +288,14 @@
     return r.code;
   }
 
+  async function openFacets() {
+    try {
+      return await engine.communityFacets();
+    } catch {
+      return undefined;
+    }
+  }
+
   function startShare() {
     panel = "share";
     error = null;
@@ -251,7 +324,7 @@
     duplicate = null;
     await run("publish", async () => {
       try {
-        await community.publish({ game: game.current, title, notes, tags, code: await openCode() });
+        await community.publish({ game: game.current, title, notes, tags, code: await openCode(), facets: await openFacets() });
         panel = "detail";
         say(m.community_published());
       } catch (e) {
@@ -286,7 +359,7 @@
     const b = sel;
     if (!b) return;
     await run("replace", async () => {
-      await community.update(b.slug, { code: await openCode() });
+      await community.update(b.slug, { code: await openCode(), facets: await openFacets() });
       say(m.community_updated());
     });
   }
@@ -463,6 +536,51 @@
       {/if}
     </div>
   </section>
+
+  {#if !community.counts && community.countsLoading}
+    {#each [0, 1] as g (g)}
+      <section class="rsec" aria-hidden="true">
+        <span class="skel fskelhead"></span>
+        {#each [86, 70, 58, 44] as w, i (i)}<span class="skel fskel" style:width="{w}%"></span>{/each}
+      </section>
+    {/each}
+  {/if}
+  {#each facetGroups as g (g.key)}
+    {@const label = FACET_LABEL[g.key]()}
+    <section class="rsec" class:stale={community.countsLoading} aria-label={label}>
+      <div class="rhead">
+        <span class="label" title={SINGLE_FACETS.includes(g.key) ? m.community_facet_any() : m.community_facet_all()}>{label}</span>
+        {#if community.facets[g.key]?.length}
+          <span class="ricons">
+            <button class="ibtn" title={m.community_facet_clear({ facet: label })} aria-label={m.community_facet_clear({ facet: label })} onclick={() => community.clearFacet(g.key)}
+              ><Icon name="x" size={12} /></button
+            >
+          </span>
+        {/if}
+      </div>
+      {#if g.open && g.values.length > FACET_SHOWN}
+        <input class="input fsearch" placeholder={m.community_facet_find({ facet: label })} aria-label={m.community_facet_find({ facet: label })} bind:value={facetFind[g.key]} />
+      {/if}
+      {#each g.shown as v (v.value)}
+        {@const on = community.hasFacet(g.key, v.value)}
+        {@const share = percent(v.count, g.total)}
+        <button
+          class="fval"
+          class:on
+          aria-pressed={on}
+          style:--pct={g.total ? `${(v.count / g.total) * 100}%` : "0%"}
+          title={m.community_facet_count({ value: v.value, count: v.count, total: g.total })}
+          onclick={() => pickFacet(g.key, v.value)}
+        >
+          <span class="fname">{v.value}</span><span class="num fpct">{share}</span>
+        </button>
+      {/each}
+      {#if g.open && g.shown.length === 0}<span class="dim small fnone">{m.community_facet_none()}</span>{/if}
+      {#if g.values.length > FACET_SHOWN}
+        <button class="fmore" onclick={() => toggleExpanded(g.key)}>{g.open ? m.community_facet_show_less() : m.community_facet_show_all({ count: g.values.length })}</button>
+      {/if}
+    </section>
+  {/each}
 </nav>
 
 <section class="main" aria-label={m.builds_community()}>
@@ -479,6 +597,17 @@
     {/if}
     {#if refreshing}<span class="lbar" role="progressbar" aria-label={m.community_loading()}></span>{/if}
   </div>
+  {#if community.view === "browse" && community.facetCount}
+    <div class="fbar" role="group" aria-label={m.community_active_filters()}>
+      {#each FACET_KEYS as key (key)}
+        {#each community.facets[key] ?? [] as v (v)}
+          <button class="chip on fchip" title={m.community_facet_remove({ value: v })} aria-label={m.community_facet_remove({ value: v })} onclick={() => community.toggleFacet(key, v)}>
+            <span class="dim">{FACET_LABEL[key]()}</span><span class="fchipv">{v}</span><Icon name="x" size={10} />
+          </button>
+        {/each}
+      {/each}
+    </div>
+  {/if}
   <div class="list scroll-hint" class:stale={refreshing} aria-busy={listBusy} {@attach scrollHint}>
     <div class="thead label">
       <span class="tname">{m.builds_col_build()}</span>
@@ -495,7 +624,9 @@
             <span class="ntext">
               <span class="nname"><span class="ntrunc">{b.title}</span>{#if b.hidden}<span class="mark warn">{m.community_hidden_mark()}</span>{/if}</span>
               <span class="sub"
-                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span><span class="dim">{` · ${m.builds_level({ level: b.level ?? "?" })} · ${b.author} · ${m.community_patch_short({ patch: b.patch_name })}`}</span></span
+                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span>{#if b.main_skill}<span class="skill">{` · ${b.main_skill}`}</span>{/if}<span class="dim"
+                  >{` · ${m.builds_level({ level: b.level ?? "?" })} · ${b.author} · ${m.community_patch_short({ patch: b.patch_name })}`}</span
+                ></span
               >
             </span>
           </button>
@@ -633,6 +764,26 @@
       </div>
     {/if}
     {#if error}<div class="err"><span>{error}</span></div>{/if}
+    {#if detailFacets.length}
+      <div class="contents">
+        <span class="label">{m.community_contents()}</span>
+        {#each detailFacets as g (g.key)}
+          {@const open = detailOpen.includes(g.key)}
+          <div class="fgroup">
+            <span class="dim small">{FACET_LABEL[g.key]()}</span>
+            <div class="chips">
+              {#each open ? g.values : g.values.slice(0, DETAIL_SHOWN) as v (v)}
+                {@const on = community.hasFacet(g.key, v)}
+                <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: v }) : m.community_facet_add({ value: v })} onclick={() => pickFacet(g.key, v)}>{v}</button>
+              {/each}
+              {#if !open && g.values.length > DETAIL_SHOWN}
+                <button class="chip more" onclick={() => (detailOpen = [...detailOpen, g.key])}>{m.community_facet_more({ count: g.values.length - DETAIL_SHOWN })}</button>
+              {/if}
+            </div>
+          </div>
+        {/each}
+      </div>
+    {/if}
     {#if sel.notes}
       <div class="notes">
         <span class="label">{m.community_notes()}</span>
@@ -815,6 +966,122 @@
     align-items: center;
     cursor: default;
   }
+  .chip.more {
+    border-style: dashed;
+  }
+  .rsec.stale {
+    opacity: 0.6;
+    transition: opacity 120ms linear;
+  }
+  .fsearch {
+    width: 100%;
+    box-sizing: border-box;
+    height: 24px;
+    margin: 0 0 4px;
+    font-size: var(--fs-xs);
+  }
+  .fval {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: linear-gradient(to right, var(--bg-2) var(--pct), transparent var(--pct));
+    color: var(--fg-1);
+    font: inherit;
+    font-size: var(--fs-xs);
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .fval:hover {
+    background: linear-gradient(to right, var(--bg-active) var(--pct), var(--bg-hover) var(--pct));
+    color: var(--fg-0);
+  }
+  .fval.on {
+    background: linear-gradient(to right, var(--bg-active) var(--pct), var(--bg-hover) var(--pct));
+    box-shadow: inset 2px 0 0 var(--fg-1);
+    color: var(--fg-0);
+  }
+  .fname {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .fpct {
+    flex: none;
+    color: var(--fg-2);
+  }
+  .fval.on .fpct {
+    color: var(--fg-1);
+  }
+  .fmore {
+    appearance: none;
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 2px 6px;
+    border: 0;
+    background: none;
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-xs);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .fmore:hover {
+    color: var(--fg-0);
+  }
+  .fnone {
+    padding: 2px 6px;
+  }
+  .skel.fskelhead {
+    width: 45%;
+    margin: 4px 6px 10px;
+  }
+  .skel.fskel {
+    height: 16px;
+    margin: 4px 0;
+  }
+  .fbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .fchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .fchipv {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sub .skill {
+    color: var(--fg-1);
+  }
+  .contents {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fgroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .fgroup .chips {
+    padding: 0;
+  }
   .main {
     display: flex;
     flex-direction: column;
@@ -974,6 +1241,9 @@
     overflow-y: auto;
     border-left: 1px solid var(--line-0);
     background: var(--bg-1);
+  }
+  .details > * {
+    flex: none;
   }
   .dhead {
     display: flex;
