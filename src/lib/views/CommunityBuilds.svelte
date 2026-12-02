@@ -1,7 +1,17 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, communityPatchName, CommunityError, type CommunityBuild, type CommunitySort } from "$lib/engine.svelte";
+  import { save } from "@tauri-apps/plugin-dialog";
+  import {
+    engine,
+    communityGameBuild,
+    communityPatchName,
+    listGameBuilds,
+    writeTextFile,
+    CommunityError,
+    type CommunityBuild,
+    type CommunitySort,
+  } from "$lib/engine.svelte";
   import { community, communityMessage } from "$lib/state/community.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
@@ -33,7 +43,7 @@
     flashTimer = setTimeout(() => (flash = null), 2500);
   }
 
-  type Action = "open" | "copy" | "vote" | "publish" | "save" | "replace" | "delete" | "report";
+  type Action = "open" | "copy" | "planner" | "vote" | "publish" | "save" | "replace" | "delete" | "report";
 
   let panel = $state<"detail" | "share" | "edit">("detail");
   let pending = $state<Action | null>(null);
@@ -178,6 +188,26 @@
     void run("copy", async () => {
       await writeText(await community.code(b.code_hash));
       say(m.community_code_copied());
+    });
+  }
+
+  async function saveBuildFile() {
+    const b = sel;
+    if (!b) return;
+    let dir = "";
+    try {
+      dir = (await listGameBuilds(localStorage.getItem("pob-redux:planner-dir") || undefined)).dir;
+    } catch {}
+    const name = b.title.replace(/[\\/:*?"<>|]/g, "").trim() || "build";
+    const picked = await save({ defaultPath: dir ? `${dir}/${name}.build` : `${name}.build`, filters: [{ name: "Game Build Planner", extensions: ["build"] }] });
+    if (!picked) return;
+    const target = /\.build$/i.test(picked) ? picked : `${picked}.build`;
+    await run("planner", async () => {
+      const r = await communityGameBuild(await community.code(b.code_hash), b.title, b.author.replace(/#\d+$/, ""));
+      const f = r.files[0];
+      if (!f) throw new Error(m.community_build_file_failed());
+      await writeTextFile(target, f.json);
+      say(m.import_saved_build_file({ passives: f.passives, skills: f.skills, gear: f.gear }));
     });
   }
 
@@ -566,6 +596,11 @@
       <button class="btn" onclick={copyCode} disabled={busy}>
         {#if pending === "copy"}<Spinner />{:else}<Icon name="copy" size={13} />{/if}{m.community_copy_code()}
       </button>
+      {#if sel.game === "poe2"}
+        <button class="btn" onclick={saveBuildFile} disabled={busy} title={m.community_build_file_title()}>
+          {#if pending === "planner"}<Spinner />{m.community_saving()}{:else}<Icon name="arrow-square-out" size={13} />{m.import_export_planner()}{/if}
+        </button>
+      {/if}
       {#if !own}
         <button class="btn ghost" onclick={() => (reporting = !reporting)} disabled={busy}>{m.community_report()}</button>
       {/if}

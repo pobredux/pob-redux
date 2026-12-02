@@ -45,6 +45,11 @@ impl EnginePool {
         self.size
     }
 
+    /// A new engine on the pool's PoB that is not a worker, so one-off work cannot change a worker's build mid-scan.
+    pub fn spare(&self) -> EngineHandle {
+        EngineHandle::spawn(self.cfg.clone())
+    }
+
     /// Spawn every worker now; boots run concurrently on their own threads.
     pub fn warm(&self) {
         let mut ws = self.workers.lock().unwrap();

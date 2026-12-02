@@ -1731,6 +1731,8 @@
   "community_unvote": "Remove your vote",
   "community_vote_own": "You cannot vote for your own build",
   "community_copy_code": "Copy code",
+  "community_build_file_title": "Save this build for the game's Build Planner without opening it",
+  "community_build_file_failed": "Path of Building made no .build file for this build.",
   "community_code_copied": "Build code copied.",
   "community_report": "Report",
   "community_report_reason": "What is wrong with this build?",

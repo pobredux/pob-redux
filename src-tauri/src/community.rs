@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, State};
 
 use crate::ggg::GggState;
+use crate::AppState;
 
 const API: &str = "https://api.pobredux.com";
 const UA: &str = concat!("pob-redux/", env!("CARGO_PKG_VERSION"));
@@ -167,6 +168,19 @@ pub async fn community_call(
     }
     let token = session_token(&app, &state, &ggg, true).await?;
     send(&client, &method, &path, Some(&token), body.as_ref()).await
+}
+
+/// Build Planner files for a PoB code, made on a spare engine so the open build and its undo history stay as they are.
+#[tauri::command]
+pub async fn community_game_build(state: State<'_, AppState>, code: String, name: String, author: Option<String>) -> Result<Value, String> {
+    let engine = state.pool().spare();
+    tauri::async_runtime::spawn_blocking(move || {
+        engine.wait_ready().map_err(|e| e.to_string())?;
+        engine.call("load_build_code", json!({ "code": code, "name": name })).map_err(|e| e.to_string())?;
+        engine.call("export_game_build", json!({ "mode": "current", "author": author })).map(|o| o.result).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Ends the server session and forgets it, so a sign-out or another account never posts as the old one.

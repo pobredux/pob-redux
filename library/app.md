@@ -53,7 +53,9 @@ the tree.
   **Newest**, **Most votes** and **Recently updated**; **Load more** at the end. Right: the
   selected build's author, patch, tags, the stats the uploader's PoB saved (opening the build
   recalculates them), notes and versions, with **Open build** (replaces the open build, asking
-  first if it has unsaved changes), the vote button, **Copy code** and **Report**. Your own
+  first if it has unsaved changes), the vote button, **Copy code**, in PoE2 **.build file…** (saves
+  the build for the game's Build Planner without opening it, credited to its author) and
+  **Report**. Your own
   builds also show **Replace with current build** (adds a new version), **Edit details** and
   **Delete**.
 - **Share current build** asks for a title, up to five tags and notes, then **Publish**. There

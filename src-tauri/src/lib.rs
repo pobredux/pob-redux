@@ -1414,6 +1414,7 @@ pub fn run() {
             ggg::ggg_linked_character,
             ggg::ggg_trade_request,
             community::community_call,
+            community::community_game_build,
             save_game_build_files,
             share_build_code,
             set_game_build_meta,

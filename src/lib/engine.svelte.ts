@@ -386,6 +386,10 @@ export interface CommunityDraft {
 
 export type CommunityChanges = Partial<Pick<CommunityDraft, "title" | "notes" | "tags" | "code">>;
 
+export function communityGameBuild(code: string, name: string, author?: string): Promise<{ files: GameBuildExport[] }> {
+  return invoke<{ files: GameBuildExport[] }>("community_game_build", { code, name, author: author ?? null });
+}
+
 /** The label the API gives a tree version: `3_26_ruthless` is "3.26 Ruthless". */
 export function communityPatchName(treeVersion: string): string {
   const [major, minor, ...variants] = treeVersion.split("_");
