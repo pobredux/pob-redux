@@ -1174,7 +1174,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-width: 760px;
+    max-width: 800px;
   }
   .gcols,
   .gem {
