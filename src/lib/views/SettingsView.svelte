@@ -138,7 +138,7 @@
   const modelLabel = (x: VoiceModel) =>
     [`${WHISPER_NAMES[x.id.replace(/\.en$/, "")] ?? x.id}, ${x.english ? m.voice_english_only() : m.voice_any_language()}`, modelSize(x), x.installed ? m.voice_downloaded() : ""]
       .filter(Boolean)
-      .join(" · ");
+      .join(", ");
   const speechLanguages = $derived([
     { value: "auto", label: m.voice_language_auto() },
     ...(voice.status?.languages ?? [])
@@ -231,7 +231,7 @@
     <div class="ptitle">
       <h1>{title}</h1>
       {#if status}
-        <span class="badge" class:mono={!tone}>
+        <span class="badge" class:num={!tone}>
           {#if tone}<span class="bdot {tone}" aria-hidden="true"></span>{/if}
           {status}
         </span>
@@ -251,7 +251,6 @@
         {#if s.tone === "ok" || s.tone === "warn"}<span class="ndot {s.tone}" aria-hidden="true"></span>{/if}
       </button>
     {/each}
-    <button class="btn sm ghost back" onclick={close}>{m.common_close()} <kbd>Esc</kbd></button>
   </nav>
 
   <div class="sbody scroll-hint" {@attach scrollHint} bind:this={scroller}>
@@ -702,7 +701,7 @@
                 {/each}
               </select>
               {#if voice.progress !== null}
-                <span class="dim mono">{m.voice_downloading({ pct: voice.progress })}</span>
+                <span class="dim num">{m.voice_downloading({ pct: voice.progress })}</span>
               {:else if voice.current?.installed}
                 <button class="btn sm ghost" disabled={voice.phase !== "idle"} onclick={() => voice.remove()}>{m.provider_remove()}</button>
               {:else}
@@ -772,7 +771,7 @@
                 {#if handsfree.tts?.installed}
                   <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
                 {:else if handsfree.progress !== null}
-                  <span class="dim mono">{m.voice_downloading({ pct: handsfree.progress })}</span>
+                  <span class="dim num">{m.voice_downloading({ pct: handsfree.progress })}</span>
                 {:else}
                   <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
                 {/if}
@@ -818,7 +817,7 @@
             </span>
             <div class="row">
               {#if appUpdate.phase === "available"}
-                <span>{m.update_available()} <span class="mono" style:color="var(--ok)">{appUpdate.version}</span> {m.update_available_suffix()}</span>
+                <span>{m.update_available()} <span class="num" style:color="var(--ok)">{appUpdate.version}</span> {m.update_available_suffix()}</span>
                 {#if appUpdate.method === "self"}
                   <button class="btn sm" onclick={() => appUpdate.install()}>{m.update_install()}</button>
                 {:else if appUpdate.method === "aur"}
@@ -828,17 +827,17 @@
                 {/if}
               {:else if appUpdate.phase === "downloading"}
                 <span class="dim">
-                  {m.update_downloading()} <span class="mono">{appUpdate.version}</span>
-                  {#if appUpdate.progress !== null}<span class="mono">{appUpdate.progress}%</span>{/if}
+                  {m.update_downloading()} <span class="num">{appUpdate.version}</span>
+                  {#if appUpdate.progress !== null}<span class="num">{appUpdate.progress}%</span>{/if}
                 </span>
               {:else if appUpdate.phase === "ready"}
-                <span class="mono" style:color="var(--ok)">{m.settings_version_ready({ version: appUpdate.version ?? "" })}</span>
+                <span style:color="var(--ok)">{m.settings_version_ready({ version: appUpdate.version ?? "" })}</span>
                 <button class="btn sm" onclick={() => appUpdate.restart()}>{m.update_restart()}</button>
               {:else}
                 {#if appUpdate.phase === "checking"}
                   <span class="dim">{m.settings_version_checking()}</span>
                 {:else if appUpdate.phase === "error"}
-                  <span class="mono" style:color="var(--bad)" title={appUpdate.error}>{m.settings_version_failed()}</span>
+                  <span style:color="var(--bad)" title={appUpdate.error}>{m.settings_version_failed()}</span>
                 {:else if checked}
                   <span class="dim">{m.settings_version_current()}</span>
                 {/if}
@@ -967,10 +966,6 @@
   }
   .ndot.warn {
     background: var(--warn);
-  }
-  .back {
-    margin-top: auto;
-    align-self: flex-start;
   }
   .sbody {
     position: relative;
@@ -1259,7 +1254,7 @@
   .hint {
     display: block;
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     max-width: 600px;
     margin-top: 2px;
   }

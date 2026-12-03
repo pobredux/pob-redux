@@ -137,6 +137,6 @@
   }
   .num {
     color: var(--fg-1);
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
 </style>

@@ -206,6 +206,7 @@
   "boot_pob_dir": "Directorio del programa PoB:",
   "boot_pob_dir_missing": "(no encontrado)",
   "boot_run_sync": "Instala Path of Building con este comando y luego reinicia:",
+  "boot_reinstall": "Reinstala PoB Redux para restaurar sus archivos de Path of Building y vuelve a iniciarlo.",
   "welcome_title": "Bienvenido",
   "welcome_question": "¿Para qué juego estás creando la build?",
   "welcome_hint": "Cada juego usa su propio Path of Building. Puedes cambiar en cualquier momento desde la barra de título.",
@@ -483,7 +484,7 @@
   "sidebar_ascendancy_none": "Ninguna",
   "sidebar_second_ascendancy": "Segunda ascendencia",
   "sidebar_level": "Nivel",
-  "sidebar_level_auto": "auto",
+  "sidebar_level_auto": "Auto",
   "sidebar_level_auto_on": "El nivel sigue a los puntos gastados (modo Auto de PoB). Haz clic para pasar a Manual.",
   "sidebar_level_auto_off": "Deducir el nivel de los puntos gastados, como hace el modo Auto de PoB",
   "sidebar_points": "Puntos",
@@ -559,7 +560,7 @@
   "provider_not_installed": "no instalado",
   "provider_not_signed_in": "sin sesión iniciada",
   "provider_not_working": "no funciona",
-  "provider_install_link": "Cómo instalar {name} →",
+  "provider_install_link": "Cómo instalar {name}",
   "provider_check_again": "Comprobar de nuevo",
   "settings_assistant": "Asistente",
   "settings_assistant_desc": "De dónde proceden las respuestas del asistente. Los agentes de código se ejecutan en este equipo con tu propio plan; Ollama ejecuta un modelo localmente.",
@@ -569,7 +570,7 @@
   "assistant_changes": "Cambios",
   "assistant_status_local": "Se ejecuta en este equipo",
   "assistant_status_no_address": "Sin dirección",
-  "assistant_status_signed_in": "Sesión iniciada · {account}",
+  "assistant_status_signed_in": "Sesión iniciada: {account}",
   "assistant_status_signed_in_plain": "Sesión iniciada",
   "assistant_status_installed": "Instalado",
   "assistant_status_missing": "No instalado",
@@ -611,7 +612,7 @@
   "provider_replace_key": "Reemplazar clave…",
   "provider_paste_key": "Pegar clave de API…",
   "provider_remove": "Quitar",
-  "provider_get_key": "Obtener una clave →",
+  "provider_get_key": "Obtener una clave",
   "provider_base_hint": "URL base. Déjalo en blanco para usar el valor por defecto ({base}).",
   "provider_server_hint": "URL base del servidor, normalmente terminada en /v1. Por ejemplo, http://localhost:4000/v1 para LiteLLM o http://localhost:1234/v1 para LM Studio.",
   "provider_key_optional": "Opcional. Añade una si el servidor o un proxy delante de él pide una clave.",
@@ -680,6 +681,8 @@
   "party_advanced": "Avanzado",
   "party_advanced_title": "Mostrar y editar los búferes procesados sin formato",
   "party_no_build": "Carga primero una build.",
+  "party_empty": "Aún no hay bonificaciones de grupo. Importa arriba una build de apoyo para añadir sus auras, maldiciones y bonificaciones.",
+  "party_box_none": "Ninguno",
   "party_box_auras": "Auras",
   "party_box_auras_hint": "Las auras con mayor efecto tienen prioridad",
   "party_values_note": "Los valores incluyen el efecto de cada beneficio, antes de tus propios modificadores de efecto de beneficios. Avanzado muestra las líneas sin formato que lee Path of Building.",
@@ -703,7 +706,7 @@
   "config_filter": "Filtrar opciones…",
   "config_collapse_all": "Contraer todo",
   "config_expand_all": "Expandir todo",
-  "config_set_count": "{count} definidas",
+  "config_set_count": "{count} de {total} definidas",
   "config_no_match": "Ninguna opción coincide con el filtro.",
   "config_relevant_only": "Solo relevantes",
   "config_relevant_only_title": "Ocultar opciones que PoB considera irrelevantes para las habilidades y el equipo de esta build (las opciones definidas se muestran siempre)",
@@ -721,7 +724,7 @@
   "config_browser_title": "Explorador de modificadores",
   "config_browser_search": "Buscar modificadores del árbol y de objetos…",
   "config_browser_none": "No se encontraron modificadores coincidentes",
-  "config_browser_more": "{count} más — busca para acotar",
+  "config_browser_more": "{count} más. Busca para acotar la lista.",
   "common_open": "Abrir",
   "common_stop": "Detener",
   "trader_title": "Comerciante",
@@ -943,7 +946,7 @@
   "compare_col_change": "Cambio",
   "compare_fallback_label": "Comparación",
   "compare_same_numbers": "Las dos builds producen los mismos números.",
-  "compare_passives_allocated": "{className} · pasivas asignadas",
+  "compare_passives_allocated": "{className}: pasivas asignadas",
   "compare_only_yours": "Solo en la tuya",
   "compare_only_theirs": "Solo en la suya",
   "compare_gained": "pasivas que asigna y tú no",
@@ -1055,7 +1058,6 @@
   "opt_review": "Revisión",
   "opt_disclaimer_title": "Mejor esfuerzo",
   "opt_disclaimer": "El optimizador realiza una búsqueda orientativa y seguimos mejorándolo. Puede pasar por alto opciones mejores o sobrevalorar un cambio. Comprueba cada sugerencia en tu build antes de conservarla.",
-  "opt_sanity_counts": "alta · media · baja",
   "opt_sev_high": "alta",
   "opt_sev_medium": "media",
   "opt_sev_low": "baja",
@@ -1115,8 +1117,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "{count} objeto · {seconds}s",
-        "countPlural=*": "{count} objetos · {seconds}s"
+        "countPlural=one": "{count} objeto, {seconds}s",
+        "countPlural=*": "{count} objetos, {seconds}s"
       }
     }
   ],
@@ -1128,7 +1130,7 @@
   "opt_applied": "Aplicado",
   "opt_apply": "Aplicar",
   "opt_look_for": "Buscar",
-  "opt_implicit": "· implícito",
+  "opt_implicit": "implícito",
   "opt_carried": "Conservar del objeto anterior",
   "opt_needs": "requiere",
   "opt_req_str": "{value} fue.",
@@ -1164,25 +1166,31 @@
   "opt_scanning": "Escaneando…",
   "opt_scan": "Escanear",
   "opt_notables_only": "solo notables",
-  "opt_points_unspent": "puntos sin gastar",
+  "opt_points_unspent": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} punto sin gastar", "countPlural=*": "{count} puntos sin gastar" }
+    }
+  ],
   "opt_plan": "Planificar",
   "opt_plan_budget_title": "Cuántos puntos de pasiva gastar",
   "opt_plan_points": "puntos",
   "opt_planning": "Planificando…",
-  "opt_plan_header": "Plan ·",
-  "opt_plan_points_label": "puntos ·",
+  "opt_plan_header": "Plan:",
+  "opt_plan_points_label": "puntos,",
   "opt_plan_stale": "el árbol cambió, vuelve a planificar",
   "opt_allocate_all": "Asignar todo",
   "opt_plan_none": "Ningún nodo a {budget} puntos o menos aumenta {stat}.",
   "opt_point_one": "punto",
   "opt_point_many": "puntos",
-  "opt_best_to_add": "Mejores para añadir · {stat} por punto",
+  "opt_best_to_add": "Mejores para añadir: {stat} por punto",
   "opt_scan_stale": "el árbol cambió, vuelve a escanear",
-  "opt_per_point": "por punto ·",
+  "opt_per_point": "por punto,",
   "opt_to_reach": "para llegar",
   "opt_allocate": "Asignar",
   "opt_weakest": "Asignados que menos aportan",
-  "opt_if_removed": "al quitarlo ·",
+  "opt_if_removed": "al quitarlo,",
   "opt_depend_on_it": "dependen de él",
   "opt_cluster": "Joyas de clúster",
   "opt_cluster_run": "Buscar joyas de clúster",
@@ -1200,8 +1208,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": "{count} joya · {seconds}s",
-        "countPlural=*": "{count} joyas · {seconds}s"
+        "countPlural=one": "{count} joya, {seconds}s",
+        "countPlural=*": "{count} joyas, {seconds}s"
       }
     }
   ],
@@ -1211,7 +1219,7 @@
   "opt_cluster_path": "con el camino hasta el engarce",
   "opt_cluster_also": "Misma ganancia con",
   "chat_resize": "Cambiar el tamaño del panel del asistente",
-  "chat_resize_title": "Arrastra para redimensionar · doble clic para restablecer",
+  "chat_resize_title": "Arrastra para redimensionar. Doble clic para restablecer",
   "chat_title": "Asistente",
   "chat_poe1_beta": "Beta de PoE1",
   "chat_poe1_beta_title": "El asistente de PoE1 es nuevo. Su biblioteca y sus consejos se verifican con el PoB de PoE1 y nuestro corpus de builds de PoE1, pero se ha probado menos que el de PoE2. Comprueba sus sugerencias en la aplicación antes de conservarlas.",
@@ -1345,7 +1353,7 @@
   "tree_ascendancy_title": "Centrar en el anillo de ascendencia, donde se gastan sus 8 puntos (a)",
   "tree_ascendancy_none": "Elige primero una ascendencia: haz clic en el retrato de la clase en la pestaña Resumen",
   "tree_fit": "Ajustar",
-  "tree_fit_title": "Ajustar todo el árbol",
+  "tree_fit_title": "Ajustar todo el árbol (f)",
   "tree_undo": "Deshacer",
   "tree_undo_title": "Deshacer (Ctrl+Z)",
   "tree_redo": "Rehacer",
@@ -1368,7 +1376,7 @@
   "tree_report": "Informe",
   "tree_power_scoring": "puntuando…",
   "tree_power_note_title": "Tiempo en puntuar cada nodo elegible y cuántos motores compartieron el trabajo",
-  "tree_power_counts": "{count} nodos · {seconds}s",
+  "tree_power_counts": "{count} nodos, {seconds}s",
   "tree_power_elapsed": [
     {
       "declarations": [
@@ -1380,20 +1388,21 @@
         "enginesPlural"
       ],
       "match": {
-        "enginesPlural=one": "{ms} ms · {engines} motor",
-        "enginesPlural=*": "{ms} ms · {engines} motores"
+        "enginesPlural=one": "{ms} ms, {engines} motor",
+        "enginesPlural=*": "{ms} ms, {engines} motores"
       }
     }
   ],
-  "tree_power_elapsed_one": "{ms} ms · 1 motor",
+  "tree_power_elapsed_one": "{ms} ms, 1 motor",
   "tree_url_placeholder": "https://www.pathofexile.com/passive-skill-tree/…",
   "tree_import": "Importar",
   "tree_copied": "Copiado al portapapeles",
   "tree_dock_bottom": "Acoplar barra de herramientas abajo",
   "tree_dock_top": "Acoplar barra de herramientas arriba",
-  "tree_weapon_set_badge": "Asignando en el set de armas {set} · Alt + rueda para cambiar",
+  "tree_weapon_set_badge": "Asignando en el set de armas {set}. Alt + rueda para cambiar",
   "tree_assets_missing_before": "Arte del árbol no encontrado: ejecuta",
   "tree_assets_missing_after": ". Mostrando esquema.",
+  "tree_assets_missing": "Arte del árbol no encontrado. Mostrando esquema.",
   "download_tree_art": "Descargando arte del árbol de pasivas",
   "download_game_data": "Descargando datos de joyas atemporales",
   "download_once": "La aplicación descarga esto una sola vez. Las actualizaciones posteriores solo descargan lo que ha cambiado.",
@@ -1436,13 +1445,10 @@
   "tree_connect_path": "Conectar un camino antes",
   "tree_reset_and_switch": "Restablecer árbol y cambiar",
   "tree_socketed": "Engarzado:",
-  "tree_in_weapon_set": "set de armas {set}",
-  "tree_allocated": "asignado",
+  "tree_in_weapon_set": "Set de armas {set}",
   "tree_granted_by": "Otorgado por:",
   "tree_anoint": "Unción:",
   "tree_granted_unknown": "un objeto",
-  "tree_click_removes": "clic quita {count}",
-  "tree_click_to_remove": "clic para quitar",
   "tree_keywords_hint": "Mantén Alt para leer las palabras clave",
   "tree_keywords_pin_hint": "Haz clic en una palabra clave para fijarla",
   "tab_window_open": "Abrir en una ventana nueva",
@@ -1452,8 +1458,6 @@
   "tab_window_torn_title": "{tab} está en su propia ventana. Haz clic para mostrarla.",
   "tab_window_menu": "Pestaña",
   "tab_window_loading": "Cargando…",
-  "tree_right_click_switch": " · clic derecho para cambiar",
-  "tree_right_click_effect": " · clic derecho para cambiar efecto",
   "tree_point_cost": [
     {
       "declarations": [
@@ -1469,9 +1473,6 @@
       }
     }
   ],
-  "tree_tracing": "trazando · clic para asignar camino",
-  "tree_choose_effect": "clic para elegir un efecto",
-  "tree_click_allocate": "clic para asignar · mantén Mayús para trazar",
   "common_edit": "Editar",
   "common_create": "Crear",
   "common_search": "Buscar…",
@@ -1507,7 +1508,7 @@
   "items_copy_augments": "Copiar engarces equipados",
   "items_rune_sockets": "Engarces de runas",
   "items_rune_number": "Runa {index}",
-  "items_empty_socket": "— engarce vacío —",
+  "items_empty_socket": "Engarce vacío",
   "items_variants": "Variantes",
   "items_variant_number": "Variante {index}",
   "items_prefix_number": "Prefijo {index}",
@@ -1573,7 +1574,7 @@
   "items_in_build": "Objetos en la build",
   "items_resize_equipment": "Cambiar el tamaño de la columna de equipamiento",
   "items_resize_lists": "Cambiar el tamaño de las listas de objetos",
-  "items_resize_title": "Arrastra para redimensionar · doble clic para restablecer",
+  "items_resize_title": "Arrastra para redimensionar. Doble clic para restablecer",
   "items_equip": "Equipar",
   "items_equip_in": "Equipar en {slot}",
   "items_slot_on": "{slot} está activa. PoB cuenta su efecto. Haz clic para desactivarla.",
@@ -1590,13 +1591,13 @@
   "items_buy_similar_title": "Buscar en el sitio de comercio objetos como este",
   "items_back_to_database": "Volver a la base de datos",
   "items_prefixes": "Prefijos",
-  "items_empty_prefix": "— prefijo vacío —",
+  "items_empty_prefix": "Prefijo vacío",
   "items_suffixes": "Sufijos",
-  "items_empty_suffix": "— sufijo vacío —",
+  "items_empty_suffix": "Sufijo vacío",
   "items_runes": "Runas",
   "items_modify": "Modificar",
   "items_enchant": "Encantar…",
-  "items_corrupted_modify": "Corrupto — modificar…",
+  "items_corrupted_modify": "Modificar corrupción…",
   "items_corrupt": "Corromper…",
   "items_add_to_shared": "Añadir a compartidos",
   "items_find_upgrades": "Buscar mejoras en comercio…",
@@ -1618,11 +1619,11 @@
   "items_crucible_node": "Nodo {index}",
   "items_crucible_node_empty": "Nodo {index}: vacío",
   "items_cluster": "Joya de clúster",
-  "items_cluster_default": "— por defecto —",
+  "items_cluster_default": "Por defecto",
   "items_cluster_passives": "Pasivas",
   "items_cluster_passives_title": "Cuántas pasivas añade la joya",
   "items_catalyst": "Catalizador",
-  "items_catalyst_none": "— sin catalizador —",
+  "items_catalyst_none": "Sin catalizador",
   "items_catalyst_named": "Catalizador {name}",
   "items_catalyst_quality_title": "% de calidad de catalizador",
   "items_db_uniques": "Únicos",
@@ -1654,7 +1655,7 @@
   "items_anoint_fallback": "unción",
   "items_corrupt_title": "Corromper objeto",
   "items_implicit_n": "Implícito {index}",
-  "items_implicit_none": "— ninguno —",
+  "items_implicit_none": "Ninguno",
   "items_roll_ranges": "Rangos de tirada (0.78–1.22)",
   "items_corrupt_implicits": "Corromper con implícitos",
   "items_corrupt_ranges": "Corromper recalculando rangos",
@@ -1769,7 +1770,7 @@
   "import_moba_planner_warning": "Abrir uno aquí pierde cualquier nodo del árbol al que el autor no haya conectado un camino desde el inicio de la clase.",
   "import_moba_folder_fallback": "la carpeta BuildPlanner",
   "import_moba_save_all": "Guardar todos",
-  "import_moba_variant": "{passives} pasivas · {skills} habilidades",
+  "import_moba_variant": "{passives} pasivas, {skills} habilidades",
   "import_moba_open_here": "abrir aquí",
   "import_maxroll_dialog": "Guía de Maxroll",
   "import_maxroll": "Maxroll",
@@ -1803,7 +1804,7 @@
   "import_renamed_to": "Renombrado a {name}",
   "import_author_set": "Autor establecido como {name}",
   "import_author_cleared": "Autor borrado",
-  "import_saved_build_file": ".build guardado — {passives} pasivas, {skills} habilidades, {gear} sugerencias de equipo",
+  "import_saved_build_file": ".build guardado: {passives} pasivas, {skills} habilidades, {gear} sugerencias de equipo",
   "import_saved_build_files": "{count} archivos .build guardados",
   "import_planner_dialog": "Guardar en el planificador de builds del juego",
   "import_planner_mode_current": "Este equipamiento",
@@ -1852,7 +1853,7 @@
   "import_export_failed": "Exportación: {error}",
   "import_moved_to": "Movido a {folder}",
   "import_deleted": "{name} eliminado",
-  "import_autosave_restored": "Autoguardado restaurado — usa Guardar para escribirlo en disco",
+  "import_autosave_restored": "Autoguardado restaurado. Usa Guardar para escribirlo en disco.",
   "import_copied": "{what} copiado",
   "import_what_link": "Enlace",
   "import_what_code": "Código",
@@ -1888,8 +1889,8 @@
         "countPlural"
       ],
       "match": {
-        "countPlural=one": " — {count} problema (ver Notas)",
-        "countPlural=*": " — {count} problemas (ver Notas)"
+        "countPlural=one": ", {count} problema (ver Notas)",
+        "countPlural=*": ", {count} problemas (ver Notas)"
       }
     }
   ],
@@ -1921,6 +1922,6 @@
   "chat_stopped_early": "El modelo se detuvo antes de tiempo ({reason}).",
   "chat_paused_steps": "Pausado tras {steps} pasos de herramientas sin terminar.",
   "items_empty_slot": "Vacío",
-  "items_equipment_hint": "Pasa el ratón para inspeccionar · Haz clic para editar",
+  "items_equipment_hint": "Pasa el ratón para inspeccionar. Haz clic para editar",
   "items_assigned_gems": "Gemas asignadas"
 }

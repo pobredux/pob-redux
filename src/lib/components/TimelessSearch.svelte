@@ -430,11 +430,10 @@
     align-items: baseline;
     gap: 8px;
     padding: 6px 10px;
-    font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
     color: var(--fg-2);
     border-bottom: 1px solid var(--line-0);
+    font-weight: 600;
   }
   .shead .small {
     margin-left: auto;

@@ -6,7 +6,7 @@
 {#if appUpdate.showBanner}
   <div class="banner" role="status">
     {#if appUpdate.phase === "available"}
-      <span class="txt">{m.update_available()} <span class="mono">{appUpdate.version}</span> {m.update_available_suffix()}</span>
+      <span class="txt">{m.update_available()} <span class="num">{appUpdate.version}</span> {m.update_available_suffix()}</span>
       {#if appUpdate.method === "self"}
         <button class="btn sm" onclick={() => appUpdate.install()}>{m.update_install()}</button>
       {:else if appUpdate.method === "aur"}
@@ -17,8 +17,8 @@
       <button class="btn sm ghost" onclick={() => appUpdate.dismiss()}>{m.update_later()}</button>
     {:else if appUpdate.phase === "downloading"}
       <span class="txt">
-        {m.update_downloading()} <span class="mono">{appUpdate.version}</span>
-        {#if appUpdate.progress !== null}<span class="mono">{appUpdate.progress}%</span>{/if}
+        {m.update_downloading()} <span class="num">{appUpdate.version}</span>
+        {#if appUpdate.progress !== null}<span class="num">{appUpdate.progress}%</span>{/if}
       </span>
       <div class="bar"><div class="fill" style:width="{appUpdate.progress ?? 15}%" class:idle={appUpdate.progress === null}></div></div>
     {:else if appUpdate.phase === "ready"}

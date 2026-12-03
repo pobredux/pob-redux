@@ -185,7 +185,7 @@
     border-bottom: 0;
   }
   .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     text-align: right;
     padding-right: 0;
     padding-left: 10px;

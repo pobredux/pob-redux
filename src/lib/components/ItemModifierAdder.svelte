@@ -71,7 +71,7 @@
 {:else}
   <input class="input" aria-label={m.items_search_modifiers()} placeholder={m.common_search()} bind:value={query} />
   <select class="select" aria-label={implicit ? m.items_new_implicit() : m.items_new_modifier()} bind:value={option} disabled={loading}>
-    {#each options as opt (opt.id)}<option value={opt.id}>{opt.label}{opt.level ? ` · ${m.items_mod_level({ level: opt.level })}` : ""}</option>{/each}
+    {#each options as opt (opt.id)}<option value={opt.id}>{opt.label}{opt.level ? ` (${m.items_mod_level({ level: opt.level })})` : ""}</option>{/each}
   </select>
   <span class="dim">{loading ? m.items_mod_loading() : m.items_mod_count({ shown: options.length, total })}</span>
 {/if}

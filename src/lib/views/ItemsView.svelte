@@ -1240,7 +1240,7 @@
     <div class="modal">
       <div class="panel dialog">
         <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
-        <textarea class="textarea" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
+        <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
         {#if editError}<div class="err small">{editError}</div>{/if}
         <div class="actions">
           {#if editItemId != null}
@@ -1313,7 +1313,7 @@
   }
   .wset .set1,
   .wset .set2 {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-weight: 600;
   }
   .set1 {
@@ -1327,11 +1327,9 @@
     justify-content: space-between;
     align-items: baseline;
     padding: 10px 12px 4px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--fg-3);
+    color: var(--fg-2);
   }
   .modrow {
     display: flex;
@@ -1455,8 +1453,7 @@
     background: var(--bg-2);
   }
   .item.sel {
-    background: var(--bg-2);
-    box-shadow: inset 2px 0 0 var(--fg-0);
+    background: var(--bg-active);
   }
   .iname {
     appearance: none;
@@ -1539,10 +1536,8 @@
     border: 0;
     background: none;
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: var(--cursor-pointer, pointer);

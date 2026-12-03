@@ -190,7 +190,7 @@
               <div class="crucsel">
                 <SearchSelect
                   value={crucible.selected[i] ?? ""}
-                  options={[{ value: "", label: m.items_crucible_node_empty({ index: i + 1 }) }, ...options.map((o) => ({ value: o.id, label: `T${o.tier} · ${o.label}` }))]}
+                  options={[{ value: "", label: m.items_crucible_node_empty({ index: i + 1 }) }, ...options.map((o) => ({ value: o.id, label: `T${o.tier}: ${o.label}` }))]}
                   label={m.items_crucible_node({ index: i + 1 })}
                   onchange={(id) => setCrucible(i, id)}
                 />

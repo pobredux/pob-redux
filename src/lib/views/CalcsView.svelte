@@ -22,6 +22,7 @@
   import { CHARGE_COLOURS, ROW_COLOURS } from "$lib/calc-colours";
   import { m } from "$lib/paraglide/messages";
   import { formatNumber } from "$lib/i18n/format";
+  import { wheelX } from "$lib/wheel-x";
 
   let actor = $state<"player" | "minion">("player");
 
@@ -466,18 +467,19 @@
   <div class="body">
       <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
         {#if effects.length > 0}
-          <div class="effectbar" role="list">
+          <div class="effectbar" role="list" {@attach wheelX}>
             {#each effects as effect (`${effect.kind}:${effect.name}`)}
               <div
                 class="effect"
                 class:debuff={effect.kind === "debuff"}
+                class:named={!effectArt[effect.artName]}
                 role="listitem"
                 title={effect.count != null ? `${effect.name} (${effect.count})` : effect.name}
               >
                 {#if effectArt[effect.artName]}
                   <img src={effectArt[effect.artName]} alt={effect.name} />
                 {:else}
-                  <span class="sigil" aria-label={effect.name}>{effectInitials(effect.name)}</span>
+                  <span class="ename">{effect.name}</span>
                 {/if}
                 {#if effect.count != null}
                   <span class="effectcount">{effect.count}</span>
@@ -591,9 +593,9 @@
                                   disabled={!cell.hasBreakdown}
                                   title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(cell.text) : undefined}
                                   style:grid-column={span ? `${i + 2} / -1` : null}
-                                  onmouseenter={(e) => cell.hasBreakdown && showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)} · ${calcLabel(row.label ?? "")}`), false)}
+                                  onmouseenter={(e) => cell.hasBreakdown && showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
                                   onmouseleave={leaveBreakdown}
-                                  onclick={(e) => showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)} · ${calcLabel(row.label ?? "")}`), true)}
+                                  onclick={(e) => showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true)}
                                 >
                                   <span class="ct">
                                     {#if cell.text}
@@ -679,10 +681,8 @@
     border: 0;
     background: none;
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     cursor: var(--cursor-pointer, pointer);
     padding: 2px 6px;
     border-radius: 3px;
@@ -710,10 +710,6 @@
     flex-direction: column;
     gap: 14px;
     padding: 14px;
-    scrollbar-width: none;
-  }
-  .cards::-webkit-scrollbar {
-    display: none;
   }
   .sectiongrid {
     position: relative;
@@ -742,7 +738,6 @@
     color: var(--fg-2);
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0.09em;
     line-height: 1;
   }
   .section-title::before,
@@ -800,6 +795,26 @@
   .effect.debuff {
     --effect-accent: var(--bad);
     --effect-art-border: var(--bad);
+  }
+  .effect.named {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 160px;
+    display: grid;
+    place-items: center;
+    padding: 0 10px;
+  }
+  .ename {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: var(--fg-0);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
   }
   .effect img,
   .sigil {
@@ -920,10 +935,8 @@
   }
   .stat-hero-label {
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   .stat-hero.pinned .stat-hero-label {
     max-width: calc(100% - 18px);
@@ -952,7 +965,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    padding: 8px 12px 4px;
+    padding: 8px 12px 4px 14px;
     margin-top: 6px;
     border-top: 1px solid var(--line-0);
   }
@@ -980,10 +993,8 @@
       inset 0 0 7px var(--bg-0);
   }
   .sublabel {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   /* One grid per subsection, so a table's columns line up across its rows as PoB draws them. */
@@ -992,7 +1003,7 @@
     grid-template-columns: minmax(130px, max-content) minmax(0, 1fr);
     column-gap: 8px;
     align-items: baseline;
-    padding: 6px 12px 8px;
+    padding: 6px 12px 8px 14px;
     font-size: var(--fs-sm);
     line-height: 1.5;
   }

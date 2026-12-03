@@ -11,6 +11,7 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import { goTo, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
   import { isTextField, shortcutKey } from "$lib/keys";
+  import { wheelX } from "$lib/wheel-x";
   import { m } from "$lib/paraglide/messages";
 
   import LogoMark from "$lib/components/LogoMark.svelte";
@@ -158,12 +159,6 @@
       }
     };
     window.addEventListener("keydown", onKey);
-    const onWheel = (e: WheelEvent) => {
-      if (!tabsEl || tabsEl.scrollWidth <= tabsEl.clientWidth || !e.deltaY) return;
-      tabsEl.scrollLeft += e.deltaY;
-      e.preventDefault();
-    };
-    tabsEl?.addEventListener("wheel", onWheel, { passive: false });
     const width = (el: HTMLElement | null) => el?.getBoundingClientRect().width ?? 0;
     const fit = new ResizeObserver(() => {
       const room = width(tabsEl) + width(spacerEl);
@@ -173,7 +168,6 @@
     for (const el of [measureEl, tabsEl, spacerEl]) if (el) fit.observe(el);
     return () => {
       fit.disconnect();
-      tabsEl?.removeEventListener("wheel", onWheel);
       un.then((f) => f());
       window.removeEventListener("keydown", onKey);
     };
@@ -183,7 +177,7 @@
 <header class="titlebar" data-tauri-drag-region>
   <div class="brand" class:wide={!ui.sidebarCollapsed} data-tauri-drag-region>
     <LogoMark class="mark" />
-    <span class="name">PoB <span class="thin">Redux</span></span>
+    <span class="name">PoB <span class="redux">Redux</span></span>
     <button
       class="sb"
       class:on={!ui.sidebarCollapsed}
@@ -213,7 +207,7 @@
   </div>
 
 
-  <div class="tabs" class:compact role="tablist" bind:this={tabsEl}>
+  <div class="tabs" class:compact role="tablist" bind:this={tabsEl} {@attach wheelX}>
     {#each tabs as t (t.id)}
       <button
         role="tab"
@@ -341,13 +335,12 @@
   }
   .name {
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--fg-0);
   }
-  .thin {
-    font-weight: 400;
+  .redux {
     color: var(--fg-2);
   }
   .game {
@@ -365,9 +358,8 @@
     background-position: right 6px center;
     border-color: transparent;
     color: var(--fg-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
   }
   .gsel:hover:not(:disabled) {
     background-color: var(--bg-hover);
@@ -385,11 +377,7 @@
     align-items: stretch;
     min-width: 0;
     overflow-x: auto;
-    scrollbar-width: none;
     -webkit-app-region: no-drag;
-  }
-  .tabs::-webkit-scrollbar {
-    display: none;
   }
   .tab {
     flex: none;

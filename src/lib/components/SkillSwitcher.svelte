@@ -45,7 +45,7 @@
   const part = $derived(mainSkill?.parts?.[(mainSkill.part ?? 1) - 1]?.name);
   const title = $derived(mainSkill?.name ?? (mainGroup ? groupLabel(mainGroup) : m.sidebar_no_skills()));
   const detail = $derived(
-    [mainGroup && bare(groupLabel(mainGroup)), statSet, part].filter((x): x is string => !!x && x !== title).join(" · ") || m.sidebar_main_skill(),
+    [mainGroup && bare(groupLabel(mainGroup)), statSet, part].filter((x): x is string => !!x && x !== title).join(", ") || m.sidebar_main_skill(),
   );
 
   const skillSections = $derived.by(() => {
@@ -185,7 +185,7 @@
   const minionDetail = $derived(
     emptyLibrary
       ? beastLibrary ? m.sidebar_manage_beasts() : m.sidebar_manage_spectres()
-      : [minion?.name, minion ? minionSet?.title : null].filter((x): x is string => !!x && x !== minionTitle).join(" · ") || m.sidebar_minion(),
+      : [minion?.name, minion ? minionSet?.title : null].filter((x): x is string => !!x && x !== minionTitle).join(", ") || m.sidebar_minion(),
   );
 
   let libraryOpen = $state(false);

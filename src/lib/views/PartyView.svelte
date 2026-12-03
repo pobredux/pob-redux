@@ -130,6 +130,8 @@
   <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("party")}>
     {#if !party}
       <div class="dim small pad">{m.party_no_build()}</div>
+    {:else if !advanced && boxes.every((b) => isEmpty(b.kind))}
+      <p class="empty">{m.party_empty()}</p>
     {:else}
       {#if !advanced}<p class="dim small note">{m.party_values_note()}</p>{/if}
       <div class="cols">
@@ -151,11 +153,11 @@
                 onchange={(e) => build.run(() => engine.setPartyText(b.kind, (e.target as HTMLTextAreaElement).value))}
               ></textarea>
             {:else if isEmpty(b.kind)}
-              <div class="bsimple dim">—</div>
+              <div class="bsimple dim">{m.party_box_none()}</div>
             {:else}
               <div class="bsimple">
                 {#if b.kind === "curses" && d.curseLimit !== null}
-                  <div class="kv"><span class="dim">{m.party_curse_limit()}</span><span class="mono">{d.curseLimit}</span></div>
+                  <div class="kv"><span class="dim">{m.party_curse_limit()}</span><span class="num">{d.curseLimit}</span></div>
                 {/if}
                 {#if buffs}
                   {#each buffs as buff (buff.group + buff.name)}
@@ -163,7 +165,7 @@
                     <div class="buff">
                       <div class="bname">
                         <span>{buff.name}</span>
-                        {#if buff.effect}<span class="mono dim">{Number(buff.effect.toFixed(1))}%</span>{/if}
+                        {#if buff.effect}<span class="num dim">{Number(buff.effect.toFixed(1))}%</span>{/if}
                         {#if buff.group === "extraAura"}<span class="tag">{m.party_extra_effects()}</span>{/if}
                         {#if buff.group === "AuraDebuff"}<span class="tag">{m.party_on_enemies()}</span>{/if}
                         {#if buff.isMark}<span class="tag">{m.party_mark()}</span>{/if}
@@ -173,7 +175,7 @@
                   {/each}
                 {:else if b.kind === "partyMemberStats"}
                   {#each d.memberStats as s (s.name)}
-                    <div class="kv"><span class="dim">{words(s.name)}</span><span class="mono">{Number(s.value.toFixed(2))}</span></div>
+                    <div class="kv"><span class="dim">{words(s.name)}</span><span class="num">{Number(s.value.toFixed(2))}</span></div>
                   {/each}
                   {#each d.memberFlags as f (f)}<div class="bline">{words(f)}</div>{/each}
                 {:else if b.kind === "enemyConditions"}
@@ -261,10 +263,8 @@
     border-bottom: 1px solid var(--line-0);
   }
   .blabel {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   .bsimple {
@@ -329,6 +329,7 @@
   }
   .bedit:focus {
     outline: none;
+    box-shadow: inset 0 0 0 1px var(--focus);
   }
   .small {
     font-size: var(--fs-xs);
@@ -336,5 +337,12 @@
   .pad {
     padding: 10px 12px;
     max-width: 76ch;
+  }
+  .empty {
+    margin: 0;
+    padding: 40px 16px;
+    max-width: 60ch;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
   }
 </style>

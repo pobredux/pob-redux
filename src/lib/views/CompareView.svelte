@@ -222,7 +222,7 @@
       {#if entries.length}
         <select class="select sm cmp" value={active} onchange={(e) => pick(Number((e.target as HTMLSelectElement).value))} disabled={busy}>
           {#each entries as e (e.index)}
-            <option value={e.index}>{e.label}{e.className ? ` · ${e.ascendClassName ?? e.className} ${e.level}` : ""}</option>
+            <option value={e.index}>{e.label}{e.className ? ` (${e.ascendClassName ?? e.className} ${e.level})` : ""}</option>
           {/each}
         </select>
         <button class="btn sm ghost" onclick={() => drop(active)} disabled={busy} title={m.compare_remove_title()}>{m.compare_remove()}</button>
@@ -282,7 +282,7 @@
         <span class="olabel">{m.compare_their_loadout()}</span>
         <select class="select sm" value={loadouts.theirs.specs.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ spec: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.specs as s (s.index)}
-            <option value={s.index}>{stripPobText(s.title)} · {s.nodes}</option>
+            <option value={s.index}>{stripPobText(s.title)} ({s.nodes})</option>
           {/each}
         </select>
         <select class="select sm" value={loadouts.theirs.itemSets.find((s) => s.active)?.id ?? 0} onchange={(e) => setLoadout({ itemSet: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
@@ -574,11 +574,10 @@
     padding: 3px 6px;
   }
   .thead {
-    font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
     color: var(--fg-2);
     border-bottom: 1px solid var(--line-0);
+    font-weight: 600;
   }
   .srow:hover {
     background: var(--bg-hover);

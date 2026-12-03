@@ -24,5 +24,5 @@
 <style>
   img { display: none; width: 100%; height: 100%; object-fit: contain; }
   img.loaded { display: block; }
-  .fallback { font-size: 10px; line-height: 1.25; color: var(--fg-2); overflow-wrap: anywhere; }
+  .fallback { font-size: clamp(9px, 26cqi, var(--fs-2xs)); line-height: 1.25; color: var(--fg-2); overflow-wrap: anywhere; }
 </style>

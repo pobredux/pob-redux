@@ -208,10 +208,8 @@
     display: none;
   }
   .auto {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   .auto.on {
     color: var(--ok);

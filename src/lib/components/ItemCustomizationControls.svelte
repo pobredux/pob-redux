@@ -18,7 +18,7 @@
   let changingAffix = $state(false);
   const controlsBusy = $derived(busy || changingAffix);
   const runeOptions = $derived(
-    data.runes.options.map((opt) => ({ value: opt.name, label: opt.name === "None" ? m.items_empty_socket() : `${opt.name} · ${opt.label ?? opt.lines[0] ?? ""}` })),
+    data.runes.options.map((opt) => ({ value: opt.name, label: opt.name === "None" ? m.items_empty_socket() : `${opt.name}: ${opt.label ?? opt.lines[0] ?? ""}` })),
   );
 
   function beginAffixChange(): boolean {

@@ -1300,12 +1300,11 @@
     border: 0;
     border-radius: var(--r-2);
     font: inherit;
-    font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
     color: var(--fg-2);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
+    font-weight: 600;
   }
   .shead[aria-expanded="true"] {
     border-bottom: 1px solid var(--line-0);

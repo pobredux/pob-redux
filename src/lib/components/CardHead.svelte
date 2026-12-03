@@ -88,10 +88,8 @@
   }
   .cardname {
     flex: 1 0 auto;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-md);
     font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
   }
   .cardsum {
     min-width: 0;

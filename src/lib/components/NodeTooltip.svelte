@@ -75,7 +75,7 @@
   {#if grant}
     <div class="tip-stat">
       <span class="dim">{m.tree_granted_by()}</span>
-      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ?? m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim"> ({grant.slot})</span>{/if}
+      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ?? m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim">{` (${grant.slot})`}</span>{/if}
     </div>
   {/if}
   {#each override?.stats?.length ? override.stats : node.stats as s}
@@ -255,7 +255,7 @@
     margin-top: 8px;
     padding-top: 6px;
     border-top: 1px solid var(--line-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-xs);
     line-height: 1.45;
   }

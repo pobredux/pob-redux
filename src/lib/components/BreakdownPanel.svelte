@@ -147,7 +147,7 @@
   .tl.formula {
     padding-left: 8px;
     color: var(--fg-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
   .tl.note {
     margin-top: 3px;
@@ -173,7 +173,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-2xs);
   }
   th {
@@ -183,9 +183,7 @@
     background: var(--bg-3);
     color: var(--fg-0);
     font-family: var(--font-ui);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-weight: 600;
     text-align: left;
     white-space: nowrap;
   }
@@ -224,7 +222,7 @@
   .tfoot {
     margin-top: 7px;
     padding: 7px 9px;
-    border-left: 2px solid var(--line-2);
+    border-radius: var(--r-1);
     background: var(--bg-2);
     color: var(--fg-2);
     white-space: pre-wrap;

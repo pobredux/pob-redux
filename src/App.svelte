@@ -108,7 +108,7 @@
             <pre class="mono small selectable">{status.message}</pre>
             <div class="dim small">
               {m.boot_pob_dir()} <span class="mono">{status.pob_root || m.boot_pob_dir_missing()}</span><br />
-              {m.boot_run_sync()} <span class="mono">bun run sync</span>
+              {#if import.meta.env.DEV}{m.boot_run_sync()} <span class="mono">bun run sync</span>{:else}{m.boot_reinstall()}{/if}
             </div>
           </div>
         </div>

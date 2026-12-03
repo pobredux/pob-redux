@@ -150,7 +150,7 @@
   "sidebar_ascendancy_none": "Keine",
   "sidebar_second_ascendancy": "Zweite Aufstiegsklasse",
   "sidebar_level": "Stufe",
-  "sidebar_level_auto": "auto",
+  "sidebar_level_auto": "Auto",
   "sidebar_level_auto_on": "Die Stufe folgt den vergebenen Punkten (Auto-Modus von PoB). Für Manuell klicken.",
   "sidebar_level_auto_off": "Die Stufe aus den vergebenen Punkten ableiten, wie im Auto-Modus von PoB",
   "sidebar_points": "Punkte",

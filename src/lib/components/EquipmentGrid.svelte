@@ -155,13 +155,13 @@
   .gear { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3px; background: none; border: 0; color: var(--fg-2); cursor: var(--cursor-pointer, pointer); }
   .gear:disabled { cursor: var(--cursor-arrow, default); }
   .cell:not(.occupied):has(.gear:enabled):hover { border-color: var(--line-2); background: var(--bg-1); }
-  .cell:not(.occupied):hover .gear:enabled .empty { opacity: 0.9; }
+  .cell:not(.occupied):hover .gear:enabled .empty { color: var(--fg-1); }
   .cell.targeted { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
   .gear:focus-visible, .gem:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
-  .empty { font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; opacity: 0.55; }
+  .empty { font-size: clamp(9px, 26cqi, var(--fs-2xs)); line-height: 1.2; color: var(--fg-3); }
   .ghost { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6%; pointer-events: none; }
   .ghost :global(img) { opacity: 0.14; filter: grayscale(1); transition: opacity 120ms; }
-  .ghost :global(.fallback) { font-size: 9px; opacity: 0.55; }
+  .cell .ghost :global(.fallback) { overflow-wrap: normal; color: var(--fg-3); }
   .cell:hover .ghost :global(img), .cell.targeted .ghost :global(img) { opacity: 0.3; }
   .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-1) 85%, transparent); color: var(--fg-2); pointer-events: none; }
   .cell:hover .plus, .cell.targeted .plus { color: var(--fg-0); border-color: var(--fg-2); }
@@ -187,5 +187,5 @@
   .gem.disabled { opacity: 0.45; }
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
-  .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: 10px; color: var(--fg-3); }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
 </style>

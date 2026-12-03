@@ -90,6 +90,8 @@
   ]);
 
   const sevClass: Record<string, string> = { high: "bad", medium: "warn", low: "low" };
+  const sevLabel = $derived<Record<string, string>>({ high: m.opt_sev_high(), medium: m.opt_sev_medium(), low: m.opt_sev_low() });
+  const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   /** An implicit as a shopping-list line: the roll range dropped, one line only. */
   const plainImplicit = (s: string) =>
@@ -124,8 +126,10 @@
     <div class="head">
       <span class="title">{m.opt_review()}</span>
       {#if sanity}
-        <span class="dim small">
-          <span class="mono">{sanity.high}</span> {m.opt_sev_high()} · <span class="mono">{sanity.medium}</span> {m.opt_sev_medium()} · <span class="mono">{sanity.low}</span> {m.opt_sev_low()}
+        <span class="counts dim small">
+          {#each [["high", sanity.high], ["medium", sanity.medium], ["low", sanity.low]] as const as [sev, count] (sev)}
+            <span class="count"><span class="sev {sevClass[sev]}" aria-hidden="true"></span><span class="num">{count}</span> {sevLabel[sev]}</span>
+          {/each}
         </span>
       {/if}
     </div>
@@ -133,14 +137,14 @@
       <div class="dim small pad">{m.opt_open_build()}</div>
     {:else if summary}
       <div class="facts">
-        <div class="fact" title={m.opt_active_title()}><span class="k">{m.opt_active()}</span><span class="v mono">{summary.activeSkills}</span></div>
-        <div class="fact" title={m.opt_automatic_title()}><span class="k">{m.opt_automatic()}</span><span class="v mono">{summary.persistentSkills + summary.triggerSkills + summary.metaSkills}</span></div>
-        <div class="fact" title={m.opt_points_title({ level: summary.characterLevel })}><span class="k">{m.opt_points()}</span><span class="v mono">{summary.passivePointsSpent}<span class="dim"> / {summary.pointsAvailableMin === summary.pointsAvailableMax ? summary.pointsAvailableMax : `${summary.pointsAvailableMin}–${summary.pointsAvailableMax}`}</span></span></div>
+        <div class="fact" title={m.opt_active_title()}><span class="k">{m.opt_active()}</span><span class="v num">{summary.activeSkills}</span></div>
+        <div class="fact" title={m.opt_automatic_title()}><span class="k">{m.opt_automatic()}</span><span class="v num">{summary.persistentSkills + summary.triggerSkills + summary.metaSkills}</span></div>
+        <div class="fact" title={m.opt_points_title({ level: summary.characterLevel })}><span class="k">{m.opt_points()}</span><span class="v num">{summary.passivePointsSpent}<span class="dim">{` / ${summary.pointsAvailableMin === summary.pointsAvailableMax ? summary.pointsAvailableMax : `${summary.pointsAvailableMin}–${summary.pointsAvailableMax}`}`}</span></span></div>
         {#if game.isPoe2}
-          <div class="fact" title={m.opt_spirit_title()}><span class="k">{m.opt_spirit()}</span><span class="v mono">{summary.spiritReserved}<span class="dim"> / {summary.spirit}</span></span></div>
-          <div class="fact" title={m.opt_charms_title()}><span class="k">{m.opt_charms()}</span><span class="v mono">{summary.charmsEquipped}<span class="dim"> / {summary.charmLimit}</span></span></div>
+          <div class="fact" title={m.opt_spirit_title()}><span class="k">{m.opt_spirit()}</span><span class="v num">{summary.spiritReserved}<span class="dim">{` / ${summary.spirit}`}</span></span></div>
+          <div class="fact" title={m.opt_charms_title()}><span class="k">{m.opt_charms()}</span><span class="v num">{summary.charmsEquipped}<span class="dim">{` / ${summary.charmLimit}`}</span></span></div>
         {/if}
-        <div class="fact" title={m.opt_resists_title()}><span class="k">{m.opt_resists()}</span><span class="v mono"><span class="fire" class:bad={summary.fireResist < 75}>{Math.round(summary.fireResist)}</span> / <span class="cold" class:bad={summary.coldResist < 75}>{Math.round(summary.coldResist)}</span> / <span class="lightning" class:bad={summary.lightningResist < 75}>{Math.round(summary.lightningResist)}</span> / <span class="chaos">{Math.round(summary.chaosResist)}</span></span></div>
+        <div class="fact" title={m.opt_resists_title()}><span class="k">{m.opt_resists()}</span><span class="v num"><span class="fire" class:bad={summary.fireResist < 75}>{Math.round(summary.fireResist)}</span> / <span class="cold" class:bad={summary.coldResist < 75}>{Math.round(summary.coldResist)}</span> / <span class="lightning" class:bad={summary.lightningResist < 75}>{Math.round(summary.lightningResist)}</span> / <span class="chaos">{Math.round(summary.chaosResist)}</span></span></div>
       </div>
       <div class="findings">
         {#if sanity && sanity.findings.length === 0}
@@ -148,9 +152,9 @@
         {/if}
         {#each sanity?.findings ?? [] as f}
           <div class="finding">
-            <span class="sev {sevClass[f.severity]}"></span>
+            <span class="sev {sevClass[f.severity]}" role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
             <div class="ftext">
-              <div><span class="area">{f.area}</span> {stripPobText(f.message)}</div>
+              <div>{sentence(stripPobText(f.message))}</div>
               {#if f.fix}<div class="dim small">{f.fix}</div>{/if}
             </div>
           </div>
@@ -174,7 +178,7 @@
       </div>
       <div class="ctl">
         <span class="label">{m.opt_item_level()}</span>
-        <input class="input mono ilvl" type="number" min="1" max="100" bind:value={opt.itemLevel} oninput={() => (opt.itemLevelTouched = true)} disabled={opt.running} />
+        <input class="input num ilvl" type="number" min="1" max="100" bind:value={opt.itemLevel} oninput={() => (opt.itemLevelTouched = true)} disabled={opt.running} />
       </div>
       <div class="ctl">
         <span class="label">{m.opt_rolls()}</span>
@@ -189,7 +193,7 @@
         <div class="chips">
           {#each equipped as e (e.slot)}
             <button class="chip" class:on={opt.chosen.has(e.slot)} disabled={opt.running} title={e.name ?? ""} onclick={() => opt.toggleSlot(e.slot)}>
-              {e.slot}{#if e.unique}<span class="dim"> {m.opt_unique()}</span>{/if}
+              {e.slot}{#if e.unique}<span class="dim">{` ${m.opt_unique()}`}</span>{/if}
             </button>
           {/each}
           {#if equipped.length === 0}<span class="dim small">{m.opt_no_gear()}</span>{/if}
@@ -223,9 +227,9 @@
               {#if opt.result.before[h.key] !== undefined || opt.result.after[h.key] !== undefined}
                 <tr>
                   <td>{h.label}</td>
-                  <td class="num mono">{fmt(opt.result.before[h.key], h.pct)}</td>
-                  <td class="num mono">{fmt(opt.result.after[h.key], h.pct)}</td>
-                  <td class="num mono {deltaClass(opt.result.delta[h.key])}">{fmtDelta(opt.result.delta[h.key], h.pct)}</td>
+                  <td class="num">{fmt(opt.result.before[h.key], h.pct)}</td>
+                  <td class="num">{fmt(opt.result.after[h.key], h.pct)}</td>
+                  <td class="num{deltaClass(opt.result.delta[h.key])}">{fmtDelta(opt.result.delta[h.key], h.pct)}</td>
                 </tr>
               {/if}
             {/each}
@@ -242,19 +246,19 @@
                 <button class="btn sm" onclick={() => opt.apply(p)} disabled={build.busy > 0 || opt.applied.has(p.slot)}>{opt.applied.has(p.slot) ? m.opt_applied() : m.opt_apply()}</button>
               </span>
             </div>
-            <div class="mods mono">
+            <div class="mods">
               {#each p.mods as mod}<div>{mod}</div>{/each}
             </div>
-            <div class="lookfor"><span class="dim">{m.opt_look_for()}</span> {p.lookFor.join(", ")}{#if p.implicit}<span class="dim"> {m.opt_implicit()}</span> {plainImplicit(p.implicit)}{/if}</div>
+            <div class="lookfor"><span class="dim">{m.opt_look_for()}</span> {p.lookFor.join(", ")}{#if p.implicit}<span class="dim">{`, ${m.opt_implicit()}`}</span> {plainImplicit(p.implicit)}{/if}</div>
             {#if p.carried.length}<div class="lookfor"><span class="dim">{m.opt_carried()}</span> {p.carried.join(", ")}</div>{/if}
             <div class="deltas">
               {#each DELTA_KEYS as d}
                 {#if p.delta[d.key] !== undefined && Math.abs(p.delta[d.key]) >= 0.5}
-                  <span class="dchip {deltaClass(p.delta[d.key])}"><span class="mono">{fmtDelta(p.delta[d.key], d.pct)}</span> {d.label}</span>
+                  <span class="dchip {deltaClass(p.delta[d.key])}"><span class="num">{fmtDelta(p.delta[d.key], d.pct)}</span> {d.label}</span>
                 {/if}
               {/each}
               {#if p.requirements.str || p.requirements.dex || p.requirements.int}
-                <span class="dim small">{m.opt_needs()} <span class="mono">{[p.requirements.str && m.opt_req_str({ value: p.requirements.str }), p.requirements.dex && m.opt_req_dex({ value: p.requirements.dex }), p.requirements.int && m.opt_req_int({ value: p.requirements.int })].filter(Boolean).join(", ")}</span></span>
+                <span class="dim small">{m.opt_needs()} <span class="num">{[p.requirements.str && m.opt_req_str({ value: p.requirements.str }), p.requirements.dex && m.opt_req_dex({ value: p.requirements.dex }), p.requirements.int && m.opt_req_int({ value: p.requirements.int })].filter(Boolean).join(", ")}</span></span>
               {/if}
             </div>
           </div>
@@ -290,10 +294,10 @@
               <div class="phead">
                 <span class="pslot">{s.base}</span>
                 <span class="pbase">{s.enchant}</span>
-                <span class="dim small">{s.slot} · <span class="mono">{s.points}</span> {s.points === 1 ? m.opt_point_one() : m.opt_point_many()}{s.socketAllocated ? "" : ` ${m.opt_cluster_path()}`}</span>
+                <span class="dim small">{s.slot}, <span class="num">{s.points}</span> {s.points === 1 ? m.opt_point_one() : m.opt_point_many()}{s.socketAllocated ? "" : ` ${m.opt_cluster_path()}`}</span>
                 <button class="btn sm" onclick={() => opt.applyCluster(s)} disabled={build.busy > 0 || opt.clusterStale}>{m.opt_apply()}</button>
               </div>
-              <div class="mods mono">
+              <div class="mods">
                 {#each s.enchantText as line}<div class="dim">{line}</div>{/each}
                 {#each s.notables as n}<div>{n}</div>{/each}
               </div>
@@ -301,7 +305,7 @@
               <div class="deltas">
                 {#each DELTA_KEYS as d}
                   {#if s.delta[d.key] !== undefined && Math.abs(s.delta[d.key]) >= 0.5}
-                    <span class="dchip {deltaClass(s.delta[d.key])}"><span class="mono">{fmtDelta(s.delta[d.key], d.pct)}</span> {d.label}</span>
+                    <span class="dchip {deltaClass(s.delta[d.key])}"><span class="num">{fmtDelta(s.delta[d.key], d.pct)}</span> {d.label}</span>
                   {/if}
                 {/each}
               </div>
@@ -333,7 +337,7 @@
         <button class="btn sm primary" onclick={opt.scanTree} disabled={opt.treeRunning || opt.planRunning || !build.loaded}>{opt.treeRunning ? m.opt_scanning() : m.opt_scan()}</button>
         <label class="chk small"><input type="checkbox" bind:checked={opt.notablesOnly} disabled={opt.treeRunning} /> {m.opt_notables_only()}</label>
         {#if summary}
-          <span class="dim small"><span class="mono">{Math.max(0, summary.pointsAvailableMax - summary.passivePointsSpent)}</span> {m.opt_points_unspent()}</span>
+          <span class="dim small">{m.opt_points_unspent({ count: Math.max(0, summary.pointsAvailableMax - summary.passivePointsSpent) })}</span>
         {/if}
       </div>
       <div class="ctl run">
@@ -357,7 +361,7 @@
     {#if opt.plan}
       <div class="results">
         <div class="ghead">
-          <span>{m.opt_plan_header()} <span class="mono">{opt.plan.spent}</span> {m.opt_plan_points_label()} <span class="mono up">+{fmtGain(opt.plan.total)}</span> {opt.plan.label}</span>
+          <span>{m.opt_plan_header()} <span class="num">{opt.plan.spent}</span> {m.opt_plan_points_label()} <span class="num up">+{fmtGain(opt.plan.total)}</span> {opt.plan.label}</span>
           <span class="dim">{Math.round(opt.plan.ms / 100) / 10}s</span>
           {#if opt.planStale}<span class="warn">{m.opt_plan_stale()}</span>{/if}
           <button class="btn sm primary" onclick={opt.applyPlan} disabled={build.busy > 0 || opt.planStale || opt.plan.picks.length === 0}>{m.opt_allocate_all()}</button>
@@ -367,10 +371,10 @@
         {/if}
         {#each opt.plan.picks as p, i (p.id)}
           <div class="node">
-            <span class="nname" title={p.name ?? ""}><span class="dim mono">{i + 1}</span> {p.name}</span>
+            <span class="nname" title={p.name ?? ""}><span class="dim num">{i + 1}</span> {p.name}</span>
             <span class="ntype dim small">{p.type}</span>
-            <span class="ngain mono up">+{fmtGain(p.gain)}</span>
-            <span class="nnote dim small"><span class="mono">{p.cost}</span> {p.cost === 1 ? m.opt_point_one() : m.opt_point_many()}</span>
+            <span class="ngain num up">+{fmtGain(p.gain)}</span>
+            <span class="nnote dim small"><span class="num">{p.cost}</span> {p.cost === 1 ? m.opt_point_one() : m.opt_point_many()}</span>
             <span></span>
           </div>
         {/each}
@@ -383,8 +387,8 @@
           <div class="node">
             <span class="nname" title={r.name}>{r.name}</span>
             <span class="ntype dim small">{r.type}</span>
-            <span class="ngain mono up">+{fmtGain(r.pathPower)}</span>
-            <span class="nnote dim small">{m.opt_per_point()} <span class="mono">{r.pathDist}</span> {m.opt_to_reach()}</span>
+            <span class="ngain num up">+{fmtGain(r.pathPower)}</span>
+            <span class="nnote dim small">{m.opt_per_point()} <span class="num">{r.pathDist}</span> {m.opt_to_reach()}</span>
             <button class="btn sm" onclick={() => opt.allocate(r.id)} disabled={build.busy > 0}>{m.opt_allocate()}</button>
           </div>
         {/each}
@@ -393,8 +397,8 @@
           <div class="node">
             <span class="nname" title={r.name}>{r.name}</span>
             <span class="ntype dim small">{r.type}</span>
-            <span class="ngain mono" class:down={r.power < 0}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
-            <span class="nnote dim small">{m.opt_if_removed()} <span class="mono">{r.pathDist}</span> {m.opt_depend_on_it()}</span>
+            <span class="ngain num" class:down={r.power < 0}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
+            <span class="nnote dim small">{m.opt_if_removed()} <span class="num">{r.pathDist}</span> {m.opt_depend_on_it()}</span>
             <button class="btn sm ghost" onclick={() => opt.remove(r.id)} disabled={build.busy > 0}>{m.common_remove()}</button>
           </div>
         {/each}
@@ -430,14 +434,13 @@
     grid-column: 1 / -1;
     margin: 0;
     padding: 7px 14px;
-    background: color-mix(in oklab, var(--bad) 12%, transparent);
-    border-bottom: 1px solid color-mix(in oklab, var(--bad) 45%, transparent);
-    font-size: var(--fs-xs);
+    border-bottom: 1px solid var(--line-0);
+    font-size: var(--fs-sm);
     line-height: 1.45;
-    color: var(--fg-1);
+    color: var(--fg-2);
   }
   .disclaimer strong {
-    color: var(--bad);
+    color: var(--fg-1);
     font-weight: 600;
     margin-right: 4px;
   }
@@ -523,17 +526,28 @@
     background: var(--fg-3);
   }
   .sev.bad {
+    border-radius: 1px;
+    rotate: 45deg;
     background: var(--bad);
   }
   .sev.warn {
     background: var(--warn);
   }
-  .area {
-    color: var(--fg-2);
-    text-transform: capitalize;
+  .sev.low {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--fg-3);
   }
-  .area::after {
-    content: " ·";
+  .counts {
+    display: inline-flex;
+    gap: 12px;
+  }
+  .count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .count .sev {
+    margin-top: 0;
   }
   .controls {
     display: flex;
@@ -632,11 +646,9 @@
     align-items: center;
     gap: 10px;
     padding: 10px 14px 6px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--fg-3);
+    color: var(--fg-2);
   }
   .ghead .btn {
     margin-left: auto;
@@ -718,13 +730,13 @@
     font-size: var(--fs-xs);
     color: var(--fg-2);
   }
-  .dchip .mono {
+  .dchip .num {
     color: var(--fg-1);
   }
-  .dchip.up .mono {
+  .dchip.up .num {
     color: var(--ok);
   }
-  .dchip.down .mono {
+  .dchip.down .num {
     color: var(--bad);
   }
   .head.tree {

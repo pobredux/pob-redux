@@ -2539,7 +2539,7 @@
       {:else}
         <select class="select spec" value={activeSpec?.index ?? 1} onchange={onSpecChange} disabled={build.busy > 0} title={m.tree_spec_title()}>
           {#each build.specs as s}
-            <option value={s.index}>{stripPobText(s.title)} · {s.allocatedNodeCount}</option>
+            <option value={s.index}>{stripPobText(s.title)} ({s.allocatedNodeCount})</option>
           {/each}
         </select>
       {/if}
@@ -2587,13 +2587,13 @@
         <button
           class="btn sm ghost lvlauto"
           class:on={build.info.levelAuto}
+          aria-pressed={build.info.levelAuto}
           title={build.info.levelAuto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
           onclick={() => build.setLevelAuto(!build.info?.levelAuto)}>{m.sidebar_level_auto()}</button
         >
         <span class="vr"></span>
         <span class:over={pts.used > pts.max}>{pts.used}<span class="dim">/{pts.max}</span></span>
-        <span class="dim">·</span>
-        <span class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
+        <span class="ascpts" class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
         <span class="dim">{m.tree_points_asc()}</span>
       </div>
     {/if}
@@ -2689,7 +2689,7 @@
     {/if}
 
     {#if assetsMissing}
-      <div class="notice">{m.tree_assets_missing_before()} <span class="mono">bun run sync</span>{m.tree_assets_missing_after()}</div>
+      <div class="notice">{#if import.meta.env.DEV}{m.tree_assets_missing_before()} <span class="mono">bun run sync</span>{m.tree_assets_missing_after()}{:else}{m.tree_assets_missing()}{/if}</div>
     {/if}
   
     {#if build.meta && build.tree && build.tree.treeVersion !== build.meta.latestTreeVersion}
@@ -2856,19 +2856,13 @@
       >
         {#snippet foot()}
           {@const node = hover!}
-          {#if allocated.has(node.id)}
-            {@const set = weaponSets.get(node.id)}
-            <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{set ? m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" }) : m.tree_allocated()}</span>
-            {#if !hoverBlocked}
-              <span class="dim">{hoverDep.size > 1 ? m.tree_click_removes({ count: hoverDep.size }) : m.tree_click_to_remove()}{node.isAttribute ? m.tree_right_click_switch() : node.kind === "mastery" ? m.tree_right_click_effect() : ""}</span>
-            {/if}
-          {:else if hoverCost != null}
+          {@const set = allocated.has(node.id) ? weaponSets.get(node.id) : undefined}
+          {#if set}
+            <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" })}</span>
+          {:else if !allocated.has(node.id) && hoverCost != null}
             <span>{m.tree_point_cost({ count: hoverCost })}</span>
-            {#if !hoverBlocked}
-              <span class="dim">{shiftDown && trace.length ? m.tree_tracing() : node.kind === "mastery" ? m.tree_choose_effect() : m.tree_click_allocate()}</span>
-            {/if}
-          {:else if !hoverBlocked}
-            <span class="dim">…</span>
+          {:else}
+            <span></span>
           {/if}
         {/snippet}
       </NodeTooltip>
@@ -3039,7 +3033,7 @@
     background: color-mix(in oklab, var(--ok) 22%, var(--bg-1));
   }
   .seg .rn {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-weight: 600;
   }
   .seg .num {
@@ -3075,10 +3069,11 @@
     display: none;
   }
   .lvlauto {
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+  }
+  .ascpts {
+    margin-left: 8px;
   }
   .lvlauto.on {
     color: var(--ok);
@@ -3101,13 +3096,12 @@
     font-size: var(--fs-xs);
     color: var(--fg-1);
     background: color-mix(in srgb, var(--bg-1) 90%, transparent);
-    border: 1px solid var(--line-1);
-    border-left: 2px solid var(--bad);
+    border: 1px solid color-mix(in oklab, var(--bad) 55%, var(--line-1));
     border-radius: var(--r-1);
     pointer-events: none;
   }
   .wsbadge.set2 {
-    border-left-color: var(--ok);
+    border-color: color-mix(in oklab, var(--ok) 55%, var(--line-1));
   }
   .select.sm {
     height: 22px;
@@ -3194,7 +3188,7 @@
     pointer-events: none;
   }
   .scanning .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
   .scan-track {
     grid-column: 1 / -1;
@@ -3243,7 +3237,6 @@
   .report-row.sel {
     background: color-mix(in oklab, var(--focus) var(--sel-mix), var(--bg-1));
     color: var(--fg-0);
-    box-shadow: inset 2px 0 0 var(--focus);
   }
   .rn {
     white-space: nowrap;
@@ -3271,8 +3264,7 @@
     font-size: var(--fs-xs);
     color: var(--fg-1);
     background: color-mix(in srgb, var(--bg-1) 92%, transparent);
-    border: 1px solid var(--line-1);
-    border-left: 2px solid var(--warn);
+    border: 1px solid color-mix(in oklab, var(--warn) 55%, var(--line-1));
     border-radius: var(--r-1);
   }
   .banner span {

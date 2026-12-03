@@ -509,7 +509,7 @@
               <select class="select sm slotsel" value={sel.slot ?? ""} onchange={(e) => patchGroup(sel.index, { slot: (e.target as HTMLSelectElement).value })}>
                 <option value="">{m.skills_slot_none()}</option>
                 {#each socketSlots as s (s.slot)}
-                  <option value={s.slot}>{s.item ? `${s.label} · ${s.item}` : s.label}</option>
+                  <option value={s.slot}>{s.item ? `${s.label}: ${s.item}` : s.label}</option>
                 {/each}
               </select>
             </label>
@@ -833,8 +833,7 @@
     padding-right: 6px;
   }
   .grow-row.sel {
-    background: var(--bg-2);
-    box-shadow: inset 2px 0 0 var(--fg-0);
+    background: var(--bg-active);
   }
   .grow-row.off .gname,
   .grow-row.dup .gname {

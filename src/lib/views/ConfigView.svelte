@@ -315,8 +315,7 @@
           <button class="chead" aria-expanded={!collapsed.has(sec.name)} onclick={() => toggle(sec.name)}>
             <span class="caret" class:open={!collapsed.has(sec.name)}>▸</span>
             <span class="cname">{configLabel(sec.name)}</span>
-            {#if changed}<span class="cset num">{m.config_set_count({ count: changed })}</span>{/if}
-            <span class="ccount num">{sec.items.length}</span>
+            {#if changed}<span class="cset">{m.config_set_count({ count: changed, total: sec.items.length })}</span>{:else}<span class="ccount num">{sec.items.length}</span>{/if}
           </button>
           {#if !collapsed.has(sec.name)}
             <div class="items">
@@ -414,10 +413,6 @@
     flex: 1;
     overflow-y: auto;
     padding: 14px;
-    scrollbar-width: none;
-  }
-  .scroll::-webkit-scrollbar {
-    display: none;
   }
   .count {
     margin-left: auto;
@@ -462,21 +457,16 @@
   .cname {
     flex: 1;
     min-width: 0;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-md);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
   .ccount {
     font-size: var(--fs-xs);
     color: var(--fg-2);
   }
   .cset {
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--focus) var(--sel-mix), var(--bg-1));
-    color: var(--fg-0);
-    font-size: var(--fs-2xs);
+    color: var(--fg-1);
+    font-size: var(--fs-xs);
   }
   .caret {
     display: inline-block;
@@ -581,8 +571,8 @@
     color: var(--fg-1);
   }
   .opt.set {
+    background: var(--bg-2);
     color: var(--fg-0);
-    box-shadow: inset 2px 0 0 var(--focus);
   }
   .opt input[type="text"],
   .opt input[type="number"] {
@@ -590,11 +580,9 @@
   }
   .ogroup {
     padding: 10px 12px 2px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--fg-3);
+    color: var(--fg-2);
   }
   .olabel {
     min-width: 0;

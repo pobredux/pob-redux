@@ -116,7 +116,6 @@
     align-self: center;
     font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
     color: var(--fg-0);
   }
   .build {

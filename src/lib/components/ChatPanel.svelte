@@ -430,7 +430,7 @@
               <div class="turn bot"><Markdown text={turn.text} /></div>
               {#each tradeLinks.get(i) ?? [] as [url, slot] (url)}
                 <button class="btn sm trade" onclick={() => tradeWindow.open(url)} title={url}>
-                  <Icon name="magnifying-glass" size={12} />{m.chat_open_trade()}{slot ? ` · ${slot}` : ""}
+                  <Icon name="magnifying-glass" size={12} />{m.chat_open_trade()}{slot ? ` (${slot})` : ""}
                 </button>
               {/each}
               <button
@@ -544,7 +544,7 @@
       <div class="composer">
         {#if slashHits.length}
           <div class="slash scroll-hint" {@attach scrollHint}>
-            <div class="slabel">Built-in tools · {chat.toolNames.length} available</div>
+            <div class="slabel">Built-in tools ({chat.toolNames.length})</div>
             {#each slashHits as t, i}
               <button class="srow" class:sel={i === slashIndex} onclick={() => pickTool(t.name)}>
                 <span class="sname">{t.name}</span>
@@ -1213,8 +1213,8 @@
     background: var(--bg-2);
     font-size: var(--fs-2xs);
   }
-  .trying.warn {
-    border-left: 2px solid var(--warn);
+  .trying.warn .tlabel {
+    color: var(--warn);
   }
   .trow {
     display: flex;
@@ -1232,7 +1232,7 @@
   .tdelta {
     display: flex;
     gap: 7px;
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
   .tdelta .up {
     color: var(--ok);
@@ -1336,7 +1336,7 @@
     color: var(--fg-0);
   }
   .skind {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-2xs);
     color: var(--warn);
     margin-left: 6px;

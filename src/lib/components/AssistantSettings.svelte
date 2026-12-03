@@ -308,7 +308,7 @@
                 {#if x.label.toLowerCase() !== x.id.toLowerCase()}<span class="mid">{x.id}</span>{/if}
                 <span class="grow"></span>
                 <span class="tags">
-                  {[x.fast ? m.assistant_tag_fast() : "", x.efforts.length ? m.assistant_tag_reasoning() : ""].filter(Boolean).join(" · ")}
+                  {[x.fast ? m.assistant_tag_fast() : "", x.efforts.length ? m.assistant_tag_reasoning() : ""].filter(Boolean).join(", ")}
                 </span>
                 <input
                   class="switch"
@@ -424,7 +424,7 @@
     font-weight: 600;
   }
   .ver {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-2xs);
     color: var(--fg-3);
     white-space: nowrap;

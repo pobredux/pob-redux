@@ -376,11 +376,9 @@
   }
   .ghead {
     padding: 8px 10px 4px;
-    color: var(--fg-3);
-    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
   .prow {
     display: flex;

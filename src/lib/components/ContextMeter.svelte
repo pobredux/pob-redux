@@ -14,7 +14,7 @@
       processed ? m.chat_context_processed({ total: tokens(processed), cached: tokens(chat.usage.cacheRead) }) : "",
     ]
       .filter(Boolean)
-      .join(" · "),
+      .join("\n"),
   );
 </script>
 
@@ -57,7 +57,7 @@
     color: var(--warn);
   }
   .tokens {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-2xs);
     color: var(--fg-3);
     padding: 0 4px;
