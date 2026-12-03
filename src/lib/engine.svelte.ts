@@ -169,11 +169,18 @@ export function poolRelease(): Promise<number> {
   return invoke<number>("pool_release");
 }
 
-/** Node power scored across the worker pool (falls back to PoB's sequential builder). */
-export function powerScanParallel(stat: string | null, maxDepth: number | null, onProgress?: (pct: number) => void): Promise<{ result: TreePower; elapsed_ms: number }> {
+/** Node power scored across the worker pool (falls back to PoB's sequential builder). `onPartial` gets the node scores before the path scores are in. */
+export function powerScanParallel(
+  stat: string | null,
+  maxDepth: number | null,
+  onProgress?: (pct: number) => void,
+  onPartial?: (power: TreePower) => void,
+): Promise<{ result: TreePower; elapsed_ms: number }> {
   const channel = new Channel<number>();
   if (onProgress) channel.onmessage = onProgress;
-  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel });
+  const partial = new Channel<TreePower>();
+  if (onPartial) partial.onmessage = onPartial;
+  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel, onPartial: partial });
 }
 
 export interface PointPlanPick {

@@ -8,6 +8,7 @@
 //!   pobctl --pob-root <dir> bench
 
 use std::path::PathBuf;
+use std::sync::Mutex;
 use std::time::Instant;
 
 use clap::{Parser, Subcommand};
@@ -763,9 +764,13 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
     let par_ms = t.elapsed().as_secs_f64() * 1000.0;
     eprintln!("pool x{}: {par_ms:.0} ms (first run includes sync)", pool.status().ready);
     let t = Instant::now();
-    let _ = pob_engine::pool::power_scan(&engine, &pool, stat.as_deref(), depth)?;
+    let partial_ms = Mutex::new(None::<f64>);
+    let _ = pob_engine::pool::power_scan_with(&engine, &pool, stat.as_deref(), depth, &|_, _| {}, &|_| {
+        *partial_ms.lock().unwrap() = Some(t.elapsed().as_secs_f64() * 1000.0);
+    })?;
     let par2_ms = t.elapsed().as_secs_f64() * 1000.0;
-    eprintln!("pool x{}: {par2_ms:.0} ms (warm)", pool.status().ready);
+    let partial_ms = partial_ms.into_inner().unwrap();
+    eprintln!("pool x{}: {par2_ms:.0} ms (warm), node scores after {:.0} ms", pool.status().ready, partial_ms.unwrap_or(par2_ms));
 
     let count = |v: &Value| v.get("nodes").and_then(|n| n.as_object()).map(|m| m.len()).unwrap_or(0);
     let (mut mismatches, mut samples) = compare_power(&sequential, &parallel);
@@ -806,6 +811,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
         "sequential_ms": if no_sequential { Value::Null } else { json!(seq_ms) },
         "pool_first_ms": par_ms,
         "pool_warm_ms": par2_ms,
+        "pool_partial_ms": partial_ms,
         "speedup_warm": if no_sequential || par2_ms == 0.0 { Value::Null } else { json!(seq_ms / par2_ms) },
         "workers": pool.status().ready,
         "mismatches": if no_sequential { Value::Null } else { json!(mismatches) },

@@ -355,7 +355,18 @@
         // worker pool: one call, all cores; the sequential builder remains the fallback
         const st = await poolStatus();
         if (st.size > 0) {
-          const r = await powerScanParallel(powerStat, powerDepth, (p) => (powerProgress = p));
+          let settled = false;
+          const r = await powerScanParallel(
+            powerStat,
+            powerDepth,
+            (p) => (powerProgress = p),
+            (partial) => {
+              if (settled) return;
+              power = partial;
+              invalidate();
+            },
+          );
+          settled = true;
           power = r.result;
           powerNote = m.tree_power_elapsed({ ms: Math.round(r.elapsed_ms), engines: Math.max(1, st.ready) });
           scored = true;

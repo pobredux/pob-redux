@@ -1998,6 +1998,44 @@ function nodeUtil.openMastery(node)
 	return not IS_POE2 and node.type == "Mastery" and node.allMasteryOptions and true or false
 end
 
+function nodeUtil.masteryEffectNodes(node)
+	local spec = build.spec
+	local list = {}
+	for _, choice in ipairs(node.masteryEffects or {}) do
+		local takenBy = isValueInTable(spec.masterySelections, choice.effect)
+		local effect = (not takenBy or takenBy == node.id) and spec.tree.masteryEffects[choice.effect]
+		if effect then
+			local effectNode = { id = node.id, type = node.type, name = node.name, sd = {} }
+			for k, line in ipairs(effect.sd or {}) do effectNode.sd[k] = line end
+			spec.tree:ProcessStats(effectNode)
+			if effectNode.modKey ~= "" then list[#list + 1] = effectNode end
+		end
+	end
+	return list
+end
+
+-- Node i of a score_nodes call takes the main engine's path when one is supplied: shortest paths can tie.
+function nodeUtil.powerPathChange(p, i, node, effectNode)
+	local fallback = (effectNode or not node.alloc) and node.path or node.depends
+	local set = {}
+	local given = p.paths and p.paths[i]
+	if type(given) == "table" and #given > 0 then
+		for _, pid in ipairs(given) do
+			local pn = build.spec.nodes[pid]
+			if pn then set[pn] = true end
+		end
+	else
+		for _, pn in pairs(fallback or {}) do set[pn] = true end
+	end
+	if effectNode then
+		set[node] = nil
+		set[effectNode] = true
+	elseif node.alloc then
+		return { removeNodes = set }
+	end
+	return { addNodes = set }
+end
+
 --- Must match PowerBuilder's cache key: one modKey can stand for nodes that calculate differently.
 function nodeUtil.powerKey(node)
 	local env = build.calcsTab.mainEnv
@@ -2567,10 +2605,11 @@ M.tree_power_partition = function(p)
 	end)
 	-- shortest paths can tie; ship this engine's choice so workers score the
 	-- same path PowerBuilder would here (pathPower depends on it)
-	local ids, dists, paths = array({}), array({}), array({})
+	local ids, dists, paths, fresh = array({}), array({}), array({}), array({})
 	for i, e in ipairs(list) do
 		ids[i] = e.id
 		dists[i] = e.dist
+		fresh[i] = i == 1 or e.modKey ~= list[i - 1].modKey
 		local node = build.spec.nodes[e.id]
 		local pathIds = array({})
 		if node then
@@ -2581,7 +2620,7 @@ M.tree_power_partition = function(p)
 		end
 		paths[i] = pathIds
 	end
-	return { ids = ids, dists = dists, paths = paths, stat = opt(calcsTab.powerStat.stat), rev = build.outputRevision }
+	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = build.outputRevision }
 end
 
 -- Worker side: PowerBuilder's per-node evaluation for a subset of nodes.
@@ -2590,22 +2629,15 @@ local function scoreNodes(p)
 	local powerStat = findPowerStat(p and p.stat)
 	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
 	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local deferPaths = p.phase == "single"
 	local cache = {}
 	local out = array({})
-	-- the main engine's path for each node, when supplied; else this state's
-	local function pathSet(i, fallback)
-		local given = p.paths and p.paths[i]
-		if type(given) == "table" and #given > 0 then
-			local set = {}
-			for _, pid in ipairs(given) do
-				local pn = build.spec.nodes[pid]
-				if pn then set[pn] = true end
-			end
-			return set
+	local function pathStat(r, i, node, effectNode)
+		if deferPaths then
+			r.wantPath = true
+			return nil
 		end
-		local set = {}
-		for _, pn in pairs(fallback or {}) do set[pn] = true end
-		return set
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode), useFullDPS), calcBase)
 	end
 	for i, id in ipairs(p.ids or {}) do
 		local node = build.spec.nodes[id]
@@ -2614,41 +2646,28 @@ local function scoreNodes(p)
 			local r = { id = id, dist = dist }
 			if nodeUtil.openMastery(node) then
 				-- PoE1 PowerBuilder: only one effect can be taken, so the mastery scores as its best one, floored at 0.
-				local spec = build.spec
-				for _, choice in ipairs(node.masteryEffects or {}) do
-					local takenBy = isValueInTable(spec.masterySelections, choice.effect)
-					local effect = (not takenBy or takenBy == node.id) and spec.tree.masteryEffects[choice.effect]
-					if effect then
-						local effectNode = { id = node.id, type = node.type, name = node.name, sd = {} }
-						for k, line in ipairs(effect.sd or {}) do effectNode.sd[k] = line end
-						spec.tree:ProcessStats(effectNode)
-						if effectNode.modKey ~= "" then
-							if not cache[effectNode.modKey] then
-								cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } }, useFullDPS)
-							end
-							local output = cache[effectNode.modKey]
-							if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
-								local s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
-								local pathPower = s
-								if node.path and not node.ascendancyName then
-									r.rank = true
-									if dist > 1 then
-										local set = pathSet(i, node.path)
-										set[node] = nil
-										set[effectNode] = true
-										pathPower = calcsTab:CalculatePowerStat(powerStat, calcFunc({ addNodes = set }, useFullDPS), calcBase)
-									end
-								end
-								r.s = math.max(r.s or 0, s)
-								r.p = math.max(r.p or 0, pathPower)
-							elseif not powerStat or not powerStat.ignoreForNodes then
-								local o, d = calcsTab:CalculateCombinedOffDefStat(output, calcBase)
-								r.o = math.max(r.o or 0, o)
-								r.d = math.max(r.d or 0, d)
-								r.s = math.max(r.s or 0, o)
-								if node.path and not node.ascendancyName then r.rank = true end
+				for _, effectNode in ipairs(nodeUtil.masteryEffectNodes(node)) do
+					if not cache[effectNode.modKey] then
+						cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } }, useFullDPS)
+					end
+					local output = cache[effectNode.modKey]
+					if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
+						local s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
+						local pathPower = s
+						if node.path and not node.ascendancyName then
+							r.rank = true
+							if dist > 1 then
+								pathPower = pathStat(r, i, node, effectNode)
 							end
 						end
+						r.s = math.max(r.s or 0, s)
+						if pathPower then r.p = math.max(r.p or 0, pathPower) end
+					elseif not powerStat or not powerStat.ignoreForNodes then
+						local o, d = calcsTab:CalculateCombinedOffDefStat(output, calcBase)
+						r.o = math.max(r.o or 0, o)
+						r.d = math.max(r.d or 0, d)
+						r.s = math.max(r.s or 0, o)
+						if node.path and not node.ascendancyName then r.rank = true end
 					end
 				end
 			elseif not node.alloc then
@@ -2667,7 +2686,7 @@ local function scoreNodes(p)
 						r.rank = true
 						r.p = r.s
 						if dist > 1 then
-							r.p = calcsTab:CalculatePowerStat(powerStat, calcFunc({ addNodes = pathSet(i, node.path) }, useFullDPS), calcBase)
+							r.p = pathStat(r, i, node)
 						end
 					end
 				elseif not powerStat or not powerStat.ignoreForNodes then
@@ -2686,7 +2705,7 @@ local function scoreNodes(p)
 					if node.depends and not node.ascendancyName then
 						r.p = r.s
 						if #node.depends > 1 then
-							r.p = calcsTab:CalculatePowerStat(powerStat, calcFunc({ removeNodes = pathSet(i, node.depends) }, useFullDPS), calcBase)
+							r.p = pathStat(r, i, node)
 						end
 					end
 				end
@@ -2697,13 +2716,40 @@ local function scoreNodes(p)
 	return { nodes = out }
 end
 
+local function scorePaths(p)
+	local calcsTab = build.calcsTab
+	local powerStat = findPowerStat(p and p.stat)
+	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
+	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local function stat(change)
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change, useFullDPS), calcBase)
+	end
+	local out = array({})
+	for i, id in ipairs(p.ids or {}) do
+		local node = build.spec.nodes[id]
+		if node then
+			local r = { id = id }
+			if nodeUtil.openMastery(node) then
+				for _, effectNode in ipairs(nodeUtil.masteryEffectNodes(node)) do
+					r.p = math.max(r.p or 0, stat(nodeUtil.powerPathChange(p, i, node, effectNode)))
+				end
+			else
+				r.p = stat(nodeUtil.powerPathChange(p, i, node))
+			end
+			out[#out + 1] = r
+		end
+	end
+	return { nodes = out }
+end
+
 M.score_nodes = function(p)
 	ensureBuild()
+	local score = p and p.phase == "path" and scorePaths or scoreNodes
 	local powerStat = findPowerStat(p and p.stat)
 	if powerStat and powerStat.stat == "FullDPS" then
-		return scoreNodes(p)
+		return score(p)
 	end
-	return withoutFullDPS(scoreNodes, p)
+	return withoutFullDPS(score, p)
 end
 
 -- Worker side of the point planner; the main engine's tree is never changed.
@@ -2724,6 +2770,13 @@ end
 M.tree_power_apply = function(p)
 	ensureBuild()
 	local calcsTab = build.calcsTab
+	if p and p.phase == "path" then
+		for _, r in ipairs(p.nodes or {}) do
+			local node = build.spec.nodes[r.id]
+			if node and node.power then node.power.pathPower = num(r.p) end
+		end
+		return powerResult()
+	end
 	local max = { singleStat = 0, offence = 0, defence = 0, offencePerPoint = 0, defencePerPoint = 0 }
 	for _, r in ipairs(p and p.nodes or {}) do
 		local node = build.spec.nodes[r.id]

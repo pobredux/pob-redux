@@ -256,6 +256,7 @@ async fn power_scan_parallel(
     stat: Option<String>,
     max_depth: Option<f64>,
     on_progress: tauri::ipc::Channel<u32>,
+    on_partial: tauri::ipc::Channel<Value>,
 ) -> Result<CallResult, String> {
     let engine = state.engine();
     let pool = state.pool();
@@ -264,7 +265,10 @@ async fn power_scan_parallel(
         let progress = |done: usize, total: usize| {
             let _ = on_progress.send((done * 100 / total.max(1)) as u32);
         };
-        let result = match pob_engine::pool::power_scan_with(&engine, &pool, stat.as_deref(), max_depth, &progress) {
+        let partial = |v: &Value| {
+            let _ = on_partial.send(v.clone());
+        };
+        let result = match pob_engine::pool::power_scan_with(&engine, &pool, stat.as_deref(), max_depth, &progress, &partial) {
             Ok(v) => v,
             Err(e) => {
                 log::warn!("parallel power scan failed ({e}); falling back to PowerBuilder");

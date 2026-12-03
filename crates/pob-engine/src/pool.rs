@@ -4,6 +4,7 @@
 //! engine's build by XML before a scatter, and are dropped again once the
 //! pool goes idle.
 
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -228,11 +229,11 @@ impl EnginePool {
     /// in chunk order. Workers pull chunks from a shared queue, so uneven
     /// chunk costs don't leave anyone idle.
     pub fn scatter(&self, method: &str, chunks: Vec<Value>) -> Result<Vec<Value>> {
-        self.scatter_with(method, chunks, &|_, _| {})
+        self.scatter_with(method, chunks, &|_| {})
     }
 
-    /// `scatter`, calling `progress(done, total)` as each chunk finishes.
-    pub fn scatter_with(&self, method: &str, chunks: Vec<Value>, progress: &(dyn Fn(usize, usize) + Sync)) -> Result<Vec<Value>> {
+    /// `scatter`, calling `finished(index)` as each chunk finishes.
+    pub fn scatter_with(&self, method: &str, chunks: Vec<Value>, finished: &(dyn Fn(usize) + Sync)) -> Result<Vec<Value>> {
         let (ws, respawned) = self.workers()?;
         if respawned {
             *self.synced_xml.lock().unwrap() = None;
@@ -244,18 +245,16 @@ impl EnginePool {
         let n = chunks.len();
         let queue = Mutex::new(chunks.into_iter().enumerate().collect::<std::collections::VecDeque<_>>());
         let results: Mutex<Vec<Option<Result<Value>>>> = Mutex::new((0..n).map(|_| None).collect());
-        let finished = AtomicUsize::new(0);
         std::thread::scope(|s| {
             for w in ws.iter().take(n.max(1)) {
                 let queue = &queue;
                 let results = &results;
-                let finished = &finished;
                 s.spawn(move || loop {
                     let next = queue.lock().unwrap().pop_front();
                     let Some((i, params)) = next else { break };
                     let r = w.call(method, params).map(|o| o.result);
                     results.lock().unwrap()[i] = Some(r);
-                    progress(finished.fetch_add(1, Ordering::Relaxed) + 1, n);
+                    finished(i);
                 });
             }
         });
@@ -295,16 +294,19 @@ fn main_xml(engine: &EngineHandle) -> Result<String> {
 /// same per-node calc PoB's PowerBuilder runs, written back into the main
 /// engine so `tree_power_result` and the power report are unchanged.
 pub fn power_scan(engine: &EngineHandle, pool: &EnginePool, stat: Option<&str>, max_depth: Option<f64>) -> Result<Value> {
-    power_scan_with(engine, pool, stat, max_depth, &|_, _| {})
+    power_scan_with(engine, pool, stat, max_depth, &|_, _| {}, &|_| {})
 }
 
-/// `power_scan`, calling `progress(done, total)` as each chunk of nodes is scored.
+const POWER_CHUNK: usize = 24;
+
+/// `power_scan` in two passes: node scores, handed to `partial`, then path scores.
 pub fn power_scan_with(
     engine: &EngineHandle,
     pool: &EnginePool,
     stat: Option<&str>,
     max_depth: Option<f64>,
     progress: &(dyn Fn(usize, usize) + Sync),
+    partial: &(dyn Fn(&Value) + Sync),
 ) -> Result<Value> {
     let part = engine
         .call("tree_power_partition", serde_json::json!({ "stat": stat, "maxDepth": max_depth }))?
@@ -313,29 +315,72 @@ pub fn power_scan_with(
     let dists = part.get("dists").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let paths = part.get("paths").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let stat_name = part.get("stat").cloned().unwrap_or(Value::Null);
-    let mut nodes: Vec<Value> = Vec::with_capacity(ids.len());
-    if !ids.is_empty() {
-        sync_from(engine, pool)?;
-        // small chunks keep the queue balanced; the modKey-sorted order keeps
-        // identical nodes together so a worker's calc cache still dedupes
-        let chunks: Vec<Value> = chunk_ranges(ids.len(), 24)
+    if ids.is_empty() {
+        return Ok(engine.call("tree_power_apply", serde_json::json!({ "nodes": [] }))?.result);
+    }
+    sync_from(engine, pool)?;
+    let chunk = |idx: &[usize], phase: &str| -> Vec<Value> {
+        chunk_ranges(idx.len(), POWER_CHUNK)
             .into_iter()
             .map(|(a, b)| {
-                serde_json::json!({
-                    "ids": &ids[a..b],
-                    "dists": &dists[a..b],
-                    "paths": paths.get(a..b).unwrap_or(&[]),
-                    "stat": stat_name,
-                })
+                let take = |list: &[Value]| idx[a..b].iter().map(|&i| list.get(i).cloned().unwrap_or(Value::Null)).collect::<Vec<_>>();
+                serde_json::json!({ "ids": take(&ids), "dists": take(&dists), "paths": take(&paths), "stat": stat_name, "phase": phase })
             })
-            .collect();
-        for r in pool.scatter_with("score_nodes", chunks, progress)? {
-            if let Some(list) = r.get("nodes").and_then(|v| v.as_array()) {
-                nodes.extend(list.iter().cloned());
-            }
+            .collect()
+    };
+    // progress counts calcs: a chunk's first pass runs one per cache key it holds, its second one per node
+    let fresh = part.get("fresh").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    let single_cost: Vec<usize> = chunk_ranges(ids.len(), POWER_CHUNK)
+        .into_iter()
+        .map(|(a, b)| (a..b).filter(|&i| i == a || fresh.get(i).and_then(Value::as_bool) != Some(false)).count())
+        .collect();
+    let first_cost: usize = single_cost.iter().sum();
+    let path_guess = if stat_name.is_null() { 0 } else { paths.iter().filter(|p| p.as_array().is_some_and(|a| a.len() > 1)).count() };
+    let done = AtomicUsize::new(0);
+    let all: Vec<usize> = (0..ids.len()).collect();
+    let mut nodes: Vec<Value> = Vec::with_capacity(ids.len());
+    let first_done = |i: usize| progress(done.fetch_add(single_cost[i], Ordering::Relaxed) + single_cost[i], first_cost + path_guess);
+    for r in pool.scatter_with("score_nodes", chunk(&all, "single"), &first_done)? {
+        if let Some(list) = r.get("nodes").and_then(|v| v.as_array()) {
+            nodes.extend(list.iter().cloned());
         }
     }
-    let applied = engine.call("tree_power_apply", serde_json::json!({ "nodes": nodes }))?.result;
+    let node_id = |v: &Value| v.as_f64().map(|f| f as i64);
+    let index: HashMap<i64, usize> = ids.iter().enumerate().filter_map(|(i, id)| Some((node_id(id)?, i))).collect();
+    let want: Vec<usize> = nodes
+        .iter()
+        .filter(|n| n.get("wantPath").and_then(Value::as_bool) == Some(true))
+        .filter_map(|n| index.get(&node_id(n.get("id")?)?).copied())
+        .collect();
+    let path_cost: Vec<usize> = chunk_ranges(want.len(), POWER_CHUNK).into_iter().map(|(a, b)| b - a).collect();
+    let path_done = |i: usize| progress(done.fetch_add(path_cost[i], Ordering::Relaxed) + path_cost[i], first_cost + want.len());
+    let (first, scored) = std::thread::scope(|s| {
+        let applied = s.spawn(|| -> Result<Value> {
+            let v = engine.call("tree_power_apply", serde_json::json!({ "nodes": &nodes }))?.result;
+            if !want.is_empty() {
+                partial(&v);
+            }
+            Ok(v)
+        });
+        let scored = if want.is_empty() {
+            Ok(Vec::new())
+        } else {
+            pool.scatter_with("score_nodes", chunk(&want, "path"), &path_done)
+        };
+        (applied.join().unwrap_or_else(|_| Err(Error::Other("power apply panicked".into()))), scored)
+    });
+    let first = first?;
+    let applied = if want.is_empty() {
+        first
+    } else {
+        let path_nodes: Vec<Value> = scored?
+            .iter()
+            .filter_map(|r| r.get("nodes").and_then(|v| v.as_array()))
+            .flatten()
+            .cloned()
+            .collect();
+        engine.call("tree_power_apply", serde_json::json!({ "phase": "path", "nodes": path_nodes }))?.result
+    };
     if let Ok(m) = engine.call("mem", Value::Null) {
         log::info!("power scan: main engine heap {} MB", m.result.get("mb").and_then(Value::as_u64).unwrap_or(0));
     }
