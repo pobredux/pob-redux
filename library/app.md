@@ -117,10 +117,16 @@ the tree.
 
 ### Overview
 
-The portrait (click to change class, ascendancy or level), name, level and headline DPS; tiles for
-EHP, life, energy shield, mana, spirit (PoE2) and resistances; and movable panels Gear, Skills,
-Build health, Defences and Passives. Build health lists problems with links to the tab that fixes
-them. "Reset layout" restores the panels.
+The top section shows the ascendancy's art behind the character name, the level and class line
+(click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
+headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
+chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
+Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. The Defences
+header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
+each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
+health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
+app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
+"Reset layout" restores the panel order.
 
 ### Tree
 
