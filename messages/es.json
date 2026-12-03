@@ -1698,7 +1698,7 @@
   "import_folder_delete_title": "Eliminar esta carpeta vacía",
   "import_folder_hint": "Empieza vacía. Pasa el ratón sobre una build y usa su botón de carpeta para meterla o sacarla.",
   "import_no_builds": "Aún no hay builds.",
-  "import_empty_folder": "carpeta vacía",
+  "import_empty_folder": "Esta carpeta está vacía.",
   "import_planner": "Archivos del planificador de builds (.build)",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "Carpeta no encontrada. Usa Explorar para elegir la carpeta BuildPlanner del juego.",

@@ -688,8 +688,8 @@
             <span class="ntext">
               <span class="nname"><span class="ntrunc">{b.title}</span>{#if b.hidden}<span class="mark warn">{m.community_hidden_mark()}</span>{/if}</span>
               <span class="sub"
-                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span>{#if b.main_skill}<span class="skill">{` · ${b.main_skill}`}</span>{/if}<span class="dim"
-                  >{` · ${m.builds_level({ level: b.level ?? "?" })} · ${b.author} · ${m.community_patch_short({ patch: b.patch_name })}`}</span
+                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span>{#if b.main_skill}<span class="skill">{`, ${b.main_skill}`}</span>{/if}<span class="dim"
+                  >{`, ${m.builds_level({ level: b.level ?? "?" })}, ${b.author}, ${m.community_patch_short({ patch: b.patch_name })}`}</span
                 ></span
               >
             </span>
@@ -755,9 +755,9 @@
       <div class="dtitle">
         <h2 class="dname">{sel.title}</h2>
         <span class="sub"
-          ><span style:color={colour(sel.class, sel.ascendancy)}>{who(sel)}</span>{#if sel.ascendancy}<span class="dim">{` · ${sel.class}`}</span>{/if}<span class="dim">{` · ${m.builds_level({ level: sel.level ?? "?" })}`}</span></span
+          ><span style:color={colour(sel.class, sel.ascendancy)}>{who(sel)}</span>{#if sel.ascendancy}<span class="dim">{` ${sel.class}`}</span>{/if}<span class="dim">{`, ${m.builds_level({ level: sel.level ?? "?" })}`}</span></span
         >
-        <span class="dpath">{m.community_by({ author: sel.author })} · {m.community_patch_short({ patch: sel.patch_name })} · {fmtDate(sel.updated_at)}</span>
+        <span class="dpath">{m.community_by({ author: sel.author })}, {m.community_patch_short({ patch: sel.patch_name })}, {fmtDate(sel.updated_at)}</span>
       </div>
     </div>
     {#if sel.hidden}<p class="small warntext">{m.community_hidden()}</p>{/if}
@@ -828,7 +828,7 @@
           [(sel.stats.energy_shield ?? 0) > (sel.stats.life ?? 0) ? cells[1] : cells[0], cells[3]]
             .filter((c) => c.value)
             .map((c) => `${c.label} ${c.value}`)
-            .join(" · "),
+            .join(", "),
         )}
         {#if cardOpen("stats")}
           <div class="stats">
@@ -1105,8 +1105,8 @@
   }
   .fval.on {
     background: linear-gradient(to right, var(--bg-active) var(--pct), var(--bg-hover) var(--pct));
-    box-shadow: inset 2px 0 0 var(--fg-1);
     color: var(--fg-0);
+    font-weight: 600;
   }
   .fname {
     min-width: 0;
@@ -1364,8 +1364,6 @@
     border: 1px solid var(--line-2);
     border-radius: 8px;
     font-size: var(--fs-2xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
   }
   .mark.warn,
   .warntext {

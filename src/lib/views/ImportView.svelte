@@ -55,6 +55,7 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import { stripPobText } from "$lib/pobtext";
+  import { HEADLINE_DPS, headlineDps } from "$lib/dps";
   import { m } from "$lib/paraglide/messages";
   import { formatDate, formatDateTime, formatNumber } from "$lib/i18n/format";
 
@@ -88,6 +89,57 @@
     try {
       localStorage.setItem(VIEW_KEY, v);
     } catch {}
+  }
+
+  const RAIL_KEY = "pob-redux:builds-rail";
+  const RAIL_WIDTH = 230;
+  const MIN_RAIL = 200;
+  const MAIN_MIN_AND_SIDE_MAX = 290 + 380;
+  let railWidth = $state(RAIL_WIDTH);
+  let pageWidth = $state(0);
+  let railDrag = $state(false);
+  try {
+    const saved = Number(localStorage.getItem(RAIL_KEY));
+    if (saved > 0) railWidth = saved;
+  } catch {}
+  const railMax = $derived(Math.max(MIN_RAIL, pageWidth - MAIN_MIN_AND_SIDE_MAX));
+  const railShown = $derived(pageWidth ? Math.min(railWidth, railMax) : railWidth);
+
+  function setRail(px: number) {
+    railWidth = Math.round(Math.max(MIN_RAIL, Math.min(px, railMax)));
+  }
+  function saveRail() {
+    try {
+      localStorage.setItem(RAIL_KEY, String(railWidth));
+    } catch {}
+  }
+  function dragRail(e: PointerEvent) {
+    const grip = e.currentTarget as HTMLElement;
+    const left = grip.parentElement?.getBoundingClientRect().left ?? 0;
+    grip.setPointerCapture(e.pointerId);
+    railDrag = true;
+    const move = (ev: PointerEvent) => setRail(ev.clientX - left);
+    const end = () => {
+      railDrag = false;
+      saveRail();
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", end);
+      grip.removeEventListener("pointercancel", end);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", end);
+    grip.addEventListener("pointercancel", end);
+  }
+  function nudgeRail(e: KeyboardEvent) {
+    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    setRail(railShown + dir * (e.shiftKey ? 40 : 12));
+    saveRail();
+  }
+  function resetRail() {
+    railWidth = RAIL_WIDTH;
+    saveRail();
   }
   let sort = $state<"modified" | "name" | "level" | "class">("modified");
   let flash = $state<string | null>(null);
@@ -391,16 +443,24 @@
     return statCells(f(b.life), f(b.energy_shield), f(b.ehp), f(b.dps));
   }
   const hasStats = (b: BuildEntry) => [b.life, b.energy_shield, b.ehp, b.dps].some((v) => v !== undefined);
-  function sideStat(stat: string) {
-    const row = build.sidebar?.rows.find((r) => r.stat === stat);
-    return row?.rhs ? stripPobText(row.rhs) : null;
-  }
-  // PoB leaves a zero stat out of the sidebar, so a missing row reads as 0 once any row is tagged.
+  let openRaw = $state<Record<string, number> | null>(null);
+  $effect(() => {
+    if (!build.loaded) return;
+    void `${build.info?.generation}:${build.rev}`;
+    let live = true;
+    engine
+      .getStats([...HEADLINE_DPS, "Life", "EnergyShield", "TotalEHP"])
+      .then((r) => live && (openRaw = Object.fromEntries(Object.entries(r.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  });
   const openStats = $derived.by(() => {
-    if (!build.sidebar?.rows.some((r) => r.stat)) return null;
-    const full = sideStat("FullDPS");
-    const dps = full && parseFloat(full.replace(/[^\d.]/g, "")) > 0 ? full : (sideStat("CombinedDPS") ?? sideStat("TotalDPS"));
-    return statCells(sideStat("Life") ?? "0", sideStat("EnergyShield") ?? "0", sideStat("TotalEHP") ?? "0", dps ?? "0");
+    if (!openRaw) return null;
+    const raw = openRaw;
+    const f = (v?: number) => formatNumber(Math.round(v ?? 0));
+    return statCells(f(raw.Life), f(raw.EnergyShield), f(raw.TotalEHP), f(headlineDps((k) => raw[k])));
   });
 
   let newFolder = $state<string | null>(null);
@@ -1044,7 +1104,7 @@
 
 {#snippet whoLine(w: Who, level: number | null | undefined)}
   <span class="sub"
-    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc ?? w.cls ?? "?"}</span>{#if w.asc && w.cls}<span class="dim">{` · ${w.cls}`}</span>{/if}{#if level !== undefined}<span class="dim">{" · "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
+    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc ?? w.cls ?? "?"}</span>{#if w.asc && w.cls}<span class="dim">{` ${w.cls}`}</span>{/if}{#if level !== undefined}<span class="dim">{", "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
   >
 {/snippet}
 
@@ -1140,7 +1200,26 @@
   </div>
 {/snippet}
 
-<div class="page">
+<div
+  class="page"
+  class:resizing={railDrag}
+  bind:clientWidth={pageWidth}
+  style:grid-template-columns={`minmax(${MIN_RAIL}px, ${railShown}px) minmax(290px, 1fr) minmax(300px, 380px)`}
+>
+  <div
+    class="railgrip"
+    class:dragging={railDrag}
+    role="slider"
+    aria-label={m.builds_resize_rail()}
+    aria-valuenow={railShown}
+    aria-valuemin={MIN_RAIL}
+    aria-valuemax={railMax}
+    tabindex="0"
+    title={m.items_resize_title()}
+    onpointerdown={dragRail}
+    onkeydown={nudgeRail}
+    ondblclick={resetRail}
+  ></div>
   {#if pageView === "community"}
   <header class="bhead">{@render viewSwitch()}</header>
   <CommunityBuilds {art} colour={buildColour} bind:searchEl={communitySearchEl} />
@@ -1172,7 +1251,7 @@
             <div class="popbody scroll-hint" {@attach scrollHint}>
               {#if importTab === "code"}
                 <!-- svelte-ignore a11y_autofocus -->
-                <textarea class="textarea" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
+                <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
                 <div class="actions">
                   <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
                     {fetching ? m.import_fetching() : m.import_title()}
@@ -1465,7 +1544,7 @@
         {/if}
         {#if autosave && autosave.name !== build.info?.name}
           <div class="recover">
-            <span>{m.import_autosave()} <b>{autosave.name}</b> · {fmtTime(autosave.at)}</span>
+            <span>{m.import_autosave()} <b>{autosave.name}</b>, {fmtTime(autosave.at)}</span>
             <span class="acts2">
               <button class="btn sm" onclick={restoreAutosave} disabled={build.busy > 0}>{m.import_restore()}</button>
               <button class="btn sm ghost" onclick={() => { localStorage.removeItem(autosaveKey()); autosave = null; }}>{m.import_dismiss()}</button>
@@ -1546,7 +1625,14 @@
           {#if sourceCount === 0}
             <div class="empty">
               <span>{filtering ? m.builds_no_match() : activeSource.startsWith("dir:") ? m.import_empty_folder() : m.import_no_builds()}</span>
-              {#if filtering}<button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
+              {#if filtering}
+                <button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>
+              {:else}
+                <span class="eacts">
+                  <button class="btn sm" onclick={() => (importOpen = true)}>{m.import_title()}</button>
+                  <button class="btn sm primary" onclick={() => newBuild(activeSource.startsWith("dir:") ? activeSource.slice(4) || undefined : undefined)} disabled={build.busy > 0}>{m.import_new_build()}</button>
+                </span>
+              {/if}
             </div>
           {/if}
         {/if}
@@ -1562,7 +1648,7 @@
           <div class="dtitle">
             <h2 class="dname">{b.name}</h2>
             {@render whoLine(w, b.level)}
-            <span class="dpath mono" title={b.path}>{folderLabel(b.folder)} · {fmtDate(b.modified)}</span>
+            <span class="dpath" title={b.path}>{folderLabel(b.folder)}, {fmtDate(b.modified)}</span>
           </div>
         </div>
         {#if hasStats(b)}
@@ -1659,7 +1745,7 @@
             <h2 class="dname">{gb.name}</h2>
             {#if w.asc}{@render whoLine(w, undefined)}{/if}
             <span class="sub aname">{gb.author ?? m.import_unknown_author()}</span>
-            <span class="dpath mono" title={gb.path}>{gb.path.replace(/^.*[\\/]/, "")} · {fmtDate(gb.modified)}</span>
+            <span class="dpath" title={gb.path}><span class="mono">{gb.path.replace(/^.*[\\/]/, "")}</span>, {fmtDate(gb.modified)}</span>
           </div>
         </div>
         <p class="dim small">{m.builds_planner_note()}</p>
@@ -1885,7 +1971,7 @@
             <div class="mrow">
               <div class="mtext">
                 <div class="mtitle">{l.name}</div>
-                <div class="dim small mtrunc" title={l.url}>{l.source} · <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
+                <div class="dim small mtrunc" title={l.url}>{l.source}: <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
               </div>
               <button class="btn sm" class:primary={i === 0} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
             </div>
@@ -1898,11 +1984,38 @@
 
 <style>
   .page {
+    position: relative;
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(210px, 230px) minmax(290px, 1fr) minmax(300px, 380px);
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
+  }
+  .page.resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+  .railgrip {
+    position: absolute;
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+    top: 0;
+    bottom: 0;
+    right: -3px;
+    width: 7px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .railgrip:hover::after,
+  .railgrip:focus-visible::after,
+  .railgrip.dragging::after {
+    content: "";
+    position: absolute;
+    inset: 0 3px;
+    background: var(--focus);
+  }
+  .railgrip:focus-visible {
+    outline: none;
   }
   .bhead,
   .body {
@@ -2282,8 +2395,6 @@
     border: 1px solid var(--line-2);
     border-radius: 8px;
     font-size: var(--fs-2xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   .sub {
@@ -2329,6 +2440,10 @@
     padding: 40px 16px;
     color: var(--fg-2);
     font-size: var(--fs-sm);
+  }
+  .eacts {
+    display: flex;
+    gap: 8px;
   }
   .details {
     display: flex;
@@ -2483,7 +2598,6 @@
     color: var(--fg-1);
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0.03em;
   }
   .ahead .aname {
     font-size: var(--fs-md);
@@ -2573,7 +2687,7 @@
     margin: 8px 10px;
     padding: 10px 12px;
     border: 1px solid var(--line-1);
-    border-left: 2px solid var(--focus);
+    background: var(--bg-2);
     border-radius: var(--r-1);
     font-size: var(--fs-sm);
     color: var(--fg-1);
@@ -2611,7 +2725,7 @@
     margin: 8px 10px;
     padding: 7px 10px;
     border: 1px solid var(--line-1);
-    border-left: 2px solid var(--focus);
+    background: var(--bg-2);
     border-radius: var(--r-1);
     font-size: var(--fs-xs);
     color: var(--fg-1);

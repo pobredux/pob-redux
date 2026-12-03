@@ -1698,7 +1698,7 @@
   "import_folder_delete_title": "Supprimer ce dossier vide",
   "import_folder_hint": "Il est vide au départ. Survolez un build et utilisez son bouton de dossier pour l'y déplacer ou l'en sortir.",
   "import_no_builds": "Aucun build pour le moment.",
-  "import_empty_folder": "dossier vide",
+  "import_empty_folder": "Ce dossier est vide.",
   "import_planner": "Fichiers du Planificateur de build (.build)",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "Dossier introuvable. Utilisez Parcourir pour sélectionner le dossier BuildPlanner du jeu.",

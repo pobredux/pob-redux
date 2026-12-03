@@ -1698,7 +1698,7 @@
   "import_folder_delete_title": "この空のフォルダーを削除",
   "import_folder_hint": "最初は空です。ビルドにホバーしてフォルダーボタンを使うと、出し入れできます。",
   "import_no_builds": "ビルドがまだありません。",
-  "import_empty_folder": "空のフォルダー",
+  "import_empty_folder": "このフォルダーは空です。",
   "import_planner": "ビルドプランナーのファイル（.build）",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "フォルダーが見つかりません。「参照」からゲームの BuildPlanner フォルダーを選択してください。",

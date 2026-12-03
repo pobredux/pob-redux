@@ -44,6 +44,8 @@ the tree.
   players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
   (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
+- The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
+  double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
   sign-in. The header has "Search community builds…" (Ctrl+F; searches titles, classes,
   ascendancies and main skills) and **Share current build**. Left column: **Browse** and **My shared builds**,

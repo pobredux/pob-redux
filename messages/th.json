@@ -1698,7 +1698,7 @@
   "import_folder_delete_title": "ลบโฟลเดอร์ว่างนี้",
   "import_folder_hint": "โฟลเดอร์ใหม่จะยังว่างอยู่ ชี้เมาส์ที่บิลด์แล้วใช้ปุ่มโฟลเดอร์เพื่อย้ายเข้าหรือออก",
   "import_no_builds": "ยังไม่มีบิลด์",
-  "import_empty_folder": "โฟลเดอร์ว่าง",
+  "import_empty_folder": "โฟลเดอร์นี้ว่างเปล่า",
   "import_planner": "ไฟล์ Build Planner (.build)",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "ไม่พบโฟลเดอร์ ใช้ปุ่ม “เลือกดู” เพื่อเลือกโฟลเดอร์ BuildPlanner ของเกม",

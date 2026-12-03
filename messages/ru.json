@@ -1730,7 +1730,7 @@
   "import_folder_delete_title": "Удалить эту пустую папку",
   "import_folder_hint": "Пока здесь пусто. Наведите курсор на сборку и используйте кнопку папки, чтобы переместить её сюда или отсюда.",
   "import_no_builds": "Сборок пока нет.",
-  "import_empty_folder": "пустая папка",
+  "import_empty_folder": "Эта папка пуста.",
   "import_planner": "Файлы планировщика сборок (.build)",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "Папка не найдена. Нажмите «Обзор…», чтобы выбрать папку BuildPlanner игры.",

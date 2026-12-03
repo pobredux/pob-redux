@@ -1388,7 +1388,7 @@
   "import_folder_delete_title": "删除这个空文件夹",
   "import_folder_hint": "它一开始是空的。将鼠标悬停在构筑上，用其文件夹按钮将其移入或移出。",
   "import_no_builds": "还没有构筑。",
-  "import_empty_folder": "空文件夹",
+  "import_empty_folder": "此文件夹为空。",
   "import_planner": "Build Planner 文件（.build）",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "未找到文件夹。请使用浏览选择游戏的 BuildPlanner 文件夹。",

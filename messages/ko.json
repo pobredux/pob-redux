@@ -1698,7 +1698,7 @@
   "import_folder_delete_title": "이 빈 폴더 삭제",
   "import_folder_hint": "처음에는 비어 있습니다. 빌드 위에 마우스를 올리고 폴더 버튼을 눌러 넣거나 뺄 수 있습니다.",
   "import_no_builds": "아직 빌드가 없습니다.",
-  "import_empty_folder": "빈 폴더",
+  "import_empty_folder": "이 폴더는 비어 있습니다.",
   "import_planner": "빌드 플래너 파일 (.build)",
   "import_planner_dir_placeholder": "Documents\\My Games\\Path of Exile 2\\BuildPlanner",
   "import_planner_missing": "폴더를 찾을 수 없습니다. '찾아보기'를 눌러 게임의 BuildPlanner 폴더를 선택하세요.",
