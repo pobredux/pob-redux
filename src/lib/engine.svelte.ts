@@ -1062,13 +1062,20 @@ export interface GemInfo {
   granted: string | null;
 }
 
-/** Where an item-, node- or mechanic-granted socket group comes from. */
+/** Where an item-, node- or mechanic-granted socket group, or a weapon's default attack, comes from. */
 export interface GrantedBy {
-  kind: "item" | "node" | "mechanic";
+  kind: "item" | "node" | "mechanic" | "attack";
   item: string | null;
   node: string | null;
   slot: string | null;
   source: string;
+  sources: GrantSource[] | null;
+}
+
+export interface GrantSource {
+  name: string;
+  kind: "item" | "node" | "skill" | "other";
+  rarity: string | null;
 }
 
 /** One skill granted by a socket group; selector fields only on the chosen one. */

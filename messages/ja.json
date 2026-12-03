@@ -1047,7 +1047,6 @@
   "skills_kind_active": "アクティブ",
   "skills_no_gems": "一致するジェムがありません。",
   "skills_no_selection": "ソケットグループを選択または作成してください。",
-  "skills_mark_mechanic": "{source}: スキルではなく PoB が計算するメカニクス",
   "skills_mark_node": "パッシブ「{node}」により付与（ソケットされたジェムではありません）",
   "skills_mark_node_fallback": "ノード",
   "skills_mark_item": "{where} に付属し、外すと消えます{duplicate}",

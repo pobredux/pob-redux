@@ -316,8 +316,10 @@ change the item. The game lets supports sit on such a skill, so it can appear
 twice: the socketed group with the supports, and the item's own copy with
 \`grantedBy\` and \`duplicateOf\` pointing at that group. Treat the two as one
 skill and never call the copy a second skill. A group whose grantedBy kind is
-"mechanic" (Thorns, Explode) is a damage source PoB calculates, not a skill at
-all. activeSkills already leaves granted skills out.
+"attack" is the default attack its weapon grants. A group whose grantedBy kind
+is "mechanic" (Thorns, Explode) is a damage source PoB calculates, not a skill
+at all; grantedBy.sources names the items, passives and skills that give it.
+activeSkills already leaves granted skills out.
 
 Flat added damage raises the base and is worth most when the base is low.
 Increased damage adds to one pool with every other increase, so each new
@@ -596,8 +598,9 @@ it, change the item. Supports can sit on such a skill, so it can appear twice:
 the socketed group with the supports, and the item's own copy with
 \`grantedBy\` and \`duplicateOf\` pointing at that group. Treat the two as one
 skill and never call the copy a second skill. A group whose grantedBy kind is
-"mechanic" is a damage source PoB calculates, not a skill at all.
-activeSkills already leaves granted skills out.
+"mechanic" is a damage source PoB calculates, not a skill at all;
+grantedBy.sources names the items and passives that give it. activeSkills
+already leaves granted skills out.
 
 Flat added damage raises the base and is worth most when the base is low.
 Increased damage adds to one pool with every other increase, so each new

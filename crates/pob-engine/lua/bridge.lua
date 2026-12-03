@@ -559,6 +559,11 @@ end
 function gemUtil.grantedBy(group)
 	if not group.source then return null end
 	local src = tostring(group.source)
+	if src == "Default Attack" then
+		local slot = group.slot and build.itemsTab.slots[group.slot]
+		local weapon = slot and build.itemsTab.items[slot.selItemId]
+		return { kind = "attack", item = opt(weapon and (weapon.title or weapon.name)), node = null, slot = opt(group.slot), source = src, sources = null }
+	end
 	local item = group.sourceItem
 	local itemName = item and (item.name or item.title) or src:match("^Item:%d+:(.+)$")
 	local node = group.sourceNode
@@ -570,7 +575,62 @@ function gemUtil.grantedBy(group)
 	-- PoB also synthesises groups for mechanics ("Thorns", "Explode") so it can
 	-- show their damage; those have no item or node behind them.
 	local kind = itemName and "item" or nodeName and "node" or "mechanic"
-	return { kind = kind, item = opt(itemName), node = opt(nodeName), slot = opt(group.slot), source = src }
+	local sources = kind == "mechanic" and gemUtil.mechanicSources(group) or null
+	return { kind = kind, item = opt(itemName), node = opt(nodeName), slot = opt(group.slot), source = src, sources = sources }
+end
+
+function gemUtil.sourceOf(src)
+	src = tostring(src or "")
+	local id, name = src:match("^Item:(%d+):(.+)$")
+	if id then
+		local item = build.itemsTab.items[tonumber(id)]
+		return item and (item.title or item.name) or name, "item", item and item.rarity
+	end
+	local nodeId = tonumber(src:match("^Tree:(%d+)$"))
+	if nodeId then
+		local node = build.spec and build.spec.nodes[nodeId]
+		return node and node.dn or null, "node"
+	end
+	local skillId = src:match("^Skill:(.+)$")
+	if skillId then return data.skills[skillId] and data.skills[skillId].name or skillId, "skill" end
+	return src ~= "" and src or null, "other"
+end
+
+-- PoB records explosion sources but not Thorns sources; this mirrors its modDBHasThornsDamage check.
+function gemUtil.mechanicSources(group)
+	local list, seen = array({}), {}
+	local function add(name, kind, rarity)
+		if name == nil or name == null or seen[name] then return end
+		seen[name] = true
+		list[#list + 1] = { name = name, kind = kind, rarity = opt(rarity) }
+	end
+	if group.explodeSources then
+		for _, s in pairs(group.explodeSources) do
+			if s.dn then add(s.dn, "node") else add(s.title or s.name, "item", s.rarity) end
+		end
+	elseif group.source == "Thorns" and ModFlag.Thorns then
+		local stats = { "PhysicalMin", "PhysicalMax", "FireMin", "FireMax", "ColdMin", "ColdMax", "LightningMin", "LightningMax", "ChaosMin", "ChaosMax" }
+		local env = build.calcsTab.mainEnv
+		local db = env and env.modDB
+		while db do
+			for _, stat in ipairs(stats) do
+				for _, mod in ipairs(db.mods[stat] or {}) do
+					if mod.type == "BASE" and bit.band(mod.flags or 0, ModFlag.Thorns) ~= 0 then add(gemUtil.sourceOf(mod.source)) end
+				end
+			end
+			db = db.parent
+		end
+		for _, other in ipairs(build.skillsTab.socketGroupList) do
+			if other.source ~= "Thorns" and other.enabled ~= false then
+				for _, gem in ipairs(other.gemList) do
+					local effect = gem.enabled ~= false and data.skills[gem.skillId]
+					if effect and effect.grantsThornsDamage then add(effect.name, "skill") end
+				end
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a.name < b.name end)
+	return list
 end
 
 function gemUtil.requirementSummary()
@@ -4005,7 +4065,7 @@ M.get_skills = function()
 			gems[#gems + 1] = {
 				index = gi,
 				nameSpec = opt(gem.nameSpec),
-				name = gd and gd.name or opt(gem.nameSpec),
+				name = gd and gd.name or opt(gem.nameSpec ~= "" and gem.nameSpec or (gem.grantedEffect and gem.grantedEffect.name)),
 				gemId = opt(gem.gemId),
 				skillId = opt(gem.skillId),
 				level = opt(gem.level),

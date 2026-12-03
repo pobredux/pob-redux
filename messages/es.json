@@ -1047,7 +1047,6 @@
   "skills_kind_active": "activa",
   "skills_no_gems": "No hay gemas coincidentes.",
   "skills_no_selection": "Selecciona o crea un grupo de engarces.",
-  "skills_mark_mechanic": "{source}: una mecánica que calcula PoB, no una habilidad",
   "skills_mark_node": "Otorgada por la pasiva {node}; no es una gema engarzada",
   "skills_mark_node_fallback": "nodo",
   "skills_mark_item": "Viene con {where}; desaparece con él{duplicate}",

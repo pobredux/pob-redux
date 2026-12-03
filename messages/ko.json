@@ -1047,7 +1047,6 @@
   "skills_kind_active": "액티브",
   "skills_no_gems": "일치하는 젬이 없습니다.",
   "skills_no_selection": "홈 그룹을 선택하거나 새로 만드세요.",
-  "skills_mark_mechanic": "{source}: 스킬이 아닌 PoB 계산 메커니즘",
   "skills_mark_node": "특성 {node}에서 부여됨 (장착된 젬 아님)",
   "skills_mark_node_fallback": "노드",
   "skills_mark_item": "{where}에서 부여되며 탈착 시 함께 사라집니다{duplicate}",

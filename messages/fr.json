@@ -1047,7 +1047,6 @@
   "skills_kind_active": "active",
   "skills_no_gems": "Aucune gemme correspondante.",
   "skills_no_selection": "Sélectionnez ou créez un groupe de châsses.",
-  "skills_mark_mechanic": "{source} : une mécanique calculée par PoB, pas une compétence",
   "skills_mark_node": "Conférée par le passif {node} ; ce n'est pas une gemme enchâssée",
   "skills_mark_node_fallback": "nœud",
   "skills_mark_item": "Provient de {where} ; disparaît avec lui{duplicate}",

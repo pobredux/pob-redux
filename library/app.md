@@ -158,9 +158,15 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 The skill set dropdown and its actions, **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
-socket groups (set the main skill, reorder, right-click or Delete to remove). The right side edits
-the selected group: label, Full DPS and Enabled checkboxes, the skill's options (skill part, stages,
-minion, minion skill), and the gem table. For Raise Spectre (and Companion in PoE2) the **Minion**
+socket groups, each with its skill's icon. A filled star marks the main skill's group; to change
+it, hover another group and click its hollow star, or right-click it and pick **Set as main
+skill**. The arrows reorder groups; right-click or Delete removes one. Groups PoB adds for a
+mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of gem dots. Selecting
+one lists the items, passives and skills that grant it, in place of the gem table; such a group
+takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
+granted mark, and selecting it names the weapon. The right side edits the selected group: label,
+Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill), and
+the gem table, with each gem's icon. For Raise Spectre (and Companion in PoE2) the **Minion**
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder

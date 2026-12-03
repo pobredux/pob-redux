@@ -1069,7 +1069,6 @@
   "skills_kind_active": "активное",
   "skills_no_gems": "Подходящих камней не найдено.",
   "skills_no_selection": "Выберите или создайте группу гнёзд.",
-  "skills_mark_mechanic": "{source}: рассчитываемая в PoB механика, а не камень умения",
   "skills_mark_node": "Даётся пассивным умением «{node}»; не является вставленным камнем",
   "skills_mark_node_fallback": "узлом древа",
   "skills_mark_item": "Даётся предметом ({where}) и снимается вместе с ним{duplicate}",

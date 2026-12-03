@@ -868,7 +868,6 @@
   "skills_kind_active": "主动",
   "skills_no_gems": "没有匹配的技能石。",
   "skills_no_selection": "请选择或新建一个插槽组。",
-  "skills_mark_mechanic": "{source}：PoB 计算的机制，而非技能",
   "skills_mark_node": "由天赋 {node} 授予；并非镶嵌的技能石",
   "skills_mark_node_fallback": "天赋",
   "skills_mark_item": "随 {where} 提供；也会随之移除{duplicate}",

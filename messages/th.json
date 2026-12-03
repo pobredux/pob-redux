@@ -1047,7 +1047,6 @@
   "skills_kind_active": "สกิลใช้งาน",
   "skills_no_gems": "ไม่พบเจมที่ตรงกัน",
   "skills_no_selection": "เลือกหรือสร้างกลุ่มช่องใส่เจม",
-  "skills_mark_mechanic": "{source}: กลไกที่ PoB คำนวณ ไม่ใช่สกิล",
   "skills_mark_node": "ได้รับจากพาสซีฟ {node} ไม่ใช่เจมที่ใส่ในช่อง",
   "skills_mark_node_fallback": "โหนดพาสซีฟ",
   "skills_mark_item": "มาพร้อมกับ {where} และจะหายไปเมื่อถอดออก{duplicate}",
