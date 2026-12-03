@@ -232,7 +232,7 @@ jewel socket row shows where that socket sits on your tree.
 ## Settings (Ctrl+,)
 
 - **Appearance**: language, theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual,
-  Delirium), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
+  Delirium, Ezomyr, Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
   "Always show tabs as icons", in PoE2 "Ascendancy in the tree center", and "Draw the passive tree
   on the GPU" (on by default; greyed out with a note when the graphics card or driver cannot do it).
 - **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the

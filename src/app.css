@@ -11,8 +11,8 @@
    Every colour is authored in oklch(L C H): L is perceived lightness, so the
    ramps step evenly and a hue can be moved without changing how heavy it
    looks. Each theme owns a hue family rather than inverting another's —
-   dark is cool violet-grey (286), light is warm paper and warm ink (78-88),
-   wraeclast is brown and parchment (62-74). Ground and line steps are a
+   dark is cool violet-grey (286), light is warm paper with indigo ink (60/267),
+   wraeclast is navy and parchment (258/80). Ground and line steps are a
    lightness ladder at one hue; ink clears 4.5:1 on dark grounds and 7:1 on
    paper, with ramp-4 left below it because it marks disabled text. The warm
    accents (unique, currency, spirit, rare, lightning) are spread across hue
@@ -84,29 +84,29 @@
   --shadow-tooltip: 0 20px 70px rgba(0, 0, 0, 0.9), 0 6px 24px rgba(0, 0, 0, 0.75);
 }
 
-/* Light: warm paper, warm ink. Chrome sits a step darker than the work area.
+/* Light: warm paper, indigo ink. Chrome sits a step darker than the work area.
    Paper carries no neon, so the game colours drop to roughly half the
    lightness they have on dark and give up most of their chroma. */
 :root[data-theme="light"],
 .scope-light {
   color-scheme: light;
 
-  --bg-0: oklch(98.5% 0.004 88);
-  --bg-1: oklch(95.8% 0.007 88);
-  --bg-2: oklch(93.1% 0.010 88);
-  --bg-3: oklch(90.4% 0.013 88);
-  --bg-hover: oklch(91.0% 0.011 88);
-  --bg-active: oklch(87.3% 0.014 88);
+  --bg-0: oklch(97.6% 0.008 65);
+  --bg-1: oklch(95.0% 0.013 62);
+  --bg-2: oklch(92.4% 0.017 58);
+  --bg-3: oklch(89.8% 0.021 55);
+  --bg-hover: oklch(90.6% 0.019 56);
+  --bg-active: oklch(86.8% 0.024 50);
 
-  --line-0: oklch(90.8% 0.012 85);
-  --line-1: oklch(86.2% 0.015 85);
-  --line-2: oklch(79.7% 0.018 85);
+  --line-0: oklch(90.0% 0.016 55);
+  --line-1: oklch(85.4% 0.020 50);
+  --line-2: oklch(79.0% 0.022 40);
 
-  --fg-0: oklch(22.0% 0.010 78);
-  --ramp-1: oklch(37.1% 0.013 78);
-  --ramp-2: oklch(42.3% 0.013 78);
-  --ramp-3: oklch(45.8% 0.013 78);
-  --ramp-4: oklch(57.4% 0.018 78);
+  --fg-0: oklch(24.0% 0.050 268);
+  --ramp-1: oklch(36.5% 0.055 267);
+  --ramp-2: oklch(41.5% 0.055 267);
+  --ramp-3: oklch(45.0% 0.050 266);
+  --ramp-4: oklch(57.0% 0.040 265);
 
   --focus: oklch(47.0% 0.221 266);
   --brand: oklch(52% 0.22 265);
@@ -125,7 +125,7 @@
   --c-unique: oklch(46.0% 0.103 55);
   --c-rare: oklch(45.5% 0.092 92);
   --c-magic: oklch(47.5% 0.222 272);
-  --c-normal: oklch(37.1% 0.014 78);
+  --c-normal: oklch(36.5% 0.055 267);
   --c-gem: oklch(44.0% 0.080 176);
   --c-spirit: oklch(45.0% 0.088 80);
   --c-currency: oklch(45.5% 0.087 68);
@@ -134,9 +134,9 @@
   --c-thread-l: 47%;
   --c-thread-c: 0.130;
 
-  --accent: var(--fg-0);
-  --accent-fg: var(--bg-0);
-  --primary-hover: #000000;
+  --accent: oklch(43.3% 0.075 267);
+  --accent-fg: oklch(97.6% 0.008 65);
+  --primary-hover: oklch(37.0% 0.080 267);
   /* Paper washes text out faster than near-black does, so the same recessed
      look costs a faded control more of its ink here. */
   --fade-off: 0.7;
@@ -149,29 +149,27 @@
   --shadow-tooltip: var(--shadow-modal);
 }
 
-/* Wraeclast: candlelit parchment over brown, with Path of Exile's red as the
-   one true accent. Its ink is warm like the light theme's but far lighter, so
-   the two never read as the same palette. */
+/* Wraeclast: navy mid-tones between dark and light, parchment ink and a sand-gold accent. */
 :root[data-theme="wraeclast"],
 .scope-wraeclast {
   color-scheme: dark;
 
-  --bg-0: oklch(34.0% 0.014 255);
-  --bg-1: oklch(36.2% 0.015 255);
-  --bg-2: oklch(38.5% 0.016 255);
-  --bg-3: oklch(40.8% 0.017 255);
-  --bg-hover: oklch(43.0% 0.018 255);
-  --bg-active: oklch(46.0% 0.019 255);
+  --bg-0: oklch(29.5% 0.042 258);
+  --bg-1: oklch(31.8% 0.044 258);
+  --bg-2: oklch(34.1% 0.046 257);
+  --bg-3: oklch(36.4% 0.048 257);
+  --bg-hover: oklch(38.6% 0.050 256);
+  --bg-active: oklch(41.6% 0.052 256);
 
-  --line-0: oklch(42.0% 0.016 250);
-  --line-1: oklch(47.0% 0.019 250);
-  --line-2: oklch(54.0% 0.022 250);
+  --line-0: oklch(37.5% 0.045 256);
+  --line-1: oklch(42.5% 0.050 256);
+  --line-2: oklch(49.0% 0.060 256);
 
-  --fg-0: oklch(97.5% 0.024 85);
-  --ramp-1: oklch(92.5% 0.030 85);
-  --ramp-2: oklch(86.0% 0.025 85);
-  --ramp-3: oklch(83.0% 0.022 85);
-  --ramp-4: oklch(68.0% 0.018 85);
+  --fg-0: oklch(96.5% 0.018 80);
+  --ramp-1: oklch(91.0% 0.022 78);
+  --ramp-2: oklch(84.5% 0.020 76);
+  --ramp-3: oklch(81.0% 0.018 75);
+  --ramp-4: oklch(64.0% 0.016 75);
 
   --focus: oklch(74.1% 0.108 269);
   --brand: oklch(66% 0.18 264);
@@ -190,7 +188,7 @@
   --c-unique: oklch(74.7% 0.125 58);
   --c-rare: oklch(82.0% 0.137 95);
   --c-magic: oklch(74.5% 0.131 277);
-  --c-normal: oklch(88.0% 0.022 77);
+  --c-normal: oklch(91.0% 0.022 78);
   --c-gem: oklch(80.3% 0.127 174);
   --c-spirit: oklch(86.4% 0.117 84);
   --c-currency: oklch(76.6% 0.114 72);
@@ -199,9 +197,9 @@
   --c-thread-l: 78%;
   --c-thread-c: 0.095;
 
-  --accent: oklch(80.0% 0.120 82);
-  --accent-fg: oklch(20.0% 0.020 82);
-  --primary-hover: oklch(85.0% 0.120 82);
+  --accent: oklch(76.0% 0.090 72);
+  --accent-fg: oklch(20.0% 0.030 260);
+  --primary-hover: oklch(81.0% 0.090 72);
   --fade-off: 0.55;
   --sel-mix: 42%;
   --pob-mix: 100%;
@@ -216,29 +214,29 @@
 .scope-abyss {
   color-scheme: dark;
 
-  --bg-0: oklch(14.4% 0.012 122);
-  --bg-1: oklch(16.9% 0.015 122);
-  --bg-2: oklch(19.4% 0.018 122);
-  --bg-3: oklch(22.2% 0.022 122);
-  --bg-hover: oklch(24.8% 0.026 122);
-  --bg-active: oklch(28.2% 0.032 122);
+  --bg-0: oklch(14.5% 0.016 168);
+  --bg-1: oklch(17.0% 0.020 170);
+  --bg-2: oklch(19.6% 0.024 172);
+  --bg-3: oklch(22.4% 0.028 175);
+  --bg-hover: oklch(25.0% 0.032 178);
+  --bg-active: oklch(28.4% 0.036 180);
 
-  --line-0: oklch(22.6% 0.014 122);
-  --line-1: oklch(27.4% 0.019 122);
-  --line-2: oklch(33.6% 0.026 122);
+  --line-0: oklch(23.0% 0.022 172);
+  --line-1: oklch(28.0% 0.028 176);
+  --line-2: oklch(34.5% 0.034 178);
 
-  --fg-0: oklch(95.6% 0.014 112);
-  --ramp-1: oklch(79.0% 0.020 115);
-  --ramp-2: oklch(65.5% 0.024 118);
-  --ramp-3: oklch(60.0% 0.024 118);
-  --ramp-4: oklch(46.5% 0.020 120);
+  --fg-0: oklch(94.5% 0.028 97);
+  --ramp-1: oklch(80.0% 0.030 100);
+  --ramp-2: oklch(66.5% 0.028 105);
+  --ramp-3: oklch(61.0% 0.026 108);
+  --ramp-4: oklch(47.5% 0.022 115);
 
-  --focus: oklch(84.0% 0.180 113);
-  --brand: oklch(70.0% 0.150 125);
+  --focus: oklch(80.0% 0.110 105);
+  --brand: oklch(62.0% 0.080 140);
 
-  --accent: oklch(86.5% 0.195 112);
-  --accent-fg: oklch(18.0% 0.040 122);
-  --primary-hover: oklch(91.0% 0.190 112);
+  --accent: oklch(74.0% 0.090 107);
+  --accent-fg: oklch(16.0% 0.020 168);
+  --primary-hover: oklch(79.0% 0.090 107);
   --fade-off: 0.55;
   --sel-mix: 30%;
   --pob-mix: 100%;
@@ -249,34 +247,34 @@
   --glow: color-mix(in oklab, var(--accent) 16%, transparent);
 }
 
-/* Breach: violet dark with the hand's magenta glow as the accent. */
+/* Breach: indigo dark with a rose accent. */
 :root[data-theme="breach"],
 .scope-breach {
   color-scheme: dark;
 
-  --bg-0: oklch(14.6% 0.014 302);
-  --bg-1: oklch(17.2% 0.019 302);
-  --bg-2: oklch(19.8% 0.024 302);
-  --bg-3: oklch(22.8% 0.029 302);
-  --bg-hover: oklch(25.6% 0.034 302);
-  --bg-active: oklch(29.0% 0.041 302);
+  --bg-0: oklch(16.0% 0.030 278);
+  --bg-1: oklch(18.6% 0.036 279);
+  --bg-2: oklch(21.2% 0.042 280);
+  --bg-3: oklch(24.2% 0.048 282);
+  --bg-hover: oklch(27.0% 0.054 283);
+  --bg-active: oklch(30.5% 0.060 285);
 
-  --line-0: oklch(23.6% 0.025 302);
-  --line-1: oklch(28.8% 0.032 302);
-  --line-2: oklch(35.4% 0.042 302);
+  --line-0: oklch(25.0% 0.040 280);
+  --line-1: oklch(30.5% 0.050 283);
+  --line-2: oklch(37.5% 0.062 285);
 
-  --fg-0: oklch(96.2% 0.014 312);
-  --ramp-1: oklch(80.6% 0.032 308);
-  --ramp-2: oklch(66.8% 0.042 304);
-  --ramp-3: oklch(61.0% 0.042 304);
-  --ramp-4: oklch(47.5% 0.036 302);
+  --fg-0: oklch(95.5% 0.012 60);
+  --ramp-1: oklch(81.0% 0.030 300);
+  --ramp-2: oklch(68.0% 0.040 305);
+  --ramp-3: oklch(62.5% 0.040 305);
+  --ramp-4: oklch(48.5% 0.036 300);
 
-  --focus: oklch(68.0% 0.220 304);
-  --brand: oklch(56.0% 0.250 300);
+  --focus: oklch(70.0% 0.110 309);
+  --brand: oklch(56.0% 0.110 300);
 
-  --accent: oklch(73.5% 0.200 322);
-  --accent-fg: oklch(16.0% 0.030 302);
-  --primary-hover: oklch(79.0% 0.180 322);
+  --accent: oklch(77.0% 0.080 20);
+  --accent-fg: oklch(18.0% 0.035 280);
+  --primary-hover: oklch(82.0% 0.080 20);
   --fade-off: 0.55;
   --sel-mix: 36%;
   --pob-mix: 100%;
@@ -292,29 +290,29 @@
 .scope-ritual {
   color-scheme: dark;
 
-  --bg-0: oklch(13.8% 0.016 20);
-  --bg-1: oklch(16.4% 0.021 20);
-  --bg-2: oklch(19.0% 0.026 20);
-  --bg-3: oklch(21.9% 0.031 20);
-  --bg-hover: oklch(24.6% 0.036 20);
-  --bg-active: oklch(28.0% 0.043 20);
+  --bg-0: oklch(15.0% 0.020 340);
+  --bg-1: oklch(17.6% 0.025 342);
+  --bg-2: oklch(20.2% 0.030 344);
+  --bg-3: oklch(23.0% 0.035 346);
+  --bg-hover: oklch(25.6% 0.040 348);
+  --bg-active: oklch(29.0% 0.046 350);
 
-  --line-0: oklch(22.8% 0.028 20);
-  --line-1: oklch(27.8% 0.036 20);
-  --line-2: oklch(34.4% 0.046 20);
+  --line-0: oklch(23.5% 0.030 345);
+  --line-1: oklch(28.6% 0.038 348);
+  --line-2: oklch(35.0% 0.048 350);
 
-  --fg-0: oklch(94.8% 0.020 70);
-  --ramp-1: oklch(80.2% 0.026 62);
-  --ramp-2: oklch(66.6% 0.030 50);
-  --ramp-3: oklch(60.8% 0.030 45);
-  --ramp-4: oklch(47.6% 0.028 35);
+  --fg-0: oklch(94.0% 0.016 40);
+  --ramp-1: oklch(81.5% 0.020 38);
+  --ramp-2: oklch(68.5% 0.024 32);
+  --ramp-3: oklch(62.5% 0.026 28);
+  --ramp-4: oklch(48.5% 0.028 22);
 
-  --focus: oklch(70.0% 0.160 32);
-  --brand: oklch(58.0% 0.200 25);
+  --focus: oklch(72.0% 0.110 30);
+  --brand: oklch(60.0% 0.140 22);
 
-  --accent: oklch(52.0% 0.195 25);
-  --accent-fg: oklch(96.5% 0.018 70);
-  --primary-hover: oklch(56.5% 0.205 25);
+  --accent: oklch(68.0% 0.100 27);
+  --accent-fg: oklch(16.0% 0.022 340);
+  --primary-hover: oklch(73.0% 0.100 27);
   --fade-off: 0.55;
   --sel-mix: 36%;
   --pob-mix: 100%;
@@ -330,25 +328,25 @@
 .scope-delirium {
   color-scheme: light;
 
-  --bg-0: oklch(97.4% 0.005 235);
-  --bg-1: oklch(94.8% 0.008 235);
-  --bg-2: oklch(92.2% 0.011 235);
-  --bg-3: oklch(89.4% 0.014 235);
-  --bg-hover: oklch(90.4% 0.013 235);
-  --bg-active: oklch(86.4% 0.018 235);
+  --bg-0: oklch(97.0% 0.004 258);
+  --bg-1: oklch(94.4% 0.007 258);
+  --bg-2: oklch(91.8% 0.010 256);
+  --bg-3: oklch(89.0% 0.012 255);
+  --bg-hover: oklch(90.0% 0.011 255);
+  --bg-active: oklch(85.6% 0.014 252);
 
-  --line-0: oklch(89.6% 0.013 235);
-  --line-1: oklch(84.6% 0.017 235);
-  --line-2: oklch(77.6% 0.023 235);
+  --line-0: oklch(89.2% 0.011 256);
+  --line-1: oklch(84.5% 0.014 252);
+  --line-2: oklch(76.0% 0.017 257);
 
-  --fg-0: oklch(22.5% 0.024 248);
-  --ramp-1: oklch(36.8% 0.026 246);
-  --ramp-2: oklch(42.0% 0.026 244);
-  --ramp-3: oklch(45.6% 0.024 242);
-  --ramp-4: oklch(57.4% 0.024 240);
+  --fg-0: oklch(24.0% 0.018 266);
+  --ramp-1: oklch(36.5% 0.020 265);
+  --ramp-2: oklch(41.5% 0.021 264);
+  --ramp-3: oklch(45.0% 0.021 264);
+  --ramp-4: oklch(57.0% 0.019 260);
 
-  --focus: oklch(52.0% 0.150 240);
-  --brand: oklch(52.0% 0.140 235);
+  --focus: oklch(50.0% 0.090 255);
+  --brand: oklch(48.5% 0.060 260);
   --ok: oklch(44.5% 0.108 150);
   --warn: oklch(45.8% 0.098 65);
   --bad: oklch(47.4% 0.172 27);
@@ -364,7 +362,7 @@
   --c-unique: oklch(46.0% 0.103 55);
   --c-rare: oklch(45.5% 0.092 92);
   --c-magic: oklch(47.5% 0.222 272);
-  --c-normal: oklch(36.8% 0.026 246);
+  --c-normal: oklch(36.5% 0.020 265);
   --c-gem: oklch(44.0% 0.080 176);
   --c-spirit: oklch(45.0% 0.088 80);
   --c-currency: oklch(45.5% 0.087 68);
@@ -373,15 +371,212 @@
   --c-thread-l: 47%;
   --c-thread-c: 0.130;
 
-  --accent: oklch(50.0% 0.125 232);
-  --accent-fg: oklch(98.6% 0.004 235);
-  --primary-hover: oklch(44.0% 0.130 232);
+  --accent: oklch(46.0% 0.045 258);
+  --accent-fg: oklch(97.0% 0.004 258);
+  --primary-hover: oklch(40.0% 0.050 258);
   --fade-off: 0.7;
   --sel-mix: 22%;
   --pob-mix: 38%;
   --backdrop: rgb(30 40 56 / 0.3);
   --shadow-pop: 0 8px 30px rgba(30, 40, 56, 0.16);
   --shadow-modal: 0 12px 40px rgba(30, 40, 56, 0.2);
+  --shadow-tooltip: var(--shadow-modal);
+  --glow: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+/* Ezomyr: cedar smoke, a warm graphite with greige ink and an accent that carries no hue. */
+:root[data-theme="ezomyr"],
+.scope-ezomyr {
+  color-scheme: dark;
+
+  --bg-0: oklch(15.5% 0.006 60);
+  --bg-1: oklch(18.0% 0.008 60);
+  --bg-2: oklch(20.5% 0.010 62);
+  --bg-3: oklch(23.2% 0.012 64);
+  --bg-hover: oklch(25.6% 0.014 64);
+  --bg-active: oklch(28.6% 0.016 66);
+
+  --line-0: oklch(23.6% 0.012 62);
+  --line-1: oklch(28.6% 0.016 64);
+  --line-2: oklch(35.0% 0.020 66);
+
+  --fg-0: oklch(94.5% 0.012 80);
+  --ramp-1: oklch(80.5% 0.018 78);
+  --ramp-2: oklch(66.5% 0.022 72);
+  --ramp-3: oklch(61.5% 0.022 70);
+  --ramp-4: oklch(47.5% 0.020 66);
+
+  --focus: oklch(76.0% 0.080 70);
+  --brand: oklch(62.0% 0.050 64);
+
+  --accent: oklch(82.9% 0.020 80);
+  --accent-fg: oklch(16.0% 0.008 60);
+  --primary-hover: oklch(88.0% 0.018 80);
+  --fade-off: 0.55;
+  --sel-mix: 36%;
+  --pob-mix: 100%;
+  --backdrop: rgb(10 8 6 / 0.55);
+  --shadow-pop: 0 8px 30px rgba(8, 6, 4, 0.55);
+  --shadow-modal: 0 12px 40px rgba(8, 6, 4, 0.5);
+  --shadow-tooltip: 0 20px 70px rgba(8, 6, 4, 0.9), 0 6px 24px rgba(8, 6, 4, 0.75);
+}
+
+/* Harvest: forest green dark with mint ink and a sky-blue accent. */
+:root[data-theme="harvest"],
+.scope-harvest {
+  color-scheme: dark;
+
+  --bg-0: oklch(14.5% 0.012 155);
+  --bg-1: oklch(17.0% 0.018 154);
+  --bg-2: oklch(19.6% 0.024 152);
+  --bg-3: oklch(22.4% 0.030 150);
+  --bg-hover: oklch(25.0% 0.034 150);
+  --bg-active: oklch(28.4% 0.040 150);
+
+  --line-0: oklch(23.0% 0.022 154);
+  --line-1: oklch(28.0% 0.030 151);
+  --line-2: oklch(34.5% 0.040 150);
+
+  --fg-0: oklch(95.0% 0.020 150);
+  --ramp-1: oklch(81.0% 0.036 148);
+  --ramp-2: oklch(67.5% 0.040 148);
+  --ramp-3: oklch(62.5% 0.040 148);
+  --ramp-4: oklch(48.5% 0.034 150);
+
+  --focus: oklch(76.0% 0.090 250);
+  --brand: oklch(58.0% 0.110 145);
+
+  --accent: oklch(76.0% 0.080 250);
+  --accent-fg: oklch(16.0% 0.020 155);
+  --primary-hover: oklch(81.0% 0.080 250);
+  --fade-off: 0.55;
+  --sel-mix: 32%;
+  --pob-mix: 100%;
+  --backdrop: rgb(2 6 4 / 0.6);
+  --shadow-pop: 0 8px 30px rgba(0, 4, 2, 0.6);
+  --shadow-modal: 0 12px 40px rgba(0, 4, 2, 0.55);
+  --shadow-tooltip: 0 20px 70px rgba(0, 4, 2, 0.9), 0 6px 24px rgba(0, 4, 2, 0.75);
+  --glow: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+
+/* Wildwood: sage paper with deep green ink; game colours follow the light theme's. */
+:root[data-theme="wildwood"],
+.scope-wildwood {
+  color-scheme: light;
+
+  --bg-0: oklch(97.0% 0.010 125);
+  --bg-1: oklch(94.6% 0.014 124);
+  --bg-2: oklch(92.2% 0.018 122);
+  --bg-3: oklch(89.8% 0.022 120);
+  --bg-hover: oklch(90.6% 0.020 121);
+  --bg-active: oklch(86.6% 0.026 122);
+
+  --line-0: oklch(89.6% 0.018 122);
+  --line-1: oklch(85.0% 0.024 125);
+  --line-2: oklch(78.5% 0.028 130);
+
+  --fg-0: oklch(24.0% 0.030 152);
+  --ramp-1: oklch(36.0% 0.034 150);
+  --ramp-2: oklch(41.0% 0.034 148);
+  --ramp-3: oklch(44.5% 0.032 146);
+  --ramp-4: oklch(57.0% 0.026 140);
+
+  --focus: oklch(48.0% 0.110 145);
+  --brand: oklch(50.0% 0.090 145);
+  --ok: oklch(44.5% 0.108 150);
+  --warn: oklch(45.8% 0.098 65);
+  --bad: oklch(47.4% 0.172 27);
+
+  --c-life: oklch(47.4% 0.172 27);
+  --c-mana: oklch(46.5% 0.169 264);
+  --c-es: oklch(44.5% 0.078 215);
+  --c-fire: oklch(46.6% 0.149 38);
+  --c-cold: oklch(45.5% 0.126 250);
+  --c-lightning: oklch(44.0% 0.092 103);
+  --c-chaos: oklch(47.7% 0.200 305);
+  --c-physical: oklch(44.0% 0.038 80);
+  --c-unique: oklch(46.0% 0.103 55);
+  --c-rare: oklch(45.5% 0.092 92);
+  --c-magic: oklch(47.5% 0.222 272);
+  --c-normal: oklch(36.0% 0.034 150);
+  --c-gem: oklch(44.0% 0.080 176);
+  --c-spirit: oklch(45.0% 0.088 80);
+  --c-currency: oklch(45.5% 0.087 68);
+  --c-author: oklch(44.0% 0.075 195);
+  --c-class: oklch(45.0% 0.150 262);
+  --c-thread-l: 47%;
+  --c-thread-c: 0.130;
+
+  --accent: oklch(44.0% 0.055 148);
+  --accent-fg: oklch(97.0% 0.010 125);
+  --primary-hover: oklch(38.0% 0.060 148);
+  --fade-off: 0.7;
+  --sel-mix: 22%;
+  --pob-mix: 38%;
+  --backdrop: rgb(30 44 32 / 0.3);
+  --shadow-pop: 0 8px 30px rgba(30, 44, 32, 0.16);
+  --shadow-modal: 0 12px 40px rgba(30, 44, 32, 0.2);
+  --shadow-tooltip: var(--shadow-modal);
+  --glow: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+
+/* Kingsmarch: sea-glass paper with deep teal ink; game colours follow the light theme's. */
+:root[data-theme="kingsmarch"],
+.scope-kingsmarch {
+  color-scheme: light;
+
+  --bg-0: oklch(96.8% 0.008 185);
+  --bg-1: oklch(94.4% 0.012 184);
+  --bg-2: oklch(92.0% 0.016 183);
+  --bg-3: oklch(89.5% 0.019 182);
+  --bg-hover: oklch(90.3% 0.018 182);
+  --bg-active: oklch(86.3% 0.022 185);
+
+  --line-0: oklch(89.3% 0.016 183);
+  --line-1: oklch(84.6% 0.020 188);
+  --line-2: oklch(77.5% 0.024 195);
+
+  --fg-0: oklch(24.0% 0.040 228);
+  --ramp-1: oklch(36.0% 0.045 226);
+  --ramp-2: oklch(41.0% 0.045 224);
+  --ramp-3: oklch(44.5% 0.042 222);
+  --ramp-4: oklch(57.0% 0.032 215);
+
+  --focus: oklch(48.0% 0.110 220);
+  --brand: oklch(50.0% 0.080 208);
+  --ok: oklch(44.5% 0.108 150);
+  --warn: oklch(45.8% 0.098 65);
+  --bad: oklch(47.4% 0.172 27);
+
+  --c-life: oklch(47.4% 0.172 27);
+  --c-mana: oklch(46.5% 0.169 264);
+  --c-es: oklch(44.5% 0.078 215);
+  --c-fire: oklch(46.6% 0.149 38);
+  --c-cold: oklch(45.5% 0.126 250);
+  --c-lightning: oklch(44.0% 0.092 103);
+  --c-chaos: oklch(47.7% 0.200 305);
+  --c-physical: oklch(44.0% 0.038 80);
+  --c-unique: oklch(46.0% 0.103 55);
+  --c-rare: oklch(45.5% 0.092 92);
+  --c-magic: oklch(47.5% 0.222 272);
+  --c-normal: oklch(36.0% 0.045 226);
+  --c-gem: oklch(44.0% 0.080 176);
+  --c-spirit: oklch(45.0% 0.088 80);
+  --c-currency: oklch(45.5% 0.087 68);
+  --c-author: oklch(44.0% 0.075 195);
+  --c-class: oklch(45.0% 0.150 262);
+  --c-thread-l: 47%;
+  --c-thread-c: 0.130;
+
+  --accent: oklch(45.0% 0.065 208);
+  --accent-fg: oklch(96.8% 0.008 185);
+  --primary-hover: oklch(39.0% 0.070 210);
+  --fade-off: 0.7;
+  --sel-mix: 22%;
+  --pob-mix: 38%;
+  --backdrop: rgb(20 40 52 / 0.3);
+  --shadow-pop: 0 8px 30px rgba(20, 40, 52, 0.16);
+  --shadow-modal: 0 12px 40px rgba(20, 40, 52, 0.2);
   --shadow-tooltip: var(--shadow-modal);
   --glow: color-mix(in oklab, var(--accent) 14%, transparent);
 }

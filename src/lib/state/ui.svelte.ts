@@ -16,7 +16,7 @@ export type Jump =
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
   | { view: "calcs"; label: string };
-export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium"] as const;
+export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium", "ezomyr", "harvest", "wildwood", "kingsmarch"] as const;
 export type Theme = (typeof THEMES)[number];
 export const SCALE_MIN = 0.75;
 export const SCALE_MAX = 2;

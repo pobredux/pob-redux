@@ -87,6 +87,10 @@
     ["breach", m.theme_breach()],
     ["ritual", m.theme_ritual()],
     ["delirium", m.theme_delirium()],
+    ["ezomyr", m.theme_ezomyr()],
+    ["harvest", m.theme_harvest()],
+    ["wildwood", m.theme_wildwood()],
+    ["kingsmarch", m.theme_kingsmarch()],
   ]);
   const SWATCHES = ["--bg-3", "--line-2", "--ramp-2", "--fg-0", "--focus", "--brand"];
   const cursorOptions = $derived.by(() => {
