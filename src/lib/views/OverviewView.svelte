@@ -13,6 +13,7 @@
   import { loadTree } from "$lib/tree/load";
   import type { TNode, TreeModel } from "$lib/tree/model";
   import { stripPobText } from "$lib/pobtext";
+  import { classColours } from "$lib/class-colours";
   import { skillArtUrls } from "$lib/item-art";
   import { statLabel } from "$lib/pob-labels";
   import ClassBanner from "$lib/components/ClassBanner.svelte";
@@ -75,6 +76,7 @@
   });
 
   const info = $derived(build.info);
+  const nameColour = $derived(classColours(build.classes).get(info?.ascendClassName ?? info?.className ?? ""));
   const n = (k: string) => stats[k] ?? 0;
   const fmt = (v: number, digits = 0) => formatNumber(v, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
@@ -294,7 +296,7 @@
             <span class="nm">{info.name}</span>
             <button class="cl" title={m.ov_asc_title()} onclick={() => (ascOpen = true)}>
               {m.ov_level()} <span class="num">{info.level}</span>
-              <b>{info.ascendClassName ?? info.className}</b>{#if info.ascendClassName}<span class="dim">{info.className}</span>{/if}
+              <b style:color={nameColour}>{info.ascendClassName ?? info.className}</b>{#if info.ascendClassName}<span class="dim">{info.className}</span>{/if}
             </button>
             {#if summary?.mainSkill}
               {@const main = summary.mainSkill}
