@@ -2277,6 +2277,7 @@ export const engine = {
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
+  gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
   /** Every unique jewel scored in every allocated socket, one engine; the assistant's tool runs it across the pool. */
   suggestUniqueJewels: (p: JewelSuggestParams = {}) => call<JewelSuggestions>("suggest_unique_jewels", p),
   suggestClusterJewels: (preset?: "balanced" | "defence" | "damage", limit?: number) => call<ClusterSuggestions>("suggest_cluster_jewels", { preset, limit }),

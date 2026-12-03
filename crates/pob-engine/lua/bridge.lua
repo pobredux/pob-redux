@@ -11573,6 +11573,16 @@ function gearUtil.optDelta(before, after)
 	return d
 end
 
+function gearUtil.restoreGear(original, added)
+	for s, id in pairs(original) do
+		local slot = build.itemsTab.slots[s]
+		if slot then slot:SetSelItemId(id) end
+	end
+	for _, item in ipairs(added) do build.itemsTab:DeleteItem(item, true) end
+	build.itemsTab:PopulateSlots()
+	refresh()
+end
+
 -- Runs inside a coroutine; yields for progress.
 function gearUtil.runGearOpt(p)
 	local w = gearUtil.OPT_PRESETS[p.preset or "balanced"] or gearUtil.OPT_PRESETS.balanced
@@ -11616,6 +11626,7 @@ function gearUtil.runGearOpt(p)
 		original[s] = slot and slot.selItemId or 0
 	end
 	local added = {}
+	if gearUtil.gearOpt then gearUtil.gearOpt.restore = { original = original, added = added, itemsTab = build.itemsTab } end
 	local proposals, skipped = array({}), array({})
 	for _, name in ipairs(unknownSlots) do skipped[#skipped + 1] = { slot = name, reason = "not a gear slot" } end
 	local ok, err = pcall(function()
@@ -11653,13 +11664,8 @@ function gearUtil.runGearOpt(p)
 	end)
 	local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
 	-- Put the original gear back; the proposals live on as raw text.
-	for s, id in pairs(original) do
-		local slot = build.itemsTab.slots[s]
-		if slot then slot:SetSelItemId(id) end
-	end
-	for _, item in ipairs(added) do build.itemsTab:DeleteItem(item, true) end
-	build.itemsTab:PopulateSlots()
-	refresh()
+	gearUtil.restoreGear(original, added)
+	if gearUtil.gearOpt then gearUtil.gearOpt.restore = nil end
 	if not ok then error("gear optimizer failed: " .. tostring(err), 0) end
 	gearUtil.optProgress(#slots, #slots, nil, "done")
 	local d = gearUtil.optDelta(before, after)
@@ -11745,6 +11751,7 @@ end
 M.gear_opt_start = function(p)
 	ensureBuild()
 	p = p or {}
+	M.gear_opt_cancel()
 	gearUtil.gearOpt = { progress = { done = 0, total = 0, slot = null, note = "starting" }, result = nil, started = GetTime() }
 	gearUtil.gearOpt.co = coroutine.create(function() return gearUtil.runGearOpt(p) end)
 	return { done = false, progress = gearUtil.gearOpt.progress }
@@ -11768,6 +11775,20 @@ M.gear_opt_step = function(p)
 		end
 	end
 	return { done = gearUtil.gearOpt.co == nil, progress = gearUtil.gearOpt.progress }
+end
+
+-- A run stopped part way still has proposals equipped to score later slots.
+M.gear_opt_cancel = function()
+	local run = gearUtil.gearOpt
+	if run and run.co then
+		run.co = nil
+		-- A build loaded since then has its own items.
+		if run.restore and build and build.itemsTab == run.restore.itemsTab then
+			gearUtil.restoreGear(run.restore.original, run.restore.added)
+		end
+		run.restore = nil
+	end
+	return { cancelled = true }
 end
 
 M.gear_opt_result = function()

@@ -101,10 +101,9 @@ class OptimiseStore {
         this.progress = r.progress;
         await new Promise((res) => setTimeout(res, 0));
       }
-      if (!this.cancel) {
-        this.result = await engine.gearOptResult();
-        await build.sync();
-      }
+      if (this.cancel) await engine.gearOptCancel();
+      else this.result = await engine.gearOptResult();
+      await build.sync();
     } catch (e) {
       this.error = String(e);
     } finally {
