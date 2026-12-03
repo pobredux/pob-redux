@@ -123,11 +123,8 @@
 
   "status_engine": "motor {state}",
   "status_boot_ms": "{ms} ms de inicialização",
-  "status_workers": "workers",
   "status_workers_title": "Motores PoB extras que dividem a avaliação de nós e do DPS das gemas",
-  "status_mcp_title": "O servidor MCP para clientes de IA está ativo (configure em Opções)",
   "status_dismiss": "Dispensar",
-  "status_rev": "rev",
   "status_assistant": "Painel do assistente",
   "status_assistant_title": "Painel do assistente (Ctrl+L)",
   "status_discord": "Discord",

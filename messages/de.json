@@ -123,11 +123,8 @@
 
   "status_engine": "Engine {state}",
   "status_boot_ms": "{ms} ms Start",
-  "status_workers": "Worker",
   "status_workers_title": "Zusätzliche PoB-Engines, die sich Knotenbewertung und Gemmen-DPS-Bewertung teilen",
-  "status_mcp_title": "Der MCP-Server für KI-Clients ist an (in den Optionen einstellbar)",
   "status_dismiss": "Ausblenden",
-  "status_rev": "Rev",
   "status_assistant": "Assistenz-Panel",
   "status_assistant_title": "Assistenz-Panel (Strg+L)",
   "status_discord": "Discord",

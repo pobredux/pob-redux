@@ -19,8 +19,8 @@ macOS.
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown.
-- **Status bar** at the bottom: engine state, worker count, PoB version, the MCP port when the
-  server is on, the latest error or notice, the **Assistant** icon (Ctrl+L) and a Discord link.
+- **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
+  **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
   saved builds. Its last entry sends the typed text to the assistant.
 
@@ -259,7 +259,9 @@ jewel socket row shows where that socket sits on your tree.
   "Open trade searches in the app", and the Squire panel.
 - **Updates**: version, **Check for updates**, then Update and Restart. The app also checks once
   shortly after start.
-- **Diagnostics**: the log folder and **Save report…** for bug reports.
+- **Diagnostics**: engine state and boot time, scoring workers, the PoB version and commit, the MCP
+  address when the server is on, the last engine call, the build revision, the log folder and
+  **Save report…** for bug reports.
 
 ## The assistant panel
 

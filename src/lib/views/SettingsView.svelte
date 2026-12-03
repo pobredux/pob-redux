@@ -9,7 +9,9 @@
   import { ui, type Theme } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, linkHandlers, openUrl, revealLogs, setLinkHandler, type LinkHandler } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
+  import { app } from "$lib/state/app.svelte";
+  import { build } from "$lib/state/build.svelte";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
@@ -184,6 +186,13 @@
     { id: "diagnostics", label: m.settings_diagnostics() },
   ]);
   const active = $derived(sections.some((s) => s.id === appOptions.section) ? appOptions.section : "appearance");
+  let pool = $state<PoolStatus | null>(null);
+  $effect(() => {
+    if (active !== "diagnostics") return;
+    poolStatus()
+      .then((p) => (pool = p))
+      .catch(() => (pool = null));
+  });
   let scroller = $state<HTMLDivElement | null>(null);
 
   function go(id: string) {
@@ -850,6 +859,42 @@
         <p class="note">{m.ggg_disclaimer()}</p>
       {:else if active === "diagnostics"}
         {@render head(m.settings_diagnostics(), m.settings_diagnostics_desc())}
+        <dl class="rows facts">
+          <div class="opt">
+            <dt>{m.settings_diag_engine()}</dt>
+            <dd>{app.status?.state ?? "…"}{#if app.status?.boot_ms != null}<span class="dim">{`, ${m.status_boot_ms({ ms: app.status.boot_ms })}`}</span>{/if}</dd>
+          </div>
+          {#if pool && pool.size > 0}
+            <div class="opt" title={m.status_workers_title()}>
+              <dt>{m.settings_diag_workers()}</dt>
+              <dd class="num">{pool.ready}/{pool.size}</dd>
+            </div>
+          {/if}
+          {#if app.paths?.sync}
+            <div class="opt">
+              <dt>{m.settings_diag_pob()}</dt>
+              <dd><span class="num">{app.paths.sync.upstream_version}</span> <span class="mono dim selectable">{app.paths.sync.upstream_commit.slice(0, 8)}</span></dd>
+            </div>
+          {/if}
+          {#if mcp.status?.running}
+            <div class="opt">
+              <dt>{m.settings_diag_mcp()}</dt>
+              <dd class="mono selectable">127.0.0.1:{mcp.status.port}</dd>
+            </div>
+          {/if}
+          {#if telemetry.lastMethod}
+            <div class="opt">
+              <dt>{m.settings_diag_last_call()}</dt>
+              <dd><span class="mono">{telemetry.lastMethod}</span> <span class="num dim">{telemetry.lastMs.toFixed(1)} ms</span></dd>
+            </div>
+          {/if}
+          {#if build.info}
+            <div class="opt">
+              <dt>{m.settings_diag_rev()}</dt>
+              <dd class="num">{build.info.rev}</dd>
+            </div>
+          {/if}
+        </dl>
         <div class="rows">
           <div class="opt">
             <span>
@@ -1030,6 +1075,20 @@
   }
   .opt:last-child {
     border-bottom: 0;
+  }
+  .facts {
+    margin: 0 0 12px;
+  }
+  .facts .opt {
+    min-height: 36px;
+    padding: 8px 14px;
+  }
+  .facts dt {
+    color: var(--fg-2);
+  }
+  .facts dd {
+    margin: 0;
+    color: var(--fg-0);
   }
   .note {
     margin: 10px 2px 0;
