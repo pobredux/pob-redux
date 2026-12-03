@@ -39,6 +39,7 @@
   import ItemTooltipBox from "$lib/components/ItemTooltipBox.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
+  import SocketViewer from "$lib/components/SocketViewer.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -687,6 +688,8 @@
     tip = null;
   }
 
+  let socketView = $state<{ nodeId: number; anchor: DOMRect } | null>(null);
+
   type Column = "slots" | "list";
   const COLUMNS_KEY = "pob-redux:items-columns";
   const SLOTS_WIDTH = 380;
@@ -816,8 +819,16 @@
     class="slot"
     class:jewel={s.nodeId != null}
     role="note"
-    onmouseenter={(e) => s.itemId !== 0 && slotTip(e, s.slot, s.itemId)}
-    onmouseleave={hideTip}
+    onmouseenter={(e) => {
+      if (s.nodeId != null) socketView = { nodeId: s.nodeId, anchor: e.currentTarget.getBoundingClientRect() };
+      if (s.itemId !== 0) slotTip(e, s.slot, s.itemId);
+    }}
+    onmouseleave={() => {
+      socketView = null;
+      hideTip();
+    }}
+    onfocusin={(e) => s.nodeId != null && (socketView = { nodeId: s.nodeId, anchor: e.currentTarget.getBoundingClientRect() })}
+    onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && (socketView = null)}
   >
     {#if s.active != null}
       <label class="sname act" title={s.itemId === 0 ? undefined : (s.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(s.label ?? s.slot) })}>
@@ -1254,6 +1265,10 @@
 
   {#if buySimilarFor != null}
     <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
+  {/if}
+
+  {#if socketView}
+    <SocketViewer nodeId={socketView.nodeId} anchor={socketView.anchor} />
   {/if}
 
   {#if tip}

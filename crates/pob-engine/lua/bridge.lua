@@ -10194,6 +10194,7 @@ M.compare_items = function(p)
 				rows[#rows + 1] = {
 					slot = slot.slotName,
 					label = opt(slot.label),
+					nodeId = opt(slot.nodeId),
 					mine = mineItem and { name = mineItem.name, rarity = opt(mineItem.rarity) } or null,
 					theirs = theirItem and { name = theirItem.name, rarity = opt(theirItem.rarity) } or null,
 					same = same,

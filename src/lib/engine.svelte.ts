@@ -1850,6 +1850,7 @@ export interface BuySimilarChoices {
 export interface CompareItemRow {
   slot: string;
   label: string | null;
+  nodeId: number | null;
   mine: { name: string; rarity: string | null } | null;
   theirs: { name: string; rarity: string | null } | null;
   same: boolean;

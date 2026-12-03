@@ -8,6 +8,7 @@
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
+  import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
   import { loadTree } from "$lib/tree/load";
@@ -286,24 +287,6 @@
     palette.search = v("--warn", palette.search);
     palette.bad = v("--bad", palette.bad);
   }
-
-  // Connector art approximated as two-tone strokes (widths in tree units),
-  // sampled from PoB's Character_orbit_*.png line art.
-  const LINE = {
-    Normal: { outer: "#141210", inner: "#3a3122", ow: 12, iw: 3.5 },
-    Intermediate: { outer: "#2e2a24", inner: "#9b917c", ow: 13, iw: 5 },
-    Active: { outer: "#5d4717", inner: "#d9b256", ow: 14, iw: 7 },
-    Set1Path: { outer: "#270004", inner: "#860010", ow: 13, iw: 5 },
-    Set2Path: { outer: "#092a11", inner: "#1f913a", ow: 13, iw: 5 },
-    Set1: { outer: "#500003", inner: "#bc000b", ow: 14, iw: 7 },
-    Set2: { outer: "#12470a", inner: "#2bb228", ow: 14, iw: 7 },
-    CompareGain: { outer: "#173d24", inner: "#67d38a", ow: 13, iw: 6 },
-    CompareLoss: { outer: "#4a1616", inner: "#f06a6a", ow: 13, iw: 6 },
-    Depend: { outer: "#4a1616", inner: "#f06a6a", ow: 14, iw: 7 },
-  } as const;
-  type LineState = keyof typeof LINE;
-  // PoB's NEGATIVE and POSITIVE colour codes, which it multiplies into weapon set art.
-  const SET_TINT = ["", "#dd0022", "#33ff77"];
 
   function toScreen(x: number, y: number): [number, number] {
     return [(x - cx) * scale + w / 2, (y - cy) * scale + h / 2];
@@ -1150,7 +1133,7 @@
         glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, lo: cut });
         const jewel = S.sockets.get(n.id);
         if (jewel && lit) {
-          const art = socketArt(jewel.baseName, n.overlay?.alloc === "JewelSocketAltActive") ?? (jewel.title && assets?.has(jewel.title) ? jewel.title : jewel.baseName);
+          const art = jewelArt(assets, jewel, n.overlay?.alloc === "JewelSocketAltActive");
           if (art) glRound(jewels, art, n.x, n.y, n.size.overlay, false, { alpha, lo: cut });
         }
         continue;
@@ -1258,8 +1241,6 @@
   const DOT_PX = 3;
   // Below this radius an icon is too small to make out.
   const ICON_PX = 2;
-  // PoE2 ships no greyed icons, so PoB halves an unallocated one's colour; PoE1's are already grey.
-  const OFF_SHADE = { poe1: "rgba(0, 0, 0, 0.3)", poe2: "rgba(0, 0, 0, 0.5)" };
   // The average colour of PoB's frame art at a couple of pixels across, by
   // state and by node size, so a dot reads the same as the art it replaces.
   const DOT_FILL = ["#caa371", "#806650", "#454139", "#bc9b64", "#a0754d", "#716248", "#af000f", "#28a335"];
@@ -1570,7 +1551,7 @@
           if (frameName) A.draw(ctx, frameName, sx, sy, half, half);
           const jewel = S.sockets.get(n.id);
           if (jewel && lit) {
-            const art = socketArt(jewel.baseName, n.overlay?.alloc === "JewelSocketAltActive") ?? (jewel.title && A.has(jewel.title) ? jewel.title : jewel.baseName);
+            const art = jewelArt(A, jewel, n.overlay?.alloc === "JewelSocketAltActive");
             if (art) drawCircularAsset(ctx, A, art, sx, sy, n.size.overlay * scale);
           }
         }
@@ -1627,20 +1608,6 @@
       ctx.lineWidth = Math.max(list[2] * 0.5, 0.7);
       ctx.stroke();
     }
-  }
-
-  /** Keep square sprite sheets inside the circular node frame. */
-  function drawCircularAsset(ctx: CanvasRenderingContext2D, store: AssetStore, name: string, cx: number, cy: number, radius: number, disabled = false) {
-    if (store.rect(name, disabled)?.round) {
-      store.draw(ctx, name, cx, cy, radius, radius, disabled);
-      return;
-    }
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.clip();
-    store.draw(ctx, name, cx, cy, radius, radius, disabled);
-    ctx.restore();
   }
 
   // Only the hover highlight changes as the pointer moves, so it is painted
@@ -1899,7 +1866,7 @@
         }
         const inner = (onKeystone ? KEYSTONE_INNER : rad.inner * 1.06) * scale;
         const radius = onKeystone ? { ...rad, inner: KEYSTONE_INNER } : rad;
-        const rings = timelessRings(j);
+        const rings = timelessRings(j, A);
         for (const c of centers) {
           if (!inView(c.x, c.y, rad.outer)) continue;
           const sx = tx(c.x);
@@ -1947,74 +1914,7 @@
     }
   }
 
-  /** PoB's GetJewelSocketOverlay: the art a socketed jewel puts in its socket, by base. */
-  function socketArt(base: string | null, expansion: boolean): string | null {
-    if (!base) return null;
-    const alt = expansion ? "Alt" : "";
-    switch (base) {
-      case "Crimson Jewel":
-        return `JewelSocketActiveRed${alt}`;
-      case "Viridian Jewel":
-        return `JewelSocketActiveGreen${alt}`;
-      case "Cobalt Jewel":
-        return `JewelSocketActiveBlue${alt}`;
-      case "Prismatic Jewel":
-        return `JewelSocketActivePrismatic${alt}`;
-      case "Timeless Jewel":
-        return `JewelSocketActiveLegion${alt}`;
-      case "Large Cluster Jewel":
-        return "JewelSocketActiveAltPurple";
-      case "Medium Cluster Jewel":
-        return "JewelSocketActiveAltBlue";
-      case "Small Cluster Jewel":
-        return "JewelSocketActiveAltRed";
-      case "Ursine Charm":
-        return "CharmSocketActiveStr";
-      case "Corvine Charm":
-        return "CharmSocketActiveInt";
-      case "Lupine Charm":
-        return "CharmSocketActiveDex";
-    }
-    if (base.endsWith("Eye Jewel")) return `JewelSocketActiveAbyss${alt}`;
-    return null;
-  }
-
-  /** A timeless jewel's legion when PoB did not say: PoE1's titles are fixed per legion. */
-  function conquerorOf(title: string | null): string | null {
-    if (!title) return null;
-    if (title.startsWith("Glorious Vanity")) return "vaal";
-    if (title.startsWith("Lethal Pride")) return "karui";
-    if (title.startsWith("Brutal Restraint")) return "maraketh";
-    if (title.startsWith("Militant Faith")) return "templar";
-    if (title.startsWith("Elegant Hubris")) return "eternal";
-    if (title.startsWith("Heroic Tragedy")) return "kalguur";
-    return null;
-  }
-
-  /** The ring pair a timeless-style jewel draws instead of the shaded rings, in either game's asset naming. */
-  function timelessRings(j: SocketedJewel): [string, string] | null {
-    const c = j.conqueror ?? conquerorOf(j.title);
-    if (!c || !assets) return null;
-    const A = assets;
-    const poe1: Record<string, string> = { vaal: "Vaal", karui: "Karui", maraketh: "Maraketh", templar: "Templar", eternal: "EternalEmpire", kalguur: "Kalguuran" };
-    const p1 = poe1[c];
-    if (p1 && A.has(`${p1}JewelCircle1`)) return [`${p1}JewelCircle1`, `${p1}JewelCircle2`];
-    const dir = "art/textures/interface/2d/2dart/uiimages/ingame/";
-    if (c.startsWith("abyss")) {
-      const one = `${dir}abyss/abysspassiveskillscreenjewelcircle1.dds`;
-      return A.has(one) ? [one, one] : null;
-    }
-    for (const p2 of [c, c === "kalguur" ? "kalguuran" : c === "eternal" ? "eternalempire" : c]) {
-      const one = `${dir}passiveskillscreen${p2}jewelcircle1.dds`;
-      if (A.has(one)) return [one, `${dir}passiveskillscreen${p2}jewelcircle2.dds`];
-    }
-    return null;
-  }
-
-  function pobColor(code: string): string {
-    const hit = /\^x([0-9a-fA-F]{6})/.exec(code);
-    return hit ? `#${hit[1]}` : palette.search;
-  }
+  const pobColor = (code: string) => colorOf(code, palette.search);
 
   function drawFallback(ctx: CanvasRenderingContext2D, n: TNode, sx: number, sy: number, isAlloc: boolean, onPath: boolean, isHover: boolean) {
     const r = Math.max((n.size.overlay || n.size.base || 30) * 0.5 * scale, 1.2);

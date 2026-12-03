@@ -21,6 +21,7 @@
   import { game } from "$lib/state/game.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
+  import SocketViewer from "$lib/components/SocketViewer.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { formatNumber } from "$lib/i18n/format";
@@ -163,7 +164,13 @@
   let statuses = $state<{ id: string; label: string }[]>([]);
   let powerStats = $state<PowerStat[]>([]);
   let itemSets = $state<ItemSetInfo[]>([]);
-  let socketList = $state<{ nodeId: number; label: string }[]>([]);
+  let socketList = $state<{ nodeId: number; label: string; slot: string }[]>([]);
+  let viewer = $state<{ key: string; anchor: DOMRect } | null>(null);
+  const socketOf = (r: Row) => (r.special ? r.nodeId : (socketList.find((s) => s.slot === r.slot)?.nodeId ?? null));
+  const viewerNode = $derived.by(() => {
+    const r = viewer && rows.find((row) => row.key === viewer!.key);
+    return r ? socketOf(r) : null;
+  });
   let ringList = $state<{ slot: string; label: string }[]>([]);
   let modLists = $state<Record<string, { value: string; label: string }[]>>({});
   let rates = $state<Record<string, number> | null>(null);
@@ -989,7 +996,16 @@
           {#if r.special && !rows[index - 1]?.special}
             <div class="other dim small">{m.trader_other_trades()}</div>
           {/if}
-          <div class="trow" class:focus={r.slot !== null && r.slot === focusSlot}>
+          <div
+            class="trow"
+            class:focus={r.slot !== null && r.slot === focusSlot}
+            role="group"
+            aria-label={r.label}
+            onmouseenter={(e) => socketOf(r) != null && (viewer = { key: r.key, anchor: e.currentTarget.getBoundingClientRect() })}
+            onmouseleave={() => (viewer = null)}
+            onfocusin={(e) => socketOf(r) != null && (viewer = { key: r.key, anchor: e.currentTarget.getBoundingClientRect() })}
+            onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && (viewer = null)}
+          >
             <span class="sname" style:color={r.special ? "var(--c-unique)" : undefined}>{r.label}</span>
             {#if r.needs === "ring"}
               <select class="select sm iname" value={r.ringSlot ?? ""} onchange={(e) => patch(r.key, { ringSlot: (e.target as HTMLSelectElement).value })}>
@@ -1183,6 +1199,10 @@
     </div>
   </div>
 </div>
+
+{#if viewer && viewerNode != null}
+  <SocketViewer nodeId={viewerNode} anchor={viewer.anchor} />
+{/if}
 
 {#if tip}
   <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} itemArt={tip.tt.itemArt} x={tip.x} y={tip.y} width={tip.width} />

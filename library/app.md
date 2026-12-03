@@ -169,7 +169,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   what equipping it would change.
 - Column 1, Equipment: every slot with a picker; the magnifier is **Buy similar**; right-click a slot
   for Add unique, Add template, Craft item… and Remove from slot. Sub-tabs Squire (PoE2) and
-  Wickerman appear only when the build uses them.
+  Wickerman appear only when the build uses them. Hovering or focusing a jewel socket row shows a
+  preview of the passive tree around that socket, with the radius of every socketed jewel.
 - Column 2, Items in build: **Equip**, **Edit**, delete.
 - Column 3, the database: Uniques, Templates and saved templates, with search (Ctrl+F) and a type
   filter. **Equip** adds an item and equips it. Double-click a name (or press Enter on it) to open
@@ -219,7 +220,8 @@ all**.
 
 "Compare with" another build (**Add build…** takes a code, link or saved build), then the Summary,
 Tree, Items, Skills and Config panes with **Only differences**. The Tree pane can copy their tree
-into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
+into this build; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
+jewel socket row shows where that socket sits on your tree.
 
 ## Settings (Ctrl+,)
 
@@ -286,6 +288,7 @@ is on, and each reply has a read-aloud button once the Phonon voice is downloade
   stat; **Show N more** lists the rest. Clicking a listing's stat changes opens how each weight
   adds up to the score. Clicking the name picks the listing for the total. **Import** and
   **Whisper** (or **Open listing**) act on that listing.
+- Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
   dialog with league, listing status and the item's mods to tick, then **Open search**. From an
   Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
