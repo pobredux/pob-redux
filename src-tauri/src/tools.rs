@@ -211,6 +211,13 @@ fn stat_delta(before: &Value, after: &Value) -> Value {
     Value::Object(out)
 }
 
+fn with_game(ctx: &ToolContext, mut v: Value) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        o.insert("game".into(), json!(ctx.game().id()));
+    }
+    v
+}
+
 fn is_read_only(name: &str) -> bool {
     [Game::Poe2, Game::Poe1].into_iter().any(|g| defs(g).iter().any(|d| d.name == name && d.read_only))
 }
@@ -340,7 +347,7 @@ fn defs_poe2() -> Vec<ToolDef> {
             ),
         ).open_world().destructive(),
         // Character
-        ro("get_character", "Class, ascendancy, level, passive points used, main skill group, and file name of the open build.", none()),
+        ro("get_character", "Game (poe1 or poe2), class, ascendancy, level, passive points used, main skill group, and file name of the open build.", none()),
         rw("set_level", "Set the character level (1 to 100).", obj(json!({ "level": prop("integer", "Character level") }), &["level"])).idempotent(),
         ro("list_classes", "Every class and its ascendancies with ids for select_class.", none()),
         rw(
@@ -1130,7 +1137,15 @@ pub(crate) async fn dispatch(
     name: String,
     mut args: JsonObject,
 ) -> Result<(Value, bool), ToolError> {
-    if let Some(out) = crate::web::run(ctx.game(), &name, &args).await {
+    let game = ctx.game();
+    if !defs(game).iter().any(|d| d.name == name) && defs(game.other()).iter().any(|d| d.name == name) {
+        return Err(ToolError::Failed(format!(
+            "{name} is a {} tool, and the app is in {} now. List the tools again.",
+            game.other().label(),
+            game.label()
+        )));
+    }
+    if let Some(out) = crate::web::run(game, &name, &args).await {
         ctx.calls.fetch_add(1, Ordering::Relaxed);
         return out.map(|v| (v, false));
     }
@@ -1286,13 +1301,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             } else {
                 ctx.call("load_build_code", json!({ "code": src, "name": name }))?
             };
-            let mut out = json!({ "loaded": true, "build": info });
+            let mut out = json!({ "loaded": true, "game": ctx.game().id(), "build": info });
             if let Some(site) = arg_str(args, "site") {
                 out["site"] = json!(site);
             }
             stats(out)
         }
-        "new_build" => stats(ctx.call("new_build", json!({ "name": arg_str(args, "name") }))?),
+        "new_build" => stats(with_game(ctx, ctx.call("new_build", json!({ "name": arg_str(args, "name") }))?)),
         "list_local_builds" => {
             let dir = {
                 use tauri::Manager;
@@ -1359,7 +1374,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 points.remove("max");
             }
             info["budget"] = budget(&ctx.call("get_tree_state", Value::Null)?);
-            read(info)
+            read(with_game(ctx, info))
         }
         "set_level" => {
             let mut info = ctx.call("set_level", json!({ "level": req_i64(args, "level")? }))?;
@@ -1417,7 +1432,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(json!({ "rows": rows, "warnings": warnings, "notCounted": raw.get("notCounted").cloned().unwrap_or(Value::Null) }))
         }
         "sanity_check" => read(ctx.call("sanity_check", Value::Null)?),
-        "build_summary" => read(ctx.call("build_summary", Value::Null)?),
+        "build_summary" => read(with_game(ctx, ctx.call("build_summary", Value::Null)?)),
         "library" => {
             let topic = arg_str(args, "topic").filter(|t| !t.trim().is_empty());
             match topic {
