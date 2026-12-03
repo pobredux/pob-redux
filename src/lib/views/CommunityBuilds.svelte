@@ -846,7 +846,7 @@
         <section class="dcard" aria-label={m.community_notes()}>
           {@render cardHead("notes", m.community_notes(), noteView[0]?.lines[0] ?? "")}
           {#if cardOpen("notes")}
-            <div class="cbody notetext">
+            <div class="cbody notetext selectable">
               {#each noteView as block, i (i)}
                 {#if block.kind === "p"}
                   <p>{block.lines.join("\n")}</p>
