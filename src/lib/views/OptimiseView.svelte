@@ -229,7 +229,7 @@
                   <td>{h.label}</td>
                   <td class="num">{fmt(opt.result.before[h.key], h.pct)}</td>
                   <td class="num">{fmt(opt.result.after[h.key], h.pct)}</td>
-                  <td class="num{deltaClass(opt.result.delta[h.key])}">{fmtDelta(opt.result.delta[h.key], h.pct)}</td>
+                  <td class="num {deltaClass(opt.result.delta[h.key])}">{fmtDelta(opt.result.delta[h.key], h.pct)}</td>
                 </tr>
               {/if}
             {/each}
