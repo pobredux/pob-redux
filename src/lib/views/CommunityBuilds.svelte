@@ -13,6 +13,7 @@
     type CommunityBuild,
     type CommunityFacets,
     type CommunitySort,
+    type CommunitySuggestion,
     type FacetKey,
   } from "$lib/engine.svelte";
   import { community, communityMessage } from "$lib/state/community.svelte";
@@ -90,9 +91,99 @@
   });
 
   let searchTimer: ReturnType<typeof setTimeout> | undefined;
+  let suggestTimer: ReturnType<typeof setTimeout> | undefined;
+  let remote = $state<CommunitySuggestion[]>([]);
+  let suggestOpen = $state(false);
+  let suggestActive = $state(-1);
+  let suggestSeq = 0;
+
   function onSearchInput() {
     clearTimeout(searchTimer);
+    clearTimeout(suggestTimer);
+    suggestOpen = true;
+    suggestActive = -1;
     searchTimer = setTimeout(() => community.search(), 300);
+    suggestTimer = setTimeout(loadSuggestions, 150);
+  }
+
+  async function loadSuggestions() {
+    const seq = ++suggestSeq;
+    const found = await community.suggest(community.q);
+    if (seq === suggestSeq) remote = found;
+  }
+
+  type Suggestion = { kind: "facet"; key: FacetKey; value: string } | { kind: "class" | "ascendancy" | "tag"; value: string };
+  const SUGGEST_SHOWN = 8;
+
+  function startsWord(value: string, text: string) {
+    const v = value.toLowerCase();
+    return v.startsWith(text) || v.includes(` ${text}`) || v.includes(`-${text}`);
+  }
+
+  // Older answers stay valid while typing on: a longer text only narrows them.
+  const suggestions = $derived.by((): Suggestion[] => {
+    const text = community.q.trim().toLowerCase();
+    if (text.length < 2) return [];
+    const local: Suggestion[] = [
+      ...classes.filter((c) => c.name !== community.cls && startsWord(c.name, text)).map((c) => ({ kind: "class" as const, value: c.name })),
+      ...classes
+        .flatMap((c) => c.ascendancies)
+        .filter((a) => a !== community.asc && startsWord(a, text))
+        .map((a) => ({ kind: "ascendancy" as const, value: a })),
+      ...(community.meta?.tags ?? []).filter((t) => t !== community.tag && startsWord(t, text)).map((t) => ({ kind: "tag" as const, value: t })),
+    ];
+    const facets = remote
+      .filter((s) => startsWord(s.value, text) && !community.hasFacet(s.facet, s.value))
+      .map((s) => ({ kind: "facet" as const, key: s.facet, value: s.value }));
+    return [...local, ...facets].slice(0, SUGGEST_SHOWN);
+  });
+  const suggestShown = $derived(suggestOpen && suggestions.length > 0);
+
+  const suggestKey = (s: Suggestion) => `${s.kind === "facet" ? s.key : s.kind}:${s.value}`;
+  function suggestKind(s: Suggestion) {
+    if (s.kind === "facet") return FACET_LABEL[s.key]();
+    if (s.kind === "class") return m.community_suggest_class();
+    if (s.kind === "ascendancy") return m.community_suggest_ascendancy();
+    return m.community_suggest_tag();
+  }
+
+  function pickSuggestion(s: Suggestion) {
+    if (s.kind === "facet" && community.facetsFull) {
+      say(m.community_facet_limit({ count: MAX_FACET_VALUES }));
+      return;
+    }
+    clearTimeout(searchTimer);
+    clearTimeout(suggestTimer);
+    suggestOpen = false;
+    suggestActive = -1;
+    community.q = "";
+    community.view = "browse";
+    if (s.kind === "facet") community.toggleFacet(s.key, s.value);
+    else if (s.kind === "class") pickClass(s.value);
+    else if (s.kind === "ascendancy") pickAscendancy(s.value);
+    else pickTag(s.value);
+  }
+
+  function onSearchKey(e: KeyboardEvent) {
+    const list = suggestShown ? suggestions : [];
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && list.length) {
+      e.preventDefault();
+      const n = list.length;
+      suggestActive = e.key === "ArrowDown" ? (suggestActive + 1) % n : suggestActive <= 0 ? n - 1 : suggestActive - 1;
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const s = list[suggestActive];
+      if (s) pickSuggestion(s);
+      else {
+        clearTimeout(searchTimer);
+        suggestOpen = false;
+        void community.search();
+      }
+    } else if (e.key === "Escape" && list.length) {
+      e.preventDefault();
+      e.stopPropagation();
+      suggestOpen = false;
+    }
   }
 
   const meta = $derived(community.gameMeta);
@@ -234,8 +325,7 @@
     void community.search();
   }
   function pickSort(s: CommunitySort) {
-    community.sort = s;
-    void community.search();
+    community.setSort(s);
   }
   function pickView(v: "browse" | "mine") {
     community.view = v;
@@ -539,7 +629,42 @@
 <div class="hcell hmain">
   <span class="hinted search">
     <span class="sicon"><Icon name="magnifying-glass" size={13} /></span>
-    <input class="input" placeholder={m.community_search()} aria-label={m.community_search()} bind:value={community.q} bind:this={searchEl} oninput={onSearchInput} />
+    <input
+      class="input"
+      placeholder={m.community_search()}
+      aria-label={m.community_search()}
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={suggestShown}
+      aria-controls="community-suggest"
+      aria-activedescendant={suggestShown && suggestActive >= 0 ? `community-suggest-${suggestActive}` : undefined}
+      bind:value={community.q}
+      bind:this={searchEl}
+      oninput={onSearchInput}
+      onkeydown={onSearchKey}
+      onfocus={() => ((suggestOpen = true), void loadSuggestions())}
+      onblur={() => (suggestOpen = false)}
+    />
+    {#if suggestShown}
+      <div class="suggest" id="community-suggest" role="listbox" aria-label={m.community_suggestions()}>
+        {#each suggestions as s, i (suggestKey(s))}
+          <button
+            type="button"
+            id="community-suggest-{i}"
+            role="option"
+            aria-selected={i === suggestActive}
+            class="sopt"
+            class:hot={i === suggestActive}
+            tabindex="-1"
+            onpointerdown={(e) => e.preventDefault()}
+            onpointermove={() => (suggestActive = i)}
+            onclick={() => pickSuggestion(s)}
+          >
+            <span class="soval">{s.value}</span><span class="sokind">{suggestKind(s)}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
   </span>
 </div>
 <div class="hcell hside">
@@ -653,7 +778,8 @@
     {#if community.view === "browse" && community.filtered}<button class="btn sm ghost" onclick={() => community.clearFilters()}>{m.builds_clear_filters()}</button>{/if}
     <span class="grow"></span>
     {#if community.view === "browse"}
-      <select class="select" value={community.sort} aria-label={m.import_sort()} title={m.import_sort()} onchange={(e) => pickSort((e.target as HTMLSelectElement).value as CommunitySort)}>
+      <select class="select" value={community.activeSort} aria-label={m.import_sort()} title={m.import_sort()} onchange={(e) => pickSort((e.target as HTMLSelectElement).value as CommunitySort)}>
+        <option value="match" hidden={!community.searching}>{m.community_sort_match()}</option>
         <option value="new">{m.community_sort_new()}</option>
         <option value="top">{m.community_sort_top()}</option>
         <option value="updated">{m.community_sort_updated()}</option>
@@ -932,6 +1058,51 @@
     flex: 1;
     width: 100%;
     padding-left: 26px;
+  }
+  .suggest {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 420px);
+    box-sizing: border-box;
+    padding: 4px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-2);
+    background: var(--bg-2);
+    box-shadow: var(--shadow-pop);
+  }
+  .sopt {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: none;
+    color: var(--fg-1);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+  }
+  .sopt.hot {
+    background: var(--bg-hover);
+    color: var(--fg-0);
+  }
+  .soval {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sokind {
+    flex: none;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
   }
   .sicon {
     position: absolute;

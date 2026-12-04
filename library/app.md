@@ -51,8 +51,12 @@ the tree.
 - The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
   double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
-  sign-in. The header has "Search community builds…" (Ctrl+F; searches titles, classes,
-  ascendancies and main skills) and **Share current build**. Left column: **Browse** and **My shared builds**,
+  sign-in. The header has "Search community builds…" (Ctrl+F) and **Share current build**. The search
+  finds builds where every typed word starts a word in the title, class, ascendancy, tags, author,
+  skills, supports, uniques, weapon, passives or notes ("light arr" finds Lightning Arrow). From two
+  letters, a list under the box suggests matching classes, ascendancies, tags and build contents;
+  picking one (click, or arrow keys and Enter) clears the text and adds it as a filter. Enter without
+  a pick searches at once; Esc closes the list. Left column: **Browse** and **My shared builds**,
   "Filter" (patch, class and ascendancy dropdowns; the patch list shows each patch's build count, and the
   x clears all three), "Tags" (click one
   to filter, again to clear), then build contents like poe.ninja: **Main skill**, **Main skill
@@ -63,7 +67,8 @@ the tree.
   Several values in one group must all be in a build, except Main skill and Weapons, where any of them
   matches. Up to 20 values at once. Active values show as chips above the list (click to remove).
   Middle: builds with main skill, votes and last update; the sort dropdown has
-  **Newest**, **Most votes** and **Recently updated**; **Load more** at the end. Right: the
+  **Newest**, **Most votes** and **Recently updated**, plus **Best match** while there is search text
+  (the default then; clearing the search returns to the order chosen before); **Load more** at the end. Right: the
   selected build's title, author, patch and tags, then **Open build** (replaces the open build, asking
   first if it has unsaved changes), the vote button, **Copy code**, in PoE2 **.build file…** (saves
   the build for the game's Build Planner without opening it, credited to its author) and

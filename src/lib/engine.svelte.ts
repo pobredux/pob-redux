@@ -333,7 +333,7 @@ export function gggLinkedCharacter(): Promise<{ name: string; data: string }> {
 }
 
 export type CommunityGame = "poe1" | "poe2";
-export type CommunitySort = "new" | "top" | "updated";
+export type CommunitySort = "new" | "top" | "updated" | "match";
 
 export interface CommunityBuild {
   slug: string;
@@ -391,6 +391,12 @@ export interface CommunityFacetCounts {
   total: number;
   totals: Partial<Record<FacetKey, number>>;
   facets: Record<FacetKey, { value: string; count: number }[]>;
+}
+
+export interface CommunitySuggestion {
+  facet: FacetKey;
+  value: string;
+  count: number;
 }
 
 export interface CommunityDetail extends CommunityBuild {
@@ -473,6 +479,8 @@ export const communityApi = {
   list: (q: CommunityQuery) => communityCall<{ builds: CommunityBuild[]; page: number; more: boolean }>("GET", `/v1/builds?${communityQuery(q)}`),
   facets: (q: CommunityQuery) =>
     communityCall<CommunityFacetCounts>("GET", `/v1/builds/facets?${communityQuery({ ...q, page: undefined, sort: undefined })}`),
+  suggest: (game: CommunityGame, q: string) =>
+    communityCall<{ suggestions: CommunitySuggestion[] }>("GET", `/v1/builds/suggest?${new URLSearchParams({ game, q })}`),
   /** `fresh` changes the URL so Cloudflare's cached copy is skipped. */
   detail: (slug: string, fresh = false) =>
     communityCall<CommunityDetail>("GET", `/v1/builds/${encodeURIComponent(slug)}${fresh ? `?v=${Date.now()}` : ""}`),
