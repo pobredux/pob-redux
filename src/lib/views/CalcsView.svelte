@@ -376,7 +376,9 @@
   // Measure cards because the desktop webview lacks CSS masonry rows.
   function masonryCard(node: HTMLElement) {
     let frame = 0;
-    const layout = () => {
+    const observer = new ResizeObserver(([entry]) => {
+      // The layout size: getBoundingClientRect includes flip's scale while cards reorder.
+      const height = entry.borderBoxSize[0].blockSize;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const grid = node.parentElement;
@@ -385,13 +387,11 @@
         const rowHeight = Number.parseFloat(style.gridAutoRows);
         const rowGap = Number.parseFloat(style.rowGap);
         if (!Number.isFinite(rowHeight) || !Number.isFinite(rowGap)) return;
-        const span = Math.ceil((node.getBoundingClientRect().height + rowGap) / (rowHeight + rowGap));
+        const span = Math.ceil((height + rowGap) / (rowHeight + rowGap));
         node.style.gridRowEnd = `span ${Math.max(1, span)}`;
       });
-    };
-    const observer = new ResizeObserver(layout);
+    });
     observer.observe(node);
-    layout();
     return {
       destroy() {
         observer.disconnect();
