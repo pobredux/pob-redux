@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { keepScroll } from "$lib/view-memory";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import {
@@ -252,6 +252,12 @@
   }
   const activeSource = $derived.by(() => {
     if (source === "planner") return game.isPoe2 ? source : "all";
+    if (source.startsWith("char:")) {
+      if (!ggg.account) return "all";
+      if (!shownList) return source;
+      if (charLeagues.includes(source.slice(5))) return source;
+      return charLeagues.length ? `char:${charLeagues[0]}` : "all";
+    }
     if (source.startsWith("dir:")) {
       const f = source.slice(4);
       return f === "" || folders.includes(f) ? source : "all";
@@ -329,6 +335,7 @@
     return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: "base" }));
   });
 
+  const charSource = $derived(activeSource.startsWith("char:") ? activeSource.slice(5) : null);
   const sourceTitle = $derived(
     activeSource === "all"
       ? m.builds_all()
@@ -336,7 +343,9 @@
         ? m.import_recent_title()
         : activeSource === "planner"
           ? m.import_planner()
-          : folderLabel(activeSource.slice(4)),
+          : charSource !== null
+            ? charSource
+            : folderLabel(activeSource.slice(4)),
   );
   type Item = { kind: "pob"; path: string; b: BuildEntry } | { kind: "planner"; path: string; gb: GameBuild };
   const allItems = $derived.by(() => {
@@ -356,7 +365,9 @@
     };
     return items.sort(cmp[sort]);
   });
-  const sourceCount = $derived(activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : listed.length);
+  const sourceCount = $derived.by(() =>
+    activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : charSource !== null ? leagueCharacters.length : listed.length,
+  );
 
   function toggleAuthor(author: string) {
     const s = new Set(gbCollapsed);
@@ -388,7 +399,10 @@
   const selPath = $derived(selected ?? build.info?.file ?? null);
   const selEntry = $derived(selPath ? (builds.find((b) => b.path === selPath) ?? null) : null);
   const selPlanner = $derived(selected ? (gameBuilds?.builds.find((g) => g.path === selected) ?? null) : null);
-  const panel = $derived(selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty");
+  const selCharacter = $derived.by(() => (selected?.startsWith("char:") ? (shownList?.rows.find((c) => `char:${c.key}` === selected) ?? null) : null));
+  const panel = $derived(
+    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty",
+  );
 
   function startAct(b: BuildEntry, act: NonNullable<typeof panelAct>) {
     select(b.path);
@@ -667,7 +681,6 @@
   }
 
   let importOpen = $state(false);
-  let importTab = $state<"code" | "character">("code");
   let importBox = $state<HTMLElement>();
   function onWindowPointer(e: PointerEvent) {
     if (importOpen && importBox && !importBox.contains(e.target as Node)) importOpen = false;
@@ -740,8 +753,7 @@
   }
   const CHAR_KEY = "pob-redux:character-import";
   let charRealm = $state("pc");
-  let charList = $state<{ game: string; account: string; rows: CharRow[] } | null>(null);
-  let charLeague = $state("");
+  let charList = $state<{ game: string; account: string; realm: string; rows: CharRow[] } | null>(null);
   let charBusy = $state<string | null>(null);
   try {
     const saved = JSON.parse(localStorage.getItem(CHAR_KEY) ?? "{}");
@@ -752,31 +764,60 @@
 
   async function signIn() {
     try {
-      if (await ggg.signIn()) await findCharacters();
+      await ggg.signIn();
     } catch (e) {
       build.error = String(e);
     }
   }
 
-  const shownList = $derived(charList && charList.game === game.current && ggg.account !== null ? charList : null);
+  const shownList = $derived(
+    charList && ggg.account && charList.game === game.current && charList.account === ggg.account.name && charList.realm === charRealm ? charList : null,
+  );
   const charLeagues = $derived.by(() => {
     const seen = new Map<string, number>();
     for (const c of shownList?.rows ?? []) seen.set(c.league, Math.max(seen.get(c.league) ?? 0, c.when));
     return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l);
   });
-  const shownCharacters = $derived(
-    (shownList?.rows ?? []).filter((c) => !charLeague || c.league === charLeague).sort((a, b) => b.when - a.when || b.level - a.level),
-  );
+  function charWho(c: CharRow): Who {
+    return ascendByKey.get(c.className) ?? (build.classes.some((k) => k.name === c.className) ? { cls: c.className, asc: null } : { cls: null, asc: c.className });
+  }
+  function charMatches(c: CharRow) {
+    const w = charWho(c);
+    return classOk(w) && (!query || `${c.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+  }
+  const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
+  const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
+
+  // One automatic fetch per account, game and realm; the refresh button fetches again.
+  let charFetched = "";
+  $effect(() => {
+    const account = ggg.account?.name;
+    if (!account) charFetched = "";
+    if (!account || pageView !== "mine") return;
+    const want = `${game.current}:${account}:${charRealm}`;
+    if (want === charFetched) return;
+    charFetched = want;
+    untrack(() => void findCharacters());
+  });
+
+  function pickRealm(realm: string) {
+    charRealm = realm;
+    try {
+      localStorage.setItem(CHAR_KEY, JSON.stringify({ realm }));
+    } catch {}
+  }
 
   async function findCharacters() {
     if (charBusy || ggg.account === null) return;
     charBusy = "list";
     const g = game.current;
+    const realm = charRealm;
     try {
-      const characters = await gggCharacters(charRealm);
+      const characters = await gggCharacters(realm);
       charList = {
         game: g,
         account: ggg.account?.name ?? "",
+        realm,
         rows: characters.map((c) => ({
           key: `${c.league ?? ""}/${c.name}`,
           name: c.name,
@@ -786,10 +827,6 @@
           when: c.current ? 1 : 0,
         })),
       };
-      charLeague = charLeagues[0] ?? "";
-      try {
-        localStorage.setItem(CHAR_KEY, JSON.stringify({ realm: charRealm }));
-      } catch {}
     } catch (e) {
       charList = null;
       build.error = String(e);
@@ -819,7 +856,6 @@
     }
   }
 
-  let updating = $state<string | null>(null);
   const reimport = characterSync.options;
 
   async function reimportCharacter(c: CharRow) {
@@ -829,10 +865,7 @@
     try {
       const data = await gggCharacter(charRealm, c.name);
       const r = await build.run(() => engine.importCharacterInto({ data, ...reimport, realm: charRealm, account: list.account }));
-      if (r) {
-        updating = null;
-        build.say(m.import_reimported({ name: c.name }));
-      }
+      if (r) build.say(m.import_reimported({ name: c.name }));
     } catch (e) {
       build.error = String(e);
       await ggg.sync();
@@ -922,7 +955,6 @@
     } catch (e) {
       // The clipboard can be held by another app; the code box is the fallback.
       code = text;
-      importTab = "code";
       importOpen = true;
       say(m.import_clipboard_failed({ error: String(e), what: what.toLowerCase() }));
     }
@@ -1129,6 +1161,32 @@
   </div>
 {/snippet}
 
+{#snippet charRow(c: CharRow)}
+  {@const w = charWho(c)}
+  {@const id = `char:${c.key}`}
+  <div class="row" class:sel={selected === id}>
+    <button
+      class="name"
+      aria-pressed={selected === id}
+      title={m.builds_char_hint()}
+      onclick={() => select(id)}
+      ondblclick={() => importCharacter(c)}
+      onkeydown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          importCharacter(c);
+        }
+      }}
+    >
+      {@render art(w.cls, w.asc, 24)}
+      <span class="ntext">
+        <span class="nname"><span class="ntrunc">{c.name}</span>{#if charBusy === c.key}<span class="openmark">{m.import_importing()}</span>{/if}</span>
+        {@render whoLine(w, c.level)}
+      </span>
+    </button>
+  </div>
+{/snippet}
+
 {#snippet buildRow(b: BuildEntry)}
   {@const w = whoOf(b.class_name, b.ascend_class_name)}
   <div class="row" class:sel={selPath === b.path}>
@@ -1213,124 +1271,19 @@
         {#if importOpen}
           <div class="pop" role="dialog" aria-label={m.import_title()} tabindex="-1" onkeydown={(e) => e.key === "Escape" && (importOpen = false)}>
             <div class="pophead">
-              <div class="seg" role="tablist" aria-label={m.import_title()}>
-                <button class="segb" class:on={importTab === "code"} role="tab" aria-selected={importTab === "code"} onclick={() => (importTab = "code")}>{m.builds_import_code()}</button>
-                <button class="segb" class:on={importTab === "character"} role="tab" aria-selected={importTab === "character"} onclick={() => (importTab = "character")}>{m.import_character()}</button>
-              </div>
+              <span class="label">{m.builds_import_code()}</span>
               <span class="grow"></span>
               <button class="ibtn" title={m.common_close()} aria-label={m.common_close()} onclick={() => (importOpen = false)}><Icon name="x" size={13} /></button>
             </div>
-            <div class="popbody scroll-hint" {@attach scrollHint}>
-              {#if importTab === "code"}
-                <!-- svelte-ignore a11y_autofocus -->
-                <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
-                <div class="actions">
-                  <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
-                    {fetching ? m.import_fetching() : m.import_title()}
-                  </button>
-                  <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
-                </div>
-              {:else}
-                <div class="acct">
-                  <span class="label">{m.ggg_account_title()}</span>
-                  {#if ggg.account}
-                    <div class="arow">
-                      <span class="grow aname">{ggg.account.name}</span>
-                      {#if ggg.daysLeft > 1}
-                        <span class="dim small">{m.ggg_reauth_days({ count: ggg.daysLeft })}</span>
-                      {:else}
-                        <span class="small" style:color="var(--warn)">{m.ggg_reauth_soon()}</span>
-                      {/if}
-                      <button class="btn sm ghost" onclick={() => ggg.signOut().catch((e) => (build.error = String(e)))} disabled={charBusy !== null}>{m.import_ggg_sign_out()}</button>
-                    </div>
-                  {:else if ggg.signingIn}
-                    <div class="arow">
-                      <span class="dim small grow">{m.import_ggg_waiting()}</span>
-                      {#if ggg.link}
-                        <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
-                      {/if}
-                      <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
-                    </div>
-                  {:else}
-                    <div class="actions">
-                      <button class="btn primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
-                    </div>
-                  {/if}
-                </div>
-                {#if ggg.account}
-                  <div class="charform">
-                    {#if !game.isPoe2}
-                      <select class="select" bind:value={charRealm} title={m.import_realm()} aria-label={m.import_realm()}>
-                        <option value="pc">{m.import_realm_pc()}</option>
-                        <option value="xbox">{m.import_realm_xbox()}</option>
-                        <option value="sony">{m.import_realm_sony()}</option>
-                      </select>
-                    {/if}
-                    <button class="btn" onclick={findCharacters} disabled={charBusy !== null}>
-                      {charBusy === "list" ? m.import_finding() : m.import_ggg_find()}
-                    </button>
-                  </div>
-                {:else}
-                  <div class="dim small">{m.import_ggg_need_sign_in()}</div>
-                {/if}
-                {#if shownList}
-                  <div class="charhead">
-                    <select class="select sm" bind:value={charLeague} aria-label={m.import_all_leagues()}>
-                      {#each charLeagues as l}<option value={l}>{l}</option>{/each}
-                      <option value="">{m.import_all_leagues()}</option>
-                    </select>
-                    <span class="dim small"><span class="num">{shownCharacters.length}</span> {m.import_characters()}</span>
-                  </div>
-                  <div class="charlist scroll-hint" {@attach scrollHint}>
-                    {#each shownCharacters as c (c.key)}
-                      {@const cw = ascendByKey.get(c.className) ?? (build.classes.some((k) => k.name === c.className) ? { cls: c.className, asc: null } : undefined)}
-                      <div class="charrow">
-                        {@render art(cw?.cls ?? null, cw?.asc ?? null, 18)}
-                        <span class="cname" title={m.import_char_title({ name: c.name, league: c.league })}>
-                          {c.name}{#if !charLeague}<span class="dim small cleague">{c.league}</span>{/if}
-                        </span>
-                        <span class="dim small"><span style:color={classColour.get(c.className)}>{cw?.asc ?? c.className}</span> <span class="num">{c.level}</span></span>
-                        {#if build.info}
-                          <button
-                            class="act"
-                            class:on={updating === c.key}
-                            aria-expanded={updating === c.key}
-                            title={m.import_update_open_title()}
-                            onclick={() => (updating = updating === c.key ? null : c.key)}
-                            disabled={charBusy !== null || build.busy > 0}>{m.import_update_open()}</button
-                          >
-                        {/if}
-                        <button class="act" onclick={() => importCharacter(c)} disabled={charBusy !== null || build.busy > 0}>
-                          {charBusy === c.key && updating !== c.key ? m.import_importing() : m.import_import_short()}
-                        </button>
-                      </div>
-                      {#if updating === c.key && build.info}
-                        <div class="reimport">
-                          <div class="rpart">
-                            <label class="chk small"><input type="checkbox" bind:checked={reimport.tree} /> {m.import_reimport_tree()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteJewels} disabled={!reimport.tree} /> {m.import_reimport_delete_jewels()}</label>
-                          </div>
-                          <div class="rpart">
-                            <label class="chk small"><input type="checkbox" bind:checked={reimport.gear} /> {m.import_reimport_gear()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteEquipment} disabled={!reimport.gear} /> {m.import_reimport_delete_equipment()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteSkills} disabled={!reimport.gear} /> {m.import_reimport_delete_skills()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.ignoreWeaponSwap} disabled={!reimport.gear} /> {m.import_reimport_ignore_swap()}</label>
-                          </div>
-                          <div class="rgo">
-                            <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
-                            <button
-                              class="btn sm primary"
-                              onclick={() => reimportCharacter(c)}
-                              disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || build.busy > 0}
-                            >{charBusy === c.key ? m.import_updating() : m.import_update()}</button>
-                          </div>
-                        </div>
-                      {/if}
-                    {/each}
-                  </div>
-                {/if}
-                <div class="dim small">{m.import_char_others()}</div>
-              {/if}
+            <div class="popbody">
+              <!-- svelte-ignore a11y_autofocus -->
+              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
+              <div class="actions">
+                <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
+                  {fetching ? m.import_fetching() : m.import_title()}
+                </button>
+                <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
+              </div>
             </div>
           </div>
         {/if}
@@ -1346,6 +1299,49 @@
         <div class="rhead"><span class="label">{m.builds_library()}</span></div>
         {@render navItem("all", m.builds_all(), allItems.length)}
         {@render navItem("recent", m.import_recent_title(), recentShown.length, m.import_recent_desc())}
+      </section>
+
+      <section class="rsec" aria-label={m.builds_characters()}>
+        <div class="rhead">
+          <span class="label">{m.builds_characters()}</span>
+          {#if ggg.account}
+            <span class="ricons">
+              <button class="ibtn" title={m.import_ggg_find()} aria-label={m.import_ggg_find()} disabled={charBusy !== null} onclick={findCharacters}><Icon name="arrows-clockwise" size={13} /></button>
+            </span>
+          {/if}
+        </div>
+        {#if !ggg.account}
+          {#if ggg.signingIn}<p class="rnote">{m.import_ggg_waiting()}</p>{/if}
+          <div class="rbtns">
+            {#if ggg.signingIn}
+              {#if ggg.link}
+                <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
+              {/if}
+              <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
+            {:else}
+              <button class="btn sm primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
+            {/if}
+          </div>
+        {:else}
+          {#if !game.isPoe2}
+            <select class="select" value={charRealm} title={m.import_realm()} aria-label={m.import_realm()} onchange={(e) => pickRealm((e.target as HTMLSelectElement).value)}>
+              <option value="pc">{m.import_realm_pc()}</option>
+              <option value="xbox">{m.import_realm_xbox()}</option>
+              <option value="sony">{m.import_realm_sony()}</option>
+            </select>
+          {/if}
+          {#if shownList}
+            {#each charLeagues as l (l)}
+              {@render navItem(`char:${l}`, l, charsShown.filter((c) => c.league === l).length)}
+            {:else}
+              <p class="rnote">{m.builds_no_characters()}</p>
+            {/each}
+          {:else if charBusy === "list"}
+            <p class="rnote">{m.import_finding()}</p>
+          {:else}
+            <div class="rbtns"><button class="btn sm" onclick={findCharacters}>{m.import_ggg_find()}</button></div>
+          {/if}
+        {/if}
       </section>
 
       <section class="rsec" aria-label={m.builds_pob()}>
@@ -1480,7 +1476,7 @@
         <span class="num count">{sourceCount}</span>
         {#if filtering}<button class="btn sm ghost" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
         <span class="grow"></span>
-        {#if activeSource !== "planner" && activeSource !== "recent"}
+        {#if activeSource !== "planner" && activeSource !== "recent" && charSource === null}
           <select class="select" bind:value={sort} title={m.import_sort()} aria-label={m.import_sort()}>
             <option value="modified">{m.import_sort_recent()}</option>
             <option value="name">{m.import_sort_name()}</option>
@@ -1579,6 +1575,28 @@
               {#if filtering}<button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
             </div>
           {/if}
+        {:else if charSource !== null}
+          <div class="thead label">
+            <span class="tname">{m.import_character()}</span>
+          </div>
+          {#each leagueCharacters as c (c.key)}
+            {@render charRow(c)}
+          {/each}
+          {#if !shownList}
+            <div class="empty">
+              {#if charBusy === "list"}
+                <span>{m.import_finding()}</span>
+              {:else}
+                <button class="btn sm" onclick={findCharacters}>{m.import_ggg_find()}</button>
+              {/if}
+            </div>
+          {:else if leagueCharacters.length === 0}
+            <div class="empty">
+              <span>{m.builds_no_match_characters()}</span>
+              <button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>
+            </div>
+          {/if}
+          <p class="charnote">{m.import_char_others()}</p>
         {:else}
           <div class="thead label">
             <span class="tname">{m.builds_col_build()}</span>
@@ -1612,7 +1630,45 @@
     </section>
 
     <aside class="details scroll-hint" aria-label={m.builds_details()} {@attach scrollHint}>
-      {#if panel === "file" && selEntry}
+      {#if panel === "character" && selCharacter}
+        {@const c = selCharacter}
+        {@const w = charWho(c)}
+        <div class="dhead">
+          {@render art(w.cls, w.asc, 40)}
+          <div class="dtitle">
+            <h2 class="dname">{c.name}</h2>
+            {@render whoLine(w, c.level)}
+            <span class="dpath">{c.league}</span>
+          </div>
+        </div>
+        <button class="btn primary wide" onclick={() => importCharacter(c)} disabled={charBusy !== null || build.busy > 0}>
+          {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
+        </button>
+        {#if build.info}
+          <div class="dedit">
+            <span class="label">{m.builds_char_update()}</span>
+            <div class="rpart">
+              <label class="chk small"><input type="checkbox" bind:checked={reimport.tree} /> {m.import_reimport_tree()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteJewels} disabled={!reimport.tree} /> {m.import_reimport_delete_jewels()}</label>
+            </div>
+            <div class="rpart">
+              <label class="chk small"><input type="checkbox" bind:checked={reimport.gear} /> {m.import_reimport_gear()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteEquipment} disabled={!reimport.gear} /> {m.import_reimport_delete_equipment()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteSkills} disabled={!reimport.gear} /> {m.import_reimport_delete_skills()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.ignoreWeaponSwap} disabled={!reimport.gear} /> {m.import_reimport_ignore_swap()}</label>
+            </div>
+            <div class="rgo">
+              <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
+              <button
+                class="btn sm"
+                title={m.import_update_open_title()}
+                onclick={() => reimportCharacter(c)}
+                disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || build.busy > 0}
+              >{charBusy === c.key ? m.import_updating() : m.import_update()}</button>
+            </div>
+          </div>
+        {/if}
+      {:else if panel === "file" && selEntry}
         {@const b = selEntry}
         {@const w = whoOf(b.class_name, b.ascend_class_name)}
         <div class="dhead">
@@ -2104,11 +2160,6 @@
     padding: 6px 8px;
     resize: vertical;
   }
-  .acct {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
   .rail {
     display: flex;
     flex-direction: column;
@@ -2153,6 +2204,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
+  }
+  .rsec > .rbtns {
+    gap: 6px;
+    padding: 4px 6px 0;
+  }
+  .rnote {
+    margin: 0;
+    padding: 0 6px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
   }
   .nav {
     appearance: none;
@@ -2416,6 +2477,12 @@
   .eacts {
     display: flex;
     gap: 8px;
+  }
+  .charnote {
+    margin: 0;
+    padding: 12px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
   }
   .details {
     display: flex;
@@ -2724,20 +2791,6 @@
   .act.danger {
     color: var(--bad);
   }
-  .act.on {
-    background: var(--bg-active);
-    color: var(--fg-0);
-  }
-  .reimport {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 0 8px 6px;
-    padding: 8px 10px;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-1);
-    background: var(--bg-1);
-  }
   .rpart {
     display: flex;
     flex-wrap: wrap;
@@ -2794,12 +2847,6 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .charform,
-  .charhead {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
   .linked {
     display: flex;
     align-items: center;
@@ -2809,38 +2856,6 @@
     border: 1px solid var(--line-1);
     border-radius: var(--r-1);
     background: var(--bg-0);
-  }
-  .charlist {
-    display: flex;
-    flex-direction: column;
-    max-height: 260px;
-    overflow-y: auto;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-2);
-    background: var(--bg-1);
-  }
-  .charrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 3px 8px;
-    font-size: var(--fs-sm);
-  }
-  .charrow + .charrow {
-    border-top: 1px solid var(--line-0);
-  }
-  .charrow:hover {
-    background: var(--bg-2);
-  }
-  .cleague {
-    margin-left: 6px;
-  }
-  .cname {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .flash {
     padding: 6px 8px;
