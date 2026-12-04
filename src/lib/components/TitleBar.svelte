@@ -15,6 +15,7 @@
   import { m } from "$lib/paraglide/messages";
 
   import LogoMark from "$lib/components/LogoMark.svelte";
+  import AccountMenu from "$lib/components/AccountMenu.svelte";
 
   const win = getCurrentWindow();
   let maximized = $state(false);
@@ -250,6 +251,7 @@
         <Kbd keys="Mod+K" />
       </button>
     {/if}
+    <AccountMenu />
   </div>
 
   <div class="controls">
@@ -469,6 +471,7 @@
   .findcell {
     display: flex;
     align-items: center;
+    gap: 6px;
     padding-right: 6px;
     -webkit-app-region: no-drag;
   }

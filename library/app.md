@@ -12,7 +12,11 @@ macOS.
 
 - **Title bar**, left to right: the sidebar toggle (Ctrl+B), the **Game** dropdown (POE1 or POE2;
   switching restarts the engine and asks first if the build has unsaved changes), the tabs,
-  **Search** (Ctrl+K), the **Settings** gear (Ctrl+,), and the window buttons.
+  **Search** (Ctrl+K), the Path of Exile account button, the **Settings** gear (Ctrl+,), and the
+  window buttons. The account button reads **Sign in** until you sign in with Path of Exile
+  (finishes in the browser; the button's menu offers **Copy link** and **Cancel** meanwhile), then
+  shows the account name. Clicking it then shows how many days are left before you must sign in
+  again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
