@@ -10,7 +10,7 @@
   import { type Jump } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
   import { game } from "$lib/state/game.svelte";
-  import { loadTree } from "$lib/tree/load";
+  import { loadTree, warmTreeArt } from "$lib/tree/load";
   import type { TNode, TreeModel } from "$lib/tree/model";
   import { stripPobText } from "$lib/pobtext";
   import { classColours } from "$lib/class-colours";
@@ -67,11 +67,22 @@
     const v = build.tree?.treeVersion;
     if (!v) return;
     let live = true;
+    let warmTimer = 0;
     loadTree(v)
-      .then((t) => live && (model = t.model))
+      .then((t) => {
+        if (!live) return;
+        model = t.model;
+        const store = t.assets;
+        if (store) {
+          warmTimer = window.setTimeout(() => {
+            if (live) warmTreeArt(t.model, store, build.info?.className, build.info?.ascendClassName);
+          }, 150);
+        }
+      })
       .catch(() => {});
     return () => {
       live = false;
+      clearTimeout(warmTimer);
     };
   });
 

@@ -88,21 +88,21 @@ export class AssetStore {
         slot.ready = true;
         settled();
       };
+      const fail = () => {
+        slot.failed = true;
+        settled();
+      };
       const element = () => {
         const img = new Image();
         img.onload = () => done(img);
-        img.onerror = () => {
-          slot.failed = true;
-          settled();
-        };
+        img.onerror = fail;
         img.src = url;
       };
       // Decoded off the main thread; an <img> decodes on its first draw, mid-frame.
       if (typeof createImageBitmap === "function") {
         fetch(url)
-          .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-          .then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" }))
-          .then(done, element);
+          .then((r) => (r.ok ? r.blob() : null))
+          .then((b) => (b ? createImageBitmap(b, { premultiplyAlpha: "premultiply" }).then(done, element) : fail()), fail);
       } else {
         element();
       }
@@ -111,10 +111,23 @@ export class AssetStore {
     return s.ready ? s.img : null;
   }
 
-  /** Kick off loading without drawing. */
-  prefetch(name: string, disabled = false) {
+  retryFailed() {
+    let cleared = false;
+    for (const [file, slot] of this.slots) {
+      if (!slot.failed) continue;
+      this.slots.delete(file);
+      cleared = true;
+    }
+    if (!cleared) return;
+    this.onReady();
+    for (const fn of this.listeners) fn();
+  }
+
+  prefetch(name: string, disabled = false, px?: number) {
     const r = this.rect(name, disabled);
-    if (r) this.image(r.file);
+    if (!r) return;
+    if (px != null) this.source(r, px);
+    else this.image(r.file);
   }
 
   /** Draws `name` centred on (cx, cy) with the given half extents in screen px. */
@@ -145,7 +158,6 @@ export class AssetStore {
     for (let i = 1; i < all.length; i++) if (all[i].scale <= fmax) want = i;
     // Without the downloaded art only the offline copies exist, so a missing file falls back to a smaller one.
     while (want < all.length - 1 && this.slots.get(all[want].file)?.failed) want++;
-    if (want > 0) this.image(all[want - 1].file, true);
     const img = this.image(all[want].file);
     if (img) return [img, all[want].scale];
     for (const l of [...all.slice(0, want).reverse(), ...all.slice(want + 1)]) {

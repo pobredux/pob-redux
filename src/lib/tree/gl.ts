@@ -45,6 +45,7 @@ const SPRITE_FLOATS = 16;
 const CIRCLE_FLOATS = 14;
 const HEAT_FLOATS = 8;
 const UPLOAD_MS = 4;
+const UPLOAD_INITIAL_MS = 12;
 const BAND_PIXELS = 1 << 20;
 const TEXTURE_BUDGET = 256 << 20;
 
@@ -53,6 +54,12 @@ interface InstanceGroup {
   file: string;
   data: number[];
   tpu: number;
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  minScale: number;
+  maxScale: number;
   vao: WebGLVertexArrayObject | null;
   vbo: WebGLBuffer | null;
   count: number;
@@ -81,7 +88,7 @@ export class Layer {
     const key = `${kind}|${file}`;
     let g = this.byKey.get(key);
     if (!g) {
-      g = { kind, file, data: [], tpu: Infinity, vao: null, vbo: null, count: 0 };
+      g = { kind, file, data: [], tpu: Infinity, minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity, minScale: Infinity, maxScale: 0, vao: null, vbo: null, count: 0 };
       this.byKey.set(key, g);
       this.groups.push(g);
     }
@@ -92,12 +99,25 @@ export class Layer {
     if (hw <= 0 || hh <= 0) return;
     const g = this.group("sprite", file);
     const t = o.tint ?? WHITE;
-    g.data.push(x, y, hw, hh, r.x, r.y, r.w, r.h, t[0], t[1], t[2], o.alpha ?? 1, o.lo ?? 0, o.hi ?? FAR, o.rot ?? 0, (o.circle ? 1 : 0) + (o.flipY ? 2 : 0));
+    const lo = o.lo ?? 0;
+    const hi = o.hi ?? FAR;
+    g.data.push(x, y, hw, hh, r.x, r.y, r.w, r.h, t[0], t[1], t[2], o.alpha ?? 1, lo, hi, o.rot ?? 0, (o.circle ? 1 : 0) + (o.flipY ? 2 : 0));
     g.tpu = Math.min(g.tpu, Math.max(r.w, r.h) / (2 * Math.max(hw, hh)));
+    const ex = o.rot ? Math.hypot(hw, hh) : hw;
+    const ey = o.rot ? Math.hypot(hw, hh) : hh;
+    if (x - ex < g.minX) g.minX = x - ex;
+    if (x + ex > g.maxX) g.maxX = x + ex;
+    if (y - ey < g.minY) g.minY = y - ey;
+    if (y + ey > g.maxY) g.maxY = y + ey;
+    if (lo < g.minScale) g.minScale = lo;
+    if (hi > g.maxScale) g.maxScale = hi;
   }
 
   circle(x: number, y: number, s: CircleShape, c: RGBA, lo = 0, hi = FAR) {
-    this.group("circle").data.push(x, y, s.r, s.pad ?? 0, s.min ?? 0, s.w ?? 0, s.wMin ?? 0, s.fill ? 1 : 0, c[0], c[1], c[2], c[3], lo, hi);
+    const g = this.group("circle");
+    g.data.push(x, y, s.r, s.pad ?? 0, s.min ?? 0, s.w ?? 0, s.wMin ?? 0, s.fill ? 1 : 0, c[0], c[1], c[2], c[3], lo, hi);
+    if (lo < g.minScale) g.minScale = lo;
+    if (hi > g.maxScale) g.maxScale = hi;
   }
 
   heat(x: number, y: number, inner: number, k: number, c: RGBA) {
@@ -343,6 +363,7 @@ interface Program {
 }
 
 const SLOTS = ["below", "hoverBelow", "nodes", "hoverNodes"] as const;
+const UPLOAD_ORDER: readonly Slot[] = ["nodes", "hoverNodes", "below", "hoverBelow"];
 const CONTEXT: WebGLContextAttributes = {
   alpha: false,
   antialias: false,
@@ -532,6 +553,7 @@ export class TreeGL {
     if (this.textures.has(img)) return true;
     if (performance.now() >= deadline) return false;
     const gl = this.gl;
+    const isBitmap = typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap;
     let p = this.partial.get(img);
     if (!p) {
       const tex = gl.createTexture()!;
@@ -541,10 +563,19 @@ export class TreeGL {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      if (img.width * img.height <= BAND_PIXELS) {
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        const bytes = (img.width * img.height * 16) / 3;
+        this.textures.set(img, { tex, bytes, used: this.frame });
+        this.bytes += bytes;
+        return true;
+      }
       this.partial.set(img, (p = { tex, y: 0 }));
     }
     gl.bindTexture(gl.TEXTURE_2D, p.tex);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
     const rows = Math.max(1, Math.floor(BAND_PIXELS / img.width));
     while (p.y < img.height && performance.now() < deadline) {
       const h = Math.min(rows, img.height - p.y);
@@ -587,9 +618,44 @@ export class TreeGL {
   draw(v: GLView, bg: RGBA): boolean {
     const gl = this.gl;
     if (this.lost) return false;
-    const deadline = performance.now() + UPLOAD_MS;
+    const t0 = performance.now();
+    const deadline = t0 + UPLOAD_MS;
+    const initialDeadline = t0 + UPLOAD_INITIAL_MS;
     let waiting = false;
     this.frame++;
+    const vhw = v.w / (2 * v.scale);
+    const vhh = v.h / (2 * v.scale);
+    const vMinX = v.cx - vhw;
+    const vMaxX = v.cx + vhw;
+    const vMinY = v.cy - vhh;
+    const vMaxY = v.cy + vhh;
+    const spriteVisible = (g: InstanceGroup) =>
+      v.scale >= g.minScale && v.scale < g.maxScale && g.maxX >= vMinX && g.minX <= vMaxX && g.maxY >= vMinY && g.minY <= vMaxY;
+
+    const needed = new Map<string, number>();
+    const need = (file: string, fmax: number) => {
+      const prev = needed.get(file);
+      if (prev === undefined || fmax < prev) needed.set(file, fmax);
+    };
+    for (const slot of UPLOAD_ORDER) {
+      const list = this.lists[slot];
+      if (!list) continue;
+      for (const layer of list.layers) {
+        for (const g of layer.groups) {
+          if (g.kind === "backdrop") need(g.file, Math.max(g.rect.w, g.rect.h) / (2 * g.tile * v.dpr));
+          else if (g.kind === "sprite" && g.vao && g.count && spriteVisible(g)) need(g.file, g.tpu / (2 * v.scale * v.dpr));
+        }
+      }
+    }
+    for (const [file, fmax] of needed) {
+      const sheet = this.resolve(file, fmax);
+      if (!sheet) continue;
+      const [img, f] = sheet;
+      const limit = this.shown.has(file) ? deadline : initialDeadline;
+      if (this.texture(img, limit)) this.shown.set(file, { img, w: img.width * f, h: img.height * f });
+      else waiting = true;
+    }
+
     const canvas = gl.canvas as HTMLCanvasElement;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(bg[0], bg[1], bg[2], 1);
@@ -607,14 +673,8 @@ export class TreeGL {
       gl.uniform1f(p.u.uPx, 1 / v.dpr);
       return p;
     };
-    const bind = (p: Program, file: string, fmax: number): boolean => {
-      const sheet = this.resolve(file, fmax);
-      let shown = this.shown.get(file);
-      if (sheet) {
-        const [img, f] = sheet;
-        if (this.texture(img, deadline)) this.shown.set(file, (shown = { img, w: img.width * f, h: img.height * f }));
-        else waiting = true;
-      }
+    const bind = (p: Program, file: string): boolean => {
+      const shown = this.shown.get(file);
       const t = shown && this.textures.get(shown.img);
       if (!shown || !t) return false;
       t.used = this.frame;
@@ -631,7 +691,7 @@ export class TreeGL {
         for (const g of layer.groups) {
           if (g.kind === "backdrop") {
             const p = use(this.progs.backdrop);
-            if (!bind(p, g.file, Math.max(g.rect.w, g.rect.h) / (2 * g.tile * v.dpr))) continue;
+            if (!bind(p, g.file)) continue;
             gl.uniform4f(p.u.uRect, g.rect.x, g.rect.y, g.rect.w, g.rect.h);
             gl.uniform2f(p.u.uOrigin, v.w / 2 - v.cx * v.scale, v.h / 2 - v.cy * v.scale);
             gl.uniform1f(p.u.uTile, g.tile);
@@ -649,8 +709,10 @@ export class TreeGL {
             }
           } else {
             if (!g.vao || !g.count) continue;
+            if (g.kind === "sprite" && !spriteVisible(g)) continue;
+            if (g.kind === "circle" && (v.scale < g.minScale || v.scale >= g.maxScale)) continue;
             const p = use(this.progs[g.kind]);
-            if (g.kind === "sprite" && !bind(p, g.file, g.tpu / (2 * v.scale * v.dpr))) continue;
+            if (g.kind === "sprite" && !bind(p, g.file)) continue;
             gl.bindVertexArray(g.vao);
             gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, g.count);
           }

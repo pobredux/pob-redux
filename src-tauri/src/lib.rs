@@ -439,25 +439,29 @@ fn set_builds_dir(app: tauri::AppHandle, state: State<'_, AppState>, dir: Option
 }
 
 #[tauri::command]
-fn read_tree_json(state: State<'_, AppState>, version: String) -> Result<String, String> {
+async fn read_tree_json(state: State<'_, AppState>, version: String) -> Result<String, String> {
     if !version.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return Err("invalid tree version".into());
     }
     let path = state.pob_root().join("TreeData").join(&version).join("tree.json");
-    std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
+    tauri::async_runtime::spawn_blocking(move || std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display())))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-fn read_tree_keywords(state: State<'_, AppState>, version: String) -> Result<Option<String>, String> {
+async fn read_tree_keywords(state: State<'_, AppState>, version: String) -> Result<Option<String>, String> {
     if !version.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
         return Err("invalid tree version".into());
     }
     let path = state.pob_root().join("TreeData").join(&version).join("keywords.json");
-    match std::fs::read_to_string(&path) {
+    tauri::async_runtime::spawn_blocking(move || match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[derive(Serialize)]
@@ -1204,36 +1208,45 @@ fn percent_decode(s: &str) -> String {
 fn serve_pob_asset(
     ctx: tauri::UriSchemeContext<'_, tauri::Wry>,
     request: tauri::http::Request<Vec<u8>>,
-) -> tauri::http::Response<std::borrow::Cow<'static, [u8]>> {
+    responder: tauri::UriSchemeResponder,
+) {
     use tauri::http::{header, Response, StatusCode};
     let respond = |status: StatusCode, body: Vec<u8>, mime: &str| {
+        let cache = if status == StatusCode::OK { "max-age=3600" } else { "no-store" };
         Response::builder()
             .status(status)
             .header(header::CONTENT_TYPE, mime)
             .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
-            .header(header::CACHE_CONTROL, "max-age=3600")
-            .body(std::borrow::Cow::Owned(body))
+            .header(header::CACHE_CONTROL, cache)
+            .body(body)
             .unwrap()
     };
-    let state = ctx.app_handle().state::<AppState>();
     let rel = percent_decode(request.uri().path().trim_start_matches('/'));
     if rel.contains("..") {
-        return respond(StatusCode::FORBIDDEN, Vec::new(), "text/plain");
+        responder.respond(respond(StatusCode::FORBIDDEN, Vec::new(), "text/plain"));
+        return;
     }
-    let Some(path) = tree_art::locate(ctx.app_handle(), &state.pob_root(), &rel) else {
-        return respond(StatusCode::NOT_FOUND, Vec::new(), "text/plain");
-    };
-    let mime = match path.extension().and_then(|e| e.to_str()) {
-        Some("png") => "image/png",
-        Some("webp") => "image/webp",
-        Some("json") => "application/json",
-        Some("jpg") | Some("jpeg") => "image/jpeg",
-        _ => "application/octet-stream",
-    };
-    match std::fs::read(&path) {
-        Ok(bytes) => respond(StatusCode::OK, bytes, mime),
-        Err(_) => respond(StatusCode::NOT_FOUND, Vec::new(), "text/plain"),
-    }
+    let app = ctx.app_handle().clone();
+    let pob_root = app.state::<AppState>().pob_root();
+    tauri::async_runtime::spawn_blocking(move || {
+        let response = match tree_art::locate(&app, &pob_root, &rel) {
+            None => respond(StatusCode::NOT_FOUND, Vec::new(), "text/plain"),
+            Some(path) => {
+                let mime = match path.extension().and_then(|e| e.to_str()) {
+                    Some("png") => "image/png",
+                    Some("webp") => "image/webp",
+                    Some("json") => "application/json",
+                    Some("jpg") | Some("jpeg") => "image/jpeg",
+                    _ => "application/octet-stream",
+                };
+                match std::fs::read(&path) {
+                    Ok(bytes) => respond(StatusCode::OK, bytes, mime),
+                    Err(_) => respond(StatusCode::NOT_FOUND, Vec::new(), "text/plain"),
+                }
+            }
+        };
+        responder.respond(response);
+    });
 }
 
 /// Windows and Linux pass the launch link as an argument; macOS through the deep-link plugin.
@@ -1323,7 +1336,7 @@ pub fn run() {
             .build(),
     );
     builder
-        .register_uri_scheme_protocol("pobasset", serve_pob_asset)
+        .register_asynchronous_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .setup(|app| {
             #[cfg(desktop)]

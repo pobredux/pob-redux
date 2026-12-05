@@ -2439,11 +2439,22 @@
     }
     (async () => {
       try {
-        const [tree, radii, pstats] = await Promise.all([
-          loadTree(v),
-          engine.jewelRadii().catch(() => ({ radii: [] as JewelRadius[] })),
-          engine.powerStats().catch(() => ({ stats: [] as PowerStat[] })),
-        ]);
+        engine
+          .jewelRadii()
+          .then((r) => {
+            if (v !== loadedVersion) return;
+            jewelRadii = r.radii;
+            invalidate();
+          })
+          .catch(() => {});
+        engine
+          .powerStats()
+          .then((r) => {
+            if (v !== loadedVersion) return;
+            powerStats = r.stats;
+          })
+          .catch(() => {});
+        const tree = await loadTree(v);
         if (v !== loadedVersion) return;
         const store = tree.assets;
         if (assets && assets !== store) assets.onReady = () => {};
@@ -2458,11 +2469,6 @@
         deriveModel();
         assets = store;
         assetsMissing = !store;
-        jewelRadii = radii.radii;
-        powerStats = pstats.stats;
-        if (store) {
-          for (const n of ["BGTree", "BGTreeActive", "AscendancyMiddle"]) store.prefetch(n);
-        }
         loadError = null;
         resize();
         const cam = resumeCamera ? recall<TreeCamera>("tree:camera", buildScope()) : undefined;
