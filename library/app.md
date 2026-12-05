@@ -163,10 +163,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   by their title, and close with their X or Esc. Only the current tree version of each game has them.
 - Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc closes
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
-- The toolbar can dock at the bottom. In PoE2, Settings, Appearance has "Ascendancy in the tree
+- The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
   center".
 - The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
-  GPU" in Settings, Appearance; it then draws the slower way, redrawing patches after each zoom.
+  GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
 
 ### Skills
 
@@ -253,18 +253,23 @@ jewel socket row shows where that socket sits on your tree.
 
 ## Settings (Ctrl+,)
 
-- **Appearance**: language, theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual,
-  Delirium, Ezomyr, Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
-  "Always show tabs as icons", in PoE2 "Ascendancy in the tree center", and "Draw the passive tree
-  on the GPU" (on by default; greyed out with a note when the graphics card or driver cannot do it).
-- **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the
-  Builds tab still offers the last build under Unsaved session. On Windows, "Open PoE1 build links
-  (pob://)" and "Open PoE2 build links (pob2://)" choose whether those links open in PoB Redux; each
-  row says which app opens them now. Turning one off gives the links back to the app that had them
-  before, or to Path of Building if it is installed. The installer never takes these links from
-  another app, and uninstalling gives them back the same way.
-- **Numbers and defaults**: thousands and decimal separators, default gem quality, default level
-  for new builds, default affix roll.
+- **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
+  starts empty, and the Builds tab still offers the last build under Unsaved session), and **Links
+  and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
+  choose whether those links open in PoB Redux; each row says which app opens them now, and turning
+  one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
+  the app").
+- **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
+  Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
+  Ctrl+0 resets it), and "Always show tabs as icons".
+- **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
+  passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
+  (thousands and decimal separators), and **Defaults** (default gem quality, default level for new
+  builds, default affix roll).
+- **Audio**: **Speech input** (voice input on this computer with a choice of Whisper speech models
+  and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
+  voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
+  aloud** (**Read answers aloud** with a downloadable Phonon voice, voice picker and test button).
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
   as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
@@ -273,17 +278,11 @@ jewel socket row shows where that socket sits on your tree.
   (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client.
-- **Experimental**: decision models, voice input (speech is turned into text on this computer, with
-  a choice of Whisper speech models and, for the multilingual ones, the language you speak), the
-  "Hey Redux" **Wake word** with **Your voice** (a two-minute setup: say it eight times, read a
-  paragraph, say it three more), **Read answers aloud** with a downloadable Phonon voice and a
-  voice picker,
-  "Open trade searches in the app", and the Squire panel.
-- **Updates**: version, **Check for updates**, then Update and Restart. The app also checks once
-  shortly after start.
-- **Diagnostics**: engine state and boot time, scoring workers, the PoB version and commit, the MCP
-  address when the server is on, the last engine call, the build revision, the log folder and
-  **Save report…** for bug reports.
+- **Experimental**: decision models and the Squire panel.
+- **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
+  checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
+  the PoB version and commit, the MCP address when the server is on, the last engine call, the build
+  revision, the log folder and **Save report…** for bug reports).
 
 ## The assistant panel
 
@@ -325,8 +324,8 @@ is on, and each reply has a read-aloud button once the Phonon voice is downloade
   dialog with league, listing status and the item's mods to tick, then **Open search**. From an
   Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
   Life and Effective HP weights and an optional max price; **Exact mods** is the tick-list search.
-- Searches open in the browser, or in an app window when Settings, Experimental, "Open trade
-  searches in the app" is on.
+- Searches open in the browser, or in an app window when Settings, General, "Open trade searches in
+  the app" is on.
 
 ## Not in the app
 

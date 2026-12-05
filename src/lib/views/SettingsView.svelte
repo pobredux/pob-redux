@@ -175,20 +175,20 @@
   const decideTone = $derived<Tone>(decider.enabled ? (decider.ready ? "ok" : "warn") : "off");
   const decideState = $derived(decider.enabled ? (decider.ready ? m.status_on() : m.status_needs_setup()) : m.status_off());
 
-  const sections = $derived<{ id: string; label: string; tone?: Tone }[]>([
+  const sections = $derived<{ id: string; label: string; tone?: Tone; gap?: boolean }[]>([
+    { id: "general", label: m.settings_general() },
     { id: "appearance", label: m.settings_appearance() },
-    { id: "startup", label: m.settings_startup() },
-    { id: "numbers", label: m.settings_numbers() },
-    { id: "assistant", label: m.settings_assistant(), tone: assistantTone },
+    { id: "build", label: m.settings_build() },
+    { id: "audio", label: m.settings_audio() },
+    { id: "assistant", label: m.settings_assistant(), tone: assistantTone, gap: true },
     { id: "mcp", label: m.settings_mcp(), tone: mcpTone },
-    { id: "experimental", label: m.settings_experimental(), tone: decideTone },
-    { id: "updates", label: m.settings_updates() },
-    { id: "diagnostics", label: m.settings_diagnostics() },
+    { id: "experimental", label: m.settings_experimental(), tone: decideTone, gap: true },
+    { id: "about", label: m.settings_about() },
   ]);
-  const active = $derived(sections.some((s) => s.id === appOptions.section) ? appOptions.section : "appearance");
+  const active = $derived(sections.some((s) => s.id === appOptions.section) ? appOptions.section : "general");
   let pool = $state<PoolStatus | null>(null);
   $effect(() => {
-    if (active !== "diagnostics") return;
+    if (active !== "about") return;
     poolStatus()
       .then((p) => (pool = p))
       .catch(() => (pool = null));
@@ -246,6 +246,7 @@
   <nav class="snav scroll-hint" {@attach scrollHint} aria-label={m.settings_sections()} onkeydown={onNavKey}>
     <div class="label ntitle">{m.settings_title()}</div>
     {#each sections as s (s.id)}
+      {#if s.gap}<hr class="nsep" />{/if}
       <button class="nitem" class:on={active === s.id} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
         <span>{s.label}</span>
         {#if s.tone === "ok" || s.tone === "warn"}<span class="ndot {s.tone}" aria-hidden="true"></span>{/if}
@@ -255,8 +256,8 @@
 
   <div class="sbody scroll-hint" {@attach scrollHint} bind:this={scroller}>
     <div class="sinner">
-      {#if active === "appearance"}
-        {@render head(m.settings_appearance(), m.settings_appearance_desc())}
+      {#if active === "general"}
+        {@render head(m.settings_general(), m.settings_general_desc())}
         <div class="rows">
           <div class="opt">
             <span>
@@ -276,6 +277,47 @@
               </SearchSelect>
             </div>
           </div>
+        </div>
+        <h2 class="label ghead">{m.settings_startup()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.settings_start_empty()}
+              <span class="hint">{m.settings_start_empty_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
+          </label>
+        </div>
+        <h2 class="label ghead">{m.settings_links_trade()}</h2>
+        <div class="rows">
+          {#each links as h (h.scheme)}
+            <label class="opt">
+              <span>
+                {h.game === "poe1" ? m.settings_links_poe1() : m.settings_links_poe2()}
+                <span class="hint">{linkHint(h)}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={h.owner === "redux"}
+                disabled={linkBusy}
+                onchange={(e) => toggleLink(h.scheme, (e.target as HTMLInputElement).checked)}
+              />
+            </label>
+          {/each}
+          {#if linkNote}<div class="opt"><span class="hint warn">{linkNote}</span></div>{/if}
+          <label class="opt">
+            <span>
+              {m.tradewin_enable()}
+              <span class="hint">{m.tradewin_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={tradeWindow.inApp} onchange={(e) => tradeWindow.setInApp((e.target as HTMLInputElement).checked)} />
+          </label>
+        </div>
+      {:else if active === "appearance"}
+        {@render head(m.settings_appearance(), m.settings_appearance_desc())}
+        <div class="rows">
           <div class="opt themeopt">
             <span>
               {m.settings_theme()}
@@ -357,6 +399,11 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.tabIcons} onchange={(e) => ui.setTabIcons((e.target as HTMLInputElement).checked)} />
           </label>
+        </div>
+      {:else if active === "build"}
+        {@render head(m.settings_build(), m.settings_build_desc())}
+        <h2 class="label ghead">{m.settings_tree()}</h2>
+        <div class="rows">
           <label class="opt">
             <span>
               {m.settings_tree_asc_centre()}
@@ -375,38 +422,8 @@
             <input class="switch" type="checkbox" role="switch" checked={ui.treeGpu && gpuSupported} disabled={!gpuSupported} onchange={(e) => ui.setTreeGpu((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
-      {:else if active === "startup"}
-        {@render head(m.settings_startup(), m.settings_startup_desc())}
-        <div class="rows">
-          <label class="opt">
-            <span>
-              {m.settings_start_empty()}
-              <span class="hint">{m.settings_start_empty_hint()}</span>
-            </span>
-            <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
-          </label>
-          {#each links as h (h.scheme)}
-            <label class="opt">
-              <span>
-                {h.game === "poe1" ? m.settings_links_poe1() : m.settings_links_poe2()}
-                <span class="hint">{linkHint(h)}</span>
-              </span>
-              <input
-                class="switch"
-                type="checkbox"
-                role="switch"
-                checked={h.owner === "redux"}
-                disabled={linkBusy}
-                onchange={(e) => toggleLink(h.scheme, (e.target as HTMLInputElement).checked)}
-              />
-            </label>
-          {/each}
-          {#if linkNote}<span class="hint warn">{linkNote}</span>{/if}
-        </div>
-      {:else if active === "numbers"}
-        {@render head(m.settings_numbers(), m.settings_numbers_desc())}
         {#if v}
-          <div class="cols">
+          <div class="cols bcols">
             <div>
               <h2 class="label ghead">{m.settings_numbers_format()}</h2>
               <div class="rows">
@@ -482,6 +499,130 @@
         {:else}
           <p class="note">{m.settings_numbers_waiting()}</p>
         {/if}
+      {:else if active === "audio"}
+        {@render head(m.settings_audio(), m.settings_audio_desc())}
+        <h2 class="label ghead">{m.settings_audio_speech()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.voice_enable()}
+              <span class="hint">{m.voice_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={voice.enabled} onchange={(e) => voice.setEnabled((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.voice_model()}
+              <span class="hint">
+                {m.voice_model_hint()}
+                {voice.current?.installed ? m.voice_model_downloaded() : m.voice_model_download({ size: modelSize(voice.current) })}
+              </span>
+            </span>
+            <div class="row">
+              <select
+                class="select"
+                value={voice.model}
+                disabled={voice.phase !== "idle" || voice.progress !== null}
+                aria-label={m.voice_model()}
+                onchange={(e) => voice.setModel((e.target as HTMLSelectElement).value)}
+              >
+                {#each voice.status?.models ?? [] as x (x.id)}
+                  <option value={x.id}>{modelLabel(x)}</option>
+                {/each}
+              </select>
+              {#if voice.progress !== null}
+                <span class="dim num">{m.voice_downloading({ pct: voice.progress })}</span>
+              {:else if voice.current?.installed}
+                <button class="btn sm ghost" disabled={voice.phase !== "idle"} onclick={() => voice.remove()}>{m.provider_remove()}</button>
+              {:else}
+                <button class="btn sm" disabled={!voice.current} onclick={() => voice.install()}>{m.voice_download()}</button>
+              {/if}
+            </div>
+          </div>
+          {#if voice.current && !voice.current.english}
+            <div class="opt">
+              <span>
+                {m.voice_language()}
+                <span class="hint">{m.voice_language_hint()}</span>
+              </span>
+              <div class="langpick">
+                <SearchSelect value={voice.language ?? appSpeech()} options={speechLanguages} label={m.voice_language()} onchange={(v) => voice.setLanguage(v)} />
+              </div>
+            </div>
+          {/if}
+        </div>
+        <h2 class="label ghead">{m.settings_audio_wake()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.wake_enable()}
+              <span class="hint">{m.wake_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={handsfree.wake} onchange={(e) => handsfree.setWake((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.wake_profile()}
+              <span class="hint">{handsfree.profile ? m.wake_profile_set({ date: new Date(handsfree.profile * 1000).toLocaleDateString(locale.current) }) : m.wake_profile_none()}</span>
+            </span>
+            <div class="row">
+              {#if handsfree.profile}
+                <button class="btn sm ghost" onclick={() => handsfree.resetProfile()}>{m.wake_profile_reset()}</button>
+              {/if}
+              <button class="btn sm" disabled={!voice.current?.installed} onclick={() => (wakeSetupOpen = true)}>{handsfree.profile ? m.wake_profile_redo() : m.wake_profile_setup()}</button>
+            </div>
+          </div>
+        </div>
+        <h2 class="label ghead">{m.settings_audio_tts()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.tts_enable()}
+              <span class="hint">{m.tts_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={handsfree.speak} onchange={(e) => handsfree.setSpeak((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.tts_voice()}
+              <span class="hint">{handsfree.tts?.installed ? m.tts_voice_ready() : m.tts_voice_missing({ size: m.voice_size({ size: Math.round((handsfree.tts?.bytes ?? 0) / 1e6) }) })}</span>
+            </span>
+            <div class="row">
+              <select class="select voicepick" value={handsfree.voiceId} disabled={!handsfree.tts?.installed} aria-label={m.tts_voice()} onchange={(e) => handsfree.setVoice((e.target as HTMLSelectElement).value)}>
+                <option value="default">{m.tts_default_voice()}</option>
+                {#each handsfree.tts?.voices ?? [] as v (v.id)}
+                  <option value={v.id}>{v.name}</option>
+                {/each}
+              </select>
+              <button
+                class="btn sm ghost sq"
+                disabled={!handsfree.tts?.installed || handsfree.switching}
+                title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
+              >
+                <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
+              </button>
+              <span class="ttsact">
+                {#if handsfree.tts?.installed}
+                  <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
+                {:else if handsfree.progress !== null}
+                  <span class="dim num">{m.voice_downloading({ pct: handsfree.progress })}</span>
+                {:else}
+                  <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
+                {/if}
+              </span>
+            </div>
+          </div>
+          {#if voice.error}
+            <div class="opt err mono">{voice.error}</div>
+          {/if}
+          {#if handsfree.error}
+            <div class="opt err mono">{handsfree.error}</div>
+          {/if}
+        </div>
+        <p class="note">{m.voice_privacy()}</p>
+        {#if wakeSetupOpen}<WakeSetup onclose={() => (wakeSetupOpen = false)} />{/if}
       {:else if active === "assistant"}
         {@render head(m.settings_assistant(), m.settings_assistant_desc(), chat.current?.label ?? "", assistantTone)}
         <AssistantSettings />
@@ -671,132 +812,6 @@
           </div>
           <p class="note">{m.experimental_privacy()}</p>
         {/if}
-        <h2 class="label ghead">{m.voice_title()}</h2>
-        <div class="rows">
-          <label class="opt">
-            <span>
-              {m.voice_enable()}
-              <span class="hint">{m.voice_enable_hint()}</span>
-            </span>
-            <input class="switch" type="checkbox" role="switch" checked={voice.enabled} onchange={(e) => voice.setEnabled((e.target as HTMLInputElement).checked)} />
-          </label>
-          <div class="opt">
-            <span>
-              {m.voice_model()}
-              <span class="hint">
-                {m.voice_model_hint()}
-                {voice.current?.installed ? m.voice_model_downloaded() : m.voice_model_download({ size: modelSize(voice.current) })}
-              </span>
-            </span>
-            <div class="row">
-              <select
-                class="select"
-                value={voice.model}
-                disabled={voice.phase !== "idle" || voice.progress !== null}
-                aria-label={m.voice_model()}
-                onchange={(e) => voice.setModel((e.target as HTMLSelectElement).value)}
-              >
-                {#each voice.status?.models ?? [] as x (x.id)}
-                  <option value={x.id}>{modelLabel(x)}</option>
-                {/each}
-              </select>
-              {#if voice.progress !== null}
-                <span class="dim num">{m.voice_downloading({ pct: voice.progress })}</span>
-              {:else if voice.current?.installed}
-                <button class="btn sm ghost" disabled={voice.phase !== "idle"} onclick={() => voice.remove()}>{m.provider_remove()}</button>
-              {:else}
-                <button class="btn sm" disabled={!voice.current} onclick={() => voice.install()}>{m.voice_download()}</button>
-              {/if}
-            </div>
-          </div>
-          {#if voice.current && !voice.current.english}
-            <div class="opt">
-              <span>
-                {m.voice_language()}
-                <span class="hint">{m.voice_language_hint()}</span>
-              </span>
-              <div class="langpick">
-                <SearchSelect value={voice.language ?? appSpeech()} options={speechLanguages} label={m.voice_language()} onchange={(v) => voice.setLanguage(v)} />
-              </div>
-            </div>
-          {/if}
-          <label class="opt">
-            <span>
-              {m.wake_enable()}
-              <span class="hint">{m.wake_enable_hint()}</span>
-            </span>
-            <input class="switch" type="checkbox" role="switch" checked={handsfree.wake} onchange={(e) => handsfree.setWake((e.target as HTMLInputElement).checked)} />
-          </label>
-          <div class="opt">
-            <span>
-              {m.wake_profile()}
-              <span class="hint">{handsfree.profile ? m.wake_profile_set({ date: new Date(handsfree.profile * 1000).toLocaleDateString(locale.current) }) : m.wake_profile_none()}</span>
-            </span>
-            <div class="row">
-              {#if handsfree.profile}
-                <button class="btn sm ghost" onclick={() => handsfree.resetProfile()}>{m.wake_profile_reset()}</button>
-              {/if}
-              <button class="btn sm" disabled={!voice.current?.installed} onclick={() => (wakeSetupOpen = true)}>{handsfree.profile ? m.wake_profile_redo() : m.wake_profile_setup()}</button>
-            </div>
-          </div>
-          <label class="opt">
-            <span>
-              {m.tts_enable()}
-              <span class="hint">{m.tts_enable_hint()}</span>
-            </span>
-            <input class="switch" type="checkbox" role="switch" checked={handsfree.speak} onchange={(e) => handsfree.setSpeak((e.target as HTMLInputElement).checked)} />
-          </label>
-          <div class="opt">
-            <span>
-              {m.tts_voice()}
-              <span class="hint">{handsfree.tts?.installed ? m.tts_voice_ready() : m.tts_voice_missing({ size: m.voice_size({ size: Math.round((handsfree.tts?.bytes ?? 0) / 1e6) }) })}</span>
-            </span>
-            <div class="row">
-              <select class="select voicepick" value={handsfree.voiceId} disabled={!handsfree.tts?.installed} aria-label={m.tts_voice()} onchange={(e) => handsfree.setVoice((e.target as HTMLSelectElement).value)}>
-                <option value="default">{m.tts_default_voice()}</option>
-                {#each handsfree.tts?.voices ?? [] as v (v.id)}
-                  <option value={v.id}>{v.name}</option>
-                {/each}
-              </select>
-              <button
-                class="btn sm ghost sq"
-                disabled={!handsfree.tts?.installed || handsfree.switching}
-                title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
-                aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
-                onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
-              >
-                <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
-              </button>
-              <span class="ttsact">
-                {#if handsfree.tts?.installed}
-                  <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
-                {:else if handsfree.progress !== null}
-                  <span class="dim num">{m.voice_downloading({ pct: handsfree.progress })}</span>
-                {:else}
-                  <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
-                {/if}
-              </span>
-            </div>
-          </div>
-          {#if voice.error}
-            <div class="opt err mono">{voice.error}</div>
-          {/if}
-          {#if handsfree.error}
-            <div class="opt err mono">{handsfree.error}</div>
-          {/if}
-        </div>
-        <p class="note">{m.voice_privacy()}</p>
-        {#if wakeSetupOpen}<WakeSetup onclose={() => (wakeSetupOpen = false)} />{/if}
-        <h2 class="label ghead">{m.tradewin_title()}</h2>
-        <div class="rows">
-          <label class="opt">
-            <span>
-              {m.tradewin_enable()}
-              <span class="hint">{m.tradewin_enable_hint()}</span>
-            </span>
-            <input class="switch" type="checkbox" role="switch" checked={tradeWindow.inApp} onchange={(e) => tradeWindow.setInApp((e.target as HTMLInputElement).checked)} />
-          </label>
-        </div>
         <h2 class="label ghead">{m.squire_title()}</h2>
         <div class="rows">
           <label class="opt">
@@ -807,8 +822,9 @@
             <input class="switch" type="checkbox" role="switch" checked={ui.squirePreview} onchange={(e) => ui.setSquirePreview((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
-      {:else if active === "updates"}
-        {@render head(m.settings_updates(), m.settings_updates_desc(), version)}
+      {:else if active === "about"}
+        {@render head(m.settings_about(), m.settings_about_desc(), version)}
+        <h2 class="label ghead">{m.settings_updates()}</h2>
         <div class="rows">
           <div class="opt">
             <span>
@@ -855,9 +871,7 @@
             </div>
           </div>
         </div>
-        <p class="note">{m.ggg_disclaimer()}</p>
-      {:else if active === "diagnostics"}
-        {@render head(m.settings_diagnostics(), m.settings_diagnostics_desc())}
+        <h2 class="label ghead">{m.settings_diagnostics()}</h2>
         <dl class="rows facts">
           <div class="opt">
             <dt>{m.settings_diag_engine()}</dt>
@@ -907,6 +921,10 @@
             </div>
           </div>
         </div>
+        <p class="note foot">
+          <span>{m.ggg_disclaimer()}</span>
+          <button class="subtle-link" onclick={() => openUrl("https://ko-fi.com/ohitsjudd")}>{m.settings_support()}</button>
+        </p>
       {/if}
     </div>
   </div>
@@ -931,6 +949,11 @@
   }
   .ntitle {
     padding: 0 10px 8px;
+  }
+  .nsep {
+    border: 0;
+    border-top: 1px solid var(--line-0);
+    margin: 6px 8px;
   }
   .nitem {
     appearance: none;
@@ -1030,6 +1053,9 @@
     gap: 0 20px;
     align-items: start;
   }
+  .bcols {
+    margin-top: 22px;
+  }
   .cols > div > .ghead {
     margin-top: 0;
   }
@@ -1089,6 +1115,25 @@
     margin: 10px 2px 0;
     font-size: var(--fs-xs);
     color: var(--fg-2);
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+  .subtle-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--fg-2);
+    font: inherit;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .subtle-link:hover {
+    color: var(--fg-1);
+    text-decoration: underline;
   }
   .ctrast {
     display: flex;
