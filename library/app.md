@@ -315,9 +315,11 @@ is on, and each reply has a read-aloud button once the Phonon voice is downloade
   the box. Clicking the **Weigh by** or **Slots** header collapses that box to one line, and the
   Trader remembers it. **Find all slots** opens the slot list again.
 - Each slot lists its top three listings with price, score and the change in every weighted
-  stat; **Show N more** lists the rest. Clicking a listing's stat changes opens how each weight
-  adds up to the score. Clicking the name picks the listing for the total. **Import** and
-  **Whisper** (or **Open listing**) act on that listing.
+  stat; **Show N more** lists the rest. Clicking a slot name with results (or **Hide listings**)
+  collapses its listings without losing them, and closing **Trader** keeps the pulled listings for
+  the open build so reopening re-scores them locally without hitting the trade API again. Clicking a
+  listing's stat changes opens how each weight adds up to the score. Clicking the name picks the
+  listing for the total. **Import** and **Whisper** (or **Open listing**) act on that listing.
 - Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
   dialog with league, listing status and the item's mods to tick, then **Open search**. From an

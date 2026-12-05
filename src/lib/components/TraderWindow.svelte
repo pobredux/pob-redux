@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount } from "svelte";
-  import { tradeWindow } from "$lib/state/trade.svelte";
+  import { tradeWindow, traderSession, type TraderFilter, type TraderRowSaved } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import {
     engine,
@@ -29,33 +29,13 @@
 
   let { onclose, focusSlot = null }: { onclose: () => void; focusSlot?: string | null } = $props();
 
-  interface Filter {
-    tradeId: string;
-    value: string;
-  }
+  type Filter = TraderFilter;
 
   const FILTER_KINDS = ["required", "blocked"] as const;
   type FilterKind = (typeof FILTER_KINDS)[number];
   const MAX_FILTERS = 5;
 
-  interface Row extends TradeRow {
-    url: string;
-    error: string | null;
-    /** Why a row with a search link has no listings. */
-    hint: string | null;
-    results: TradeResult[] | null;
-    picked: number;
-    more: boolean;
-    /** PoB's index of the listing whose score breakdown is open. */
-    open: number | null;
-    equipSlot: string | null;
-    nodeId: number | null;
-    ringSlot: string | null;
-    allMods: boolean;
-    filtersOpen: boolean;
-    required: Filter[];
-    blocked: Filter[];
-  }
+  interface Row extends TradeRow, TraderRowSaved {}
 
   const rarityColor: Record<string, string> = {
     UNIQUE: "var(--c-unique)",
@@ -164,6 +144,7 @@
   let statuses = $state<{ id: string; label: string }[]>([]);
   let powerStats = $state<PowerStat[]>([]);
   let itemSets = $state<ItemSetInfo[]>([]);
+  let activeSetId = $state<number | null>(null);
   let socketList = $state<{ nodeId: number; label: string; slot: string }[]>([]);
   let viewer = $state<{ key: string; anchor: DOMRect } | null>(null);
   const socketOf = (r: Row) => (r.special ? r.nodeId : (socketList.find((s) => s.slot === r.slot)?.nodeId ?? null));
@@ -274,8 +255,44 @@
     } catch {}
   }
 
+  const sessionScope = () => `${game.current}:${build.info?.generation ?? ""}`;
+  const sessionKey = () => `${activeSetId ?? ""}`;
+  const weightSig = (list: TradeWeight[]) => list.map((w) => `${w.stat}:${w.weightMult}`).join("|");
+
+  function saveSession() {
+    if (!rows.length) return;
+    const savedRows: Record<string, TraderRowSaved> = {};
+    for (const r of rows) {
+      savedRows[r.key] = {
+        url: r.url,
+        error: r.error,
+        hint: r.hint,
+        results: r.results,
+        picked: r.picked,
+        more: r.more,
+        collapsed: r.collapsed,
+        open: r.open,
+        equipSlot: r.equipSlot,
+        nodeId: r.nodeId,
+        ringSlot: r.ringSlot,
+        allMods: r.allMods,
+        filtersOpen: r.filtersOpen,
+        required: r.required,
+        blocked: r.blocked,
+      };
+    }
+    traderSession.set(sessionScope(), sessionKey(), {
+      rev: build.rev,
+      sort,
+      weights: weightSig(activeWeights),
+      before,
+      rows: savedRows,
+    });
+  }
+
   function patch(key: string, change: Partial<Row>) {
     rows = rows.map((r) => (r.key === key ? { ...r, ...change } : r));
+    saveSession();
   }
 
   async function loadRows(keep: boolean) {
@@ -284,9 +301,10 @@
       socketList = r.sockets;
       ringList = r.rings;
       const old = new Map(keep ? rows.map((row) => [row.key, row]) : []);
+      const cached = keep ? undefined : traderSession.get(sessionScope(), sessionKey());
       rows = r.rows.map((row) => {
-        const before = old.get(row.key);
-        const nodeId = before?.nodeId != null && r.sockets.some((s) => s.nodeId === before.nodeId) ? before.nodeId : (r.sockets[0]?.nodeId ?? null);
+        const prev = keep ? old.get(row.key) : cached?.rows[row.key];
+        const nodeId = prev?.nodeId != null && r.sockets.some((s) => s.nodeId === prev.nodeId) ? prev.nodeId : (r.sockets[0]?.nodeId ?? null);
         return {
           url: "",
           error: null,
@@ -294,18 +312,28 @@
           results: null,
           picked: 0,
           more: false,
+          collapsed: false,
           open: null,
           equipSlot: null,
           allMods: false,
           filtersOpen: false,
           required: [],
           blocked: [],
-          ...before,
+          ...prev,
           ...row,
           nodeId: row.special ? nodeId : null,
-          ringSlot: row.needs === "ring" ? (before?.ringSlot ?? r.rings[0]?.slot ?? null) : null,
+          ringSlot: row.needs === "ring" ? (prev?.ringSlot ?? r.rings[0]?.slot ?? null) : null,
         };
       });
+      if (!keep && cached) {
+        before = cached.before;
+        if (rows.some((row) => row.results?.length) && (cached.rev !== build.rev || cached.sort !== sort || cached.weights !== weightSig(activeWeights))) {
+          if (sort === "Price" || sort === "StatValuePrice") await loadRates();
+          await relist();
+          return;
+        }
+      }
+      saveSession();
     } catch (e) {
       build.error = String(e);
     }
@@ -347,10 +375,8 @@
 
   onMount(() => {
     if (focusSlot !== null) slotsOpen = true;
-    void loadRows(false);
     engine.powerStats().then((r) => (powerStats = r.stats)).catch(() => {});
     engine.tradeStatusOptions().then((r) => (statuses = r.options)).catch(() => {});
-    engine.listItemSets().then((r) => (itemSets = r.itemSets)).catch(() => {});
     engine
       .tradeOptions()
       .then((o) => {
@@ -360,12 +386,20 @@
         if (!o.currencies.some((c) => c.id === maxPriceType)) maxPriceType = "";
       })
       .catch((e) => (build.error = String(e)));
-    // PoB keeps the weights in the build; a build without any uses the ones chosen last.
-    engine.tradeWeightsGet().then((r) => r.weights.length && (weights = r.weights)).catch(() => {});
+    void Promise.all([
+      engine.listItemSets().catch(() => ({ itemSets: [] as ItemSetInfo[] })),
+      engine.tradeWeightsGet().catch(() => ({ weights: [] as TradeWeight[] })),
+    ]).then(([sets, savedWeights]) => {
+      itemSets = sets.itemSets;
+      activeSetId = sets.itemSets.find((s) => s.active)?.id ?? null;
+      if (savedWeights.weights.length) weights = savedWeights.weights;
+      void loadRows(false);
+    });
     void ggg.sync().then(async () => {
       await loadLeagues();
       await loadRates();
     });
+    return () => saveSession();
   });
 
   /** Engine errors arrive with a Lua traceback; only the first line says anything. */
@@ -478,7 +512,7 @@
     const r = rows.find((row) => row.key === key);
     if (!r) return false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0, open: null });
+    patch(key, { error: null, hint: null, results: null, picked: 0, collapsed: false, open: null });
     try {
       await engine.tradeSearchStart(queryOptions(r));
       for (let i = 0; i < 600; i++) {
@@ -512,7 +546,7 @@
     note = "";
     cancel = false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0, open: null });
+    patch(key, { error: null, hint: null, results: null, picked: 0, collapsed: false, open: null });
     try {
       await withListings(r, { url: r.url.trim() });
     } finally {
@@ -578,9 +612,12 @@
   }
 
   async function selectSet(id: number) {
+    saveSession();
     const r = await build.run(() => engine.selectItemSet(id));
     if (!r) return;
     itemSets = r.itemSets;
+    activeSetId = r.itemSets.find((s) => s.active)?.id ?? id;
+    before = null;
     await loadRows(false);
   }
 
@@ -1006,7 +1043,21 @@
             onfocusin={(e) => socketOf(r) != null && (viewer = { key: r.key, anchor: e.currentTarget.getBoundingClientRect() })}
             onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && (viewer = null)}
           >
-            <span class="sname" style:color={r.special ? "var(--c-unique)" : undefined}>{r.label}</span>
+            {#if r.results?.length}
+              <button
+                class="sname stoggle"
+                style:color={r.special ? "var(--c-unique)" : undefined}
+                onclick={() => patch(r.key, { collapsed: !r.collapsed })}
+                aria-expanded={!r.collapsed}
+                title={r.collapsed ? m.trader_results_show_title() : m.trader_results_hide_title()}
+              >
+                <span class="rcaret"><Icon name={r.collapsed ? "caret-right" : "caret-down"} size={10} /></span>
+                <span class="slabel">{r.label}</span>
+                {#if r.collapsed}<span class="dim num rcount">{r.results.length}</span>{/if}
+              </button>
+            {:else}
+              <span class="sname" style:color={r.special ? "var(--c-unique)" : undefined}>{r.label}</span>
+            {/if}
             {#if r.needs === "ring"}
               <select class="select sm iname" value={r.ringSlot ?? ""} onchange={(e) => patch(r.key, { ringSlot: (e.target as HTMLSelectElement).value })}>
                 {#each ringList as ring (ring.slot)}<option value={ring.slot}>{ring.label}</option>{/each}
@@ -1101,7 +1152,7 @@
           {/if}
           {#if r.error}
             <div class="rrow small bad" style:padding-left={`${RESULT_INDENT}px`}>{r.error}</div>
-          {:else if r.results?.length}
+          {:else if r.results?.length && !r.collapsed}
             <div class="lists" style:padding-left={`${RESULT_INDENT}px`}>
               {#each shown(r) as { result, i } (result.index)}
                 {@const open = r.open === result.index}
@@ -1143,14 +1194,19 @@
                   </div>
                 {/if}
               {/each}
-              {#if r.results.length > SHOWN}
-                <button class="btn sm ghost more" onclick={() => patch(r.key, { more: !r.more })}>
-                  {r.more ? m.trader_fewer() : m.trader_more({ count: r.results.length - SHOWN })}
+              <div class="lfoot">
+                {#if r.results.length > SHOWN}
+                  <button class="btn sm ghost more" onclick={() => patch(r.key, { more: !r.more })}>
+                    {r.more ? m.trader_fewer() : m.trader_more({ count: r.results.length - SHOWN })}
+                  </button>
+                {/if}
+                <button class="btn sm ghost more" onclick={() => patch(r.key, { collapsed: true })} title={m.trader_results_hide_title()}>
+                  {m.trader_results_hide()}
                 </button>
-              {/if}
+              </div>
             </div>
             {#if r.hint}<div class="rrow dim small" style:padding-left={`${RESULT_INDENT}px`}>{r.hint}</div>{/if}
-          {:else if r.hint}
+          {:else if r.hint && !r.results?.length}
             <div class="rrow dim small" style:padding-left={`${RESULT_INDENT}px`}>{r.hint}</div>
           {/if}
         {:else}
@@ -1370,6 +1426,39 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .stoggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .stoggle:hover {
+    color: var(--fg-0);
+  }
+  .stoggle:focus-visible {
+    outline: 1px solid var(--focus);
+    border-radius: var(--r-1);
+  }
+  .rcaret {
+    display: inline-flex;
+    flex: none;
+    color: var(--fg-3);
+  }
+  .slabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rcount {
+    flex: none;
+    font-size: var(--fs-xs);
+  }
   .iname {
     width: 170px;
     flex: none;
@@ -1569,9 +1658,14 @@
     padding-top: 3px;
     border-top: 1px solid var(--line-0);
   }
+  .lfoot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
   .more {
     align-self: flex-start;
-    margin-top: 2px;
   }
   .contact {
     width: 96px;
