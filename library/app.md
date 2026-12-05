@@ -22,7 +22,9 @@ macOS.
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
-  order" restores them. Hover a stat for its breakdown; click to pin the breakdown.
+  order" restores them. Hover a stat for its breakdown; click to pin the breakdown. The sidebar
+  collapses automatically on the Builds tab and restores on other tabs unless it was already
+  collapsed.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and

@@ -56,6 +56,11 @@
     untrack(() => tabs.restore());
   });
 
+  $effect(() => {
+    const onBuilds = build.view === "import";
+    untrack(() => ui.setSidebarAutoCollapsed(onBuilds));
+  });
+
   onMount(() => {
     // Single-letter keys belong to the tree view.
     const onKey = (e: KeyboardEvent) => {

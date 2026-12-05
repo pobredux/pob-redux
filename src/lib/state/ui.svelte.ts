@@ -28,7 +28,8 @@ const CONTRAST_REACH = [0.8, 0.7, 0.65, 0.6];
 const CONTRAST_SYSTEM = 25;
 
 class UiStore {
-  sidebarCollapsed = $state(false);
+  private sidebarPref = $state(false);
+  private sidebarAutoCollapsed = $state(false);
   treeBarDock = $state<Dock>("top");
   theme = $state<Theme>("system");
   contrastAuto = $state(true);
@@ -78,7 +79,7 @@ class UiStore {
   private load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-      if (typeof saved.sidebarCollapsed === "boolean") this.sidebarCollapsed = saved.sidebarCollapsed;
+      if (typeof saved.sidebarCollapsed === "boolean") this.sidebarPref = saved.sidebarCollapsed;
       if (saved.treeBarDock === "top" || saved.treeBarDock === "bottom") this.treeBarDock = saved.treeBarDock;
       if ((THEMES as readonly string[]).includes(saved.theme)) this.theme = saved.theme;
       const named = typeof saved.contrast === "string" ? saved.contrast : null;
@@ -98,12 +99,25 @@ class UiStore {
     } catch {}
   }
 
+  get sidebarCollapsed() {
+    return this.sidebarPref || this.sidebarAutoCollapsed;
+  }
+
   get scaleLimited() {
     return this.scaleApplied < this.scale;
   }
 
+  setSidebarAutoCollapsed(collapsed: boolean) {
+    this.sidebarAutoCollapsed = collapsed && !this.sidebarPref;
+  }
+
   toggleSidebar() {
-    this.sidebarCollapsed = !this.sidebarCollapsed;
+    if (this.sidebarAutoCollapsed) {
+      this.sidebarAutoCollapsed = false;
+      this.sidebarPref = false;
+    } else {
+      this.sidebarPref = !this.sidebarPref;
+    }
     this.save();
   }
 
@@ -240,7 +254,7 @@ class UiStore {
       localStorage.setItem(
         KEY,
         JSON.stringify({
-          sidebarCollapsed: this.sidebarCollapsed,
+          sidebarCollapsed: this.sidebarPref,
           treeBarDock: this.treeBarDock,
           theme: this.theme,
           contrastAuto: this.contrastAuto,
