@@ -20,7 +20,6 @@
     resolveMobalytics,
     isMaxrollGuideLink,
     resolveMaxroll,
-    gggCharacters,
     gggCharacter,
     saveGameBuildFiles,
     listGameBuilds,
@@ -46,7 +45,7 @@
   import { app } from "$lib/state/app.svelte";
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
   import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
-  import { ggg } from "$lib/state/ggg.svelte";
+  import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -249,6 +248,7 @@
     try {
       localStorage.setItem(SOURCE_KEY, next);
     } catch {}
+    if (next.startsWith("char:")) void findCharacters(CHARS_FRESH_MS);
   }
   const activeSource = $derived.by(() => {
     if (source === "planner") return game.isPoe2 ? source : "all";
@@ -743,17 +743,8 @@
     }
   }
 
-  interface CharRow {
-    key: string;
-    name: string;
-    className: string;
-    level: number;
-    league: string;
-    when: number;
-  }
   const CHAR_KEY = "pob-redux:character-import";
   let charRealm = $state("pc");
-  let charList = $state<{ game: string; account: string; realm: string; rows: CharRow[] } | null>(null);
   let charBusy = $state<string | null>(null);
   try {
     const saved = JSON.parse(localStorage.getItem(CHAR_KEY) ?? "{}");
@@ -770,9 +761,7 @@
     }
   }
 
-  const shownList = $derived(
-    charList && ggg.account && charList.game === game.current && charList.account === ggg.account.name && charList.realm === charRealm ? charList : null,
-  );
+  const shownList = $derived(ggg.characters(game.current, charRealm));
   const charLeagues = $derived.by(() => {
     const seen = new Map<string, number>();
     for (const c of shownList?.rows ?? []) seen.set(c.league, Math.max(seen.get(c.league) ?? 0, c.when));
@@ -788,12 +777,12 @@
   const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
   const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
 
-  // One automatic fetch per account, game and realm; the refresh button fetches again.
+  // The saved list shows without a request; only a missing list is fetched on open.
   let charFetched = "";
   $effect(() => {
     const account = ggg.account?.name;
     if (!account) charFetched = "";
-    if (!account || pageView !== "mine") return;
+    if (!account || pageView !== "mine" || shownList) return;
     const want = `${game.current}:${account}:${charRealm}`;
     if (want === charFetched) return;
     charFetched = want;
@@ -807,32 +796,13 @@
     } catch {}
   }
 
-  async function findCharacters() {
+  async function findCharacters(maxAge = 0) {
     if (charBusy || ggg.account === null) return;
-    charBusy = "list";
-    const g = game.current;
-    const realm = charRealm;
     try {
-      const characters = await gggCharacters(realm);
-      charList = {
-        game: g,
-        account: ggg.account?.name ?? "",
-        realm,
-        rows: characters.map((c) => ({
-          key: `${c.league ?? ""}/${c.name}`,
-          name: c.name,
-          className: c.class,
-          level: c.level,
-          league: c.league ?? "",
-          when: c.current ? 1 : 0,
-        })),
-      };
+      await ggg.listCharacters(game.current, charRealm, maxAge);
     } catch (e) {
-      charList = null;
       build.error = String(e);
       await ggg.sync();
-    } finally {
-      charBusy = null;
     }
   }
 
@@ -1306,7 +1276,7 @@
           <span class="label">{m.builds_characters()}</span>
           {#if ggg.account}
             <span class="ricons">
-              <button class="ibtn" title={m.import_ggg_find()} aria-label={m.import_ggg_find()} disabled={charBusy !== null} onclick={findCharacters}><Icon name="arrows-clockwise" size={13} /></button>
+              <button class="ibtn" title={m.import_ggg_find()} aria-label={m.import_ggg_find()} disabled={charBusy !== null || ggg.listing} onclick={() => findCharacters()}><Icon name="arrows-clockwise" size={13} /></button>
             </span>
           {/if}
         </div>
@@ -1336,10 +1306,10 @@
             {:else}
               <p class="rnote">{m.builds_no_characters()}</p>
             {/each}
-          {:else if charBusy === "list"}
+          {:else if ggg.listing}
             <p class="rnote">{m.import_finding()}</p>
           {:else}
-            <div class="rbtns"><button class="btn sm" onclick={findCharacters}>{m.import_ggg_find()}</button></div>
+            <div class="rbtns"><button class="btn sm" onclick={() => findCharacters()}>{m.import_ggg_find()}</button></div>
           {/if}
         {/if}
       </section>
@@ -1584,10 +1554,10 @@
           {/each}
           {#if !shownList}
             <div class="empty">
-              {#if charBusy === "list"}
+              {#if ggg.listing}
                 <span>{m.import_finding()}</span>
               {:else}
-                <button class="btn sm" onclick={findCharacters}>{m.import_ggg_find()}</button>
+                <button class="btn sm" onclick={() => findCharacters()}>{m.import_ggg_find()}</button>
               {/if}
             </div>
           {:else if leagueCharacters.length === 0}

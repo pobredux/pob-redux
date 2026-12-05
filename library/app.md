@@ -98,8 +98,9 @@ the tree.
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
   it shows **Sign in with Path of Exile** (finishes in the browser). The arrows icon in its heading
-  reloads the list (**List my characters**); in PoE1 a realm dropdown (PC, Xbox, PlayStation) sits
-  above the leagues. Only the signed-in account's own characters are listed. For anyone else's
+  reloads the list (**List my characters**). The list is remembered between visits and restarts;
+  clicking a league reloads it only when it is more than five minutes old. In PoE1 a realm
+  dropdown (PC, Xbox, PlayStation) sits above the leagues. Only the signed-in account's own characters are listed. For anyone else's
   character, open it on poe.ninja and click **Open in Path of Building**, or copy the code under
   Import Code for Path of Building and paste it under **Import**. "PoB builds":
   the same folders the original PoB uses (Documents/Path of Building (PoE2)/Builds and
