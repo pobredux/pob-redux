@@ -273,7 +273,7 @@ void main() {
     float w = max(vShape.y, uPx);
     a = clamp((w * 0.5 - abs(d - vShape.x)) / uPx + 0.5, 0.0, 1.0) * (vShape.y / w);
   }
-  if ((flags & 2) != 0) {
+  if ((flags & 2) != 0 && a > 0.0) {
     // setLineDash's pattern: a whole number of dash and gap pairs, the first dash starting at angle 0.
     float r = vShape.x;
     float p = 6.2831853 * r / max(4.0, floor(3.1415927 * r / 3.0 + 0.5));

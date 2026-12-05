@@ -1228,16 +1228,22 @@
   }
 
   // Until a sheet loads, or if it fails, the ring falls back to a plain stroke as on the canvas.
-  const glRingArt = (r: RingDraw) => !!r.art?.parts.every(([name]) => {
-    const rect = assets?.rect(name);
-    return rect && assets!.sheet(rect.file, Infinity);
-  });
+  const glRingArt = (r: RingDraw) => {
+    if (!r.art) return false;
+    let ready = true;
+    for (const [name, half] of r.art.parts) {
+      if (half <= 0) continue;
+      const rect = assets?.rect(name);
+      if (!rect || !assets!.sheet(rect.file, 4)) ready = false;
+    }
+    return ready;
+  };
   function glRings(rings: RingDraw[], t: number): DrawList {
     const list = new DrawList();
     const [art, lines] = [list.layer(), list.layer()];
     for (const r of rings) {
       if (glRingArt(r)) {
-        for (const [name, half, speed] of r.art!.parts) glPut(art, name, r.x, r.y, half, half, { rot: speed * t });
+        for (const [name, half, speed] of r.art!.parts) if (half > 0) glPut(art, name, r.x, r.y, half, half, { rot: speed * t });
         continue;
       }
       const color = withAlpha(cssColor(r.color), r.alpha);
