@@ -235,13 +235,11 @@ all**.
 ### Optimize
 
 - **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
-- **Gear**: pick Aim (Balanced, Defence, Damage), Item level, Rolls (Perfect, Good, Average) and the
-  slots, then **Optimize {n} slots**. Each proposed item has **Apply**, and **Trade**, which opens
-  Buy similar for that item so the user can search the trade site for it. **Apply all** applies
-  every proposal.
-- **Cluster jewels** (PoE1): **Find cluster jewels**, then **Apply**.
-- **Tree**: pick a stat, **Scan** for the best nodes to add and the weakest allocated ones, or
-  **Plan** a number of points and **Allocate all**.
+- The right pane is split into **Gear**, **Skills** and **Tree** tabs.
+- **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
+- **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.
+- When the Decision Model is enabled and ready in Settings, both **Gear** and **Skills** offer an opt-in **Review picks with Decision Model** pass that flags practical caveats and trade-offs on PoB's verified candidates.
+- **Tree**: pick a stat, **Scan** for the best nodes to add and the weakest allocated ones, or **Plan** a number of points and **Allocate all**. In PoE1, **Cluster jewels** sits below the passive tree (**Find cluster jewels**, then **Apply**).
 - Results stay while the user visits other tabs and clear when another build opens.
 
 ### Compare

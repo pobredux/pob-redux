@@ -1281,16 +1281,35 @@ export interface SanityCheck {
   low: number;
 }
 
+export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
+export type GearDefenceProfile =
+  | "auto"
+  | "any"
+  | "Armour"
+  | "Evasion"
+  | "Energy Shield"
+  | "Armour/Evasion"
+  | "Armour/Energy Shield"
+  | "Evasion/Energy Shield";
+
 export interface GearOptParams {
   preset?: "balanced" | "defence" | "damage";
   weights?: { dps: number; life: number; ehp: number };
+  dpsStat?: GearDpsStat;
   slots?: string[];
   itemLevel?: number;
-  /** Roll within each tier, 0 to 1. */
   range?: number;
   resist?: number;
   chaos?: number;
   moveSpeed?: number;
+  maxEhpDrop?: number | false | null;
+  defenceProfile?: GearDefenceProfile;
+  replaceUniques?: boolean;
+  keepAttributes?: boolean;
+  keepSpirit?: boolean;
+  capSuppression?: boolean;
+  requireMods?: string[];
+  blockMods?: string[];
   titlePrefix?: string;
 }
 
@@ -1325,6 +1344,7 @@ export interface GearProposal {
 
 export interface GearOptResult {
   preset: string;
+  dpsStat?: GearDpsStat;
   weights: { dps: number; life: number; ehp: number };
   itemLevel: number;
   range: number;
@@ -1335,6 +1355,117 @@ export interface GearOptResult {
   proposals: GearProposal[];
   skipped: { slot: string; reason: string }[];
   ms: number;
+}
+
+export type SkillOptMetric =
+  | "CombinedDPS"
+  | "FullDPS"
+  | "TotalDPS"
+  | "AverageDamage"
+  | "TotalDot"
+  | "BleedDPS"
+  | "IgniteDPS"
+  | "TotalPoisonDPS"
+  | "TotalEHP";
+
+export type SkillOptSupportTypes = "ALL" | "NORMAL" | "LINEAGE" | "EXCEPTIONAL";
+export type SkillOptLevelMode = "match" | "default" | "max";
+
+export interface SkillOptParams {
+  groups?: number[];
+  metric?: SkillOptMetric;
+  supportTypes?: SkillOptSupportTypes;
+  includeLegacy?: boolean;
+  gemLevelMode?: SkillOptLevelMode;
+  locked?: string[];
+  respectAttributes?: boolean;
+  keepSustainable?: boolean;
+  maxCostIncreasePct?: number | null;
+  minGainPct?: number;
+  passes?: number;
+  topK?: number;
+}
+
+export interface SkillOptProgress {
+  done: number;
+  total: number;
+  group: string | null;
+  note: string;
+}
+
+export interface SkillOptCandidate {
+  gemId: string;
+  name: string;
+  level: number;
+  quality: number;
+  special: boolean;
+  tags: string | null;
+  description: string;
+  metricValue: number;
+  metricDelta: number;
+  metricPct: number;
+  dpsDelta: number;
+  ehpDelta: number;
+  manaCostDelta: number;
+  lifeCostDelta: number;
+  spiritReservedDelta: number;
+}
+
+export interface SkillOptSwap {
+  id: string;
+  groupIndex: number;
+  groupLabel: string;
+  gemIndex: number;
+  fromGemId: string | null;
+  fromName: string;
+  fromLevel: number;
+  fromQuality: number;
+  fromTags: string | null;
+  fromDescription: string;
+  fromUnsupported: string | null;
+  to: SkillOptCandidate;
+  alternatives: SkillOptCandidate[];
+}
+
+export interface SkillOptHeadline {
+  metric: number;
+  CombinedDPS: number;
+  FullDPS: number;
+  TotalEHP: number;
+  ManaCost: number;
+  LifeCost: number;
+  SpiritReserved: number;
+  SpiritUnreserved: number;
+}
+
+export interface SkillOptGroupReport {
+  groupIndex: number;
+  label: string;
+  before: SkillOptHeadline;
+  after: SkillOptHeadline;
+  metricDelta: number;
+  metricPct: number;
+  evaluations: number;
+  swaps: SkillOptSwap[];
+}
+
+export interface SkillOptResult {
+  metric: SkillOptMetric;
+  supportTypes: SkillOptSupportTypes;
+  gemLevelMode: SkillOptLevelMode;
+  groups: SkillOptGroupReport[];
+  swaps: SkillOptSwap[];
+  skipped: { groupIndex: number; label: string; reason: string }[];
+  evaluations: number;
+  ms: number;
+}
+
+export interface SkillSwapApply {
+  groupIndex: number;
+  gemIndex: number;
+  gemId: string;
+  level?: number;
+  quality?: number;
 }
 
 export type ItemDbName = "unique" | "rare" | "viscera";
@@ -2300,6 +2431,11 @@ export const engine = {
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
   gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
+  skillOptStart: (p: SkillOptParams) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_start", p),
+  skillOptStep: (budgetMs = 150) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_step", { budgetMs }),
+  skillOptResult: () => call<SkillOptResult>("skill_opt_result"),
+  skillOptCancel: () => call<{ cancelled: boolean }>("skill_opt_cancel"),
+  applySkillSwaps: (swaps: SkillSwapApply[]) => call<Skills>("apply_skill_swaps", { swaps }),
   /** Every unique jewel scored in every allocated socket, one engine; the assistant's tool runs it across the pool. */
   suggestUniqueJewels: (p: JewelSuggestParams = {}) => call<JewelSuggestions>("suggest_unique_jewels", p),
   suggestClusterJewels: (preset?: "balanced" | "defence" | "damage", limit?: number) => call<ClusterSuggestions>("suggest_cluster_jewels", { preset, limit }),

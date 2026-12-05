@@ -11160,12 +11160,24 @@ gearUtil.OPT_PRESETS = {
 	defence = { dps = 0.5, life = 1.5, ehp = 1.5 },
 	damage = { dps = 2.0, life = 0.6, ehp = 0.6 },
 }
-gearUtil.OPT_HEADLINE = { "Life", "EnergyShield", "TotalEHP", "Armour", "CombinedDPS", "MinionDPS", "Mana", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "MovementSpeedMod" }
+gearUtil.OPT_HEADLINE = { "Life", "EnergyShield", "TotalEHP", "Armour", "Evasion", "CombinedDPS", "FullDPS", "AverageDamage", "TotalDot", "MinionDPS", "Mana", "Spirit", "SpiritUnreserved", "SpellSuppressionChance", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "MovementSpeedMod" }
 
 gearUtil.gearOpt = nil
 
 function gearUtil.optMinionDps(o)
 	return o.Minion and (o.Minion.CombinedDPS or o.Minion.TotalDPS) or 0
+end
+
+function gearUtil.optDpsValue(x, stat)
+	if stat == "FullDPS" then
+		local f = x.FullDPS or 0
+		if f > 0 then return f end
+	elseif stat == "AverageDamage" then
+		return x.AverageDamage or 0
+	elseif stat == "TotalDot" then
+		return x.TotalDot or x.TotalDotDPS or 0
+	end
+	return math.max(x.CombinedDPS or 0, x.MinionDPS or gearUtil.optMinionDps(x))
 end
 
 function gearUtil.optHeadline(o)
@@ -11258,18 +11270,19 @@ function gearUtil.optScore(o, base, w, cfg)
 	local function lr(a, b)
 		return math.log((math.max(0, a or 0) + 1) / (math.max(0, b or 0) + 1))
 	end
-	local function dps(x)
-		return math.max(x.CombinedDPS or 0, x.MinionDPS or gearUtil.optMinionDps(x))
-	end
 	local keys = cfg.keys or {}
 	local function pool(x)
 		return (x.Life or 0) + (x.EnergyShield or 0) + (keys.manaPool and (x.Mana or 0) or 0)
 	end
-	local s = w.dps * lr(dps(o), dps(base)) + w.life * lr(pool(o), pool(base)) + w.ehp * lr(o.TotalEHP, base.TotalEHP)
-	-- Unless damage outweighs defence, no amount of DPS buys more than a 5% EHP loss.
-	if w.ehp >= w.dps and (base.TotalEHP or 0) > 0 then
-		local kept = (o.TotalEHP or 0) / base.TotalEHP
-		if kept < 0.95 then s = s - (0.95 - kept) * 50 end
+	local s = w.dps * lr(gearUtil.optDpsValue(o, cfg.dpsStat), gearUtil.optDpsValue(base, cfg.dpsStat)) + w.life * lr(pool(o), pool(base)) + w.ehp * lr(o.TotalEHP, base.TotalEHP)
+	if (base.TotalEHP or 0) > 0 then
+		local maxDrop = cfg.maxEhpDrop
+		if maxDrop == nil and w.ehp >= w.dps then maxDrop = 5 end
+		if type(maxDrop) == "number" and maxDrop < 100 then
+			local floor = 1 - math.max(0, maxDrop) / 100
+			local kept = (o.TotalEHP or 0) / base.TotalEHP
+			if kept < floor then s = s - (floor - kept) * 50 end
+		end
 	end
 	for _, r in ipairs({ "FireResist", "ColdResist", "LightningResist" }) do
 		local v = o[r] or 0
@@ -11277,12 +11290,26 @@ function gearUtil.optScore(o, base, w, cfg)
 	end
 	local chaos = o.ChaosResist or 0
 	if chaos < cfg.chaos and not keys.chaosImmune then s = s - (cfg.chaos - chaos) * 0.01 end
-	for _, a in ipairs({ "Str", "Dex", "Int" }) do
-		local have, need = o[a] or 0, o["Req" .. a] or 0
-		if have < need then s = s - (need - have) * 0.05 end
+	if cfg.keepAttributes ~= false then
+		for _, a in ipairs({ "Str", "Dex", "Int" }) do
+			local have, need = o[a] or 0, o["Req" .. a] or 0
+			if have < need then s = s - (need - have) * 0.05 end
+		end
 	end
-	local ms = o.MovementSpeedMod or 1
-	if ms < cfg.moveSpeed then s = s - (cfg.moveSpeed - ms) * 2 end
+	if (cfg.moveSpeed or 0) > 0 then
+		local ms = o.MovementSpeedMod or 1
+		if ms < cfg.moveSpeed then s = s - (cfg.moveSpeed - ms) * 2 end
+	end
+	if IS_POE2 and cfg.keepSpirit then
+		local unres = o.SpiritUnreserved or 0
+		if unres < 0 then s = s + unres * 0.08 end
+		local baseSp, curSp = base.Spirit or 0, o.Spirit or 0
+		if curSp < baseSp then s = s - (baseSp - curSp) * 0.05 end
+	end
+	if not IS_POE2 and cfg.capSuppression then
+		local sup = math.min(100, o.SpellSuppressionChance or 0)
+		if sup < 100 then s = s - (100 - sup) * 0.025 end
+	end
 	return s
 end
 
@@ -11403,8 +11430,8 @@ function gearUtil.hasGiantsBlood()
 end
 
 -- Returns entry, itemType, reason; or nil, reason when the slot should stay empty.
-function gearUtil.pickBaseForSlot(slotName, level, o)
-	local profile = gearUtil.defenceProfile(o)
+function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride)
+	local profile = (defenceOverride and defenceOverride ~= "auto" and defenceOverride ~= "any") and defenceOverride or gearUtil.defenceProfile(o)
 	local family = ({ Helmet = "Helmet", ["Body Armour"] = "Body Armour", Gloves = "Gloves", Boots = "Boots" })[slotName]
 	if family then
 		local listName = family .. ": " .. profile
@@ -11475,12 +11502,21 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		local wantName = type(wanted) == "table" and wanted.name or wanted
 		entry, itemType = itemUtil.findBase(wantType, wantName)
 	elseif current then
-		if current.rarity == "UNIQUE" or current.rarity == "RELIC" then return nil, "unique kept" end
+		if (current.rarity == "UNIQUE" or current.rarity == "RELIC") and not cfg.replaceUniques then return nil, "unique kept" end
 		local ok, e, t = pcall(itemUtil.findBase, current.base.type, current.baseName)
-		if not ok then return nil, "base not found: " .. tostring(e) end
-		entry, itemType = e, t
+		if not ok then
+			if cfg.replaceUniques then
+				local pe, pt, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile)
+				if not pe then return nil, pt end
+				entry, itemType, baseReason = pe, pt, why
+			else
+				return nil, "base not found: " .. tostring(e)
+			end
+		else
+			entry, itemType = e, t
+		end
 	else
-		local e, t, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {})
+		local e, t, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile)
 		if not e then return nil, t end
 		entry, itemType, baseReason = e, t, why
 	end
@@ -11528,20 +11564,16 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		prefixes = itemUtil.affixPool(item, itemLevel, "Prefix", nil),
 		suffixes = itemUtil.affixPool(item, itemLevel, "Suffix", nil),
 	}
-	-- A pure armour build gets nothing from an evasion or energy shield line
-	-- in play, whatever the effective-HP number says of it.
 	local keys = cfg.keys or {}
-	local profile = gearUtil.defenceProfile(base)
+	local profile = (cfg.defenceProfile and cfg.defenceProfile ~= "auto") and cfg.defenceProfile or gearUtil.defenceProfile(base)
 	if (keys.evasionToArmour or 0) > 0 and (profile == "Armour" or profile == "Evasion") then profile = "Armour/Evasion" end
 	local unwanted = {}
-	if not profile:find("/", 1, true) then
+	if profile ~= "any" and not profile:find("/", 1, true) then
 		if profile ~= "Evasion" then unwanted[#unwanted + 1] = "evasion" end
 		if profile ~= "Energy Shield" then unwanted[#unwanted + 1] = "energyshield" end
 		if profile ~= "Armour" then unwanted[#unwanted + 1] = "armour" end
 	end
-	-- No mana pool (Blood Magic) makes every mana line dead weight.
 	if (base.Mana or 0) <= 0 then unwanted[#unwanted + 1] = "mana" end
-	-- Chaos Inoculation kills pure life lines; hybrids, minion and MoM lines still count.
 	local function lifeOnly(g)
 		if not keys.chaosImmune or not g:find("life", 1, true) then return false end
 		for _, other in ipairs({ "minion", "allies", "nolife", "beforelife", "energyshield", "armour", "evasion", "mana", "spirit" }) do
@@ -11549,13 +11581,19 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		end
 		return true
 	end
+	local blockMods = cfg.blockMods or {}
+	local requireMods = cfg.requireMods or {}
 	for _, t in ipairs({ "prefixes", "suffixes" }) do
 		local kept = array({})
 		for _, fam in ipairs(pools[t]) do
 			local g = (fam.group or ""):lower():gsub("physicaldamagereductionrating", "armour")
+			local lbl = (fam.label or ""):lower()
 			local drop = lifeOnly(g) or (item.affixes[fam.modId].affix or ""):find("^Elevated") ~= nil
 			for _, u in ipairs(unwanted) do
 				if g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
+			end
+			for _, bk in ipairs(blockMods) do
+				if bk ~= "" and (lbl:find(bk, 1, true) or g:find(bk, 1, true)) then drop = true end
 			end
 			if not drop then kept[#kept + 1] = fam end
 		end
@@ -11566,26 +11604,46 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		suffixes = item.suffixes.limit or (item.affixLimit / 2),
 	}
 	local calcFunc = build.calcsTab:GetMiscCalculator()
+	local useFullDPS = cfg.dpsStat == "FullDPS"
+	local function evalRaw(arg)
+		if useFullDPS then return calcFunc(arg, true) end
+		return withoutFullDPS(calcFunc, arg)
+	end
 	local function evaluate()
 		item.sockets = copyTable(baseSockets)
 		item:Craft()
 		item:BuildAndParseRaw()
-		return withoutFullDPS(calcFunc, { repSlotName = slotName, repItem = item })
+		return evalRaw({ repSlotName = slotName, repItem = item })
 	end
 	-- Craft() reads every slot up to the limit, so empty ones hold "None".
 	for _, t in ipairs({ "prefixes", "suffixes" }) do
 		for i = 1, limits[t] do item[t][i] = { modId = "None" } end
 	end
 	local used, chosen = {}, { prefixes = {}, suffixes = {} }
-	-- A chosen mod's tags zero the spawn weight of what the game forbids beside it.
 	local tags = {}
+	local satisfiedReq = {}
 	local function take(fam)
 		M._affix.use(used, item.affixes[fam.modId], fam.modId)
 		for _, tag in ipairs(item.affixes[fam.modId].tags or {}) do tags[tag] = true end
+		local lbl = (fam.label or ""):lower()
+		local g = (fam.group or ""):lower()
+		for _, rk in ipairs(requireMods) do
+			if rk ~= "" and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then satisfiedReq[rk] = true end
+		end
 	end
-	-- Boots carry movement speed on 57 of 63 published builds; it is the one
-	-- line the score cannot see the value of, so it is taken first.
-	if slotName == "Boots" then
+	local function reqBonus(fam)
+		if #requireMods == 0 then return 0 end
+		local lbl = (fam.label or ""):lower()
+		local g = (fam.group or ""):lower()
+		local bonus = 0
+		for _, rk in ipairs(requireMods) do
+			if rk ~= "" and not satisfiedReq[rk] and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then
+				bonus = bonus + 0.35
+			end
+		end
+		return bonus
+	end
+	if slotName == "Boots" and (cfg.moveSpeed or 0) > 0 then
 		for _, fam in ipairs(pools.prefixes) do
 			if fam.group == "MovementVelocity" then
 				chosen.prefixes[1] = fam
@@ -11600,7 +11658,8 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local steps = limits.prefixes + limits.suffixes
 	local evals = 0
 	for step = 1, steps do
-		local best, bestType, bestOut = nil, nil, nil
+		local best, bestType, bestOut, bestRawScore = nil, nil, nil, nil
+		local bestPickScore = bestScore
 		for _, t in ipairs({ "prefixes", "suffixes" }) do
 			local n = #chosen[t]
 			if n < limits[t] then
@@ -11609,8 +11668,9 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 						item[t][n + 1] = { modId = fam.modId, range = range }
 						local out = evaluate()
 						evals = evals + 1
-						local sc = gearUtil.optScore(out, base, w, cfg)
-						if sc > bestScore + 1e-9 then best, bestType, bestScore, bestOut = fam, t, sc, out end
+						local rawSc = gearUtil.optScore(out, base, w, cfg)
+						local sc = rawSc + reqBonus(fam)
+						if sc > bestPickScore + 1e-9 then best, bestType, bestPickScore, bestRawScore, bestOut = fam, t, sc, rawSc, out end
 						item[t][n + 1] = { modId = "None" }
 						if evals % 8 == 0 then
 							gearUtil.optProgress(nil, nil, slotName, string.format("%s: affix %d of %d, %d candidates scored", slotName, step, steps, evals))
@@ -11624,11 +11684,12 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		chosen[bestType][#chosen[bestType] + 1] = best
 		take(best)
 		item[bestType][#chosen[bestType]] = { modId = best.modId, range = range }
+		bestScore = bestRawScore
 		bestOutput = bestOut
 	end
 	if #chosen.prefixes + #chosen.suffixes == 0 then return nil, "no affix improved the build" end
 	-- The search starts from an empty base, so it must also beat the current item.
-	if current and bestScore <= gearUtil.optScore(withoutFullDPS(calcFunc, {}), base, w, cfg) + 1e-9 then
+	if current and bestScore <= gearUtil.optScore(evalRaw({}), base, w, cfg) + 1e-9 then
 		return nil, "the current item scores higher"
 	end
 	item.sockets = copyTable(baseSockets)
@@ -11696,6 +11757,22 @@ function gearUtil.restoreGear(original, added)
 	refresh()
 end
 
+function gearUtil.normKeywords(list)
+	local out = {}
+	if type(list) == "string" then
+		for part in list:gmatch("[^,]+") do
+			local s = part:gsub("^%s+", ""):gsub("%s+$", ""):lower()
+			if s ~= "" then out[#out + 1] = s end
+		end
+	elseif type(list) == "table" then
+		for _, v in ipairs(list) do
+			local s = tostring(v or ""):gsub("^%s+", ""):gsub("%s+$", ""):lower()
+			if s ~= "" then out[#out + 1] = s end
+		end
+	end
+	return out
+end
+
 -- Runs inside a coroutine; yields for progress.
 function gearUtil.runGearOpt(p)
 	local w = gearUtil.OPT_PRESETS[p.preset or "balanced"] or gearUtil.OPT_PRESETS.balanced
@@ -11703,9 +11780,18 @@ function gearUtil.runGearOpt(p)
 		w = { dps = tonumber(p.weights.dps) or w.dps, life = tonumber(p.weights.life) or w.life, ehp = tonumber(p.weights.ehp) or w.ehp }
 	end
 	local cfg = {
-		resist = tonumber(p.resist) or 75,
-		chaos = tonumber(p.chaos) or 0,
-		moveSpeed = tonumber(p.moveSpeed) or 1.0,
+		dpsStat = type(p.dpsStat) == "string" and p.dpsStat or "CombinedDPS",
+		resist = p.resist ~= nil and (tonumber(p.resist) or 75) or 75,
+		chaos = p.chaos ~= nil and (tonumber(p.chaos) or 0) or 0,
+		moveSpeed = p.moveSpeed ~= nil and (tonumber(p.moveSpeed) or 0) or 1.0,
+		maxEhpDrop = p.maxEhpDrop == false and 100 or (p.maxEhpDrop ~= nil and tonumber(p.maxEhpDrop) or nil),
+		defenceProfile = type(p.defenceProfile) == "string" and p.defenceProfile or "auto",
+		replaceUniques = p.replaceUniques == true,
+		keepAttributes = p.keepAttributes ~= false,
+		keepSpirit = p.keepSpirit == true,
+		capSuppression = p.capSuppression == true,
+		blockMods = gearUtil.normKeywords(p.blockMods),
+		requireMods = gearUtil.normKeywords(p.requireMods),
 		bases = type(p.bases) == "table" and p.bases or nil,
 		keys = keystone.profile(),
 	}
@@ -11798,6 +11884,7 @@ function gearUtil.runGearOpt(p)
 	return {
 		summary = summary,
 		preset = p.preset or (p.weights and "custom" or "balanced"),
+		dpsStat = cfg.dpsStat,
 		weights = w,
 		itemLevel = itemLevel,
 		range = range,
@@ -11916,6 +12003,579 @@ M.optimise_gear = function(p)
 		r = M.gear_opt_step({ budgetMs = 1000 })
 	end
 	return M.gear_opt_result()
+end
+
+gemUtil.skillOpt = nil
+
+function gemUtil.optProgress(done, total, groupName, note)
+	if gemUtil.skillOpt then
+		local prev = gemUtil.skillOpt.progress or {}
+		gemUtil.skillOpt.progress = { done = done or prev.done or 0, total = total or prev.total or 0, group = opt(groupName), note = note or "" }
+	end
+end
+
+function gemUtil.optMetric(o, metric)
+	if not o then return 0 end
+	if metric == "FullDPS" then
+		local f = o.FullDPS or 0
+		if f > 0 then return f end
+		return math.max(o.CombinedDPS or 0, gearUtil.optMinionDps(o))
+	elseif metric == "CombinedDPS" then
+		return math.max(o.CombinedDPS or 0, gearUtil.optMinionDps(o))
+	elseif metric == "TotalDPS" then
+		return math.max(o.TotalDPS or 0, (o.Minion and o.Minion.TotalDPS) or 0)
+	elseif metric == "AverageDamage" then
+		return math.max(o.AverageDamage or 0, (o.Minion and o.Minion.AverageDamage) or 0)
+	elseif metric == "TotalDot" then
+		return o.TotalDot or o.TotalDotDPS or 0
+	elseif metric == "BleedDPS" then
+		return o.BleedDPS or 0
+	elseif metric == "IgniteDPS" then
+		return o.IgniteDPS or 0
+	elseif metric == "TotalPoisonDPS" then
+		return o.TotalPoisonDPS or 0
+	elseif metric == "TotalEHP" then
+		return o.TotalEHP or 0
+	end
+	return math.max(o.CombinedDPS or 0, gearUtil.optMinionDps(o))
+end
+
+function gemUtil.shortDesc(gemData)
+	local ge = gemData and gemData.grantedEffect
+	local d = ge and ge.description
+	if type(d) ~= "string" or d == "" then return "" end
+	d = d:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
+	if #d > 220 then d = d:sub(1, 217) .. "..." end
+	return d
+end
+
+function gemUtil.isSpecialSupport(gemData)
+	local ge = gemData and gemData.grantedEffect
+	if not ge then return false end
+	if IS_POE2 then return ge.isLineage == true end
+	local isLegacyAwakened = (ge.legacy and ge.plusVersionOf) ~= nil
+	local isExc = (gemData.tagString or ""):match("Exceptional") ~= nil
+	return isLegacyAwakened or isExc
+end
+
+function gemUtil.isConversionSupport(gemData)
+	local ge = gemData and gemData.grantedEffect
+	if not (ge and type(ge.addSkillTypes) == "table" and type(SkillType) == "table") then return false end
+	for _, st in ipairs(ge.addSkillTypes) do
+		if st == SkillType.Triggered
+			or st == SkillType.SummonsTotem
+			or st == SkillType.Trapped
+			or st == SkillType.RemoteMined
+			or st == SkillType.Mined
+			or st == SkillType.Brand
+			or st == SkillType.Aura
+			or st == SkillType.HasReservation
+		then
+			return true
+		end
+	end
+	return false
+end
+
+function gemUtil.optSupportsFor(activeSkill, cfg)
+	local level = build.characterLevel or 100
+	local out = {}
+	for gemId, gemData in pairs(data.gems) do
+		local ge = gemData.grantedEffect
+		if ge and ge.support and not ge.hidden then
+			local legacyBlocked = ge.legacy and not cfg.includeLegacy
+			if not legacyBlocked then
+				local special = gemUtil.isSpecialSupport(gemData)
+				local typeOk = cfg.supportTypes == "ALL"
+					or (cfg.supportTypes == "NORMAL" and not special)
+					or ((cfg.supportTypes == "LINEAGE" or cfg.supportTypes == "EXCEPTIONAL") and special)
+				if typeOk then
+					local tier = gemData.Tier and gemData.Tier > 0 and gemData.Tier or nil
+					local reqLevel = gemUtil.gemReqLevel(tier, gemData)
+					if not (reqLevel and reqLevel > level) then
+						local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
+						if ok and fits then out[#out + 1] = gemId end
+					end
+				end
+			end
+		end
+	end
+	table.sort(out)
+	return out
+end
+
+function gemUtil.conflictsWithGroup(gemData, group, excludeIdx, globalLineage)
+	local ge = gemData and gemData.grantedEffect
+	if not ge then return true end
+	if IS_POE2 and ge.isLineage and (globalLineage[gemData.id] or 0) > 0 then
+		return true
+	end
+	for i, other in ipairs(group.gemList) do
+		if i ~= excludeIdx and other.enabled ~= false and other.gemData and other.gemData.grantedEffect then
+			local ogd = other.gemData
+			local oge = ogd.grantedEffect
+			if ogd.id == gemData.id or oge.id == ge.id then return true end
+			if ge.plusVersionOf and ge.plusVersionOf == oge.id then return true end
+			if oge.plusVersionOf and oge.plusVersionOf == ge.id then return true end
+			if type(ge.gemFamily) == "table" and type(oge.gemFamily) == "table" then
+				for _, f1 in ipairs(ge.gemFamily) do
+					for _, f2 in ipairs(oge.gemFamily) do
+						if f1 == f2 then return true end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+function gemUtil.makeSupportInstance(gemData, currentGem, mode)
+	local maxLvl = gemData.naturalMaxLevel or 20
+	local lvl, qual
+	if mode == "max" then
+		lvl = maxLvl
+		qual = 20
+	elseif mode == "default" then
+		lvl = build.skillsTab:ProcessGemLevel(gemData)
+		qual = build.skillsTab.defaultGemQuality or 0
+	else
+		lvl = math.max(1, math.min(maxLvl, tonumber(currentGem and currentGem.level) or maxLvl))
+		qual = math.max(0, math.min(20, tonumber(currentGem and currentGem.quality) or 0))
+	end
+	return {
+		level = lvl,
+		quality = qual,
+		count = 1,
+		enabled = true,
+		enableGlobal1 = true,
+		enableGlobal2 = true,
+		gemId = gemData.id,
+		nameSpec = gemData.name,
+		skillId = gemData.grantedEffectId,
+		gemData = gemData,
+	}
+end
+
+function gemUtil.passesBudget(out, curOut, cfg)
+	if cfg.respectAttributes then
+		for _, a in ipairs({ "Str", "Dex", "Int" }) do
+			local curShort = math.max(0, (curOut["Req" .. a] or 0) - (curOut[a] or 0))
+			local newShort = math.max(0, (out["Req" .. a] or 0) - (out[a] or 0))
+			if newShort > curShort then return false end
+		end
+	end
+	if cfg.keepSustainable then
+		if IS_POE2 then
+			local curSp, newSp = curOut.SpiritUnreserved or 0, out.SpiritUnreserved or 0
+			if newSp < 0 and newSp < curSp then return false end
+		else
+			local curMu, newMu = curOut.ManaUnreserved or 0, out.ManaUnreserved or 0
+			if newMu < 0 and newMu < curMu then return false end
+		end
+		if out.ManaCostWarning and not curOut.ManaCostWarning then return false end
+		if out.LifeCostWarning and not curOut.LifeCostWarning then return false end
+	end
+	if type(cfg.maxCostIncreasePct) == "number" then
+		local curMana, newMana = curOut.ManaCost or 0, out.ManaCost or 0
+		if curMana > 0 and ((newMana - curMana) / curMana * 100) > cfg.maxCostIncreasePct + 1e-6 then
+			return false
+		end
+		local curLife, newLife = curOut.LifeCost or 0, out.LifeCost or 0
+		if curLife > 0 and ((newLife - curLife) / curLife * 100) > cfg.maxCostIncreasePct + 1e-6 then
+			return false
+		end
+	end
+	return true
+end
+
+function gemUtil.skillOptHeadline(o, metric)
+	return {
+		metric = gemUtil.optMetric(o, metric),
+		CombinedDPS = math.max(o.CombinedDPS or 0, gearUtil.optMinionDps(o)),
+		FullDPS = o.FullDPS or 0,
+		TotalEHP = o.TotalEHP or 0,
+		ManaCost = o.ManaCost or 0,
+		LifeCost = o.LifeCost or 0,
+		SpiritReserved = o.SpiritReserved or 0,
+		SpiritUnreserved = o.SpiritUnreserved or 0,
+	}
+end
+
+function gemUtil.restoreSkills(restore)
+	if not restore or not build or build.skillsTab ~= restore.skillsTab then return end
+	for idx, origGems in pairs(restore.groups) do
+		local g = build.skillsTab.socketGroupList[idx]
+		if g then
+			g.gemList = copyTable(origGems, true)
+			build.skillsTab:ProcessSocketGroup(g)
+		end
+	end
+	if restore.prevMain ~= nil then build.mainSocketGroup = restore.prevMain end
+	refresh()
+end
+
+function gemUtil.runSkillOpt(p)
+	p = p or {}
+	local cfg = {
+		metric = type(p.metric) == "string" and p.metric or "CombinedDPS",
+		supportTypes = type(p.supportTypes) == "string" and p.supportTypes or "ALL",
+		includeLegacy = p.includeLegacy == true,
+		gemLevelMode = type(p.gemLevelMode) == "string" and p.gemLevelMode or "match",
+		respectAttributes = p.respectAttributes ~= false,
+		keepSustainable = p.keepSustainable ~= false,
+		maxCostIncreasePct = p.maxCostIncreasePct ~= nil and tonumber(p.maxCostIncreasePct) or nil,
+		minGainPct = p.minGainPct ~= nil and (tonumber(p.minGainPct) or 0) or 1,
+		passes = math.max(1, math.min(2, tonumber(p.passes) or 2)),
+		topK = math.max(1, math.min(8, tonumber(p.topK) or 5)),
+	}
+	local locked = {}
+	if type(p.locked) == "table" then
+		for k, v in pairs(p.locked) do
+			if type(k) == "number" and type(v) == "string" then locked[v] = true
+			elseif v == true then locked[tostring(k)] = true end
+		end
+	end
+	local groupIndices = {}
+	if type(p.groups) == "table" and #p.groups > 0 then
+		for _, idx in ipairs(p.groups) do
+			local n = tonumber(idx)
+			if n and build.skillsTab.socketGroupList[n] then groupIndices[#groupIndices + 1] = n end
+		end
+	elseif build.mainSocketGroup and build.skillsTab.socketGroupList[build.mainSocketGroup] then
+		groupIndices[1] = build.mainSocketGroup
+	end
+	local origSnapshots = {}
+	for _, idx in ipairs(groupIndices) do
+		origSnapshots[idx] = copyTable(build.skillsTab.socketGroupList[idx].gemList, true)
+	end
+	local restore = { groups = origSnapshots, prevMain = build.mainSocketGroup, skillsTab = build.skillsTab }
+	if gemUtil.skillOpt then gemUtil.skillOpt.restore = restore end
+	local globalLineage = {}
+	if IS_POE2 then
+		for _, g in ipairs(build.skillsTab.socketGroupList) do
+			if g.enabled ~= false then
+				for _, gem in ipairs(g.gemList) do
+					if gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect and gem.gemData.grantedEffect.isLineage then
+						globalLineage[gem.gemData.id] = (globalLineage[gem.gemData.id] or 0) + 1
+					end
+				end
+			end
+		end
+	end
+	local groupReports, allSwaps, skipped = array({}), array({}), array({})
+	local totalEvals = 0
+	local totalSlots = 0
+	local swappableByGroup = {}
+	for _, idx in ipairs(groupIndices) do
+		local g = build.skillsTab.socketGroupList[idx]
+		local slots = {}
+		for gi, gem in ipairs(g.gemList) do
+			local ge = gem.gemData and gem.gemData.grantedEffect
+			if gem.enabled ~= false and ge and ge.support and not gem.fromItem and not locked[idx .. ":" .. gi] then
+				slots[#slots + 1] = gi
+			end
+		end
+		swappableByGroup[idx] = slots
+		totalSlots = totalSlots + #slots
+	end
+	local doneSlots = 0
+	local ok, err = pcall(function()
+		for _, groupIndex in ipairs(groupIndices) do
+			local group = build.skillsTab.socketGroupList[groupIndex]
+			local groupLabel = group.displayLabel or group.label or ("Group " .. groupIndex)
+			local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+			local activeName = activeSkill and activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect and activeSkill.activeEffect.grantedEffect.name or groupLabel
+			local slots = swappableByGroup[groupIndex] or {}
+			if group.enabled == false then
+				skipped[#skipped + 1] = { groupIndex = groupIndex, label = groupLabel, reason = "group is disabled" }
+			elseif not activeSkill then
+				skipped[#skipped + 1] = { groupIndex = groupIndex, label = groupLabel, reason = "no active skill in group" }
+			elseif #slots == 0 then
+				skipped[#skipped + 1] = { groupIndex = groupIndex, label = groupLabel, reason = "no unlocked support gems" }
+			else
+				local useFullDPS = cfg.metric == "FullDPS" and group.includeInFullDPS == true
+				if not useFullDPS and build.mainSocketGroup ~= groupIndex then
+					build.mainSocketGroup = groupIndex
+					refresh()
+				end
+				local beforeHead = gemUtil.skillOptHeadline(build.calcsTab.mainOutput or {}, cfg.metric)
+				local candidates = gemUtil.optSupportsFor(activeSkill, cfg)
+				local slotMeta = {}
+				for _, gi in ipairs(slots) do
+					local origGem = origSnapshots[groupIndex][gi]
+					slotMeta[gi] = {
+						unsupported = gemUtil.unsupported(group, group.gemList[gi]),
+						origGem = origGem,
+						top = nil,
+					}
+				end
+				local evals = 0
+				for pass = 1, cfg.passes do
+					local passChanged = false
+					for _, gi in ipairs(slots) do
+						local curGem = group.gemList[gi]
+						local curId = curGem.gemData and curGem.gemData.id or nil
+						local curIsLineage = IS_POE2 and curGem.gemData and curGem.gemData.grantedEffect and curGem.gemData.grantedEffect.isLineage == true
+						if curIsLineage and curId then globalLineage[curId] = math.max(0, (globalLineage[curId] or 1) - 1) end
+						local fastOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = cfg.metric ~= "TotalEHP", fullDPSOnly = useFullDPS }
+						local fullOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = false, fullDPSOnly = useFullDPS }
+						local calcFunc = build.calcsTab:GetMiscCalculator(build)
+						local function evalOnce(opts)
+							local cok, cout
+							if useFullDPS then
+								cok, cout = pcall(calcFunc, nil, true, opts)
+							else
+								cok, cout = pcall(withoutFullDPS, calcFunc, nil, false, opts)
+							end
+							return cok and cout or nil
+						end
+						local curFull = evalOnce(fullOpts) or (build.calcsTab.mainOutput or {})
+						local curVal = gemUtil.optMetric(curFull, cfg.metric)
+						local curDead = gemUtil.unsupported(group, curGem) ~= nil
+						local curConv = gemUtil.isConversionSupport(curGem.gemData)
+						local ranked = {}
+						for ci, candId in ipairs(candidates) do
+							local gemData = data.gems[candId]
+							if gemData and candId ~= curId and (curConv or not gemUtil.isConversionSupport(gemData)) and not gemUtil.conflictsWithGroup(gemData, group, gi, globalLineage) then
+								local inst = gemUtil.makeSupportInstance(gemData, curGem, cfg.gemLevelMode)
+								group.gemList[gi] = inst
+								local out = evalOnce(fastOpts)
+								group.gemList[gi] = curGem
+								evals = evals + 1
+								totalEvals = totalEvals + 1
+								if out and gemUtil.passesBudget(out, curFull, cfg) then
+									local val = gemUtil.optMetric(out, cfg.metric)
+									local delta = val - curVal
+									local pct = curVal > 0 and (delta / curVal * 100) or (val > 0 and 100 or 0)
+									if delta > 1e-6 or (curDead and val >= curVal) then
+										ranked[#ranked + 1] = { gemId = candId, val = val, delta = delta, pct = pct, inst = inst }
+									end
+								end
+								if evals % 8 == 0 then
+									gemUtil.optProgress(doneSlots, totalSlots * cfg.passes, activeName, string.format("%s: slot %d, pass %d/%d (%d/%d supports)", activeName, gi, pass, cfg.passes, ci, #candidates))
+									coroutine.yield()
+								end
+							end
+						end
+						table.sort(ranked, function(a, b)
+							if a.val ~= b.val then return a.val > b.val end
+							return a.gemId < b.gemId
+						end)
+						local topList = array({})
+						local curDps = math.max(curFull.CombinedDPS or 0, gearUtil.optMinionDps(curFull))
+						local curEhp = curFull.TotalEHP or 0
+						local curMana = curFull.ManaCost or 0
+						local curLife = curFull.LifeCost or 0
+						local curSpirit = curFull.SpiritReserved or 0
+						local limitK = math.min(cfg.topK, #ranked)
+						for k = 1, limitK do
+							local r = ranked[k]
+							local gd = data.gems[r.gemId]
+							group.gemList[gi] = r.inst
+							local fullOut = evalOnce(fullOpts)
+							group.gemList[gi] = curGem
+							if fullOut and gemUtil.passesBudget(fullOut, curFull, cfg) then
+								local fVal = gemUtil.optMetric(fullOut, cfg.metric)
+								local fDelta = fVal - curVal
+								local fPct = curVal > 0 and (fDelta / curVal * 100) or (fVal > 0 and 100 or 0)
+								local fDps = math.max(fullOut.CombinedDPS or 0, gearUtil.optMinionDps(fullOut))
+								topList[#topList + 1] = {
+									gemId = r.gemId,
+									name = gd.name or r.gemId,
+									level = r.inst.level,
+									quality = r.inst.quality,
+									special = gemUtil.isSpecialSupport(gd),
+									tags = opt(gd.tagString),
+									description = gemUtil.shortDesc(gd),
+									metricValue = math.floor(fVal * 100 + 0.5) / 100,
+									metricDelta = math.floor(fDelta * 100 + 0.5) / 100,
+									metricPct = math.floor(fPct * 100 + 0.5) / 100,
+									dpsDelta = math.floor((fDps - curDps) * 100 + 0.5) / 100,
+									ehpDelta = math.floor(((fullOut.TotalEHP or 0) - curEhp) * 100 + 0.5) / 100,
+									manaCostDelta = math.floor(((fullOut.ManaCost or 0) - curMana) * 100 + 0.5) / 100,
+									lifeCostDelta = math.floor(((fullOut.LifeCost or 0) - curLife) * 100 + 0.5) / 100,
+									spiritReservedDelta = math.floor(((fullOut.SpiritReserved or 0) - curSpirit) * 100 + 0.5) / 100,
+									inst = r.inst,
+								}
+							end
+						end
+						table.sort(topList, function(a, b)
+							if a.metricValue ~= b.metricValue then return a.metricValue > b.metricValue end
+							return a.name < b.name
+						end)
+						local best = topList[1]
+						local accept = best ~= nil and (best.metricPct >= cfg.minGainPct or (curDead and best.metricDelta >= 0))
+						if accept then
+							group.gemList[gi] = best.inst
+							local newIsLineage = IS_POE2 and best.special
+							if newIsLineage then globalLineage[best.gemId] = (globalLineage[best.gemId] or 0) + 1 end
+							build.skillsTab:ProcessSocketGroup(group)
+							refresh()
+							slotMeta[gi].top = topList
+							passChanged = true
+						else
+							if curIsLineage and curId then globalLineage[curId] = (globalLineage[curId] or 0) + 1 end
+						end
+						doneSlots = doneSlots + 1
+					end
+					if not passChanged then break end
+				end
+				local afterHead = gemUtil.skillOptHeadline(build.calcsTab.mainOutput or {}, cfg.metric)
+				local groupSwaps = array({})
+				for _, gi in ipairs(slots) do
+					local origGem = slotMeta[gi].origGem
+					local finalGem = group.gemList[gi]
+					local origId = origGem.gemData and origGem.gemData.id or origGem.gemId
+					local finalId = finalGem.gemData and finalGem.gemData.id or finalGem.gemId
+					if origId ~= finalId and slotMeta[gi].top and #slotMeta[gi].top > 0 then
+						local cleanTop = array({})
+						for _, c in ipairs(slotMeta[gi].top) do
+							cleanTop[#cleanTop + 1] = {
+								gemId = c.gemId,
+								name = c.name,
+								level = c.level,
+								quality = c.quality,
+								special = c.special,
+								tags = c.tags,
+								description = c.description,
+								metricValue = c.metricValue,
+								metricDelta = c.metricDelta,
+								metricPct = c.metricPct,
+								dpsDelta = c.dpsDelta,
+								ehpDelta = c.ehpDelta,
+								manaCostDelta = c.manaCostDelta,
+								lifeCostDelta = c.lifeCostDelta,
+								spiritReservedDelta = c.spiritReservedDelta,
+							}
+						end
+						local swap = {
+							id = groupIndex .. ":" .. gi,
+							groupIndex = groupIndex,
+							groupLabel = activeName,
+							gemIndex = gi,
+							fromGemId = opt(origId),
+							fromName = (origGem.gemData and origGem.gemData.name) or origGem.nameSpec or "?",
+							fromLevel = origGem.level or 1,
+							fromQuality = origGem.quality or 0,
+							fromTags = opt(origGem.gemData and origGem.gemData.tagString),
+							fromDescription = gemUtil.shortDesc(origGem.gemData),
+							fromUnsupported = opt(slotMeta[gi].unsupported),
+							to = cleanTop[1],
+							alternatives = cleanTop,
+						}
+						groupSwaps[#groupSwaps + 1] = swap
+						allSwaps[#allSwaps + 1] = swap
+					end
+				end
+				local pctTotal = beforeHead.metric > 0 and ((afterHead.metric - beforeHead.metric) / beforeHead.metric * 100) or 0
+				groupReports[#groupReports + 1] = {
+					groupIndex = groupIndex,
+					label = activeName,
+					before = beforeHead,
+					after = afterHead,
+					metricDelta = math.floor((afterHead.metric - beforeHead.metric) * 100 + 0.5) / 100,
+					metricPct = math.floor(pctTotal * 100 + 0.5) / 100,
+					evaluations = evals,
+					swaps = groupSwaps,
+				}
+			end
+		end
+	end)
+	gemUtil.restoreSkills(restore)
+	if gemUtil.skillOpt then gemUtil.skillOpt.restore = nil end
+	if not ok then error("skill optimizer failed: " .. tostring(err), 0) end
+	gemUtil.optProgress(totalSlots, totalSlots, nil, "done")
+	return {
+		metric = cfg.metric,
+		supportTypes = cfg.supportTypes,
+		gemLevelMode = cfg.gemLevelMode,
+		groups = groupReports,
+		swaps = allSwaps,
+		skipped = skipped,
+		evaluations = totalEvals,
+	}
+end
+
+M.skill_opt_start = function(p)
+	ensureBuild()
+	if gemUtil.skillOpt and gemUtil.skillOpt.co then M.skill_opt_cancel() end
+	gemUtil.skillOpt = {
+		co = coroutine.create(function() return gemUtil.runSkillOpt(p or {}) end),
+		progress = { done = 0, total = 0, group = null, note = "starting" },
+		started = GetTime(),
+	}
+	return M.skill_opt_step({ budgetMs = 80 })
+end
+
+M.skill_opt_step = function(p)
+	if not gemUtil.skillOpt or not gemUtil.skillOpt.co then error("no skill optimization is running", 0) end
+	local budget = tonumber(p and p.budgetMs) or 150
+	local t0 = GetTime()
+	while gemUtil.skillOpt.co and coroutine.status(gemUtil.skillOpt.co) ~= "dead" and GetTime() - t0 < budget do
+		local ok, res = coroutine.resume(gemUtil.skillOpt.co)
+		if not ok then
+			gemUtil.skillOpt.co = nil
+			error(tostring(res), 0)
+		end
+		if coroutine.status(gemUtil.skillOpt.co) == "dead" then
+			gemUtil.skillOpt.result = res
+			gemUtil.skillOpt.result.ms = GetTime() - gemUtil.skillOpt.started
+			gemUtil.skillOpt.co = nil
+		end
+	end
+	return { done = gemUtil.skillOpt.co == nil, progress = gemUtil.skillOpt.progress }
+end
+
+M.skill_opt_cancel = function()
+	local run = gemUtil.skillOpt
+	if run and run.co then
+		run.co = nil
+		gemUtil.restoreSkills(run.restore)
+		run.restore = nil
+	end
+	return { cancelled = true }
+end
+
+M.skill_opt_result = function()
+	if not gemUtil.skillOpt or not gemUtil.skillOpt.result then error("no skill optimization result", 0) end
+	return gemUtil.skillOpt.result
+end
+
+M.optimise_skills = function(p)
+	local r = M.skill_opt_start(p)
+	while not r.done do
+		r = M.skill_opt_step({ budgetMs = 1000 })
+	end
+	return M.skill_opt_result()
+end
+
+M.apply_skill_swaps = function(p)
+	ensureBuild()
+	local swaps = p and p.swaps
+	if type(swaps) ~= "table" or #swaps == 0 then error("swaps array required", 0) end
+	local touched = {}
+	for _, s in ipairs(swaps) do
+		local gi = tonumber(s.groupIndex)
+		local idx = tonumber(s.gemIndex)
+		local group = gi and build.skillsTab.socketGroupList[gi]
+		local gem = group and idx and group.gemList[idx]
+		if not gem then error("unknown gem slot " .. tostring(gi) .. ":" .. tostring(idx), 0) end
+		if s.gemId then
+			gem.gemId = s.gemId
+			gem.skillId = nil
+			local gd = data.gems[s.gemId]
+			if gd then gem.nameSpec = gd.name end
+		end
+		if s.level ~= nil then gem.level = tonumber(s.level) end
+		if s.quality ~= nil then gem.quality = tonumber(s.quality) end
+		touched[gi] = group
+	end
+	for _, group in pairs(touched) do
+		build.skillsTab:ProcessSocketGroup(group)
+	end
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_skills()
 end
 
 -- ---------------------------------------------------------------------------
