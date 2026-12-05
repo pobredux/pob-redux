@@ -292,10 +292,10 @@ class BuildStore {
     return game.choose(g);
   }
 
-  newBuild(name?: string, folder?: string) {
+  newBuild(name?: string, folder?: string, switchView = true) {
     return this.run(() => engine.newBuild(name)).then((r) => {
       if (r) {
-        this.view = "tree";
+        if (switchView) this.view = "tree";
         this.newBuildFolder = folder ?? null;
       }
       return r;

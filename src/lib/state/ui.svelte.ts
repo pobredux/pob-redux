@@ -46,6 +46,7 @@ class UiStore {
   cursor = $state("system");
   paletteOpen = $state(false);
   newBuildOpen = $state(false);
+  newBuildFolder = $state<string | null>(null);
   jump = $state<Jump | null>(null);
 
   private systemLight = window.matchMedia("(prefers-color-scheme: light)");
@@ -105,6 +106,16 @@ class UiStore {
 
   get scaleLimited() {
     return this.scaleApplied < this.scale;
+  }
+
+  openNewBuild(folder?: string) {
+    this.newBuildFolder = folder ?? null;
+    this.newBuildOpen = true;
+  }
+
+  closeNewBuild() {
+    this.newBuildOpen = false;
+    this.newBuildFolder = null;
   }
 
   setSidebarAutoCollapsed(collapsed: boolean) {

@@ -422,6 +422,9 @@
   "char_new_title": "New build",
   "char_asc_title": "Change ascendancy",
   "char_start": "Start",
+  "char_choose_class": "Choose a class",
+  "char_choose_class_hint": "Select a starting class to view its ascendancies.",
+  "char_base_class": "Base class",
   "ov_asc_title": "Change ascendancy. The points in the current one are refunded.",
   "char_refund": [
     {

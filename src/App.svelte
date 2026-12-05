@@ -127,7 +127,7 @@
   <DownloadToast />
   <ConfirmModal />
   <CommandPalette />
-  {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" onclose={() => (ui.newBuildOpen = false)} />{/if}
+  {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}
   <Tooltip />
   {#if game.firstRun}
     <div class="pick-backdrop">

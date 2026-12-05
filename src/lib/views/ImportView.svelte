@@ -677,7 +677,7 @@
   }
 
   function newBuild(folder?: string) {
-    build.newBuild(undefined, folder).then((r) => r && (ui.newBuildOpen = true));
+    ui.openNewBuild(folder);
   }
 
   let importOpen = $state(false);
