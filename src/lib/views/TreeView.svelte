@@ -892,10 +892,11 @@
     if (gl && assets) {
       const V: View = { cx, cy, w, h };
       syncGL(gl, S);
+      const { inView } = viewMath(V);
+      spinning = glSpinRings.some((r) => inView(r.x, r.y, r.rad.outer));
       const uploading = gl.draw({ cx, cy, scale, w, h, dpr }, cssColor(palette.bg));
       ctx.clearRect(0, 0, w, h);
-      drawMarks(ctx, S, V);
-      drawRings(ctx, S, V);
+      // Marks and jewel rings draw in GL: WebKitGTK can show this overlay a frame after the GL canvas.
       if (drawFocus(ctx, V) || uploading) invalidate();
       return;
     }
@@ -948,6 +949,9 @@
   let glArt: AssetStore | null = null;
   let glKey: unknown[] | null = null;
   let glHoverKey: unknown[] | null = null;
+  let glMarkKey: unknown[] | null = null;
+  let glRingKey: unknown[] | null = null;
+  let glSpinRings: RingDraw[] = [];
   let edgeIds: { model: TreeModel; map: Map<TEdge, number> } | null = null;
   const EVERYWHERE: View = { cx: 0, cy: 0, w: 1e12, h: 1e12 };
   const EFFECT_SCALE = 0.045;
@@ -980,6 +984,8 @@
     glArt = null;
     glKey = null;
     glHoverKey = null;
+    glMarkKey = null;
+    glRingKey = null;
     dropSet(tileSet);
     dropSet(fallbackSet);
     dropSet(overviewSet);
@@ -1007,6 +1013,8 @@
       G.set("nodes", glNodes(B));
       glKey = key;
       glHoverKey = null;
+      glMarkKey = null;
+      glRingKey = null;
     }
     const hk = [S.hover, S.path, S.dep, S.hover?.kind === "socket" ? socketRadius.get(S.hover.id) : undefined];
     if (!glHoverKey || hk.some((v, i) => v !== glHoverKey![i])) {
@@ -1014,6 +1022,20 @@
       G.set("hoverBelow", H ? glHoverBelow(H) : null);
       G.set("hoverNodes", H ? glHoverNodes(S, H) : null);
       glHoverKey = hk;
+    }
+    const mk = [S.match];
+    if (!glMarkKey || mk.some((v, i) => v !== glMarkKey![i])) {
+      const sets = markPlan(S);
+      G.set("marks", sets.length ? glMarks(sets) : null);
+      glMarkKey = mk;
+    }
+    const t = ringAngle();
+    const rk = [S.hover, S.radii, assetsGen, glSpinRings.length ? t : 0];
+    if (!glRingKey || rk.some((v, i) => v !== glRingKey![i])) {
+      const rings = ringPlan(S);
+      glSpinRings = rings.filter(glRingArt);
+      G.set("rings", rings.length ? glRings(rings, t) : null);
+      glRingKey = rk;
     }
   }
 
@@ -1201,6 +1223,41 @@
         const n = M.nodes.get(id);
         if (n) rings.circle(n.x, n.y, { r: Math.max(n.r, 30), pad: 5, wMin: 1.75 }, c);
       }
+    }
+    return list;
+  }
+
+  // Until a sheet loads, or if it fails, the ring falls back to a plain stroke as on the canvas.
+  const glRingArt = (r: RingDraw) => {
+    if (!r.art) return false;
+    let ready = true;
+    for (const [name, half] of r.art.parts) {
+      if (half <= 0) continue;
+      const rect = assets?.rect(name);
+      if (!rect || !assets!.sheet(rect.file, 4)) ready = false;
+    }
+    return ready;
+  };
+  function glRings(rings: RingDraw[], t: number): DrawList {
+    const list = new DrawList();
+    const [art, lines] = [list.layer(), list.layer()];
+    for (const r of rings) {
+      if (glRingArt(r)) {
+        for (const [name, half, speed] of r.art!.parts) if (half > 0) glPut(art, name, r.x, r.y, half, half, { rot: speed * t });
+        continue;
+      }
+      const color = withAlpha(cssColor(r.color), r.alpha);
+      lines.circle(r.x, r.y, { r: r.rad.outer, wMin: r.width }, color);
+      if (r.rad.inner) lines.circle(r.x, r.y, { r: r.rad.inner, wMin: r.width }, color);
+    }
+    return list;
+  }
+  function glMarks(sets: MarkSet[]): DrawList {
+    const list = new DrawList();
+    const l = list.layer();
+    for (const m of sets) {
+      const color = cssColor(m.color);
+      for (const n of m.nodes) l.circle(n.x, n.y, { r: Math.max(n.r, 30), pad: m.pad, wMin: m.width, dash: m.dash }, color);
     }
     return list;
   }
@@ -1734,58 +1791,166 @@
     }
   }
 
-  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
-  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+  interface MarkSet {
+    nodes: TNode[];
+    pad: number;
+    width: number;
+    color: string;
+    dash: boolean;
+  }
+
+  function markPlan(S: Scene): MarkSet[] {
     const M = model;
-    if (!M) return;
-    const { tx, ty, inView } = viewMath(V);
-    const rings = (ids: Iterable<number>, pad: number, skip?: Set<number>) => {
-      const out: [number, number, number][] = [];
+    const sets: MarkSet[] = [];
+    if (!M) return sets;
+    const add = (ids: Iterable<number>, pad: number, width: number, color: string, skip?: Set<number>, dash = false) => {
+      const nodes: TNode[] = [];
       for (const id of ids) {
         if (skip?.has(id)) continue;
         const n = M.nodes.get(id);
-        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart" || !inView(n.x, n.y, nodeReach(n))) continue;
-        out.push([tx(n.x), ty(n.y), Math.max(n.r, 30) * scale + pad]);
+        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart") continue;
+        nodes.push(n);
       }
-      return out;
+      if (nodes.length) sets.push({ nodes, pad, width, color, dash });
     };
-    const stroke = (list: [number, number, number][], color: string, width: number) => {
-      if (!list.length) return;
-      ctx.beginPath();
-      for (const [x, y, r] of list) {
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    };
+    add(S.granted.keys(), 3, 1.25, palette.edgeAlloc, undefined, true);
+    add(S.match, 6, 1.5, palette.search);
+    if (S.cmp) {
+      add(S.cmp, 4, 2, "#67d38a", S.alloc);
+      add(S.alloc, 4, 2, "#f06a6a", S.cmp);
+    }
+    return sets;
+  }
+
+  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
+  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const { tx, ty, inView } = viewMath(V);
     ctx.save();
     ctx.lineCap = "butt";
-    ctx.strokeStyle = palette.edgeAlloc;
-    ctx.lineWidth = 1.25;
-    for (const [x, y, r] of rings(S.granted.keys(), 3)) {
-      const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
-      ctx.setLineDash([dash, dash]);
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    stroke(rings(S.match, 6), palette.search, 1.5);
-    if (S.cmp) {
-      stroke(rings(S.cmp, 4, S.alloc), "#67d38a", 2);
-      stroke(rings(S.alloc, 4, S.cmp), "#f06a6a", 2);
+    for (const m of markPlan(S)) {
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = m.width;
+      if (!m.dash) ctx.beginPath();
+      for (const n of m.nodes) {
+        if (!inView(n.x, n.y, nodeReach(n))) continue;
+        const x = tx(n.x);
+        const y = ty(n.y);
+        const r = Math.max(n.r, 30) * scale + m.pad;
+        if (m.dash) {
+          const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
+          ctx.setLineDash([dash, dash]);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+        }
+      }
+      if (m.dash) ctx.setLineDash([]);
+      else ctx.stroke();
     }
     ctx.restore();
   }
 
-  function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
-    const { tx, ty, toScreen, inView } = viewMath(V);
+  type RingPart = [name: string, half: number, speed: number];
+  interface RingDraw {
+    x: number;
+    y: number;
+    rad: JewelRadius;
+    art: { id: string; parts: RingPart[] } | null;
+    color: string;
+    alpha: number;
+    width: number;
+  }
+
+  // The rings turn at PoB's rate (DrawImageRotated: angle × ms × 0.00003).
+  // They hold still while the view moves, so a pan reuses their art.
+  function ringAngle(): number {
+    if (animate && !drag?.moved && !zooming) ringTime = performance.now() * 0.00003;
+    return animate ? ringTime : 0;
+  }
+
+  function ringPlan(S: Scene): RingDraw[] {
     const A = assets;
-    if (!model) return;
     const M = model;
+    const rings: RingDraw[] = [];
+    if (!M || !S.radii.length) return rings;
     // --- jewel radius rings ---
+    // From Nothing and Impossible Escape put their ring on the keystones they
+    // name, not on their socket (PassiveTreeView.drawJewelRadius). Null means
+    // an ordinary jewel, or one whose keystones this tree does not carry, and
+    // either way the ring falls back to the socket.
+    const keystoneCenters = (j: SocketedJewel): { x: number; y: number }[] | null => {
+      if (!j.radiusKeystones?.length) return null;
+      const out: { x: number; y: number }[] = [];
+      for (const kid of j.radiusKeystones) {
+        const k = M.nodes.get(kid);
+        if (k) out.push({ x: k.x, y: k.y });
+      }
+      return out.length ? out : null;
+    };
+    // Their inner edge is a fixed 150 tree units, without the 1.06 stretch
+    // every other jewel's inner ring gets.
+    const KEYSTONE_INNER = 150;
+    // Allocated S.sockets with a jewel show their radius persistently: PoB's
+    // shaded rings, or a timeless jewel's own pair, turning slowly against
+    // each other.
+    for (const [nodeId, j] of S.sockets) {
+      if (!j.radiusIndex || !S.alloc.has(nodeId) || S.hover?.id === nodeId) continue;
+      const rad = S.radii[j.radiusIndex - 1];
+      if (!rad) continue;
+      let centers = keystoneCenters(j);
+      const onKeystone = centers !== null;
+      if (!centers) {
+        const n = M.nodes.get(nodeId);
+        if (!n) continue;
+        centers = [n];
+      }
+      const inner = onKeystone ? KEYSTONE_INNER : rad.inner * 1.06;
+      const radius = onKeystone ? { ...rad, inner: KEYSTONE_INNER } : rad;
+      const art = timelessRings(j, A);
+      const outer = rad.outer;
+      const parts: RingPart[] | null = art
+        ? [
+            [art[0], outer, -0.7],
+            [art[1], outer, 0.7],
+          ]
+        : A?.has("ShadedOuterRing")
+          ? [
+              ["ShadedOuterRing", outer, -0.7],
+              ["ShadedOuterRingFlipped", outer, 0.7],
+              ["ShadedInnerRing", inner, -0.7],
+              ["ShadedInnerRingFlipped", inner, 0.7],
+            ]
+          : null;
+      for (const c of centers) rings.push({ x: c.x, y: c.y, rad: radius, art: parts && { id: `${nodeId}:${c.x}:${c.y}`, parts }, color: "#e6e6ea", alpha: 0.25, width: 1 });
+    }
+    // Hovered socket: the socketed jewel's radius, or every radius when empty.
+    if (S.hover?.kind === "socket") {
+      const socketed = S.sockets.get(S.hover.id);
+      const own = socketed?.radiusIndex ? S.radii[socketed.radiusIndex - 1] : null;
+      if (own) {
+        const keystones = keystoneCenters(socketed!);
+        const centers = keystones ?? [{ x: S.hover.x, y: S.hover.y }];
+        const rad = keystones ? { ...own, inner: KEYSTONE_INNER } : own;
+        for (const c of centers) rings.push({ x: c.x, y: c.y, rad, art: null, color: pobColor(own.color), alpha: 0.9, width: 1.5 });
+      } else {
+        const variable = socketed?.radiusLabel === "Variable";
+        for (const r of S.radii) {
+          if (variable ? r.inner === 0 : r.inner !== 0) continue;
+          rings.push({ x: S.hover.x, y: S.hover.y, rad: r, art: null, color: pobColor(r.color), alpha: 0.8, width: 1.25 });
+        }
+      }
+    }
+    return rings;
+  }
+
+  function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const { tx, ty, inView } = viewMath(V);
+    const A = assets;
+    const t = ringAngle();
+    const rings = ringPlan(S);
     const ring = (x: number, y: number, rad: JewelRadius, color: string, alpha: number, width: number) => {
       ctx.beginPath();
       ctx.arc(x, y, rad.outer * scale, 0, Math.PI * 2);
@@ -1799,129 +1964,55 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
     };
-    if (S.radii.length) {
-      // Allocated S.sockets with a jewel show their radius persistently: PoB's
-      // shaded rings, or a timeless jewel's own pair, turning slowly against
-      // each other (DrawImageRotated: angle × ms × 0.00003).
-      // They hold still while the view moves, so a pan reuses their cached art.
-      if (animate && !drag?.moved && !zooming) ringTime = performance.now() * 0.00003;
-      const t = animate ? ringTime : 0;
-      const spin = (name: string, sx: number, sy: number, half: number, speed: number) => {
-        if (!A || half <= 0) return false;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(speed * t);
-        const ok = A.draw(ctx, name, 0, 0, half, half);
-        ctx.restore();
+    const spin = (name: string, sx: number, sy: number, half: number, speed: number) => {
+      if (!A || half <= 0) return false;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(speed * t);
+      const ok = A.draw(ctx, name, 0, 0, half, half);
+      ctx.restore();
+      return ok;
+    };
+    const spinSet = (id: string, parts: RingPart[], sx: number, sy: number, outer: number) => {
+      if (!A || outer <= 0) return false;
+      const size = Math.ceil(outer * 2 * dpr) + 2;
+      if (size > 1600) {
+        let ok = false;
+        for (const [name, half, speed] of parts) ok = spin(name, sx, sy, half, speed) || ok;
         return ok;
-      };
-      const spinSet = (id: string, parts: [string, number, number][], sx: number, sy: number, outer: number) => {
-        if (!A || outer <= 0) return false;
-        const size = Math.ceil(outer * 2 * dpr) + 2;
-        if (size > 1600) {
-          let ok = false;
-          for (const [name, half, speed] of parts) ok = spin(name, sx, sy, half, speed) || ok;
-          return ok;
-        }
-        const key = `${parts.map((p) => `${p[0]}:${p[1]}`).join("|")}:${t}:${assetsGen}:${dpr}`;
-        let entry = ringCache.get(id);
-        if (!entry || entry.key !== key) {
-          const c = entry?.canvas ?? document.createElement("canvas");
-          if (c.width !== size) {
-            c.width = size;
-            c.height = size;
-          }
-          const rc = c.getContext("2d")!;
-          rc.setTransform(1, 0, 0, 1, 0, 0);
-          rc.clearRect(0, 0, size, size);
-          rc.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
-          let ok = true;
-          for (const [name, half, speed] of parts) {
-            rc.save();
-            rc.rotate(speed * t);
-            ok = A.draw(rc, name, 0, 0, half, half) && ok;
-            rc.restore();
-          }
-          entry = { canvas: c, key: ok ? key : "" };
-          ringCache.set(id, entry);
-        }
-        ctx.drawImage(entry.canvas, sx - size / 2 / dpr, sy - size / 2 / dpr, size / dpr, size / dpr);
-        return entry.key !== "";
-      };
-      // From Nothing and Impossible Escape put their ring on the keystones they
-      // name, not on their socket (PassiveTreeView.drawJewelRadius). Null means
-      // an ordinary jewel, or one whose keystones this tree does not carry, and
-      // either way the ring falls back to the socket.
-      const keystoneCenters = (j: SocketedJewel): { x: number; y: number }[] | null => {
-        if (!j.radiusKeystones?.length) return null;
-        const out: { x: number; y: number }[] = [];
-        for (const kid of j.radiusKeystones) {
-          const k = M.nodes.get(kid);
-          if (k) out.push({ x: k.x, y: k.y });
-        }
-        return out.length ? out : null;
-      };
-      // Their inner edge is a fixed 150 tree units, without the 1.06 stretch
-      // every other jewel's inner ring gets.
-      const KEYSTONE_INNER = 150;
-      for (const [nodeId, j] of S.sockets) {
-        if (!j.radiusIndex || !S.alloc.has(nodeId) || S.hover?.id === nodeId) continue;
-        const rad = S.radii[j.radiusIndex - 1];
-        if (!rad) continue;
-        let centers = keystoneCenters(j);
-        const onKeystone = centers !== null;
-        if (!centers) {
-          const n = model.nodes.get(nodeId);
-          if (!n) continue;
-          centers = [n];
-        }
-        const inner = (onKeystone ? KEYSTONE_INNER : rad.inner * 1.06) * scale;
-        const radius = onKeystone ? { ...rad, inner: KEYSTONE_INNER } : rad;
-        const rings = timelessRings(j, A);
-        for (const c of centers) {
-          if (!inView(c.x, c.y, rad.outer)) continue;
-          const sx = tx(c.x);
-          const sy = ty(c.y);
-          const outer = rad.outer * scale;
-          const parts: [string, number, number][] | null = rings
-            ? [
-                [rings[0], outer, -0.7],
-                [rings[1], outer, 0.7],
-              ]
-            : A?.has("ShadedOuterRing")
-              ? [
-                  ["ShadedOuterRing", outer, -0.7],
-                  ["ShadedOuterRingFlipped", outer, 0.7],
-                  ["ShadedInnerRing", inner, -0.7],
-                  ["ShadedInnerRingFlipped", inner, 0.7],
-                ]
-              : null;
-          const drew = parts ? spinSet(`${nodeId}:${c.x}:${c.y}`, parts, sx, sy, outer) : false;
-          if (drew) spinning = true;
-          else ring(sx, sy, radius, "#e6e6ea", 0.25, 1);
-        }
       }
-      // Hovered socket: the socketed jewel's radius, or every radius when empty.
-      if (S.hover?.kind === "socket") {
-        const socketed = S.sockets.get(S.hover.id);
-        const own = socketed?.radiusIndex ? S.radii[socketed.radiusIndex - 1] : null;
-        if (own) {
-          const keystones = keystoneCenters(socketed!);
-          const centers = keystones ?? [{ x: S.hover.x, y: S.hover.y }];
-          const rad = keystones ? { ...own, inner: KEYSTONE_INNER } : own;
-          for (const c of centers) {
-            const [cx, cy] = toScreen(c.x, c.y);
-            ring(cx, cy, rad, pobColor(own.color), 0.9, 1.5);
-          }
-        } else {
-          const [sx, sy] = toScreen(S.hover.x, S.hover.y);
-          const variable = socketed?.radiusLabel === "Variable";
-          for (const r of S.radii) {
-            if (variable ? r.inner === 0 : r.inner !== 0) continue;
-            ring(sx, sy, r, pobColor(r.color), 0.8, 1.25);
-          }
+      const key = `${parts.map((p) => `${p[0]}:${p[1]}`).join("|")}:${t}:${assetsGen}:${dpr}`;
+      let entry = ringCache.get(id);
+      if (!entry || entry.key !== key) {
+        const c = entry?.canvas ?? document.createElement("canvas");
+        if (c.width !== size) {
+          c.width = size;
+          c.height = size;
         }
+        const rc = c.getContext("2d")!;
+        rc.setTransform(1, 0, 0, 1, 0, 0);
+        rc.clearRect(0, 0, size, size);
+        rc.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
+        let ok = true;
+        for (const [name, half, speed] of parts) {
+          rc.save();
+          rc.rotate(speed * t);
+          ok = A.draw(rc, name, 0, 0, half, half) && ok;
+          rc.restore();
+        }
+        entry = { canvas: c, key: ok ? key : "" };
+        ringCache.set(id, entry);
       }
+      ctx.drawImage(entry.canvas, sx - size / 2 / dpr, sy - size / 2 / dpr, size / dpr, size / dpr);
+      return entry.key !== "";
+    };
+    for (const r of rings) {
+      if (!inView(r.x, r.y, r.rad.outer)) continue;
+      const sx = tx(r.x);
+      const sy = ty(r.y);
+      const drew = r.art ? spinSet(r.art.id, r.art.parts.map(([name, half, speed]): RingPart => [name, half * scale, speed]), sx, sy, r.rad.outer * scale) : false;
+      if (drew) spinning = true;
+      else ring(sx, sy, r.rad, r.color, r.alpha, r.width);
     }
   }
 

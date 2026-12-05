@@ -32,6 +32,7 @@ export interface CircleShape {
   w?: number;
   wMin?: number;
   fill?: boolean;
+  dash?: boolean;
 }
 
 export interface EdgePass {
@@ -115,7 +116,7 @@ export class Layer {
 
   circle(x: number, y: number, s: CircleShape, c: RGBA, lo = 0, hi = FAR) {
     const g = this.group("circle");
-    g.data.push(x, y, s.r, s.pad ?? 0, s.min ?? 0, s.w ?? 0, s.wMin ?? 0, s.fill ? 1 : 0, c[0], c[1], c[2], c[3], lo, hi);
+    g.data.push(x, y, s.r, s.pad ?? 0, s.min ?? 0, s.w ?? 0, s.wMin ?? 0, (s.fill ? 1 : 0) + (s.dash ? 2 : 0), c[0], c[1], c[2], c[3], lo, hi);
     if (lo < g.minScale) g.minScale = lo;
     if (hi > g.maxScale) g.maxScale = hi;
   }
@@ -246,8 +247,9 @@ flat out vec3 vShape;
 flat out vec4 vColor;
 void main() {
   if (uScale < aRange.x || uScale >= aRange.y) { ${CULLED} }
+  int flags = int(aB.w + 0.5);
   float r = max(aA.z * uScale + aA.w, aB.x);
-  float w = aB.w > 0.5 ? 0.0 : max(aB.y * uScale, aB.z);
+  float w = (flags & 1) != 0 ? 0.0 : max(aB.y * uScale, aB.z);
   float ext = r + w * 0.5 + 2.0 * uPx;
   vPx = aCorner * ext;
   gl_Position = clip(screen(aA.xy) + vPx);
@@ -262,13 +264,21 @@ flat in vec3 vShape;
 flat in vec4 vColor;
 out vec4 outColor;
 void main() {
+  int flags = int(vShape.z + 0.5);
   float d = length(vPx);
   float a;
-  if (vShape.z > 0.5) {
+  if ((flags & 1) != 0) {
     a = clamp((vShape.x - d) / uPx + 0.5, 0.0, 1.0);
   } else {
     float w = max(vShape.y, uPx);
     a = clamp((w * 0.5 - abs(d - vShape.x)) / uPx + 0.5, 0.0, 1.0) * (vShape.y / w);
+  }
+  if ((flags & 2) != 0 && a > 0.0) {
+    // setLineDash's pattern: a whole number of dash and gap pairs, the first dash starting at angle 0.
+    float r = vShape.x;
+    float p = 6.2831853 * r / max(4.0, floor(3.1415927 * r / 3.0 + 0.5));
+    float u = mod(mod(atan(vPx.y, vPx.x), 6.2831853) * r + p * 0.25, p) - p * 0.5;
+    a *= clamp((p * 0.25 - abs(u)) / uPx + 0.5, 0.0, 1.0);
   }
   outColor = vec4(vColor.rgb, 1.0) * vColor.a * a;
 }`;
@@ -362,8 +372,8 @@ interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-const SLOTS = ["below", "hoverBelow", "nodes", "hoverNodes"] as const;
-const UPLOAD_ORDER: readonly Slot[] = ["nodes", "hoverNodes", "below", "hoverBelow"];
+const SLOTS = ["below", "hoverBelow", "nodes", "hoverNodes", "marks", "rings"] as const;
+const UPLOAD_ORDER: readonly Slot[] = ["nodes", "hoverNodes", "rings", "below", "hoverBelow"];
 const CONTEXT: WebGLContextAttributes = {
   alpha: false,
   antialias: false,
@@ -382,7 +392,7 @@ export class TreeGL {
   private quadVao: WebGLVertexArrayObject;
   private edgeVbo: WebGLBuffer | null = null;
   private edgeIdx: Uint32Array[] = [];
-  private lists: Record<Slot, DrawList | null> = { below: null, hoverBelow: null, nodes: null, hoverNodes: null };
+  private lists: Record<Slot, DrawList | null> = { below: null, hoverBelow: null, nodes: null, hoverNodes: null, marks: null, rings: null };
   private textures = new Map<Img, { tex: WebGLTexture; bytes: number; used: number }>();
   private partial = new Map<Img, { tex: WebGLTexture; y: number }>();
   private shown = new Map<string, { img: Img; w: number; h: number }>();
