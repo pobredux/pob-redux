@@ -6011,6 +6011,421 @@ M.list_affixes = function(p)
 	}
 end
 
+local function regexNormKey(line)
+	return tostring(line or ""):gsub("%(%-?[%d%.]+%-%-?[%d%.]+%)", "#"):gsub("%-?%d+%.?%d*", "#"):lower()
+end
+
+local function regexDisplayLine(line, multiTier)
+	local s = tostring(line or ""):gsub("%(%-?[%d%.]+%-%-?[%d%.]+%)", "#")
+	if multiTier then s = s:gsub("%-?%d+%.?%d*", "#") end
+	return s
+end
+
+local function regexFirstMax(line)
+	local lo, hi = tostring(line or ""):match("%((%-?[%d%.]+)%-(%-?[%d%.]+)%)")
+	if hi then return tonumber(hi) or tonumber(lo) or 0 end
+	local n = tostring(line or ""):match("%-?%d+%.?%d*")
+	return tonumber(n) or 0
+end
+
+local function regexExtractNumbers(line)
+	local out = array({})
+	for num in tostring(line or ""):gmatch("%-?%d+%.?%d*") do
+		local v = tonumber(num)
+		if v then out[#out + 1] = v end
+	end
+	return out
+end
+
+local function findCraftBaseByName(baseName, slot)
+	local want = tostring(baseName or ""):lower()
+	local fallbackEntry, fallbackType
+	for _, t in ipairs(data.itemBaseTypeList) do
+		for _, e in ipairs(data.itemBaseLists[t] or {}) do
+			if e.name:lower() == want then
+				if not slot or build.itemsTab:IsItemValidForSlot({ type = e.base.type, base = e.base, baseName = e.name, rarity = "NORMAL" }, slot) then
+					return e, t
+				end
+				if not fallbackEntry then fallbackEntry, fallbackType = e, t end
+			end
+		end
+	end
+	return fallbackEntry, fallbackType
+end
+
+local function firstBaseForSlot(slot)
+	local fallbackEntry, fallbackType
+	for _, t in ipairs(data.itemBaseTypeList) do
+		for _, e in ipairs(data.itemBaseLists[t] or {}) do
+			if build.itemsTab:IsItemValidForSlot({ type = e.base.type, base = e.base, baseName = e.name, rarity = "NORMAL" }, slot) then
+				if t:find(":", 1, true) then return e, t end
+				if not fallbackEntry then fallbackEntry, fallbackType = e, t end
+			end
+		end
+	end
+	return fallbackEntry, fallbackType
+end
+
+M.item_regex_pool = function(p)
+	ensureBuild()
+	p = p or {}
+	local slot = p.slot and itemUtil.resolveSlotName(p.slot) or nil
+	local equippedItem
+	if p.itemId then
+		equippedItem = build.itemsTab.items[tonumber(p.itemId)]
+	elseif slot and build.itemsTab.slots[slot] then
+		local sid = build.itemsTab.slots[slot].selItemId or 0
+		if sid ~= 0 then equippedItem = build.itemsTab.items[sid] end
+	end
+
+	local entry, itemType
+	if p.type and p.baseName then
+		entry, itemType = itemUtil.findBase(p.type, p.baseName)
+	elseif equippedItem and equippedItem.baseName then
+		entry, itemType = findCraftBaseByName(equippedItem.baseName, slot)
+		if not entry and equippedItem.base then
+			entry = { name = equippedItem.baseName, base = equippedItem.base }
+			itemType = equippedItem.base.type or equippedItem.type or ""
+		end
+	elseif slot then
+		entry, itemType = firstBaseForSlot(slot)
+	end
+	if not entry then error("no craftable base found for this slot", 0) end
+
+	local probe = itemUtil.makeCraftedItem(entry, "RARE", "RegexPool")
+	if equippedItem and equippedItem.clusterJewel and equippedItem.clusterJewelSkill then
+		itemUtil.applyClusterChoice(probe, equippedItem.clusterJewelSkill, nil)
+	end
+	probe.itemLevel = 100
+	local defaultIlvl = IS_POE2 and 82 or 86
+	local itemLevel = tonumber(p.itemLevel) or (equippedItem and equippedItem.itemLevel and equippedItem.itemLevel > 0 and equippedItem.itemLevel) or defaultIlvl
+
+	local clusterTags = itemUtil.clusterTags(probe)
+	local byKey = {}
+	local order = {}
+	local seenExplicitModIds = {}
+
+	local function addModToPool(modId, mod, affixType, sourceId, sourceLabel, affixOverride)
+		if not mod or #mod == 0 then return end
+		local so = {}
+		for i, v in ipairs(mod.statOrder or {}) do so[i] = tostring(v) end
+		local key = affixType .. ":" .. sourceId .. ":" .. (mod.group or modId) .. ":" .. table.concat(so, ",")
+		local fam = byKey[key]
+		if not fam then
+			fam = {
+				id = key,
+				affixType = affixType,
+				sourceId = sourceId,
+				source = sourceLabel,
+				group = mod.group or modId,
+				sortOrder = (mod.statOrder and mod.statOrder[1]) or 999999,
+				tiers = {},
+				seenLines = {},
+			}
+			byKey[key] = fam
+			order[#order + 1] = fam
+		end
+		local lines = strArray(mod)
+		local sig = table.concat(lines, "|") .. "@" .. tostring(mod.level or 1)
+		if fam.seenLines[sig] then return end
+		fam.seenLines[sig] = true
+		fam.tiers[#fam.tiers + 1] = {
+			modId = modId,
+			affix = affixOverride or mod.affix or "",
+			level = mod.level or 1,
+			lines = lines,
+			modTags = mod.modTags,
+		}
+	end
+
+	for modId, mod in pairs(probe.affixes or {}) do
+		if (mod.type == "Prefix" or mod.type == "Suffix")
+			and (IS_POE2 or probe.affixes ~= data.itemMods.Item or data.itemMods.Explicit[modId])
+			and probe:GetModSpawnWeight(mod, clusterTags) > 0
+			and #mod > 0
+		then
+			seenExplicitModIds[modId] = true
+			addModToPool(modId, mod, mod.type, "EXPLICIT", "Explicit")
+		end
+	end
+
+	-- Discover extra non-explicit pools from PoB's own modifier & implicit sources for this base.
+	local availableSources = array({})
+	local availableById = {}
+	local function registerSource(id, label, kind, rawId)
+		if availableById[id] then return end
+		local entryInfo = { id = id, label = label, kind = kind, rawId = rawId }
+		availableById[id] = entryInfo
+		availableSources[#availableSources + 1] = { id = id, label = label }
+	end
+
+	if not IS_POE2 and probe.canBeInfluenced then
+		registerSource("INFLUENCED", "Influenced", "influenced")
+	end
+
+	local popupSources = M._modifierSources(probe, false)
+	if type(popupSources) == "table" then
+		for _, s in ipairs(popupSources) do
+			if s.id ~= "PREFIX" and s.id ~= "SUFFIX" and s.id ~= "CUSTOM" then
+				registerSource(s.id, s.label, "popup", s.id)
+			end
+		end
+	end
+
+	local hasCorrupted = false
+	for _, mod in pairs(itemUtil.corruptionMods() or {}) do
+		if mod.type == "Corrupted" and probe:GetModSpawnWeight(mod) > 0 and #mod > 0 then
+			hasCorrupted = true
+			break
+		end
+	end
+	if hasCorrupted then
+		registerSource("CORRUPTED", "Corrupted", "corrupted")
+	end
+
+	local impSources = M._modifierSources(probe, true)
+	if type(impSources) == "table" then
+		for _, s in ipairs(impSources) do
+			if s.id ~= "CUSTOM" and s.id ~= "CORRUPTED" then
+				registerSource("IMP:" .. s.id, s.label, "implicit_popup", s.id)
+			end
+		end
+	end
+
+	local requestedSources = {}
+	local activeSources = array({})
+	if type(p.sources) == "table" then
+		for _, sid in ipairs(p.sources) do
+			if type(sid) == "string" and availableById[sid] and not requestedSources[sid] then
+				requestedSources[sid] = true
+				activeSources[#activeSources + 1] = sid
+			end
+		end
+	end
+
+	local EXPLICIT_INFLUENCES = {
+		{ key = "shaper", name = "Shaper" },
+		{ key = "elder", name = "Elder" },
+		{ key = "adjudicator", name = "Warlord" },
+		{ key = "basilisk", name = "Hunter" },
+		{ key = "crusader", name = "Crusader" },
+		{ key = "eyrie", name = "Redeemer" },
+	}
+
+	for _, sid in ipairs(activeSources) do
+		local src = availableById[sid]
+		if src.kind == "influenced" then
+			for _, inf in ipairs(EXPLICIT_INFLUENCES) do
+				local infProbe = itemUtil.makeCraftedItem(entry, "RARE", "RegexInf")
+				infProbe.itemLevel = 100
+				infProbe[inf.key] = true
+				for modId, mod in pairs(infProbe.affixes or {}) do
+					if not seenExplicitModIds[modId]
+						and (mod.type == "Prefix" or mod.type == "Suffix")
+						and (IS_POE2 or infProbe.affixes ~= data.itemMods.Item or data.itemMods.Explicit[modId])
+						and infProbe:GetModSpawnWeight(mod, clusterTags) > 0
+						and #mod > 0
+					then
+						addModToPool(inf.key .. ":" .. modId, mod, mod.type, "INF:" .. inf.key, inf.name)
+					end
+				end
+			end
+		elseif src.kind == "corrupted" then
+			for modId, mod in pairs(itemUtil.corruptionMods() or {}) do
+				if mod.type == "Corrupted" and probe:GetModSpawnWeight(mod) > 0 and #mod > 0 then
+					addModToPool(modId, mod, "Implicit", "CORRUPTED", "Corrupted")
+				end
+			end
+		elseif src.kind == "popup" then
+			pcall(M._modifierPopup, probe, function(c)
+				for idx, modEntry in ipairs(M._modifierList(c, src.rawId, false) or {}) do
+					local mod = modEntry.mod
+					if mod and #mod > 0 and (src.rawId ~= "DESECRATED" or modEntry.desecratedSpecific) then
+						local aType = (mod.type == "Prefix" or mod.type == "Suffix") and mod.type
+							or (modEntry.affixType == "Prefix" or modEntry.affixType == "Suffix") and modEntry.affixType
+							or "Suffix"
+						local affixName = mod.affix
+						if modEntry.essence and (not affixName or affixName == "" or affixName == "Essences" or affixName == "of the Essence") then
+							affixName = modEntry.essence.name
+						end
+						local modId = src.rawId .. ":" .. tostring(idx) .. ":" .. tostring(mod.group or "")
+						addModToPool(modId, mod, aType, src.id, src.label, affixName)
+					end
+				end
+			end, false)
+		elseif src.kind == "implicit_popup" then
+			pcall(M._modifierPopup, probe, function(c)
+				for idx, modEntry in ipairs(M._modifierList(c, src.rawId, true) or {}) do
+					local mod = modEntry.mod
+					if mod and #mod > 0 then
+						local modId = src.id .. ":" .. tostring(idx) .. ":" .. tostring(mod.group or "")
+						addModToPool(modId, mod, "Implicit", src.id, src.label)
+					end
+				end
+			end, true)
+		end
+	end
+
+	local typeRank = { Prefix = 1, Suffix = 2, Implicit = 3 }
+	table.sort(order, function(a, b)
+		if a.affixType ~= b.affixType then return (typeRank[a.affixType] or 9) < (typeRank[b.affixType] or 9) end
+		local aExp = a.sourceId == "EXPLICIT"
+		local bExp = b.sourceId == "EXPLICIT"
+		if aExp ~= bExp then return aExp end
+		if a.sortOrder ~= b.sortOrder then return a.sortOrder < b.sortOrder end
+		if a.source ~= b.source then return a.source < b.source end
+		return a.group < b.group
+	end)
+
+	local families = array({})
+	local modToFamily = {}
+	local singleLineIndex = {}
+	local multiLineIndex = {}
+	for _, fam in ipairs(order) do
+		table.sort(fam.tiers, function(a, b)
+			if a.level ~= b.level then return a.level > b.level end
+			local ma, mb = regexFirstMax(a.lines[1]), regexFirstMax(b.lines[1])
+			if ma ~= mb then return ma > mb end
+			return a.modId > b.modId
+		end)
+		local multiTier = #fam.tiers > 1
+		local top = fam.tiers[1]
+		local normLines = array({})
+		for _, l in ipairs(top.lines) do
+			normLines[#normLines + 1] = regexDisplayLine(l, multiTier)
+		end
+		local tiersOut = array({})
+		for idx, t in ipairs(fam.tiers) do
+			tiersOut[#tiersOut + 1] = {
+				modId = t.modId,
+				tier = idx,
+				affix = t.affix,
+				level = t.level,
+				lines = t.lines,
+			}
+			modToFamily[t.modId] = { familyId = fam.id, tier = idx }
+		end
+		local outFam = {
+			id = fam.id,
+			affixType = fam.affixType,
+			source = fam.source,
+			group = fam.group,
+			template = table.concat(normLines, " / "),
+			lines = normLines,
+			tags = strArray(top.modTags or {}),
+			tiers = tiersOut,
+		}
+		families[#families + 1] = outFam
+		if #top.lines == 1 then
+			local nk = regexNormKey(top.lines[1])
+			if not singleLineIndex[nk] then singleLineIndex[nk] = outFam end
+		else
+			for _, l in ipairs(top.lines) do
+				local nk = regexNormKey(l)
+				if not multiLineIndex[nk] then multiLineIndex[nk] = outFam end
+			end
+		end
+	end
+
+	local implicits = array({})
+	if entry.base and entry.base.implicit then
+		for line in entry.base.implicit:gmatch("[^\n]+") do
+			if line:match("%S") then implicits[#implicits + 1] = line end
+		end
+	end
+
+	local equippedOut = null
+	if equippedItem then
+		local matchedMods = array({})
+		local seenFam = {}
+		if equippedItem.crafted and equippedItem.affixes then
+			for _, tbl in ipairs({ "prefixes", "suffixes" }) do
+				for _, slotMod in ipairs(equippedItem[tbl] or {}) do
+					if slotMod.modId and slotMod.modId ~= "None" and modToFamily[slotMod.modId] then
+						local info = modToFamily[slotMod.modId]
+						local modObj = equippedItem.affixes[slotMod.modId]
+						local rendered = modObj and M._affix.render(modObj, slotMod.range or 0.5) or slotMod.modId
+						seenFam[info.familyId] = true
+						matchedMods[#matchedMods + 1] = {
+							line = rendered,
+							familyId = info.familyId,
+							modId = slotMod.modId,
+							tier = info.tier,
+							values = regexExtractNumbers(rendered),
+						}
+					end
+				end
+			end
+		end
+		local function scanEquippedLines(lineList, includeUnmatched)
+			for _, ml in ipairs(lineList or {}) do
+				local text = ml.line or ""
+				if text ~= "" then
+					local nk = regexNormKey(text)
+					local fam = singleLineIndex[nk] or multiLineIndex[nk]
+					if fam and not seenFam[fam.id] then
+						seenFam[fam.id] = true
+						local vals = regexExtractNumbers(text)
+						local matchedModId, matchedTier = null, null
+						if #vals > 0 then
+							for _, t in ipairs(fam.tiers) do
+								local lo, hi = (t.lines[1] or ""):match("%((%-?[%d%.]+)%-(%-?[%d%.]+)%)")
+								if lo and hi then
+									local nlo, nhi = tonumber(lo), tonumber(hi)
+									if nlo and nhi and vals[1] >= nlo and vals[1] <= nhi then
+										matchedModId, matchedTier = t.modId, t.tier
+										break
+									end
+								end
+							end
+						end
+						matchedMods[#matchedMods + 1] = {
+							line = text,
+							familyId = fam.id,
+							modId = matchedModId,
+							tier = matchedTier,
+							values = vals,
+						}
+					elseif not fam and includeUnmatched then
+						matchedMods[#matchedMods + 1] = {
+							line = text,
+							familyId = null,
+							modId = null,
+							tier = null,
+							values = regexExtractNumbers(text),
+						}
+					end
+				end
+			end
+		end
+		scanEquippedLines(equippedItem.explicitModLines, true)
+		scanEquippedLines(equippedItem.implicitModLines, false)
+		equippedOut = {
+			itemId = equippedItem.id,
+			name = equippedItem.name or "",
+			rarity = equippedItem.rarity or "NORMAL",
+			baseName = equippedItem.baseName or "",
+			itemLevel = equippedItem.itemLevel and equippedItem.itemLevel > 0 and equippedItem.itemLevel or null,
+			raw = equippedItem.raw or "",
+			mods = matchedMods,
+		}
+	end
+
+	return {
+		game = IS_POE2 and "poe2" or "poe1",
+		baseName = entry.name,
+		itemType = itemType or (entry.base and entry.base.type) or "",
+		itemClass = (entry.base and entry.base.type) or "",
+		itemLevel = itemLevel,
+		magicOnly = itemUtil.magicAtMost(entry.base) and true or false,
+		availableSources = availableSources,
+		activeSources = activeSources,
+		implicits = implicits,
+		families = families,
+		equipped = equippedOut,
+	}
+end
+
 -- Resolve one requested affix to a mod id: an exact id, a family name
 -- (Strength, IncreasedLife, LocalIncreasedPhysicalDamagePercent), or a
 -- substring of the mod text. Family and text matches take the best tier the

@@ -211,7 +211,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
 - Column 1, Equipment: every slot with a picker; the magnifier is **Buy similar**; right-click a slot
-  for Add unique, Add template, Craft item… and Remove from slot. Sub-tabs Squire (PoE2) and
+  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. **Create regex…**
+  opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
+  live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
+  pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
+  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2) and
   Wickerman appear only when the build uses them. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
 - Column 2, Items in build: **Equip**, **Edit**, delete.

@@ -1670,6 +1670,60 @@ export interface ItemAffixes {
   suffixes: AffixSlot[];
 }
 
+export interface ItemRegexTier {
+  modId: string;
+  tier: number;
+  affix: string;
+  level: number;
+  lines: string[];
+}
+
+export interface ItemRegexSource {
+  id: string;
+  label: string;
+}
+
+export interface ItemRegexFamily {
+  id: string;
+  affixType: "Prefix" | "Suffix" | "Implicit";
+  source: string;
+  group: string;
+  template: string;
+  lines: string[];
+  tags: string[];
+  tiers: ItemRegexTier[];
+}
+
+export interface ItemRegexEquippedMod {
+  line: string;
+  familyId: string | null;
+  modId: string | null;
+  tier: number | null;
+  values: number[];
+}
+
+export interface ItemRegexPool {
+  game: "poe1" | "poe2";
+  baseName: string;
+  itemType: string;
+  itemClass: string;
+  itemLevel: number;
+  magicOnly: boolean;
+  availableSources: ItemRegexSource[];
+  activeSources: string[];
+  implicits: string[];
+  families: ItemRegexFamily[];
+  equipped: {
+    itemId: number;
+    name: string;
+    rarity: string;
+    baseName: string;
+    itemLevel: number | null;
+    raw: string;
+    mods: ItemRegexEquippedMod[];
+  } | null;
+}
+
 export interface RuneOption {
   name: string;
   label: string | null;
@@ -2297,6 +2351,8 @@ export const engine = {
   setWeaponSet: (set: 1 | 2) => call<SlotsResponse>("set_weapon_set", { set }),
   /** With `slot`, only bases that fit it; `noRare` lists types PoB crafts as Magic at most (flasks, charms). */
   craftBases: (slot?: string) => call<{ types: string[]; bases: Record<string, CraftBase[]>; noRare: string[] }>("craft_bases", slot ? { slot } : undefined),
+  itemRegexPool: (opts: { slot?: string; itemId?: number; type?: string; baseName?: string; itemLevel?: number; sources?: string[] }) =>
+    call<ItemRegexPool>("item_regex_pool", opts),
   craftItem: (opts: { type: string; baseName: string; rarity?: string; title?: string; equip?: boolean; slotName?: string }) =>
     call<{ ok: boolean; itemId: number; name: string; crafted: boolean }>("craft_item", opts),
   itemAffixes: (itemId: number) => call<ItemAffixes>("item_affixes", { itemId }),
