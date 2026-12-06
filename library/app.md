@@ -18,7 +18,9 @@ macOS.
   shows the account name. Clicking it then shows how many days are left before you must sign in
   again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
-  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, the main-skill switcher
+  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
+  build** (also in Search; asks first if there are unsaved changes, then opens the Builds tab with
+  a blank build; the next start does not reopen a closed build), the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
@@ -105,13 +107,20 @@ the tree.
   Import Code for Path of Building and paste it under **Import**. "PoB builds":
   the same folders the original PoB uses (Documents/Path of Building (PoE2)/Builds and
   Documents/Path of Building/Builds), one entry per folder (hover for new build here, rename,
-  delete when empty); the icons in its heading are new folder, show in folder (its tooltip shows
+  delete when empty; right-click for the same plus show in folder); the icons in its heading are new folder, show in folder (its tooltip shows
   the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
   **All .build files**, the game's own planner files, with show in folder, choose folder and
   reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
 - Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
   build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
-  to folder and delete. "Unsaved session" offers the last session's build with **Restore**. Build
+  to folder and delete. A folder lists its subfolders first, with a build count: click one to
+  expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
+  Expanded folders are remembered. While a filter is on, only folders with matches show, already
+  expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
+  Right-click a build for Open build, Show in folder, Rename, Move to folder and Delete.
+  Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
+  folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
+  unsaved changes, with **Restore**, until another build is edited. Build
   Planner files are grouped by author; the person icon on a group sets the author on all of them.
   A league under "Characters" lists its characters (class art, name, ascendancy, level); click
   one to see it on the right, double-click or Enter imports it as a new build.
@@ -122,7 +131,7 @@ the tree.
   file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
-  rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
+  **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
   to the game's Build Planner. **Show** under "Current build" returns to it.
 - A build imported from the signed-in account remembers its character. The current build's

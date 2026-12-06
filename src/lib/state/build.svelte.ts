@@ -30,6 +30,16 @@ export function autosaveKey() {
 }
 
 type Snapshot = { xml: string; name: string; file: string | null; fileModified: number | null; unsaved: boolean };
+/** `closed`: the user closed this build, so the next start does not reopen it; the Builds tab still offers it. */
+export type StoredSnapshot = Partial<Snapshot> & { at?: number; closed?: boolean };
+
+export function readSnapshot(): StoredSnapshot | null {
+  try {
+    return JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
+  } catch {
+    return null;
+  }
+}
 
 export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "optimise" | "compare" | "import";
 
@@ -118,11 +128,16 @@ class BuildStore {
     this.autosaveTimer = setTimeout(() => void this.autosave(), 3_000);
   }
 
-  private blankAt: { generation: number; rev: number } | null = null;
+  private blankAt = $state<{ generation: number; rev: number } | null>(null);
 
   /** Boot's blank fallback is not autosaved until it changes, so an untouched start greets the user again. */
   markBlank(blank: boolean) {
     this.blankAt = blank && this.info ? { generation: this.info.generation, rev: this.info.rev } : null;
+  }
+
+  /** The untouched blank from boot or from closing a build: nothing to close or save. */
+  get blank() {
+    return !!this.blankAt && this.info?.generation === this.blankAt.generation && this.info.rev === this.blankAt.rev;
   }
 
   private async autosave(saved?: SavedBuildFile) {
@@ -154,11 +169,8 @@ class BuildStore {
    * is nothing to reopen or the snapshot no longer loads.
    */
   async reopenLast(): Promise<boolean> {
-    let saved: Partial<Snapshot> | null = null;
-    try {
-      saved = JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
-    } catch {}
-    if (!saved?.xml) return false;
+    const saved = readSnapshot();
+    if (!saved?.xml || saved.closed) return false;
     try {
       await engine.loadBuildXml(saved.xml, saved.name, saved.file ?? undefined, {
         fileModified: saved.fileModified,
@@ -172,6 +184,44 @@ class BuildStore {
       this.error = m.app_reopen_failed({ build: saved.name ? `"${saved.name}"` : m.app_recover_build_fallback(), reason });
       return false;
     }
+  }
+
+  /** The Builds tab's Restore: the snapshot reopens with its file and unsaved state, as at startup. */
+  async restoreSnapshot() {
+    const saved = readSnapshot();
+    const xml = saved?.xml;
+    if (!saved || !xml) return undefined;
+    const r = await this.run(() =>
+      engine.loadBuildXml(xml, saved.name, saved.file ?? undefined, { fileModified: saved.fileModified, unsaved: saved.unsaved }),
+    );
+    if (r) {
+      this.newBuildFolder = null;
+      this.view = "overview";
+      // Clears the closed mark now, so quitting within the autosave delay still reopens it next time.
+      void this.autosave();
+    }
+    return r;
+  }
+
+  /** Put a blank build in its place. Unsaved work stays in the snapshot, marked closed, for the Builds tab to restore. */
+  async close() {
+    const info = this.info;
+    if (!info) return undefined;
+    clearTimeout(this.autosaveTimer);
+    const key = autosaveKey();
+    const r = await this.run(async () => {
+      const { xml, fileModified, unsaved } = await engine.saveBuildXml();
+      if (unsaved) {
+        const snapshot: StoredSnapshot = { xml, name: info.name, file: info.file ?? null, fileModified, unsaved, closed: true, at: Date.now() };
+        localStorage.setItem(key, JSON.stringify(snapshot));
+      } else localStorage.removeItem(key);
+      return engine.newBuild();
+    });
+    if (!r) return undefined;
+    this.lastAutosave = null;
+    this.newBuildFolder = null;
+    this.markBlank(true);
+    return r;
   }
 
   /** The build summary only, for the popped-out assistant: no views, no autosave. */

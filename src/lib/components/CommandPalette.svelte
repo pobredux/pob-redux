@@ -3,6 +3,7 @@
   import { tick } from "svelte";
   import { engine, listBuilds, type BuildEntry, type ConfigOption, type ItemInfo } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
+  import { app } from "$lib/state/app.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
   import { goTo as show } from "$lib/state/tabs.svelte";
   import { chat } from "$lib/state/chat.svelte";
@@ -103,6 +104,7 @@
         { id: "undo", group: g, label: m.palette_undo(), keys: "Mod+Z", run: () => build.undo() },
         { id: "redo", group: g, label: m.palette_redo(), keys: "Mod+Y", run: () => build.redo() },
       );
+      if (!build.blank) list.push({ id: "close", group: g, label: m.palette_close_build(), run: () => app.closeBuild() });
     }
     if (characterSync.available) {
       list.push({

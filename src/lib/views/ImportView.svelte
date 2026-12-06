@@ -40,7 +40,7 @@
     type MaxrollPobLink,
   } from "$lib/engine.svelte";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
-  import { build, autosaveKey } from "$lib/state/build.svelte";
+  import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
@@ -48,6 +48,8 @@
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
+  import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
@@ -205,12 +207,10 @@
     } catch {}
   }
 
-  let autosave = $state<{ name: string; file: string | null; at: number; xml: string } | null>(null);
-  try {
-    autosave = JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
-  } catch {
-    autosave = null;
-  }
+  let autosave = $derived.by(() => {
+    void build.info?.generation;
+    return readSnapshot();
+  });
 
   const ascendByKey = $derived.by(() => {
     const map = new Map<string, { cls: string; asc: string }>();
@@ -309,6 +309,47 @@
   const showFolderCol = $derived(activeSource === "all" || activeSource === "recent");
   const rootName = $derived(paths?.builds_dir.split(/[\\/]/).filter(Boolean).pop() || m.import_top_level_group());
   const folderLabel = (f: string) => (f === "" ? rootName : f);
+  const folderName = (f: string) => (f === "" ? rootName : f.slice(f.lastIndexOf("/") + 1));
+  const parentFolder = (f: string) => f.slice(0, Math.max(0, f.lastIndexOf("/")));
+
+  const EXPANDED_KEY = "pob-redux:builds-expanded";
+  let expanded = $state<Set<string>>(new Set());
+  try {
+    expanded = new Set(JSON.parse(localStorage.getItem(EXPANDED_KEY) ?? "[]"));
+  } catch {}
+  function toggleFolder(f: string, open = !expanded.has(f)) {
+    const next = new Set(expanded);
+    open ? next.add(f) : next.delete(f);
+    expanded = next;
+    try {
+      localStorage.setItem(EXPANDED_KEY, JSON.stringify([...next]));
+    } catch {}
+  }
+
+  type DirRow = { kind: "folder"; path: string; depth: number; count: number; open: boolean } | { kind: "build"; b: BuildEntry; depth: number };
+  // A filter opens every folder with a match, so it searches the whole tree below the open folder.
+  const dirRows = $derived.by(() => {
+    if (!activeSource.startsWith("dir:")) return [];
+    const rows: DirRow[] = [];
+    const walk = (dir: string, depth: number) => {
+      for (const f of folderList) {
+        if (f === "" || parentFolder(f) !== dir) continue;
+        const count = visible.filter((b) => inFolder(b.folder, f)).length;
+        if (filtering && count === 0) continue;
+        const open = filtering || expanded.has(f);
+        rows.push({ kind: "folder", path: f, depth, count, open });
+        if (open) walk(f, depth + 1);
+      }
+      for (const b of visible) if (b.folder === dir) rows.push({ kind: "build", b, depth });
+    };
+    walk(activeSource.slice(4), 0);
+    return rows;
+  });
+  const crumbs = $derived.by(() => {
+    if (!activeSource.startsWith("dir:")) return [];
+    const parts = activeSource.slice(4).split("/").filter(Boolean);
+    return ["", ...parts.map((_, i) => parts.slice(0, i + 1).join("/"))];
+  });
 
   // GGG Build Planner (*.build) files
   let gameBuilds = $state<GameBuildList | null>(null);
@@ -504,6 +545,76 @@
       build.error = String(e);
     }
   }
+
+  let renameWhere = $state<"nav" | "list">("nav");
+  function beginRenameFolder(f: string, where: "nav" | "list") {
+    renamingFolder = f;
+    renameWhere = where;
+    folderRenameDraft = f.split("/").pop() ?? f;
+  }
+
+  const folderFull = (f: string) => folderCount(f) > 0 || folders.some((x) => parentFolder(x) === f);
+
+  function folderPath(f: string) {
+    const root = paths?.builds_dir ?? "";
+    const sep = root.includes("\\") ? "\\" : "/";
+    return f ? `${root}${sep}${f.replaceAll("/", sep)}` : root;
+  }
+
+  async function askDeleteFolder(f: string) {
+    const ok = await confirm.ask({
+      title: m.builds_folder_delete_title(),
+      message: m.builds_folder_delete_message({ folder: folderName(f) }),
+      ok: m.common_delete(),
+      cancel: m.common_cancel(),
+    });
+    if (ok) await commitDeleteFolder(f);
+  }
+
+  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry };
+  let ctx = $state<({ x: number; y: number } & CtxTarget) | null>(null);
+
+  function openCtx(e: MouseEvent, target: CtxTarget) {
+    e.preventDefault();
+    let { clientX: x, clientY: y } = e;
+    // The menu key and Shift+F10 open it with no pointer position.
+    if (!x && !y) {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      x = r.left + 24;
+      y = r.bottom;
+    }
+    if (target.kind === "build") select(target.b.path);
+    ctx = { x, y, ...target };
+  }
+
+  const ctxItems = $derived.by((): MenuItem[] => {
+    const c = ctx;
+    if (!c) return [];
+    if (c.kind === "build") {
+      const b = c.b;
+      return [
+        { label: m.builds_open(), disabled: build.busy > 0, onclick: () => void openBuild(b) },
+        { label: m.import_show_folder(), onclick: () => reveal(b.path) },
+        { label: m.common_rename(), separator: true, onclick: () => startAct(b, "rename") },
+        { label: m.import_move_title(), onclick: () => startAct(b, "move") },
+        { label: m.common_delete(), danger: true, onclick: () => startAct(b, "delete") },
+      ];
+    }
+    const f = c.path;
+    const items: MenuItem[] = [];
+    if (c.where === "list") items.push({ label: m.builds_folder_open(), onclick: () => pickSource(`dir:${f}`) });
+    items.push(
+      { label: m.import_new_build(), disabled: build.busy > 0, onclick: () => newBuild(f || undefined) },
+      { label: m.import_show_folder(), disabled: !paths, onclick: () => reveal(folderPath(f)) },
+    );
+    if (f) {
+      items.push(
+        { label: m.common_rename(), separator: true, onclick: () => beginRenameFolder(f, c.where) },
+        { label: m.common_delete(), danger: true, disabled: folderFull(f), onclick: () => void askDeleteFolder(f) },
+      );
+    }
+    return items;
+  });
 
   async function commitDeleteFolder(folder: string) {
     confirmFolder = null;
@@ -1052,9 +1163,7 @@
   }
 
   async function restoreAutosave() {
-    if (!autosave) return;
-    await build.loadXml(autosave.xml, autosave.name);
-    say(m.import_autosave_restored());
+    if (await build.restoreSnapshot()) build.say(m.import_autosave_restored());
   }
 
   function fmtDate(t: number) {
@@ -1157,15 +1266,58 @@
   </div>
 {/snippet}
 
-{#snippet buildRow(b: BuildEntry)}
+{#snippet folderRow(f: string, depth: number, count: number, open: boolean)}
+  <div class="row dirrow" style:--depth={depth}>
+    {#if renamingFolder === f && renameWhere === "list"}
+      <!-- svelte-ignore a11y_autofocus -->
+      <input
+        class="input"
+        aria-label={m.import_folder_rename_title()}
+        bind:value={folderRenameDraft}
+        autofocus
+        onblur={() => commitRenameFolder(f)}
+        onkeydown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          if (e.key === "Escape") (renamingFolder = null);
+        }}
+      />
+    {:else}
+      <button
+        class="name"
+        aria-expanded={open}
+        title={m.builds_folder_hint()}
+        onclick={() => toggleFolder(f)}
+        ondblclick={() => pickSource(`dir:${f}`)}
+        oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "list" })}
+        onkeydown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            pickSource(`dir:${f}`);
+          } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            toggleFolder(f, e.key === "ArrowRight");
+          }
+        }}
+      >
+        <span class="caret" class:open>▸</span>
+        <Icon name={open ? "folder-open" : "folder"} size={16} />
+        <span class="nname"><span class="ntrunc">{folderName(f)}</span></span>
+        <span class="num dim fcount">{count}</span>
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet buildRow(b: BuildEntry, depth = 0)}
   {@const w = whoOf(b.class_name, b.ascend_class_name)}
-  <div class="row" class:sel={selPath === b.path}>
+  <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
     <button
       class="name"
       aria-pressed={selPath === b.path}
       title={m.builds_open_hint()}
       onclick={() => select(b.path)}
       ondblclick={() => openBuild(b)}
+      oncontextmenu={(e) => openCtx(e, { kind: "build", b })}
       onkeydown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -1331,7 +1483,7 @@
         {#each folderList as f (f)}
           {@const id = `dir:${f}`}
           <div class="frow" style:--depth={f === "" ? 0 : f.split("/").length}>
-            {#if renamingFolder === f}
+            {#if renamingFolder === f && renameWhere === "nav"}
               <!-- svelte-ignore a11y_autofocus -->
               <input
                 class="input fdraft"
@@ -1345,7 +1497,13 @@
                 }}
               />
             {:else}
-              <button class="nav" class:on={activeSource === id} aria-current={activeSource === id ? "true" : undefined} onclick={() => pickSource(id)}>
+              <button
+                class="nav"
+                class:on={activeSource === id}
+                aria-current={activeSource === id ? "true" : undefined}
+                onclick={() => pickSource(id)}
+                oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "nav" })}
+              >
                 <span class="nlabel"><Icon name={activeSource === id ? "folder-open" : "folder"} size={13} /><span class="ftext">{f === "" ? rootName : f.split("/").pop()}</span></span>
                 <span class="num ncount">{inDirCount(f)}</span>
               </button>
@@ -1360,16 +1518,13 @@
                       class="ibtn"
                       title={m.import_folder_rename_title()}
                       aria-label={m.import_folder_rename_title()}
-                      onclick={() => {
-                        renamingFolder = f;
-                        folderRenameDraft = f.split("/").pop() ?? f;
-                      }}><Icon name="pencil" size={13} /></button
+                      onclick={() => beginRenameFolder(f, "nav")}><Icon name="pencil" size={13} /></button
                     >
                     <button
                       class="ibtn"
-                      title={folderCount(f) ? m.import_folder_not_empty() : m.import_folder_delete_title()}
+                      title={folderFull(f) ? m.import_folder_not_empty() : m.import_folder_delete_title()}
                       aria-label={m.import_folder_delete_title()}
-                      disabled={folderCount(f) > 0}
+                      disabled={folderFull(f)}
                       onclick={() => (confirmFolder = f)}><Icon name="trash" size={13} /></button
                     >
                   {/if}
@@ -1442,7 +1597,20 @@
 
     <section class="main" aria-label={sourceTitle}>
       <div class="mbar">
-        <span class="mtitle2">{sourceTitle}</span>
+        {#if crumbs.length > 1}
+          <nav class="crumbs" aria-label={m.builds_folder_path()}>
+            {#each crumbs as c, i (c)}
+              {#if i > 0}<span class="csep" aria-hidden="true">/</span>{/if}
+              {#if i < crumbs.length - 1}
+                <button class="crumb" onclick={() => pickSource(`dir:${c}`)}>{folderName(c)}</button>
+              {:else}
+                <span class="mtitle2" aria-current="page">{folderName(c)}</span>
+              {/if}
+            {/each}
+          </nav>
+        {:else}
+          <span class="mtitle2">{sourceTitle}</span>
+        {/if}
         <span class="num count">{sourceCount}</span>
         {#if filtering}<button class="btn sm ghost" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
         <span class="grow"></span>
@@ -1480,7 +1648,7 @@
             </div>
           </div>
         {/if}
-        {#if autosave && autosave.name !== build.info?.name}
+        {#if autosave?.xml && autosave.at && (autosave.closed || autosave.name !== build.info?.name)}
           <div class="recover">
             <span>{m.import_autosave()} <b>{autosave.name}</b>, {fmtTime(autosave.at)}</span>
             <span class="acts2">
@@ -1577,12 +1745,16 @@
             {#each allItems as it (it.path)}
               {#if it.kind === "pob"}{@render buildRow(it.b)}{:else}{@render plannerRow(it.gb, true)}{/if}
             {/each}
+          {:else if crumbs.length}
+            {#each dirRows as r (r.kind === "folder" ? `dir:${r.path}` : r.b.path)}
+              {#if r.kind === "folder"}{@render folderRow(r.path, r.depth, r.count, r.open)}{:else}{@render buildRow(r.b, r.depth)}{/if}
+            {/each}
           {:else}
             {#each listed as b (b.path)}
               {@render buildRow(b)}
             {/each}
           {/if}
-          {#if sourceCount === 0}
+          {#if crumbs.length ? dirRows.length === 0 : sourceCount === 0}
             <div class="empty">
               <span>{filtering ? m.builds_no_match() : activeSource.startsWith("dir:") ? m.import_empty_folder() : m.import_no_builds()}</span>
               {#if filtering}
@@ -1806,6 +1978,9 @@
               {#if build.info.unsaved}<span class="unsaved">{m.import_unsaved()}</span>{/if}
             </span>
           </div>
+          {#if !build.blank}
+            <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
+          {/if}
         </div>
         {#if openStats}{@render statGrid(openStats)}{/if}
         {#if characterSync.done}
@@ -1979,6 +2154,16 @@
     </div>
   {/if}
 </div>
+
+{#if ctx}
+  <ContextMenu
+    x={ctx.x}
+    y={ctx.y}
+    label={ctx.kind === "build" ? m.builds_build_menu() : m.builds_folder_menu()}
+    items={ctxItems}
+    onclose={() => (ctx = null)}
+  />
+{/if}
 
 <style>
   .page {
@@ -2362,11 +2547,51 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px;
+    padding: 6px 12px 6px calc(12px + var(--depth, 0) * 22px);
     color: var(--fg-1);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
     font-size: var(--fs-sm);
+  }
+  .dirrow .name {
+    gap: 8px;
+  }
+  .dirrow .input {
+    flex: 1;
+    margin: 4px 0 4px calc(12px + var(--depth, 0) * 22px);
+  }
+  .fcount {
+    font-size: var(--fs-xs);
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin-left: -4px;
+  }
+  .crumbs .mtitle2 {
+    padding: 2px 4px;
+  }
+  .crumb {
+    appearance: none;
+    flex: none;
+    border: 0;
+    border-radius: var(--r-1);
+    background: none;
+    padding: 2px 4px;
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-md);
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .crumb:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .csep {
+    color: var(--fg-3);
   }
   .row:hover .name,
   .row.sel .name {

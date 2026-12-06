@@ -12,6 +12,7 @@
   import SkillSwitcher from "./SkillSwitcher.svelte";
   import { engine, type BreakdownSection } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { app } from "$lib/state/app.svelte";
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
   import { statLabelText } from "$lib/pob-labels";
   import { parsePobText, stripPobText } from "$lib/pobtext";
@@ -144,6 +145,7 @@
         ]
       : []),
     { label: m.sidebar_rename_build(), separator: loadouts.loadouts.length > 0, onclick: () => (nameEdit = info?.name ?? "") },
+    { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
   ]);
 
   // Click the build name to rename it; Enter or blur commits, Escape cancels.
