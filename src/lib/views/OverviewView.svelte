@@ -42,26 +42,52 @@
   let summary = $state<BuildSummary | null>(null);
   let sanity = $state<SanityCheck | null>(null);
   let slots = $state<SlotInfo[]>([]);
+  let useSecondWeaponSet = $state(false);
   let items = $state<ItemInfo[]>([]);
   let stats = $state<Record<string, number>>({});
   let model = $state<TreeModel | null>(null);
   let ascOpen = $state(false);
   let loadedKey = "";
+  let loadSeq = 0;
 
   $effect(() => {
     const key = `${build.info?.generation}:${build.rev}`;
     if (!build.loaded || key === loadedKey) return;
     loadedKey = key;
-    Promise.all([engine.buildSummary(), engine.sanityCheck(), engine.listSlots(), engine.getItems(), engine.getStats(FIELDS)])
-      .then(([s, c, l, i, st]) => {
-        summary = s;
-        sanity = c;
-        slots = l.slots;
-        items = i.items;
-        stats = Object.fromEntries(Object.entries(st.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>;
-      })
-      .catch(() => {});
+    const seq = ++loadSeq;
+    engine.getStats(FIELDS).then((st) => {
+      if (seq === loadSeq) stats = Object.fromEntries(Object.entries(st.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+    }).catch(() => {});
+    Promise.all([engine.listSlots(), engine.getItems()]).then(([l, i]) => {
+      if (seq !== loadSeq) return;
+      slots = l.slots;
+      useSecondWeaponSet = l.useSecondWeaponSet;
+      items = i.items;
+    }).catch(() => {});
+    engine.buildSummary().then((s) => {
+      if (seq === loadSeq) summary = s;
+    }).catch(() => {});
+    engine.sanityCheck().then((c) => {
+      if (seq === loadSeq) sanity = c;
+    }).catch(() => {});
   });
+
+  async function swapWeaponSet(set: 1 | 2) {
+    const prevSet = useSecondWeaponSet;
+    const prevSlots = slots;
+    useSecondWeaponSet = set === 2;
+    slots = slots.map((s) => (s.weaponSet === 1 || s.weaponSet === 2 ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s));
+    const res = await build.run(async () => {
+      const r = await engine.setWeaponSet(set);
+      slots = r.slots;
+      useSecondWeaponSet = r.useSecondWeaponSet;
+      return r;
+    });
+    if (!res) {
+      useSecondWeaponSet = prevSet;
+      slots = prevSlots;
+    }
+  }
 
   $effect(() => {
     const v = build.tree?.treeVersion;
@@ -390,6 +416,10 @@
           groups={build.skills?.socketGroups ?? []}
           selectedItem={null}
           legend={false}
+          framed
+          weaponSet={useSecondWeaponSet ? 2 : 1}
+          weaponSetDisabled={build.busy > 0}
+          onweaponset={swapWeaponSet}
           onselect={(id) => go("items", { view: "items", item: id })}
           onitemhover={(e, id) => showTip(e, () => engine.itemTooltip({ itemId: id }))}
           ongemhover={(e, g, i) => showTip(e, () => engine.gemTooltip(g, i))}

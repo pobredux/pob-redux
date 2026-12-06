@@ -44,6 +44,7 @@ export function tooltipArtSize(naturalWidth: number, naturalHeight: number) {
 }
 
 const maps = new Map<Game, Promise<ArtMap | null>>();
+const loadedMaps = new Map<Game, ArtMap>();
 
 function artMap(game: Game): Promise<ArtMap | null> {
   let pending = maps.get(game);
@@ -53,7 +54,8 @@ function artMap(game: Game): Promise<ArtMap | null> {
       .catch(() => null);
     maps.set(game, pending);
     pending.then((map) => {
-      if (!map) maps.delete(game);
+      if (map) loadedMaps.set(game, map);
+      else maps.delete(game);
     });
   }
   return pending;
@@ -85,6 +87,13 @@ export function recipeArt(game: Game, word: string): Promise<{ name: string; url
     recipes.set(key, pending);
   }
   return pending;
+}
+
+export function cachedItemArtUrl(item: ArtItem, supportGem = false): string | null | undefined {
+  const map = loadedMaps.get(item.game);
+  if (!map) return undefined;
+  const path = artPath(map, item, supportGem);
+  return path ? artUrl(map, path) : null;
 }
 
 export async function itemArtUrl(item: ArtItem, supportGem = false): Promise<string | null> {

@@ -22,6 +22,82 @@ export function equipmentArea(slot: string): string | undefined {
   return EQUIPMENT_LAYOUT[slot.replace(/ Swap$/, "")];
 }
 
+export interface PanelRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface PanelLayout {
+  width: number;
+  height: number;
+  ring3Frame: PanelRect;
+  weaponSwaps: [PanelRect, PanelRect];
+  slots: Record<string, PanelRect>;
+}
+
+export const PANEL_LAYOUT: Record<"poe1" | "poe2", PanelLayout> = {
+  poe1: {
+    width: 1310,
+    height: 977,
+    ring3Frame: { x: 384, y: 243, w: 122, h: 119 },
+    weaponSwaps: [
+      { x: 180, y: 12, w: 116, h: 50 },
+      { x: 1006, y: 12, w: 116, h: 50 },
+    ],
+    slots: {
+      "Weapon 1": { x: 134, y: 67, w: 209, h: 417 },
+      Helmet: { x: 547, y: 41, w: 209, h: 207 },
+      "Weapon 2": { x: 960, y: 67, w: 209, h: 417 },
+      "Ring 3": { x: 393, y: 252, w: 104, h: 101 },
+      Amulet: { x: 806, y: 252, w: 104, h: 101 },
+      "Ring 1": { x: 393, y: 382, w: 104, h: 102 },
+      "Body Armour": { x: 547, y: 277, w: 209, h: 312 },
+      "Ring 2": { x: 806, y: 382, w: 104, h: 102 },
+      Gloves: { x: 288, y: 513, w: 209, h: 207 },
+      Belt: { x: 547, y: 619, w: 209, h: 101 },
+      Boots: { x: 806, y: 513, w: 209, h: 207 },
+      "Flask 1": { x: 395, y: 749, w: 104, h: 206 },
+      "Flask 2": { x: 503, y: 749, w: 102, h: 206 },
+      "Flask 3": { x: 609, y: 749, w: 101, h: 206 },
+      "Flask 4": { x: 714, y: 749, w: 101, h: 206 },
+      "Flask 5": { x: 820, y: 749, w: 103, h: 206 },
+    },
+  },
+  poe2: {
+    width: 1310,
+    height: 978,
+    ring3Frame: { x: 387, y: 242, w: 122, h: 122 },
+    weaponSwaps: [
+      { x: 171, y: 20, w: 142, h: 43 },
+      { x: 997, y: 20, w: 142, h: 43 },
+    ],
+    slots: {
+      "Weapon 1": { x: 138, y: 67, w: 208, h: 418 },
+      Helmet: { x: 551, y: 41, w: 208, h: 208 },
+      "Weapon 2": { x: 964, y: 67, w: 208, h: 418 },
+      "Ring 3": { x: 397, y: 252, w: 103, h: 102 },
+      Amulet: { x: 810, y: 252, w: 103, h: 102 },
+      "Ring 1": { x: 397, y: 383, w: 103, h: 102 },
+      "Body Armour": { x: 551, y: 278, w: 208, h: 313 },
+      "Ring 2": { x: 810, y: 383, w: 103, h: 102 },
+      Gloves: { x: 292, y: 514, w: 208, h: 208 },
+      Belt: { x: 551, y: 619, w: 208, h: 103 },
+      Boots: { x: 810, y: 514, w: 208, h: 208 },
+      "Flask 1": { x: 363, y: 748, w: 110, h: 209 },
+      "Charm 1": { x: 498, y: 801, w: 102, h: 104 },
+      "Charm 2": { x: 604, y: 801, w: 102, h: 104 },
+      "Charm 3": { x: 710, y: 801, w: 101, h: 104 },
+      "Flask 2": { x: 837, y: 748, w: 110, h: 209 },
+    },
+  },
+};
+
+export function panelRect(game: "poe1" | "poe2", slot: string): PanelRect | undefined {
+  return PANEL_LAYOUT[game].slots[slot.replace(/ Swap$/, "")];
+}
+
 // Plain bases with art in poe-art's maps for each game, drawn faintly in empty slots.
 const SLOT_ART: Record<"poe1" | "poe2", Record<string, string>> = {
   poe1: {

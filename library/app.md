@@ -149,7 +149,8 @@ The top section shows the ascendancy's art behind the character name, the level 
 (click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
 headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
 chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
-Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. The Defences
+Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
+shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons. The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
 health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
