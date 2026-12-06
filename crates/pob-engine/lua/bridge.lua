@@ -635,8 +635,12 @@ end
 
 function gemUtil.requirementSummary()
 	local o = build.calcsTab.mainOutput or {}
+	local env = build.calcsTab and build.calcsTab.mainEnv
+	local modDB = env and env.modDB
+	local omniReq = modDB and select(2, pcall(function() return modDB:Flag(nil, "OmniscienceRequirements") end)) == true
 	local out = {}
-	for _, attr in ipairs({ "Str", "Dex", "Int" }) do
+	local attrs = omniReq and { "Omni", "Str", "Dex", "Int" } or { "Str", "Dex", "Int" }
+	for _, attr in ipairs(attrs) do
 		local need = o["Req" .. attr] or 0
 		local have = o[attr] or 0
 		local src = o["Req" .. attr .. "Item"]
@@ -661,10 +665,13 @@ function gemUtil.requirementSummary()
 		if req and req > need then need, from = req, string.format("item %s (%s)", item.name or "?", slot.slotName) end
 	end
 	for _, group in ipairs(build.skillsTab.socketGroupList) do
-		for _, gem in ipairs(group.enabled ~= false and group.gemList or {}) do
-			local ge = gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect
-			local lvl = ge and ge.levels and ge.levels[gem.level] and ge.levels[gem.level].levelRequirement
-			if lvl and lvl > need then need, from = lvl, string.format("gem %s %d", gem.gemData.name or gem.nameSpec or "?", gem.level or 0) end
+		local slot = group.slot and build.itemsTab.slots[group.slot]
+		if group.enabled ~= false and not (slot and slot.inactive) then
+			for _, gem in ipairs(group.gemList or {}) do
+				local ge = gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect
+				local lvl = ge and ge.levels and ge.levels[gem.level] and ge.levels[gem.level].levelRequirement
+				if lvl and lvl > need then need, from = lvl, string.format("gem %s %d", gem.gemData.name or gem.nameSpec or "?", gem.level or 0) end
+			end
 		end
 	end
 	local level = build.characterLevel or 1
@@ -675,9 +682,30 @@ end
 -- Skills that need no keypress once set up: persistent buffs stay on, triggers
 -- and meta gems fire from their own condition. Warcries carry PoB's `trigger`
 -- tag because they exert attacks, but the player still presses them.
+local POE1_TOGGLE_BUFFS = {
+	["Righteous Fire"] = true,
+	["Righteous Fire of Arcane Devotion"] = true,
+	["Blood Rage"] = true,
+	["Arctic Armour"] = true,
+	["Tempest Shield"] = true,
+	["Petrified Blood"] = true,
+}
+
 function gemUtil.gemPressClass(gemData, activeSkill)
 	if not IS_POE2 then
 		-- PoE1 gems carry no persistent or meta tags; the calculated skill types say the same.
+		if activeSkill and activeSkill.skillData and (activeSkill.skillData.triggeredByAutoexertion or activeSkill.skillData.SupportedByAutoexertion) then
+			return "trigger"
+		end
+		if activeSkill and activeSkill.effectList then
+			for _, eff in ipairs(activeSkill.effectList) do
+				local n = eff.grantedEffect and eff.grantedEffect.name
+				if n == "Automation" or n == "Autoexertion" then return "trigger" end
+			end
+		end
+		local name = (activeSkill and activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect and activeSkill.activeEffect.grantedEffect.name)
+			or (gemData and gemData.name)
+		if name and POE1_TOGGLE_BUFFS[name] then return "persistent" end
 		local types = activeSkill and activeSkill.skillTypes or (gemData and gemData.grantedEffect and gemData.grantedEffect.skillTypes)
 		if not types then return "active" end
 		if types[SkillType.Triggered] then return "trigger" end
@@ -8930,6 +8958,9 @@ M.set_config = function(p)
 		end
 	end
 	input[p.var] = value
+	if p.var == "pantheonMajorGod" or p.var == "pantheonMinorGod" then
+		build[p.var] = value or "None"
+	end
 	configTab:BuildModList()
 	configTab.modFlag = true
 	refresh()
@@ -11193,25 +11224,130 @@ local keystone = {}
 function keystone.profile()
 	local o = build.calcsTab and build.calcsTab.mainOutput or {}
 	local env = build.calcsTab and build.calcsTab.mainEnv
+	local modDB = env and env.modDB
+	local player = env and env.player
 	local function sum(name)
-		local ok, v = pcall(function() return env.modDB:Sum("BASE", nil, name) end)
+		if not modDB then return 0 end
+		local ok, v = pcall(function() return modDB:Sum("BASE", nil, name) end)
 		return ok and tonumber(v) or 0
 	end
 	local function flag(name)
-		local ok, v = pcall(function() return env.modDB:Flag(nil, name) end)
+		if not modDB then return false end
+		local ok, v = pcall(function() return modDB:Flag(nil, name) end)
 		return ok and v == true
+	end
+	local function override(name)
+		if not modDB then return nil end
+		local ok, v = pcall(function() return modDB:Override(nil, name) end)
+		return ok and v or nil
 	end
 	-- PoE1's Eldritch Battery and Iron Reflexes are flags; PoE2's are conversions.
 	local esToMana = IS_POE2 and math.min(sum("EnergyShieldConvertToMana"), 100) or 0
 	local manaFirst = math.min(tonumber(o.sharedMindOverMatter) or 0, 100)
+	local chaosImmune = o.ChaosInoculation == true
+
+	local resists = {}
+	local shiftHit = player and player.damageShiftTable
+	local shiftDot = player and player.damageOverTimeShiftTable
+	for _, elem in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do
+		local hitKeep = shiftHit and shiftHit[elem] and tonumber(shiftHit[elem][elem]) or 100
+		local dotKeep = shiftDot and shiftDot[elem] and tonumber(shiftDot[elem][elem]) or 100
+		local ignored = flag("SelfIgnore" .. elem .. "Resistance")
+		local overridden = override(elem .. "Resist") ~= nil
+		local final = tonumber(o[elem .. "Resist"]) or 0
+		local missing = o["Missing" .. elem .. "Resist"]
+		local max = missing ~= nil and (final + tonumber(missing)) or 75
+		local skip = (elem == "Chaos" and chaosImmune) or ignored or overridden or (hitKeep <= 0 and dotKeep <= 0)
+		local dotOnly = (not skip) and hitKeep <= 0 and dotKeep > 0
+		resists[elem] = {
+			hitKeep = hitKeep,
+			dotKeep = dotKeep,
+			ignored = ignored,
+			overridden = overridden,
+			final = final,
+			max = max,
+			target = math.min(75, max),
+			skip = skip,
+			dotOnly = dotOnly,
+		}
+	end
+
+	local eleToChaos = 0
+	for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
+		local hit = shiftHit and shiftHit[elem] and tonumber(shiftHit[elem]["Chaos"]) or 0
+		local dot = shiftDot and shiftDot[elem] and tonumber(shiftDot[elem]["Chaos"]) or 0
+		if hit > eleToChaos then eleToChaos = hit end
+		if dot > eleToChaos then eleToChaos = dot end
+	end
+
+	local disabledSlots = {}
+	local function scanDisabled(modList)
+		if type(modList) ~= "table" then return end
+		for _, mod in ipairs(modList) do
+			local m = mod.mod or mod
+			if type(m) == "table" then
+				for _, tag in ipairs(m) do
+					if type(tag) == "table" and tag.type == "DisablesItem" and tag.slotName then
+						disabledSlots[tag.slotName] = true
+					end
+				end
+			end
+		end
+	end
+	if modDB then
+		for _, name in ipairs(IS_POE2 and { "CanNotUseFifthFlask", "CanNotUseBody", "CanNotUseHelmet" } or { "CanNotUseItem" }) do
+			local ok, list = pcall(function() return modDB:Tabulate("Flag", nil, name) end)
+			if ok then scanDisabled(list) end
+		end
+	end
+
+	local emptyCharmScaling = false
+	if IS_POE2 and modDB and type(modDB.mods) == "table" then
+		for _, list in pairs(modDB.mods) do
+			if type(list) == "table" then
+				for _, mod in ipairs(list) do
+					if type(mod) == "table" then
+						for _, tag in ipairs(mod) do
+							if type(tag) == "table" and tag.type == "PerStat" and tag.stat == "EmptyCharms" then
+								emptyCharmScaling = true
+								break
+							end
+						end
+					end
+					if emptyCharmScaling then break end
+				end
+			end
+			if emptyCharmScaling then break end
+		end
+	end
+
+	local keySet = {}
+	for _, name in ipairs(keystone.names()) do keySet[name] = true end
+
 	return {
-		chaosImmune = o.ChaosInoculation == true,
+		chaosImmune = chaosImmune,
 		noMana = (o.Mana or 0) <= 0,
 		esToMana = esToMana,
 		esProtectsMana = not IS_POE2 and flag("EnergyShieldProtectsMana"),
 		manaFirst = manaFirst,
 		evasionToArmour = IS_POE2 and math.min(sum("EvasionConvertToArmour"), 100) or (flag("IronReflexes") and 100 or 0),
 		manaPool = esToMana > 0 or manaFirst > 0,
+		resists = resists,
+		eleToChaos = eleToChaos,
+		chaosNotBypassEs = flag("ChaosNotBypassEnergyShield"),
+		fireResToColdLightning = sum("FireResConvertToCold") > 0 and sum("FireResConvertToLightning") > 0,
+		noLifeRecoveryOutsideLeech = flag("CannotRecoverLifeOutsideLeech"),
+		dissolution = flag("DamageInsteadReservesLife"),
+		agnostic = keySet["The Agnostic"] == true,
+		giantsBlood = keySet["Giant's Blood"] == true,
+		emptyFlaskCharges = sum("FlaskChargesGeneratedPerEmptyFlask") > 0,
+		ancestralBond = flag("AncestralBond"),
+		eternalLife = flag("EternalLife"),
+		omniReq = flag("OmniscienceRequirements"),
+		ignoreAttrReq = flag("IgnoreAttributeRequirements"),
+		charmLimitOverrideZero = IS_POE2 and override("CharmLimit") == 0,
+		emptyCharmScaling = emptyCharmScaling,
+		disabledSlots = disabledSlots,
 	}
 end
 
@@ -11257,6 +11393,31 @@ function keystone.rules(k)
 	if k.evasionToArmour > 0 then
 		rules[#rules + 1] = "Evasion becomes armour (Iron Reflexes): evasion lines raise armour."
 	end
+	if k.resists then
+		local shifted, ignored = {}, {}
+		for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
+			local ri = k.resists[elem]
+			if ri then
+				if ri.ignored then
+					ignored[#ignored + 1] = elem:lower()
+				elseif ri.hitKeep <= 0 and ri.dotKeep <= 0 then
+					shifted[#shifted + 1] = elem:lower()
+				end
+			end
+		end
+		if #shifted > 0 then
+			rules[#rules + 1] = string.format("100%% of %s damage is converted to other types: %s resistance does not apply.", table.concat(shifted, " and "), table.concat(shifted, " and "))
+		end
+		if #ignored > 0 then
+			rules[#rules + 1] = string.format("%s resistance does not affect %s damage taken: low or negative resistance is intentional.", table.concat(ignored, " and "), table.concat(ignored, " and "))
+		end
+	end
+	if (k.eleToChaos or 0) >= 25 then
+		rules[#rules + 1] = string.format("%.0f%% of elemental damage is taken as chaos: chaos resistance mitigates elemental damage and should be capped.", k.eleToChaos)
+	end
+	if k.emptyFlaskCharges then
+		rules[#rules + 1] = "Empty flask slots generate flask charges (The Traitor): leaving flask slots empty is intentional."
+	end
 	return rules
 end
 
@@ -11272,7 +11433,8 @@ function gearUtil.optScore(o, base, w, cfg)
 	end
 	local keys = cfg.keys or {}
 	local function pool(x)
-		return (x.Life or 0) + (x.EnergyShield or 0) + (keys.manaPool and (x.Mana or 0) or 0)
+		local es = (keys.esProtectsMana and (keys.manaFirst or 0) == 0) and 0 or (x.EnergyShield or 0)
+		return (x.Life or 0) + es + (keys.manaPool and (x.Mana or 0) or 0)
 	end
 	local s = w.dps * lr(gearUtil.optDpsValue(o, cfg.dpsStat), gearUtil.optDpsValue(base, cfg.dpsStat)) + w.life * lr(pool(o), pool(base)) + w.ehp * lr(o.TotalEHP, base.TotalEHP)
 	if (base.TotalEHP or 0) > 0 then
@@ -11284,14 +11446,24 @@ function gearUtil.optScore(o, base, w, cfg)
 			if kept < floor then s = s - (floor - kept) * 50 end
 		end
 	end
-	for _, r in ipairs({ "FireResist", "ColdResist", "LightningResist" }) do
-		local v = o[r] or 0
-		if v < cfg.resist then s = s - (cfg.resist - v) * 0.02 end
+	for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
+		local ri = keys.resists and keys.resists[elem]
+		if not (ri and (ri.skip or ri.dotOnly)) then
+			local cap = math.min(cfg.resist, ri and ri.max or cfg.resist)
+			local v = o[elem .. "Resist"] or 0
+			if v < cap then s = s - (cap - v) * 0.02 end
+		end
 	end
-	local chaos = o.ChaosResist or 0
-	if chaos < cfg.chaos and not keys.chaosImmune then s = s - (cfg.chaos - chaos) * 0.01 end
+	local chaosInfo = keys.resists and keys.resists.Chaos
+	if not keys.chaosImmune and not (chaosInfo and chaosInfo.skip) then
+		local chaos = o.ChaosResist or 0
+		local eleToChaos = (keys.eleToChaos or 0) >= 25
+		local chaosTarget = eleToChaos and math.max(cfg.chaos, math.min(75, chaosInfo and chaosInfo.max or 75)) or cfg.chaos
+		if chaos < chaosTarget then s = s - (chaosTarget - chaos) * (eleToChaos and 0.02 or 0.01) end
+	end
 	if cfg.keepAttributes ~= false then
-		for _, a in ipairs({ "Str", "Dex", "Int" }) do
+		local attrs = keys.omniReq and { "Omni", "Str", "Dex", "Int" } or { "Str", "Dex", "Int" }
+		for _, a in ipairs(attrs) do
 			local have, need = o[a] or 0, o["Req" .. a] or 0
 			if have < need then s = s - (need - have) * 0.05 end
 		end
@@ -13527,15 +13699,19 @@ M.build_summary = function()
 		if src and not calculated[src] then calculated[src] = activeSkill end
 	end
 	for gi, group in ipairs(build.skillsTab.socketGroupList) do
+		local slot = group.slot and build.itemsTab.slots[group.slot]
+		local groupActive = group.enabled ~= false and not (slot and slot.inactive)
 		local supports, picked = 0, {}
 		for _, gem in ipairs(group.gemList) do
 			local gd = gem.gemData
 			if gd and gd.grantedEffect and gd.grantedEffect.support then
-				local why = gemUtil.unsupported(group, gem)
-				if why then
-					deadSupports[#deadSupports + 1] = { group = gi, gem = gd.name or gem.nameSpec, reason = why }
-				else
-					supports = supports + 1
+				if gem.enabled ~= false then
+					local why = groupActive and gemUtil.unsupported(group, gem) or nil
+					if why then
+						deadSupports[#deadSupports + 1] = { group = gi, gem = gd.name or gem.nameSpec, reason = why }
+					else
+						supports = supports + 1
+					end
 				end
 			elseif IS_POE2 and #picked == 0 then
 				picked[1] = gem
@@ -13686,8 +13862,13 @@ M.build_summary = function()
 		local input = build.configTab and build.configTab.input or {}
 		local bandit = input.bandit or build.bandit
 		out.bandit = opt((bandit == "None" or bandit == "Eramir") and "Kill all" or bandit)
-		out.pantheonMajorGod = opt(input.pantheonMajorGod or build.pantheonMajorGod)
-		out.pantheonMinorGod = opt(input.pantheonMinorGod or build.pantheonMinorGod)
+		local function pickGod(a, b)
+			if a and a ~= "None" then return a end
+			if b and b ~= "None" then return b end
+			return "None"
+		end
+		out.pantheonMajorGod = opt(pickGod(input.pantheonMajorGod, build.pantheonMajorGod))
+		out.pantheonMinorGod = opt(pickGod(input.pantheonMinorGod, build.pantheonMinorGod))
 	end
 	return out
 end
@@ -13760,9 +13941,83 @@ M.community_facets = function()
 	return out
 end
 
+local TELEPORT_TRAVEL_SKILLS = {
+	["Flicker Strike"] = true,
+	["Flicker Strike of Power"] = true,
+	["Lightning Warp"] = true,
+	["Bodyswap"] = true,
+	["Bodyswap of Sacrifice"] = true,
+	["Frostblink of Wintry Blast"] = true,
+	["Blink"] = true,
+}
+
+local ATTACK_TRAVEL_SKILLS = {
+	["Leap Slam"] = true,
+	["Leap Slam of Groundbreaking"] = true,
+	["Whirling Blades"] = true,
+	["Shield Charge"] = true,
+}
+
+local function itemPseudoSupportCount(slotName)
+	local slot = slotName and build.itemsTab.slots[slotName]
+	local item = slot and slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+	if not item then return 0 end
+	local count = 0
+	for _, mod in ipairs(item.explicitModLines or {}) do
+		if not mod.disabled then
+			local l = (mod.line or ""):lower()
+			if l:find("socketed gems deal", 1, true) and l:find("more", 1, true) then
+				count = count + 1
+			elseif l:find("socketed gems have +", 1, true) and l:find("critical strike chance", 1, true) then
+				count = count + 1
+			end
+		end
+	end
+	return count
+end
+
+local function effectiveSupportCount(activeSkill, fallbackSupports, slotName)
+	local count = 0
+	if activeSkill and activeSkill.effectList then
+		local seen = {}
+		for _, eff in ipairs(activeSkill.effectList) do
+			local ge = eff.grantedEffect
+			if ge and ge.support and not seen[ge.id or ge.name] then
+				seen[ge.id or ge.name] = true
+				count = count + 1
+			end
+		end
+	end
+	local pseudo = itemPseudoSupportCount(slotName)
+	return math.max(fallbackSupports or 0, count + pseudo)
+end
+
+local function maxEquippableLinkSockets(keys)
+	local maxSockets = 4
+	local bodySlot = build.itemsTab.slots["Body Armour"]
+	local bodyDisabled = keys.disabledSlots and keys.disabledSlots["Body Armour"]
+	if bodySlot and not bodyDisabled then
+		local body = bodySlot.selItemId and bodySlot.selItemId ~= 0 and build.itemsTab.items[bodySlot.selItemId]
+		local noSockets = false
+		if body then
+			for _, mod in ipairs(body.explicitModLines or {}) do
+				if (mod.line or ""):lower():find("has no sockets", 1, true) then noSockets = true; break end
+			end
+		end
+		if not noSockets then maxSockets = 6 end
+	end
+	local w1Slot = build.itemsTab.slots["Weapon 1"]
+	local w1 = w1Slot and w1Slot.selItemId and w1Slot.selItemId ~= 0 and build.itemsTab.items[w1Slot.selItemId]
+	if w1 and w1.base and w1.base.weapon and (w1.base.type == "Bow" or w1.base.type == "Staff" or w1.base.type == "Two Handed Axe" or w1.base.type == "Two Handed Mace" or w1.base.type == "Two Handed Sword") then
+		maxSockets = 6
+	end
+	return maxSockets
+end
+
 M.sanity_check = function()
 	ensureBuild()
 	local o = build.calcsTab.mainOutput or {}
+	local env = build.calcsTab and build.calcsTab.mainEnv
 	local s = M.build_summary()
 	local keys = keystone.profile()
 	local findings = array({})
@@ -13770,23 +14025,83 @@ M.sanity_check = function()
 		findings[#findings + 1] = { severity = severity, area = area, message = message, fix = opt(fix) }
 	end
 
-	local uncapped, worst = {}, 75
-	for _, r in ipairs({ { "fire", s.fireResist }, { "cold", s.coldResist }, { "lightning", s.lightningResist } }) do
-		if r[2] < 75 then
-			uncapped[#uncapped + 1] = string.format("%s %.0f%%", r[1], r[2])
-			worst = math.min(worst, r[2])
+	local input = build.configTab and build.configTab.input or {}
+	local campaignPenaltyMismatch = not IS_POE2 and s.characterLevel < 40 and (tonumber(input.resistancePenalty) or -60) == -60
+	local uncapped, dotOnlyLow = {}, {}
+	local worstGap, minHitKeep, anyLowerCap = 0, 100, false
+	for _, r in ipairs({
+		{ "Fire", "fire", s.fireResist },
+		{ "Cold", "cold", s.coldResist },
+		{ "Lightning", "lightning", s.lightningResist },
+	}) do
+		local elem, label, val = r[1], r[2], r[3]
+		local ri = keys.resists and keys.resists[elem]
+		if ri and ri.skip then
+			-- 100% converted, ignored (Doryani's), or overridden (Veil of the Night).
+		elseif ri and ri.dotOnly then
+			if val < 0 then
+				dotOnlyLow[#dotOnlyLow + 1] = string.format("%s %.0f%% (%.0f%% of DoT)", label, val, ri.dotKeep)
+			end
+		else
+			local cap = ri and ri.target or 75
+			if val < cap then
+				if cap < 75 then
+					anyLowerCap = true
+					uncapped[#uncapped + 1] = string.format("%s %.0f%% (cap %.0f%%)", label, val, cap)
+				else
+					uncapped[#uncapped + 1] = string.format("%s %.0f%%", label, val)
+				end
+				worstGap = math.max(worstGap, cap - val)
+				minHitKeep = math.min(minHitKeep, ri and ri.hitKeep or 100)
+			end
 		end
 	end
 	if #uncapped > 0 then
-		add(worst < 50 and "high" or "medium", "resistances",
-			string.format("below the 75%% cap: %s", table.concat(uncapped, ", ")),
-			IS_POE2 and "Characters start at -50%. Quest rewards first, then suffixes on belt, boots, rings and body armour. An elemental rune in an armour piece is +14%."
+		local sev = worstGap > 25 and "high" or "medium"
+		if minHitKeep <= 30 and sev == "high" then sev = "medium" end
+		if campaignPenaltyMismatch then sev = worstGap > 55 and "medium" or "low" end
+		local fix = IS_POE2
+			and "Characters start at -50%. Quest rewards first, then suffixes on belt, boots, rings and body armour. An elemental rune in an armour piece is +14%."
+			or (keys.fireResToColdLightning
+				and "Your fire resistance also raises cold and lightning resistance. Stack fire resistance on gear or a Ruby Flask to cap all three."
 				or "The campaign leaves -60% after Act 10. Resistance suffixes on rings, amulet, belt, boots, gloves and helmet close it; a Purity aura or a resistance flask covers a gap.")
+		if campaignPenaltyMismatch then
+			fix = fix .. " Note: PoB defaults to the Act 10 -60% penalty; lower it on the Config tab if still in the campaign."
+		end
+		local msg = anyLowerCap
+			and string.format("below cap: %s", table.concat(uncapped, ", "))
+			or string.format("below the 75%% cap: %s", table.concat(uncapped, ", "))
+		add(sev, "resistances", msg, fix)
 	end
-	if s.chaosResist < 0 and not keys.chaosImmune then
-		add("low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist),
-			IS_POE2 and "Chaos damage removes twice as much energy shield, and poison bypasses it entirely."
-				or "Chaos damage bypasses energy shield and hits life directly.")
+	if #dotOnlyLow > 0 then
+		add("low", "resistances",
+			string.format("hits converted, but negative resistance still applies to damage over time: %s", table.concat(dotOnlyLow, ", ")),
+			"Hit damage is fully shifted away from these elements, so only matching ground effects or DoTs still use this resistance.")
+	end
+
+	local ci = keys.resists and keys.resists.Chaos
+	if not keys.chaosImmune and not (ci and ci.skip) then
+		if (keys.eleToChaos or 0) >= 25 then
+			local cap = ci and ci.target or 75
+			if s.chaosResist < cap then
+				add(s.chaosResist < 50 and "high" or "medium", "resistances",
+					string.format("chaos resistance is %.0f%% (%.0f%% of elemental damage is taken as chaos)", s.chaosResist, keys.eleToChaos),
+					"Elemental damage shifted to chaos uses chaos resistance instead of elemental resistance. Cap chaos resistance first.")
+			end
+		elseif ci and ci.dotOnly then
+			if s.chaosResist < 0 then
+				add("low", "resistances",
+					string.format("chaos hits are converted, but chaos resistance is %.0f%% against chaos DoT (%.0f%%)", s.chaosResist, ci.dotKeep),
+					"Chaos hits are fully shifted away, so only chaos damage over time still uses chaos resistance.")
+			end
+		elseif s.chaosResist < 0 then
+			local fix = IS_POE2
+				and "Chaos damage removes twice as much energy shield, and poison bypasses it entirely."
+				or (keys.chaosNotBypassEs
+					and "Chaos damage is blocked by energy shield on this build, but negative chaos resistance still multiplies hits against your pool."
+					or "Chaos damage bypasses energy shield and hits life directly.")
+			add("low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist), fix)
+		end
 	end
 
 	-- Live characters hold one point more than PoB's quest data allows.
@@ -13798,16 +14113,55 @@ M.sanity_check = function()
 			"Unspent points.")
 	end
 	local ascended = s.ascendancyName ~= null and s.ascendancyName ~= "None"
-	if not ascended and s.characterLevel >= 20 then
-		add("medium", "ascendancy", "no ascendancy chosen",
-			"Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.")
-	elseif ascended and s.ascendancyPointsUsed < 8 then
-		add("medium", "ascendancy", string.format("%d of 8 ascendancy points allocated", s.ascendancyPointsUsed))
+	local expectedAsc = 0
+	if IS_POE2 then
+		if s.characterLevel >= 75 then expectedAsc = 8
+		elseif s.characterLevel >= 60 then expectedAsc = 6
+		elseif s.characterLevel >= 38 then expectedAsc = 4
+		elseif s.characterLevel >= 22 then expectedAsc = 2 end
+	else
+		if s.characterLevel >= 75 then expectedAsc = 8
+		elseif s.characterLevel >= 68 then expectedAsc = 6
+		elseif s.characterLevel >= 55 then expectedAsc = 4
+		elseif s.characterLevel >= 33 then expectedAsc = 2 end
+	end
+	if expectedAsc > 0 then
+		if not ascended then
+			add("medium", "ascendancy", "no ascendancy chosen",
+				"Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.")
+		elseif s.ascendancyPointsUsed < expectedAsc then
+			add("medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
+		end
 	end
 
-	if IS_POE2 and s.mainSkillSupports < 4 and s.mainSkill ~= null then
-		add("high", "supports", string.format("main skill %s has %d supports", tostring(s.mainSkill), s.mainSkillSupports),
-			"Published builds run 4-5 supports on the damage skill. Call list_valid_supports for the legal options.")
+	local mainSkillObj = env and env.player and env.player.mainSkill
+	local mainGroup = build.skillsTab.socketGroupList[s.mainSkillGroup]
+	local mainEffectiveSupports = effectiveSupportCount(mainSkillObj, s.mainSkillSupports, mainGroup and mainGroup.slot)
+	local mainDealsDamage = (o.CombinedDPS or 0) > 0 or (o.TotalDPS or 0) > 0 or (o.TotalDotDPS or 0) > 0 or (o.AverageDamage or 0) > 0
+		or (o.Minion and ((o.Minion.CombinedDPS or 0) > 0 or (o.Minion.TotalDPS or 0) > 0))
+	local function anotherSkillHasTargetSupports(target)
+		for gi, group in ipairs(build.skillsTab.socketGroupList) do
+			local slot = group.slot and build.itemsTab.slots[group.slot]
+			if gi ~= s.mainSkillGroup and group.enabled ~= false and not (slot and slot.inactive) then
+				for _, skill in ipairs(group.displaySkillList or {}) do
+					local st = skill.skillTypes or {}
+					local isUtil = st[SkillType.Aura] or st[SkillType.Curse] or st[SkillType.Guard] or st[SkillType.Travel]
+					if not isUtil and effectiveSupportCount(skill, 0, group.slot) >= target then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+
+	if IS_POE2 and s.mainSkill ~= null and mainDealsDamage then
+		local target = s.characterLevel >= 65 and 4 or (s.characterLevel >= 45 and 3 or (s.characterLevel >= 25 and 2 or 0))
+		if target > 0 and mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
+			add(target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
+				string.format("main skill %s has %d support(s) (expected %d+ at level %d)", tostring(s.mainSkill), mainEffectiveSupports, target, s.characterLevel),
+				"Published builds scale supports with Jeweller's Orbs through the campaign and run 4-5 in endgame. Call list_valid_supports for the legal options.")
+		end
 	end
 	local linkSkills, itemSkill = 0, false
 	for _, k in ipairs(s.skills) do
@@ -13817,19 +14171,34 @@ M.sanity_check = function()
 		end
 	end
 	-- A PoE1 link that holds several skills (Bane and its curses) or an item's skill says nothing about supports.
-	if not IS_POE2 and s.mainSkill ~= null and linkSkills == 1 and not itemSkill
-		and s.characterLevel >= 68 and s.mainSkillSupports < (s.characterLevel >= 85 and 5 or 4) then
-		add(s.mainSkillSupports < 3 and "high" or "medium", "supports", string.format("main skill %s has %d supports", tostring(s.mainSkill), s.mainSkillSupports),
-			"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
+	if not IS_POE2 and s.mainSkill ~= null and mainDealsDamage and linkSkills == 1 and not itemSkill and s.characterLevel >= 68 then
+		local maxLinks = maxEquippableLinkSockets(keys)
+		local target = math.min(s.characterLevel >= 85 and 5 or 4, maxLinks - 1)
+		if mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
+			add(mainEffectiveSupports < 3 and "high" or "medium", "supports",
+				string.format("main skill %s has %d effective support(s)", tostring(s.mainSkill), mainEffectiveSupports),
+				"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
+		end
 	end
 	for _, d in ipairs(s.deadSupports) do
 		add(d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
 			"Replace it with a support from list_valid_supports for that group.")
 	end
+
+	local hasMainCostWarning = o.ManaCostWarning or o.LifeCostWarning or o.ESCostWarning
+	if hasMainCostWarning then
+		local pool = o.ManaCostWarning and "mana" or (o.LifeCostWarning and "life" or "energy shield")
+		local fix = "PoB counts the skill as unusable. Drop or swap a reservation, move a reservation to another pool, add reservation efficiency, or enable any reduced-cost flask or Inspiration charges on Config."
+		add("high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool), fix)
+	end
+
 	local pobWarnings = M.build_warnings()
 	for _, line in ipairs(pobWarnings.warnings) do
-		-- These two have their own, more specific findings here.
-		if not line:find("passive points allocated", 1, true) and not line:lower():find("requirement", 1, true) then
+		-- These have their own structured findings above or below.
+		local lower = line:lower()
+		local isDupMainCost = hasMainCostWarning and lower:find("you do not have enough ", 1, true)
+			and s.mainSkill ~= null and line:find(tostring(s.mainSkill), 1, true) and not line:find(",", 1, true)
+		if not line:find("passive points allocated", 1, true) and not lower:find("requirement", 1, true) and not isDupMainCost then
 			add(line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
 		end
 	end
@@ -13844,64 +14213,137 @@ M.sanity_check = function()
 	end
 
 	if not IS_POE2 then
-		-- Flasks are a PoE1 build's cheapest defence and utility.
-		local emptyFlasks = 0
-		for i = 1, 5 do
-			local slot = build.itemsTab.slots["Flask " .. i]
-			if slot and (not slot.selItemId or slot.selItemId == 0) then emptyFlasks = emptyFlasks + 1 end
+		-- Flasks are a PoE1 build's cheapest defence and utility, unless The Traitor scales off empty slots.
+		if s.characterLevel >= 10 and not keys.emptyFlaskCharges then
+			local usableFlasks, emptyFlasks = 0, 0
+			for i = 1, 5 do
+				local slotName = "Flask " .. i
+				local slot = build.itemsTab.slots[slotName]
+				if slot and not (keys.disabledSlots and keys.disabledSlots[slotName]) then
+					usableFlasks = usableFlasks + 1
+					if not slot.selItemId or slot.selItemId == 0 then emptyFlasks = emptyFlasks + 1 end
+				end
+			end
+			if emptyFlasks > 0 then
+				local fix = (keys.chaosImmune or keys.noLifeRecoveryOutsideLeech)
+					and "Utility flasks (resistance, armour, evasion or quicksilver) cover most gaps. Flasks with 'used when' enchants need no keypress."
+					or "A life flask, a resistance or armour utility flask and a quicksilver flask cover most gaps. Flasks with 'used when' enchants need no keypress."
+				add(emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of %d flask slots empty", emptyFlasks, usableFlasks), fix)
+			end
 		end
-		if emptyFlasks > 0 then
-			add(emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of 5 flask slots empty", emptyFlasks),
-				"A life flask, a resistance or armour utility flask and a quicksilver flask cover most gaps. Flasks with 'used when' enchants need no keypress.")
-		end
-		local input = build.configTab and build.configTab.input or {}
-		local major, minor = input.pantheonMajorGod, input.pantheonMinorGod
+		local major = (input.pantheonMajorGod and input.pantheonMajorGod ~= "None") and input.pantheonMajorGod or build.pantheonMajorGod
+		local minor = (input.pantheonMinorGod and input.pantheonMinorGod ~= "None") and input.pantheonMinorGod or build.pantheonMinorGod
 		if s.characterLevel >= 60 and (major == nil or major == "None") and (minor == nil or minor == "None") then
 			add("low", "pantheon", "no pantheon gods chosen",
 				"Pantheon powers are free defences unlocked in the campaign; set them on the Config tab so the calculation includes them.")
 		end
-		if o.ManaCostWarning or o.LifeCostWarning then
-			local pool = o.ManaCostWarning and "mana" or "life"
-			add("high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool),
-				"PoB counts the skill as unusable. Drop or swap an aura, move a reservation to the other pool, or add reservation efficiency.")
-		end
 	end
 
 	if IS_POE2 then
-		-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.
-		if s.spiritUnreserved >= 30 then
+		if s.spiritUnreserved < 0 then
+			add("high", "spirit",
+				string.format("spirit is over-reserved by %d (%d reserved of %d)", -s.spiritUnreserved, s.spiritReserved, s.spirit),
+				"Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
+		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond then
+			-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.
 			add(s.spiritReserved == 0 and "medium" or "low", "spirit",
 				string.format("%d of %d spirit unreserved", s.spiritUnreserved, s.spirit),
 				"Spirit is only useful when spent. A herald reserves 30; meta gems reserve more.")
 		end
-		if s.charmLimit > 0 and s.emptyCharms > 0 then
+		if s.characterLevel >= 15 and s.charmLimit > 0 and s.emptyCharms > 0 and not keys.emptyCharmScaling then
 			add("medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
 				"Charms trigger automatically and are the cheapest answer to a specific ailment. Unique charms add a large rider on top.")
 		end
 		if s.charmsEquipped > s.charmLimit then
-			add("low", "charms", string.format("%d charms equipped but the belt gives %d charm slot(s)", s.charmsEquipped, s.charmLimit),
-				"The extra charms do nothing. Charm slots are a belt property; a Heavy Belt base can carry up to 3.")
+			local fix = keys.charmLimitOverrideZero
+				and "Oasis sets your charm limit to 0, so equipped charms do nothing."
+				or "The extra charms do nothing. Charm slots are a belt property; a Heavy Belt base can carry up to 3."
+			add("low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
 		end
 	end
 
-	if s.characterLevel >= 30 and s.life < 500 and s.energyShield < 500 and not (keys.manaFirst > 0 and s.mana >= 500) then
-		add("high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
-			"Both pools are very low for this level.")
+	local lifePool = keys.chaosImmune and 0 or s.life
+	local esPool = (not IS_POE2 and keys.esProtectsMana and keys.manaFirst == 0) and 0 or s.energyShield
+	local momPool = keys.manaFirst > 0 and ((o.ManaUnreserved or 0) + ((not IS_POE2 and keys.esProtectsMana) and s.energyShield or 0)) or 0
+	local wardPool = IS_POE2 and (o.RunicWard or 0) or (o.Ward or 0)
+	if s.characterLevel >= 30 and lifePool < 500 and esPool < 500 and momPool < 500 and wardPool < 500 then
+		if keys.chaosImmune then
+			add("high", "survivability", string.format("energy shield %.0f at level %d (Chaos Inoculation)", s.energyShield, s.characterLevel),
+				"Chaos Inoculation sets maximum life to 1, so energy shield is your entire hit pool.")
+		elseif not IS_POE2 and keys.esProtectsMana and keys.manaFirst == 0 and s.energyShield >= 500 then
+			add("high", "survivability", string.format("life %.0f at level %d (Eldritch Battery moves energy shield to mana)", s.life, s.characterLevel),
+				"Without Mind Over Matter, energy shield under Eldritch Battery does not protect life against hits.")
+		else
+			add("high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
+				"Defensive pools are very low for this level.")
+		end
 	end
+
+	if not IS_POE2 and env and env.skillsUsed and (env.skillsUsed["Righteous Fire"] or env.skillsUsed["Righteous Fire of Arcane Devotion"]) then
+		if keys.chaosImmune then
+			add("high", "survivability", "Righteous Fire cannot run with Chaos Inoculation",
+				"Righteous Fire shuts off at 1 life. Drop Chaos Inoculation or swap Righteous Fire.")
+		elseif (o.FireBuildDegen or 0) > 0 and not keys.noLifeRecoveryOutsideLeech and not keys.dissolution and not keys.agnostic then
+			local net
+			if keys.manaFirst > 0 then
+				net = (o.NetLifeRegen or 0) + (o.NetEnergyShieldRegen or 0) + (o.NetManaRegen or 0)
+			elseif (o.EnergyShieldRegenRecovery or 0) > 0 and not keys.esProtectsMana then
+				net = (o.NetLifeRegen or 0) + (o.NetEnergyShieldRegen or 0)
+			else
+				net = o.NetLifeRegen or 0
+			end
+			if net < -1 then
+				add(net < -100 and "high" or "medium", "survivability",
+					string.format("Righteous Fire outburns recovery (net %.0f/s)", net),
+					"Raise maximum fire resistance, add life or energy shield regeneration, or enable active recovery buffs on the Config tab.")
+			end
+		end
+	end
+
 	-- movementSpeedMod is a multiplier, so 1.0 is no bonus.
 	if s.characterLevel >= 15 and s.movementSpeedMod < 1.15 then
-		add("medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
-			IS_POE2 and "57 of 63 published builds carry movement speed on boots, usually 20-35%. It shortens the campaign and is a primary avoidance layer."
-				or "317 of 327 ladder characters in our PoE1 corpus have at least +15% and 302 at least +30%, counting their flasks as active as PoB does. It shortens the campaign and is a primary avoidance layer.")
+		local mainTeleport = s.mainSkill ~= null and TELEPORT_TRAVEL_SKILLS[tostring(s.mainSkill)]
+		local hasTravel, untickedQuicksilver, kaomsRoots = false, false, false
+		for _, sk in ipairs(s.skills) do
+			if sk.enabled and (TELEPORT_TRAVEL_SKILLS[sk.skill] or ATTACK_TRAVEL_SKILLS[sk.skill]) then
+				hasTravel = true
+				break
+			end
+		end
+		if not IS_POE2 then
+			for i = 1, 5 do
+				local slot = build.itemsTab.slots["Flask " .. i]
+				local item = slot and slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+				if item and not slot.active and item.baseName and item.baseName:lower():find("quicksilver", 1, true) then
+					untickedQuicksilver = true
+					break
+				end
+			end
+			local bootsSlot = build.itemsTab.slots["Boots"]
+			local boots = bootsSlot and bootsSlot.selItemId and bootsSlot.selItemId ~= 0 and build.itemsTab.items[bootsSlot.selItemId]
+			if boots and (boots.title or boots.name or "") == "Kaom's Roots" then kaomsRoots = true end
+		end
+		if not mainTeleport then
+			if untickedQuicksilver then
+				add("low", "movement", string.format("movement speed is %+.0f%% (Quicksilver Flask not active in PoB)", (s.movementSpeedMod - 1) * 100),
+					"Toggle your Quicksilver Flask active on the Items tab to include its movement speed, or add movement speed on boots.")
+			elseif kaomsRoots or hasTravel then
+				add("low", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+					kaomsRoots and "Kaom's Roots carries no movement speed by design; rely on travel skills or a Quicksilver Flask."
+						or "Your travel skill covers movement, though boots movement speed still speeds up dodging and Shield Charge.")
+			else
+				add("medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+					IS_POE2 and "57 of 63 published builds carry movement speed on boots, usually 20-35%. It shortens the campaign and is a primary avoidance layer."
+						or "317 of 327 ladder characters in our PoE1 corpus have at least +15% and 302 at least +30%, counting their flasks as active as PoB does. It shortens the campaign and is a primary avoidance layer.")
+			end
+		end
 	end
 
-	if IS_POE2 and s.characterLevel >= 60 and s.weaponSetPointsUsed == 0 then
-		add("low", "weapon sets", "no weapon set passive points allocated",
-			"24 points per set that only count while that set is active, so a build that never swaps still gains them on set I. A poe.ninja export can leave them out; if the character has them in game, this finding is an import gap.")
-	end
-
-	for _, attr in ipairs({ "str", "dex", "int" }) do
+	local reqAttrs = keys.omniReq and { "omni", "str", "dex", "int" } or { "str", "dex", "int" }
+	local bindingSources = {}
+	for _, attr in ipairs(reqAttrs) do
 		local r = s.requirements[attr]
+		if r and r.from ~= null then bindingSources[tostring(r.from)] = true end
 		if r and not r.met then
 			add("high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
 				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
@@ -13913,15 +14355,19 @@ M.sanity_check = function()
 			"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
 	end
 
-	-- Affixes that spend a slot on nothing the build can use.
+	-- Affixes that spend a rare suffix slot on nothing the build needs.
 	local deadLines = {}
 	for slotName, slot in pairs(build.itemsTab.slots) do
-		local item = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
-		if item and not slot.nodeId then
-			for _, mod in ipairs(item.explicitModLines or {}) do
-				local line = (mod.line or ""):lower()
-				if line:find("reduced attribute requirements", 1, true) then
-					deadLines[#deadLines + 1] = string.format("%s (%s): %s", item.name or "?", slotName, (mod.line:gsub("^{.-}", "")))
+		local item = not slot.inactive and slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+		if item and not slot.nodeId and item.rarity ~= "UNIQUE" and item.rarity ~= "RELIC" then
+			local sourceKey = string.format("item %s (%s)", item.name or "?", slotName)
+			local isGiantsWeapon = keys.giantsBlood and (slotName == "Weapon 1" or slotName == "Weapon 2")
+			if not bindingSources[sourceKey] and not isGiantsWeapon then
+				for _, mod in ipairs(item.explicitModLines or {}) do
+					local line = (mod.line or ""):lower()
+					if line:find("reduced attribute requirements", 1, true) then
+						deadLines[#deadLines + 1] = string.format("%s (%s): %s", item.name or "?", slotName, (mod.line:gsub("^{.-}", "")))
+					end
 				end
 			end
 		end
@@ -13934,8 +14380,13 @@ M.sanity_check = function()
 	-- Attribute shortfalls surface as per-gem errors from PoB itself.
 	local gemErrors = {}
 	for _, group in ipairs(build.skillsTab.socketGroupList) do
-		for _, gem in ipairs(group.gemList) do
-			if gem.errMsg then gemErrors[#gemErrors + 1] = (gem.nameSpec or "gem") .. ": " .. tostring(gem.errMsg) end
+		local slot = group.slot and build.itemsTab.slots[group.slot]
+		if group.enabled ~= false and not (slot and slot.inactive) then
+			for _, gem in ipairs(group.gemList) do
+				if gem.enabled ~= false and gem.errMsg then
+					gemErrors[#gemErrors + 1] = (gem.nameSpec or "gem") .. ": " .. tostring(gem.errMsg)
+				end
+			end
 		end
 	end
 	if #gemErrors > 0 then
