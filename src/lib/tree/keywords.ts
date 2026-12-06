@@ -17,7 +17,7 @@ export function loadKeywords(version: string): Promise<TreeKeywords | null> {
   return loading;
 }
 
-const LINK = /\[([A-Za-z0-9_]+)(?:\|([^\]]+))?\]/g;
+const LINK = /\[([A-Za-z0-9_-]+)(?:\|([^\]]+))?\]/g;
 
 export function segments(text: string, keywords: Record<string, Keyword>): Segment[] {
   const out: Segment[] = [];
