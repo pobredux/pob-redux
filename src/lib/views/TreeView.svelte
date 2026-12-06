@@ -19,6 +19,8 @@
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
   import { stripPobText } from "$lib/pobtext";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
+  import CharacterDialog from "$lib/components/CharacterDialog.svelte";
+  import { classColours } from "$lib/class-colours";
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
@@ -28,6 +30,8 @@
   import { recipeArt } from "$lib/item-art";
 
   let timelessOpen = $state(false);
+  let ascOpen = $state(false);
+  let ascBefore: string | null = null;
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wrap = $state<HTMLDivElement | null>(null);
   let searchEl = $state<HTMLInputElement | null>(null);
@@ -248,6 +252,7 @@
   /** The ascendancy the current one's nodes are tagged with; a variant borrows those of the one it replaces. */
   const currentAscNodes = $derived(model?.classes.flatMap((c) => c.ascendancies).find((a) => a.name === currentAsc)?.replace ?? currentAsc);
   const currentClass = $derived(build.info?.className ?? null);
+  const ascColour = $derived(currentAsc ? classColours(build.classes).get(currentAsc) : undefined);
   const activeSpec = $derived(build.specs.find((s) => s.active) ?? null);
 
   let dirty = true;
@@ -2089,6 +2094,16 @@
     focusAscendancy();
   });
 
+  function openAscPicker() {
+    ascBefore = currentAsc;
+    ascOpen = true;
+  }
+
+  function closeAscPicker() {
+    ascOpen = false;
+    if (currentAsc && currentAsc !== ascBefore) focusAscendancy();
+  }
+
   function fitAll() {
     if (!model) return;
     const b = model.bounds;
@@ -2373,6 +2388,7 @@
   }
 
   function onKey(e: KeyboardEvent) {
+    if (ascOpen) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
     const key = shortcutKey(e);
@@ -2680,6 +2696,10 @@
     {#if build.info}
       {@const pts = build.info.points}
       <div class="group pts num" title={pts.requiredLevelText ?? ""}>
+        <button class="select ascpick" class:none={!currentAsc} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
+          {#if currentAsc}<span style:color={ascColour}>{currentAsc}</span>{:else}{m.tree_asc_choose()}{/if}
+        </button>
+        <span class="vr"></span>
         <label class="lvl">
           <span class="dim">{m.tree_level_short()}</span>
           <input
@@ -2712,7 +2732,7 @@
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
       <button class="btn sm ghost" onclick={focusClass} title={m.tree_class_title()}>{m.tree_class()}</button>
-      <button class="btn sm ghost" onclick={focusAscendancy} disabled={!currentAsc} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
+      <button class="btn sm ghost" onclick={currentAsc ? focusAscendancy : openAscPicker} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
       <button class="btn sm ghost icon" onclick={() => build.undo()} title={m.tree_undo_title()} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
@@ -3006,6 +3026,7 @@
       {/each}
     {/if}
   </div>
+  {#if ascOpen}<CharacterDialog mode="ascendancy" onclose={closeAscPicker} />{/if}
 </div>
 
 <style>
@@ -3160,6 +3181,23 @@
     gap: 4px;
     font-size: var(--fs-xs);
     color: var(--fg-0);
+  }
+  .ascpick {
+    height: 22px;
+    max-width: 180px;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ascpick:hover {
+    border-color: var(--line-2);
+  }
+  .ascpick.none {
+    font-weight: 400;
+    color: var(--fg-1);
   }
   .lvl {
     display: inline-flex;

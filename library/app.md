@@ -152,8 +152,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree; **Compare** to overlay another
   tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
-  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**,
-  **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
+  ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
+  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**
+  (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds).
