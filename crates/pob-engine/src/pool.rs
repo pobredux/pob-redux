@@ -457,6 +457,7 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     let t0 = Instant::now();
     let scan = power_scan(engine, pool, Some(stat), Some(budget as f64))?;
     let label = scan.get("label").cloned().unwrap_or(Value::Null);
+    let base = scan.get("base").cloned().unwrap_or(Value::Null);
     let report = scan.get("report").and_then(Value::as_array).cloned().unwrap_or_default();
 
     let mut rows: Vec<&Value> = report
@@ -534,6 +535,7 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     Ok(serde_json::json!({
         "stat": stat,
         "label": label,
+        "base": base,
         "budget": budget,
         "spent": budget as i64 - remaining,
         "total": total,

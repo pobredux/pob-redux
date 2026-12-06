@@ -113,7 +113,7 @@ class OptimiseStore {
   treeStatChosen = false;
   notablesOnly = $state(true);
   treeRunning = $state(false);
-  treeRows = $state<{ best: PowerReportRow[]; weakest: PowerReportRow[]; stat: string; ms: number } | null>(null);
+  treeRows = $state<{ best: PowerReportRow[]; weakest: PowerReportRow[]; stat: string; key: string; base: number | null; ms: number } | null>(null);
   treeError = $state<string | null>(null);
   treeStale = $state(false);
 
@@ -445,7 +445,7 @@ class OptimiseStore {
         .filter((r) => r.allocated && r.type !== "ClassStart")
         .sort((a, b) => b.power - a.power)
         .slice(0, 8);
-      this.treeRows = { best, weakest, stat: result.label, ms: result.ms };
+      this.treeRows = { best, weakest, stat: result.label, key: result.stat ?? this.treeStat, base: result.base ?? null, ms: result.ms };
       this.treeStale = false;
     } catch (e) {
       this.treeError = String(e);

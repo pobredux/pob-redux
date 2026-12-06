@@ -129,6 +129,13 @@
   };
   const fmtPct = (v: number) => `${v >= 0 ? "+" : ""}${Math.abs(v) >= 10 ? Math.round(v) : (Math.round(v * 10) / 10).toFixed(1)}%`;
   const deltaClass = (v: number | undefined) => (v == null || Math.abs(v) < 0.5 ? "" : v > 0 ? "up" : "down");
+  const PCT_STATS = new Set(["Life", "EnergyShield", "TotalEHP", "Armour", "Evasion", "CombinedDPS", "FullDPS", "AverageDamage", "TotalDot", "MinionDPS"]);
+  const relPct = (key: string, delta: number | undefined, base: number | null | undefined) => {
+    if (!PCT_STATS.has(key) || delta == null || Math.abs(delta) < 0.5 || base == null || !(base > 0)) return "";
+    const pct = (100 * delta) / base;
+    return Math.abs(pct) < 0.05 || Math.abs(pct) >= 1000 ? "" : fmtPct(pct);
+  };
+  const proposalBase = (p: GearProposal, key: string) => (p.output?.[key] == null ? null : p.output[key] - (p.delta[key] ?? 0));
 
   const DELTA_KEYS = $derived<{ key: string; label: string; pct?: boolean }[]>([
     { key: "Life", label: m.opt_delta_life() },
@@ -206,6 +213,17 @@
 
   const unspent = $derived(summary ? Math.max(0, summary.pointsAvailableMax - summary.passivePointsSpent) : 0);
   const fmtGain = (v: number) => (Math.abs(v) >= 100 ? formatNumber(Math.round(v)) : (Math.round(v * 10) / 10).toString());
+  const planPct = $derived.by(() => {
+    const plan = opt.plan;
+    if (!plan) return null;
+    let base = plan.base;
+    const picks = plan.picks.map((p) => {
+      const rel = relPct(plan.stat, p.gain, base);
+      if (base != null) base += p.gain;
+      return rel;
+    });
+    return { total: relPct(plan.stat, plan.total, plan.base), picks };
+  });
 
   const TABS = $derived<{ id: OptimiseTab; label: string; count: number | null }[]>([
     { id: "gear", label: m.opt_gear(), count: opt.result ? opt.result.proposals.length : null },
@@ -465,7 +483,7 @@
               </span>
             </div>
             <table class="before">
-              <thead><tr><th></th><th class="num">{m.opt_col_now()}</th><th class="num">{m.opt_col_proposed()}</th><th class="num">{m.opt_col_change()}</th></tr></thead>
+              <thead><tr><th></th><th class="num">{m.opt_col_now()}</th><th class="num">{m.opt_col_proposed()}</th><th class="num">{m.opt_col_change()}</th><th class="num">%</th></tr></thead>
               <tbody>
                 {#each HEADLINE as h}
                   {#if (opt.result.before[h.key] ?? 0) !== 0 || (opt.result.after[h.key] ?? 0) !== 0}
@@ -474,6 +492,7 @@
                       <td class="num">{fmt(opt.result.before[h.key], h.pct)}</td>
                       <td class="num">{fmt(opt.result.after[h.key], h.pct)}</td>
                       <td class="num {deltaClass(opt.result.delta[h.key])}">{fmtDelta(opt.result.delta[h.key], h.pct)}</td>
+                      <td class="num {deltaClass(opt.result.delta[h.key])}">{relPct(h.key, opt.result.delta[h.key], opt.result.before[h.key])}</td>
                     </tr>
                   {/if}
                 {/each}
@@ -510,7 +529,8 @@
                 <div class="deltas">
                   {#each DELTA_KEYS as d}
                     {#if p.delta[d.key] !== undefined && Math.abs(p.delta[d.key]) >= 0.5}
-                      <span class="dchip {deltaClass(p.delta[d.key])}"><span class="num">{fmtDelta(p.delta[d.key], d.pct)}</span> {d.label}</span>
+                      {@const rel = relPct(d.key, p.delta[d.key], proposalBase(p, d.key))}
+                      <span class="dchip {deltaClass(p.delta[d.key])}"><span class="num">{fmtDelta(p.delta[d.key], d.pct)}</span> {d.label}{#if rel}<span class="num rel">({rel})</span>{/if}</span>
                     {/if}
                   {/each}
                   {#if p.requirements.str || p.requirements.dex || p.requirements.int}
@@ -831,7 +851,7 @@
         {#if opt.plan}
           <div class="results">
             <div class="ghead">
-              <span>{m.opt_plan_header()} <span class="num">{opt.plan.spent}</span> {m.opt_plan_points_label()} <span class="num up">+{fmtGain(opt.plan.total)}</span> {opt.plan.label}</span>
+              <span>{m.opt_plan_header()} <span class="num">{opt.plan.spent}</span> {m.opt_plan_points_label()} <span class="num up">+{fmtGain(opt.plan.total)}</span> {opt.plan.label}{#if planPct?.total}<span class="num up rel">({planPct.total})</span>{/if}</span>
               <span class="dim">{Math.round(opt.plan.ms / 100) / 10}s</span>
               {#if opt.planStale}<span class="warn">{m.opt_plan_stale()}</span>{/if}
               <button class="btn sm primary" onclick={opt.applyPlan} disabled={build.busy > 0 || opt.planStale || opt.plan.picks.length === 0}>{m.opt_allocate_all()}</button>
@@ -844,6 +864,7 @@
                 <span class="nname" title={p.name ?? ""}><span class="dim num">{i + 1}</span> {p.name}</span>
                 <span class="ntype dim small">{p.type}</span>
                 <span class="ngain num up">+{fmtGain(p.gain)}</span>
+                <span class="npct num up">{planPct?.picks[i] ?? ""}</span>
                 <span class="nnote dim small"><span class="num">{p.cost}</span> {p.cost === 1 ? m.opt_point_one() : m.opt_point_many()}</span>
                 <span></span>
               </div>
@@ -858,6 +879,7 @@
                 <span class="nname" title={r.name}>{r.name}</span>
                 <span class="ntype dim small">{r.type}</span>
                 <span class="ngain num up">+{fmtGain(r.pathPower)}</span>
+                <span class="npct num up">{relPct(opt.treeRows.key, r.pathPower, opt.treeRows.base)}</span>
                 <span class="nnote dim small">{m.opt_per_point()} <span class="num">{r.pathDist}</span> {m.opt_to_reach()}</span>
                 <button class="btn sm" onclick={() => opt.allocate(r.id)} disabled={build.busy > 0}>{m.opt_allocate()}</button>
               </div>
@@ -868,6 +890,7 @@
                 <span class="nname" title={r.name}>{r.name}</span>
                 <span class="ntype dim small">{r.type}</span>
                 <span class="ngain num" class:down={r.power < 0}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
+                <span class="npct num down">{r.power < 0 ? relPct(opt.treeRows.key, r.power, opt.treeRows.base) : ""}</span>
                 <span class="nnote dim small">{m.opt_if_removed()} <span class="num">{r.pathDist}</span> {m.opt_depend_on_it()}</span>
                 <button class="btn sm ghost" onclick={() => opt.remove(r.id)} disabled={build.busy > 0}>{m.common_remove()}</button>
               </div>
@@ -912,7 +935,8 @@
                   <div class="deltas">
                     {#each DELTA_KEYS as d}
                       {#if s.delta[d.key] !== undefined && Math.abs(s.delta[d.key]) >= 0.5}
-                        <span class="dchip {deltaClass(s.delta[d.key])}"><span class="num">{fmtDelta(s.delta[d.key], d.pct)}</span> {d.label}</span>
+                        {@const rel = relPct(d.key, s.delta[d.key], opt.clusters.before?.[d.key])}
+                        <span class="dchip {deltaClass(s.delta[d.key])}"><span class="num">{fmtDelta(s.delta[d.key], d.pct)}</span> {d.label}{#if rel}<span class="num rel">({rel})</span>{/if}</span>
                       {/if}
                     {/each}
                   </div>
@@ -1467,7 +1491,7 @@
   }
   .node {
     display: grid;
-    grid-template-columns: minmax(120px, 1fr) 56px 64px minmax(150px, auto) auto;
+    grid-template-columns: minmax(120px, 1fr) 56px 64px 52px minmax(150px, auto) auto;
     align-items: baseline;
     gap: 10px;
     padding: 5px 14px;
@@ -1479,8 +1503,12 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .ngain {
+  .ngain,
+  .npct {
     text-align: right;
+  }
+  .rel {
+    margin-left: 4px;
   }
   .nnote {
     white-space: nowrap;

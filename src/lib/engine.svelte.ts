@@ -196,6 +196,7 @@ export interface PointPlanPick {
 export interface PointPlan {
   stat: string;
   label: string;
+  base: number | null;
   budget: number;
   spent: number;
   total: number;
@@ -1026,6 +1027,7 @@ export interface PowerReportRow {
 export interface TreePower {
   stat: string | null;
   label: string;
+  base: number | null;
   nodes: Record<string, NodePower>;
   max: { singleStat: number; offence: number; defence: number; offencePerPoint: number; defencePerPoint: number };
   report: PowerReportRow[];
@@ -1609,6 +1611,7 @@ export interface ClusterSuggestion {
 
 export interface ClusterSuggestions {
   summary: string;
+  before?: GearOptStats;
   suggestions: ClusterSuggestion[];
   sockets: { id: number; slot: string; size: number; allocated: boolean; points: number }[];
   errors?: string[];

@@ -2605,9 +2605,11 @@ local function powerResult()
 		end
 	end
 	local max = calcsTab.powerMax or {}
+	local baseOk, base = pcall(data.powerStatList.GetFromOutput, calcsTab.mainOutput or {}, powerStat)
 	return {
 		stat = opt(powerStat.stat),
 		label = powerStat.label,
+		base = opt(baseOk and type(base) == "number" and base or nil),
 		nodes = nodes,
 		max = {
 			singleStat = max.singleStat or 0,
@@ -13603,6 +13605,7 @@ M.suggest_cluster_jewels = function(p)
 	return {
 		summary = #suggestions == 0 and "No cluster jewel gains anything for this build at the points it costs."
 			or string.format("%d suggestion(s) from %d full trials; ranked by gain per point.", #suggestions, #candidates),
+		before = base,
 		suggestions = suggestions,
 		sockets = rows,
 		errors = errors,
