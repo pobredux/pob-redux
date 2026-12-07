@@ -899,6 +899,17 @@
   .grow-row.sel {
     background: var(--bg-active);
   }
+  .grow-row.sel::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--focus);
+  }
   .grow-row.off .gname,
   .grow-row.dup .gname {
     opacity: 0.45;

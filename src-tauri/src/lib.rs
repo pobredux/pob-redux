@@ -25,6 +25,7 @@ mod game;
 mod trade;
 mod assistant;
 mod item_window;
+mod overlay_window;
 mod tab_window;
 mod threads;
 mod tts;
@@ -1343,6 +1344,8 @@ pub fn run() {
             app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
             #[cfg(desktop)]
             app.handle().plugin(tauri_plugin_deep_link::init())?;
+            #[cfg(desktop)]
+            app.handle().plugin(tauri_plugin_global_shortcut::Builder::new().build())?;
             let handle = app.handle();
             let link = start_link(handle);
             let user_dir = find_user_dir(handle);
@@ -1502,6 +1505,11 @@ pub fn run() {
             item_window::item_window_open,
             item_window::item_window_close,
             item_window::item_window_current,
+            overlay_window::overlay_window_open,
+            overlay_window::overlay_window_close,
+            overlay_window::overlay_window_update,
+            overlay_window::overlay_window_state,
+            overlay_window::overlay_hotkeys_set,
             tab_window::tab_window_open,
             tab_window::tab_window_close,
             threads::threads_list,
@@ -1517,6 +1525,7 @@ pub fn run() {
                     trade::close(app);
                     assistant::close(app);
                     item_window::close(app);
+                    overlay_window::close_all(app);
                     tab_window::close_all(app);
                 }
                 // Closed by its own button, the OS or a crash: the main window docks the conversation back.
@@ -1529,6 +1538,9 @@ pub fn run() {
                 }
                 if let Some(view) = tab_window::view_of(label) {
                     let _ = app.emit_to("main", "tab-window:closed", view);
+                }
+                if let Some(kind) = overlay_window::kind_of(label) {
+                    overlay_window::on_destroyed(app, kind);
                 }
             }
             if let tauri::RunEvent::Exit = event {

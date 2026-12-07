@@ -16,8 +16,11 @@
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
+  import { DEFAULT_OVERLAY_HOTKEYS, overlays } from "$lib/state/overlays.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import AssistantSettings from "$lib/components/AssistantSettings.svelte";
+  import HotkeyInput from "$lib/components/HotkeyInput.svelte";
+  import Kbd from "$lib/components/Kbd.svelte";
   import WakeSetup from "$lib/components/WakeSetup.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
@@ -180,10 +183,41 @@
     { id: "appearance", label: m.settings_appearance() },
     { id: "build", label: m.settings_build() },
     { id: "audio", label: m.settings_audio() },
+    { id: "hotkeys", label: m.settings_hotkeys() },
     { id: "assistant", label: m.settings_assistant(), tone: assistantTone, gap: true },
     { id: "mcp", label: m.settings_mcp(), tone: mcpTone },
     { id: "experimental", label: m.settings_experimental(), tone: decideTone, gap: true },
     { id: "about", label: m.settings_about() },
+  ]);
+
+  const generalShortcuts = $derived<{ label: string; keys: string[] }[]>([
+    { label: m.hk_ref_palette(), keys: ["Mod+K"] },
+    { label: m.hk_ref_assistant(), keys: ["Mod+L"] },
+    { label: m.hk_ref_save(), keys: ["Mod+S"] },
+    { label: m.hk_ref_save_as(), keys: ["Mod+Shift+S"] },
+    { label: m.hk_ref_sidebar(), keys: ["Mod+B"] },
+    { label: m.hk_ref_settings(), keys: ["Mod+,"] },
+    { label: m.hk_ref_tabs(), keys: ["Mod+1–9"] },
+    { label: m.hk_ref_cycle_tab(), keys: ["Ctrl+Tab", "Ctrl+Shift+Tab"] },
+    { label: m.hk_ref_zoom(), keys: ["Mod+=", "Mod+-", "Mod+0"] },
+  ]);
+
+  const treeShortcuts = $derived<{ label: string; keys: string[] }[]>([
+    { label: m.hk_ref_tree_search(), keys: ["/", "Mod+F"] },
+    { label: m.hk_ref_tree_diff(), keys: ["Mod+D"] },
+    { label: m.hk_ref_tree_undo(), keys: ["Mod+Z", "Mod+Y"] },
+    { label: m.hk_ref_tree_fit(), keys: ["F"] },
+    { label: m.hk_ref_tree_focus(), keys: ["H", "A"] },
+    { label: m.hk_ref_tree_power(), keys: ["P", "R"] },
+    { label: m.hk_ref_tree_path(), keys: ["Shift"] },
+    { label: m.hk_ref_tree_hold_tip(), keys: ["Alt"] },
+  ]);
+
+  const viewShortcuts = $derived<{ label: string; keys: string[] }[]>([
+    { label: m.hk_ref_calcs_filter(), keys: ["Mod+F"] },
+    { label: m.hk_ref_new_skill_group(), keys: ["Ctrl+N"] },
+    { label: m.hk_ref_move_panel(), keys: ["Alt+Arrows"] },
+    { label: m.hk_ref_scroll_tip(), keys: ["Mod+Scroll"] },
   ]);
   const active = $derived(sections.some((s) => s.id === appOptions.section) ? appOptions.section : "general");
   let pool = $state<PoolStatus | null>(null);
@@ -822,6 +856,110 @@
             <input class="switch" type="checkbox" role="switch" checked={ui.squirePreview} onchange={(e) => ui.setSquirePreview((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+      {:else if active === "hotkeys"}
+        {@render head(m.settings_hotkeys(), m.settings_hotkeys_desc())}
+        <div class="ghead-row">
+          <h2 class="label ghead">{m.settings_hotkeys_overlays()}</h2>
+          {#if overlays.hotkeysChanged}
+            <button type="button" class="btn sm ghost" onclick={() => overlays.resetHotkeys()}>{m.hotkey_reset_all()}</button>
+          {/if}
+        </div>
+        <div class="rows">
+          <div class="opt">
+            <span>
+              {m.settings_hk_click_through()}
+              <span class="hint">{m.settings_hk_click_through_hint()}</span>
+              {#if overlays.hotkeyErrors.clickThrough}
+                <span class="hint warn">{overlays.hotkeyErrors.clickThrough}</span>
+              {/if}
+            </span>
+            <HotkeyInput
+              label={m.settings_hk_click_through()}
+              value={overlays.hotkeys.clickThrough}
+              defaultValue={DEFAULT_OVERLAY_HOTKEYS.clickThrough}
+              onchange={(v) => overlays.setHotkey("clickThrough", v)}
+            />
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_hk_gear()}
+              <span class="hint">{m.settings_hk_gear_hint()}</span>
+              {#if overlays.hotkeyErrors.toggleGear}
+                <span class="hint warn">{overlays.hotkeyErrors.toggleGear}</span>
+              {/if}
+            </span>
+            <HotkeyInput
+              label={m.settings_hk_gear()}
+              value={overlays.hotkeys.toggleGear}
+              defaultValue={DEFAULT_OVERLAY_HOTKEYS.toggleGear}
+              onchange={(v) => overlays.setHotkey("toggleGear", v)}
+            />
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_hk_skills()}
+              <span class="hint">{m.settings_hk_skills_hint()}</span>
+              {#if overlays.hotkeyErrors.toggleSkills}
+                <span class="hint warn">{overlays.hotkeyErrors.toggleSkills}</span>
+              {/if}
+            </span>
+            <HotkeyInput
+              label={m.settings_hk_skills()}
+              value={overlays.hotkeys.toggleSkills}
+              defaultValue={DEFAULT_OVERLAY_HOTKEYS.toggleSkills}
+              onchange={(v) => overlays.setHotkey("toggleSkills", v)}
+            />
+          </div>
+        </div>
+        <p class="note">{m.settings_hk_record_hint()}</p>
+        <div class="cols bcols">
+          <div>
+            <h2 class="label ghead">{m.settings_hk_group_general()}</h2>
+            <div class="rows hkref">
+              {#each generalShortcuts as item (item.label)}
+                <div class="opt">
+                  <span>{item.label}</span>
+                  <span class="hkkeys">
+                    {#each item.keys as k, i (k)}
+                      {#if i > 0}<span class="hksep">/</span>{/if}
+                      <Kbd keys={k} />
+                    {/each}
+                  </span>
+                </div>
+              {/each}
+            </div>
+          </div>
+          <div>
+            <h2 class="label ghead">{m.settings_hk_group_tree()}</h2>
+            <div class="rows hkref">
+              {#each treeShortcuts as item (item.label)}
+                <div class="opt">
+                  <span>{item.label}</span>
+                  <span class="hkkeys">
+                    {#each item.keys as k, i (k)}
+                      {#if i > 0}<span class="hksep">/</span>{/if}
+                      <Kbd keys={k} />
+                    {/each}
+                  </span>
+                </div>
+              {/each}
+            </div>
+            <h2 class="label ghead">{m.settings_hk_group_views()}</h2>
+            <div class="rows hkref">
+              {#each viewShortcuts as item (item.label)}
+                <div class="opt">
+                  <span>{item.label}</span>
+                  <span class="hkkeys">
+                    {#each item.keys as k, i (k)}
+                      {#if i > 0}<span class="hksep">/</span>{/if}
+                      <Kbd keys={k} />
+                    {/each}
+                  </span>
+                </div>
+              {/each}
+            </div>
+          </div>
+        </div>
       {:else if active === "about"}
         {@render head(m.settings_about(), m.settings_about_desc(), version)}
         <h2 class="label ghead">{m.settings_updates()}</h2>
@@ -942,7 +1080,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 14px 8px 10px;
+    padding: 14px 10px 10px 14px;
     border-right: 1px solid var(--line-1);
     background-color: var(--bg-1);
     overflow-y: auto;
@@ -956,13 +1094,14 @@
     margin: 6px 8px;
   }
   .nitem {
+    position: relative;
     appearance: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     border: 0;
-    border-radius: var(--r-1);
+    border-radius: 6px;
     background: transparent;
     color: var(--fg-2);
     font-size: var(--fs-md);
@@ -976,7 +1115,18 @@
   .nitem.on {
     color: var(--fg-0);
     background: var(--bg-active);
-    box-shadow: inset 2px 0 0 var(--fg-0);
+    font-weight: 500;
+  }
+  .nitem.on::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .ndot {
     width: 6px;
@@ -1061,6 +1211,30 @@
   }
   .ghead {
     margin: 22px 2px 8px;
+  }
+  .ghead-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 2px 8px;
+  }
+  .ghead-row .ghead {
+    margin: 0;
+  }
+  .hkref .opt {
+    min-height: 36px;
+    padding: 7px 14px;
+  }
+  .hkkeys {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+  .hksep {
+    color: var(--fg-3);
+    font-size: var(--fs-2xs);
   }
   .phead + .ghead {
     margin-top: 0;

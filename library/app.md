@@ -150,7 +150,9 @@ The top section shows the ascendancy's art behind the character name, the level 
 headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
 chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
 Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
-shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons. The Defences
+shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
+Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
+The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
 health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
@@ -289,6 +291,8 @@ jewel socket row shows where that socket sits on your tree.
   and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
   aloud** (**Read answers aloud** with a downloadable Phonon voice, voice picker and test button).
+- **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
+  show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
   as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each

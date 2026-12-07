@@ -24,6 +24,7 @@
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
+  import { overlays } from "$lib/state/overlays.svelte";
   import { followOtherWindows, tabs } from "$lib/state/tabs.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -77,6 +78,7 @@
     window.addEventListener("keydown", onKey);
     const offTooltips = tooltip.install();
     itemWindow.init();
+    overlays.init();
     tabs.init();
     const following = followOtherWindows();
     void app.boot();

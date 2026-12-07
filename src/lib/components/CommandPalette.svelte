@@ -122,6 +122,16 @@
       { id: "assistant", group: g, label: m.palette_assistant(), keys: "Mod+L", run: () => chat.toggle() },
       { id: "sidebar", group: g, label: m.palette_sidebar(), keys: "Mod+B", run: () => ui.toggleSidebar() },
       { id: "options", group: g, label: m.palette_options(), keys: "Mod+,", run: () => (appOptions.open = true) },
+      {
+        id: "hotkeys",
+        group: g,
+        label: m.palette_hotkeys(),
+        keywords: "shortcuts keybinds overlay",
+        run: () => {
+          appOptions.section = "hotkeys";
+          appOptions.open = true;
+        },
+      },
     );
     for (const other of GAMES) {
       if (other !== game.current) list.push({ id: `game-${other}`, group: g, label: m.palette_switch_game({ game: GAME_LABEL[other] }), run: () => game.choose(other) });

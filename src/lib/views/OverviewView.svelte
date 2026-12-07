@@ -9,16 +9,19 @@
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { type Jump } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
+  import { overlays } from "$lib/state/overlays.svelte";
+  import type { OverlayKind } from "$lib/window";
   import { game } from "$lib/state/game.svelte";
   import { loadTree, warmTreeArt } from "$lib/tree/load";
   import type { TNode, TreeModel } from "$lib/tree/model";
   import { stripPobText } from "$lib/pobtext";
   import { classColours } from "$lib/class-colours";
-  import { skillArtUrls } from "$lib/item-art";
+  import { gemArtNames, skillArtUrls } from "$lib/item-art";
   import { statLabel } from "$lib/pob-labels";
   import ClassBanner from "$lib/components/ClassBanner.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
+  import SkillSummaryList from "$lib/components/SkillSummaryList.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
   import CalcBreakdownWindows from "$lib/components/CalcBreakdownWindows.svelte";
@@ -129,7 +132,6 @@
   }
 
   const ORDER: Record<string, number> = { active: 0, trigger: 1, meta: 2, persistent: 3, granted: 4 };
-  const supportsOf = $derived(new Map((build.skills?.socketGroups ?? []).map((g) => [g.index, g.gems.filter((x) => x.support && x.enabled !== false).map((x) => x.nameSpec ?? x.name)])));
   const skillRows = $derived(
     (summary?.skills ?? [])
       .filter((r) => r.enabled)
@@ -146,8 +148,14 @@
   let art = $state<Record<string, string>>({});
   const artFor = (group: number, skill: string | null | undefined) => artNames(group, skill).map((x) => art[x]).find(Boolean);
   $effect(() => {
-    const names = [...artNames(build.info?.mainSocketGroup ?? 0, summary?.mainSkill), ...skillRows.slice(0, SHOWN).flatMap((r) => artNames(r.group, r.skill))];
     const current = game.current;
+    const shown = skillRows.slice(0, SHOWN);
+    const supportNames = shown.flatMap((r) =>
+      (build.skills?.socketGroups.find((g) => g.index === r.group)?.gems ?? [])
+        .filter((x) => x.support && x.enabled !== false)
+        .flatMap((x) => gemArtNames(current, x)),
+    );
+    const names = [...artNames(build.info?.mainSocketGroup ?? 0, summary?.mainSkill), ...shown.flatMap((r) => artNames(r.group, r.skill)), ...supportNames];
     let live = true;
     skillArtUrls(current, [...new Set(names)])
       .then((urls) => live && (art = urls))
@@ -288,6 +296,8 @@
   const colEls: Partial<Record<Column, HTMLDivElement>> = {};
   let dragging = $state<PanelId | null>(null);
 
+  const overlayKind = (id: PanelId): OverlayKind | null => (id === "gear" || id === "skills" ? id : null);
+
   function startDrag(e: PointerEvent, id: PanelId) {
     sortDrag<Column>(e, {
       id,
@@ -298,9 +308,11 @@
       scroller: () => pageEl,
       move: (column, index) => overviewLayout.move(id, column, index),
       onstart: () => (dragging = id),
-      onend: () => {
+      onend: (end) => {
         dragging = null;
         overviewLayout.save();
+        const kind = overlayKind(id);
+        if (end?.outside && kind) void overlays.open(kind, true);
       },
     });
   }
@@ -311,7 +323,7 @@
     if (!overviewLayout.nudge(id, e.key)) return;
     overviewLayout.save();
     await tick();
-    pageEl?.querySelector<HTMLElement>(`[data-sort="${id}"] > .cardhead`)?.focus();
+    pageEl?.querySelector<HTMLElement>(`[data-sort="${id}"] .cardhead`)?.focus();
   }
 </script>
 
@@ -393,8 +405,57 @@
   {#snippet panels(column: Column)}
     {#each overviewLayout.columns[column] as id (id)}
       {@const open = overviewLayout.isOpen(id)}
+      {@const kind = overlayKind(id)}
       <section class="panel" class:dragging={dragging === id} data-sort={id} animate:flip={{ duration: dragging === id ? 0 : 200 }}>
-        <CardHead {open} sortable onclick={() => overviewLayout.toggle(id)} onpointerdown={(e) => startDrag(e, id)} onkeydown={(e) => nudge(e, id)}>
+        {#snippet overlayActions()}
+          {#if kind}
+            {@const ov = overlays.configs[kind]}
+            {@const hk = overlays.hotkey}
+            {#if ov.open}
+              <button
+                type="button"
+                class="ovact"
+                class:locked={ov.clickThrough}
+                title={ov.clickThrough
+                  ? hk
+                    ? m.ov_overlay_unlock_key({ hotkey: hk })
+                    : m.ov_overlay_unlock()
+                  : hk
+                    ? m.ov_overlay_lock_key({ hotkey: hk })
+                    : m.ov_overlay_lock()}
+                onclick={() => overlays.setClickThrough(kind, !ov.clickThrough)}
+              >
+                <Icon name="lock-simple" size={11} />
+              </button>
+              <button
+                type="button"
+                class="ovact on"
+                title={m.ov_overlay_focus()}
+                onclick={() => overlays.open(kind)}
+              >
+                <Icon name="push-pin" size={11} />
+              </button>
+              <button
+                type="button"
+                class="ovact close"
+                title={m.ov_overlay_close()}
+                onclick={() => overlays.close(kind)}
+              >
+                <Icon name="x" size={11} />
+              </button>
+            {:else}
+              <button
+                type="button"
+                class="ovact"
+                title={m.ov_overlay_open()}
+                onclick={() => overlays.open(kind)}
+              >
+                <Icon name="arrow-square-out" size={11} />
+              </button>
+            {/if}
+          {/if}
+        {/snippet}
+        <CardHead {open} sortable onclick={() => overviewLayout.toggle(id)} onpointerdown={(e) => startDrag(e, id)} onkeydown={(e) => nudge(e, id)} actions={kind ? overlayActions : undefined}>
           {#snippet name()}{heads[id].title}{/snippet}
           {#snippet extra()}<span class="sum" class:num={heads[id].num}>{heads[id].sum}</span>{/snippet}
         </CardHead>
@@ -428,36 +489,21 @@
   {/snippet}
 
   {#snippet skillsBody()}
-        <div class="skills">
-          {#each skillRows.slice(0, SHOWN) as r, i}
-            {@const icon = artFor(r.group, r.skill)}
-            {#if r.press === "persistent" && (i === 0 || skillRows[i - 1].press !== "persistent")}
-              <div class="grp">
-                <span>{m.ov_persistent()}</span>{#if game.isPoe2 && summary}<span class:neg={summary.spiritUnreserved < 0}>{m.ov_spirit_used({ used: fmt(summary.spirit - summary.spiritUnreserved), total: fmt(summary.spirit) })}</span>{/if}
-              </div>
-            {/if}
-            <button
-              class="sk"
-              class:main={r.main}
-              aria-current={r.main ? "true" : undefined}
-              onclick={() => {
-                hideTip();
-                go("skills", { view: "skills", group: r.group });
-              }}
-              onmouseenter={(e) => skillTip(e, r.group, r.skill)}
-              onmouseleave={hideTip}
-              onfocus={(e) => skillTip(e, r.group, r.skill)}
-              onblur={hideTip}
-            >
-              <span class="ic">{#if icon}<img src={icon} alt="" />{/if}</span>
-              <span class="g">{stripPobText(r.skill)}</span>
-              <span class="sup">{(supportsOf.get(r.group) ?? []).join(", ")}</span>
-            </button>
-          {/each}
-          {#if skillRows.length > SHOWN}
-            <button class="sk more" onclick={() => go("skills")}>{m.ov_more_skills({ count: skillRows.length - SHOWN })}</button>
-          {/if}
-        </div>
+        <SkillSummaryList
+          rows={skillRows}
+          groups={build.skills?.socketGroups ?? []}
+          {art}
+          game={game.current}
+          spirit={summary ? { used: summary.spirit - summary.spiritUnreserved, total: summary.spirit, unreserved: summary.spiritUnreserved } : null}
+          limit={SHOWN}
+          onselect={(group) => {
+            hideTip();
+            go("skills", { view: "skills", group });
+          }}
+          onmore={() => go("skills")}
+          ongemhover={(e, g, i, anchor) => showTip(e, () => engine.gemTooltip(g, i), anchor)}
+          onleave={hideTip}
+        />
   {/snippet}
 
   {#snippet healthBody()}
@@ -724,80 +770,6 @@
     border-color: color-mix(in oklab, var(--c-gem) 60%, transparent);
   }
 
-  .skills {
-    display: grid;
-    grid-template-columns: 30px minmax(0, max-content) minmax(0, 1fr);
-    column-gap: 10px;
-  }
-  .sk {
-    appearance: none;
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    padding: 5px 12px;
-    border: 0;
-    border-top: 1px solid var(--line-0);
-    background: transparent;
-    color: var(--fg-1);
-    font: inherit;
-    font-size: var(--fs-sm);
-    text-align: left;
-    cursor: var(--cursor-pointer, pointer);
-  }
-  .sk:first-child {
-    border-top: 0;
-  }
-  .sk.main {
-    background: color-mix(in oklab, var(--c-gem) 9%, transparent);
-  }
-  .sk:hover {
-    background: var(--bg-hover);
-  }
-  .sk.main .g {
-    font-weight: 600;
-  }
-  .sk .ic {
-    align-self: center;
-    height: 18px;
-  }
-  .sk img {
-    width: 18px;
-    height: 18px;
-    border-radius: 3px;
-  }
-  .sk .g {
-    color: var(--c-gem);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sk .sup {
-    padding-left: 14px;
-    color: var(--fg-2);
-    font-size: var(--fs-xs);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .sk.more {
-    display: block;
-    padding-left: 40px;
-    color: var(--fg-2);
-    font-size: var(--fs-xs);
-  }
-  .grp {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 7px 12px 3px;
-    border-top: 1px solid var(--line-0);
-    font-size: var(--fs-sm);
-    color: var(--fg-2);
-    font-weight: 600;
-  }
-
   .finding {
     display: grid;
     grid-template-columns: 8px minmax(0, 1fr) auto;
@@ -964,5 +936,34 @@
   .s2 {
     color: var(--ok);
     font-weight: 600;
+  }
+  .ovact {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-3);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .ovact:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .ovact.on {
+    color: var(--fg-0);
+    background: var(--bg-3);
+    border-color: var(--line-1);
+  }
+  .ovact.locked {
+    color: var(--focus);
+    background: color-mix(in srgb, var(--focus) 14%, var(--bg-2));
+    border-color: color-mix(in srgb, var(--focus) 50%, transparent);
+  }
+  .ovact.close:hover {
+    color: var(--bad);
   }
 </style>

@@ -1487,6 +1487,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
+    position: relative;
     gap: 10px;
     padding: 4px 10px;
     border-bottom: 1px solid var(--line-0);
@@ -1497,6 +1498,17 @@
   }
   .item.sel {
     background: var(--bg-active);
+  }
+  .item.sel::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .iname {
     appearance: none;
@@ -1575,6 +1587,7 @@
     padding-block: 4px;
   }
   .t2 {
+    position: relative;
     appearance: none;
     border: 0;
     background: none;
@@ -1584,12 +1597,28 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: var(--cursor-pointer, pointer);
-    padding: 2px 6px;
-    border-radius: 3px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .t2:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
   }
   .t2.on {
     color: var(--fg-0);
     background: var(--bg-active);
+  }
+  .t2.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -3px;
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .dbbar {
     display: flex;

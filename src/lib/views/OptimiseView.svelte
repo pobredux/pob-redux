@@ -1002,30 +1002,44 @@
   .tabbar {
     display: flex;
     align-items: stretch;
-    gap: 2px;
-    padding: 0 12px;
+    gap: 3px;
+    padding: 5px 12px;
     border-bottom: 1px solid var(--line-0);
     flex: 0 0 auto;
   }
   .tab {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 9px 12px;
+    height: 26px;
+    padding: 0 11px;
     font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--fg-2);
     background: transparent;
     border: 0;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
+    border-radius: 6px;
+    transition: background-color 120ms ease, color 120ms ease;
   }
   .tab:hover {
-    color: var(--fg-1);
+    color: var(--fg-0);
+    background: var(--bg-hover);
   }
   .tab.on {
     color: var(--fg-0);
-    border-bottom-color: var(--fg-0);
+    background: var(--bg-active);
+  }
+  .tab.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -5px;
+    width: 16px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .tcount {
     padding: 0 5px;

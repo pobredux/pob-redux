@@ -13,6 +13,7 @@
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
+  import { overlays } from "$lib/state/overlays.svelte";
   import { followOtherWindows, rememberBounds, tabList } from "$lib/state/tabs.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
   import { isTextField, modKey, shortcutKey } from "$lib/keys";
@@ -91,6 +92,7 @@
         }),
       );
       itemWindow.init();
+      overlays.init();
       void rememberBounds();
       maximized = await win.isMaximized();
       await game.init().catch(() => {});

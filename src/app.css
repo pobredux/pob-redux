@@ -35,30 +35,30 @@
 .scope-dark {
   color-scheme: dark;
 
-  --bg-0: oklch(15.0% 0.002 286);
-  --bg-1: oklch(17.4% 0.004 286);
-  --bg-2: oklch(19.7% 0.006 286);
-  --bg-3: oklch(22.4% 0.008 286);
-  --bg-hover: oklch(24.6% 0.009 286);
-  --bg-active: oklch(27.1% 0.011 286);
+  --bg-0: oklch(13.4% 0.006 270);
+  --bg-1: oklch(16.6% 0.008 270);
+  --bg-2: oklch(20.0% 0.010 270);
+  --bg-3: oklch(23.6% 0.012 270);
+  --bg-hover: oklch(25.8% 0.013 270);
+  --bg-active: oklch(28.5% 0.015 270);
 
-  --line-0: oklch(22.9% 0.010 286);
-  --line-1: oklch(27.5% 0.011 286);
-  --line-2: oklch(33.2% 0.014 286);
+  --line-0: oklch(22.4% 0.011 270);
+  --line-1: oklch(27.8% 0.013 270);
+  --line-2: oklch(34.5% 0.016 270);
 
-  --fg-0: oklch(96.2% 0.003 286);
+  --fg-0: oklch(96.2% 0.004 270);
   /* The contrast control lifts fg-1..4 from the ramp toward fg-0, so the ramp
      holds the unlifted end and fg-1..4 are whatever the control resolved to. */
-  --ramp-1: oklch(78.8% 0.011 286);
-  --ramp-2: oklch(63.7% 0.015 286);
-  --ramp-3: oklch(58.5% 0.014 286);
-  --ramp-4: oklch(46.0% 0.013 286);
+  --ramp-1: oklch(80.2% 0.011 270);
+  --ramp-2: oklch(65.0% 0.015 270);
+  --ramp-3: oklch(57.5% 0.014 270);
+  --ramp-4: oklch(45.5% 0.013 270);
   --fg-1: var(--ramp-1);
   --fg-2: var(--ramp-2);
   --fg-3: var(--ramp-3);
   --fg-4: var(--ramp-4);
 
-  --focus: oklch(71.6% 0.147 270);
+  --focus: oklch(73.5% 0.145 258);
   --brand: oklch(62% 0.2 264);
   --ok: oklch(78.4% 0.145 152);
   --warn: oklch(79.0% 0.130 79);
@@ -98,68 +98,64 @@
   --shadow-tooltip: 0 20px 70px rgba(0, 0, 0, 0.9), 0 6px 24px rgba(0, 0, 0, 0.75);
 }
 
-/* Light: warm paper, indigo ink. Chrome sits a step darker than the work area.
-   Paper carries no neon, so the game colours drop to roughly half the
-   lightness they have on dark and give up most of their chroma. */
+/* Light: crisp alabaster slate with high-contrast charcoal ink and balanced semantic accents. */
 :root[data-theme="light"],
 .scope-light {
   color-scheme: light;
 
-  --bg-0: oklch(97.6% 0.008 65);
-  --bg-1: oklch(95.0% 0.013 62);
-  --bg-2: oklch(92.4% 0.017 58);
-  --bg-3: oklch(89.8% 0.021 55);
-  --bg-hover: oklch(90.6% 0.019 56);
-  --bg-active: oklch(86.8% 0.024 50);
+  --bg-0: oklch(98.8% 0.003 260);
+  --bg-1: oklch(96.2% 0.005 260);
+  --bg-2: oklch(93.6% 0.007 260);
+  --bg-3: oklch(90.6% 0.009 260);
+  --bg-hover: oklch(91.8% 0.009 260);
+  --bg-active: oklch(88.6% 0.015 260);
 
-  --line-0: oklch(90.0% 0.016 55);
-  --line-1: oklch(85.4% 0.020 50);
-  --line-2: oklch(79.0% 0.022 40);
+  --line-0: oklch(91.0% 0.007 260);
+  --line-1: oklch(85.2% 0.010 260);
+  --line-2: oklch(76.8% 0.014 260);
 
-  --fg-0: oklch(24.0% 0.050 268);
-  --ramp-1: oklch(36.5% 0.055 267);
-  --ramp-2: oklch(41.5% 0.055 267);
-  --ramp-3: oklch(45.0% 0.050 266);
-  --ramp-4: oklch(57.0% 0.040 265);
+  --fg-0: oklch(19.5% 0.016 264);
+  --ramp-1: oklch(30.5% 0.016 264);
+  --ramp-2: oklch(44.5% 0.015 264);
+  --ramp-3: oklch(54.0% 0.014 264);
+  --ramp-4: oklch(65.5% 0.012 264);
 
-  --focus: oklch(47.0% 0.221 266);
-  --brand: oklch(52% 0.22 265);
-  --ok: oklch(44.5% 0.108 150);
-  --warn: oklch(45.8% 0.098 65);
-  --bad: oklch(47.4% 0.172 27);
+  --focus: oklch(51.5% 0.190 260);
+  --brand: oklch(52.0% 0.205 262);
+  --ok: oklch(47.0% 0.145 152);
+  --warn: oklch(53.0% 0.145 68);
+  --bad: oklch(49.5% 0.195 25);
 
-  --c-life: oklch(47.4% 0.172 27);
-  --c-mana: oklch(46.5% 0.169 264);
-  --c-es: oklch(44.5% 0.078 215);
-  --c-fire: oklch(46.6% 0.149 38);
-  --c-cold: oklch(45.5% 0.126 250);
-  --c-lightning: oklch(44.0% 0.092 103);
-  --c-chaos: oklch(47.7% 0.200 305);
-  --c-physical: oklch(44.0% 0.038 80);
-  --c-unique: oklch(46.0% 0.103 55);
-  --c-rare: oklch(45.5% 0.092 92);
-  --c-magic: oklch(47.5% 0.222 272);
-  --c-normal: oklch(36.5% 0.055 267);
-  --c-gem: oklch(44.0% 0.080 176);
-  --c-spirit: oklch(45.0% 0.088 80);
-  --c-currency: oklch(45.5% 0.087 68);
-  --c-author: oklch(44.0% 0.075 195);
-  --c-class: oklch(45.0% 0.150 262);
+  --c-life: oklch(49.5% 0.195 25);
+  --c-mana: oklch(47.5% 0.185 262);
+  --c-es: oklch(47.5% 0.115 212);
+  --c-fire: oklch(50.5% 0.175 38);
+  --c-cold: oklch(47.5% 0.150 248);
+  --c-lightning: oklch(51.5% 0.135 92);
+  --c-chaos: oklch(48.5% 0.210 308);
+  --c-physical: oklch(43.0% 0.032 75);
+  --c-unique: oklch(49.5% 0.145 50);
+  --c-rare: oklch(51.0% 0.135 85);
+  --c-magic: oklch(48.5% 0.210 272);
+  --c-normal: oklch(30.5% 0.016 264);
+  --c-gem: oklch(46.0% 0.120 176);
+  --c-spirit: oklch(50.5% 0.125 78);
+  --c-currency: oklch(48.5% 0.115 68);
+  --c-author: oklch(46.5% 0.105 198);
+  --c-class: oklch(46.5% 0.165 260);
   --c-thread-l: 47%;
-  --c-thread-c: 0.130;
+  --c-thread-c: 0.135;
 
-  --accent: oklch(43.3% 0.075 267);
-  --accent-fg: oklch(97.6% 0.008 65);
-  --primary-hover: oklch(37.0% 0.080 267);
-  /* Paper washes text out faster than near-black does, so the same recessed
-     look costs a faded control more of its ink here. */
-  --fade-off: 0.7;
-  --sel-mix: 24%;
-  /* PoB emits raw hex for mod text; on paper it needs deepening to stay legible. */
-  --pob-mix: 38%;
-  --backdrop: rgb(40 40 50 / 0.35);
-  --shadow-pop: 0 8px 30px rgba(30, 30, 40, 0.16);
-  --shadow-modal: 0 12px 40px rgba(30, 30, 40, 0.2);
+  --accent: oklch(26.0% 0.024 264);
+  --accent-fg: oklch(98.8% 0.003 260);
+  --primary-hover: oklch(19.5% 0.022 264);
+  --fade-off: 0.65;
+  --sel-mix: 22%;
+  /* PoB emits raw hex for mod text; on light surfaces it needs deepening to stay legible. */
+  --pob-mix: 40%;
+  --backdrop: rgb(15 18 28 / 0.32);
+  --shadow-pop: 0 8px 28px rgba(15, 20, 35, 0.14), 0 1px 3px rgba(15, 20, 35, 0.08);
+  --shadow-modal: 0 14px 40px rgba(15, 20, 35, 0.18), 0 2px 6px rgba(15, 20, 35, 0.08);
   --shadow-tooltip: var(--shadow-modal);
 }
 
@@ -609,8 +605,8 @@
   --fs-lg: 15px;
   --fs-xl: 20px;
 
-  --r-1: 3px;
-  --r-2: 5px;
+  --r-1: 4px;
+  --r-2: 6px;
 
   --titlebar-h: 38px;
   --statusbar-h: 24px;
@@ -720,7 +716,7 @@ input[type="radio"] {
 }
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: var(--accent);
+  accent-color: var(--focus);
 }
 button:disabled,
 select:disabled,
@@ -798,7 +794,7 @@ label:has(input:disabled) {
 }
 .btn.on {
   background: var(--bg-active);
-  border-color: color-mix(in oklab, var(--accent) 45%, var(--line-2));
+  border-color: color-mix(in oklab, var(--focus) 55%, var(--line-2));
   color: var(--fg-0);
 }
 .btn.on:hover {
@@ -1021,8 +1017,8 @@ kbd {
     background 0.12s;
 }
 .switch:checked {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--focus);
+  border-color: var(--focus);
 }
 .switch:checked::after {
   transform: translateX(16px);

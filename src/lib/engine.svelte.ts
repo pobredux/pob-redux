@@ -2334,6 +2334,7 @@ export const engine = {
     raw?: string;
     craft?: { type: string; baseName: string; rarity: string; title?: string };
     slotName?: string | false;
+    statDifferences?: boolean;
   }) =>
     call<Tooltip & { rarity: string | null }>("item_tooltip", opts),
   prepareItemPreview: (raw: string, generation: number, normalise: boolean) =>

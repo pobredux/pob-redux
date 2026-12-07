@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { openUrl, telemetry, type EngineStatus, type AppPaths } from "$lib/engine.svelte";
+  import { getVersion } from "@tauri-apps/api/app";
+  import { openUrl, type EngineStatus, type AppPaths } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
@@ -10,21 +11,37 @@
   let { status, paths }: { status: EngineStatus | null; paths: AppPaths | null } = $props();
 
   const DISCORD_URL = "https://discord.pobredux.com/";
+  let version = $state("");
+  getVersion().then((v) => (version = v)).catch(() => {});
 
-  const stateColor = $derived(
-    status?.state === "ready" ? "var(--ok)" : status?.state === "error" ? "var(--bad)" : "var(--warn)",
-  );
+  const engineIssue = $derived(status != null && status.state !== "ready");
+  const stateColor = $derived(status?.state === "error" ? "var(--bad)" : "var(--warn)");
 </script>
 
 <footer class="statusbar">
-  <div class="seg">
-    <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting" || telemetry.inflight > 0}></span>
-    <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
-  </div>
+  {#if version}
+    <button
+      type="button"
+      class="seg ver"
+      title={m.settings_about()}
+      onclick={() => {
+        appOptions.section = "about";
+        appOptions.open = true;
+      }}
+    >
+      <span class="num">v{version}</span>
+    </button>
+  {/if}
   {#if paths?.sync}
     <div class="seg" title={paths.sync.upstream_commit}>
       <span class="dim">PoB</span>
       <span class="num">{paths.sync.upstream_version}</span>
+    </div>
+  {/if}
+  {#if engineIssue}
+    <div class="seg">
+      <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting"}></span>
+      <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
     </div>
   {/if}
   <div class="grow"></div>
@@ -133,6 +150,10 @@
     color: var(--ok);
   }
   .seg.on {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .ver:hover {
     color: var(--fg-0);
     background: var(--bg-hover);
   }

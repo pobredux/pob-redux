@@ -12,6 +12,7 @@
     onkeydown,
     name,
     extra,
+    actions,
   }: {
     open: boolean;
     title?: string;
@@ -21,17 +22,52 @@
     onkeydown?: (e: KeyboardEvent) => void;
     name: Snippet;
     extra?: Snippet;
+    actions?: Snippet;
   } = $props();
 </script>
 
-<button class="cardhead" aria-expanded={open} {title} {onclick} {onpointerdown} {onkeydown}>
-  {#if sortable}<span class="grip" title={m.common_reorder()}><Icon name="dots-six-vertical" size={9} /></span>{/if}
-  <span class="cardname">{@render name()}</span>
-  {#if extra}<span class="cardsum">{@render extra()}</span>{/if}
-  <span class="caret" class:open><Icon name="caret-down" size={11} /></span>
-</button>
+{#if actions}
+  <div class="cardhead-row" class:collapsed={!open}>
+    <button class="cardhead" aria-expanded={open} {title} {onclick} {onpointerdown} {onkeydown}>
+      {#if sortable}<span class="grip" title={m.common_reorder()}><Icon name="dots-six-vertical" size={9} /></span>{/if}
+      <span class="cardname">{@render name()}</span>
+      {#if extra}<span class="cardsum">{@render extra()}</span>{/if}
+      <span class="caret" class:open><Icon name="caret-down" size={11} /></span>
+    </button>
+    <div class="cardacts">{@render actions()}</div>
+  </div>
+{:else}
+  <button class="cardhead" aria-expanded={open} {title} {onclick} {onpointerdown} {onkeydown}>
+    {#if sortable}<span class="grip" title={m.common_reorder()}><Icon name="dots-six-vertical" size={9} /></span>{/if}
+    <span class="cardname">{@render name()}</span>
+    {#if extra}<span class="cardsum">{@render extra()}</span>{/if}
+    <span class="caret" class:open><Icon name="caret-down" size={11} /></span>
+  </button>
+{/if}
 
 <style>
+  .cardhead-row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid var(--line-0);
+    background: var(--bg-2);
+  }
+  .cardhead-row.collapsed {
+    border-bottom-color: transparent;
+  }
+  .cardhead-row > .cardhead {
+    flex: 1;
+    min-width: 0;
+    border-bottom: 0;
+  }
+  .cardacts {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 5px 0 2px;
+    background: var(--bg-2);
+  }
   .cardhead {
     position: relative;
     appearance: none;
@@ -80,7 +116,7 @@
     transition: opacity 120ms;
   }
   .cardhead:hover .grip,
-  :global(.dragging) > .cardhead .grip {
+  :global(.dragging) .cardhead .grip {
     opacity: 1;
   }
   :global(.sorting) .grip {

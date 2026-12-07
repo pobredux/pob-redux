@@ -5488,7 +5488,13 @@ M.item_tooltip = function(p)
 		slot = slotName and build.itemsTab.slots[slotName] or nil
 	end
 	local tt = new("Tooltip"):Tooltip()
-	build.itemsTab:AddItemTooltip(tt, item, slot, dbMode and p.itemId == nil and p.dbMode ~= false)
+	local prevDiff = build.itemsTab.showStatDifferences
+	if p.statDifferences ~= nil then
+		build.itemsTab.showStatDifferences = p.statDifferences == true
+	end
+	local ok, err = pcall(build.itemsTab.AddItemTooltip, build.itemsTab, tt, item, slot, dbMode and p.itemId == nil and p.dbMode ~= false)
+	build.itemsTab.showStatDifferences = prevDiff
+	if not ok then error(err, 0) end
 	local r = tooltipPayload(tt)
 	-- PoB's Shift-hover tip describes its own window; there is no such hover here.
 	local kept = array({})
