@@ -52,7 +52,7 @@
   let magicPicks = $state<Record<string, string[]>>({});
   let expandedMagic = $state<Record<string, boolean>>({});
 
-  let minIlvl = $state("");
+  let minIlvl = $state<number | null>(null);
   let includeBaseName = $state(false);
   let includeItemClass = $state(false);
   let rarityFilter = $state<RarityFilter>("none");
@@ -190,10 +190,8 @@
   });
 
   const parsedIlvl = $derived.by(() => {
-    const s = minIlvl.trim();
-    if (!s) return null;
-    const n = Number(s);
-    return Number.isFinite(n) && n >= 1 ? Math.min(100, Math.floor(n)) : null;
+    const n = minIlvl;
+    return n != null && Number.isFinite(n) && n >= 1 ? Math.min(100, Math.floor(n)) : null;
   });
 
   const compiled = $derived.by(() => {
@@ -340,7 +338,7 @@
   function resetAll() {
     rarePicks = {};
     magicPicks = {};
-    minIlvl = "";
+    minIlvl = null;
     includeBaseName = false;
     includeItemClass = false;
     rarityFilter = "none";

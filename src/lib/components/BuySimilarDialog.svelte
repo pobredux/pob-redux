@@ -23,7 +23,7 @@
   const TRADE_REALM: Record<string, WeightedTradeLinkOptions["realm"]> = { PC: "pc", PS4: "sony", Xbox: "xbox", PoE2: "poe2" };
 
   let weighted = $state(false);
-  let maxPrice = $state("");
+  let maxPrice = $state<number | null>(null);
   let currency = $state("");
   let currencies = $state<{ id: string; name: string }[]>([]);
   let info = $state<BuySimilarInfo | null>(null);
@@ -49,14 +49,14 @@
   const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
 
   onMount(async () => {
-    let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: string; currency?: string } = {};
+    let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: unknown; currency?: string } = {};
     try {
       saved = JSON.parse(localStorage.getItem(prefsKey()) ?? "{}");
       league = saved.league ?? localStorage.getItem("pob-redux:trade-league") ?? "";
     } catch {}
     if (weights?.length && "raw" in target) {
       weighted = saved.weighted ?? true;
-      maxPrice = saved.maxPrice ?? "";
+      maxPrice = typeof saved.maxPrice === "number" && saved.maxPrice > 0 ? saved.maxPrice : null;
       engine
         .tradeOptions()
         .then((o) => {
@@ -106,7 +106,7 @@
                 league,
                 realm: TRADE_REALM[realm],
                 currency,
-                max_price: num(maxPrice) ?? undefined,
+                max_price: maxPrice != null && maxPrice > 0 ? maxPrice : undefined,
                 stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
               })
             ).tradeUrl
