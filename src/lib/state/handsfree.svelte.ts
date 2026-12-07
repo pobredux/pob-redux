@@ -64,7 +64,7 @@ export function speakable(md: string): string {
   return t;
 }
 
-const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox)\b[\s,.!?:-]*/iu;
+const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox|r[eiı]\s?d[aeiıuü]k?[sx])\b[\s,.!?:-]*/iu;
 
 /** The capture starts 1.5 s before the trigger, so a real call is transcribed with the wake phrase first. */
 export function splitWake(text: string): { heard: boolean; question: string } {
