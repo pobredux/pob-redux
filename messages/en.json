@@ -814,6 +814,20 @@
   "trader_league_placeholder": "League name",
   "trader_listings": "Listings",
   "trader_listings_title": "Which listings the search should return",
+  "trader_status_securable": "Instant buyout",
+  "trader_status_available": "Buyout or fixed price",
+  "trader_status_onlineleague": "Online in this league",
+  "trader_status_online": "Online anywhere",
+  "trader_status_any": "Any listing",
+  "trader_mode_copy": "Copy Current",
+  "trader_mode_keep": "Keep",
+  "trader_mode_remove": "Remove",
+  "trader_mode_keep_regular": "Keep regular",
+  "trader_mode_keep_presence": "Keep regular+presence",
+  "trader_jewel_base": "Base",
+  "trader_jewel_abyss": "Abyss",
+  "trader_jewel_radius": "Radius",
+  "trader_jewel_any": "Any",
   "trader_weigh_by": "Weigh by",
   "trader_full_dps": "Full DPS",
   "trader_weight_title": "How much this stat counts against the others",
@@ -1284,6 +1298,9 @@
   "opt_skill_life_cost": "life cost",
   "opt_skill_spirit_res": "spirit",
   "opt_stat_es": "Energy shield",
+  "opt_defence_armour_evasion": "Armour / Evasion",
+  "opt_defence_armour_es": "Armour / ES",
+  "opt_defence_evasion_es": "Evasion / ES",
   "opt_stat_evasion": "Evasion",
   "opt_stat_suppression": "Suppression",
   "opt_delta_es": "ES",
@@ -1443,6 +1460,34 @@
   "chat_open_provider_settings": "Set up the assistant",
   "chat_edit_resend": "Edit and send again. Replies after it are discarded.",
   "chat_copy_reply": "Copy this reply",
+  "chat_copy_failed": "Could not copy: {error}",
+  "chat_builtin_tools": "Built-in tools ({count})",
+  "chat_tool_read": "read",
+  "chat_tool_write": "write",
+  "chat_use_tool": "Use {name} and tell me what it returns.",
+  "chat_err_model": "{provider} cannot serve this model. Pick another in the model list.",
+  "chat_err_unreachable": "Could not reach {provider}. Check that it is running.",
+  "chat_err_refused": "{provider} refused the request. Check the API key in Settings > Assistant.",
+  "chat_warm_loading": "loading {model}",
+  "chat_warm_priming": "priming the prompt",
+  "chat_warm_ready": "ready",
+  "chat_warm_loaded_in": "Model loaded in {seconds}s and its prompt cached.",
+  "chat_warm_loaded": "Model loaded and its prompt cached.",
+  "chat_undo_warning": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "You changed the build once since this started. Undo restores the checkpoint, so those changes go too.",
+        "countPlural=other": "You changed the build {count} times since this started. Undo restores the checkpoint, so those changes go too."
+      }
+    }
+  ],
   "chat_changes_build": "This changes the build.",
   "chat_run": "Run",
   "chat_always": "Always",

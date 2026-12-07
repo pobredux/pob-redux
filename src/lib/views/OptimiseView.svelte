@@ -161,9 +161,9 @@
     ["Armour", m.opt_stat_armour()],
     ["Evasion", m.opt_stat_evasion()],
     ["Energy Shield", m.opt_stat_es()],
-    ["Armour/Evasion", "Armour / Evasion"],
-    ["Armour/Energy Shield", "Armour / ES"],
-    ["Evasion/Energy Shield", "Evasion / ES"],
+    ["Armour/Evasion", m.opt_defence_armour_evasion()],
+    ["Armour/Energy Shield", m.opt_defence_armour_es()],
+    ["Evasion/Energy Shield", m.opt_defence_evasion_es()],
   ]);
 
   const SKILL_TARGETS = $derived<[SkillOptMetric, string][]>([

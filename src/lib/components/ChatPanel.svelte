@@ -113,7 +113,7 @@
   const signed = (n: number, digits = 0) => `${n > 0 ? "+" : ""}${n.toFixed(digits)}`;
 
   function pickTool(name: string) {
-    chat.input = `Use ${name} and tell me what it returns.`;
+    chat.input = m.chat_use_tool({ name });
     box?.focus();
   }
 
@@ -191,7 +191,7 @@
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => (copied = -1), 1400);
     } catch (e) {
-      chat.error = `Could not copy: ${e}`;
+      chat.error = m.chat_copy_failed({ error: String(e) });
     }
   }
 
@@ -202,7 +202,7 @@
       detailsCopied = true;
       setTimeout(() => (detailsCopied = false), 1400);
     } catch (e) {
-      chat.error = `Could not copy: ${e}`;
+      chat.error = m.chat_copy_failed({ error: String(e) });
     }
   }
 
@@ -444,7 +444,7 @@
                     class="copy"
                     class:done={copied === i}
                     onclick={() => copyText(i, turn.text)}
-                    title={copied === i ? "Copied" : "Copy this reply"}
+                    title={copied === i ? m.common_copied() : m.chat_copy_reply()}
                     aria-label={m.chat_copy_reply()}
                   >
                     <Icon name={copied === i ? "check" : "copy"} size={13} />
@@ -548,11 +548,11 @@
       <div class="composer">
         {#if slashHits.length}
           <div class="slash scroll-hint" {@attach scrollHint}>
-            <div class="slabel">Built-in tools ({chat.toolNames.length})</div>
+            <div class="slabel">{m.chat_builtin_tools({ count: chat.toolNames.length })}</div>
             {#each slashHits as t, i}
               <button class="srow" class:sel={i === slashIndex} onclick={() => pickTool(t.name)}>
                 <span class="sname">{t.name}</span>
-                <span class="skind" class:ro={t.read_only}>{t.read_only ? "read" : "write"}</span>
+                <span class="skind" class:ro={t.read_only}>{t.read_only ? m.chat_tool_read() : m.chat_tool_write()}</span>
                 <span class="sdesc">{t.description}</span>
               </button>
             {/each}
