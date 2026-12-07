@@ -8,7 +8,7 @@
   import { appUpdate } from "$lib/state/update.svelte";
   import { ui, type Theme } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
-  import { save } from "@tauri-apps/plugin-dialog";
+  import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
@@ -22,7 +22,7 @@
   import HotkeyInput from "$lib/components/HotkeyInput.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import WakeSetup from "$lib/components/WakeSetup.svelte";
-  import { handsfree } from "$lib/state/handsfree.svelte";
+  import { DEFAULT_SPEECH_SERVER, handsfree } from "$lib/state/handsfree.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -136,6 +136,11 @@
   });
   const languageName = (tag: string) => languageNames?.of(tag);
   let wakeSetupOpen = $state(false);
+
+  async function pickReference() {
+    const path = await openDialog({ multiple: false, directory: false, filters: [{ name: "WAV", extensions: ["wav"] }] });
+    if (typeof path === "string") handsfree.setServer({ reference: path });
+  }
   const WHISPER_NAMES: Record<string, string> = { tiny: "Tiny", base: "Base", small: "Small", "large-v3-turbo": "Large v3 Turbo" };
   const modelSize = (x: VoiceModel | undefined) => m.voice_size({ size: Math.round((x?.bytes ?? 0) / 1e6) });
   const modelLabel = (x: VoiceModel) =>
@@ -618,36 +623,89 @@
           </label>
           <div class="opt">
             <span>
-              {m.tts_voice()}
-              <span class="hint">{handsfree.tts?.installed ? m.tts_voice_ready() : m.tts_voice_missing({ size: m.voice_size({ size: Math.round((handsfree.tts?.bytes ?? 0) / 1e6) }) })}</span>
+              {m.tts_engine()}
+              <span class="hint">{handsfree.engine === "server" ? m.tts_engine_server_hint() : m.tts_engine_phonon_hint()}</span>
             </span>
-            <div class="row">
-              <select class="select voicepick" value={handsfree.voiceId} disabled={!handsfree.tts?.installed} aria-label={m.tts_voice()} onchange={(e) => handsfree.setVoice((e.target as HTMLSelectElement).value)}>
-                <option value="default">{m.tts_default_voice()}</option>
-                {#each handsfree.tts?.voices ?? [] as v (v.id)}
-                  <option value={v.id}>{v.name}</option>
-                {/each}
-              </select>
-              <button
-                class="btn sm ghost sq"
-                disabled={!handsfree.tts?.installed || handsfree.switching}
-                title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
-                aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
-                onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
-              >
-                <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
-              </button>
-              <span class="ttsact">
-                {#if handsfree.tts?.installed}
-                  <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
-                {:else if handsfree.progress !== null}
-                  <span class="dim num">{m.voice_downloading({ pct: handsfree.progress })}</span>
-                {:else}
-                  <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
-                {/if}
-              </span>
-            </div>
+            <select class="select voicepick" value={handsfree.engine} aria-label={m.tts_engine()} onchange={(e) => handsfree.setEngine((e.target as HTMLSelectElement).value as "phonon" | "server")}>
+              <option value="phonon">{m.tts_engine_phonon()}</option>
+              <option value="server">{m.tts_engine_server()}</option>
+            </select>
           </div>
+          {#if handsfree.engine === "server"}
+            <div class="opt">
+              <span>
+                {m.tts_server_address()}
+                <span class="hint">{m.tts_server_address_hint()}</span>
+              </span>
+              <div class="row">
+                <input class="input mono addr" value={handsfree.server.url} placeholder={DEFAULT_SPEECH_SERVER.url} aria-label={m.tts_server_address()} onchange={(e) => handsfree.setServer({ url: (e.target as HTMLInputElement).value.trim() })} />
+                <input class="input mono model" value={handsfree.server.model} placeholder={DEFAULT_SPEECH_SERVER.model} aria-label={m.experimental_model()} onchange={(e) => handsfree.setServer({ model: (e.target as HTMLInputElement).value.trim() })} />
+                <button
+                  class="btn sm ghost sq"
+                  disabled={!handsfree.canSpeak}
+                  title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                  aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                  onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
+                >
+                  <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
+                </button>
+              </div>
+            </div>
+            <div class="opt">
+              <span>
+                {m.tts_server_reference()}
+                <span class="hint">{handsfree.server.reference ? handsfree.server.reference.split(/[\\/]/).pop() : m.tts_server_reference_none()}</span>
+              </span>
+              <div class="row">
+                {#if handsfree.server.reference}
+                  <button class="btn sm ghost" onclick={() => handsfree.setServer({ reference: "", referenceText: "" })}>{m.provider_remove()}</button>
+                {/if}
+                <button class="btn sm" onclick={pickReference}>{m.tts_server_reference_pick()}</button>
+              </div>
+            </div>
+            {#if handsfree.server.reference}
+              <div class="opt">
+                <span>
+                  {m.tts_server_reference_text()}
+                  <span class="hint">{m.tts_server_reference_text_hint()}</span>
+                </span>
+                <input class="input reftext" value={handsfree.server.referenceText} aria-label={m.tts_server_reference_text()} onchange={(e) => handsfree.setServer({ referenceText: (e.target as HTMLInputElement).value.trim() })} />
+              </div>
+            {/if}
+          {:else}
+            <div class="opt">
+              <span>
+                {m.tts_voice()}
+                <span class="hint">{handsfree.tts?.installed ? m.tts_voice_ready() : m.tts_voice_missing({ size: m.voice_size({ size: Math.round((handsfree.tts?.bytes ?? 0) / 1e6) }) })}</span>
+              </span>
+              <div class="row">
+                <select class="select voicepick" value={handsfree.voiceId} disabled={!handsfree.tts?.installed} aria-label={m.tts_voice()} onchange={(e) => handsfree.setVoice((e.target as HTMLSelectElement).value)}>
+                  <option value="default">{m.tts_default_voice()}</option>
+                  {#each handsfree.tts?.voices ?? [] as v (v.id)}
+                    <option value={v.id}>{v.name}</option>
+                  {/each}
+                </select>
+                <button
+                  class="btn sm ghost sq"
+                  disabled={!handsfree.tts?.installed || handsfree.switching}
+                  title={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                  aria-label={handsfree.speaking ? m.chat_stop_reading() : m.tts_test()}
+                  onclick={() => (handsfree.speaking ? handsfree.stopSpeaking() : handsfree.say(m.tts_test_line()))}
+                >
+                  <Icon name={handsfree.speaking ? "stop" : "speaker-high"} size={13} />
+                </button>
+                <span class="ttsact">
+                  {#if handsfree.tts?.installed}
+                    <button class="btn sm ghost" disabled={handsfree.speaking} onclick={() => handsfree.removeTts()}>{m.provider_remove()}</button>
+                  {:else if handsfree.progress !== null}
+                    <span class="dim num">{m.voice_downloading({ pct: handsfree.progress })}</span>
+                  {:else}
+                    <button class="btn sm" onclick={() => handsfree.installTts()}>{m.voice_download()}</button>
+                  {/if}
+                </span>
+              </div>
+            </div>
+          {/if}
           {#if voice.error}
             <div class="opt err mono">{voice.error}</div>
           {/if}
@@ -1526,6 +1584,9 @@
   }
   .voicepick {
     width: 170px;
+  }
+  .input.reftext {
+    width: 260px;
   }
   .sq {
     display: inline-grid;

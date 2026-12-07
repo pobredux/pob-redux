@@ -429,7 +429,7 @@
             <div class="botwrap">
               <div class="turn bot">
                 <div class="botacts">
-                  {#if handsfree.tts?.installed}
+                  {#if handsfree.canSpeak}
                     <button
                       class="copy"
                       class:done={reading === i}
