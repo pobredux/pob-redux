@@ -4,6 +4,8 @@
   import { stripPobText } from "$lib/pobtext";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { calcLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { sections }: { sections: BreakdownSection[] } = $props();
 
@@ -33,6 +35,31 @@
   function isNoteLine(line: string) {
     const text = plainLine(line);
     return /^\(.+\)$/.test(text) || /^note:/i.test(text);
+  }
+
+  const LEADING_CODES = /^((?:\^x[0-9a-fA-F]{6}|\^\d)*)([\s\S]*)$/;
+
+  function locSourceCell(value: string): string {
+    if (!value || !gameLocale.active) return calcLabel(value);
+    const [, codes, rest] = LEADING_CODES.exec(value)!;
+    const trimmed = rest.trim();
+    if (!trimmed) return value;
+    const passive = gameLocale.passive(trimmed);
+    if (passive !== trimmed) return codes + passive;
+    const unique = gameLocale.unique(trimmed);
+    if (unique !== trimmed) return codes + unique;
+    const gem = gameLocale.gem(trimmed);
+    if (gem !== trimmed) return codes + gem;
+    const base = gameLocale.base(trimmed);
+    if (base !== trimmed) return codes + base;
+    return calcLabel(value);
+  }
+
+  function locCell(value: string, key: string): string {
+    if (!value) return value;
+    if (key === "sourceName" || key === "source" || key === "name") return locSourceCell(value);
+    if (key === "type" || key === "stat" || key === "flags" || key === "tags") return calcLabel(value);
+    return value;
   }
 
   function radiusPath(radius: number) {
@@ -72,13 +99,13 @@
     {:else if s.type === "table"}
       {@const columns = visibleColumns(s)}
       <div class="tbl">
-        {#if s.label}<div class="tlabel"><PobText text={s.label} calcs /></div>{/if}
+        {#if s.label}<div class="tlabel"><PobText text={calcLabel(s.label)} calcs /></div>{/if}
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
                 {#each columns as c}
-                  <th class:r={c.right} scope="col"><PobText text={c.label} calcs /></th>
+                  <th class:r={c.right} scope="col"><PobText text={calcLabel(c.label)} calcs /></th>
                 {/each}
               </tr>
             </thead>
@@ -86,14 +113,14 @@
               {#each s.rows as row}
                 <tr>
                   {#each columns as c}
-                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}><PobText text={row[c.key] ?? ""} calcs /></td>
+                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}><PobText text={locCell(row[c.key] ?? "", c.key)} calcs /></td>
                   {/each}
                 </tr>
               {/each}
             </tbody>
           </table>
         </div>
-        {#if s.footer}<div class="tfoot"><PobText text={s.footer} calcs /></div>{/if}
+        {#if s.footer}<div class="tfoot"><PobText text={calcLabel(s.footer)} calcs /></div>{/if}
       </div>
     {:else if s.type === "radius"}
       <figure class="radius">

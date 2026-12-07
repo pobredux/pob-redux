@@ -316,9 +316,10 @@
     if (maxHitSub && typeRow && valueRow) {
       for (const cell of valueRow.cells) {
         const type = typeRow.cells.find((header) => header.index === cell.index);
+        const rawType = type?.text.replace(/:$/, "");
         heroes.push({
           key: `max-hit-${cell.index}`,
-          label: `${type?.text.replace(/:$/, "") ?? m.calcs_maximum()} ${m.calcs_hit()}`,
+          label: `${rawType ? calcLabel(rawType) : m.calcs_maximum()} ${m.calcs_hit()}`,
           value: cell.text,
           sub: maxHitSub.index,
           row: valueRow.index,
@@ -351,7 +352,8 @@
   }
 
   function calcCellText(section: CalcSection, subsection: CalcSubSection, row: CalcRow, cellIndex: number, text: string) {
-    if (section.id !== "Attributes" || !row.label) return text;
+    if (!row.label) return calcLabel(text);
+    if (section.id !== "Attributes") return text;
     const requirementLabel = ATTRIBUTE_REQUIREMENTS[row.label];
     if (!requirementLabel) return text;
     const requirement = subsection.rows.find((candidate) => candidate.label === requirementLabel)?.cells.find((cell) => cell.index === cellIndex)?.text;
@@ -616,11 +618,12 @@
                         </div>
                         {#if chargeArt}
                           {@const chargeCount = currentChargeCount(sub)}
-                          <div class="effect charge-effect" title={`${sub.label} Charges (${chargeCount})`}>
+                          {@const locCharge = stripPobText(calcLabel(sub.label))}
+                          <div class="effect charge-effect" title={`${locCharge} (${chargeCount})`}>
                             {#if effectArt[chargeArt]}
-                              <img src={effectArt[chargeArt]} alt={`${sub.label} Charge`} />
+                              <img src={effectArt[chargeArt]} alt={locCharge} />
                             {:else}
-                              <span class="sigil" aria-label={`${sub.label} Charge`}>{effectInitials(sub.label)}</span>
+                              <span class="sigil" aria-label={locCharge}>{effectInitials(locCharge)}</span>
                             {/if}
                             <span class="effectcount">{chargeCount}</span>
                           </div>

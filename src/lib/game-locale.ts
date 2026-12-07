@@ -14,6 +14,7 @@ export interface GameLocalePack {
   gemTags: Record<string, string>;
   passives: Record<string, string>;
   passiveFlavours: Record<string, string>;
+  descriptions?: Record<string, string>;
   keywords: Record<string, Keyword>;
   clientStrings: Record<string, string>;
   clientLabels: Record<string, string>;
@@ -32,6 +33,7 @@ export type GameLocaleOverride = Partial<
     | "gemTags"
     | "passives"
     | "passiveFlavours"
+    | "descriptions"
     | "keywords"
     | "clientLabels"
     | "statExact"
@@ -61,6 +63,7 @@ export function mergeGameLocaleOverride(
     gemTags: { ...base?.gemTags, ...ov.gemTags },
     passives: { ...base?.passives, ...ov.passives },
     passiveFlavours: { ...base?.passiveFlavours, ...ov.passiveFlavours },
+    descriptions: { ...base?.descriptions, ...ov.descriptions },
     keywords: { ...base?.keywords, ...ov.keywords },
     clientStrings: { ...base?.clientStrings },
     clientLabels: { ...base?.clientLabels, ...ov.clientLabels },
@@ -78,14 +81,26 @@ interface ParsedTemplate {
 interface CompiledRule {
   src: ParsedTemplate;
   dst: ParsedTemplate;
+  requireNegative?: Set<number>;
 }
 
 const PLACEHOLDER_RE = /\{(\d+)\}/g;
-const LEADING_COLOR_RE = /^((?:\^x[0-9a-fA-F]{6}|\^\d)+)([\s\S]*)$/;
+const SIGNED_PLACEHOLDER_RE = /\+\{(\d+)\}/g;
+const LEADING_COLOR_RE = /^((?:\s*(?:\^x[0-9a-fA-F]{6}|\^\d))*\s*)([\s\S]*)$/;
 const POB_COLOR_RE = /\^x[0-9a-fA-F]{6}|\^\d/g;
+const POB_COLOR_SPLIT_RE = /(\^x[0-9a-fA-F]{6}|\^\d)/g;
 // Matches PoB value ranges like (60-79) or (1.5-2.5), or signed/plain decimals/integers.
-const VALUE_TOKEN_RE = /\(\d+(?:\.\d+)?-\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?/g;
+const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?/g;
+const VALUE_AT_START_RE = /^(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?)/;
 const TRAILING_TAG_RE = /^(.*?)(\s*\((?:implicit|enchant|crafted|fractured|synthesised|scourge|crucible|mutated|desecrated|augmented|unmet|rune|soul core)\))$/i;
+
+function mapColoredText(text: string, fn: (segment: string) => string): string {
+  const parts = text.split(POB_COLOR_SPLIT_RE);
+  for (let i = 0; i < parts.length; i += 2) {
+    if (parts[i]) parts[i] = fn(parts[i]);
+  }
+  return parts.join("");
+}
 
 function parseTemplate(tpl: string): ParsedTemplate {
   const literals: string[] = [];
@@ -97,13 +112,14 @@ function parseTemplate(tpl: string): ParsedTemplate {
   while ((m = PLACEHOLDER_RE.exec(tpl)) !== null) {
     const lit = tpl.slice(last, m.index);
     literals.push(lit);
-    skeleton += lit + "#";
+    // Normalize literal numbers (like "per 10 Strength" or "6m") to "#" in the lookup skeleton.
+    skeleton += lit.replace(VALUE_TOKEN_RE, "#") + "#";
     order.push(Number(m[1]));
     last = m.index + m[0].length;
   }
   const tail = tpl.slice(last);
   literals.push(tail);
-  skeleton += tail;
+  skeleton += tail.replace(VALUE_TOKEN_RE, "#");
   return { literals, order, skeleton };
 }
 
@@ -116,6 +132,22 @@ function skeletonizeLine(line: string): { skeleton: string; values: string[] } {
   return { skeleton, values };
 }
 
+function matchRule(line: string, src: ParsedTemplate): Map<number, string> | null {
+  if (!line.startsWith(src.literals[0])) return null;
+  let pos = src.literals[0].length;
+  const byIndex = new Map<number, string>();
+  for (let i = 0; i < src.order.length; i++) {
+    const m = VALUE_AT_START_RE.exec(line.slice(pos));
+    if (!m) return null;
+    byIndex.set(src.order[i], m[0]);
+    pos += m[0].length;
+    const nextLit = src.literals[i + 1];
+    if (!line.startsWith(nextLit, pos)) return null;
+    pos += nextLit.length;
+  }
+  return pos === line.length ? byIndex : null;
+}
+
 function matchAndRender(line: string, index: Map<string, CompiledRule[]>): string | null {
   const { skeleton, values } = skeletonizeLine(line);
   if (values.length === 0) return null;
@@ -123,23 +155,27 @@ function matchAndRender(line: string, index: Map<string, CompiledRule[]>): strin
   if (!rules) return null;
 
   for (const rule of rules) {
-    if (rule.src.order.length !== values.length) continue;
-    // Verify literal segments match the extracted value positions exactly.
-    let reconstructed = "";
-    for (let i = 0; i < values.length; i++) {
-      reconstructed += rule.src.literals[i] + values[i];
+    const byIndex = matchRule(line, rule.src);
+    if (!byIndex) continue;
+    if (rule.requireNegative) {
+      let negOk = true;
+      for (const idx of rule.requireNegative) {
+        if (!byIndex.get(idx)?.startsWith("-")) {
+          negOk = false;
+          break;
+        }
+      }
+      if (!negOk) continue;
     }
-    reconstructed += rule.src.literals[values.length];
-    if (reconstructed !== line) continue;
 
-    const byIndex = new Map<number, string>();
-    for (let i = 0; i < rule.src.order.length; i++) {
-      byIndex.set(rule.src.order[i], values[i]);
-    }
     let out = "";
+    let ok = true;
     for (let i = 0; i < rule.dst.order.length; i++) {
       const val = byIndex.get(rule.dst.order[i]);
-      if (val === undefined) return null;
+      if (val === undefined) {
+        ok = false;
+        break;
+      }
       const lit = rule.dst.literals[i];
       if (lit.endsWith("+") && val.startsWith("-")) {
         out += lit.slice(0, -1) + val;
@@ -147,6 +183,7 @@ function matchAndRender(line: string, index: Map<string, CompiledRule[]>): strin
         out += lit + val;
       }
     }
+    if (!ok) continue;
     out += rule.dst.literals[rule.dst.order.length];
     return out;
   }
@@ -245,10 +282,41 @@ export class CompiledGameLocale {
       if (fwd) fwd.push(fwdRule);
       else this.forwardStats.set(enParsed.skeleton, [fwdRule]);
 
+      // Allow negative values (e.g. "-10% to Chaos Resistance") to match "+{0}" signed templates.
+      if (SIGNED_PLACEHOLDER_RE.test(enTpl)) {
+        SIGNED_PLACEHOLDER_RE.lastIndex = 0;
+        const negIndices = new Set<number>();
+        const negSrcTpl = enTpl.replace(SIGNED_PLACEHOLDER_RE, (_, d: string) => {
+          negIndices.add(Number(d));
+          return `{${d}}`;
+        });
+        const negSrc = parseTemplate(negSrcTpl);
+        const negRule: CompiledRule = { src: negSrc, dst: locParsed, requireNegative: negIndices };
+        const negBucket = this.forwardStats.get(negSrc.skeleton);
+        if (negBucket) negBucket.push(negRule);
+        else this.forwardStats.set(negSrc.skeleton, [negRule]);
+      }
+      SIGNED_PLACEHOLDER_RE.lastIndex = 0;
+
       const rev = this.reverseStats.get(locParsed.skeleton);
       const revRule: CompiledRule = { src: locParsed, dst: enParsed };
       if (rev) rev.push(revRule);
       else this.reverseStats.set(locParsed.skeleton, [revRule]);
+
+      if (SIGNED_PLACEHOLDER_RE.test(locTpl)) {
+        SIGNED_PLACEHOLDER_RE.lastIndex = 0;
+        const negIndices = new Set<number>();
+        const negSrcTpl = locTpl.replace(SIGNED_PLACEHOLDER_RE, (_, d: string) => {
+          negIndices.add(Number(d));
+          return `{${d}}`;
+        });
+        const negSrc = parseTemplate(negSrcTpl);
+        const negRule: CompiledRule = { src: negSrc, dst: enParsed, requireNegative: negIndices };
+        const negBucket = this.reverseStats.get(negSrc.skeleton);
+        if (negBucket) negBucket.push(negRule);
+        else this.reverseStats.set(negSrc.skeleton, [negRule]);
+      }
+      SIGNED_PLACEHOLDER_RE.lastIndex = 0;
     }
 
     this.revClasses = buildReverseMap(pack.classes);
@@ -390,8 +458,22 @@ export class CompiledGameLocale {
       if (passiveLoc) return this.allocatesLocTpl.replace("{0}", passiveLoc);
     }
 
+    if (core.startsWith("Grants Skill: ")) {
+      const skillEn = core.slice("Grants Skill: ".length).trim();
+      const skillLoc = this.gem(skillEn);
+      const labelLoc = this.clientLabel("Grants Skill");
+      if (skillLoc !== skillEn || labelLoc !== "Grants Skill") {
+        return `${labelLoc}: ${skillLoc}`;
+      }
+    }
+
     const matched = matchAndRender(core, this.forwardStats);
     if (matched) return matched;
+    // PoB's GemTooltip writes plural "from Supports" while GGG's ClientStrings use singular "from Support".
+    if (core.endsWith(" from Supports")) {
+      const singular = matchAndRender(core.slice(0, -1), this.forwardStats);
+      if (singular) return singular;
+    }
 
     if (core.includes("\n")) {
       const parts = core.split("\n");
@@ -407,59 +489,79 @@ export class CompiledGameLocale {
     return core;
   }
 
+  description(en: string | null | undefined): string {
+    if (!en) return "";
+    return this.pack.descriptions?.[en] ?? this.pack.passiveFlavours[en] ?? en;
+  }
+
   /** Translates a single line inside an item or gem tooltip. */
   tooltipLine(text: string, header?: TooltipHeader, isTitle = false): string {
     if (!text) return text;
     const colorMatch = LEADING_COLOR_RE.exec(text);
     const prefix = colorMatch ? colorMatch[1] : "";
     const rest = colorMatch ? colorMatch[2] : text;
-    if (!rest.trim()) return text;
+    const trimmed = rest.trim();
+    if (!trimmed) return text;
 
-    // Inline PoB colours mid-line (e.g. "Quality: ^x8888FF+20%").
+    if (isTitle) {
+      const plainTitle = trimmed.replace(POB_COLOR_RE, "").trim();
+      if (header === "GEM") {
+        const loc = this.gem(plainTitle);
+        if (loc !== plainTitle) return prefix + loc;
+        const cl = this.clientLabel(plainTitle);
+        if (cl !== plainTitle) return prefix + cl;
+        return prefix + this.gemTag(plainTitle);
+      }
+      if (header === "UNIQUE" || header === "RELIC") {
+        return prefix + (this.pack.uniques[plainTitle] ?? this.pack.bases[plainTitle] ?? plainTitle);
+      }
+      if (header === "NORMAL") return prefix + this.base(plainTitle);
+      return prefix + (this.pack.bases[plainTitle] ?? this.pack.uniques[plainTitle] ?? this.pack.gems[plainTitle] ?? plainTitle);
+    }
+
+    // Inline PoB colours mid-line (e.g. "Quality: ^x8888FF+20%", "Requires Level ^714^8, ^724 ^8Str").
     if (rest.includes("^")) {
       const translatedColon = this.translateColoredProperty(rest);
       if (translatedColon) return prefix + translatedColon;
-      // Leave PoB comparison/DPS delta lines with inline colours intact.
+      const req = this.translateColoredRequirements(rest);
+      if (req) return prefix + req;
+      // Check if stripping inline colour codes matches an exact stat, template, or description.
+      const plain = trimmed.replace(POB_COLOR_RE, "");
+      const desc = this.pack.descriptions?.[plain] ?? this.pack.passiveFlavours[plain];
+      if (desc) return prefix + desc;
+      const stat = this.statLine(plain);
+      if (stat !== plain) return prefix + stat;
       return text;
     }
 
-    if (isTitle) {
-      if (header === "GEM") return prefix + this.gem(rest);
-      if (header === "UNIQUE" || header === "RELIC") {
-        return prefix + (this.pack.uniques[rest] ?? this.pack.bases[rest] ?? rest);
-      }
-      if (header === "NORMAL") return prefix + this.base(rest);
-      return prefix + (this.pack.bases[rest] ?? this.pack.uniques[rest] ?? this.pack.gems[rest] ?? rest);
-    }
+    // Gem/skill description or unique item flavour text.
+    const desc = this.pack.descriptions?.[trimmed] ?? this.pack.passiveFlavours[trimmed];
+    if (desc) return prefix + desc;
 
-    // Standalone client flags or labels (e.g. "Corrupted", "Unidentified", "Requirements:").
-    const trimmed = rest.trim();
+    // Standalone client flags or labels (e.g. "Corrupted", "Unidentified", "Requirements:", "Skill", "Support").
     const hasTrailingColon = trimmed.endsWith(":");
     const bare = hasTrailingColon ? trimmed.slice(0, -1) : trimmed;
-    const directLabel = this.pack.clientLabels[bare];
+    const directLabel = this.pack.clientLabels[bare] ?? this.clientLabelsLower.get(bare.toLowerCase());
     if (directLabel) {
       return prefix + (hasTrailingColon ? `${directLabel}:` : directLabel);
     }
 
     // "Key: Value" property lines (Item Class, Quality, Armour, Level, Str, Dex, Int, etc.).
     const colonIdx = rest.indexOf(":");
-    if (colonIdx > 0 && colonIdx < 36) {
+    if (colonIdx > 0 && colonIdx < 40) {
       const key = rest.slice(0, colonIdx).trim();
       const val = rest.slice(colonIdx + 1).trim();
-      const locKey = this.pack.clientLabels[key];
+      const locKey = this.pack.clientLabels[key] ?? this.clientLabelsLower.get(key.toLowerCase());
       if (locKey) {
-        let locVal = val;
-        if (key === "Item Class") locVal = this.itemClass(val);
-        else if (key === "Rarity") locVal = this.pack.clientLabels[val] ?? val;
-        else if (this.pack.clientLabels[val]) locVal = this.pack.clientLabels[val];
+        const locVal = this.translatePropertyValue(key, val);
         return `${prefix}${locKey}: ${locVal}`;
       }
     }
 
     // Gem tag list line ("Attack, AoE, Melee, Fire").
-    if (header === "GEM" && rest.includes(", ")) {
-      const tags = rest.split(", ");
-      if (tags.length >= 2 && tags.every((t) => this.pack.gemTags[t] !== undefined || /^[A-Z][a-z]+$/.test(t))) {
+    if ((header === "GEM" || !header) && trimmed.includes(", ")) {
+      const tags = trimmed.split(/,\s*/);
+      if (tags.length >= 2 && tags.every((t) => this.pack.gemTags[t] !== undefined || this.gemTagsLower.has(t.toLowerCase()) || /^[A-Z][a-zA-Z\s]+$/.test(t))) {
         const translated = tags.map((t) => this.gemTag(t));
         if (translated.some((t, i) => t !== tags[i])) {
           return prefix + translated.join(", ");
@@ -467,24 +569,97 @@ export class CompiledGameLocale {
       }
     }
 
-    // Item class line right under title.
+    // Item class line right under title, or secondary granted skill / stat-set header in gem tooltips.
     if (this.pack.itemClasses[trimmed]) {
       return prefix + this.pack.itemClasses[trimmed];
     }
+    if (header === "GEM" && this.pack.gems[trimmed]) {
+      return prefix + this.pack.gems[trimmed];
+    }
 
-    return prefix + this.statLine(rest);
+    return prefix + this.statLine(trimmed);
+  }
+
+  private matchPropertyTemplate(val: string): string | null {
+    const direct = matchAndRender(val, this.forwardStats);
+    if (direct) return direct;
+    // PoB's GemTooltip writes "0.70 sec" while GGG's ClientStrings use "{0}s".
+    if (/\s+sec\b/.test(val)) {
+      return matchAndRender(val.replace(/\s+sec\b/g, "s"), this.forwardStats);
+    }
+    return null;
+  }
+
+  private translatePropertyValue(key: string, val: string): string {
+    if (key === "Item Class") return this.itemClass(val);
+    if (key === "Rarity") return this.clientLabel(val);
+    if (key === "Requires" || key === "Category") {
+      return val
+        .split(/,\s*/)
+        .map((part) => this.pack.itemClasses[part] ?? this.pack.gemTags[part] ?? this.clientLabel(part))
+        .join(", ");
+    }
+    if (this.pack.clientLabels[val]) return this.pack.clientLabels[val];
+    const templated = this.matchPropertyTemplate(val);
+    if (templated) return templated;
+    return this.translateInlineValueWords(val);
+  }
+
+  private translateInlineValueWords(val: string): string {
+    return mapColoredText(val, (seg) =>
+      seg.replace(/\b(Mana|Life|Spirit|Instant|Seconds|Second|metres|metre|uses|use|Max)\b/g, (word) => {
+        return this.pack.clientLabels[word] ?? this.clientLabelsLower.get(word.toLowerCase()) ?? word;
+      }),
+    );
   }
 
   private translateColoredProperty(rest: string): string | null {
     const colonIdx = rest.indexOf(":");
-    if (colonIdx <= 0 || colonIdx > 40) return null;
+    if (colonIdx <= 0 || colonIdx > 48) return null;
     const rawKey = rest.slice(0, colonIdx).replace(POB_COLOR_RE, "").trim();
-    const locKey = this.pack.clientLabels[rawKey];
+    const locKey = this.pack.clientLabels[rawKey] ?? this.clientLabelsLower.get(rawKey.toLowerCase());
     if (!locKey) return null;
-    // Replace only the plain text key before the colon, preserving all colour codes on the value.
-    const keyPart = rest.slice(0, colonIdx);
-    const replacedKey = keyPart.replace(rawKey, locKey);
-    return replacedKey + rest.slice(colonIdx);
+    const keyPart = rest.slice(0, colonIdx).replace(rawKey, locKey);
+    const valPart = rest.slice(colonIdx + 1);
+    const valLeadMatch = LEADING_COLOR_RE.exec(valPart);
+    const valLead = valLeadMatch ? valLeadMatch[1] : "";
+    const valClean = valPart.replace(POB_COLOR_RE, "").trim();
+    if (valClean) {
+      const templated = this.matchPropertyTemplate(valClean);
+      if (templated) return keyPart + ":" + valLead + templated;
+      if (rawKey === "Requires" || rawKey === "Category") {
+        const locVal = this.translatePropertyValue(rawKey, valClean);
+        if (locVal !== valClean) {
+          return keyPart + ":" + valLead + locVal;
+        }
+      }
+      const exactVal = this.pack.clientLabels[valClean];
+      if (exactVal) return keyPart + ":" + valLead + exactVal;
+    }
+    return keyPart + ":" + this.translateInlineValueWords(valPart);
+  }
+
+  private translateColoredRequirements(rest: string): string | null {
+    const plain = rest.replace(POB_COLOR_RE, "").trim();
+    if (!plain.startsWith("Requires ")) return null;
+    let out = mapColoredText(rest, (seg) => {
+      let s = seg;
+      for (const word of ["Requires", "Level", "Class", "Str", "Dex", "Int", "Strength", "Dexterity", "Intelligence"]) {
+        const loc = this.pack.clientLabels[word];
+        if (loc && loc !== word) {
+          s = s.replace(new RegExp(`\\b${word}\\b`, "g"), loc);
+        }
+      }
+      return s;
+    });
+    // Also localize class name on "Requires Class <ClassName>".
+    const clsMatch = /^Requires Class\s+(.+)$/.exec(plain);
+    if (clsMatch) {
+      const clsName = clsMatch[1].trim();
+      const locCls = this.className(clsName);
+      if (locCls !== clsName) out = out.replace(clsName, locCls);
+    }
+    return out !== rest ? out : null;
   }
 
   /** Returns a localized copy of a PoB Tooltip object. */

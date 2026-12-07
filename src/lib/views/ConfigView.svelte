@@ -11,6 +11,7 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let options = $state<ConfigOption[]>([]);
   let config = $state<Record<string, unknown>>({});
@@ -55,7 +56,7 @@
     const q = filter.trim().toLowerCase();
     const out: { name: string; items: ConfigOption[] }[] = [];
     for (const o of options) {
-      if (q && !`${o.group ?? ""} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
+      if (q && !`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
       // Hide options PoB would hide for this build, but never hide one the user changed.
       if (relevantOnly && !q && visibility && !visibility[o.var] && !isChanged(o, config[o.var])) continue;
       const name = o.section ?? m.config_section_general();
@@ -160,7 +161,7 @@
     const words = browserQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return browserMods.slice(0, 200);
     return browserMods.filter((mod) => {
-      const t = mod.text.toLowerCase();
+      const t = `${mod.text} ${gameLocale.statLine(mod.text)}`.toLowerCase();
       return words.every((w) => t.includes(w));
     }).slice(0, 200);
   });
@@ -325,7 +326,7 @@
                 {#if o.group && o.group !== sec.items[i - 1]?.group}
                   <div class="ogroup"><PobText text={configLabel(o.group.replace(/:\s*$/, ""))} /></div>
                 {/if}
-                <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ?? undefined}>
+                <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
                   <span class="olabel"><PobText text={configLabel(o.label ?? o.var)} /></span>
                   {#if o.type === "check"}
                     <input type="checkbox" checked={v === true} onchange={(e) => set(o, (e.target as HTMLInputElement).checked ? true : null)} />
@@ -367,7 +368,7 @@
           <div class="dim small pad">{m.config_browser_none()}</div>
         {:else}
           {#each browserList as mod}
-            <button class="mrow" title={mod.sources.join(", ")} onclick={() => addModFromBrowser(mod.text)}>{mod.text}</button>
+            <button class="mrow" title={mod.sources.join(", ")} onclick={() => addModFromBrowser(mod.text)}>{gameLocale.statLine(mod.text)}</button>
           {/each}
           {#if browserMods.length > browserList.length && !browserQuery.trim()}
             <div class="dim small pad">{m.config_browser_more({ count: browserMods.length - browserList.length })}</div>

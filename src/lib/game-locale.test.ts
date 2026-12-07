@@ -33,14 +33,75 @@ describe("CompiledGameLocale (PoE 2 live packs)", () => {
     assert.notEqual(ko.unique("Headhunter"), "Headhunter");
   });
 
-  test("translates numeric stat lines, PoB ranges, and colour codes", () => {
+  test("translates numeric stat lines, literal-number templates, negatives, Grants Skill, and colour codes", () => {
     assert.equal(de.statLine("+73 to maximum Life"), "+73 zu maximalem Leben");
     assert.equal(de.statLine("+(60-79) to maximum Life"), "+(60-79) zu maximalem Leben");
     assert.equal(de.statLine("^x8888FF+73 to maximum Life (implicit)"), "^x8888FF+73 zu maximalem Leben (implicit)");
+    assert.notEqual(de.statLine("-20% to all Elemental Resistances"), "-20% to all Elemental Resistances");
+    assert.ok(de.statLine("-20% to all Elemental Resistances").includes("-20"));
+    assert.notEqual(de.statLine("Enemies you Curse have -3% to Chaos Resistance"), "Enemies you Curse have -3% to Chaos Resistance");
+    assert.equal(de.statLine("2% increased Spell Damage per 10 Strength"), "2% erhöhter Zauberschaden pro 10 Stärke");
+    assert.notEqual(
+      de.statLine("Projectiles deal 15% increased Damage with Hits against Enemies further than 6m"),
+      "Projectiles deal 15% increased Damage with Hits against Enemies further than 6m",
+    );
+    assert.notEqual(de.statLine("Grants Skill: Spark"), "Grants Skill: Spark");
     assert.ok(ja.statLine("+73 to maximum Life").includes("73"));
     assert.notEqual(ja.statLine("+73 to maximum Life"), "+73 to maximum Life");
     assert.ok(zhCn.statLine("+73 to maximum Life").includes("73"));
     assert.notEqual(zhCn.statLine("+73 to maximum Life"), "+73 to maximum Life");
+  });
+
+  test("translates indented gem, support, spirit, and flask tooltip lines with inline colours", () => {
+    const gemTt = ko.tooltip({
+      header: "GEM",
+      runic: false,
+      uniqueGem: false,
+      lines: [
+        line("^x1BA29B            Spark", 20),
+        line("^x7F7F7F                  Skill", 16),
+        line("", 0, { sep: true }),
+        line("   ^x7F7F7FSpell, Projectile, Lightning", 16),
+        line("^x7F7F7F   Level: ^714 (Max)", 16),
+        line("   ^714 Levels from Gem (Max)", 16),
+        line("^x8888FF   +1 Levels from Supports", 16),
+        line("^x7F7F7F   Cost: ^728 Mana", 16),
+        line("^x7F7F7F   Reservation: ^730 Spirit", 16),
+        line("^x7F7F7F   Cast Time: ^70.70 sec", 16),
+        line("^x7F7F7F   Cast Time: ^7Instant", 16),
+        line("^x7F7F7F   Cooldown Time: ^74.00 sec (2 uses)", 16),
+        line("^x7F7F7F   Attack Speed: ^780% of base", 16),
+        line("^x7F7F7FRequires Level ^714^x7F7F7F, ^734 ^x7F7F7FInt", 16),
+        line("   ^x7F7F7FRequires: ^7Quarterstaff", 16),
+        line("Recovers ^7120 ^x7F7F7FLife over ^74.00 ^x7F7F7FSeconds", 16),
+        line("Consumes ^710 ^x7F7F7Fof ^730 ^x7F7F7FCharges on use", 16),
+        line("Lasts ^74.00 ^x7F7F7FSeconds", 16),
+      ],
+    });
+    for (const [i, orig] of [
+      "Spark",
+      "Skill",
+      "",
+      "Spell",
+      "Level:",
+      "Levels from Gem",
+      "Supports",
+      "Mana",
+      "Spirit",
+      "sec",
+      "Instant",
+      "uses",
+      "of base",
+      "Int",
+      "Quarterstaff",
+      "Recovers",
+      "Consumes",
+      "Lasts",
+    ].entries()) {
+      if (!orig) continue;
+      assert.ok(!gemTt.lines[i].text.includes(orig), `expected line ${i} (${gemTt.lines[i].text}) not to retain "${orig}"`);
+    }
+    assert.ok(Object.keys(ko.pack.descriptions ?? {}).length > 5000);
   });
 
   test("translates item tooltips including headers, properties, and mod lines", () => {
