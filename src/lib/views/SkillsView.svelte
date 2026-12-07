@@ -18,6 +18,7 @@
   import { gemArtNames, groupArtNames, skillArtUrls } from "$lib/item-art";
   import { isTextField, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
+  import { gemErrorText, grantedText } from "$lib/engine-text";
 
   const groups = $derived(build.skills?.socketGroups ?? []);
   const skillSets = $derived(build.skills?.skillSets ?? []);
@@ -367,7 +368,7 @@
       return { glyph: "⚔", text: m.skills_mark_item({ where, duplicate }), kind: "item" };
     }
     const gem = g.gems.find((x) => !x.support && x.granted);
-    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ?? m.skills_mark_gem_fallback(), granted: gem.granted ?? "" }), kind: "gem" };
+    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ?? m.skills_mark_gem_fallback(), granted: grantedText(gem.granted ?? "") }), kind: "gem" };
     return null;
   }
 </script>
@@ -732,7 +733,7 @@
                   <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
                   <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
                   <PobText text={(gem.color ?? "^7") + (gem.name ?? gem.nameSpec ?? "?")} />
-                  {#if gem.errMsg}<span class="err small">{gem.errMsg}</span>{/if}
+                  {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
                 </span>
                 <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}</span>
                 <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />

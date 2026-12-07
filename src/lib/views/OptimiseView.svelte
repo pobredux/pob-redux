@@ -20,6 +20,7 @@
   import { stripPobText } from "$lib/pobtext";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gemErrorText, healthFix, healthMessage, unsupportedText } from "$lib/engine-text";
   import { formatNumber } from "$lib/i18n/format";
 
   let summary = $state<BuildSummary | null>(null);
@@ -310,8 +311,8 @@
           <div class="finding">
             <span class="sev {sevClass[f.severity]}" role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
             <div class="ftext">
-              <div>{sentence(stripPobText(f.message))}</div>
-              {#if f.fix}<div class="dim small">{f.fix}</div>{/if}
+              <div>{sentence(healthMessage(stripPobText(f.message)))}</div>
+              {#if f.fix}<div class="dim small">{healthFix(f.fix)}</div>{/if}
             </div>
           </div>
         {/each}
@@ -582,7 +583,7 @@
                           class="chip"
                           class:locked={locked}
                           disabled={opt.skillRunning}
-                          title={gem.errMsg ?? m.opt_skill_locks_hint()}
+                          title={gem.errMsg ? gemErrorText(gem.errMsg) : m.opt_skill_locks_hint()}
                           onclick={() => opt.toggleSkillLock(g.index, gem.index)}
                         >
                           {#if gem.errMsg}<span class="sev warn inline-sev" aria-hidden="true"></span>{/if}
@@ -721,7 +722,7 @@
                         <span class="tag">{game.isPoe2 ? m.opt_skill_pool_lineage() : m.opt_skill_pool_exceptional()}</span>
                       {/if}
                       {#if swap.fromUnsupported}
-                        <span class="tag warn" title={swap.fromUnsupported}>{m.opt_skill_unsupported()}</span>
+                        <span class="tag warn" title={unsupportedText(swap.fromUnsupported)}>{m.opt_skill_unsupported()}</span>
                       {/if}
                       <span class="pacts">
                         <button class="btn sm" onclick={() => opt.applySkillSwap(swap)} disabled={build.busy > 0 || opt.skillApplied.has(swap.id)}>
