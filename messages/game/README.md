@@ -26,6 +26,7 @@ The app loads matching files automatically and merges them on top of the R2 pack
   "gemTags": { "Fire": "..." },
   "passives": { "Chaos Inoculation": "..." },
   "passiveFlavours": { "...": "..." },
+  "descriptions": { "Fires a bolt of lightning...": "..." },
   "keywords": {
     "Ignite": { "term": "...", "definition": "..." }
   },
@@ -39,3 +40,9 @@ The app loads matching files automatically and merges them on top of the R2 pack
   "statTemplates": { "+{0} to maximum Life": "+{0} ..." }
 }
 ```
+
+## Notes
+- Every key is optional. Missing keys fall back to the R2 pack if one exists, or to English otherwise.
+- `descriptions` covers gem descriptions and unique item flavour text (full text or individual lines).
+- `clientLabels` also powers item/gem tooltip property headers and acts as a fallback when a PoB label is missing from `messages/pob/<locale>.json`.
+- Keep PoB's internal engine English: never translate mod strings inside Lua or XML exports. The frontend translates for display and reverses localized Ctrl+C item pastes back to English automatically.
