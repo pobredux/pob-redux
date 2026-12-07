@@ -1,0 +1,56 @@
+{
+  "game": "poe1",
+  "version": "3.30.0.6",
+  "files": {
+    "de": {
+      "hash": "f6ac409403cfb15c5b1f7cadf7b667d4321544c76546f155524be61604d21c46",
+      "size": 541303,
+      "hasDat": true
+    },
+    "es": {
+      "hash": "2ce996907d319f9b8d34000458bbecfabcd772a48f9af49ff898a37742077376",
+      "size": 532510,
+      "hasDat": true
+    },
+    "fr": {
+      "hash": "3f81584771b6545589d553a464a50b5185369c269ea9598dce9f8e88099dc796",
+      "size": 538383,
+      "hasDat": true
+    },
+    "ja": {
+      "hash": "fd9154a1dcdd9daa92e2c2c67c4801aa71a2a870d744841d5c71f84ba5fb4f5a",
+      "size": 518110,
+      "hasDat": true
+    },
+    "ko": {
+      "hash": "f13967b07bfd909d6647766322b2767a353495a3f2b66ee0826824ad96e560a2",
+      "size": 491300,
+      "hasDat": true
+    },
+    "pt-BR": {
+      "hash": "3f8b798d7f414fd7d2eb63ae2e6785d1b3f1ad2a1fe77cbfb9eb28b81ea88e67",
+      "size": 535744,
+      "hasDat": true
+    },
+    "ru": {
+      "hash": "156b30d5d7c0efb2ad3f68278d5087c762f887436841f6110dc0ca30a0dd3f5f",
+      "size": 590307,
+      "hasDat": true
+    },
+    "th": {
+      "hash": "13de035cdeaf50c4ca72510deb6aff9a5d4d5e1638e572b04e63f6463ed6fa67",
+      "size": 500577,
+      "hasDat": true
+    },
+    "zh-CN": {
+      "hash": "1439ab20dcc6a759fd5e47accbb53e96ad0380a3d6f5db0c21a41234b0b8c470",
+      "size": 367342,
+      "hasDat": false
+    },
+    "zh-TW": {
+      "hash": "aaf86bb26d7cebe1655cf0720f1665b60b0be8179bb049fb4a54cf092054f077",
+      "size": 516988,
+      "hasDat": true
+    }
+  }
+}

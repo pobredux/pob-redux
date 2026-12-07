@@ -46,6 +46,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
 
   let slotsResp = $state<SlotsResponse | null>(null);
@@ -166,6 +167,8 @@
     previewError = null;
     try {
       if (normalise !== undefined) {
+        text = await gameLocale.translateClipboardToEnglish(text);
+        if (!alive || stamp !== previewStamp) return false;
         const prepared = await engine.prepareItemPreview(text, generation, normalise);
         if (!alive || stamp !== previewStamp) return false;
         if (prepared.raw == null) {
@@ -349,8 +352,14 @@
   let shared = $state<SharedItem[]>([]);
   let sharedRefresh = $state(0);
   const sharedRows = $derived.by(() => {
-    const q = dbQuery.trim().toLowerCase();
-    return q ? shared.filter((it) => `${it.name} ${it.baseName ?? ""}`.toLowerCase().includes(q)) : shared;
+    const q = dbQuery.trim();
+    return q
+      ? shared.filter(
+          (it) =>
+            gameLocale.matches(it.name, gameLocale.itemName(it.name, it.rarity), q) ||
+            gameLocale.matches(it.baseName, gameLocale.base(it.baseName), q),
+        )
+      : shared;
   });
   $effect(() => {
     build.rev;
@@ -549,13 +558,27 @@
     dbPending = false;
     const stamp = ++dbStamp;
     dbLoading = !dbLoaded;
+    const loc = gameLocale.active;
+    const localFilter = !!loc && dbQuery.trim().length > 0;
+    const query = dbQuery;
     engine
-      .itemDbList({ db: dbShown, query: dbQuery, type: dbType || undefined, slot: dbSlot ?? undefined, limit: 80 })
+      .itemDbList({ db: dbShown, query: localFilter ? "" : query, type: dbType || undefined, slot: dbSlot ?? undefined, limit: localFilter ? 3000 : 80 })
       .then((r) => {
         if (stamp === dbStamp) {
-          dbRows = r.items;
+          if (localFilter) {
+            const matched = r.items.filter(
+              (row) =>
+                gameLocale.matches(row.name, loc.itemName(row.name, row.rarity), query) ||
+                gameLocale.matches(row.baseName, loc.base(row.baseName), query) ||
+                gameLocale.matches(row.type, loc.itemClass(row.type), query),
+            );
+            dbRows = matched.slice(0, 80);
+            dbTotal = matched.length;
+          } else {
+            dbRows = r.items;
+            dbTotal = r.total;
+          }
           dbTypes = r.types;
-          dbTotal = r.total;
           dbLoaded = true;
         }
       })
@@ -571,6 +594,7 @@
     dbType;
     dbShown;
     dbSlot;
+    gameLocale.active;
     untrack(loadDb);
   });
 
@@ -588,7 +612,7 @@
       { value: "0", label: "—" },
       ...items
         .filter((it) => it.compatibleSlots.includes(slot))
-        .map((it) => ({ value: String(it.id), label: it.name, color: rarityColor[it.rarity ?? ""] })),
+        .map((it) => ({ value: String(it.id), label: gameLocale.itemName(it.name, it.rarity), search: it.name, color: rarityColor[it.rarity ?? ""] })),
     ];
   }
 
@@ -601,7 +625,9 @@
   function squireOptions(s: SquireSlot) {
     return [
       { value: "0", label: "—" },
-      ...items.filter((it) => s.options.includes(it.id)).map((it) => ({ value: String(it.id), label: it.name, color: rarityColor[it.rarity ?? ""] })),
+      ...items
+        .filter((it) => s.options.includes(it.id))
+        .map((it) => ({ value: String(it.id), label: gameLocale.itemName(it.name, it.rarity), search: it.name, color: rarityColor[it.rarity ?? ""] })),
     ];
   }
 
@@ -812,9 +838,10 @@
         }
         return;
       }
+      const normalized = await gameLocale.translateClipboardToEnglish(editText);
       const saved = await build.run(async () => {
         try {
-          return await engine.itemEdit(editText, asNew ? undefined : (editItemId ?? undefined));
+          return await engine.itemEdit(normalized, asNew ? undefined : (editItemId ?? undefined));
         } catch (e) {
           editError = String(e);
           throw e;
@@ -1058,7 +1085,7 @@
             onmouseleave={hideTip}
           >
             <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
-              {it.name}
+              {gameLocale.itemName(it.name, it.rarity)}
             </button>
             <span class="itag dim">{it.equippedSlot ?? (squireHeld.has(it.id) ? m.squire_tag() : "")}</span>
             <span class="iops">
@@ -1159,7 +1186,7 @@
           <select class="select typesel" bind:value={dbType}>
             <option value="">{m.common_all_types()}</option>
             {#each dbTypes as t}
-              <option value={t.type}>{t.type} ({t.count})</option>
+              <option value={t.type}>{gameLocale.itemClass(t.type)} ({t.count})</option>
             {/each}
           </select>
         {/if}
@@ -1179,8 +1206,8 @@
               onmouseenter={(e) => showTip(e, `h${it.raw}`, () => engine.itemTooltip({ raw: it.raw }))}
               onmouseleave={hideTip}
             >
-              <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}>{it.name}</button>
-              <span class="itag dim">{it.baseName ?? ""}</span>
+              <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}>{gameLocale.itemName(it.name, it.rarity)}</button>
+              <span class="itag dim">{gameLocale.base(it.baseName)}</span>
               <span class="iops">
                 <button class="mini w" title={m.items_shared_equip_title()} onclick={() => equipShared(it.index)}>{m.items_equip()}</button>
                 <button class="mini x" title={m.items_shared_remove_title()} onclick={() => removeShared(it)}>✕</button>
@@ -1201,8 +1228,8 @@
             onmouseenter={(e) => showTip(e, `d${dbShown}:${row.name}:${build.rev}`, () => engine.itemTooltip({ db: dbShown, name: row.name }))}
             onmouseleave={hideTip}
           >
-            <button class="iname" style:color={rarityColor[row.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => (await engine.itemDbRaw(dbShown, row.name)).raw)}>{row.name}</button>
-            <span class="itag dim">{row.baseName ?? row.type}</span>
+            <button class="iname" style:color={rarityColor[row.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => (await engine.itemDbRaw(dbShown, row.name)).raw)}>{gameLocale.itemName(row.name, row.rarity)}</button>
+            <span class="itag dim">{row.baseName ? gameLocale.base(row.baseName) : gameLocale.itemClass(row.type)}</span>
             <span class="iops">
               <button class="mini w" title={m.items_db_equip_title()} onclick={() => equipFromDb(row.name)}>{m.items_equip()}</button>
             </span>
@@ -1240,7 +1267,7 @@
           <span class="clabel">{m.items_type()}</span>
           <SearchSelect
             value={craftType}
-            options={(craftData?.types ?? []).map((t) => ({ value: t, label: t }))}
+            options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
             label={m.items_type()}
             onchange={(t) => {
               craftType = t;
@@ -1252,7 +1279,11 @@
           <span class="clabel">{m.items_base()}</span>
           <SearchSelect
             value={craftBase}
-            options={(craftData?.bases[craftType] ?? []).map((b) => ({ value: b.name, label: b.subType ? `${b.name} (${b.subType})` : b.name }))}
+            options={(craftData?.bases[craftType] ?? []).map((b) => ({
+              value: b.name,
+              label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+              search: b.name,
+            }))}
             label={m.items_base()}
             onchange={(b) => (craftBase = b)}
             onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}

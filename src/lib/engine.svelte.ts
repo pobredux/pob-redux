@@ -125,6 +125,10 @@ export function readTreeKeywords(version: string): Promise<string | null> {
   return invoke<string | null>("read_tree_keywords", { version });
 }
 
+export function readGameLocale(locale: string): Promise<string | null> {
+  return invoke<string | null>("read_game_locale", { locale });
+}
+
 export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }

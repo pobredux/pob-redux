@@ -29,6 +29,7 @@
   import CardHead from "$lib/components/CardHead.svelte";
   import { calcBreakdownKey, type StatBreakdownRef } from "$lib/calc-breakdown";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatNumber } from "$lib/i18n/format";
   import { HEADLINE_DPS } from "$lib/dps";
 
@@ -345,7 +346,7 @@
             <span class="nm">{info.name}</span>
             <button class="cl" title={m.ov_asc_title()} onclick={() => (ascOpen = true)}>
               {m.ov_level()} <span class="num">{info.level}</span>
-              <b style:color={nameColour}>{info.ascendClassName ?? info.className}</b>{#if info.ascendClassName}<span class="dim">{info.className}</span>{/if}
+              <b style:color={nameColour}>{gameLocale.className(info.ascendClassName ?? info.className)}</b>{#if info.ascendClassName}<span class="dim">{gameLocale.className(info.className)}</span>{/if}
             </button>
             {#if summary?.mainSkill}
               {@const main = summary.mainSkill}
@@ -360,7 +361,7 @@
                 onmouseleave={hideTip}
                 onfocus={(e) => skillTip(e, info.mainSocketGroup, main)}
                 onblur={hideTip}
-              >{#if icon}<img src={icon} alt="" />{/if}{stripPobText(main)}</button>
+              >{#if icon}<img src={icon} alt="" />{/if}{gameLocale.gem(stripPobText(main))}</button>
             {/if}
             <div class="heads">
               <div class="dps">

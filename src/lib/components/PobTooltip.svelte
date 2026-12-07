@@ -5,6 +5,7 @@
   import { keycaps } from "$lib/keys";
   import { wheelScroll } from "$lib/tooltip-scroll";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   type TooltipAnchor = { left: number; right: number; top: number; bottom: number };
 
@@ -129,7 +130,7 @@
       {#if l.sep}
         <div class="sep"></div>
       {:else}
-        <div class="line" class:center={l.center} style={style(l)}><PobText text={l.text} /></div>
+        <div class="line" class:center={l.center} style={style(l)}><PobText text={gameLocale.tooltipLine(l.text)} /></div>
       {/if}
     {/each}
   </div>

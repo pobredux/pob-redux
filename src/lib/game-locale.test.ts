@@ -1,0 +1,157 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, test } from "node:test";
+import { zstdDecompressSync } from "node:zlib";
+import type { TooltipLine } from "$lib/engine.svelte";
+import { CompiledGameLocale, matchesBilingual, mergeGameLocaleOverride, type GameLocalePack } from "./game-locale";
+
+function loadPack(game: "poe1" | "poe2", locale: string): CompiledGameLocale {
+  const bytes = readFileSync(`target/locales/${game}/${locale}.json.zst`);
+  const pack = JSON.parse(zstdDecompressSync(bytes).toString("utf8")) as GameLocalePack;
+  return new CompiledGameLocale(pack);
+}
+
+function line(text: string, size = 16, opts: Partial<TooltipLine> = {}): TooltipLine {
+  return { text, size, center: false, sep: false, font: null, ...opts };
+}
+
+describe("CompiledGameLocale (PoE 2 live packs)", () => {
+  const de = loadPack("poe2", "de");
+  const ja = loadPack("poe2", "ja");
+  const ko = loadPack("poe2", "ko");
+  const zhCn = loadPack("poe2", "zh-CN");
+
+  test("translates proper nouns across classes, bases, uniques, gems, passives, and keywords", () => {
+    assert.notEqual(de.className("Witch"), "Witch");
+    assert.equal(de.className("Blood Mage"), "Blutmagierin");
+    assert.equal(de.unique("Headhunter"), "Kopfjäger");
+    assert.equal(de.unique("Lifesprig"), "Lebenszweiglein");
+    assert.equal(de.base("Chaos Orb"), "Chaossphäre");
+    assert.notEqual(de.gem("Fireball"), "Fireball");
+    assert.ok(Object.keys(de.pack.keywords).length > 500);
+    assert.notEqual(ja.className("Witch"), "Witch");
+    assert.notEqual(ko.unique("Headhunter"), "Headhunter");
+  });
+
+  test("translates numeric stat lines, PoB ranges, and colour codes", () => {
+    assert.equal(de.statLine("+73 to maximum Life"), "+73 zu maximalem Leben");
+    assert.equal(de.statLine("+(60-79) to maximum Life"), "+(60-79) zu maximalem Leben");
+    assert.equal(de.statLine("^x8888FF+73 to maximum Life (implicit)"), "^x8888FF+73 zu maximalem Leben (implicit)");
+    assert.ok(ja.statLine("+73 to maximum Life").includes("73"));
+    assert.notEqual(ja.statLine("+73 to maximum Life"), "+73 to maximum Life");
+    assert.ok(zhCn.statLine("+73 to maximum Life").includes("73"));
+    assert.notEqual(zhCn.statLine("+73 to maximum Life"), "+73 to maximum Life");
+  });
+
+  test("translates item tooltips including headers, properties, and mod lines", () => {
+    const tt = de.tooltip({
+      header: "UNIQUE",
+      runic: false,
+      uniqueGem: false,
+      lines: [
+        line("^xAF6025Headhunter", 20, { center: true }),
+        line("^xAF6025Heavy Belt", 20, { center: true }),
+        line("", 0, { sep: true }),
+        line("^7Item Level: 84", 16),
+        line("^x8888FF+45 to maximum Life", 16),
+        line("^xD20000Corrupted", 16),
+      ],
+    });
+    assert.equal(tt.lines[0].text, "^xAF6025Kopfjäger");
+    assert.equal(tt.lines[3].text, "^7Gegenstandsstufe: 84");
+    assert.equal(tt.lines[4].text, "^x8888FF+45 zu maximalem Leben");
+    assert.equal(tt.lines[5].text, "^xD20000Verderbt");
+  });
+
+  test("converts localized German and Japanese Ctrl+C items back to English", () => {
+    const deBelt = de.base("Heavy Belt");
+    const deItemClass = de.itemClass("Belts");
+    const deClip = [
+      `Gegenstandsklasse: ${deItemClass}`,
+      "Seltenheit: Einzigartig",
+      "Kopfjäger",
+      deBelt,
+      "--------",
+      "Anforderungen:",
+      "Stufe: 40",
+      "--------",
+      "Gegenstandsstufe: 84",
+      "--------",
+      "+55 zu maximalem Leben",
+      "Verderbt",
+    ].join("\n");
+
+    assert.equal(de.looksLikeMyClipboard(deClip), true);
+    const enOut = de.translateClipboardToEnglish(deClip);
+    assert.ok(enOut.includes("Item Class: Belts"));
+    assert.ok(enOut.includes("Rarity: Unique"));
+    assert.ok(enOut.includes("Headhunter"));
+    assert.ok(enOut.includes("Heavy Belt"));
+    assert.ok(enOut.includes("Requirements:"));
+    assert.ok(enOut.includes("Level: 40"));
+    assert.ok(enOut.includes("Item Level: 84"));
+    assert.ok(enOut.includes("+55 to maximum Life"));
+    assert.ok(enOut.includes("Corrupted"));
+
+    const jaLife = ja.statLine("+55 to maximum Life");
+    const jaHeadhunter = ja.unique("Headhunter");
+    const jaBelt = ja.base("Heavy Belt");
+    const jaClip = [
+      "レアリティ： ユニーク",
+      jaHeadhunter,
+      jaBelt,
+      "--------",
+      "アイテムレベル: 82",
+      "--------",
+      jaLife,
+      "コラプト状態",
+    ].join("\n");
+
+    assert.equal(ja.looksLikeMyClipboard(jaClip), true);
+    const jaEn = ja.translateClipboardToEnglish(jaClip);
+    assert.ok(jaEn.includes("Rarity: Unique"));
+    assert.ok(jaEn.includes("Headhunter"));
+    assert.ok(jaEn.includes("Heavy Belt"));
+    assert.ok(jaEn.includes("Item Level: 82"));
+    assert.ok(jaEn.includes("+55 to maximum Life"));
+    assert.ok(jaEn.includes("Corrupted"));
+  });
+
+  test("bilingual search matches both English and localized names", () => {
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "kopf"), true);
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "head"), true);
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "mageblood"), false);
+  });
+
+  test("merges plain-JSON git overrides on top of R2 packs or standalone", () => {
+    const patched = mergeGameLocaleOverride(de.pack, { uniques: { Headhunter: "Custom Kopfjäger" } }, "poe2", "de");
+    assert.ok(patched);
+    const compiledPatched = new CompiledGameLocale(patched);
+    assert.equal(compiledPatched.unique("Headhunter"), "Custom Kopfjäger");
+    assert.equal(compiledPatched.unique("Lifesprig"), "Lebenszweiglein");
+
+    const standalone = mergeGameLocaleOverride(
+      null,
+      { classes: { Witch: "Cadı" }, statTemplates: { "+{0} to maximum Life": "+{0} maksimum Can" } },
+      "poe2",
+      "tr",
+    );
+    assert.ok(standalone);
+    const tr = new CompiledGameLocale(standalone);
+    assert.equal(tr.className("Witch"), "Cadı");
+    assert.equal(tr.statLine("+50 to maximum Life"), "+50 maksimum Can");
+  });
+});
+
+describe("CompiledGameLocale (PoE 1 live packs)", () => {
+  const ru = loadPack("poe1", "ru");
+  const zhTw = loadPack("poe1", "zh-TW");
+
+  test("translates PoE 1 uniques, gems, and stat lines", () => {
+    assert.notEqual(ru.unique("Mageblood"), "Mageblood");
+    assert.ok(ru.statLine("+70 to maximum Life").includes("70"));
+    assert.notEqual(ru.statLine("+70 to maximum Life"), "+70 to maximum Life");
+    assert.notEqual(zhTw.unique("Mageblood"), "Mageblood");
+    assert.notEqual(zhTw.gem("Lightning Arrow"), "Lightning Arrow");
+  });
+});

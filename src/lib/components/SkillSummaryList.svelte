@@ -4,6 +4,7 @@
   import { gemArtNames } from "$lib/item-art";
   import { m } from "$lib/paraglide/messages";
   import { parsePobText, stripPobText } from "$lib/pobtext";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   type SkillRow = BuildSummary["skills"][number];
 
@@ -94,7 +95,7 @@
             <span class="ic-dot" style:background={gemColour(activeGem)}></span>
           {/if}
         </span>
-        <span class="g">{stripPobText(r.skill)}</span>
+        <span class="g">{gameLocale.gem(stripPobText(r.skill))}</span>
       </button>
       {#if supports.length}
         <div class="sups">
@@ -116,7 +117,7 @@
                   <span class="sic-dot" style:background={gemColour(sup)}></span>
                 {/if}
               </span>
-              <span class="sname">{sup.nameSpec ?? sup.name}</span>
+              <span class="sname">{gameLocale.gem(sup.nameSpec ?? sup.name)}</span>
             </button>
           {/each}
         </div>

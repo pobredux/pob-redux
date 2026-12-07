@@ -6,7 +6,7 @@
 
   let { value, options, label, disabled = false, onchange, onhover, aside, lead }: {
     value: string;
-    options: { value: string; label: string; color?: string; detail?: string }[];
+    options: { value: string; label: string; color?: string; detail?: string; search?: string }[];
     label: string;
     disabled?: boolean;
     onchange: (value: string) => void;
@@ -29,7 +29,7 @@
   // Every word has to appear somewhere, so "cold" finds "#% increased Cold Damage".
   const shown = $derived.by(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return words.length ? options.filter((o) => words.every((w) => `${o.label} ${o.detail ?? ""}`.toLowerCase().includes(w))) : options;
+    return words.length ? options.filter((o) => words.every((w) => `${o.label} ${o.detail ?? ""} ${o.search ?? ""}`.toLowerCase().includes(w))) : options;
   });
 
   async function show(initial = "") {

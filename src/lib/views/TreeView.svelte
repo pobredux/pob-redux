@@ -17,6 +17,7 @@
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
   import KeywordPopup from "$lib/components/KeywordPopup.svelte";
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { stripPobText } from "$lib/pobtext";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
@@ -2490,7 +2491,9 @@
 
   $effect(() => {
     const q = search.trim().toLowerCase();
-    if (!model || q.length < 2) {
+    const minLen = /[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2;
+    const loc = gameLocale.active;
+    if (!model || q.length < minLen) {
       matches = new Set();
       invalidate();
       return;
@@ -2498,7 +2501,13 @@
     const s = new Set<number>();
     for (const n of model.nodes.values()) {
       if (n.hidden || n.r <= 0) continue;
-      if (n.name.toLowerCase().includes(q) || n.stats.some((t) => t.toLowerCase().includes(q))) s.add(n.id);
+      if (
+        n.name.toLowerCase().includes(q) ||
+        n.stats.some((t) => t.toLowerCase().includes(q)) ||
+        (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
+      ) {
+        s.add(n.id);
+      }
     }
     matches = s;
     invalidate();
@@ -2942,7 +2951,7 @@
       <div class="modal">
         <div class="panel dialog">
           <div class="label">{m.tree_class_change()}</div>
-          <p>{m.tree_class_change_body({ ascendancy: classConfirm.ascendClassName ?? classConfirm.className, className: classConfirm.className })}</p>
+          <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
           <div class="actions">
             <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
             <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
@@ -3000,7 +3009,7 @@
       {/if}
     {/if}
     {#if keywords}
-      {@const all = keywords.keywords}
+      {@const all = (gameLocale.keywords(keywords) ?? keywords).keywords}
       {#each pins as p (p.key)}
         <KeywordPopup
           keyword={all[p.id]}

@@ -4,6 +4,7 @@ use std::time::UNIX_EPOCH;
 mod art;
 mod downloads;
 mod game_data;
+mod game_locale;
 mod tree_art;
 mod mcp;
 mod tools;
@@ -1418,6 +1419,7 @@ pub fn run() {
             game_data::game_data_status,
             read_tree_json,
             read_tree_keywords,
+            game_locale::read_game_locale,
             list_builds,
             list_game_builds,
             read_text_file,

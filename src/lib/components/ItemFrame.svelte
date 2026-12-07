@@ -2,6 +2,7 @@
   import { convertFileSrc } from "@tauri-apps/api/core";
   import type { Tooltip, TooltipHeader, TooltipLine } from "$lib/engine.svelte";
   import { game } from "$lib/state/game.svelte";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import ItemArt from "./ItemArt.svelte";
   import PobText from "./PobText.svelte";
 
@@ -84,7 +85,7 @@
 <div class="frame scope-dark" class:compact style:border-color={frameColor}>
   <div class="head" class:gem={poe2Gem} style={headerStyle}>
     {#each split.title as l, i (i)}
-      <div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={l.text} /></div>
+      <div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={gameLocale.tooltipLine(l.text, header, true)} /></div>
     {/each}
   </div>
   <div class="body">
@@ -92,7 +93,7 @@
       {#if l.sep}
         <div class="sep" style:background-image={sepArt}></div>
       {:else}
-        <div class="line" class:center={l.center} class:note={l.size <= 14} style={lineStyle(l)}><PobText text={l.text} /></div>
+        <div class="line" class:center={l.center} class:note={l.size <= 14} style={lineStyle(l)}><PobText text={gameLocale.tooltipLine(l.text, header, false)} /></div>
       {/if}
       {#if itemArt && !compact && i === split.artAfter}
         <ItemArt item={itemArt} />

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { engine, type ItemCustomization, type ItemCustomizationEdit, type ItemTarget } from "$lib/engine.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { target, raw, sources, implicit = false, onchange }: {
     target: ItemTarget;
@@ -53,8 +54,9 @@
   });
 
   function add() {
+    const text = gameLocale.active ? gameLocale.active.reverseStatLine(customText.trim()) : customText;
     onchange(source === "Custom"
-      ? { operation: "add_modifier", text: customText, implicit }
+      ? { operation: "add_modifier", text, implicit }
       : { operation: "add_modifier", source, modId: option, label: options.find((o) => o.id === option)?.label, implicit });
   }
 </script>
@@ -71,7 +73,7 @@
 {:else}
   <input class="input" aria-label={m.items_search_modifiers()} placeholder={m.common_search()} bind:value={query} />
   <select class="select" aria-label={implicit ? m.items_new_implicit() : m.items_new_modifier()} bind:value={option} disabled={loading}>
-    {#each options as opt (opt.id)}<option value={opt.id}>{opt.label}{opt.level ? ` (${m.items_mod_level({ level: opt.level })})` : ""}</option>{/each}
+    {#each options as opt (opt.id)}<option value={opt.id}>{gameLocale.statLine(opt.label)}{opt.level ? ` (${m.items_mod_level({ level: opt.level })})` : ""}</option>{/each}
   </select>
   <span class="dim">{loading ? m.items_mod_loading() : m.items_mod_count({ shown: options.length, total })}</span>
 {/if}

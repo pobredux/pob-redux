@@ -8,6 +8,7 @@
   import { keycaps } from "$lib/keys";
   import { wheelScroll } from "$lib/tooltip-scroll";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let {
     node,
@@ -57,25 +58,26 @@
     /** Left side of the footer; the node id sits right. */
     foot?: Snippet;
   } = $props();
+  const locKeywords = $derived(gameLocale.keywords(keywords));
 </script>
 
-{#snippet line(s: string)}{@const linked = keywords?.lines[s]}{#if linked && keywords}<KeywordText text={linked} keywords={keywords.keywords} {onpeek} {onleave} {onpin} />{:else}{s}{/if}{/snippet}
+{#snippet line(s: string)}{@const shown = gameLocale.statLine(s)}{@const linked = locKeywords?.lines[s]}{#if linked && locKeywords}<KeywordText text={gameLocale.keywordLine(linked, shown, locKeywords.keywords)} keywords={locKeywords.keywords} {onpeek} {onleave} {onpin} />{:else}{shown}{/if}{/snippet}
 
 <div class="tip" class:fixed class:interactive bind:this={el} use:wheelScroll={[node, diff]} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`}>
   <div class="tip-head">
-    <span class="tip-name" class:key={node.kind === "keystone"} class:notable={node.kind === "notable"}>{override?.name ?? node.name}</span>
-    <span class="label">{node.asc ?? node.kind}</span>
+    <span class="tip-name" class:key={node.kind === "keystone"} class:notable={node.kind === "notable"}>{gameLocale.passive(override?.name ?? node.name)}</span>
+    <span class="label">{node.asc ? gameLocale.className(node.asc) : node.kind}</span>
   </div>
   {#if socketed}
     <div class="tip-stat">
       <span class="dim">{m.tree_socketed()}</span>
-      <span class="rarity" data-rarity={socketed.rarity ?? ""}>{socketed.title ?? socketed.name}</span>
+      <span class="rarity" data-rarity={socketed.rarity ?? ""}>{gameLocale.itemName(socketed.title ?? socketed.name, socketed.rarity)}</span>
     </div>
   {/if}
   {#if grant}
     <div class="tip-stat">
       <span class="dim">{m.tree_granted_by()}</span>
-      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ?? m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim">{` (${grant.slot})`}</span>{/if}
+      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ? gameLocale.itemName(grant.source, grant.rarity) : m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim">{` (${grant.slot})`}</span>{/if}
     </div>
   {/if}
   {#each override?.stats?.length ? override.stats : node.stats as s}
@@ -95,13 +97,13 @@
     {/each}
   {/if}
   {#if node.flavour}
-    <div class="tip-flav">{node.flavour}</div>
+    <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour)}</div>
   {/if}
   {#if recipe}
     <div class="tip-recipe">
       <span class="dim">{m.tree_anoint()}</span>
       {#each recipe as r, i (i)}
-        <span class="recipe-item" title={r.name}>{#if r.url}<img src={r.url} alt="" />{/if}{r.word}</span>
+        <span class="recipe-item" title={gameLocale.base(r.name)}>{#if r.url}<img src={r.url} alt="" />{/if}{gameLocale.base(r.name) !== r.name ? gameLocale.base(r.name) : r.word}</span>
       {/each}
     </div>
   {/if}

@@ -18,6 +18,7 @@
   import { gemArtNames, groupArtNames, skillArtUrls } from "$lib/item-art";
   import { isTextField, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   const groups = $derived(build.skills?.socketGroups ?? []);
   const skillSets = $derived(build.skills?.skillSets ?? []);
@@ -133,6 +134,7 @@
     const g = sel?.index;
     const open = pickerOpen;
     const dps = pickerDps;
+    const loc = gameLocale.active;
     build.rev;
     untrack(() => {
       if (!open || g == null) return;
@@ -140,11 +142,23 @@
       if (pickerBusy) return;
       pickerBusy = true;
       pickerScoring = dps;
+      const localFilter = !!loc && q.trim().length > 0;
       // pre-score across the worker pool so the DPS-sorted search finds a warm cache
       (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: q, limit: 60, sortByDps: dps }))
+        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? "" : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
         .then((r) => {
-          if (stamp === pickerStamp) pickerRows = r.gems;
+          if (stamp !== pickerStamp) return;
+          if (!localFilter) {
+            pickerRows = r.gems;
+            return;
+          }
+          pickerRows = r.gems
+            .filter(
+              (row) =>
+                gameLocale.matches(row.name, loc.gem(row.name), q) ||
+                gameLocale.matches(row.tags, loc.gemTagList(row.tags), q),
+            )
+            .slice(0, 60);
         })
         .catch(() => {})
         .finally(() => {
@@ -467,7 +481,7 @@
               {/if}
             </span>
             <span class="glabel">
-              <PobText text={g.displayLabel ?? g.label ?? m.skills_group_fallback({ index: g.index })} />
+              <PobText text={g.displayLabel ? gameLocale.gem(g.displayLabel) : (g.label ? gameLocale.gem(g.label) : m.skills_group_fallback({ index: g.index }))} />
               {#if gmark}
                 <span class="granted mark-{gmark.kind}" title={gmark.text}>{gmark.glyph}</span>
               {/if}
@@ -731,7 +745,7 @@
                 >
                   <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
                   <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
-                  <PobText text={(gem.color ?? "^7") + (gem.name ?? gem.nameSpec ?? "?")} />
+                  <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
                   {#if gem.errMsg}<span class="err small">{gem.errMsg}</span>{/if}
                 </span>
                 <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}</span>
@@ -810,8 +824,8 @@
                 {/if}
                 {#each pickerRows as row (row.gemId)}
                   <button class="prow" class:invalid={!row.valid} onclick={() => addGem(row)} title={row.valid ? row.gemId : m.skills_cannot_support()}>
-                    <span class="pname"><PobText text={row.color + row.name} /></span>
-                    <span class="ptags dim">{row.tags ?? ""}</span>
+                    <span class="pname"><PobText text={row.color + gameLocale.gem(row.name)} /></span>
+                    <span class="ptags dim">{gameLocale.gemTagList(row.tags)}</span>
                     {#if pickerDps}
                       <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}</span>
                     {/if}

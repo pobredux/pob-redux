@@ -7,6 +7,7 @@
   import { game, GAME_LABEL } from "$lib/state/game.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { mode, folder = null, onclose }: { mode: "new" | "ascendancy"; folder?: string | null; onclose: () => void } = $props();
 
@@ -157,10 +158,10 @@
           <span>{gameName}</span>
           {#if cls}
             <span class="sep">·</span>
-            <span>{cls.name}</span>
+            <span>{gameLocale.className(cls.name)}</span>
           {/if}
         </div>
-        <div class="hero-title">{asc ? asc.name : cls ? cls.name : m.char_choose_class()}</div>
+        <div class="hero-title">{asc ? gameLocale.className(asc.name) : cls ? gameLocale.className(cls.name) : m.char_choose_class()}</div>
         <div class="hero-rule" style:background={accentBg}></div>
         {#if cls && (cls.str != null || cls.dex != null || cls.int != null)}
           <div class="hero-stats">
@@ -198,7 +199,7 @@
                   <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
                 {/if}
                 <div class="card-foot">
-                  <span class="cname">{c.name}</span>
+                  <span class="cname">{gameLocale.className(c.name)}</span>
                   {#if attrs.length}
                     <span class="dots" aria-hidden="true">
                       {#each attrs as a (a)}<span class="dot {a}"></span>{/each}
@@ -215,7 +216,7 @@
         <div class="section">
           <div class="shead">
             <span class="stitle">{m.char_ascendancy()}</span>
-            <span class="dim xs">{cls.name}</span>
+            <span class="dim xs">{gameLocale.className(cls.name)}</span>
           </div>
           <div class="asc-grid">
             <button
@@ -256,7 +257,7 @@
                   <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
                 {/if}
                 <div class="card-foot">
-                  <span class="aname">{a.name}</span>
+                  <span class="aname">{gameLocale.className(a.name)}</span>
                 </div>
               </button>
             {/each}
@@ -270,23 +271,23 @@
           <select class="select" bind:value={secondaryId} disabled={busy}>
             <option value={0}>{m.sidebar_ascendancy_none()}</option>
             {#each build.secondaryAscendancies as a (a.id)}
-              <option value={a.id}>{a.name}</option>
+              <option value={a.id}>{gameLocale.className(a.name)}</option>
             {/each}
           </select>
         </label>
       {/if}
 
       {#if refund && info}
-        <p class="note">{m.char_refund({ count: info.points.ascUsed, name: info.ascendClassName ?? "" })}</p>
+        <p class="note">{m.char_refund({ count: info.points.ascUsed, name: gameLocale.className(info.ascendClassName) })}</p>
       {/if}
     </div>
 
     <div class="foot">
       <span class="summary small">
         {#if asc && cls}
-          <span class="sum-hi">{asc.name}</span><span class="dim"> · {cls.name}</span>
+          <span class="sum-hi">{gameLocale.className(asc.name)}</span><span class="dim"> · {gameLocale.className(cls.name)}</span>
         {:else if cls}
-          <span class="sum-hi">{cls.name}</span>
+          <span class="sum-hi">{gameLocale.className(cls.name)}</span>
         {:else}
           <span class="dim">{m.char_choose_class()}</span>
         {/if}

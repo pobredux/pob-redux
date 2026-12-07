@@ -4140,6 +4140,7 @@ dependencies = [
  "whisper-rs",
  "windows-registry",
  "windows-sys 0.61.2",
+ "zstd",
 ]
 
 [[package]]
