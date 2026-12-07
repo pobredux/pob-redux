@@ -114,6 +114,10 @@ class GameLocaleStore {
     return this.active ? this.active.passiveFlavour(en) : (en ?? "");
   }
 
+  clientLabel(en: string | null | undefined): string {
+    return this.active ? this.active.clientLabel(en) : (en ?? "");
+  }
+
   itemName(name: string | null | undefined, rarity?: string | null): string {
     return this.active ? this.active.itemName(name, rarity) : (name ?? "");
   }

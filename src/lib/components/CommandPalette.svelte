@@ -15,6 +15,8 @@
   import Icon from "./Icon.svelte";
   import Kbd from "./Kbd.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { calcLabel, configLabel, slotLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   interface Entry {
     id: string;
@@ -164,43 +166,63 @@
     const alloc = new Set(build.tree?.allocatedNodes ?? []);
     const out: Entry[] = [];
     for (const p of passives) {
+      const locName = gameLocale.passive(p.name);
+      const locStats = p.stats.map((s) => gameLocale.statLine(s));
       out.push({
         id: `node-${p.id}`,
         group: m.palette_group_passives(),
-        label: p.name,
+        label: locName,
         detail: alloc.has(p.id) ? m.palette_allocated() : undefined,
-        keywords: p.stats.join(" "),
+        keywords: [p.name, ...p.stats, ...locStats].join(" "),
         run: () => goTo("tree", { view: "tree", node: p.id, name: p.name }),
       });
     }
     for (const it of items) {
-      out.push({ id: `item-${it.id}`, group: m.palette_group_items(), label: it.name, detail: it.equippedSlot ?? undefined, run: () => goTo("items", { view: "items", item: it.id }) });
+      const locName = gameLocale.itemName(it.name, it.rarity);
+      out.push({
+        id: `item-${it.id}`,
+        group: m.palette_group_items(),
+        label: locName,
+        detail: it.equippedSlot ? slotLabel(it.equippedSlot) : undefined,
+        keywords: [it.name, it.baseName, it.baseName ? gameLocale.base(it.baseName) : ""].filter(Boolean).join(" "),
+        run: () => goTo("items", { view: "items", item: it.id }),
+      });
     }
     for (const grp of build.skills?.socketGroups ?? []) {
       const gems = grp.gems.map((gem) => gem.name ?? gem.nameSpec ?? "").filter(Boolean);
-      const label = stripPobText(grp.displayLabel ?? grp.label ?? gems[0] ?? "");
-      if (!label) continue;
+      const rawLabel = stripPobText(grp.displayLabel ?? grp.label ?? gems[0] ?? "");
+      if (!rawLabel) continue;
       out.push({
         id: `group-${grp.index}`,
         group: m.palette_group_skills(),
-        label,
-        detail: grp.slot ?? undefined,
-        keywords: gems.join(" "),
+        label: gameLocale.gem(rawLabel),
+        detail: grp.slot ? slotLabel(grp.slot) : undefined,
+        keywords: [rawLabel, ...gems, ...gems.map((gem) => gameLocale.gem(gem))].join(" "),
         run: () => goTo("skills", { view: "skills", group: grp.index }),
       });
     }
     for (const o of configOptions) {
-      const label = stripPobText(o.label ?? o.var).replace(/:$/, "");
+      const raw = stripPobText(o.label ?? o.var).replace(/:$/, "");
+      const label = configLabel(raw);
       out.push({
         id: `config-${o.var}`,
         group: m.palette_group_config(),
         label,
         detail: o.group ? stripPobText(o.group).replace(/:$/, "") : (o.section ?? undefined),
-        run: () => goTo("config", { view: "config", label }),
+        keywords: raw !== label ? raw : undefined,
+        run: () => goTo("config", { view: "config", label: raw }),
       });
     }
-    for (const { label, where, row } of calcRows) {
-      out.push({ id: `calc-${where}-${label}`, group: m.palette_group_calcs(), label, detail: where !== row ? where : undefined, run: () => goTo("calcs", { view: "calcs", label: row }) });
+    for (const { label: raw, where, row } of calcRows) {
+      const label = calcLabel(raw);
+      out.push({
+        id: `calc-${where}-${raw}`,
+        group: m.palette_group_calcs(),
+        label,
+        detail: where !== row ? calcLabel(where) : undefined,
+        keywords: raw !== label ? raw : undefined,
+        run: () => goTo("calcs", { view: "calcs", label: row }),
+      });
     }
     return out;
   });
@@ -210,7 +232,7 @@
       id: `build-${b.path}`,
       group: m.palette_group_builds(),
       label: b.name,
-      detail: [b.ascend_class_name ?? b.class_name, b.level ? `L${b.level}` : null].filter(Boolean).join(" "),
+      detail: [gameLocale.className(b.ascend_class_name ?? b.class_name), b.level ? `L${b.level}` : null].filter(Boolean).join(" "),
       keywords: b.folder,
       run: () => build.loadFile(b.path),
     })),

@@ -7,6 +7,7 @@
   import { game } from "$lib/state/game.svelte";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let {
     target,
@@ -205,15 +206,15 @@
           </div>
           <div class="dim small">{m.buy_weighted_hint()}</div>
         {:else if info.unique}
-          <div class="dim small">{m.buy_unique_note({ name: info.name })}</div>
+          <div class="dim small">{m.buy_unique_note({ name: gameLocale.unique(info.name) })}</div>
         {:else}
           <div class="grid">
             <span class="dim small">{m.buy_category()}</span>
-            <span class="small">{info.category}</span>
+            <span class="small">{gameLocale.itemClass(info.category)}</span>
             <span></span>
             <span></span>
             {#if info.baseName}
-              <label class="chk small span2"><input type="checkbox" bind:checked={baseType} /> {m.buy_only_base({ base: info.baseName })}</label>
+              <label class="chk small span2"><input type="checkbox" bind:checked={baseType} /> {m.buy_only_base({ base: gameLocale.base(info.baseName) })}</label>
               <span></span>
               <span></span>
             {/if}
@@ -233,7 +234,7 @@
           {#each info.mods as mod, i}
             <label class="chk small span2" class:off={!mod.searchable} title={mod.searchable ? "" : m.buy_mod_unsearchable()}>
               <input type="checkbox" bind:checked={mods[i].checked} disabled={!mod.searchable} />
-              <span class="lines">{#each mod.lines as l}<span class="line"><PobText text={l} /></span>{/each}</span>
+              <span class="lines">{#each mod.lines as l}<span class="line"><PobText text={gameLocale.statLine(l)} /></span>{/each}</span>
             </label>
             {#if mod.ranged && mod.searchable}
               <input class="input sm num" placeholder={m.common_min()} bind:value={mods[i].min} />

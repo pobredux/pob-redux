@@ -413,7 +413,7 @@
         .filter((r) => !r.allocated && (byNode ? r.power : r.pathPower) !== 0 && listed(M.nodes.get(r.id)))
         .sort((a, b) => (byNode ? b.power - a.power : b.pathPower - a.pathPower))
         .slice(0, 60)
-        .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: r.name, kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
+        .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: gameLocale.passive(r.name), kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
     }
     const rows: { key: string; id: number; name: string; kind: string; a: string; b: string; dist: number; score: number }[] = [];
     for (const [id, pw] of Object.entries(power.nodes)) {
@@ -424,7 +424,7 @@
       const o = (pw.o ?? 0) * 100;
       const d = (pw.d ?? 0) * 100;
       if (o <= 0 && d <= 0) continue;
-      rows.push({ key: id, id: n.id, name: n.name, kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (o + d) / per });
+      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (o + d) / per });
     }
     return rows.sort((x, y) => y.score - x.score).slice(0, 60);
   });
@@ -2892,7 +2892,7 @@
   
     {#if masteryMenu}
       <div class="menu mastery" style:left={`${Math.min(masteryMenu.x, w - 360)}px`} style:top={`${Math.min(masteryMenu.y, h - 40 * (masteryMenu.effects.length + 2))}px`}>
-        <div class="label">{masteryMenu.name}</div>
+        <div class="label">{gameLocale.passive(masteryMenu.name)}</div>
         {#each masteryMenu.effects as e (e.effect)}
           <button
             class="mi effect"
@@ -2901,7 +2901,7 @@
             title={e.takenBy != null && e.takenBy !== masteryMenu.id ? m.tree_mastery_taken() : ""}
             onclick={() => pickMastery(e.effect)}
           >
-            {#each e.stats as s}<span>{s}</span>{/each}
+            {#each e.stats as s}<span>{gameLocale.statLine(s)}</span>{/each}
             {#if e.effect === compareMasteries.get(masteryMenu.id)}<span class="cmptag">{m.tree_compare_effect_tag()}</span>{/if}
           </button>
         {/each}
@@ -2912,7 +2912,7 @@
     {#if tattooMenu}
       <div class="menu mastery" style:left={`${Math.min(tattooMenu.x, w - 380)}px`} style:top={`${Math.min(tattooMenu.y, Math.max(h - 320, 10))}px`}>
         <div class="label">
-          {tattooMenu.info.nodeName}
+          {gameLocale.passive(tattooMenu.info.nodeName)}
           <span class="dim num">{tattooMenu.info.count}/{tattooMenu.info.limit}</span>
         </div>
         <label class="mi chk">
@@ -2931,8 +2931,8 @@
         <div class="tatlist scroll-hint" {@attach scrollHint}>
           {#each tattooMenu.info.options as t (t.id)}
             <button class="mi effect" class:on={t.name === tattooMenu.info.applied?.name} onclick={() => pickTattoo(t.id)}>
-              <span class="tatname">{t.name}</span>
-              {#each t.stats as s}<span class="dim small">{s}</span>{/each}
+              <span class="tatname">{gameLocale.base(t.name)}</span>
+              {#each t.stats as s}<span class="dim small">{gameLocale.statLine(s)}</span>{/each}
             </button>
           {/each}
         </div>

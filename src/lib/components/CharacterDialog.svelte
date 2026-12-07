@@ -77,7 +77,7 @@
 
   const attrFocusLabel = $derived(
     primaryAttrs(cls)
-      .map((a) => ATTR_LABEL[a])
+      .map((a) => gameLocale.clientLabel(ATTR_LABEL[a]))
       .join(" / "),
   );
 
@@ -165,9 +165,9 @@
         <div class="hero-rule" style:background={accentBg}></div>
         {#if cls && (cls.str != null || cls.dex != null || cls.int != null)}
           <div class="hero-stats">
-            {#if cls.str != null}<span class="stat"><span class="dot str"></span><span class="k">Str</span><span class="num">{cls.str}</span></span>{/if}
-            {#if cls.dex != null}<span class="stat"><span class="dot dex"></span><span class="k">Dex</span><span class="num">{cls.dex}</span></span>{/if}
-            {#if cls.int != null}<span class="stat"><span class="dot int"></span><span class="k">Int</span><span class="num">{cls.int}</span></span>{/if}
+            {#if cls.str != null}<span class="stat"><span class="dot str"></span><span class="k">{gameLocale.clientLabel("Str")}</span><span class="num">{cls.str}</span></span>{/if}
+            {#if cls.dex != null}<span class="stat"><span class="dot dex"></span><span class="k">{gameLocale.clientLabel("Dex")}</span><span class="num">{cls.dex}</span></span>{/if}
+            {#if cls.int != null}<span class="stat"><span class="dot int"></span><span class="k">{gameLocale.clientLabel("Int")}</span><span class="num">{cls.int}</span></span>{/if}
             {#if !asc}
               <span class="stat-sep">·</span>
               <span class="k">{m.char_base_class()}</span>

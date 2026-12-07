@@ -1021,7 +1021,7 @@
         <div class="squirehead">
           <span class="sqname">{m.squire_title()}</span>
           {#if squire?.level != null}<span class="dim num small">{m.squire_level({ level: squire.level })}</span>{/if}
-          {#if squire?.grantedBy?.node}<span class="dim small">{m.squire_granted_by({ node: squire.grantedBy.node })}</span>{/if}
+          {#if squire?.grantedBy?.node}<span class="dim small">{m.squire_granted_by({ node: gameLocale.passive(squire.grantedBy.node) })}</span>{/if}
           <span class="grow"></span>
           {#if squire?.group != null}
             <button class="btn sm ghost" title={m.squire_open_skill_title()} onclick={openSquireSkill}>{m.squire_open_skill()}</button>

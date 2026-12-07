@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
   import { onMount, untrack } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
@@ -1187,7 +1188,7 @@
 
 {#snippet whoLine(w: Who, level: number | null | undefined)}
   <span class="sub"
-    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc ?? w.cls ?? "?"}</span>{#if w.asc && w.cls}<span class="dim">{` ${w.cls}`}</span>{/if}{#if level !== undefined}<span class="dim">{", "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
+    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc || w.cls ? gameLocale.className(w.asc ?? w.cls) : "?"}</span>{#if w.asc && w.cls}<span class="dim">{` ${gameLocale.className(w.cls)}`}</span>{/if}{#if level !== undefined}<span class="dim">{", "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
   >
 {/snippet}
 
@@ -1586,11 +1587,11 @@
         </div>
         <select class="select" value={classFilter} aria-label={m.builds_any_class()} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
           <option value="">{m.builds_any_class()}</option>
-          {#each classOptions as c (c)}<option value={c}>{c}</option>{/each}
+          {#each classOptions as c (c)}<option value={c}>{gameLocale.className(c)}</option>{/each}
         </select>
         <select class="select" value={ascFilter} aria-label={m.builds_any_ascendancy()} onchange={(e) => pickAscendancy((e.target as HTMLSelectElement).value)}>
           <option value="">{m.builds_any_ascendancy()}</option>
-          {#each ascOptions as a (a)}<option value={a}>{a}</option>{/each}
+          {#each ascOptions as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
         </select>
       </section>
     </nav>

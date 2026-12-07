@@ -343,7 +343,7 @@
       if (g.enabled && !g.slotEnabled) lines.push(line(`^8${m.skills_inactive_set()}`, 14), { ...line(""), sep: true });
       for (const gem of g.gems) {
         const off = gem.enabled ? "" : ` ^9${m.common_off()}`;
-        lines.push(line(`${gem.color ?? "^7"}${gem.name ?? gem.nameSpec ?? "?"} ^7${gem.level ?? 1}/${gem.quality ?? 0}${corruptTag(gem)}${off}`));
+        lines.push(line(`${gem.color ?? "^7"}${gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} ^7${gem.level ?? 1}/${gem.quality ?? 0}${corruptTag(gem)}${off}`));
       }
       if (g.gems.length) tip = { tt: { lines, header: null, runic: false, uniqueGem: false }, x, y, width: 320 };
     }, 120);
@@ -373,15 +373,15 @@
   function markOf(g: SocketGroup): Mark | null {
     const by = g.grantedBy;
     if (by?.kind === "mechanic") return null;
-    if (by?.kind === "attack") return { glyph: "⚔", text: by.item ? m.skills_mark_attack({ weapon: by.item }) : m.skills_mark_attack_unarmed(), kind: "item" };
-    if (by?.kind === "node") return { glyph: "✦", text: m.skills_mark_node({ node: by.node ?? m.skills_mark_node_fallback() }), kind: "node" };
+    if (by?.kind === "attack") return { glyph: "⚔", text: by.item ? m.skills_mark_attack({ weapon: gameLocale.itemName(by.item) }) : m.skills_mark_attack_unarmed(), kind: "item" };
+    if (by?.kind === "node") return { glyph: "✦", text: m.skills_mark_node({ node: by.node ? gameLocale.passive(by.node) : m.skills_mark_node_fallback() }), kind: "node" };
     if (by?.kind === "item") {
-      const where = by.item ? `${by.item}${by.slot ? ` (${by.slot})` : ""}` : m.skills_mark_item_fallback();
+      const where = by.item ? `${gameLocale.itemName(by.item)}${by.slot ? ` (${slotLabel(by.slot)})` : ""}` : m.skills_mark_item_fallback();
       const duplicate = g.duplicateOf ? m.skills_mark_item_duplicate({ source: g.duplicateOf }) : "";
       return { glyph: "⚔", text: m.skills_mark_item({ where, duplicate }), kind: "item" };
     }
     const gem = g.gems.find((x) => !x.support && x.granted);
-    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ?? m.skills_mark_gem_fallback(), granted: gem.granted ?? "" }), kind: "gem" };
+    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ? gameLocale.gem(gem.name) : m.skills_mark_gem_fallback(), granted: gem.granted ?? "" }), kind: "gem" };
     return null;
   }
 </script>
@@ -601,10 +601,10 @@
                 >
                   <option value="">{m.skills_slot_none()}</option>
                   {#if imb.gemId && !imbuedRows.some((r) => r.gemId === imb.gemId)}
-                    <option value={imb.gemId}>{imb.name}</option>
+                    <option value={imb.gemId}>{gameLocale.gem(imb.name)}</option>
                   {/if}
                   {#each imbuedRows as row (row.gemId)}
-                    <option value={row.gemId}>{row.name}</option>
+                    <option value={row.gemId}>{gameLocale.gem(row.name)}</option>
                   {/each}
                 </select>
               </label>
@@ -620,7 +620,7 @@
                 <span class="label">{m.skills_skill()}</span>
                 <select class="select sm" value={sel.mainActiveSkill ?? 1} onchange={(e) => patchSkill({ mainActiveSkill: Number((e.target as HTMLSelectElement).value) })}>
                   {#each sel.skills as s}
-                    <option value={s.index}>{s.name}</option>
+                    <option value={s.index}>{gameLocale.gem(s.name)}</option>
                   {/each}
                 </select>
               </label>

@@ -5,6 +5,7 @@
   import ItemModifierAdder from "./ItemModifierAdder.svelte";
   import SearchSelect from "./SearchSelect.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { data, target, busy = false, sourceSlot, onchange, onpendingchange }: {
     data: ItemCustomization;
@@ -18,7 +19,15 @@
   let changingAffix = $state(false);
   const controlsBusy = $derived(busy || changingAffix);
   const runeOptions = $derived(
-    data.runes.options.map((opt) => ({ value: opt.name, label: opt.name === "None" ? m.items_empty_socket() : `${opt.name}: ${opt.label ?? opt.lines[0] ?? ""}` })),
+    data.runes.options.map((opt) => {
+      if (opt.name === "None") return { value: opt.name, label: m.items_empty_socket() };
+      const rawLine = opt.label ?? opt.lines[0] ?? "";
+      return {
+        value: opt.name,
+        label: `${gameLocale.base(opt.name)}: ${gameLocale.statLine(rawLine)}`,
+        search: `${opt.name} ${rawLine}`,
+      };
+    }),
   );
 
   function beginAffixChange(): boolean {
@@ -102,7 +111,7 @@
     <div class="label">{m.items_catalyst()}</div>
     <SearchSelect
       value={String(data.catalyst.catalyst)}
-      options={[{ value: "0", label: m.items_catalyst_none() }, ...data.catalyst.names.map((name, i) => ({ value: String(i + 1), label: name }))]}
+      options={[{ value: "0", label: m.items_catalyst_none() }, ...data.catalyst.names.map((name, i) => ({ value: String(i + 1), label: gameLocale.base(name), search: name }))]}
       label={m.items_catalyst()}
       onchange={(v) => onchange({ operation: "props", catalyst: Number(v) })}
     />

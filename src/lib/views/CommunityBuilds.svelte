@@ -26,6 +26,7 @@
   import Spinner from "$lib/components/Spinner.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatDate, formatNumber } from "$lib/i18n/format";
 
   let {
@@ -201,13 +202,21 @@
   const voted = $derived(sel ? community.voted.includes(sel.slug) : false);
   const total = $derived(community.counts?.total ?? 0);
 
+  function facetDisplay(key: FacetKey, value: string): string {
+    if (key === "main_skill" || key === "supports" || key === "skills" || key === "spirit") return gameLocale.gem(value);
+    if (key === "keystones" || key === "notables" || key === "anoints") return gameLocale.passive(value);
+    if (key === "uniques") return gameLocale.unique(value);
+    if (key === "weapon") return gameLocale.itemClass(value);
+    return value;
+  }
+
   const facetGroups = $derived(
     FACET_KEYS.map((key) => {
       const counted = community.counts?.facets[key] ?? [];
       const picked = community.facets[key] ?? [];
       const values = [...picked.filter((v) => !counted.some((c) => c.value === v)).map((value) => ({ value, count: 0 })), ...counted];
-      const find = (facetFind[key] ?? "").trim().toLowerCase();
-      const matched = find ? values.filter((v) => v.value.toLowerCase().includes(find)) : values;
+      const find = (facetFind[key] ?? "").trim();
+      const matched = find ? values.filter((v) => gameLocale.matches(v.value, facetDisplay(key, v.value), find)) : values;
       const open = !!expanded[key];
       const shown = open ? matched : matched.filter((v, i) => i < FACET_SHOWN || picked.includes(v.value));
       return { key, values, shown, open, total: community.counts?.totals?.[key] ?? total };
@@ -341,7 +350,7 @@
   }
 
   const fmtDate = (iso: string) => formatDate(iso, { year: "2-digit", month: "short", day: "numeric" });
-  const who = (b: CommunityBuild) => b.ascendancy ?? b.class;
+  const who = (b: CommunityBuild) => gameLocale.className(b.ascendancy ?? b.class);
 
   function statCells(b: CommunityBuild) {
     const f = (v: number | null) => (v === null ? null : formatNumber(Math.round(v)));
@@ -706,11 +715,11 @@
     </select>
     <select class="select" value={community.cls} aria-label={m.builds_any_class()} disabled={!meta} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
       <option value="">{m.builds_any_class()}</option>
-      {#each classes as c (c.name)}<option value={c.name}>{c.name}</option>{/each}
+      {#each classes as c (c.name)}<option value={c.name}>{gameLocale.className(c.name)}</option>{/each}
     </select>
     <select class="select" value={community.asc} aria-label={m.builds_any_ascendancy()} disabled={!meta} onchange={(e) => pickAscendancy((e.target as HTMLSelectElement).value)}>
       <option value="">{m.builds_any_ascendancy()}</option>
-      {#each ascendancies as a (a)}<option value={a}>{a}</option>{/each}
+      {#each ascendancies as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
     </select>
   </section>
 
@@ -753,15 +762,16 @@
       {#each g.shown as v (v.value)}
         {@const on = community.hasFacet(g.key, v.value)}
         {@const share = percent(v.count, g.total)}
+        {@const shownVal = facetDisplay(g.key, v.value)}
         <button
           class="fval"
           class:on
           aria-pressed={on}
           style:--pct={g.total ? `${(v.count / g.total) * 100}%` : "0%"}
-          title={m.community_facet_count({ value: v.value, count: v.count, total: g.total })}
+          title={m.community_facet_count({ value: shownVal, count: v.count, total: g.total })}
           onclick={() => pickFacet(g.key, v.value)}
         >
-          <span class="fname">{v.value}</span><span class="num fpct">{share}</span>
+          <span class="fname">{shownVal}</span><span class="num fpct">{share}</span>
         </button>
       {/each}
       {#if g.open && g.shown.length === 0}<span class="dim small fnone">{m.community_facet_none()}</span>{/if}
@@ -814,7 +824,7 @@
             <span class="ntext">
               <span class="nname"><span class="ntrunc">{b.title}</span>{#if b.hidden}<span class="mark warn">{m.community_hidden_mark()}</span>{/if}</span>
               <span class="sub"
-                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span>{#if b.main_skill}<span class="skill">{`, ${b.main_skill}`}</span>{/if}<span class="dim"
+                ><span style:color={colour(b.class, b.ascendancy)}>{who(b)}</span>{#if b.main_skill}<span class="skill">{`, ${gameLocale.gem(b.main_skill)}`}</span>{/if}<span class="dim"
                   >{`, ${m.builds_level({ level: b.level ?? "?" })}, ${b.author}, ${m.community_patch_short({ patch: b.patch_name })}`}</span
                 ></span
               >
@@ -881,7 +891,7 @@
       <div class="dtitle">
         <h2 class="dname">{sel.title}</h2>
         <span class="sub"
-          ><span style:color={colour(sel.class, sel.ascendancy)}>{who(sel)}</span>{#if sel.ascendancy}<span class="dim">{` ${sel.class}`}</span>{/if}<span class="dim">{`, ${m.builds_level({ level: sel.level ?? "?" })}`}</span></span
+          ><span style:color={colour(sel.class, sel.ascendancy)}>{who(sel)}</span>{#if sel.ascendancy}<span class="dim">{` ${gameLocale.className(sel.class)}`}</span>{/if}<span class="dim">{`, ${m.builds_level({ level: sel.level ?? "?" })}`}</span></span
         >
         <span class="dpath">{m.community_by({ author: sel.author })}, {m.community_patch_short({ patch: sel.patch_name })}, {fmtDate(sel.updated_at)}</span>
       </div>
@@ -990,7 +1000,7 @@
       {/if}
       {#each detailCards as c (c.card)}
         <section class="dcard" aria-label={CARD_LABEL[c.card]()}>
-          {@render cardHead(c.card, CARD_LABEL[c.card](), c.groups[0].values.join(", "))}
+          {@render cardHead(c.card, CARD_LABEL[c.card](), c.groups[0].values.map((v) => facetDisplay(c.groups[0].key, v)).join(", "))}
           {#if cardOpen(c.card)}
             <div class="cbody">
               {#each c.groups as g (g.key)}
@@ -1000,7 +1010,8 @@
                   <div class="chips">
                     {#each open ? g.values : g.values.slice(0, DETAIL_SHOWN) as v (v)}
                       {@const on = community.hasFacet(g.key, v)}
-                      <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: v }) : m.community_facet_add({ value: v })} onclick={() => pickFacet(g.key, v)}>{v}</button>
+                      {@const shownVal = facetDisplay(g.key, v)}
+                      <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: shownVal }) : m.community_facet_add({ value: shownVal })} onclick={() => pickFacet(g.key, v)}>{shownVal}</button>
                     {/each}
                     {#if !open && g.values.length > DETAIL_SHOWN}
                       <button class="chip more" onclick={() => (detailOpen = [...detailOpen, g.key])}>{m.community_facet_more({ count: g.values.length - DETAIL_SHOWN })}</button>

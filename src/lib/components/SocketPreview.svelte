@@ -1,5 +1,6 @@
 <script lang="ts">
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { build } from "$lib/state/build.svelte";
   import { loadTree } from "$lib/tree/load";
   import type { TreeModel } from "$lib/tree/model";
@@ -84,7 +85,7 @@
       g.beginPath();
       g.arc(sx(n.x), sy(n.y), size, 0, Math.PI * 2);
       g.fill();
-      if (n.kind === "keystone") keystones.push({ x: sx(n.x), y: sy(n.y), name: n.name });
+      if (n.kind === "keystone") keystones.push({ x: sx(n.x), y: sy(n.y), name: gameLocale.passive(n.name) });
     }
 
     g.strokeStyle = tok("--focus");

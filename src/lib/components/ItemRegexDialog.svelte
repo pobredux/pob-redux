@@ -22,6 +22,7 @@
   } from "$lib/regex";
   import SearchSelect from "./SearchSelect.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let {
     slot,
@@ -162,10 +163,12 @@
 
   const filteredFamilies = $derived.by(() => {
     const q = search.trim().toLowerCase();
+    const loc = gameLocale.active;
     const list = (pool?.families ?? []).filter((fam) => {
       if (activeTag !== "all" && !fam.tags.includes(activeTag)) return false;
       if (!q) return true;
       if (fam.template.toLowerCase().includes(q)) return true;
+      if (loc && loc.statLine(fam.template).toLowerCase().includes(q)) return true;
       if (fam.source.toLowerCase().includes(q)) return true;
       if (fam.tags.some((t) => t.toLowerCase().includes(q))) return true;
       if (fam.tiers.some((t) => t.affix.toLowerCase().includes(q))) return true;
@@ -421,9 +424,9 @@
       <span class="label">{m.regex_title()}</span>
       <span class="slotbadge">{slotTitle}</span>
       {#if pool?.equipped}
-        <span class="iname" title={pool.equipped.name}>{pool.equipped.name}</span>
+        <span class="iname" title={gameLocale.itemName(pool.equipped.name)}>{gameLocale.itemName(pool.equipped.name)}</span>
       {:else if pool}
-        <span class="iname dim">{pool.baseName}</span>
+        <span class="iname dim">{gameLocale.base(pool.baseName)}</span>
       {/if}
       <button class="btn sm ghost" onclick={onclose}>{m.common_close()}</button>
     </div>
@@ -550,7 +553,7 @@
             <span class="flbl">{m.items_type()}</span>
             <SearchSelect
               value={selectedType}
-              options={craftData.types.map((t) => ({ value: t, label: t }))}
+              options={craftData.types.map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
               label={m.items_type()}
               onchange={handleTypeChange}
             />
@@ -561,7 +564,8 @@
               value={selectedBase}
               options={(craftData.bases[selectedType] ?? []).map((b) => ({
                 value: b.name,
-                label: b.subType ? `${b.name} (${b.subType})` : b.name,
+                label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+                search: b.name,
               }))}
               label={m.items_base()}
               onchange={handleBaseChange}
@@ -715,7 +719,7 @@
                           class="mtxt"
                           onclick={() => toggleRare(fam.id, "include")}
                         >
-                          <span class="tmpl">{fam.template}</span>
+                          <span class="tmpl">{gameLocale.statLine(fam.template)}</span>
                           {#if fam.source !== "Explicit"}
                             <span class="srcbadge">{fam.source}</span>
                           {/if}
@@ -773,7 +777,7 @@
                           onclick={() => (expandedMagic = { ...expandedMagic, [fam.id]: !isOpen })}
                         >
                           <span class="chev">{isOpen ? "▾" : "▸"}</span>
-                          <span class="tmpl">{fam.template}</span>
+                          <span class="tmpl">{gameLocale.statLine(fam.template)}</span>
                           {#if fam.source !== "Explicit"}
                             <span class="srcbadge">{fam.source}</span>
                           {/if}

@@ -3,6 +3,7 @@
   import { onDestroy } from "svelte";
   import { engine, type ItemCustomization, type ItemCustomizationEdit, type ItemTarget, type ItemSocket, type AnointInfo } from "$lib/engine.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import EnchantDialog from "./EnchantDialog.svelte";
   import SearchSelect from "./SearchSelect.svelte";
 
@@ -85,9 +86,14 @@
   const anointList = $derived.by(() => {
     if (!anointInfo) return [];
     const words = anointQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const loc = gameLocale.active;
     const list = words.length
       ? anointInfo.nodes.filter((n) => {
-          const hay = `${n.name} ${n.stats.join(" ")} ${n.recipe.join(" ")}`.toLowerCase();
+          const baseHay = `${n.name} ${n.stats.join(" ")} ${n.recipe.join(" ")}`;
+          const locHay = loc
+            ? ` ${loc.passive(n.name)} ${n.stats.map((s) => loc.statLine(s)).join(" ")} ${n.recipe.map((r) => loc.base(r)).join(" ")}`
+            : "";
+          const hay = (baseHay + locHay).toLowerCase();
           return words.every((w) => hay.includes(w));
         })
       : anointInfo.nodes;
@@ -129,7 +135,7 @@
   <div class="modrow">
     {#if anointFlags?.anointable}
       <button class="btn sm" onclick={openAnoint}>
-        {anointFlags.current.length ? `Anoint: ${anointFlags.current.join(", ")}` : "Anoint…"}
+        {anointFlags.current.length ? `${m.tree_anoint()} ${anointFlags.current.map((n) => gameLocale.passive(n)).join(", ")}` : `${m.trader_anoint()}…`}
       </button>
     {/if}
     {#if enchantable}
@@ -149,7 +155,7 @@
           <span class="label">{m.items_influence()}</span>
           <span class="chips">
             {#each shape.influences as inf (inf.key)}
-              <button class="chip" class:on={inf.on} title={m.items_influence_title()} onclick={() => toggleInfluence(inf.key)}>{inf.name}</button>
+              <button class="chip" class:on={inf.on} title={m.items_influence_title()} onclick={() => toggleInfluence(inf.key)}>{gameLocale.clientLabel(inf.name)}</button>
             {/each}
           </span>
         </div>
@@ -190,7 +196,7 @@
               <div class="crucsel">
                 <SearchSelect
                   value={crucible.selected[i] ?? ""}
-                  options={[{ value: "", label: m.items_crucible_node_empty({ index: i + 1 }) }, ...options.map((o) => ({ value: o.id, label: `T${o.tier}: ${o.label}` }))]}
+                  options={[{ value: "", label: m.items_crucible_node_empty({ index: i + 1 }) }, ...options.map((o) => ({ value: o.id, label: `T${o.tier}: ${gameLocale.statLine(o.label)}`, search: o.label }))]}
                   label={m.items_crucible_node({ index: i + 1 })}
                   onchange={(id) => setCrucible(i, id)}
                 />
@@ -205,7 +211,7 @@
           <div class="clusterpick">
             <SearchSelect
               value={shape.cluster.skill ?? ""}
-              options={[{ value: "", label: m.items_cluster_default() }, ...shape.cluster.skills.map((sk) => ({ value: sk.id, label: sk.name }))]}
+              options={[{ value: "", label: m.items_cluster_default() }, ...shape.cluster.skills.map((sk) => ({ value: sk.id, label: gameLocale.passive(sk.name), search: sk.name }))]}
               label={m.items_cluster()}
               onchange={(skill) => onchange({ operation: "shape", clusterSkill: skill })}
             />
@@ -241,9 +247,9 @@
         </div>
         <div class="anointlist scroll-hint" {@attach scrollHint}>
           {#each anointList as n (n.id)}
-            <button class="arow" class:alloc={n.allocated} title={n.stats.join("\n")} onclick={() => applyAnoint(n.id)}>
-              <span class="aname">{n.name}</span>
-              <span class="dim small">{n.recipe.join(" + ")}</span>
+            <button class="arow" class:alloc={n.allocated} title={n.stats.map((s) => gameLocale.statLine(s)).join("\n")} onclick={() => applyAnoint(n.id)}>
+              <span class="aname">{gameLocale.passive(n.name)}</span>
+              <span class="dim small">{n.recipe.map((r) => gameLocale.base(r)).join(" + ")}</span>
             </button>
           {/each}
           {#if !anointList.length}
@@ -252,7 +258,7 @@
         </div>
         <div class="actions">
           {#if anointInfo.current.length}
-            <button class="btn" onclick={() => applyAnoint(null)}>{m.items_anoint_remove({ name: anointInfo.current[anointSlot - 1] ?? m.items_anoint_fallback() })}</button>
+            <button class="btn" onclick={() => applyAnoint(null)}>{m.items_anoint_remove({ name: anointInfo.current[anointSlot - 1] ? gameLocale.passive(anointInfo.current[anointSlot - 1]) : m.items_anoint_fallback() })}</button>
           {/if}
           <button class="btn ghost" onclick={() => (anointOpen = false)}>{m.common_cancel()}</button>
         </div>
@@ -270,7 +276,7 @@
             <div class="grow2">
               <SearchSelect
                 value={sel}
-                options={[{ value: "", label: m.items_implicit_none() }, ...corruptOptions(i).map((opt) => ({ value: opt.id, label: opt.label }))]}
+                options={[{ value: "", label: m.items_implicit_none() }, ...corruptOptions(i).map((opt) => ({ value: opt.id, label: gameLocale.statLine(opt.label), search: opt.label }))]}
                 label={m.items_implicit_n({ index: i + 1 })}
                 onchange={(id) => (corruptSel[i] = id)}
               />
@@ -291,7 +297,7 @@
                 onchange={(e) => (corruptRanges[r.index] = Number((e.target as HTMLInputElement).value))}
               />
               <span class="num small">{(corruptRanges[r.index] ?? 1).toFixed(2)}</span>
-              <span class="dim small rline">{r.line}</span>
+              <span class="dim small rline">{gameLocale.statLine(r.line)}</span>
             </div>
           {/each}
         {/if}

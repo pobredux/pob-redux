@@ -21,6 +21,7 @@
   import { calcBreakdownKey, type CalcBreakdownRef } from "$lib/calc-breakdown";
   import { CHARGE_COLOURS, ROW_COLOURS } from "$lib/calc-colours";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatNumber } from "$lib/i18n/format";
   import { wheelX } from "$lib/wheel-x";
 
@@ -428,7 +429,7 @@
         onchange={(e) => setCalcSkill({ group: Number((e.target as HTMLSelectElement).value) })}
       >
         {#each calcSkill.groups as group}
-          <option value={group.index}>{stripPobText(group.label)}</option>
+          <option value={group.index}>{gameLocale.gem(stripPobText(group.label))}</option>
         {/each}
       </select>
     </label>
@@ -442,7 +443,7 @@
           onchange={(e) => setCalcSkill({ activeSkill: Number((e.target as HTMLSelectElement).value) })}
         >
           {#each calcSkill.activeSkills as skill}
-            <option value={skill.index}>{stripPobText(skill.label)}</option>
+            <option value={skill.index}>{gameLocale.gem(stripPobText(skill.label))}</option>
           {/each}
         </select>
       </label>
@@ -469,17 +470,18 @@
         {#if effects.length > 0}
           <div class="effectbar" role="list" {@attach wheelX}>
             {#each effects as effect (`${effect.kind}:${effect.name}`)}
+              {@const locEffect = gameLocale.gem(effect.name)}
               <div
                 class="effect"
                 class:debuff={effect.kind === "debuff"}
                 class:named={!effectArt[effect.artName]}
                 role="listitem"
-                title={effect.count != null ? `${effect.name} (${effect.count})` : effect.name}
+                title={effect.count != null ? `${locEffect} (${effect.count})` : locEffect}
               >
                 {#if effectArt[effect.artName]}
-                  <img src={effectArt[effect.artName]} alt={effect.name} />
+                  <img src={effectArt[effect.artName]} alt={locEffect} />
                 {:else}
-                  <span class="ename">{effect.name}</span>
+                  <span class="ename">{locEffect}</span>
                 {/if}
                 {#if effect.count != null}
                   <span class="effectcount">{effect.count}</span>

@@ -26,6 +26,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { formatNumber } from "$lib/i18n/format";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { onclose, focusSlot = null }: { onclose: () => void; focusSlot?: string | null } = $props();
 
@@ -1168,8 +1169,8 @@
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
                 <div class="lrow" class:picked={i === r.picked} onmouseenter={(e) => showTip(e, r, result)} onmouseleave={hideTip}>
                   <button class="lpick" onclick={() => patch(r.key, { picked: i })} title={m.trader_pick_title()}>
-                    <span class="lname" style:color={rarityColor[result.rarity ?? ""] ?? "var(--fg-1)"}>{result.name}</span>
-                    <span class="lprice num">{formatNumber(result.amount)} {result.currency}</span>
+                    <span class="lname" style:color={rarityColor[result.rarity ?? ""] ?? "var(--fg-1)"}>{gameLocale.itemName(result.name, result.rarity)}</span>
+                    <span class="lprice num">{formatNumber(result.amount)} {gameLocale.base(result.currency)}</span>
                     <span class="lscore num" style:color={tone(result.score)} title={m.trader_score_title()}>{result.score === null ? "" : signed(result.score)}</span>
                   </button>
                   <button class="lstats" onclick={() => patch(r.key, { open: open ? null : result.index })} aria-expanded={open} title={m.trader_why_title()}>

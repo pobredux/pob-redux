@@ -544,11 +544,11 @@
         <div class="pass">
           {#if nodesBy.keystones.length}
             <span class="k">{m.ov_keystones()}</span>
-            <span class="links">{#each nodesBy.keystones as k, i (k.id)}{#if i}{", "}{/if}<button class="key" onmouseenter={(e) => nodeTipFor(e, k.id)} onfocus={(e) => nodeTipFor(e, k.id)} onmouseleave={() => (nodeTip = null)} onblur={() => (nodeTip = null)} onclick={() => ((nodeTip = null), go("tree", { view: "tree", node: k.id, name: k.name }))}>{k.name}</button>{/each}</span>
+            <span class="links">{#each nodesBy.keystones as k, i (k.id)}{#if i}{", "}{/if}<button class="key" onmouseenter={(e) => nodeTipFor(e, k.id)} onfocus={(e) => nodeTipFor(e, k.id)} onmouseleave={() => (nodeTip = null)} onblur={() => (nodeTip = null)} onclick={() => ((nodeTip = null), go("tree", { view: "tree", node: k.id, name: k.name }))}>{gameLocale.passive(k.name)}</button>{/each}</span>
           {/if}
           {#if nodesBy.asc.length}
             <span class="k">{m.ov_ascendancy()}</span>
-            <span class="links">{#each nodesBy.asc as k, i (k.id)}{#if i}{", "}{/if}<button class="asc" onmouseenter={(e) => nodeTipFor(e, k.id)} onfocus={(e) => nodeTipFor(e, k.id)} onmouseleave={() => (nodeTip = null)} onblur={() => (nodeTip = null)} onclick={() => ((nodeTip = null), go("tree", { view: "tree", node: k.id, name: k.name }))}>{k.name}</button>{/each}</span>
+            <span class="links">{#each nodesBy.asc as k, i (k.id)}{#if i}{", "}{/if}<button class="asc" onmouseenter={(e) => nodeTipFor(e, k.id)} onfocus={(e) => nodeTipFor(e, k.id)} onmouseleave={() => (nodeTip = null)} onblur={() => (nodeTip = null)} onclick={() => ((nodeTip = null), go("tree", { view: "tree", node: k.id, name: k.name }))}>{gameLocale.passive(k.name)}</button>{/each}</span>
           {/if}
           <span class="k">{m.ov_notables()}</span><span>{m.ov_notables_count({ count: nodesBy.notables })}</span>
           {#if game.isPoe2 && (info.points.weaponSet1Used || info.points.weaponSet2Used)}

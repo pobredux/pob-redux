@@ -20,6 +20,7 @@
   import { stripPobText } from "$lib/pobtext";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatNumber } from "$lib/i18n/format";
 
   let summary = $state<BuildSummary | null>(null);
@@ -573,7 +574,7 @@
                 {#each optimisableGroups.filter((g) => opt.skillGroups.has(g.index)) as g (g.index)}
                   <div class="lockrow">
                     {#if opt.skillGroups.size > 1}
-                      <span class="dim xs lockgroup">{stripPobText(g.displayLabel || g.skills[0]?.name || `#${g.index}`)}</span>
+                      <span class="dim xs lockgroup">{gameLocale.gem(stripPobText(g.displayLabel || g.skills[0]?.name || `#${g.index}`))}</span>
                     {/if}
                     <div class="chips">
                       {#each g.gems.filter((gem) => gem.support && gem.enabled && !gem.granted) as gem (gem.index)}
@@ -586,7 +587,7 @@
                           onclick={() => opt.toggleSkillLock(g.index, gem.index)}
                         >
                           {#if gem.errMsg}<span class="sev warn inline-sev" aria-hidden="true"></span>{/if}
-                          {stripPobText(gem.name || gem.nameSpec || "?")}
+                          {gameLocale.gem(stripPobText(gem.name || gem.nameSpec || "?"))}
                           {#if locked}<span class="dim">{` ${m.opt_skill_locked()}`}</span>{/if}
                         </button>
                       {/each}
@@ -697,7 +698,7 @@
             {#each opt.skillResult.groups as grp (grp.groupIndex)}
               <div class="sgroup">
                 <div class="shead">
-                  <span class="pslot">{stripPobText(grp.label)}</span>
+                  <span class="pslot">{gameLocale.gem(stripPobText(grp.label))}</span>
                   <span class="dim small num">
                     {formatNumber(Math.round(grp.before.metric))} -> {formatNumber(Math.round(grp.after.metric))}
                   </span>
@@ -713,9 +714,9 @@
                   {@const rev = opt.skillReviews.get(swap.id)}
                   <div class="prop" class:done={opt.skillApplied.has(swap.id)}>
                     <div class="phead">
-                      <span class="sfrom">{stripPobText(swap.fromName)}</span>
+                      <span class="sfrom">{gameLocale.gem(stripPobText(swap.fromName))}</span>
                       <span class="dim">-></span>
-                      <span class="pslot">{stripPobText(picked.name)}</span>
+                      <span class="pslot">{gameLocale.gem(stripPobText(picked.name))}</span>
                       <span class="dim small num">{picked.level}/{picked.quality}</span>
                       {#if picked.special}
                         <span class="tag">{game.isPoe2 ? m.opt_skill_pool_lineage() : m.opt_skill_pool_exceptional()}</span>
@@ -757,10 +758,10 @@
                             class="chip"
                             class:on={picked.gemId === alt.gemId}
                             disabled={opt.skillApplied.has(swap.id)}
-                            title={alt.description || alt.name}
+                            title={alt.description || gameLocale.gem(alt.name)}
                             onclick={() => opt.selectSkillCandidate(swap.id, alt.gemId)}
                           >
-                            {stripPobText(alt.name)} <span class="num up">{fmtPct(alt.metricPct)}</span>
+                            {gameLocale.gem(stripPobText(alt.name))} <span class="num up">{fmtPct(alt.metricPct)}</span>
                           </button>
                         {/each}
                       </div>
@@ -775,12 +776,12 @@
                           </span>
                         {:else if rev.recommendedGemId === "keep_current"}
                           <span class="mbadge warn">
-                            {m.opt_decider_keep({ name: rev.recommendedName })}
+                            {m.opt_decider_keep({ name: gameLocale.gem(rev.recommendedName) })}
                             {#if rev.confidence > 0}<span class="num">({Math.round(rev.confidence * 100)}%)</span>{/if}
                           </span>
                         {:else}
                           <span class="mbadge warn">
-                            {m.opt_decider_prefers({ name: rev.recommendedName })}
+                            {m.opt_decider_prefers({ name: gameLocale.gem(rev.recommendedName) })}
                             {#if rev.confidence > 0}<span class="num">({Math.round(rev.confidence * 100)}%)</span>{/if}
                           </span>
                           {#if !opt.skillApplied.has(swap.id)}
@@ -861,7 +862,7 @@
             {/if}
             {#each opt.plan.picks as p, i (p.id)}
               <div class="node">
-                <span class="nname" title={p.name ?? ""}><span class="dim num">{i + 1}</span> {p.name}</span>
+                <span class="nname" title={gameLocale.passive(p.name)}><span class="dim num">{i + 1}</span> {gameLocale.passive(p.name)}</span>
                 <span class="ntype dim small">{p.type}</span>
                 <span class="ngain num up">+{fmtGain(p.gain)}</span>
                 <span class="npct num up">{planPct?.picks[i] ?? ""}</span>
@@ -876,7 +877,7 @@
             <div class="ghead"><span>{m.opt_best_to_add({ stat: opt.treeRows.stat })}</span><span class="dim">{Math.round(opt.treeRows.ms / 100) / 10}s</span>{#if opt.treeStale}<span class="warn">{m.opt_scan_stale()}</span>{/if}</div>
             {#each opt.treeRows.best as r (r.id)}
               <div class="node">
-                <span class="nname" title={r.name}>{r.name}</span>
+                <span class="nname" title={gameLocale.passive(r.name)}>{gameLocale.passive(r.name)}</span>
                 <span class="ntype dim small">{r.type}</span>
                 <span class="ngain num up">+{fmtGain(r.pathPower)}</span>
                 <span class="npct num up">{relPct(opt.treeRows.key, r.pathPower, opt.treeRows.base)}</span>
@@ -887,7 +888,7 @@
             <div class="ghead"><span>{m.opt_weakest()}</span></div>
             {#each opt.treeRows.weakest as r (r.id)}
               <div class="node">
-                <span class="nname" title={r.name}>{r.name}</span>
+                <span class="nname" title={gameLocale.passive(r.name)}>{gameLocale.passive(r.name)}</span>
                 <span class="ntype dim small">{r.type}</span>
                 <span class="ngain num" class:down={r.power < 0}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
                 <span class="npct num down">{r.power < 0 ? relPct(opt.treeRows.key, r.power, opt.treeRows.base) : ""}</span>
