@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+
   "common_auto": "自動",
   "common_copy": "コピー",
   "common_copied": "コピーしました",
@@ -11,15 +12,40 @@
   "status_on": "オン",
   "status_off": "オフ",
   "status_needs_setup": "要セットアップ",
+
   "settings_title": "設定",
   "settings_sections": "設定のセクション",
+  "settings_general": "一般",
+  "settings_general_desc": "言語、起動時の動作、ビルドリンク、トレード検索。",
+  "settings_links_trade": "リンクとトレード",
   "settings_appearance": "外観",
+  "settings_build": "ビルドとツリー",
+  "settings_build_desc": "パッシブツリーの表示、数値の形式、新規ビルドやアイテムの既定値。",
+  "settings_tree": "パッシブツリー",
+  "settings_audio": "オーディオ",
+  "settings_audio_desc": "音声入力、ウェイクワード、回答の読み上げ。すべての音声はこのPC内でのみ処理されます。",
+  "settings_audio_speech": "音声入力",
+  "settings_audio_wake": "ウェイクワード",
+  "settings_audio_tts": "読み上げ",
   "settings_numbers": "数値と既定値",
   "settings_mcp": "MCPサーバー",
   "settings_experimental": "実験的機能",
+  "settings_about": "このアプリについて",
+  "settings_about_desc": "アプリのバージョン、アップデート、エンジン診断、バグ報告。",
+  "settings_support": "Ko-fi で支援する",
   "settings_updates": "アップデート",
   "settings_diagnostics": "診断",
   "settings_appearance_desc": "言語、テーマ、インターフェースのサイズ。",
+  "settings_startup": "起動",
+  "settings_startup_desc": "アプリ起動時に開く内容。",
+  "settings_start_empty": "空のビルドで開始する",
+  "settings_start_empty_hint": "オフの場合、前回開いていたビルドを再び開きます。オンの場合でも、空のビルドを変更するまでは「ビルド」タブの「未保存のセッション」から前回のビルドを開けます。",
+  "settings_links_poe1": "PoE1 ビルドリンク（pob://）を開く",
+  "settings_links_poe2": "PoE2 ビルドリンク（pob2://）を開く",
+  "settings_links_redux": "ビルドサイトの「Open in Path of Building」ボタンがこのアプリで開くようになります。オフにすると、以前関連付けられていたアプリ、またはインストール済みの Path of Building に戻ります。",
+  "settings_links_other": "現在これらのリンクは {app} で開きます。オンにするとこのアプリで開き、後でオフにすると {app} に戻ります。",
+  "settings_links_none": "現在これらのリンクを開くアプリはありません。オンにするとこのアプリで開きます。",
+  "settings_links_failed": "リンクを開くアプリを変更できませんでした: {error}",
   "settings_numbers_desc": "数値の表示形式、および新規ビルドやアイテムの初期値。",
   "settings_numbers_format": "数値の形式",
   "settings_numbers_defaults": "既定値",
@@ -35,9 +61,11 @@
   "settings_diag_mcp": "MCP サーバー",
   "settings_diag_last_call": "最後のエンジン呼び出し",
   "settings_diag_rev": "ビルドのリビジョン",
+
   "settings_language": "言語",
   "settings_language_hint": "「システム」はお使いのOSの言語に従います。Path of Building から来るゲームデータは英語のままです。",
   "settings_language_system": "システム（{language}）",
+
   "settings_theme": "テーマ",
   "theme_system": "システム",
   "theme_dark": "ダーク",
@@ -62,6 +90,7 @@
   "settings_cursor_green_inverted": "グリーン（反転）",
   "settings_cursor_pink": "ピンク",
   "settings_cursor_pink_inverted": "ピンク（反転）",
+
   "settings_contrast": "コントラスト",
   "settings_contrast_hint": "グレーの文字を明るくします。「自動」はOSの設定に従います。",
   "settings_contrast_level": "コントラストの強さ",
@@ -75,6 +104,7 @@
   "settings_tree_gpu": "パッシブツリーをGPUで描画",
   "settings_tree_gpu_hint": "大きな画面でもズームや移動が滑らかになります。ツリーの表示がおかしい、またはちらつく場合はオフにしてください。",
   "settings_tree_gpu_unavailable": "お使いのグラフィックカードまたはドライバーが対応していないため、GPUを使わずに描画します。",
+
   "settings_thousands_show": "桁区切りを表示する",
   "settings_thousands_separator": "桁区切り文字",
   "settings_decimal_separator": "小数点記号",
@@ -86,11 +116,13 @@
   "settings_affix_best": "最高ロール",
   "settings_numbers_note": "計算エンジンに今すぐ適用され、起動のたびに再適用されます。Path of Building 自身の設定ファイルは変更しません。",
   "settings_numbers_waiting": "これらの設定は計算エンジンの起動後に利用できます。",
+
   "settings_mcp_enable": "MCPサーバーを有効にする",
   "settings_mcp_enable_hint": "AIクライアント（Claude Code、Claude Desktop、Cursor）が開いているビルドを読み書きできます。ローカルのみ。",
   "settings_mcp_running": "実行中",
   "settings_mcp_running_port": "ポート {port} で実行中",
   "settings_mcp_port": "ポート",
+
   "experimental_enable": "判断モデルを使用する",
   "experimental_enable_hint": "小型で高速なモデルが、アシスタントに必要なツールの選択など、択一式の判断を行います。すべての数値は引き続き Path of Building から算出されます。オフの間は何も送信されません。",
   "experimental_setup": "セットアップ",
@@ -186,6 +218,7 @@
   "chat_voice_none": "音声が聞き取れませんでした。マイクにもう少し近づいてもう一度お試しください。",
   "chat_trade_link": "トレード検索: {league}",
   "chat_open_trade": "トレードサイトを開く",
+
   "settings_version": "アプリのバージョン",
   "settings_version_hint": "起動直後に一度だけ確認します。インストールするとアプリが置き換わり、再起動が必要です。",
   "settings_version_ready": "{version} の準備ができました",
@@ -193,6 +226,7 @@
   "settings_version_failed": "確認に失敗しました",
   "settings_version_current": "最新です",
   "settings_check_updates": "アップデートを確認",
+
   "settings_report": "バグ報告ファイル",
   "settings_report_hint": "アプリの詳細と最近のログを含むテキストファイルです。課題に添付するために使います。パス、トークン、APIキーはマスクされます。",
   "settings_report_filetype": "テキスト",
@@ -200,6 +234,7 @@
   "settings_report_failed": "保存できませんでした: {error}",
   "settings_log_folder": "ログフォルダー",
   "settings_save_report": "レポートを保存…",
+
   "boot_engine": "エンジン",
   "boot_loading": "Path of Building を読み込み中{suffix}{dots}",
   "boot_failed": "エンジンを起動できませんでした",
@@ -207,6 +242,7 @@
   "boot_pob_dir_missing": "（見つかりません）",
   "boot_run_sync": "次のコマンドで Path of Building を用意してから再起動してください:",
   "boot_reinstall": "PoB Redux を再インストールして Path of Building のファイルを復元し、もう一度起動してください。",
+
   "welcome_title": "ようこそ",
   "welcome_question": "どちらのゲームのビルドを作りますか？",
   "welcome_hint": "ゲームごとに専用の Path of Building を使います。タイトルバーからいつでも切り替えられます。",
@@ -215,6 +251,7 @@
   "welcome_card_first": "次はビルドを読み込みましょう",
   "welcome_card_empty": "まだビルドが開かれていません",
   "welcome_step_code": "上部の「インポート」をクリックし、ビルドコードまたはリンクを貼り付けます。",
+  "welcome_step_character": "キャラクターをインポート: Path of Exile でサインインして左の「キャラクター」から選ぶか、poe.ninja ページのコードを「インポート」に貼り付けます。",
   "welcome_step_saved": "Path of Building で保存したビルドを開きます。保存済みビルドは下に一覧表示されます。",
   "welcome_step_planner": "ゲーム内のビルドプランナーで作成したプランを開きます。プランは左側の「ビルドプランナーのファイル」にあります。",
   "welcome_start_new": "新規ビルドを作成",
@@ -226,6 +263,7 @@
   "game_switch_message": "開いているビルドに未保存の変更があります。それでも {game} に切り替えますか？",
   "game_switch_ok": "切り替える",
   "game_switch_cancel": "とどまる",
+
   "view_overview": "概要",
   "ov_dps": "DPS",
   "ov_dot_dps": "継続ダメージDPS",
@@ -314,6 +352,16 @@
   "ov_health_ok": "問題はありません",
   "ov_drop_here": "ここにセクションをドラッグ",
   "ov_reset_layout": "レイアウトをリセット",
+  "ov_overlay_open": "オーバーレイウィンドウとして切り離す（またはウィンドウ外へドラッグ）",
+  "ov_overlay_focus": "オーバーレイウィンドウを表示",
+  "ov_overlay_pin": "常に最前面に表示",
+  "ov_overlay_lock": "クリックスルーモード（マウス操作がゲームに透過します）",
+  "ov_overlay_lock_key": "クリックスルーモード（ゲーム内で {hotkey} で切り替え）",
+  "ov_overlay_unlock": "クリックスルーを解除",
+  "ov_overlay_unlock_key": "クリックスルーを解除（{hotkey}）",
+  "ov_overlay_locked": "クリックスルー",
+  "ov_overlay_opacity": "不透明度（{pct}%）",
+  "ov_overlay_close": "オーバーレイを閉じる",
   "ov_defences": "防御",
   "ov_defences_sum": "耐えられる最大ヒット：{hit}",
   "ov_lowest_hit": "各属性の最大耐えヒットのうち最小のもの",
@@ -384,21 +432,15 @@
   "char_new_title": "新規ビルド",
   "char_asc_title": "アセンダンシーを変更",
   "char_start": "開始",
+  "char_choose_class": "クラスを選択",
+  "char_choose_class_hint": "初期クラスを選ぶとアセンダンシーが表示されます。",
+  "char_base_class": "ベースクラス",
   "ov_asc_title": "アセンダンシーを変更します。現在のアセンダンシーに振ったポイントは返還されます。",
   "char_refund": [
     {
-      "declarations": [
-        "input count",
-        "input name",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{name} の {count} ポイントは返還されます。",
-        "countPlural=*": "{name} の {count} ポイントは返還されます。"
-      }
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{name} の {count} ポイントは返還されます。", "countPlural=*": "{name} の {count} ポイントは返還されます。" }
     }
   ],
   "view_builds": "ビルド",
@@ -427,6 +469,7 @@
   "palette_save_as": "名前を付けてビルドを保存…",
   "palette_new_build": "新規ビルド",
   "palette_undo": "元に戻す",
+  "palette_account_update": "アカウントからビルドを更新",
   "palette_redo": "やり直す",
   "palette_sidebar": "サイドバーの表示/非表示",
   "palette_options": "設定",
@@ -438,6 +481,7 @@
   "palette_keys_move": "移動",
   "palette_keys_open": "開く",
   "palette_keys_close": "閉じる",
+
   "titlebar_sidebar_show": "サイドバーを表示",
   "titlebar_sidebar_hide": "サイドバーを隠す",
   "titlebar_sidebar_show_title": "サイドバーを表示（Ctrl+B）",
@@ -449,6 +493,7 @@
   "titlebar_minimize": "最小化",
   "titlebar_maximize": "最大化",
   "titlebar_close": "閉じる",
+
   "status_engine": "エンジン {state}",
   "status_boot_ms": "起動 {ms} ミリ秒",
   "status_workers_title": "ノード評価とジェムDPS評価を分担する追加の PoB エンジン",
@@ -457,6 +502,7 @@
   "status_assistant_title": "アシスタントパネル（Ctrl+L）",
   "status_discord": "Discord",
   "status_discord_title": "PoB Redux の Discord",
+
   "sidebar_build": "ビルド",
   "sidebar_rename_title": "クリックで名前を変更します。ファイル名も一緒に変わります。",
   "sidebar_build_menu": "ビルドとロードアウトの操作",
@@ -499,6 +545,8 @@
   "sidebar_stat_set": "ステータスセット",
   "sidebar_skill_part": "スキルのパート",
   "sidebar_minion": "ミニオン",
+  "sidebar_no_spectres": "スペクターはまだありません",
+  "sidebar_no_beasts": "ビーストはまだありません",
   "sidebar_manage_beasts": "ビーストを管理…",
   "sidebar_manage_beasts_title": "このビルドが所有するビーストを選びます。コンパニオンジェムがそれを使えるようになります",
   "sidebar_manage_spectres": "スペクターを管理…",
@@ -510,6 +558,7 @@
   "sidebar_no_build": "ビルドが読み込まれていません",
   "sidebar_breakdown": "内訳",
   "sidebar_breakdown_pinned": "固定中",
+
   "stat_group_offence": "攻撃",
   "stat_group_skill": "スキル",
   "stat_group_attributes": "アトリビュート",
@@ -518,8 +567,10 @@
   "stat_group_resistances": "レジスト",
   "stat_group_misc": "その他",
   "stat_group_fulldps": "フルDPS",
+
   "breakdown_radius": "効果範囲の半径: {radius}",
   "breakdown_none": "内訳はありません。",
+
   "update_available": "バージョン",
   "update_available_suffix": "が利用できます。",
   "update_install": "アップデート",
@@ -531,12 +582,15 @@
   "update_downloading": "ダウンロード中",
   "update_ready": "アップデートをインストールしました。再起動すると完了します。",
   "update_restart": "再起動",
+
   "confirm_ok": "OK",
+
   "notes_insert": "{name} を挿入（{code}）",
   "notes_edit": "編集",
   "notes_edit_title": "カラーコードを表示したまま、メモをテキストとして編集します",
   "notes_placeholder": "メモはビルドと一緒に保存されます。",
   "notes_empty": "メモはありません。「編集」を選ぶと追加できます。",
+
   "calcs_player": "プレイヤー",
   "calcs_minion": "ミニオン",
   "calcs_socket_group": "グループ",
@@ -556,6 +610,7 @@
   "calcs_required": "必要値 {value}",
   "calcs_search_title": "ステータスを名前で検索（Ctrl+F）",
   "calcs_no_match": "一致するステータスがありません。",
+
   "provider_intro_agents": "各コーディングエージェントはこのPC上で、ご自身のアカウントにサインインした状態で動作するため、ご契約プランの利用上限が適用されます。アプリはプログラムを起動するだけでログイン情報を読み取ることはなく、エージェントはビルドのツールのみを使用できます。Ollama はお使いのマシン上でモデルを実行します。",
   "provider_not_installed": "未インストール",
   "provider_not_signed_in": "未サインイン",
@@ -582,6 +637,7 @@
   "assistant_terminal_install": "ターミナルウィンドウで実行中: {command}。完了するとこのページが更新されます。",
   "assistant_terminal_login": "ターミナルウィンドウで実行中: {command}。そこでサインインを完了してください。終わるとこのページが更新されます。",
   "assistant_offer": "アシスタントで {name} を使用する",
+  "assistant_switched_off": "{name} はオフになっているため起動しません。確認するにはオンにしてください。",
   "assistant_setup": "セットアップ",
   "assistant_program": "プログラム",
   "assistant_program_missing": "このPC上に見つかりません",
@@ -616,9 +672,11 @@
   "provider_base_hint": "ベースURL。空欄にすると既定値（{base}）を使います。",
   "provider_server_hint": "サーバーのベースURL。通常は /v1 で終わります。例: LiteLLM は http://localhost:4000/v1、LM Studio は http://localhost:1234/v1。",
   "provider_key_optional": "任意。サーバーまたはその前段のプロキシがキーを求める場合に入力します。",
+
   "common_nothing_matches": "一致するものがありません。",
   "common_remove": "削除",
   "common_all_types": "すべてのタイプ",
+
   "minions_beast_library": "ビーストライブラリ",
   "minions_spectre_library": "スペクターライブラリ",
   "minions_spectres": "スペクター",
@@ -632,6 +690,7 @@
   "minions_remove": "ライブラリから削除",
   "minions_note_beast": "ライブラリ内のビーストは、ビルド内のコンパニオンジェムで設定するまでは効果がありません。",
   "minions_note_spectre": "ライブラリ内のスペクターは、ビルド内のレイズスペクタージェムで設定するまでは効果がありません。",
+
   "enchant_title": "アイテムにエンチャント",
   "enchant_unavailable": "このアイテムにはエンチャントを付与できません。",
   "enchant_skill": "スキル",
@@ -640,10 +699,12 @@
   "enchant_slot_title": "どのエンチャントスロットに書き込むか",
   "enchant_search": "エンチャントを検索…",
   "enchant_current": "現在の付与",
+
   "common_min": "最小",
   "common_max": "最大",
   "common_loading": "読み込み中…",
   "common_clear": "クリア",
+
   "buy_title": "類似アイテムを検索",
   "buy_reading": "アイテムを読み取り中…",
   "buy_realm": "レルム",
@@ -657,6 +718,13 @@
   "buy_no_mods": "このアイテムには検索できるモッドがありません。",
   "buy_open": "検索を開く",
   "buy_opened": "ブラウザーで開きました。リンクはクリップボードにもコピーされています。",
+  "buy_mode_weighted": "ビルド基準の重み付け",
+  "buy_mode_exact": "完全一致モッド",
+  "buy_max_price": "上限価格",
+  "buy_any_price": "指定なし",
+  "buy_weighs": "重み付け:",
+  "buy_weighted_hint": "Path of Building が各モッドをビルドへの貢献度で重み付けし、このアイテムの重み合計の半分以上を満たす出品をトレードサイトで検索します。より多くの出品を見るには、サイト側で最小値を下げてください。",
+
   "party_import_placeholder": "サポートビルドの共有コードまたはリンク（「サポートをエクスポート」を有効にして出力したもの）",
   "party_fetching": "取得中…",
   "party_import": "インポート",
@@ -697,10 +765,12 @@
   "party_box_stats": "パーティメンバーのステータス",
   "party_box_enemy_cond": "敵の状態",
   "party_box_enemy_mods": "敵のモッド",
+
   "common_new": "新規",
   "common_copy_button": "コピー",
   "common_rename": "名前を変更",
   "common_delete": "削除",
+
   "config_set_title": "設定セット",
   "config_set_default": "既定",
   "config_filter": "設定項目を絞り込む…",
@@ -725,8 +795,10 @@
   "config_browser_search": "ツリーとアイテムのモッドを検索…",
   "config_browser_none": "一致するモッドが見つかりません",
   "config_browser_more": "他 {count} 件。検索して絞り込んでください。",
+
   "common_open": "開く",
   "common_stop": "停止",
+
   "trader_title": "トレーダー",
   "trader_subtitle": "すべてのスロットに対応する重み付けトレード検索。サインイン中は出品情報を直接取得できます。",
   "trader_league": "リーグ",
@@ -764,6 +836,9 @@
   "trader_why_note": "スコア: 各変化 × その重み ÷ 重みの合計 ({total})",
   "trader_more": "さらに {count} 件表示",
   "trader_fewer": "表示を減らす",
+  "trader_results_hide": "出品を隠す",
+  "trader_results_hide_title": "このスロットの出品リストを折りたたむ",
+  "trader_results_show_title": "このスロットの出品リストを展開する",
   "trader_corrupted": "コラプト",
   "trader_runes": "ルーン",
   "trader_mirrored": "ミラー",
@@ -843,6 +918,7 @@
   "trader_summary": "{total} スロット中 {ok} スロットに検索があります",
   "trader_nothing_to_weigh": "ここには重み付けできる項目がありません",
   "trader_slot_unsupported": "このスロットは検索できません",
+
   "timeless_title": "タイムレスジュエル検索",
   "timeless_in_range": "{socket} の範囲内に {count} 個のパッシブ",
   "timeless_jewel_title": "検索するリージョンジュエルの種類",
@@ -877,53 +953,31 @@
   "timeless_trade_title": "これらのシード値の pathofexile.com トレード検索を開きます",
   "timeless_trade": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} 件のシードをトレード検索",
-        "countPlural=*": "{count} 件のシードをトレード検索"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} 件のシードをトレード検索", "countPlural=*": "{count} 件のシードをトレード検索" }
     }
   ],
   "timeless_trade_opened": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} 件のシードのトレード検索を開きました",
-        "countPlural=*": "{count} 件のシードのトレード検索を開きました"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} 件のシードのトレード検索を開きました", "countPlural=*": "{count} 件のシードのトレード検索を開きました" }
     }
   ],
   "timeless_seeds_copied": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} 件のシード値をコピーしました",
-        "countPlural=*": "{count} 件のシード値をコピーしました"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} 件のシード値をコピーしました", "countPlural=*": "{count} 件のシード値をコピーしました" }
     }
   ],
   "timeless_summary": "{total} 件中 {found} 件のシードが一致（検索時間: {took}）",
+
   "common_load": "読み込み",
   "common_on_value": "オン",
   "common_off_value": "オフ",
+
   "compare_with": "比較対象",
   "compare_remove": "削除",
   "compare_remove_title": "このビルドとの比較を終了します",
@@ -972,8 +1026,10 @@
   "compare_loaded": "比較対象ビルドを読み込みました",
   "compare_item_equipped": "{slot} に {item} を装備しました",
   "compare_tree_added": "「{title}」をツリー {index} として追加しました。「ツリー」タブを開くと自分のツリーと比較できます。",
+
   "common_move_up": "上へ移動",
   "common_move_down": "下へ移動",
+
   "skills_set_title": "スキルセット",
   "skills_new_group": "新規ソケットグループ",
   "skills_new_group_title": "ソケットグループを追加（Ctrl+N）",
@@ -995,6 +1051,7 @@
   "skills_supports_title": "ジェム選択リストに表示するサポートジェムの種類",
   "skills_legacy": "レガシー",
   "skills_legacy_title": "現在は入手できないジェムも表示します",
+
   "skills_sort_fulldps": "フルDPS",
   "skills_sort_combined": "合計DPS",
   "skills_sort_hit": "ヒットDPS",
@@ -1008,12 +1065,24 @@
   "skills_support_lineage": "リネージュ",
   "skills_support_normal": "非リネージュ",
   "skills_support_exceptional": "エクセプショナル",
+
   "skills_set_main": "メインスキルに設定",
   "skills_group_fallback": "グループ {index}",
   "skills_item_copy_of": "グループ {source} のアイテムによる複製",
   "skills_no_groups": "ソケットグループがまだありません。",
   "skills_group_label": "グループ名",
   "skills_socketed_in": "{slot} にソケット",
+  "skills_slot": "ソケット先",
+  "skills_slot_title": "このグループをソケットするアイテム。含まれるジェムは、そのアイテムのソケット中ジェム向けモッドの効果を受けます。",
+  "skills_slot_none": "なし",
+  "skills_item_sockets": "アイテムのソケット",
+  "skills_no_sockets": "このアイテムにはソケットを付けられません",
+  "skills_optimise_sockets": "ソケットを最適化",
+  "skills_optimise_sockets_title": "ソケットされているジェムの色に合わせてアイテムのソケット構成を作り直します",
+  "skills_imbued": "インビュードサポート",
+  "skills_imbued_title": "アイテム上のインビュードサポートがこのグループをサポートします。先に「ソケット先」を設定してください。1つのアイテムが持てるインビュードサポートは1つだけです。",
+  "skills_imbued_taken": "このアイテムの別のグループがインビュードサポートを使用しています。1つのアイテムにつき1つまでです。",
+  "skills_inactive_set": "無効: 非アクティブなウェポンセットにソケットされています",
   "skills_full_dps": "フルDPS",
   "skills_enabled": "有効",
   "skills_count": "個数",
@@ -1033,9 +1102,15 @@
   "skills_col_level": "レベル",
   "skills_col_quality": "クオリティ",
   "skills_col_count": "個数",
+  "skills_col_corrupt": "コラプト",
+  "skills_corrupt_none": "未コラプト",
+  "skills_corrupt_plus": "ジェムレベル +1",
+  "skills_corrupt_yes": "コラプト済み",
+  "skills_corrupt_minus": "ジェムレベル -1",
   "skills_col_worth_title": "「並び替え」で選んだステータス（{stat}）に対する各ジェムの寄与量です。オンのジェムはオフにした場合との差、オフのジェムはオンにした場合の増加量を示します。",
   "skills_gem_count_title": "このスキルのDPSに合算する数です。ミニオン、トーテム、トラップ、マイン、および単一の対象に複数ヒットする投射物に使用します。",
   "skills_remove_gem": "ジェムを削除",
+  "skills_menu": "スキルの操作",
   "skills_enable_effect": "{name} を有効化",
   "skills_add_gem": "ジェムを追加…（名前、または 'projectile' などのタグ）",
   "skills_dps": "DPS",
@@ -1047,6 +1122,16 @@
   "skills_kind_active": "アクティブ",
   "skills_no_gems": "一致するジェムがありません。",
   "skills_no_selection": "ソケットグループを選択または作成してください。",
+
+  "skills_mark_attack": "{weapon} のデフォルトアタック",
+  "skills_mark_attack_unarmed": "素手のデフォルトアタック",
+  "skills_tag_mechanic": "メカニクス",
+  "skills_mechanic_from": "使用するスキルではありません。PoB は以下の発生源から得られるダメージを表示するためにこのグループを追加しています:",
+  "skills_mechanic_unknown": "使用するスキルではありません。PoB は装備、パッシブ、スキルから得られるダメージを表示するためにこのグループを追加しています。",
+  "skills_mechanic_note": "ジェムやサポートは入れられず、これらの発生源を失うと消えます。",
+  "skills_source_item": "アイテム",
+  "skills_source_node": "パッシブ",
+  "skills_source_skill": "スキル",
   "skills_mark_node": "パッシブ「{node}」により付与（ソケットされたジェムではありません）",
   "skills_mark_node_fallback": "ノード",
   "skills_mark_item": "{where} に付属し、外すと消えます{duplicate}",
@@ -1054,6 +1139,7 @@
   "skills_mark_item_duplicate": "。サポートを持つグループ {source} と同じスキルです",
   "skills_mark_gem": "{name} {granted}",
   "skills_mark_gem_fallback": "このスキル",
+
   "opt_review": "レビュー",
   "opt_disclaimer_title": "ベストエフォート",
   "opt_disclaimer": "オプティマイザーはベストエフォートの探索機能であり、現在も改善を続けています。より良い選択肢を見逃したり、変更を過大評価したりする場合があります。提案を採用する前に、ご自身のビルドに照らして確認してください。",
@@ -1074,11 +1160,49 @@
   "opt_resists": "レジスト",
   "opt_resists_title": "火、冷気、雷、混沌",
   "opt_no_findings": "指摘事項はありません。",
+
   "opt_gear": "装備",
+  "opt_skills": "スキル",
   "opt_aim": "目標",
   "opt_aim_balanced": "バランス",
   "opt_aim_defence": "防御",
   "opt_aim_damage": "ダメージ",
+  "opt_aim_custom": "カスタム",
+  "opt_weights": "重み",
+  "opt_weight_dps": "DPS",
+  "opt_weight_dps_title": "ダメージの相対的な優先度（下の DPS ステータスを使用）。値が大きいほどダメージを重視します。2 にすると DPS 10% 増加をプールや EHP 10% 増加の2倍高く評価します。0 でダメージを無視します。",
+  "opt_weight_pool": "プール",
+  "opt_weight_pool_title": "素のライフ + エナジーシールド（マインドオーバーマターやエルドリッチバッテリー使用時はマナを含む）の相対的な優先度。1 より大きくすると装備の固定ライフ・ES ロールを重視します。0 で無視します。",
+  "opt_weight_ehp": "EHP",
+  "opt_weight_ehp_title": "有効ヒットプール（アーマー、回避、ブロック、スペル抑制による軽減とプールを合わせた値）の相対的な優先度。1 より大きくすると耐久力を重視します。0 で無視します。",
+  "opt_dps_stat": "DPS ステータス",
+  "opt_dps_combined": "合計",
+  "opt_dps_full": "フルDPS",
+  "opt_dps_avg_hit": "平均ヒット",
+  "opt_dps_dot": "継続ダメージ",
+  "opt_targets": "目標値",
+  "opt_ele_res": "元素耐性",
+  "opt_chaos_res": "混沌耐性",
+  "opt_defence_bias": "防御傾向",
+  "opt_defence_auto": "自動",
+  "opt_defence_any": "指定なし",
+  "opt_constraints": "制約条件",
+  "opt_keep_move_speed": "移動スピードを維持",
+  "opt_protect_ehp": "EHP を維持",
+  "opt_max_ehp_drop": "許容低下 %",
+  "opt_keep_attributes": "アトリビュートを維持",
+  "opt_keep_spirit": "スピリットを維持",
+  "opt_cap_suppression": "スペル抑制を上限まで確保",
+  "opt_replace_uniques": "ユニークを置換対象にする",
+  "opt_more_filters": "モッドフィルター",
+  "opt_require_mods": "優先モッド",
+  "opt_require_mods_placeholder": "例: rarity, spirit, crit",
+  "opt_block_mods": "除外モッド",
+  "opt_block_mods_placeholder": "例: accuracy, mana",
+  "opt_slots_rares": "レアのみ",
+  "opt_slots_all": "すべて",
+  "opt_slots_clear": "クリア",
+  "opt_empty": "空き",
   "opt_item_level": "アイテムレベル",
   "opt_rolls": "ロール値",
   "opt_roll_perfect": "最高",
@@ -1089,36 +1213,87 @@
   "opt_no_gear": "装備がありません。",
   "opt_starting": "開始中",
   "opt_run_title": "エレメンタルレジスト75%、要求値、移動スピードを維持します。「適用」を押すまで何も変更されません。",
+  "opt_decider_opt_in": "判断モデルで候補をレビューする",
+  "opt_decider_review_btn": "判断モデルでレビュー",
+  "opt_decider_reviewing": "レビュー中…",
+  "opt_decider_agrees": "モデルも同意",
+  "opt_decider_prefers": "モデルは {name} を推奨",
+  "opt_decider_keep": "モデルは {name} の維持を推奨",
+  "opt_decider_use_pick": "この候補を使う",
+  "opt_decider_verdict_strong": "大幅な強化",
+  "opt_decider_verdict_tradeoff": "トレードオフ",
+  "opt_decider_verdict_utility": "ユーティリティを確認",
+  "opt_decider_concern_utility": "失われるユーティリティを確認",
+  "opt_decider_concern_defences": "防御面を確認",
+  "opt_decider_concern_cost": "アトリビュート・コストを確認",
+  "opt_decider_caveat_conditional": "条件付きの稼働率",
+  "opt_decider_caveat_clunky": "操作感のトレードオフ",
+  "opt_decider_caveat_cost": "コストまたはデメリットあり",
+  "opt_decider_caveat_utility": "ユーティリティを置換",
+
+  "opt_skill_groups": "スキル",
+  "opt_skill_main": "メイン",
+  "opt_skill_all": "全アクティブ",
+  "opt_skill_locks": "サポートを固定",
+  "opt_skill_locks_hint": "サポートをクリックすると変更対象から外せます。",
+  "opt_skill_no_groups": "サポートを持つアクティブスキルグループが見つかりません。",
+  "opt_skill_target": "目標",
+  "opt_skill_pool": "サポート",
+  "opt_skill_pool_all": "すべて",
+  "opt_skill_pool_normal": "通常",
+  "opt_skill_pool_lineage": "リネージュ",
+  "opt_skill_pool_exceptional": "エクセプショナル",
+  "opt_skill_legacy": "レガシー",
+  "opt_skill_levels": "レベル",
+  "opt_skill_level_match": "現在に合わせる",
+  "opt_skill_level_default": "ビルド既定",
+  "opt_skill_level_max": "最大 20/20",
+  "opt_skill_limits": "制限",
+  "opt_skill_min_gain": "最小上昇 %",
+  "opt_skill_max_cost": "最大コスト増",
+  "opt_skill_cost_any": "制限なし",
+  "opt_skill_sustainable": "持続可能を維持",
+  "opt_skill_two_pass": "2パス相乗探索",
+  "opt_skill_run": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} スキルを最適化", "countPlural=*": "{count} スキルを最適化" }
+    }
+  ],
+  "opt_skill_result_summary": [
+    {
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} 件入替、{seconds}秒", "countPlural=*": "{count} 件入替、{seconds}秒" }
+    }
+  ],
+  "opt_skill_optimal": "現在のサポートはこの目標に対してすでに最適です。",
+  "opt_skill_unsupported": "非対応",
+  "opt_skill_locked": "固定中",
+  "opt_skill_mana": "マナ",
+  "opt_skill_life_cost": "ライフコスト",
+  "opt_skill_spirit_res": "スピリット",
+  "opt_stat_es": "エナジーシールド",
+  "opt_stat_evasion": "回避",
+  "opt_stat_suppression": "スペル抑制",
+  "opt_delta_es": "ES",
+  "opt_delta_evasion": "回避",
+  "opt_delta_spirit": "スピリット",
+  "opt_delta_suppression": "抑制",
   "opt_run": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} スロットを最適化",
-        "countPlural=*": "{count} スロットを最適化"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} スロットを最適化", "countPlural=*": "{count} スロットを最適化" }
     }
   ],
   "opt_result": "結果",
   "opt_result_summary": [
     {
-      "declarations": [
-        "input count",
-        "input seconds",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} アイテム、{seconds}秒",
-        "countPlural=*": "{count} アイテム、{seconds}秒"
-      }
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} アイテム、{seconds}秒", "countPlural=*": "{count} アイテム、{seconds}秒" }
     }
   ],
   "opt_apply_all": "すべて適用",
@@ -1128,6 +1303,8 @@
   "opt_replaces": "{item} を置き換え",
   "opt_applied": "適用済み",
   "opt_apply": "適用",
+  "opt_trade": "トレード",
+  "opt_trade_title": "このようなアイテムをトレードサイトで検索します",
   "opt_look_for": "重視するモッド",
   "opt_implicit": "暗黙",
   "opt_carried": "元のアイテムから引き継ぎ",
@@ -1135,6 +1312,7 @@
   "opt_req_str": "筋力 {value}",
   "opt_req_dex": "器用さ {value}",
   "opt_req_int": "知性 {value}",
+
   "opt_stat_life": "ライフ",
   "opt_stat_ehp": "有効HP",
   "opt_stat_armour": "アーマー",
@@ -1157,6 +1335,7 @@
   "opt_delta_str": "筋力",
   "opt_delta_dex": "器用さ",
   "opt_delta_int": "知性",
+
   "opt_tree": "ツリー",
   "opt_tree_stat": "ステータス",
   "opt_tree_es": "ES",
@@ -1165,7 +1344,13 @@
   "opt_scanning": "スキャン中…",
   "opt_scan": "スキャン",
   "opt_notables_only": "ノータブルのみ",
-  "opt_points_unspent": "{count} ポイント未使用",
+  "opt_points_unspent": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} ポイント未使用", "countPlural=*": "{count} ポイント未使用" }
+    }
+  ],
   "opt_plan": "プラン作成",
   "opt_plan_budget_title": "使用するパッシブポイント数",
   "opt_plan_points": "ポイント",
@@ -1185,6 +1370,7 @@
   "opt_weakest": "割り当て済みのうち寄与が最小のノード",
   "opt_if_removed": "外した場合、",
   "opt_depend_on_it": "個が依存",
+
   "opt_cluster": "クラスタージュエル",
   "opt_cluster_run": "クラスタージュエルを探す",
   "opt_cluster_running": "ジュエルを試行中…",
@@ -1192,18 +1378,9 @@
   "opt_cluster_hint": "上の目標を使用します。1パッシブポイントあたりの上昇量順で並びます。",
   "opt_cluster_result": [
     {
-      "declarations": [
-        "input count",
-        "input seconds",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} ジュエル、{seconds}秒",
-        "countPlural=*": "{count} ジュエル、{seconds}秒"
-      }
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} ジュエル、{seconds}秒", "countPlural=*": "{count} ジュエル、{seconds}秒" }
     }
   ],
   "opt_cluster_stale": "ビルドが変更されました。再検索してください",
@@ -1211,6 +1388,7 @@
   "opt_cluster_none": "消費ポイントに見合う効果を得られるクラスタージュエルはありません。",
   "opt_cluster_path": "ソケットまでの経路込み",
   "opt_cluster_also": "同等の効果:",
+
   "chat_resize": "アシスタントパネルのサイズを変更",
   "chat_resize_title": "ドラッグでサイズ変更。ダブルクリックでリセット",
   "chat_title": "アシスタント",
@@ -1317,6 +1495,7 @@
   "chat_stop": "停止",
   "chat_send": "送信",
   "chat_waiting_model": "モデルを待機中",
+
   "tree_spec_title": "パッシブツリー（スペック）",
   "tree_new_title": "新しいツリー",
   "tree_copy_title": "現在のツリーをコピー",
@@ -1324,6 +1503,8 @@
   "tree_compare_title": "別のツリーを重ねて比較: 緑 = 一致させるには取得、赤 = 一致させるには解除",
   "tree_compare_off": "比較: オフ",
   "tree_compare_vs": "vs {title}",
+  "tree_compare_effect": "比較ツリーで取得:",
+  "tree_compare_effect_tag": "比較ツリー内",
   "tree_allocate_into": "割り当て先",
   "tree_allocate_into_title": "クリック時にパッシブを割り当てる先です。I と II を選ぶと、もう一方のセットのパッシブが暗く表示されます。ツリー上で Alt + スクロールでも切り替えられます。",
   "tree_set_all": "すべて",
@@ -1445,34 +1626,21 @@
   "tree_granted_unknown": "アイテム",
   "tree_keywords_hint": "Altを押し続けるとキーワードを読めます",
   "tree_keywords_pin_hint": "キーワードをクリックすると固定できます",
-  "tab_window_open": "新しいウィンドウで開く",
-  "tab_window_show": "ウィンドウを表示",
-  "tab_window_dock_menu": "メインウィンドウに戻す",
-  "tab_window_dock_title": "タブをメインウィンドウに戻す",
-  "tab_window_torn_title": "{tab} は別ウィンドウで開いています。クリックで表示します。",
-  "tab_window_menu": "タブ",
-  "tab_window_loading": "読み込み中…",
   "tree_point_cost": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} ポイント",
-        "countPlural=*": "{count} ポイント"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} ポイント", "countPlural=*": "{count} ポイント" }
     }
   ],
+
   "common_edit": "編集",
   "common_create": "作成",
   "common_search": "検索…",
   "common_reorder": "ドラッグして並び替え、または Alt を押しながら矢印キー",
   "common_reset_order": "並び順をリセット",
   "common_no_matches": "一致なし",
+
   "items_set_title": "アイテムセット",
   "items_set_name_prompt": "アイテムセット名",
   "items_weapon_set": "ウェポンセット",
@@ -1594,6 +1762,19 @@
   "items_corrupted_modify": "コラプトを変更…",
   "items_corrupt": "コラプト化…",
   "items_add_to_shared": "共有アイテムに追加",
+  "items_pop_out_title": "このアイテムを別ウィンドウで開き、データベースをここに残します",
+  "item_window_title": "アイテム",
+  "item_window_dock": "ドック",
+  "item_window_dock_title": "アイテムをメインウィンドウに戻します",
+  "tab_window_open": "新しいウィンドウで開く",
+  "tab_window_show": "ウィンドウを表示",
+  "tab_window_dock_menu": "メインウィンドウに戻す",
+  "tab_window_dock_title": "タブをメインウィンドウに戻す",
+  "tab_window_torn_title": "{tab} は別ウィンドウで開いています。クリックで表示します。",
+  "tab_window_menu": "タブ",
+  "tab_window_loading": "読み込み中…",
+  "item_window_missing": "このアイテムはすでにビルドから削除されています。",
+  "items_template_saved": "保存しました",
   "items_find_upgrades": "トレードでアップグレードを探す…",
   "items_find_upgrades_title": "このスロットを選択した状態でトレーダーを開きます",
   "items_influence": "インフルエンス",
@@ -1623,6 +1804,16 @@
   "items_db_uniques": "ユニーク",
   "items_db_rares": "レアテンプレート",
   "items_db_viscera": "臓物",
+  "items_slot_add": "{slot} 用のアイテムを探す",
+  "items_slot_menu": "スロットの操作",
+  "items_slot_none_fit": "このリストにこのスロットへ装備できるアイテムはありません",
+  "items_add_unique": "ユニークを追加",
+  "items_add_rare": "テンプレートを追加",
+  "items_create_regex": "正規表現を作成…",
+  "items_slot_remove": "スロットから外す",
+  "items_slot_remove_title": "アイテムはビルドのアイテムリストに残ります",
+  "items_db_for_slot": "{slot} 用",
+  "items_db_clear_slot": "すべてのスロットのアイテムを表示",
   "items_db_parsing": "アイテムデータベースを解析中（初回のみ）…",
   "items_db_equip_title": "ビルドに追加して装備します。名前をダブルクリックすると装備せずに追加できます。",
   "items_db_none": "一致なし。",
@@ -1653,6 +1844,221 @@
   "items_roll_ranges": "ロール範囲（0.78〜1.22）",
   "items_corrupt_implicits": "暗黙モッドを付与してコラプト化",
   "items_corrupt_ranges": "ロール範囲を再抽選してコラプト化",
+
+  "regex_title": "アイテム正規表現を作成",
+  "regex_loading": "アイテムのモッドプールを読み込み中…",
+  "regex_mode_rare": "レア / スタッシュ",
+  "regex_mode_magic": "マジッククラフト",
+  "regex_match_all": "すべて一致（AND）",
+  "regex_match_any": "いずれか一致（OR）",
+  "regex_match_both": "プレフィックス + サフィックス",
+  "regex_magic_both": "プレフィックスとサフィックスの両方を要求",
+  "regex_magic_open": "空きアフィックスに一致させる",
+  "regex_seed_equipped": "装備中から取り込む（{count}）",
+  "regex_seed_equipped_title": "現在装備しているアイテムのモッドとティアを自動入力します",
+  "regex_filter_ilvl": "最小 ilvl",
+  "regex_filter_base": "ベース名",
+  "regex_filter_class": "アイテムクラス",
+  "regex_filter_rarity": "レアリティ",
+  "regex_rarity_any": "すべて",
+  "regex_custom_placeholder": "追加フィルター（例: g-g-g, corrupted）",
+  "regex_search_placeholder": "モッド、アフィックス名、タグを検索…",
+  "regex_tag_all": "すべて",
+  "regex_prefixes": "プレフィックス",
+  "regex_suffixes": "サフィックス",
+  "regex_implicits": "暗黙モッド",
+  "regex_pools_label": "追加プール",
+  "regex_test_toggle": "アイテムをテスト",
+  "regex_test_paste": "貼り付け",
+  "regex_test_equipped": "装備中を使用",
+  "regex_test_clear": "クリア",
+  "regex_test_placeholder": "PoE からアイテムテキストを貼り付け（Ctrl+C または Ctrl+Alt+C）…",
+  "regex_test_match": "一致",
+  "regex_test_no_match": "不一致",
+  "regex_test_empty": "正規表現を作成し、アイテムを貼り付けてテストしてください。",
+  "regex_test_simulated": "{count} 行で詳細ロール範囲をシミュレートしました（ゲーム内検索と同等）。",
+  "regex_any_tier": "全ティア",
+  "regex_min_placeholder": "最小",
+  "regex_include_title": "このモッドを含める",
+  "regex_exclude_title": "このモッドを除外する",
+  "regex_equipped_badge": "装備中",
+  "regex_equipped_tier": "装備中 T{tier}",
+  "regex_magic_only_note": "マジック専用ベース（アフィックス名がアイテム名に一致します）",
+  "regex_empty_output": "下でモッドまたはフィルターを選ぶと正規表現文字列が生成されます。",
+  "regex_copy": "コピー",
+  "regex_copied": "コピーしました",
+  "regex_reset": "リセット",
+  "regex_no_mods": "一致するモッドがありません。",
+  "regex_tiers_all": "すべて",
+  "regex_tiers_clear": "クリア",
+  "regex_char_count": "{count} / {limit}",
+
+  "builds_mine": "自分のビルド",
+  "builds_community": "コミュニティ",
+  "builds_community_title": "他のプレイヤーが共有したビルドを探したり、自分のビルドを共有したりできます",
+  "builds_source": "表示するビルド",
+  "builds_resize_rail": "サイドパネルのサイズを変更",
+  "community_browse": "探す",
+  "community_mine": "共有したビルド",
+  "community_patch": "パッチ",
+  "community_all_patches": "すべてのパッチ",
+  "community_patch_short": "パッチ {patch}",
+  "community_patch_option": "パッチ {patch}（{count}）",
+  "community_patch_from_tree": "{patch}（パッシブツリーより）",
+  "community_tags": "タグ",
+  "community_tags_hint": "最大 {count} 件",
+  "community_search": "コミュニティビルドを検索…",
+  "community_game_builds": "{game} ビルド",
+  "community_sort_new": "新着順",
+  "community_sort_top": "投票数順",
+  "community_sort_updated": "更新日順",
+  "community_sort_match": "関連度順",
+  "community_suggestions": "フィルター候補",
+  "community_suggest_class": "クラス",
+  "community_suggest_ascendancy": "アセンダンシー",
+  "community_suggest_tag": "タグ",
+  "community_col_votes": "投票",
+  "community_col_updated": "更新日",
+  "community_load_more": "さらに読み込む",
+  "community_loading": "読み込み中…",
+  "community_retry": "再試行",
+  "community_no_builds": "共有されたビルドはまだありません。最初の1件を共有してみましょう。",
+  "community_no_mine": "このゲームで共有したビルドはまだありません。",
+  "community_select_hint": "ビルドを選択すると詳細が表示されます。",
+  "community_by": "作成者: {author}",
+  "community_hidden": "通報により非表示になっています。あなたにのみ表示されています。",
+  "community_hidden_mark": "非表示",
+  "community_reported_stats": "投稿者の Path of Building が保存した数値です。ビルドを開くと再計算されます。",
+  "community_open": "ビルドを開く",
+  "community_opening": "開いています…",
+  "community_loading_build": "ビルドを読み込み中…",
+  "community_saving": "保存中…",
+  "community_sending": "送信中…",
+  "community_updating": "更新中…",
+  "community_deleting": "削除中…",
+  "community_open_unsaved_title": "このビルドを開きますか？",
+  "community_open_unsaved_message": "開いているビルドに未保存の変更があります。コミュニティビルドを開くと置き換わります。",
+  "community_open_unsaved_ok": "開く",
+  "community_vote": "このビルドに投票",
+  "community_unvote": "投票を取り消す",
+  "community_vote_own": "自分のビルドには投票できません",
+  "community_copy_code": "コードをコピー",
+  "community_build_file_title": "ビルドを開かずにゲーム内のビルドプランナー用に保存します",
+  "community_build_file_failed": "Path of Building はこのビルドの .build ファイルを生成しませんでした。",
+  "community_code_copied": "ビルドコードをコピーしました。",
+  "community_report": "通報",
+  "community_report_reason": "このビルドの問題点は何ですか？",
+  "community_report_send": "通報を送信",
+  "community_reported": "ありがとうございます。通報を送信しました。",
+  "community_yours": "あなたが共有したビルドです",
+  "community_update_code": "現在のビルドで置き換える",
+  "community_updated": "ビルドを更新しました。",
+  "community_edit": "詳細を編集",
+  "community_delete_confirm_title": "この共有ビルドを削除しますか？",
+  "community_delete_confirm_message": "{title} をコミュニティビルドから削除します。この操作は取り消せません。",
+  "community_deleted": "ビルドを削除しました。",
+  "community_notes": "メモ",
+  "community_notes_placeholder": "遊び方、最初に揃えるべき装備、得意なコンテンツなど。",
+  "community_versions": "バージョン",
+  "community_revision": "バージョン {rev}、{date}",
+  "community_share": "現在のビルドを共有",
+  "community_share_title": "コミュニティに共有",
+  "community_share_hint": "他のプレイヤーが検索して開けるようになります。あなたの Path of Exile アカウントに紐付けられます。",
+  "community_share_needs_build": "先にビルドを開いてください。そのあとここから共有できます。",
+  "community_title": "タイトル",
+  "community_publish": "公開",
+  "community_publishing": "公開中…",
+  "community_published": "コミュニティに共有しました。",
+  "community_duplicate": "このビルドはすでに共有済みです。",
+  "community_show_existing": "表示する",
+  "community_sign_in_needed": "共有、投票、通報を行うには Path of Exile アカウントでサインインしてください。閲覧のみであれば不要です。",
+  "community_sign_in": "Path of Exile でサインイン",
+  "community_error_rate_limited": "リクエストが多すぎます。1分ほど待ってから再試行してください。",
+  "community_error_banned": "このアカウントはコミュニティビルドの共有、投票、通報を利用できません。",
+  "community_error_sign_in": "Path of Exile アカウントでもう一度サインインしてください。",
+  "community_error_unavailable": "現在コミュニティビルドを利用できません。しばらくしてから再試行してください。",
+  "community_error_not_found": "このビルドはすでに共有されていません。",
+  "community_facet_main_skill": "メインスキル",
+  "community_facet_supports": "メインスキルのサポート",
+  "community_facet_skills": "全スキル",
+  "community_facet_spirit": "スピリットスキル",
+  "community_facet_uniques": "ユニークアイテム",
+  "community_facet_keystones": "キーストーン",
+  "community_facet_notables": "ノータブルパッシブ",
+  "community_facet_anoints": "アノイント",
+  "community_facet_weapon": "武器",
+  "community_facet_any": "選択した値のいずれかを含むビルドを表示します。",
+  "community_facet_all": "選択した値をすべて含むビルドを表示します。",
+  "community_facet_show_all": "全 {count} 件を表示",
+  "community_facet_show_less": "表示を減らす",
+  "community_facet_find": "{facet} 内を検索",
+  "community_facet_none": "一致する項目がありません。",
+  "community_facet_add": "{value} を含むビルドを表示",
+  "community_facet_remove": "フィルターを解除: {value}",
+  "community_facet_clear": "{facet} のフィルターをクリア",
+  "community_facet_limit": "一度に絞り込める値は最大 {count} 件までです。",
+  "community_facet_more": "他 {count} 件",
+  "community_active_filters": "適用中のフィルター",
+  "community_card_stats": "ステータス",
+  "community_card_skills": "スキル",
+  "community_card_passives": "パッシブ",
+  "community_card_items": "アイテム",
+  "community_no_notes": "メモはまだありません。「詳細を編集」から遊び方を記載できます。",
+  "community_facet_count": [
+    {
+      "declarations": [
+        "input value",
+        "input count",
+        "input total",
+        "local totalPlural = total: plural"
+      ],
+      "selectors": [
+        "totalPlural"
+      ],
+      "match": {
+        "totalPlural=one": "{value}: {total} 件中 {count} 件のビルド",
+        "totalPlural=*": "{value}: {total} 件中 {count} 件のビルド"
+      }
+    }
+  ],
+  "builds_import_code": "コードまたはリンク",
+  "builds_library": "ライブラリ",
+  "builds_pob": "PoB ビルド",
+  "builds_planners": "ビルドプランナー",
+  "builds_planner_all": "すべての .build ファイル",
+  "builds_planner_location": "ビルドプランナー",
+  "builds_show_folder_path": "フォルダーで表示: {path}",
+  "builds_all": "すべてのビルド",
+  "builds_filter": "絞り込み",
+  "builds_any_class": "すべてのクラス",
+  "builds_any_ascendancy": "すべてのアセンダンシー",
+  "builds_clear_filters": "フィルターをクリア",
+  "builds_no_match": "これらのフィルターに一致するビルドはありません。",
+  "builds_col_build": "ビルド",
+  "builds_col_folder": "フォルダー",
+  "builds_col_modified": "更新日時",
+  "builds_details": "ビルドの詳細",
+  "builds_level": "レベル {level}",
+  "builds_open_hint": "クリックで詳細を表示。ダブルクリックまたは Enter で開きます。",
+  "builds_open_mark": "現在",
+  "builds_stat_life": "ライフ",
+  "builds_stat_es": "エナジーシールド",
+  "builds_stat_ehp": "有効HP",
+  "builds_stat_dps": "DPS",
+  "builds_no_stats": "このファイルには保存されたステータスがありません。一度開いて保存すると記録されます。",
+  "builds_open": "ビルドを開く",
+  "builds_open_planner": "新規ビルドとして開く",
+  "builds_characters": "キャラクター",
+  "builds_no_characters": "このアカウントにはキャラクターがありません。",
+  "builds_no_match_characters": "これらのフィルターに一致するキャラクターはありません。",
+  "builds_char_hint": "クリックで詳細を表示。ダブルクリックまたは Enter で新規ビルドとしてインポートします。",
+  "builds_char_import": "新規ビルドとしてインポート",
+  "builds_char_importing": "インポート中…",
+  "builds_char_update": "開いているビルドを更新",
+  "builds_planner_note": "ここで開くと新しいビルドが作成されます。元のファイルは変更されません。",
+  "builds_delete_confirm": "{name} を削除しますか？ファイル自体が削除されます。",
+  "builds_select_hint": "ビルドを選択すると詳細が表示されます。",
+  "builds_show": "表示",
   "import_top_level": "（最上位）",
   "import_new_folder_option": "新しいフォルダー…",
   "import_folder_name": "フォルダー名",
@@ -1706,12 +2112,30 @@
   "import_code_placeholder": "共有コード、ビルドXML、またはリンク（pobb.in、Maxroll、Mobalytics、poe.ninja、poe2db、Pastebin、Rentry）",
   "import_fetching": "取得中…",
   "import_paste_and_import": "貼り付けてインポート",
+  "import_paste_unsaved_title": "貼り付けてインポート",
+  "import_paste_unsaved_message": "開いているビルドに未保存の変更があります。クリップボードのビルドで置き換えますか？",
+  "import_paste_unsaved_ok": "置き換える",
+  "import_paste_unsaved_cancel": "編集を続ける",
   "import_character": "キャラクター",
+  "import_sync_linked": "このビルドはあなたのアカウントのキャラクターから作成されました。",
+  "import_sync_sign_in": "このビルドは Path of Exile アカウントのキャラクターから作成されました。更新するにはそのアカウントでサインインしてください。",
+  "import_sync_update": "アカウントから更新",
+  "import_sync_done_line": "{name} から更新しました。",
+  "import_sync_undo": "元に戻す",
+  "import_sync_undone": "{name} からの更新を元に戻しました",
+  "import_sync_undo_title": "更新を元に戻す",
+  "import_sync_undo_message": "更新後にビルドを変更しています。元に戻すと更新前の状態に戻るため、それらの変更も失われます。",
+  "import_sync_undo_cancel": "維持",
+  "import_sync_unsaved_title": "アカウントから更新",
+  "import_sync_unsaved_message": "開いているビルドに未保存の変更があります。それでもキャラクターから更新しますか？「元に戻す」で戻せます。",
+  "import_sync_unsaved_ok": "更新",
+  "import_sync_unsaved_cancel": "編集を続ける",
   "import_realm": "レルム",
   "import_realm_pc": "PC",
   "import_realm_xbox": "Xbox",
   "import_realm_sony": "PlayStation",
   "import_finding": "検索中…",
+  "import_char_others": "他のプレイヤーのキャラクターを取り込むには、poe.ninja で開いて「Open in Path of Building」をクリックするか、「Import Code for Path of Building」のコードをコピーして「インポート」に貼り付けてください。",
   "import_importing": "インポート中…",
   "import_update_open_title": "PoB の「インポート」タブと同様に、このキャラクターを開いているビルドに再インポートします",
   "import_reimport_tree": "パッシブツリーとジュエル",
@@ -1748,6 +2172,7 @@
   ],
   "ggg_reauth_soon": "1日以内に再認証が必要",
   "ggg_disclaimer": "本製品は Grinding Gear Games とは一切関係がなく、同社の承認や後援を受けたものではありません。",
+
   "import_moba_dialog": "Mobalytics ビルド",
   "import_moba": "Mobalytics",
   "import_moba_pob": "Path of Building ビルド",
@@ -1761,6 +2186,7 @@
   "import_moba_open_here": "ここで開く",
   "import_maxroll_dialog": "Maxroll ガイド",
   "import_maxroll": "Maxroll",
+
   "import_current": "現在のビルド",
   "import_unsaved": "未保存の変更",
   "import_name": "名前",
@@ -1780,6 +2206,7 @@
   "import_export_xml": "XML…",
   "import_export_planner": ".build ファイル…",
   "import_export_planner_title": "ゲーム内のビルドプランナーでインポートできるファイル",
+
   "import_folder_created": "フォルダー「{name}」を作成しました。ビルドのフォルダーボタンから移動できます。",
   "import_folder_deleted": "フォルダー「{folder}」を削除しました",
   "import_folder_renamed": "フォルダー名を「{name}」に変更しました",
@@ -1814,15 +2241,8 @@
   "import_fetched_from": "{site} から取得しました",
   "import_saved_planner_files": [
     {
-      "declarations": [
-        "input count",
-        "input extra",
-        "input folder",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "input extra", "input folder", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "{count} 個のビルドプランナーファイル{extra}を {folder} に保存しました",
         "countPlural=*": "{count} 個のビルドプランナーファイル{extra}を {folder} に保存しました"
@@ -1847,17 +2267,9 @@
   "import_top_level_name": "最上位",
   "import_files_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} ファイル",
-        "countPlural=*": "{count} ファイル"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} ファイル", "countPlural=*": "{count} ファイル" }
     }
   ],
   "import_gb_summary": "{passives}、{groups} スキルグループ{gear}{hints}{issues}",
@@ -1868,21 +2280,14 @@
   "import_gb_hints": "、メモに装備ヒント {count}",
   "import_gb_issues": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "、{count} 件の問題（メモを参照）",
-        "countPlural=*": "、{count} 件の問題（メモを参照）"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "、{count} 件の問題（メモを参照）", "countPlural=*": "、{count} 件の問題（メモを参照）" }
     }
   ],
   "import_gb_unknown_passive": "不明なパッシブ: {name}",
   "import_gb_unknown_gem": "不明なジェム: {name}",
+
   "app_safe_mode": "セーフモード: 直前のビルドは開き直されませんでした",
   "app_recover_title": "直前のビルドを開き直しますか？",
   "app_recover_message": "{build} を開いている間に PoB Redux が予期せず終了しました。開き直してまた落ちる場合は「空の状態で開始」を選んでください。そのビルドは復元コピーとしてビルドフォルダーに保存されます。",
@@ -1893,6 +2298,7 @@
   "app_recovered_saved": "直前のビルドを {file} として保存しました",
   "app_recovered_failed": "復元したビルドを保存できませんでした: {error}",
   "app_recovered_prefix": "復元 - {name} {stamp}",
+
   "build_saved": "{path} を保存しました",
   "sidebar_close_build": "ビルドを閉じる",
   "palette_close_build": "ビルドを閉じる",
@@ -1909,6 +2315,7 @@
   "builds_folder_delete_title": "このフォルダーを削除しますか？",
   "builds_folder_delete_message": "空のフォルダー {folder} を削除しますか？",
   "build_save_dialog_failed": "保存ダイアログ: {error}",
+
   "link_open_title": "リンクのビルドを開く",
   "link_open_message": "開いているビルドに未保存の変更があります。それでもリンクのビルドを開きますか？",
   "link_open_ok": "開く",
@@ -1924,5 +2331,47 @@
   "chat_paused_steps": "{steps} 回のツール実行後に完了せず一時停止しました。",
   "items_empty_slot": "空き",
   "items_equipment_hint": "ホバーで詳細。クリックで編集",
-  "items_assigned_gems": "割り当てジェム"
+  "items_equipment_hint_add": "ホバーで詳細。クリックで編集または追加。右クリックでメニュー",
+  "items_assigned_gems": "割り当てジェム",
+  "settings_hotkeys": "ホットキー",
+  "settings_hotkeys_desc": "オーバーレイのグローバルショートカットと、アプリ内キーボードショートカットの一覧。",
+  "settings_hotkeys_overlays": "オーバーレイ（グローバル）",
+  "settings_hk_click_through": "オーバーレイのクリックスルーを切り替え",
+  "settings_hk_click_through_hint": "開いているオーバーレイへのクリック透過を切り替えます。オーバーレイが開いている間有効です。",
+  "settings_hk_gear": "装備オーバーレイを表示・非表示",
+  "settings_hk_gear_hint": "どこからでも切り離した装備ウィンドウを開閉します。",
+  "settings_hk_skills": "スキルオーバーレイを表示・非表示",
+  "settings_hk_skills_hint": "どこからでも切り離したスキルウィンドウを開閉します。",
+  "settings_hk_record_hint": "割り当てをクリックして新しいキーの組み合わせを入力します。Backspace で消去、Escape でキャンセルします。",
+  "settings_hk_group_general": "一般",
+  "settings_hk_group_tree": "パッシブツリー",
+  "settings_hk_group_views": "表示とツールチップ",
+  "hotkey_press": "キーを押してください...",
+  "hotkey_needs_mod": "Ctrl、Alt を組み合わせるか、F1–F24 を使用してください",
+  "hotkey_unset": "未設定",
+  "hotkey_clear": "ホットキーを消去",
+  "hotkey_reset_one": "既定値に戻す",
+  "hotkey_reset_all": "すべて既定値に戻す",
+  "hk_ref_palette": "コマンドパレット",
+  "hk_ref_assistant": "アシスタントを切り替え",
+  "hk_ref_save": "ビルドを保存",
+  "hk_ref_save_as": "名前を付けてビルドを保存",
+  "hk_ref_sidebar": "サイドバーを切り替え",
+  "hk_ref_settings": "設定を開く",
+  "hk_ref_tabs": "タブを切り替え",
+  "hk_ref_cycle_tab": "次 / 前のタブ",
+  "hk_ref_zoom": "インターフェースの拡大率",
+  "hk_ref_tree_search": "パッシブを検索",
+  "hk_ref_tree_diff": "ステータス差分",
+  "hk_ref_tree_undo": "元に戻す / やり直す",
+  "hk_ref_tree_fit": "ツリー全体を表示",
+  "hk_ref_tree_focus": "クラス / アセンダンシーにフォーカス",
+  "hk_ref_tree_power": "パワーヒートマップ / レポート",
+  "hk_ref_tree_path": "最短経路をプレビュー（長押し）",
+  "hk_ref_tree_hold_tip": "ノードのツールチップを固定",
+  "hk_ref_calcs_filter": "計算項目を絞り込む",
+  "hk_ref_new_skill_group": "新規スキルグループ",
+  "hk_ref_move_panel": "パネルを移動（ヘッダーにフォーカス時）",
+  "hk_ref_scroll_tip": "長いツールチップをスクロール",
+  "palette_hotkeys": "ホットキー"
 }

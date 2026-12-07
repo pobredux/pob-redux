@@ -1,5 +1,6 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
+
   "common_auto": "Авто",
   "common_copy": "Копировать",
   "common_copied": "Скопировано",
@@ -11,15 +12,40 @@
   "status_on": "Вкл",
   "status_off": "Выкл",
   "status_needs_setup": "Требуется настройка",
+
   "settings_title": "Настройки",
   "settings_sections": "Разделы настроек",
+  "settings_general": "Общие",
+  "settings_general_desc": "Язык, поведение при запуске, ссылки на сборки и поиск на рынке.",
+  "settings_links_trade": "Ссылки и торговля",
   "settings_appearance": "Внешний вид",
+  "settings_build": "Сборка и древо",
+  "settings_build_desc": "Отображение древа пассивок, формат чисел и значения по умолчанию для новых сборок и предметов.",
+  "settings_tree": "Древо пассивок",
+  "settings_audio": "Звук",
+  "settings_audio_desc": "Голосовой ввод, слово активации и ответы вслух. Весь звук остаётся на этом компьютере.",
+  "settings_audio_speech": "Голосовой ввод",
+  "settings_audio_wake": "Слово активации",
+  "settings_audio_tts": "Чтение вслух",
   "settings_numbers": "Числа и значения по умолчанию",
   "settings_mcp": "Сервер MCP",
   "settings_experimental": "Экспериментальные",
+  "settings_about": "О приложении",
+  "settings_about_desc": "Версия приложения, обновления, диагностика движка и отчёты об ошибках.",
+  "settings_support": "Поддержать на Ko-fi",
   "settings_updates": "Обновления",
   "settings_diagnostics": "Диагностика",
   "settings_appearance_desc": "Язык, тема и масштаб интерфейса.",
+  "settings_startup": "Запуск",
+  "settings_startup_desc": "Что приложение открывает при запуске.",
+  "settings_start_empty": "Начинать с пустой сборки",
+  "settings_start_empty_hint": "Если выключено, открывается сборка, открытая в прошлый раз. Если включено, вкладка «Сборки» всё равно предлагает её в разделе «Несохранённая сессия», пока вы не измените пустую.",
+  "settings_links_poe1": "Открывать ссылки на сборки PoE1 (pob://)",
+  "settings_links_poe2": "Открывать ссылки на сборки PoE2 (pob2://)",
+  "settings_links_redux": "Кнопки «Open in Path of Building» на сайтах сборок открывают сборки здесь. Если выключить, эти ссылки вернутся приложению, которое открывало их раньше, или Path of Building, если он установлен.",
+  "settings_links_other": "Сейчас эти ссылки открывает {app}. Если включить, они будут открываться здесь. Если потом выключить, они вернутся к {app}.",
+  "settings_links_none": "Сейчас эти ссылки не открывает ни одно приложение. Если включить, они будут открываться здесь.",
+  "settings_links_failed": "Не удалось изменить приложение для ссылок: {error}",
   "settings_numbers_desc": "Формат чисел и начальные значения для новых сборок и предметов.",
   "settings_numbers_format": "Формат чисел",
   "settings_numbers_defaults": "По умолчанию",
@@ -35,9 +61,11 @@
   "settings_diag_mcp": "Сервер MCP",
   "settings_diag_last_call": "Последний вызов движка",
   "settings_diag_rev": "Ревизия билда",
+
   "settings_language": "Язык",
   "settings_language_hint": "«Системный» следует за языком операционной системы. Игровые данные из Path of Building остаются на английском.",
   "settings_language_system": "Системный ({language})",
+
   "settings_theme": "Тема",
   "theme_system": "Системная",
   "theme_dark": "Тёмная",
@@ -62,6 +90,7 @@
   "settings_cursor_green_inverted": "Зелёный, инвертированный",
   "settings_cursor_pink": "Розовый",
   "settings_cursor_pink_inverted": "Розовый, инвертированный",
+
   "settings_contrast": "Контраст",
   "settings_contrast_hint": "Осветляет серые оттенки текста. «Авто» следует за настройкой системы.",
   "settings_contrast_level": "Уровень контраста",
@@ -75,6 +104,7 @@
   "settings_tree_gpu": "Рисовать древо умений на GPU",
   "settings_tree_gpu_hint": "Масштабирование и прокрутка остаются плавными на больших экранах. Отключите, если древо рисуется неправильно или мерцает.",
   "settings_tree_gpu_unavailable": "Видеокарта или её драйвер этого не поддерживают, поэтому древо рисуется без GPU.",
+
   "settings_thousands_show": "Показывать разделители тысяч",
   "settings_thousands_separator": "Разделитель тысяч",
   "settings_decimal_separator": "Десятичный разделитель",
@@ -86,11 +116,13 @@
   "settings_affix_best": "Лучший ролл",
   "settings_numbers_note": "Применяется к расчётному движку сразу и заново при каждом запуске. Собственный файл настроек Path of Building не изменяется.",
   "settings_numbers_waiting": "Эти настройки станут доступны, когда запустится расчётный движок.",
+
   "settings_mcp_enable": "Включить сервер MCP",
   "settings_mcp_enable_hint": "ИИ-клиент (Claude Code, Claude Desktop, Cursor) сможет читать и изменять открытую сборку. Только локально.",
   "settings_mcp_running": "работает",
   "settings_mcp_running_port": "Работает на порту {port}",
   "settings_mcp_port": "Порт",
+
   "experimental_enable": "Использовать модель решений",
   "experimental_enable_hint": "Маленькая быстрая модель отвечает на простые вопросы выбора для ассистента — например, какие инструменты ему нужны. Все числа по-прежнему считает Path of Building. Пока выключено, ничего не отправляется.",
   "experimental_setup": "Настройка",
@@ -186,6 +218,7 @@
   "chat_voice_none": "Речь не распознана. Попробуйте ещё раз чуть ближе к микрофону.",
   "chat_trade_link": "Поиск на рынке: {league}",
   "chat_open_trade": "Открыть сайт торговли",
+
   "settings_version": "Версия приложения",
   "settings_version_hint": "Проверяется один раз вскоре после запуска. Установка заменяет приложение и требует перезапуска.",
   "settings_version_ready": "{version} готова",
@@ -193,6 +226,7 @@
   "settings_version_failed": "проверка не удалась",
   "settings_version_current": "актуальная версия",
   "settings_check_updates": "Проверить обновления",
+
   "settings_report": "Файл отчёта об ошибке",
   "settings_report_hint": "Текстовый файл со сведениями о приложении и последними журналами — чтобы приложить к обращению. Пути, токены и ключи API скрываются.",
   "settings_report_filetype": "Текст",
@@ -200,6 +234,7 @@
   "settings_report_failed": "Не удалось сохранить: {error}",
   "settings_log_folder": "Папка журналов",
   "settings_save_report": "Сохранить отчёт…",
+
   "boot_engine": "Движок",
   "boot_loading": "Загрузка Path of Building{suffix}{dots}",
   "boot_failed": "Движок не запустился",
@@ -207,6 +242,7 @@
   "boot_pob_dir_missing": "(не найден)",
   "boot_run_sync": "Установите Path of Building этой командой, затем перезапустите:",
   "boot_reinstall": "Переустановите PoB Redux, чтобы восстановить файлы Path of Building, и запустите его снова.",
+
   "welcome_title": "Добро пожаловать",
   "welcome_question": "Для какой игры вы собираете билд?",
   "welcome_hint": "У каждой игры свой Path of Building. Переключиться можно в любой момент в строке заголовка.",
@@ -215,6 +251,7 @@
   "welcome_card_first": "Добавьте сборку",
   "welcome_card_empty": "Сборка ещё не открыта",
   "welcome_step_code": "Нажмите «Импорт» вверху и вставьте код или ссылку на сборку.",
+  "welcome_step_character": "Импортируйте персонажа: войдите через Path of Exile и выберите его в разделе «Персонажи» слева или вставьте код с его страницы на poe.ninja в разделе «Импорт».",
   "welcome_step_saved": "Откройте сборку, сохранённую в Path of Building. Ваши сохранённые сборки перечислены ниже.",
   "welcome_step_planner": "Откройте план, созданный во внутриигровом планировщике сборок. Ваши планы находятся в разделе «Файлы планировщика сборок» слева.",
   "welcome_start_new": "Начать новую сборку",
@@ -226,6 +263,7 @@
   "game_switch_message": "В открытой сборке есть несохранённые изменения. Всё равно перейти к {game}?",
   "game_switch_ok": "Перейти",
   "game_switch_cancel": "Остаться",
+
   "view_overview": "Обзор",
   "ov_dps": "DPS",
   "ov_dot_dps": "Постепенный DPS",
@@ -322,6 +360,16 @@
   "ov_health_ok": "Замечаний нет",
   "ov_drop_here": "Перетащите раздел сюда",
   "ov_reset_layout": "Сбросить расположение",
+  "ov_overlay_open": "Открыть как оверлей (или перетащите за пределы окна)",
+  "ov_overlay_focus": "Показать окно оверлея",
+  "ov_overlay_pin": "Поверх всех окон",
+  "ov_overlay_lock": "Сквозные клики (мышь проходит в игру)",
+  "ov_overlay_lock_key": "Сквозные клики ({hotkey} переключает в игре)",
+  "ov_overlay_unlock": "Отключить сквозные клики",
+  "ov_overlay_unlock_key": "Отключить сквозные клики ({hotkey})",
+  "ov_overlay_locked": "Сквозные клики",
+  "ov_overlay_opacity": "Непрозрачность ({pct}%)",
+  "ov_overlay_close": "Закрыть оверлей",
   "ov_defences": "Защита",
   "ov_defences_sum": "макс. переживаемый удар: {hit}",
   "ov_lowest_hit": "Наименьший из максимальных переживаемых ударов",
@@ -398,23 +446,15 @@
   "char_new_title": "Новая сборка",
   "char_asc_title": "Сменить восхождение",
   "char_start": "Начать",
+  "char_choose_class": "Выберите класс",
+  "char_choose_class_hint": "Выберите начальный класс, чтобы увидеть его восхождения.",
+  "char_base_class": "Базовый класс",
   "ov_asc_title": "Сменить восхождение. Очки текущего восхождения будут возвращены.",
   "char_refund": [
     {
-      "declarations": [
-        "input count",
-        "input name",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} очко в «{name}» будет возвращено.",
-        "countPlural=few": "{count} очка в «{name}» будут возвращены.",
-        "countPlural=many": "{count} очков в «{name}» будут возвращены.",
-        "countPlural=*": "{count} очк. в «{name}» будут возвращены."
-      }
+      "declarations": ["input count", "input name", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} очко в «{name}» будет возвращено.", "countPlural=few": "{count} очка в «{name}» будут возвращены.", "countPlural=many": "{count} очков в «{name}» будут возвращены.", "countPlural=*": "{count} очк. в «{name}» будут возвращены." }
     }
   ],
   "view_builds": "Сборки",
@@ -443,6 +483,7 @@
   "palette_save_as": "Сохранить сборку как…",
   "palette_new_build": "Новая сборка",
   "palette_undo": "Отменить",
+  "palette_account_update": "Обновить сборку из аккаунта",
   "palette_redo": "Повторить",
   "palette_sidebar": "Показать или скрыть боковую панель",
   "palette_options": "Настройки",
@@ -454,6 +495,7 @@
   "palette_keys_move": "выбор",
   "palette_keys_open": "открыть",
   "palette_keys_close": "закрыть",
+
   "titlebar_sidebar_show": "Показать боковую панель",
   "titlebar_sidebar_hide": "Скрыть боковую панель",
   "titlebar_sidebar_show_title": "Показать боковую панель (Ctrl+B)",
@@ -465,6 +507,7 @@
   "titlebar_minimize": "Свернуть",
   "titlebar_maximize": "Развернуть",
   "titlebar_close": "Закрыть",
+
   "status_engine": "движок {state}",
   "status_boot_ms": "запуск {ms} мс",
   "status_workers_title": "Дополнительные движки PoB, между которыми распределяется оценка узлов и DPS камней",
@@ -473,6 +516,7 @@
   "status_assistant_title": "Панель ассистента (Ctrl+L)",
   "status_discord": "Discord",
   "status_discord_title": "Discord PoB Redux",
+
   "sidebar_build": "Сборка",
   "sidebar_rename_title": "Нажмите, чтобы переименовать. Файл переименуется вместе с ней.",
   "sidebar_build_menu": "Действия со сборкой и снаряжением",
@@ -515,6 +559,8 @@
   "sidebar_stat_set": "Набор характеристик",
   "sidebar_skill_part": "Часть умения",
   "sidebar_minion": "Прислужник",
+  "sidebar_no_spectres": "Призраков пока нет",
+  "sidebar_no_beasts": "Зверей пока нет",
   "sidebar_manage_beasts": "Управление зверями…",
   "sidebar_manage_beasts_title": "Выберите, какими зверями владеет эта сборка, чтобы камень «Спутник» мог их использовать",
   "sidebar_manage_spectres": "Управление призраками…",
@@ -526,6 +572,7 @@
   "sidebar_no_build": "Сборка не загружена",
   "sidebar_breakdown": "Разбор",
   "sidebar_breakdown_pinned": "закреплено",
+
   "stat_group_offence": "Атака",
   "stat_group_skill": "Умение",
   "stat_group_attributes": "Атрибуты",
@@ -534,8 +581,10 @@
   "stat_group_resistances": "Сопротивления",
   "stat_group_misc": "Прочее",
   "stat_group_fulldps": "Полный DPS",
+
   "breakdown_radius": "Радиус области действия: {radius}",
   "breakdown_none": "Разбор недоступен.",
+
   "update_available": "Версия",
   "update_available_suffix": "доступна.",
   "update_install": "Обновить",
@@ -547,12 +596,15 @@
   "update_downloading": "Загрузка",
   "update_ready": "Обновление установлено. Перезапустите, чтобы завершить.",
   "update_restart": "Перезапустить",
+
   "confirm_ok": "ОК",
+
   "notes_insert": "Вставить {name} ({code})",
   "notes_edit": "Изменить",
   "notes_edit_title": "Править заметки как текст, с видимыми кодами цвета",
   "notes_placeholder": "Заметки сохраняются вместе со сборкой.",
   "notes_empty": "Заметок нет. Нажмите «Изменить», чтобы добавить.",
+
   "calcs_player": "Игрок",
   "calcs_minion": "Прислужник",
   "calcs_socket_group": "Группа",
@@ -572,6 +624,7 @@
   "calcs_required": "Требуется {value}",
   "calcs_search_title": "Найти характеристику по названию (Ctrl+F)",
   "calcs_no_match": "Ни одна характеристика не подходит под запрос.",
+
   "provider_intro_agents": "Каждый агент программирования запускается на этом компьютере под вашим аккаунтом, поэтому действуют лимиты вашего тарифа. Приложение лишь запускает программу и не видит ваших учётных данных, а агент может использовать только инструменты сборки. Ollama запускает модель локально на вашем компьютере.",
   "provider_not_installed": "не установлено",
   "provider_not_signed_in": "вход не выполнен",
@@ -598,6 +651,7 @@
   "assistant_terminal_install": "В окне терминала выполняется: {command}. Страница обновится по завершении.",
   "assistant_terminal_login": "В окне терминала выполняется: {command}. Завершите вход там; страница обновится, когда вы закончите.",
   "assistant_offer": "Показывать {name} в ассистенте",
+  "assistant_switched_off": "{name} выключен, поэтому приложение его не запускает. Включите его, чтобы проверить.",
   "assistant_setup": "Настройка",
   "assistant_program": "Программа",
   "assistant_program_missing": "Не найдена на этом компьютере",
@@ -632,9 +686,11 @@
   "provider_base_hint": "Базовый URL. Оставьте пустым для значения по умолчанию ({base}).",
   "provider_server_hint": "Базовый URL сервера, обычно заканчивается на /v1. Например, http://localhost:4000/v1 для LiteLLM или http://localhost:1234/v1 для LM Studio.",
   "provider_key_optional": "Необязательно. Укажите ключ, если его требует сервер или прокси перед ним.",
+
   "common_nothing_matches": "Ничего не найдено.",
   "common_remove": "Убрать",
   "common_all_types": "Все типы",
+
   "minions_beast_library": "Библиотека зверей",
   "minions_spectre_library": "Библиотека призраков",
   "minions_spectres": "Призраки",
@@ -648,6 +704,7 @@
   "minions_remove": "Убрать из библиотеки",
   "minions_note_beast": "Зверь в библиотеке ничего не даёт, пока он не выбран в камне «Спутник» в сборке.",
   "minions_note_spectre": "Призрак в библиотеке ничего не даёт, пока он не выбран в камне «Призыв призрака» в сборке.",
+
   "enchant_title": "Зачаровать предмет",
   "enchant_unavailable": "На этот предмет нельзя наложить зачарования.",
   "enchant_skill": "Умение",
@@ -656,10 +713,12 @@
   "enchant_slot_title": "В какую ячейку зачарования записать",
   "enchant_search": "Поиск зачарований…",
   "enchant_current": "На предмете",
+
   "common_min": "Мин",
   "common_max": "Макс",
   "common_loading": "Загрузка…",
   "common_clear": "Очистить",
+
   "buy_title": "Купить похожее",
   "buy_reading": "Чтение предмета…",
   "buy_realm": "Платформа",
@@ -673,6 +732,13 @@
   "buy_no_mods": "У этого предмета нет свойств для поиска.",
   "buy_open": "Открыть поиск",
   "buy_opened": "Открыто в браузере. Ссылка также скопирована в буфер обмена.",
+  "buy_mode_weighted": "С весами по сборке",
+  "buy_mode_exact": "Точные свойства",
+  "buy_max_price": "Макс. цена",
+  "buy_any_price": "Любая",
+  "buy_weighs": "Веса:",
+  "buy_weighted_hint": "Path of Building взвешивает каждое свойство по тому, что оно даёт вашей сборке. Сайт торговли показывает предметы, у которых взвешенная сумма не меньше половины суммы этого предмета. Снизьте этот минимум на сайте, чтобы увидеть больше предметов.",
+
   "party_import_placeholder": "Код или ссылка на сборку поддержки (экспортированная с включённой опцией «Экспортировать поддержку»)",
   "party_fetching": "Загрузка…",
   "party_import": "Импортировать",
@@ -713,10 +779,12 @@
   "party_box_stats": "Характеристики участника группы",
   "party_box_enemy_cond": "Состояния врага",
   "party_box_enemy_mods": "Модификаторы врага",
+
   "common_new": "Создать",
   "common_copy_button": "Копировать",
   "common_rename": "Переименовать",
   "common_delete": "Удалить",
+
   "config_set_title": "Набор настроек",
   "config_set_default": "По умолчанию",
   "config_filter": "Фильтр параметров…",
@@ -741,8 +809,10 @@
   "config_browser_search": "Поиск модификаторов древа и предметов…",
   "config_browser_none": "Подходящие модификаторы не найдены",
   "config_browser_more": "Ещё {count}. Уточните запрос.",
+
   "common_open": "Открыть",
   "common_stop": "Стоп",
+
   "trader_title": "Торговец",
   "trader_subtitle": "Взвешенный поиск на рынке для каждой ячейки с живыми предложениями после входа в аккаунт.",
   "trader_league": "Лига",
@@ -780,6 +850,9 @@
   "trader_why_note": "Оценка: каждое изменение умножается на свой вес и делится на общий вес ({total})",
   "trader_more": "Показать ещё {count}",
   "trader_fewer": "Показать меньше",
+  "trader_results_hide": "Скрыть предложения",
+  "trader_results_hide_title": "Свернуть предложения этой ячейки",
+  "trader_results_show_title": "Развернуть предложения этой ячейки",
   "trader_corrupted": "Осквернено",
   "trader_runes": "Руны",
   "trader_mirrored": "Отражено",
@@ -859,6 +932,7 @@
   "trader_summary": "Поиск настроен для {ok} из {total} ячеек",
   "trader_nothing_to_weigh": "Здесь нечего взвешивать",
   "trader_slot_unsupported": "Поиск по этой ячейке не поддерживается",
+
   "timeless_title": "Поиск вневременных самоцветов",
   "timeless_in_range": "{count} пассивок в радиусе {socket}",
   "timeless_jewel_title": "Какой самоцвет Легиона искать",
@@ -893,59 +967,31 @@
   "timeless_trade_title": "Открыть поиск этих сидов на сайте торговли pathofexile.com",
   "timeless_trade": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Искать {count} сид на рынке",
-        "countPlural=few": "Искать {count} сида на рынке",
-        "countPlural=many": "Искать {count} сидов на рынке",
-        "countPlural=*": "Искать {count} сидов на рынке"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Искать {count} сид на рынке", "countPlural=few": "Искать {count} сида на рынке", "countPlural=many": "Искать {count} сидов на рынке", "countPlural=*": "Искать {count} сидов на рынке" }
     }
   ],
   "timeless_trade_opened": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Открыт поиск на рынке для {count} сида",
-        "countPlural=few": "Открыт поиск на рынке для {count} сидов",
-        "countPlural=many": "Открыт поиск на рынке для {count} сидов",
-        "countPlural=*": "Открыт поиск на рынке для {count} сидов"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Открыт поиск на рынке для {count} сида", "countPlural=few": "Открыт поиск на рынке для {count} сидов", "countPlural=many": "Открыт поиск на рынке для {count} сидов", "countPlural=*": "Открыт поиск на рынке для {count} сидов" }
     }
   ],
   "timeless_seeds_copied": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Скопирован {count} сид",
-        "countPlural=few": "Скопировано {count} сида",
-        "countPlural=many": "Скопировано {count} сидов",
-        "countPlural=*": "Скопировано {count} сидов"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Скопирован {count} сид", "countPlural=few": "Скопировано {count} сида", "countPlural=many": "Скопировано {count} сидов", "countPlural=*": "Скопировано {count} сидов" }
     }
   ],
   "timeless_summary": "Подходит {found} из {total} сидов, найдено за {took}",
+
   "common_load": "Загрузить",
   "common_on_value": "вкл",
   "common_off_value": "выкл",
+
   "compare_with": "Сравнить с",
   "compare_remove": "Убрать",
   "compare_remove_title": "Прекратить сравнение с этой сборкой",
@@ -994,8 +1040,10 @@
   "compare_loaded": "Сборка для сравнения загружена",
   "compare_item_equipped": "Предмет «{item}» надет в ячейку «{slot}»",
   "compare_tree_added": "Древо «{title}» добавлено под номером {index}. Откройте вкладку «Древо», чтобы сравнить его со своим.",
+
   "common_move_up": "Вверх",
   "common_move_down": "Вниз",
+
   "skills_set_title": "Набор умений",
   "skills_new_group": "Новая группа гнёзд",
   "skills_new_group_title": "Добавить группу гнёзд (Ctrl+N)",
@@ -1017,6 +1065,7 @@
   "skills_supports_title": "Какие камни поддержки предлагать в списке",
   "skills_legacy": "Устаревшие",
   "skills_legacy_title": "Предлагать камни, которые больше нельзя получить",
+
   "skills_sort_fulldps": "Полный DPS",
   "skills_sort_combined": "Суммарный DPS",
   "skills_sort_hit": "DPS ударами",
@@ -1030,12 +1079,24 @@
   "skills_support_lineage": "Родословные",
   "skills_support_normal": "Обычные",
   "skills_support_exceptional": "Исключительные",
+
   "skills_set_main": "Сделать основным умением",
   "skills_group_fallback": "Группа {index}",
   "skills_item_copy_of": "копия от предмета из группы {source}",
   "skills_no_groups": "Групп гнёзд пока нет.",
   "skills_group_label": "Название группы",
   "skills_socketed_in": "вставлено в: {slot}",
+  "skills_slot": "Вставлено в",
+  "skills_slot_title": "Предмет, в который вставлена эта группа. Её камни получают свойства этого предмета для вставленных камней.",
+  "skills_slot_none": "Нет",
+  "skills_item_sockets": "Гнёзда предмета",
+  "skills_no_sockets": "У этого предмета не может быть гнёзд",
+  "skills_optimise_sockets": "Подобрать гнёзда",
+  "skills_optimise_sockets_title": "Пересоздать гнёзда предмета под цвета вставленных в него камней",
+  "skills_imbued": "Встроенная поддержка",
+  "skills_imbued_title": "Встроенная поддержка предмета поддерживает эту группу. Сначала задайте «Вставлено в». У предмета может быть только одна встроенная поддержка.",
+  "skills_imbued_taken": "Встроенную поддержку этого предмета уже использует другая группа. У предмета может быть только одна.",
+  "skills_inactive_set": "Отключено: вставлено в неактивный набор оружия",
   "skills_full_dps": "Полный DPS",
   "skills_enabled": "Включено",
   "skills_count": "Количество",
@@ -1055,9 +1116,15 @@
   "skills_col_level": "Уровень",
   "skills_col_quality": "Качество",
   "skills_col_count": "Кол-во",
+  "skills_col_corrupt": "Осквернение",
+  "skills_corrupt_none": "Не осквернён",
+  "skills_corrupt_plus": "+1 к уровню камня",
+  "skills_corrupt_yes": "Осквернён",
+  "skills_corrupt_minus": "-1 к уровню камня",
   "skills_col_worth_title": "Что каждый камень добавляет к показателю «{stat}», выбранному в поле «Сортировка»: разница при его выключении. Для выключенного камня — что даст его включение.",
   "skills_gem_count_title": "Сколько экземпляров этого умения складывается в его DPS. Используется для прислужников, тотемов, ловушек, мин и снарядов, способных поразить одну цель одновременно.",
   "skills_remove_gem": "Убрать камень",
+  "skills_menu": "Действия с умением",
   "skills_enable_effect": "Включить {name}",
   "skills_add_gem": "Добавить камень… (название или тег вроде «projectile»)",
   "skills_dps": "DPS",
@@ -1069,6 +1136,16 @@
   "skills_kind_active": "активное",
   "skills_no_gems": "Подходящих камней не найдено.",
   "skills_no_selection": "Выберите или создайте группу гнёзд.",
+
+  "skills_mark_attack": "Атака по умолчанию: {weapon}",
+  "skills_mark_attack_unarmed": "Атака без оружия по умолчанию",
+  "skills_tag_mechanic": "Механика",
+  "skills_mechanic_from": "Это не умение, которое вы используете. PoB добавляет эту группу, чтобы показать урон от:",
+  "skills_mechanic_unknown": "Это не умение, которое вы используете. PoB добавляет эту группу, чтобы показать урон от вашей экипировки, пассивок или умений.",
+  "skills_mechanic_note": "В неё нельзя вставить камни или поддержку. Она исчезнет, если вы потеряете эти источники.",
+  "skills_source_item": "Предмет",
+  "skills_source_node": "Пассивка",
+  "skills_source_skill": "Умение",
   "skills_mark_node": "Даётся пассивным умением «{node}»; не является вставленным камнем",
   "skills_mark_node_fallback": "узлом древа",
   "skills_mark_item": "Даётся предметом ({where}) и снимается вместе с ним{duplicate}",
@@ -1076,6 +1153,7 @@
   "skills_mark_item_duplicate": ". То же умение, что в группе {source}, где находятся камни поддержки",
   "skills_mark_gem": "{name} {granted}",
   "skills_mark_gem_fallback": "Это умение",
+
   "opt_review": "Проверка",
   "opt_disclaimer_title": "Приблизительный подбор",
   "opt_disclaimer": "Оптимизатор выполняет приближённый поиск, и мы продолжаем его улучшать. Он может упустить более выгодные варианты или переоценить изменение. Проверяйте каждое предложение на своей сборке, прежде чем оставить его.",
@@ -1096,11 +1174,49 @@
   "opt_resists": "Сопротивления",
   "opt_resists_title": "Огонь, холод, молния, хаос",
   "opt_no_findings": "Замечаний нет.",
+
   "opt_gear": "Экипировка",
+  "opt_skills": "Умения",
   "opt_aim": "Цель",
   "opt_aim_balanced": "Баланс",
   "opt_aim_defence": "Защита",
   "opt_aim_damage": "Урон",
+  "opt_aim_custom": "Своя",
+  "opt_weights": "Веса",
+  "opt_weight_dps": "DPS",
+  "opt_weight_dps_title": "Относительный приоритет урона (по показателю DPS ниже). Чем выше значение, тем важнее урон: при 2 прирост DPS на 10% ценится вдвое выше, чем прирост запаса или ЭХП на 10%. 0 — не учитывать урон.",
+  "opt_weight_pool": "Запас",
+  "opt_weight_pool_title": "Относительный приоритет чистого запаса здоровья и энергетического щита (плюс мана при «Разуме превыше материи» или Eldritch Battery). Больше 1 — предпочитать плоские прибавки к здоровью и ЭЩ на экипировке; 0 — не учитывать размер запаса.",
+  "opt_weight_ehp": "ЭХП",
+  "opt_weight_ehp_title": "Относительный приоритет эффективного запаса здоровья (снижение урона от брони, уклонения, блока и подавления вместе с вашим запасом). Больше 1 — упор на живучесть; 0 — не учитывать ЭХП.",
+  "opt_dps_stat": "Показатель DPS",
+  "opt_dps_combined": "Суммарный",
+  "opt_dps_full": "Полный DPS",
+  "opt_dps_avg_hit": "Средний удар",
+  "opt_dps_dot": "Постепенный",
+  "opt_targets": "Цели",
+  "opt_ele_res": "Сопр. стихиям",
+  "opt_chaos_res": "Сопр. хаосу",
+  "opt_defence_bias": "Защита",
+  "opt_defence_auto": "Авто",
+  "opt_defence_any": "Любая",
+  "opt_constraints": "Правила",
+  "opt_keep_move_speed": "Сохранять скорость передвижения",
+  "opt_protect_ehp": "Беречь ЭХП",
+  "opt_max_ehp_drop": "макс. падение, %",
+  "opt_keep_attributes": "Сохранять атрибуты",
+  "opt_keep_spirit": "Сохранять дух",
+  "opt_cap_suppression": "Кап подавления чар",
+  "opt_replace_uniques": "Заменять уникальные",
+  "opt_more_filters": "Фильтры свойств",
+  "opt_require_mods": "Предпочитать свойства",
+  "opt_require_mods_placeholder": "напр. rarity, spirit, crit",
+  "opt_block_mods": "Исключить свойства",
+  "opt_block_mods_placeholder": "напр. accuracy, mana",
+  "opt_slots_rares": "Редкие",
+  "opt_slots_all": "Все",
+  "opt_slots_clear": "Очистить",
+  "opt_empty": "пусто",
   "opt_item_level": "Уровень предмета",
   "opt_rolls": "Значения свойств",
   "opt_roll_perfect": "Идеальные",
@@ -1111,40 +1227,87 @@
   "opt_no_gear": "Экипировка не надета.",
   "opt_starting": "запуск",
   "opt_run_title": "Сопротивления не падают ниже 75, требования к атрибутам соблюдаются, скорость передвижения сохраняется. Ничего не изменится, пока вы не нажмёте «Применить».",
+  "opt_decider_opt_in": "Проверять выбор моделью решений",
+  "opt_decider_review_btn": "Проверить моделью решений",
+  "opt_decider_reviewing": "Проверка…",
+  "opt_decider_agrees": "Модель согласна",
+  "opt_decider_prefers": "Модель предпочитает {name}",
+  "opt_decider_keep": "Модель советует оставить {name}",
+  "opt_decider_use_pick": "Взять вариант",
+  "opt_decider_verdict_strong": "Сильное улучшение",
+  "opt_decider_verdict_tradeoff": "Компромисс",
+  "opt_decider_verdict_utility": "Проверьте полезность",
+  "opt_decider_concern_utility": "Проверьте потерянную полезность",
+  "opt_decider_concern_defences": "Проверьте защиту",
+  "opt_decider_concern_cost": "Проверьте атрибуты и расход",
+  "opt_decider_caveat_conditional": "Действует не всегда",
+  "opt_decider_caveat_clunky": "Неудобнее в игре",
+  "opt_decider_caveat_cost": "Цена или недостаток",
+  "opt_decider_caveat_utility": "Заменяет полезный эффект",
+
+  "opt_skill_groups": "Умения",
+  "opt_skill_main": "Основное",
+  "opt_skill_all": "Все активные",
+  "opt_skill_locks": "Закрепить поддержку",
+  "opt_skill_locks_hint": "Нажмите на поддержку, чтобы оставить её без изменений.",
+  "opt_skill_no_groups": "Не найдено групп активных умений с поддержкой.",
+  "opt_skill_target": "Цель",
+  "opt_skill_pool": "Поддержка",
+  "opt_skill_pool_all": "Все",
+  "opt_skill_pool_normal": "Обычные",
+  "opt_skill_pool_lineage": "Родословные",
+  "opt_skill_pool_exceptional": "Исключительные",
+  "opt_skill_legacy": "Устаревшие",
+  "opt_skill_levels": "Уровни",
+  "opt_skill_level_match": "Как сейчас",
+  "opt_skill_level_default": "По умолчанию в сборке",
+  "opt_skill_level_max": "Макс. 20/20",
+  "opt_skill_limits": "Ограничения",
+  "opt_skill_min_gain": "Мин. прирост, %",
+  "opt_skill_max_cost": "Макс. расход +",
+  "opt_skill_cost_any": "Любой",
+  "opt_skill_sustainable": "Сохранять устойчивый расход",
+  "opt_skill_two_pass": "Синергия в 2 прохода",
+  "opt_skill_run": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Оптимизировать {count} умение", "countPlural=few": "Оптимизировать {count} умения", "countPlural=many": "Оптимизировать {count} умений", "countPlural=*": "Оптимизировать {count} умений" }
+    }
+  ],
+  "opt_skill_result_summary": [
+    {
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} замена, {seconds} с", "countPlural=few": "{count} замены, {seconds} с", "countPlural=many": "{count} замен, {seconds} с", "countPlural=*": "{count} замен, {seconds} с" }
+    }
+  ],
+  "opt_skill_optimal": "Текущая поддержка уже оптимальна для этой цели.",
+  "opt_skill_unsupported": "Не подходит",
+  "opt_skill_locked": "закреплено",
+  "opt_skill_mana": "маны",
+  "opt_skill_life_cost": "расхода здоровья",
+  "opt_skill_spirit_res": "духа",
+  "opt_stat_es": "Энергетический щит",
+  "opt_stat_evasion": "Уклонение",
+  "opt_stat_suppression": "Подавление чар",
+  "opt_delta_es": "ЭЩ",
+  "opt_delta_evasion": "уклонения",
+  "opt_delta_spirit": "духа",
+  "opt_delta_suppression": "подавления",
   "opt_run": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "Оптимизировать {count} ячейку",
-        "countPlural=few": "Оптимизировать {count} ячейки",
-        "countPlural=many": "Оптимизировать {count} ячеек",
-        "countPlural=*": "Оптимизировать {count} ячеек"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Оптимизировать {count} ячейку", "countPlural=few": "Оптимизировать {count} ячейки", "countPlural=many": "Оптимизировать {count} ячеек", "countPlural=*": "Оптимизировать {count} ячеек" }
     }
   ],
   "opt_result": "Результат",
   "opt_result_summary": [
     {
-      "declarations": [
-        "input count",
-        "input seconds",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} предмет, {seconds} с",
-        "countPlural=few": "{count} предмета, {seconds} с",
-        "countPlural=many": "{count} предметов, {seconds} с",
-        "countPlural=*": "{count} предм., {seconds} с"
-      }
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} предмет, {seconds} с", "countPlural=few": "{count} предмета, {seconds} с", "countPlural=many": "{count} предметов, {seconds} с", "countPlural=*": "{count} предм., {seconds} с" }
     }
   ],
   "opt_apply_all": "Применить все",
@@ -1154,6 +1317,8 @@
   "opt_replaces": "заменяет {item}",
   "opt_applied": "Применено",
   "opt_apply": "Применить",
+  "opt_trade": "Рынок",
+  "opt_trade_title": "Искать на сайте торговли предметы, похожие на этот",
   "opt_look_for": "Что искать",
   "opt_implicit": "собственное",
   "opt_carried": "Переносится со старого предмета",
@@ -1161,6 +1326,7 @@
   "opt_req_str": "{value} силы",
   "opt_req_dex": "{value} ловк.",
   "opt_req_int": "{value} инт.",
+
   "opt_stat_life": "Здоровье",
   "opt_stat_ehp": "Эффективное здоровье",
   "opt_stat_armour": "Броня",
@@ -1183,6 +1349,7 @@
   "opt_delta_str": "силы",
   "opt_delta_dex": "ловк.",
   "opt_delta_int": "инт.",
+
   "opt_tree": "Древо",
   "opt_tree_stat": "Показатель",
   "opt_tree_es": "ЭЩ",
@@ -1217,6 +1384,7 @@
   "opt_weakest": "Выделенные с наименьшим вкладом",
   "opt_if_removed": "при снятии,",
   "opt_depend_on_it": "зависят от него",
+
   "opt_cluster": "Кластерные самоцветы",
   "opt_cluster_run": "Подобрать кластерные самоцветы",
   "opt_cluster_running": "Подбор самоцветов…",
@@ -1224,20 +1392,9 @@
   "opt_cluster_hint": "Использует выбранную выше цель. Упорядочено по пользе за очко пассивок.",
   "opt_cluster_result": [
     {
-      "declarations": [
-        "input count",
-        "input seconds",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} самоцвет, {seconds} с",
-        "countPlural=few": "{count} самоцвета, {seconds} с",
-        "countPlural=many": "{count} самоцветов, {seconds} с",
-        "countPlural=*": "{count} самоцв., {seconds} с"
-      }
+      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} самоцвет, {seconds} с", "countPlural=few": "{count} самоцвета, {seconds} с", "countPlural=many": "{count} самоцветов, {seconds} с", "countPlural=*": "{count} самоцв., {seconds} с" }
     }
   ],
   "opt_cluster_stale": "сборка изменилась, подберите заново",
@@ -1245,6 +1402,7 @@
   "opt_cluster_none": "Ни один кластерный самоцвет не даёт прироста этой сборке за требуемые очки.",
   "opt_cluster_path": "включая путь к гнезду",
   "opt_cluster_also": "Такой же прирост с",
+
   "chat_resize": "Изменить размер панели ассистента",
   "chat_resize_title": "Потяните для изменения размера. Двойной клик для сброса",
   "chat_title": "Ассистент",
@@ -1351,6 +1509,7 @@
   "chat_stop": "Стоп",
   "chat_send": "Отправить",
   "chat_waiting_model": "Ожидание модели",
+
   "tree_spec_title": "Древо пассивок (вариант)",
   "tree_new_title": "Новое древо",
   "tree_copy_title": "Копировать текущее древо",
@@ -1358,6 +1517,8 @@
   "tree_compare_title": "Наложить другое древо: зелёный = выделить для совпадения, красный = убрать для совпадения",
   "tree_compare_off": "Сравнение: выкл",
   "tree_compare_vs": "сравн. с {title}",
+  "tree_compare_effect": "В сравниваемом древе взято:",
+  "tree_compare_effect_tag": "в сравниваемом древе",
   "tree_allocate_into": "Выделять в",
   "tree_allocate_into_title": "Куда клик выделяет пассивки. Режимы I и II также приглушают пассивки другого набора. Alt + прокрутка над древом переключает набор.",
   "tree_set_all": "Общие",
@@ -1481,36 +1642,21 @@
   "tree_granted_unknown": "предметом",
   "tree_keywords_hint": "Удерживайте Alt, чтобы читать ключевые слова",
   "tree_keywords_pin_hint": "Нажмите на ключевое слово, чтобы закрепить его",
-  "tab_window_open": "Открыть в новом окне",
-  "tab_window_show": "Показать окно",
-  "tab_window_dock_menu": "Вернуть в главное окно",
-  "tab_window_dock_title": "Вернуть вкладку в главное окно",
-  "tab_window_torn_title": "Вкладка «{tab}» открыта в отдельном окне. Нажмите, чтобы показать её.",
-  "tab_window_menu": "Вкладка",
-  "tab_window_loading": "Загрузка…",
   "tree_point_cost": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} очко",
-        "countPlural=few": "{count} очка",
-        "countPlural=many": "{count} очков",
-        "countPlural=*": "{count} очк."
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} очко", "countPlural=few": "{count} очка", "countPlural=many": "{count} очков", "countPlural=*": "{count} очк." }
     }
   ],
+
   "common_edit": "Изменить",
   "common_create": "Создать",
   "common_search": "Поиск…",
   "common_reorder": "Перетащите для изменения порядка или удерживайте Alt и нажимайте клавиши со стрелками",
   "common_reset_order": "Сбросить порядок",
   "common_no_matches": "Совпадений нет",
+
   "items_set_title": "Набор предметов",
   "items_set_name_prompt": "Название набора предметов",
   "items_weapon_set": "Набор оружия",
@@ -1632,6 +1778,19 @@
   "items_corrupted_modify": "Изменить осквернение…",
   "items_corrupt": "Осквернить…",
   "items_add_to_shared": "В общие предметы",
+  "items_pop_out_title": "Открыть этот предмет в отдельном окне, а базу предметов оставить здесь",
+  "item_window_title": "Предмет",
+  "item_window_dock": "Закрепить",
+  "item_window_dock_title": "Вернуть предмет в главное окно",
+  "tab_window_open": "Открыть в новом окне",
+  "tab_window_show": "Показать окно",
+  "tab_window_dock_menu": "Вернуть в главное окно",
+  "tab_window_dock_title": "Вернуть вкладку в главное окно",
+  "tab_window_torn_title": "Вкладка «{tab}» открыта в отдельном окне. Нажмите, чтобы показать её.",
+  "tab_window_menu": "Вкладка",
+  "tab_window_loading": "Загрузка…",
+  "item_window_missing": "Этого предмета больше нет в сборке.",
+  "items_template_saved": "Сохранено",
   "items_find_upgrades": "Найти улучшения на рынке…",
   "items_find_upgrades_title": "Открыть «Торговца» с выделенной этой ячейкой",
   "items_influence": "Влияние",
@@ -1661,6 +1820,16 @@
   "items_db_uniques": "Уникальные",
   "items_db_rares": "Шаблоны редких",
   "items_db_viscera": "Внутренности",
+  "items_slot_add": "Найти предмет для ячейки «{slot}»",
+  "items_slot_menu": "Действия с ячейкой",
+  "items_slot_none_fit": "В этом списке нет ничего для этой ячейки",
+  "items_add_unique": "Добавить уникальный",
+  "items_add_rare": "Добавить шаблон",
+  "items_create_regex": "Создать regex…",
+  "items_slot_remove": "Снять из ячейки",
+  "items_slot_remove_title": "Предмет остаётся в списке предметов сборки",
+  "items_db_for_slot": "Для ячейки «{slot}»",
+  "items_db_clear_slot": "Показать предметы для всех ячеек",
   "items_db_parsing": "Разбор базы предметов (один раз)…",
   "items_db_equip_title": "Добавить в сборку и надеть. Дважды щёлкните по названию, чтобы добавить, не надевая.",
   "items_db_none": "Совпадений нет.",
@@ -1691,6 +1860,223 @@
   "items_roll_ranges": "Диапазоны роллов (0.78–1.22)",
   "items_corrupt_implicits": "Осквернить с собственными свойствами",
   "items_corrupt_ranges": "Осквернить с перебросом диапазонов",
+
+  "regex_title": "Создать regex для предмета",
+  "regex_loading": "Загрузка пула свойств предметов…",
+  "regex_mode_rare": "Редкие / тайник",
+  "regex_mode_magic": "Крафт волшебных",
+  "regex_match_all": "Все (И)",
+  "regex_match_any": "Любое (ИЛИ)",
+  "regex_match_both": "Префикс + суффикс",
+  "regex_magic_both": "Нужны префикс и суффикс",
+  "regex_magic_open": "Учитывать свободный аффикс",
+  "regex_seed_equipped": "Взять с надетого ({count})",
+  "regex_seed_equipped_title": "Заполнить свойства и уровни по надетому сейчас предмету",
+  "regex_filter_ilvl": "Мин. ур. предмета",
+  "regex_filter_base": "Название базы",
+  "regex_filter_class": "Класс предмета",
+  "regex_filter_rarity": "Редкость",
+  "regex_rarity_any": "Любая",
+  "regex_custom_placeholder": "Доп. фильтр (напр. g-g-g, corrupted)",
+  "regex_search_placeholder": "Поиск свойств, названий аффиксов или тегов…",
+  "regex_tag_all": "Все",
+  "regex_prefixes": "Префиксы",
+  "regex_suffixes": "Суффиксы",
+  "regex_implicits": "Собственные",
+  "regex_pools_label": "Доп. пулы",
+  "regex_test_toggle": "Проверить предмет",
+  "regex_test_paste": "Вставить",
+  "regex_test_equipped": "Взять надетый",
+  "regex_test_clear": "Очистить",
+  "regex_test_placeholder": "Вставьте текст предмета из PoE (Ctrl+C или Ctrl+Alt+C)…",
+  "regex_test_match": "Подходит",
+  "regex_test_no_match": "Не подходит",
+  "regex_test_empty": "Составьте regex и вставьте предмет, чтобы проверить его.",
+  "regex_test_simulated": "Расширенные диапазоны роллов смоделированы в строках: {count} (как в поиске в игре).",
+  "regex_any_tier": "Любой уровень",
+  "regex_min_placeholder": "Мин",
+  "regex_include_title": "Включить это свойство",
+  "regex_exclude_title": "Исключить это свойство",
+  "regex_equipped_badge": "Надето",
+  "regex_equipped_tier": "Надето: T{tier}",
+  "regex_magic_only_note": "Только волшебная база (названия аффиксов совпадают с названием предмета)",
+  "regex_empty_output": "Выберите свойства или фильтры ниже, чтобы составить строку regex.",
+  "regex_copy": "Копировать",
+  "regex_copied": "Скопировано",
+  "regex_reset": "Сбросить",
+  "regex_no_mods": "Подходящих свойств нет.",
+  "regex_tiers_all": "Все",
+  "regex_tiers_clear": "Очистить",
+  "regex_char_count": "{count} / {limit}",
+
+  "builds_mine": "Мои сборки",
+  "builds_community": "Сообщество",
+  "builds_community_title": "Смотрите сборки других игроков и делитесь своими",
+  "builds_source": "Какие сборки показывать",
+  "builds_resize_rail": "Изменить ширину боковой панели",
+  "community_browse": "Обзор",
+  "community_mine": "Мои опубликованные сборки",
+  "community_patch": "Патч",
+  "community_all_patches": "Все патчи",
+  "community_patch_short": "Патч {patch}",
+  "community_patch_option": "Патч {patch} ({count})",
+  "community_patch_from_tree": "{patch}, по древу пассивок сборки",
+  "community_tags": "Теги",
+  "community_tags_hint": "до {count}",
+  "community_search": "Поиск сборок сообщества…",
+  "community_game_builds": "Сборки {game}",
+  "community_sort_new": "Новые",
+  "community_sort_top": "Больше голосов",
+  "community_sort_updated": "Недавно обновлённые",
+  "community_sort_match": "Лучшее совпадение",
+  "community_suggestions": "Подсказки фильтров",
+  "community_suggest_class": "Класс",
+  "community_suggest_ascendancy": "Восхождение",
+  "community_suggest_tag": "Тег",
+  "community_col_votes": "Голоса",
+  "community_col_updated": "Обновлено",
+  "community_load_more": "Загрузить ещё",
+  "community_loading": "Загрузка…",
+  "community_retry": "Повторить",
+  "community_no_builds": "Опубликованных сборок пока нет. Поделитесь своей первым.",
+  "community_no_mine": "Вы ещё не делились сборкой для этой игры.",
+  "community_select_hint": "Выберите сборку, чтобы увидеть подробности.",
+  "community_by": "автор: {author}",
+  "community_hidden": "Скрыта после жалоб. Её видите только вы.",
+  "community_hidden_mark": "Скрыта",
+  "community_reported_stats": "Это характеристики, которые сохранил Path of Building автора. При открытии сборки они пересчитываются.",
+  "community_open": "Открыть сборку",
+  "community_opening": "Открытие…",
+  "community_loading_build": "Загрузка сборки…",
+  "community_saving": "Сохранение…",
+  "community_sending": "Отправка…",
+  "community_updating": "Обновление…",
+  "community_deleting": "Удаление…",
+  "community_open_unsaved_title": "Открыть эту сборку?",
+  "community_open_unsaved_message": "В открытой сборке есть несохранённые изменения. Сборка сообщества заменит её.",
+  "community_open_unsaved_ok": "Открыть",
+  "community_vote": "Проголосовать за эту сборку",
+  "community_unvote": "Отозвать голос",
+  "community_vote_own": "Нельзя голосовать за свою сборку",
+  "community_copy_code": "Копировать код",
+  "community_build_file_title": "Сохранить эту сборку для внутриигрового планировщика сборок, не открывая её",
+  "community_build_file_failed": "Path of Building не создал файл .build для этой сборки.",
+  "community_code_copied": "Код сборки скопирован.",
+  "community_report": "Пожаловаться",
+  "community_report_reason": "Что не так с этой сборкой?",
+  "community_report_send": "Отправить жалобу",
+  "community_reported": "Спасибо. Жалоба отправлена.",
+  "community_yours": "Вы поделились этой сборкой",
+  "community_update_code": "Заменить текущей сборкой",
+  "community_updated": "Сборка обновлена.",
+  "community_edit": "Изменить описание",
+  "community_delete_confirm_title": "Удалить эту опубликованную сборку?",
+  "community_delete_confirm_message": "«{title}» будет удалена из сборок сообщества. Это нельзя отменить.",
+  "community_deleted": "Сборка удалена.",
+  "community_notes": "Заметки",
+  "community_notes_placeholder": "Как в неё играть, что взять первым и в чём она сильна.",
+  "community_versions": "Версии",
+  "community_revision": "Версия {rev}, {date}",
+  "community_share": "Поделиться текущей сборкой",
+  "community_share_title": "Поделиться с сообществом",
+  "community_share_hint": "Другие игроки смогут найти и открыть её. Она привязана к вашему аккаунту Path of Exile.",
+  "community_share_needs_build": "Сначала откройте сборку. Затем ею можно поделиться здесь.",
+  "community_title": "Название",
+  "community_publish": "Опубликовать",
+  "community_publishing": "Публикация…",
+  "community_published": "Опубликовано для сообщества.",
+  "community_duplicate": "Вы уже поделились этой сборкой.",
+  "community_show_existing": "Показать",
+  "community_sign_in_needed": "Войдите через аккаунт Path of Exile, чтобы делиться сборками, голосовать или жаловаться. Смотреть сборки можно и без входа.",
+  "community_sign_in": "Войти через Path of Exile",
+  "community_error_rate_limited": "Слишком много запросов. Подождите минуту и попробуйте снова.",
+  "community_error_banned": "С этого аккаунта нельзя делиться сборками сообщества, голосовать за них или жаловаться.",
+  "community_error_sign_in": "Войдите через аккаунт Path of Exile ещё раз.",
+  "community_error_unavailable": "Сборки сообщества сейчас недоступны. Попробуйте позже.",
+  "community_error_not_found": "Эта сборка больше не опубликована.",
+  "community_facet_main_skill": "Основное умение",
+  "community_facet_supports": "Поддержка основного умения",
+  "community_facet_skills": "Все умения",
+  "community_facet_spirit": "Умения духа",
+  "community_facet_uniques": "Уникальные предметы",
+  "community_facet_keystones": "Ключевые умения",
+  "community_facet_notables": "Значимые умения",
+  "community_facet_anoints": "Помазания",
+  "community_facet_weapon": "Оружие",
+  "community_facet_any": "Показывает сборки, в которых есть любое из выбранных значений.",
+  "community_facet_all": "Показывает сборки, в которых есть все выбранные значения.",
+  "community_facet_show_all": "Показать все ({count})",
+  "community_facet_show_less": "Показать меньше",
+  "community_facet_find": "Поиск: {facet}",
+  "community_facet_none": "Ничего не найдено.",
+  "community_facet_add": "Показать сборки с «{value}»",
+  "community_facet_remove": "Убрать фильтр: {value}",
+  "community_facet_clear": "Сбросить фильтры: {facet}",
+  "community_facet_limit": "Одновременно можно фильтровать не больше чем по {count} значениям.",
+  "community_facet_more": "ещё {count}",
+  "community_active_filters": "Активные фильтры",
+  "community_card_stats": "Характеристики",
+  "community_card_skills": "Умения",
+  "community_card_passives": "Пассивки",
+  "community_card_items": "Предметы",
+  "community_no_notes": "Заметок пока нет. Нажмите «Изменить описание», чтобы рассказать, как в неё играть.",
+  "community_facet_count": [
+    {
+      "declarations": [
+        "input value",
+        "input count",
+        "input total",
+        "local totalPlural = total: plural"
+      ],
+      "selectors": [
+        "totalPlural"
+      ],
+      "match": {
+        "totalPlural=one": "{value}: {count} из {total} сборки",
+        "totalPlural=few": "{value}: {count} из {total} сборок",
+        "totalPlural=many": "{value}: {count} из {total} сборок",
+        "totalPlural=*": "{value}: {count} из {total} сборки"
+      }
+    }
+  ],
+  "builds_import_code": "Код или ссылка",
+  "builds_library": "Библиотека",
+  "builds_pob": "Сборки PoB",
+  "builds_planners": "Планировщики сборок",
+  "builds_planner_all": "Все файлы .build",
+  "builds_planner_location": "Планировщик сборок",
+  "builds_show_folder_path": "Показать в папке: {path}",
+  "builds_all": "Все сборки",
+  "builds_filter": "Фильтр",
+  "builds_any_class": "Любой класс",
+  "builds_any_ascendancy": "Любое восхождение",
+  "builds_clear_filters": "Сбросить фильтры",
+  "builds_no_match": "Нет сборок, подходящих под эти фильтры.",
+  "builds_col_build": "Сборка",
+  "builds_col_folder": "Папка",
+  "builds_col_modified": "Изменена",
+  "builds_details": "Подробности сборки",
+  "builds_level": "Уровень {level}",
+  "builds_open_hint": "Нажмите, чтобы увидеть подробности. Двойной щелчок или Enter открывает сборку.",
+  "builds_open_mark": "Текущая",
+  "builds_stat_life": "Здоровье",
+  "builds_stat_es": "Энергетический щит",
+  "builds_stat_ehp": "Эффективное здоровье",
+  "builds_stat_dps": "DPS",
+  "builds_no_stats": "В этом файле нет сохранённых характеристик. Откройте и сохраните его один раз, чтобы они записались.",
+  "builds_open": "Открыть сборку",
+  "builds_open_planner": "Открыть как новую сборку",
+  "builds_characters": "Персонажи",
+  "builds_no_characters": "На этом аккаунте нет персонажей.",
+  "builds_no_match_characters": "Нет персонажей, подходящих под эти фильтры.",
+  "builds_char_hint": "Нажмите, чтобы увидеть подробности. Двойной щелчок или Enter импортирует персонажа как новую сборку.",
+  "builds_char_import": "Импортировать как новую сборку",
+  "builds_char_importing": "Импорт…",
+  "builds_char_update": "Обновить открытую сборку",
+  "builds_planner_note": "При открытии здесь создаётся новая сборка. Файл не изменяется.",
+  "builds_delete_confirm": "Удалить «{name}»? Файл будет удалён.",
+  "builds_select_hint": "Выберите сборку, чтобы увидеть подробности.",
+  "builds_show": "Показать",
   "import_top_level": "(верхний уровень)",
   "import_new_folder_option": "Новая папка…",
   "import_folder_name": "Название папки",
@@ -1744,12 +2130,30 @@
   "import_code_placeholder": "Код сборки, XML или ссылка (pobb.in, Maxroll, Mobalytics, poe.ninja, poe2db, Pastebin, Rentry)",
   "import_fetching": "Загрузка…",
   "import_paste_and_import": "Вставить и импортировать",
+  "import_paste_unsaved_title": "Вставить и импортировать",
+  "import_paste_unsaved_message": "В открытой сборке есть несохранённые изменения. Заменить её сборкой из буфера обмена?",
+  "import_paste_unsaved_ok": "Заменить",
+  "import_paste_unsaved_cancel": "Продолжить правку",
   "import_character": "Персонаж",
+  "import_sync_linked": "Эта сборка взята из персонажа на вашем аккаунте.",
+  "import_sync_sign_in": "Эта сборка взята из персонажа на аккаунте Path of Exile. Войдите в этот аккаунт, чтобы обновить её.",
+  "import_sync_update": "Обновить из аккаунта",
+  "import_sync_done_line": "Обновлено из «{name}».",
+  "import_sync_undo": "Отменить",
+  "import_sync_undone": "Обновление из «{name}» отменено",
+  "import_sync_undo_title": "Отменить обновление",
+  "import_sync_undo_message": "Вы изменили сборку после обновления. Отмена вернёт сборку к состоянию до обновления, и эти изменения тоже пропадут.",
+  "import_sync_undo_cancel": "Оставить",
+  "import_sync_unsaved_title": "Обновить из аккаунта",
+  "import_sync_unsaved_message": "В открытой сборке есть несохранённые изменения. Всё равно обновить её из персонажа? Кнопка «Отменить» вернёт её.",
+  "import_sync_unsaved_ok": "Обновить",
+  "import_sync_unsaved_cancel": "Продолжить правку",
   "import_realm": "Платформа",
   "import_realm_pc": "ПК",
   "import_realm_xbox": "Xbox",
   "import_realm_sony": "PlayStation",
   "import_finding": "Поиск…",
+  "import_char_others": "Чтобы взять чужого персонажа, откройте его на poe.ninja и нажмите «Open in Path of Building» или скопируйте код в разделе «Import Code for Path of Building» и вставьте его в разделе «Импорт».",
   "import_importing": "импорт…",
   "import_update_open_title": "Повторно импортировать этого персонажа в открытую сборку, как на вкладке Import в PoB",
   "import_reimport_tree": "Древо пассивок и самоцветы",
@@ -1788,6 +2192,7 @@
   ],
   "ggg_reauth_soon": "Повторный вход потребуется в течение суток",
   "ggg_disclaimer": "Этот продукт никак не связан с Grinding Gear Games и не одобрен ею.",
+
   "import_moba_dialog": "Сборка Mobalytics",
   "import_moba": "Mobalytics",
   "import_moba_pob": "Сборка Path of Building",
@@ -1801,6 +2206,7 @@
   "import_moba_open_here": "открыть здесь",
   "import_maxroll_dialog": "Руководство Maxroll",
   "import_maxroll": "Maxroll",
+
   "import_current": "Текущая сборка",
   "import_unsaved": "несохранённые изменения",
   "import_name": "Название",
@@ -1820,6 +2226,7 @@
   "import_export_xml": "XML…",
   "import_export_planner": "Файл .build…",
   "import_export_planner_title": "Файл, который можно импортировать во внутриигровой планировщик сборок",
+
   "import_folder_created": "Папка «{name}» создана. Используйте кнопку папки на сборке, чтобы переместить её туда.",
   "import_folder_deleted": "Папка «{folder}» удалена",
   "import_folder_renamed": "Папка переименована в «{name}»",
@@ -1854,15 +2261,8 @@
   "import_fetched_from": "Загружено с {site}",
   "import_saved_planner_files": [
     {
-      "declarations": [
-        "input count",
-        "input extra",
-        "input folder",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
+      "declarations": ["input count", "input extra", "input folder", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
       "match": {
         "countPlural=one": "Сохранён {count} файл планировщика сборок{extra} в {folder}",
         "countPlural=few": "Сохранено {count} файла планировщика сборок{extra} в {folder}",
@@ -1889,19 +2289,9 @@
   "import_top_level_name": "верхний уровень",
   "import_files_count": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": "{count} файл",
-        "countPlural=few": "{count} файла",
-        "countPlural=many": "{count} файлов",
-        "countPlural=*": "{count} файл."
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "{count} файл", "countPlural=few": "{count} файла", "countPlural=many": "{count} файлов", "countPlural=*": "{count} файл." }
     }
   ],
   "import_gb_summary": "{passives}, {groups} групп умений{gear}{hints}{issues}",
@@ -1912,23 +2302,14 @@
   "import_gb_hints": ", {count} подсказок по экипировке в «Заметках»",
   "import_gb_issues": [
     {
-      "declarations": [
-        "input count",
-        "local countPlural = count: plural"
-      ],
-      "selectors": [
-        "countPlural"
-      ],
-      "match": {
-        "countPlural=one": ", {count} проблема (см. «Заметки»)",
-        "countPlural=few": ", {count} проблемы (см. «Заметки»)",
-        "countPlural=many": ", {count} проблем (см. «Заметки»)",
-        "countPlural=*": ", {count} пробл. (см. «Заметки»)"
-      }
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": ", {count} проблема (см. «Заметки»)", "countPlural=few": ", {count} проблемы (см. «Заметки»)", "countPlural=many": ", {count} проблем (см. «Заметки»)", "countPlural=*": ", {count} пробл. (см. «Заметки»)" }
     }
   ],
   "import_gb_unknown_passive": "неизвестная пассивка: {name}",
   "import_gb_unknown_gem": "неизвестный камень: {name}",
+
   "app_safe_mode": "Безопасный режим: последняя сборка не была открыта заново",
   "app_recover_title": "Открыть последнюю сборку заново?",
   "app_recover_message": "PoB Redux завершился неожиданно, пока была открыта {build}. Если при повторном открытии приложение снова закроется, выберите «Начать с пустого»; сборка будет сохранена в вашу папку сборок как восстановленная копия.",
@@ -1939,6 +2320,7 @@
   "app_recovered_saved": "Последняя сборка сохранена как {file}",
   "app_recovered_failed": "Не удалось сохранить восстановленную сборку: {error}",
   "app_recovered_prefix": "Восстановлено - {name} {stamp}",
+
   "build_saved": "Сохранено: {path}",
   "sidebar_close_build": "Закрыть сборку",
   "palette_close_build": "Закрыть сборку",
@@ -1955,6 +2337,7 @@
   "builds_folder_delete_title": "Удалить эту папку?",
   "builds_folder_delete_message": "Удалить пустую папку {folder}?",
   "build_save_dialog_failed": "Диалог сохранения: {error}",
+
   "link_open_title": "Открыть сборку по ссылке",
   "link_open_message": "В открытой сборке есть несохранённые изменения. Всё равно открыть сборку по ссылке?",
   "link_open_ok": "Открыть",
@@ -1970,5 +2353,47 @@
   "chat_paused_steps": "Приостановлено после {steps} шагов инструментов без завершения.",
   "items_empty_slot": "Пусто",
   "items_equipment_hint": "Наведите для просмотра. Нажмите для правки",
-  "items_assigned_gems": "Назначенные камни"
+  "items_equipment_hint_add": "Наведите для просмотра. Нажмите для правки или добавления. Правый клик — другие действия",
+  "items_assigned_gems": "Назначенные камни",
+  "settings_hotkeys": "Горячие клавиши",
+  "settings_hotkeys_desc": "Глобальные сочетания клавиш для оверлеев и справка по сочетаниям клавиш в приложении.",
+  "settings_hotkeys_overlays": "Оверлеи (глобальные)",
+  "settings_hk_click_through": "Переключить сквозные клики оверлеев",
+  "settings_hk_click_through_hint": "Включает или отключает сквозные клики в открытых оверлеях. Работает, пока открыт хотя бы один оверлей.",
+  "settings_hk_gear": "Показать или скрыть оверлей экипировки",
+  "settings_hk_gear_hint": "Открывает или закрывает отдельное окно экипировки откуда угодно.",
+  "settings_hk_skills": "Показать или скрыть оверлей умений",
+  "settings_hk_skills_hint": "Открывает или закрывает отдельное окно умений откуда угодно.",
+  "settings_hk_record_hint": "Нажмите на сочетание, чтобы записать новое. Backspace очищает, Escape отменяет.",
+  "settings_hk_group_general": "Общие",
+  "settings_hk_group_tree": "Древо пассивок",
+  "settings_hk_group_views": "Вкладки и подсказки",
+  "hotkey_press": "Нажмите клавиши…",
+  "hotkey_needs_mod": "Добавьте Ctrl, Alt или используйте F1–F24",
+  "hotkey_unset": "Не задано",
+  "hotkey_clear": "Очистить сочетание",
+  "hotkey_reset_one": "Вернуть по умолчанию",
+  "hotkey_reset_all": "Сбросить все",
+  "hk_ref_palette": "Палитра команд",
+  "hk_ref_assistant": "Показать или скрыть ассистента",
+  "hk_ref_save": "Сохранить сборку",
+  "hk_ref_save_as": "Сохранить сборку как",
+  "hk_ref_sidebar": "Показать или скрыть боковую панель",
+  "hk_ref_settings": "Открыть настройки",
+  "hk_ref_tabs": "Переключение вкладок",
+  "hk_ref_cycle_tab": "Следующая / предыдущая вкладка",
+  "hk_ref_zoom": "Масштаб интерфейса",
+  "hk_ref_tree_search": "Поиск пассивок",
+  "hk_ref_tree_diff": "Разница характеристик",
+  "hk_ref_tree_undo": "Отменить / повторить",
+  "hk_ref_tree_fit": "Показать всё древо",
+  "hk_ref_tree_focus": "К классу / восхождению",
+  "hk_ref_tree_power": "Карта полезности / отчёт",
+  "hk_ref_tree_path": "Показать кратчайший путь (удерживать)",
+  "hk_ref_tree_hold_tip": "Удержать подсказку узла",
+  "hk_ref_calcs_filter": "Фильтр расчётов",
+  "hk_ref_new_skill_group": "Новая группа гнёзд",
+  "hk_ref_move_panel": "Переместить панель (заголовок в фокусе)",
+  "hk_ref_scroll_tip": "Прокрутка длинных подсказок",
+  "palette_hotkeys": "Горячие клавиши"
 }
