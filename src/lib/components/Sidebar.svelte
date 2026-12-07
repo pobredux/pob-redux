@@ -17,6 +17,7 @@
   import { statLabelText } from "$lib/pob-labels";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { m } from "$lib/paraglide/messages";
+  import { pobWarningText } from "$lib/engine-text";
 
   const COLLAPSED_KEY = "pob-redux:stats-collapsed";
   let collapsed = $state<Set<string>>(new Set());
@@ -307,7 +308,7 @@
               {:else if card.kind === "warnings"}
                 <div class="cardbody warnings">
                   {#each side.warnings as w}
-                    <div class="warn">{w}</div>
+                    <div class="warn">{pobWarningText(w)}</div>
                   {/each}
                 </div>
               {:else if side.notCounted}

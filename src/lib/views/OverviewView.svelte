@@ -15,6 +15,7 @@
   import { loadTree, warmTreeArt } from "$lib/tree/load";
   import type { TNode, TreeModel } from "$lib/tree/model";
   import { stripPobText } from "$lib/pobtext";
+  import { healthFix, healthMessage } from "$lib/engine-text";
   import { classColours } from "$lib/class-colours";
   import { gemArtNames, skillArtUrls } from "$lib/item-art";
   import { statLabel } from "$lib/pob-labels";
@@ -512,7 +513,7 @@
           {@const view = AREA_VIEW[f.area]}
           <div class="finding">
             <span class="dot" class:warn={f.severity === "medium"} class:bad={f.severity === "high"} class:low={f.severity === "low"} role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
-            <div class="ft"><div class="msg">{sentence(stripPobText(f.message))}</div>{#if f.fix}<div class="fix">{f.fix}</div>{/if}</div>
+            <div class="ft"><div class="msg">{sentence(healthMessage(stripPobText(f.message)))}</div>{#if f.fix}<div class="fix">{healthFix(f.fix)}</div>{/if}</div>
             {#if view}<button class="golink" onclick={() => go(view)}>{m.ov_open_view({ view: VIEW_LABEL[view] })}</button>{/if}
           </div>
         {/each}
