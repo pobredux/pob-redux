@@ -12,6 +12,7 @@
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { modSourceText } from "$lib/engine-text";
 
   let options = $state<ConfigOption[]>([]);
   let config = $state<Record<string, unknown>>({});
@@ -368,7 +369,7 @@
           <div class="dim small pad">{m.config_browser_none()}</div>
         {:else}
           {#each browserList as mod}
-            <button class="mrow" title={mod.sources.join(", ")} onclick={() => addModFromBrowser(mod.text)}>{gameLocale.statLine(mod.text)}</button>
+            <button class="mrow" title={mod.sources.map(modSourceText).join(", ")} onclick={() => addModFromBrowser(mod.text)}>{gameLocale.statLine(mod.text)}</button>
           {/each}
           {#if browserMods.length > browserList.length && !browserQuery.trim()}
             <div class="dim small pad">{m.config_browser_more({ count: browserMods.length - browserList.length })}</div>

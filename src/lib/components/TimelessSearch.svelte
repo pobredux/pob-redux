@@ -12,6 +12,7 @@
   import { build } from "$lib/state/build.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { timelessName, timelessOption, timelessSocketLabel, timelessStat } from "$lib/engine-text";
   import { formatNumber } from "$lib/i18n/format";
   import SearchSelect from "./SearchSelect.svelte";
   import SocketPreview from "./SocketPreview.svelte";
@@ -51,7 +52,7 @@
 
   const jewel = $derived(info?.jewels.find((j) => j.id === jewelType) ?? null);
   const socketNode = $derived(info?.sockets.find((s) => s.id === socket) ?? null);
-  const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${s.label}` })));
+  const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${timelessSocketLabel(s.label)}` })));
 
   $effect(() => {
     const t = jewelType;
@@ -203,7 +204,7 @@
     <div class="head">
       <span class="label">{m.timeless_title()}</span>
       {#if socketNode}
-        <span class="dim small">{m.timeless_in_range({ count: info?.radius.length ?? 0, socket: socketNode.label })}</span>
+        <span class="dim small">{m.timeless_in_range({ count: info?.radius.length ?? 0, socket: timelessSocketLabel(socketNode.label) })}</span>
       {/if}
     </div>
 
@@ -215,7 +216,7 @@
       </select>
       <select class="select sm" bind:value={conqueror} disabled={running} title={m.timeless_conqueror_title()}>
         {#each jewel?.conquerors ?? [] as c}
-          <option value={c.id}>{c.label}</option>
+          <option value={c.id}>{timelessOption(c.label)}</option>
         {/each}
       </select>
       <div class="grow">
@@ -243,8 +244,8 @@
         <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={search} />
         <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each options as n (n.id)}
-            <button class="row" onclick={() => add(n)} title={n.stats.map((s) => gameLocale.statLine(s)).join("\n")}>
-              <span class="nm">{gameLocale.passive(n.name)}</span>
+            <button class="row" onclick={() => add(n)} title={n.stats.map((s) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s))).join("\n")}>
+              <span class="nm">{timelessName(n.name) !== n.name ? timelessName(n.name) : gameLocale.passive(n.name)}</span>
               {#if n.total}<span class="tag">{m.timeless_pooled()}</span>{/if}
             </button>
           {:else}

@@ -285,3 +285,158 @@ export function grantedText(text: string): string {
   if (english()) return text;
   return apply(GRANTED, text) ?? text;
 }
+
+const OPTIMISER_NOTES = [
+  rule("starting", () => m.engine_opt_starting()),
+  rule("done", () => m.engine_opt_done()),
+  rule("{slot}: affix {step:n} of {steps:n}, {count:n} candidates scored", (p) =>
+    m.engine_opt_gear_step({ slot: slotLabel(p.slot), step: p.step, steps: p.steps, count: p.count }),
+  ),
+  rule("{skill}: slot {group:n}, pass {pass:n}/{passes:n} ({done:n}/{total:n} supports)", (p) =>
+    m.engine_opt_skill_step({ skill: p.skill, group: p.group, pass: p.pass, passes: p.passes, done: p.done, total: p.total }),
+  ),
+];
+
+/** A gear or skill optimiser progress note; a bare slot name is a slot label. */
+export function optimiserNote(text: string): string {
+  if (english()) return text;
+  return apply(OPTIMISER_NOTES, text) ?? slotLabel(text);
+}
+
+const OPTIMISER_REASONS = [
+  rule("not a gear slot", () => m.engine_skip_not_gear()),
+  rule("the current item scores higher once the new one is equipped", () => m.engine_skip_scores_higher_equipped()),
+  rule("no such slot", () => m.engine_skip_no_slot()),
+  rule("unique kept", () => m.engine_skip_unique()),
+  rule("base not found: {name}", (p) => m.engine_skip_base_missing({ name: p.name })),
+  rule("base takes no affixes", () => m.engine_skip_no_affixes()),
+  rule("no affix improved the build", () => m.engine_skip_no_improvement()),
+  rule("the current item scores higher", () => m.engine_skip_scores_higher()),
+  rule("no weapon base for the main skill at level {level:n}", (p) => m.engine_skip_no_weapon({ level: p.level })),
+  rule("two-handed weapon in Weapon 1", () => m.engine_skip_two_handed()),
+  rule("no skill needs a shield", () => m.engine_skip_no_shield_need()),
+  rule("no shield base at level {level:n}", (p) => m.engine_skip_no_shield({ level: p.level })),
+  rule("no {kind} base at level {level:n}", (p) => m.engine_skip_no_base({ kind: p.kind.replace(/^[^:]+/, slotLabel), level: p.level })),
+  rule("slot is not optimized", () => m.engine_skip_not_optimised()),
+  rule("group is disabled", () => m.engine_skip_group_disabled()),
+  rule("no active skill in group", () => m.engine_skip_no_active()),
+  rule("no unlocked support gems", () => m.engine_skip_no_supports()),
+];
+
+export function optimiserReason(text: string): string {
+  if (english()) return text;
+  return apply(OPTIMISER_REASONS, text) ?? text;
+}
+
+/** The engine's "Group N" fallback for an unlabelled socket group. */
+export function groupLabel(text: string): string {
+  if (english()) return text;
+  const g = /^Group (\d+)$/.exec(text);
+  return g ? m.engine_opt_group({ n: g[1] }) : text;
+}
+
+const TREE_KIND: Record<string, () => string> = { keystones: m.engine_tree_keystones, "jewel sockets": m.engine_tree_sockets };
+const TREE_BLOCKS = [
+  rule("Cannot allocate {kind} while weapon set {set:n} is selected", (p) => m.engine_tree_block_set({ kind: token(TREE_KIND, p.kind), set: p.set })),
+  rule("Cannot allocate {kind} connected to weapon set passives", (p) => m.engine_tree_block_connected({ kind: token(TREE_KIND, p.kind) })),
+  rule("Cannot remove main tree {kind} while weapon set {set:n} is selected", (p) => m.engine_tree_block_remove({ kind: token(TREE_KIND, p.kind), set: p.set })),
+  rule("No path reaches this node in weapon set {set:n}", (p) => m.engine_tree_no_path({ set: p.set })),
+];
+
+export function treeBlockedText(text: string): string {
+  if (english()) return text;
+  return apply(TREE_BLOCKS, text) ?? text;
+}
+
+const TRADE_ERRORS = [
+  rule("Invalid URL", () => m.engine_trade_invalid_url()),
+  rule("Response code: {code}", (p) => m.engine_trade_response_code({ code: p.code })),
+  rule("this row has no trade results", () => m.engine_trade_no_results()),
+  rule("that trade request is no longer wanted", () => m.engine_trade_not_wanted()),
+  rule("Failed to Get Trade response", () => m.engine_trade_failed_response()),
+  rule("Encountered unknown error, check console for details.", () => m.engine_trade_unknown()),
+  rule("Authorization is invalid. Please Re-Log and reset", () => m.engine_trade_auth()),
+  rule("JSON Parse Error: {detail}", (p) => m.engine_trade_json({ detail: p.detail })),
+  rule("Failed to Get Trade Items: {detail}", (p) => m.engine_trade_items_failed({ detail: p.detail })),
+  rule("Failed to parse trade leagues JSON", () => m.engine_trade_leagues()),
+  rule("Please re-authenticate", () => m.engine_trade_reauth()),
+];
+
+/** A trade row error; PoB puts a hint on its own line after some of them. */
+export function tradeErrorText(text: string): string {
+  if (english()) return text;
+  return text
+    .split("\n")
+    .map((line) => apply(TRADE_ERRORS, line) ?? line)
+    .join("\n");
+}
+
+const LISTED: Record<string, () => string> = {
+  "Instant Buyout": m.engine_listed_instant,
+  "Instant Buyout & In Person": m.engine_listed_instant_person,
+  "In Person (Online)": m.engine_listed_person,
+  Any: m.engine_listed_any,
+};
+
+export function listedLabel(text: string): string {
+  return english() ? text : token(LISTED, text);
+}
+
+/** "Keystone: socket id"; class and keystone names are game data. */
+export function timelessSocketLabel(text: string): string {
+  if (english()) return text;
+  return text.replace(/^Unknown: /, `${m.engine_timeless_unknown()}: `);
+}
+
+export function timelessOption(text: string): string {
+  return !english() && text === "Any" ? m.engine_timeless_any() : text;
+}
+
+const TIMELESS_STAT: Record<string, () => string> = {
+  Strength: m.engine_attr_strength,
+  Dexterity: m.engine_attr_dexterity,
+  Devotion: m.engine_timeless_devotion,
+};
+
+export function timelessName(text: string): string {
+  if (english()) return text;
+  const g = /^Total (Strength|Dexterity|Devotion)$/.exec(text);
+  return g ? m.engine_timeless_total({ stat: token(TIMELESS_STAT, g[1]) }) : text;
+}
+
+export function timelessStat(text: string): string {
+  if (english()) return text;
+  const g = /^Every addition to (Strength|Dexterity|Devotion) around the socket, counted together$/.exec(text);
+  return g ? m.engine_timeless_total_stats({ stat: token(TIMELESS_STAT, g[1]) }) : text;
+}
+
+const NODE_TYPE: Record<string, () => string> = {
+  Normal: m.engine_node_normal,
+  Notable: m.engine_node_notable,
+  Keystone: m.engine_node_keystone,
+  Mastery: m.engine_node_mastery,
+};
+const MOD_SOURCES = [
+  rule("Bloodline {type} Node", (p) => m.engine_source_bloodline_node({ type: token(NODE_TYPE, p.type) })),
+  rule("Ascendancy {type} Node", (p) => m.engine_source_ascendancy_node({ type: token(NODE_TYPE, p.type) })),
+  rule("{type} Node", (p) => m.engine_source_node({ type: token(NODE_TYPE, p.type) })),
+  rule("Crafted mod", () => m.engine_source_crafted()),
+  rule("Item mod", () => m.engine_source_item()),
+  rule("Veiled mod", () => m.engine_source_veiled()),
+];
+
+export function modSourceText(text: string): string {
+  if (english()) return text;
+  return apply(MOD_SOURCES, text) ?? text;
+}
+
+/** Fallback names the party tab uses for a passive without a name of its own. */
+export function partySourceText(text: string): string {
+  if (english()) return text;
+  if (text === "Cluster jewel passive") return m.engine_party_cluster_passive();
+  return text === "Passive skill" ? m.engine_party_passive() : text;
+}
+
+export function compareLabel(text: string): string {
+  return !english() && text === "This build" ? m.engine_compare_this_build() : text;
+}

@@ -18,6 +18,7 @@
   import { build } from "$lib/state/build.svelte";
   import { stripPobText } from "$lib/pobtext";
   import { slotLabel, statLabel } from "$lib/pob-labels";
+  import { compareLabel } from "$lib/engine-text";
   import PobText from "$lib/components/PobText.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import SocketViewer from "$lib/components/SocketViewer.svelte";
@@ -309,7 +310,7 @@
         {#if summary}
           <div class="thead">
             <span class="tlabel">{m.compare_col_stat()}</span>
-            <span class="tnum">{summary.mine.label}</span>
+            <span class="tnum">{compareLabel(summary.mine.label)}</span>
             <span class="tnum">{current?.label ?? m.compare_fallback_label()}</span>
             <span class="tnum">{m.compare_col_change()}</span>
             <span class="tpct"></span>

@@ -27,6 +27,7 @@
   import { formatNumber } from "$lib/i18n/format";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { tradeErrorText } from "$lib/engine-text";
 
   let { onclose, focusSlot = null }: { onclose: () => void; focusSlot?: string | null } = $props();
 
@@ -416,7 +417,7 @@
     if (first.includes("found no mods to search for")) return m.trader_nothing_to_weigh();
     if (first.includes("not supported")) return m.trader_slot_unsupported();
     if (first.includes("No Matching Results")) return m.trader_no_listings();
-    return first;
+    return tradeErrorText(first);
   }
 
   const searchBase = $derived(
@@ -1161,7 +1162,7 @@
             </div>
           {/if}
           {#if r.error}
-            <div class="rrow small bad" style:padding-left={`${RESULT_INDENT}px`}>{r.error}</div>
+            <div class="rrow small bad" style:padding-left={`${RESULT_INDENT}px`}>{tradeErrorText(r.error)}</div>
           {:else if r.results?.length && !r.collapsed}
             <div class="lists" style:padding-left={`${RESULT_INDENT}px`}>
               {#each shown(r) as { result, i } (result.index)}
