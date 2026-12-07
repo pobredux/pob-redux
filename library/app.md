@@ -210,7 +210,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
-- Column 1, Equipment: every slot with a picker; the magnifier is **Buy similar**; right-click a slot
+- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs above every slot
+  picker; the magnifier is **Buy similar**; right-click a slot
   for Add unique, Add template, Craft item…, Create regex… and Remove from slot. **Create regex…**
   opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit

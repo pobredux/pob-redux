@@ -267,13 +267,16 @@
   .cell.placed:not(.occupied):has(.gear:enabled):hover { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--line-2); }
   .cell:not(.occupied):hover .gear:enabled .empty { color: var(--fg-1); }
   .cell.targeted { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+  .cell.placed.targeted { box-shadow: inset 0 0 0 1.5px var(--focus); }
   .gear:focus-visible, .gem:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
   .empty { font-size: clamp(9px, 26cqi, var(--fs-2xs)); line-height: 1.2; color: var(--fg-3); }
   .ghost { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6%; pointer-events: none; }
   .ghost :global(img) { opacity: 0.14; filter: grayscale(1); transition: opacity 120ms; }
   .cell .ghost :global(.fallback) { overflow-wrap: normal; color: var(--fg-3); }
   .cell:hover .ghost :global(img), .cell.targeted .ghost :global(img) { opacity: 0.3; }
-  .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-1) 85%, transparent); color: var(--fg-2); pointer-events: none; }
+  .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-1) 85%, transparent); color: var(--fg-2); pointer-events: none; transition: opacity 120ms; }
+  .cell.placed .plus { opacity: 0; }
+  .cell.placed:hover .plus, .cell.placed:focus-within .plus, .cell.placed.targeted .plus { opacity: 1; }
   .cell:hover .plus, .cell.targeted .plus { color: var(--fg-0); border-color: var(--fg-2); }
   .cell.off .gear { opacity: 0.4; filter: grayscale(1); }
   .act { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: var(--bg-0); }
@@ -298,4 +301,5 @@
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
   .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
+  .equipment.framed .legend { margin-top: 0; padding: 6px 10px; border-top: 1px solid var(--line-0); border-bottom: 1px solid var(--line-0); background: var(--bg-1); }
 </style>

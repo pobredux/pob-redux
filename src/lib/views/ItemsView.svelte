@@ -50,6 +50,24 @@
 
   let slotsResp = $state<SlotsResponse | null>(null);
   let items = $state<ItemInfo[]>([]);
+  async function swapWeaponSet(set: 1 | 2) {
+    const prev = slotsResp;
+    if (prev) {
+      slotsResp = {
+        ...prev,
+        useSecondWeaponSet: set === 2,
+        slots: prev.slots.map((s) =>
+          s.weaponSet === 1 || s.weaponSet === 2 ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s,
+        ),
+      };
+    }
+    const res = await build.run(async () => {
+      const r = await engine.setWeaponSet(set);
+      slotsResp = r;
+      return r;
+    });
+    if (!res && prev) slotsResp = prev;
+  }
   let itemSets = $state<ItemSetInfo[]>([]);
   let selectedItem = $state<number | null>(null);
   const memoryScope = buildScope();
@@ -915,8 +933,8 @@
     <MoreMenu label={m.set_menu()} items={setMenu} />
     <span class="vr"></span>
     <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
-      <button class="btn sm" class:on={!slotsResp?.useSecondWeaponSet} onclick={() => build.run(() => engine.setWeaponSet(1))}><span class="set1">I</span></button>
-      <button class="btn sm" class:on={slotsResp?.useSecondWeaponSet} onclick={() => build.run(() => engine.setWeaponSet(2))}><span class="set2">II</span></button>
+      <button class="btn sm" class:on={!slotsResp?.useSecondWeaponSet} disabled={build.busy > 0} onclick={() => slotsResp?.useSecondWeaponSet && swapWeaponSet(1)}><span class="set1">I</span></button>
+      <button class="btn sm" class:on={slotsResp?.useSecondWeaponSet} disabled={build.busy > 0} onclick={() => !slotsResp?.useSecondWeaponSet && swapWeaponSet(2)}><span class="set2">II</span></button>
     </div>
     <span class="vr"></span>
     <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
@@ -999,6 +1017,10 @@
       {:else}
       <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:equipment")}>
         <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
+          framed
+          weaponSet={slotsResp?.useSecondWeaponSet ? 2 : 1}
+          weaponSetDisabled={build.busy > 0}
+          onweaponset={swapWeaponSet}
           targetSlot={preview ? previewSlot : selectedItem == null ? dbSlot : null}
           onselect={(id) => selectItem(selectedItem === id ? null : id)}
           onempty={(slot) => findForSlot(slot)}
