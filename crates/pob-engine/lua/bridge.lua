@@ -7742,13 +7742,13 @@ function itemUtil.tradeTarget(p)
 			slot = itemsTab.slots[tostring(p.ringSlot or "Ring 1")]
 			if not slot or not slot.slotName:find("^Ring %d") then error("choose a ring slot for " .. def.name, 0) end
 			slotTbl.selectedSlotName = slot.slotName
-		else
+		elseif def.needs == "socket" then
 			local first = itemUtil.tradeSockets()[1]
 			local nodeId = tonumber(p.nodeId) or (first and first.nodeId)
 			slot = nodeId and itemsTab.sockets[nodeId] or nil
 			if slot and slot.inactive then slot = nil end
-			if def.needs == "socket" and not slot then error(def.name .. " needs an allocated jewel socket", 0) end
-			slotTbl.selectedJewelNodeId = slot and slot.nodeId or nil
+			if not slot then error(def.name .. " needs an allocated jewel socket", 0) end
+			slotTbl.selectedJewelNodeId = slot.nodeId
 		end
 		return { key = "special:" .. def.name, special = def.name, slot = slot, slotTbl = slotTbl }
 	end
@@ -7768,12 +7768,7 @@ M.trade_rows = function()
 			}
 		end
 	end
-	for _, def in ipairs(itemUtil.tradeSpecials()) do
-		rows[#rows + 1] = {
-			key = "special:" .. def.name, slot = null, label = def.name,
-			itemName = null, itemRarity = "UNIQUE", special = def.name, needs = opt(def.needs),
-		}
-	end
+	local sockets = itemUtil.tradeSockets()
 	local rings = array({})
 	for i = 1, 3 do
 		local slot = build.itemsTab.slots["Ring " .. i]
@@ -7781,7 +7776,47 @@ M.trade_rows = function()
 			rings[#rings + 1] = { slot = slot.slotName, label = slot.label or slot.slotName }
 		end
 	end
-	return { rows = rows, sockets = itemUtil.tradeSockets(), rings = rings }
+	local function itemMatchesName(item, name)
+		if not item then return false end
+		local want = name:lower()
+		return (item.title and item.title:lower() == want) or (item.name and item.name:lower() == want)
+	end
+	for _, def in ipairs(itemUtil.tradeSpecials()) do
+		local defaultNodeId, defaultRingSlot
+		if def.needs == "socket" then
+			local emptyNodeId
+			for _, sk in ipairs(sockets) do
+				local s = build.itemsTab.sockets[sk.nodeId]
+				local item = s and s.selItemId and s.selItemId ~= 0 and build.itemsTab.items[s.selItemId] or nil
+				if itemMatchesName(item, def.name) then
+					defaultNodeId = sk.nodeId
+					break
+				elseif not item and not emptyNodeId then
+					emptyNodeId = sk.nodeId
+				end
+			end
+			defaultNodeId = defaultNodeId or emptyNodeId
+		elseif def.needs == "ring" then
+			local emptyRing
+			for _, rg in ipairs(rings) do
+				local s = build.itemsTab.slots[rg.slot]
+				local item = s and s.selItemId and s.selItemId ~= 0 and build.itemsTab.items[s.selItemId] or nil
+				if itemMatchesName(item, def.name) then
+					defaultRingSlot = rg.slot
+					break
+				elseif not item and not emptyRing then
+					emptyRing = rg.slot
+				end
+			end
+			defaultRingSlot = defaultRingSlot or emptyRing
+		end
+		rows[#rows + 1] = {
+			key = "special:" .. def.name, slot = null, label = def.name,
+			itemName = null, itemRarity = "UNIQUE", special = def.name, needs = opt(def.needs),
+			defaultNodeId = opt(defaultNodeId), defaultRingSlot = opt(defaultRingSlot),
+		}
+	end
+	return { rows = rows, sockets = sockets, rings = rings }
 end
 
 -- What the Trader offers in this game. The option values are the strings PoB's own code compares against.

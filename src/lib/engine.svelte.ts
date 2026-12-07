@@ -569,6 +569,8 @@ export interface TradeRow {
   itemRarity: string | null;
   special: string | null;
   needs: "socket" | "ring" | null;
+  defaultNodeId?: number | null;
+  defaultRingSlot?: string | null;
 }
 
 export interface TradeModFilter {

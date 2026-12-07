@@ -147,7 +147,7 @@
   let activeSetId = $state<number | null>(null);
   let socketList = $state<{ nodeId: number; label: string; slot: string }[]>([]);
   let viewer = $state<{ key: string; anchor: DOMRect } | null>(null);
-  const socketOf = (r: Row) => (r.special ? r.nodeId : (socketList.find((s) => s.slot === r.slot)?.nodeId ?? null));
+  const socketOf = (r: Row) => (r.needs === "socket" ? r.nodeId : (socketList.find((s) => s.slot === r.slot)?.nodeId ?? null));
   const viewerNode = $derived.by(() => {
     const r = viewer && rows.find((row) => row.key === viewer!.key);
     return r ? socketOf(r) : null;
@@ -304,7 +304,14 @@
       const cached = keep ? undefined : traderSession.get(sessionScope(), sessionKey());
       rows = r.rows.map((row) => {
         const prev = keep ? old.get(row.key) : cached?.rows[row.key];
-        const nodeId = prev?.nodeId != null && r.sockets.some((s) => s.nodeId === prev.nodeId) ? prev.nodeId : (r.sockets[0]?.nodeId ?? null);
+        const nodeId =
+          prev?.nodeId != null && r.sockets.some((s) => s.nodeId === prev.nodeId)
+            ? prev.nodeId
+            : (row.defaultNodeId ?? r.sockets[0]?.nodeId ?? null);
+        const ringSlot =
+          prev?.ringSlot != null && r.rings.some((rg) => rg.slot === prev.ringSlot)
+            ? prev.ringSlot
+            : (row.defaultRingSlot ?? r.rings[0]?.slot ?? null);
         return {
           url: "",
           error: null,
@@ -321,8 +328,8 @@
           blocked: [],
           ...prev,
           ...row,
-          nodeId: row.special ? nodeId : null,
-          ringSlot: row.needs === "ring" ? (prev?.ringSlot ?? r.rings[0]?.slot ?? null) : null,
+          nodeId: row.needs === "socket" ? nodeId : null,
+          ringSlot: row.needs === "ring" ? ringSlot : null,
         };
       });
       if (!keep && cached) {
@@ -1062,7 +1069,7 @@
               <select class="select sm iname" value={r.ringSlot ?? ""} onchange={(e) => patch(r.key, { ringSlot: (e.target as HTMLSelectElement).value })}>
                 {#each ringList as ring (ring.slot)}<option value={ring.slot}>{ring.label}</option>{/each}
               </select>
-            {:else if r.special}
+            {:else if r.needs === "socket"}
               <select
                 class="select sm iname"
                 value={r.nodeId ?? ""}
@@ -1071,6 +1078,8 @@
               >
                 {#each socketList as socket (socket.nodeId)}<option value={socket.nodeId}>{socket.label}</option>{/each}
               </select>
+            {:else if r.special}
+              <span class="iname"></span>
             {:else}
               <span class="iname" style:color={rarityColor[r.itemRarity ?? ""] ?? "var(--fg-2)"}>{r.itemName ?? m.trader_empty_slot()}</span>
             {/if}
