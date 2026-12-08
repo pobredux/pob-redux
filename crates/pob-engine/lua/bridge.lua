@@ -9163,13 +9163,11 @@ M.import_game_build = function(p)
 	end
 	-- class and ascendancy: explicit metadata wins; an imported ascendancy
 	-- node pins both; otherwise BFS the imported set from each class start.
-	-- Twin classes share a start node, so ties prefer PoE2-native classes
-	-- over the legacy scaffolding classes still present in the tree data.
+	-- Twin classes share a start node; a tie goes to a class with ascendancies, then the lower id.
 	-- How many imported nodes each class start can reach through the imported
 	-- set. PoB deallocates anything not connected to the chosen start, so the
 	-- class must match the tree even when the metadata says otherwise.
-	local legacy = { Ranger = true, Duelist = true, Templar = true, Marauder = true, Shadow = true, Scion = true, Six = true }
-	local reach, bestCid, bestReach, bestLegacy = {}, nil, -1, true
+	local reach, score, bestCid, bestReach = {}, {}, nil, -1
 	local cids = {}
 	for cid in pairs(spec.tree.classes) do
 		if type(cid) == "number" then cids[#cids + 1] = cid end
@@ -9191,9 +9189,13 @@ M.import_game_build = function(p)
 				end
 			end
 			reach[cid] = reached
-			local isLegacy = legacy[class.name] or false
-			if reached > bestReach or (reached == bestReach and bestLegacy and not isLegacy) then
-				bestReach, bestLegacy, bestCid = reached, isLegacy, cid
+			local playable = false
+			for ascId in pairs(class.classes or {}) do
+				if ascId ~= 0 then playable = true break end
+			end
+			score[cid] = reached * 2 + (playable and 1 or 0)
+			if not bestCid or score[cid] > score[bestCid] then
+				bestReach, bestCid = reached, cid
 			end
 		end
 	end
@@ -9205,11 +9207,13 @@ M.import_game_build = function(p)
 	local classId, ascendClassId, classSource = nil, 0, nil
 	local wantedAscend = dat.ascendancy or dat.ascendancy_class
 	if type(wantedAscend) == "string" then
-		-- display name ("Gemling Legionnaire") or the game's internal id ("Mercenary3")
+		-- display name ("Gemling Legionnaire"), the game's internal id ("Mercenary3") or a class name ("Ranger")
 		local m = (spec.tree.ascendNameMap and spec.tree.ascendNameMap[wantedAscend])
 			or (spec.tree.internalAscendNameMap and spec.tree.internalAscendNameMap[wantedAscend])
 		if m and m.classId and m.ascendClassId then
 			classId, ascendClassId, classSource = m.classId, m.ascendClassId, '"ascendancy" ' .. wantedAscend
+		elseif spec.tree.classNameMap and spec.tree.classNameMap[wantedAscend] then
+			classId, classSource = spec.tree.classNameMap[wantedAscend], '"ascendancy" ' .. wantedAscend
 		else
 			problems[#problems + 1] = '"ascendancy": unknown ascendancy ' .. wantedAscend .. " (inferred from the tree instead)"
 		end
@@ -9237,6 +9241,20 @@ M.import_game_build = function(p)
 		classId, ascendClassId = bestCid, 0
 	end
 	classId = classId or bestCid or build.classId or 0
+	if not classSource and classId == bestCid and #hashList > 0 then
+		local twins = {}
+		for _, cid in ipairs(cids) do
+			if cid ~= bestCid and score[cid] == score[bestCid]
+				and spec.tree.classes[cid].startNodeId == spec.tree.classes[bestCid].startNodeId then
+				twins[#twins + 1] = className(cid)
+			end
+		end
+		if #twins > 0 then
+			problems[#problems + 1] = string.format(
+				"the file names no ascendancy and %s shares its start with %s, so it was imported as %s; change the class if the build is %s",
+				className(bestCid), table.concat(twins, " and "), className(bestCid), table.concat(twins, " or "))
+		end
+	end
 	spec:ImportFromNodeList(nil, classId, ascendClassId, 0, hashList, weaponSets, {}, {}, latestTreeVersion)
 	spec:AddUndoState()
 	-- PoB prunes nodes it cannot connect to the class start; report rather

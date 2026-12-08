@@ -46,7 +46,7 @@
   const hasRing3 = $derived(body.some((slot) => slot.slot === "Ring 3"));
   const blockedCharms = $derived(
     useFrame && game === "poe2"
-      ? (["Charm 1", "Charm 2", "Charm 3"] as const).filter((name) => !body.some((slot) => slot.slot === name))
+      ? Object.keys(panel.slots).filter((name) => name.startsWith("Charm ") && !body.some((slot) => slot.slot === name))
       : [],
   );
   const isLimb = (slot: SlotInfo) => /^(Arm|Leg) [12]$/.test(slot.slot);
@@ -54,11 +54,13 @@
   const extras = $derived.by(() => {
     const other = visible.filter((slot) => (useFrame ? !panelRect(game, slot.slot) : !areaOf(slot)) && !isLimb(slot));
     if (game !== "poe2") return other;
-    const order = ["Flask 1", "Charm 1", "Charm 2", "Charm 3", "Flask 2"];
-    return other.sort((a, b) => {
-      const rank = (slot: string) => order.includes(slot) ? order.indexOf(slot) : order.length;
-      return rank(a.slot) - rank(b.slot);
-    });
+    const rank = (slot: string) => {
+      if (slot === "Flask 1") return 0;
+      const charm = /^Charm (\d+)$/.exec(slot);
+      if (charm) return Number(charm[1]);
+      return slot === "Flask 2" ? 99 : 100;
+    };
+    return other.sort((a, b) => rank(a.slot) - rank(b.slot));
   });
   const rectStyle = (rect: PanelRect) =>
     `left:${(rect.x / panel.width) * 100}%;top:${(rect.y / panel.height) * 100}%;width:${(rect.w / panel.width) * 100}%;height:${(rect.h / panel.height) * 100}%`;

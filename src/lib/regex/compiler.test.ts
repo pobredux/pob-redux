@@ -331,6 +331,16 @@ describe("resolveItemClassName", () => {
     assert.equal(resolveItemClassName({ ...pool, itemClass: "One Handed Axe" }), "One Hand Axes");
     assert.equal(resolveItemClassName({ ...pool, itemClass: "Focus" }), "Foci");
     assert.equal(resolveItemClassName({ ...pool, itemClass: "Flask", itemType: "Life Flask" }), "Life Flasks");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "TrapTool", baseName: "Dart Trap" }), "Traps");
+  });
+
+  test("splits PoE2 shields by base name", () => {
+    const pool = { ...makeBootsPool(), itemClass: "Shield" };
+    assert.equal(resolveItemClassName({ ...pool, baseName: "Iron Buckler" }), "Bucklers");
+    assert.equal(resolveItemClassName({ ...pool, baseName: "Braced Tower Shield" }), "Tower Shields");
+    assert.equal(resolveItemClassName({ ...pool, baseName: "Omen Crest Shield" }), "Crest Shields");
+    assert.equal(resolveItemClassName({ ...pool, baseName: "Grand Targe" }), "Targes");
+    assert.equal(resolveItemClassName({ ...pool, game: "poe1", baseName: "Pine Buckler" }), "Shields");
   });
 });
 

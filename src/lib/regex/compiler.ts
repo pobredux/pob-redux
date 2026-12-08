@@ -91,6 +91,7 @@ const ITEM_CLASS_BY_BASE_TYPE: Record<string, string> = {
   Staff: "Staves",
   Talisman: "Talismans",
   Tincture: "Tinctures",
+  TrapTool: "Traps",
   "Two Hand Axe": "Two Hand Axes",
   "Two Handed Axe": "Two Hand Axes",
   "Two Hand Mace": "Two Hand Maces",
@@ -112,6 +113,16 @@ export function resolveItemClassName(pool: ItemRegexPool): string {
   }
   if (pool.itemClass === "Staff" && pool.itemType.toLowerCase().includes("warstaff")) {
     return "Warstaves";
+  }
+  if (pool.game === "poe2" && pool.itemClass === "Shield") {
+    const base = pool.baseName.toLowerCase();
+    if (base.endsWith("buckler")) return "Bucklers";
+    if (base.endsWith("tower shield")) return "Tower Shields";
+    if (base.endsWith("crest shield")) return "Crest Shields";
+    if (base.endsWith("targe")) return "Targes";
+  }
+  if (pool.itemClass === "Transcendent Limb") {
+    return pool.baseName.endsWith("Leg") ? "Transcendent Leg" : "Transcendent Arm";
   }
   return ITEM_CLASS_BY_BASE_TYPE[pool.itemClass] ?? pool.itemClass;
 }
