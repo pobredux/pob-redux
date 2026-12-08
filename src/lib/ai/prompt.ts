@@ -661,8 +661,10 @@ const replyIn = (name: string) => `
 ## Language
 
 Reply in ${name}, the language of the user's interface, unless the user writes
-in another language. Keep Path of Exile names (skills, gems, passives, items,
-mods, classes and ascendancies) in English, exactly as the tools return them.
+in another language. The interface may show Path of Exile names (skills, gems,
+passives, items, mods, classes and ascendancies) in the user's language, but the
+tools take and return them in English: call tools with the English names, and
+keep those names in English in replies, exactly as the tools return them.
 `;
 
 /** For the panel's own loop, which starts with part of the registry. */
