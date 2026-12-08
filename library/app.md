@@ -301,7 +301,11 @@ jewel socket row shows where that socket sits on your tree.
 - **Audio**: **Speech input** (voice input on this computer with a choice of Whisper speech models
   and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
-  aloud** (**Read answers aloud** with a downloadable Phonon voice, voice picker and test button).
+  aloud** (**Read answers aloud** and a **Speech engine**: **Phonon (English)**, a downloadable
+  English voice with a voice picker, or **Speech server**, a text-to-speech server the user runs,
+  such as VoxCPM2 with vLLM-Omni or llama.cpp-omni, for answers in other languages. A speech server
+  has an address and model name, an optional voice sample WAV with its transcript so every answer
+  uses one voice, and a test button. With a speech server, answers are sent to that address).
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
   show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
@@ -334,7 +338,8 @@ Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphon
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
-is on, and each reply has a read-aloud button once the Phonon voice is downloaded.
+is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
+voice is downloaded, or a speech server address is set.
 
 ## Trade
 

@@ -4,6 +4,7 @@ import { chat } from "$lib/state/chat.svelte";
 import { voice, vocabulary } from "$lib/state/voice.svelte";
 import { IS_ASSISTANT_WINDOW, IS_MAIN_WINDOW } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
+import { locale } from "$lib/state/locale.svelte";
 
 const KEY = "pob-redux:handsfree";
 
@@ -78,15 +79,19 @@ export function speakable(md: string, respell = true): string {
   return t;
 }
 
-const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox|r[eiı]\s?d[aeiıuü]k?[sx])\b[\s,.!?:-]*/iu;
+const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox)\b[\s,.!?:-]*/iu;
+// Whisper may spell "Redux" phonetically when it transcribes another language ("Ridaks", "Redüks").
+// These also match English words such as "Redis", so only non-English interfaces use them.
+const WAKE_PHONETIC = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox|r[eiı]\s?d[aeiıuü]k?[sx])\b[\s,.!?:-]*/iu;
 
 /** The capture starts 1.5 s before the trigger, so a real call is transcribed with the wake phrase first. */
-export function splitWake(text: string): { heard: boolean; question: string } {
+export function splitWake(text: string, phonetic = false): { heard: boolean; question: string } {
+  const wake = phonetic ? WAKE_PHONETIC : WAKE;
   let rest = text.trim();
   let heard = false;
-  while (WAKE.test(rest)) {
+  while (wake.test(rest)) {
     heard = true;
-    rest = rest.replace(WAKE, "").trim();
+    rest = rest.replace(wake, "").trim();
   }
   return { heard, question: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
@@ -331,7 +336,7 @@ class HandsFree {
     voice.phase = "transcribing";
     voice.level = 0;
     try {
-      const { heard, question: text } = splitWake(await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` }));
+      const { heard, question: text } = splitWake(await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` }), !locale.current.toLowerCase().startsWith("en"));
       voice.phase = "idle";
       voice.wake = false;
       if (!heard) {

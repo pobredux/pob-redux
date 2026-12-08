@@ -339,8 +339,10 @@ fn sentences(text: &str) -> Vec<String> {
     let mut chars = text.chars().peekable();
     while let Some(c) = chars.next() {
         cur.push(c);
-        let end = matches!(c, '.' | '!' | '?' | '…') && chars.peek().is_none_or(|n| n.is_whitespace());
-        if end && cur.trim().chars().count() >= 40 {
+        // Chinese and Japanese end a sentence without a space, and carry more per character.
+        let cjk = matches!(c, '。' | '！' | '？');
+        let end = cjk || (matches!(c, '.' | '!' | '?' | '…') && chars.peek().is_none_or(|n| n.is_whitespace()));
+        if end && cur.trim().chars().count() >= if cjk { 12 } else { 40 } {
             out.push(cur.trim().to_string());
             cur.clear();
         }
@@ -466,7 +468,20 @@ fn speak_server(text: &str, server: &SpeechServer, id: u64) -> Result<(), String
             break;
         }
         let body = speech_request(&server.model, &sentence, reference.as_deref(), reference_text);
-        let (samples, in_rate) = runtime.block_on(fetch_speech(&client, url, &body))?;
+        // Stop must not wait for the server: while a request is open the queued sentence keeps
+        // playing, and the wake word would hear it once SPEAKING is cleared.
+        let fetch = fetch_speech(&client, url, &body);
+        let got = runtime.block_on(async {
+            tokio::pin!(fetch);
+            loop {
+                tokio::select! {
+                    r = &mut fetch => break Some(r),
+                    _ = tokio::time::sleep(Duration::from_millis(50)) => if !live() { break None },
+                }
+            }
+        });
+        let Some(got) = got else { break };
+        let (samples, in_rate) = got?;
         if !live() {
             break;
         }
@@ -546,6 +561,14 @@ mod tests {
         assert_eq!(clone["ref_audio"], "data:audio/wav;base64,UklGRg==");
         assert_eq!(clone["reference_audio"], "UklGRg==");
         assert_eq!(clone["ref_text"], "Bir iki.");
+    }
+
+    #[test]
+    fn splits_chinese_and_japanese_sentences() {
+        let zh = "你的火焰抗性是百分之五十，比上限低二十五点，建议在腰带和戒指上补足抗性。你的生命值对于这个等级来说偏低，请在装备上增加生命，并检查护甲和闪避的平衡。";
+        assert_eq!(sentences(zh).len(), 2);
+        let ja = "火耐性は50%で、上限より25ポイント低いので、ベルトと指輪で耐性を補ってください。このレベルではライフが低めなので、装備でライフを増やし、アーマーと回避のバランスも確認してください。";
+        assert_eq!(sentences(ja).len(), 2);
     }
 
     #[test]
