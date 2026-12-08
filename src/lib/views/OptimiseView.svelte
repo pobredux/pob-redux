@@ -21,6 +21,8 @@
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { gemErrorText, groupLabel, healthFix, healthMessage, optimiserNote, optimiserReason, unsupportedText } from "$lib/engine-text";
+  import { slotLabel } from "$lib/pob-labels";
   import { formatNumber } from "$lib/i18n/format";
 
   let summary = $state<BuildSummary | null>(null);
@@ -311,8 +313,8 @@
           <div class="finding">
             <span class="sev {sevClass[f.severity]}" role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
             <div class="ftext">
-              <div>{sentence(stripPobText(f.message))}</div>
-              {#if f.fix}<div class="dim small">{f.fix}</div>{/if}
+              <div>{sentence(healthMessage(stripPobText(f.message)))}</div>
+              {#if f.fix}<div class="dim small">{healthFix(f.fix)}</div>{/if}
             </div>
           </div>
         {/each}
@@ -459,7 +461,7 @@
               <button class="btn sm" onclick={() => (opt.cancel = true)}>{m.common_stop()}</button>
               <span class="prog">
                 <span class="bar"><span class="fill" style:width={opt.progress && opt.progress.total ? `${(100 * opt.progress.done) / opt.progress.total}%` : "0%"}></span></span>
-                <span class="dim small">{opt.progress?.note ?? m.opt_starting()}</span>
+                <span class="dim small">{opt.progress?.note ? optimiserNote(opt.progress.note) : m.opt_starting()}</span>
               </span>
             {:else}
               <button class="btn sm primary" onclick={() => opt.run(summary)} disabled={!build.loaded || opt.chosen.size === 0} title={m.opt_run_title()}>{m.opt_run({ count: opt.chosen.size })}</button>
@@ -541,7 +543,7 @@
               </div>
             {/each}
             {#each opt.result.skipped as s}
-              <div class="dim small pad">{s.slot}: {s.reason}</div>
+              <div class="dim small pad">{slotLabel(s.slot)}: {optimiserReason(s.reason)}</div>
             {/each}
           </div>
         {/if}
@@ -583,7 +585,7 @@
                           class="chip"
                           class:locked={locked}
                           disabled={opt.skillRunning}
-                          title={gem.errMsg ?? m.opt_skill_locks_hint()}
+                          title={gem.errMsg ? gemErrorText(gem.errMsg) : m.opt_skill_locks_hint()}
                           onclick={() => opt.toggleSkillLock(g.index, gem.index)}
                         >
                           {#if gem.errMsg}<span class="sev warn inline-sev" aria-hidden="true"></span>{/if}
@@ -660,7 +662,7 @@
               <button class="btn sm" onclick={() => (opt.skillCancel = true)}>{m.common_stop()}</button>
               <span class="prog">
                 <span class="bar"><span class="fill" style:width={opt.skillProgress && opt.skillProgress.total ? `${(100 * opt.skillProgress.done) / opt.skillProgress.total}%` : "0%"}></span></span>
-                <span class="dim small">{opt.skillProgress?.note ?? m.opt_starting()}</span>
+                <span class="dim small">{opt.skillProgress?.note ? optimiserNote(opt.skillProgress.note) : m.opt_starting()}</span>
               </span>
             {:else}
               <button class="btn sm primary" onclick={() => opt.runSkills(summary)} disabled={!build.loaded || opt.skillGroups.size === 0}>
@@ -722,7 +724,7 @@
                         <span class="tag">{game.isPoe2 ? m.opt_skill_pool_lineage() : m.opt_skill_pool_exceptional()}</span>
                       {/if}
                       {#if swap.fromUnsupported}
-                        <span class="tag warn" title={swap.fromUnsupported}>{m.opt_skill_unsupported()}</span>
+                        <span class="tag warn" title={unsupportedText(swap.fromUnsupported)}>{m.opt_skill_unsupported()}</span>
                       {/if}
                       <span class="pacts">
                         <button class="btn sm" onclick={() => opt.applySkillSwap(swap)} disabled={build.busy > 0 || opt.skillApplied.has(swap.id)}>
@@ -801,7 +803,7 @@
             {/each}
 
             {#each opt.skillResult.skipped as s}
-              <div class="dim small pad">{stripPobText(s.label)}: {s.reason}</div>
+              <div class="dim small pad">{groupLabel(stripPobText(s.label))}: {optimiserReason(s.reason)}</div>
             {/each}
           </div>
         {/if}

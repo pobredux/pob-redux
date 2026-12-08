@@ -7,6 +7,7 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { buffLines, modLines, words } from "$lib/party-text";
   import { m } from "$lib/paraglide/messages";
+  import { partySourceText } from "$lib/engine-text";
 
   let party = $state<PartyState | null>(null);
   let importText = $state("");
@@ -70,6 +71,8 @@
 
   function sourceName(s: EffectSource): string {
     if (!s.source) return "—";
+    const fallback = partySourceText(s.source);
+    if (fallback !== s.source) return fallback;
     if (s.origin === "tree") return gameLocale.passive(s.source);
     if (s.origin === "item") return gameLocale.itemName(s.source, "UNIQUE");
     if (s.origin === "skill") return gameLocale.gem(s.source);
@@ -281,7 +284,7 @@
                   {:else if b.kind === "enemyMods"}
                     {#each enemyModGroups as [source, mods] (source)}
                       <div class="buff">
-                        {#if source}<div class="bname">{source}</div>{/if}
+                        {#if source}<div class="bname">{partySourceText(source)}</div>{/if}
                         {#each modLines(mods) as text, i (i)}<div class="bline">{text}</div>{/each}
                       </div>
                     {/each}

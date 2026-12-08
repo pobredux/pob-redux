@@ -8,6 +8,7 @@
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { listedLabel } from "$lib/engine-text";
 
   let {
     target,
@@ -193,7 +194,7 @@
             <label class="fld">
               <span class="label">{m.buy_listed()}</span>
               <select class="select sm" bind:value={listed}>
-                {#each info.listed as l, i}<option value={i + 1}>{l}</option>{/each}
+                {#each info.listed as l, i}<option value={i + 1}>{listedLabel(l)}</option>{/each}
               </select>
             </label>
           {/if}

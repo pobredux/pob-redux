@@ -19,6 +19,7 @@
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { stripPobText } from "$lib/pobtext";
+  import { treeBlockedText } from "$lib/engine-text";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import { classColours } from "$lib/class-colours";
@@ -2247,7 +2248,7 @@
             hoverPath = new Set(r.blocked ? [] : r.path);
             hoverDep = new Set(r.blocked ? [] : r.depends);
             hoverCost = r.cost ?? null;
-            hoverBlocked = r.blocked;
+            hoverBlocked = r.blocked ? treeBlockedText(r.blocked) : null;
             invalidate();
           }
         } catch {
@@ -2349,7 +2350,7 @@
     hoverPath = new Set();
     hoverDep = new Set();
     const r = await build.clickNode(n.id, { weaponSet: wsMode });
-    if (r?.blocked) build.say(r.blocked);
+    if (r?.blocked) build.say(treeBlockedText(r.blocked));
     else if (r?.needsAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
     else if (r?.needsMastery) masteryMenu = { id: n.id, name: r.name ?? n.name, x: mouse.x, y: mouse.y, effects: r.effects ?? [], selected: r.selected ?? null };
     else if (r?.needsConfirm === "class_change") classConfirm = { id: n.id, className: r.className ?? "?", ascendClassName: r.ascendClassName ?? null };
