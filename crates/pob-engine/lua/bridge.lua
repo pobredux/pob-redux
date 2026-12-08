@@ -1772,7 +1772,7 @@ M.get_tree_state = function()
 				title = opt(jewel.title),
 				baseName = opt(jewel.baseName),
 				rarity = opt(jewel.rarity),
-				radiusIndex = opt(jewel.jewelRadiusIndex),
+				radiusIndex = opt(spec.GetJewelRadiusIndex and spec:GetJewelRadiusIndex(jewel) or jewel.jewelRadiusIndex),
 				radiusLabel = opt(jewel.jewelRadiusLabel),
 				-- Timeless-style jewels: which legion's ring pair to draw.
 				conqueror = opt(jewel.jewelData and jewel.jewelData.conqueredBy and jewel.jewelData.conqueredBy.conqueror and jewel.jewelData.conqueredBy.conqueror.type),
