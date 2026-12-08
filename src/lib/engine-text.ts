@@ -83,6 +83,11 @@ const RESIST_PARTS = [
 const FROM = [
   rule("item {name} ({slot})", (p) => m.engine_from_item({ name: p.name, slot: slotLabel(p.slot) })),
   rule("gem {name} {level:n}", (p) => m.engine_from_gem({ name: p.name, level: p.level })),
+  rule("lineage support {name} (group {group:n})", (p) => m.engine_from_lineage({ name: p.name, group: p.group })),
+  rule("skill {name} (tier {tier:n}, group {group:n})", (p) => m.engine_from_skill_tier({ name: p.name, tier: p.tier, group: p.group })),
+  rule("support {name} (tier {tier:n}, group {group:n})", (p) => m.engine_from_support_tier({ name: p.name, tier: p.tier, group: p.group })),
+  rule("skill {name} {level:n} (group {group:n})", (p) => m.engine_from_skill_level({ name: p.name, level: p.level, group: p.group })),
+  rule("support {name} {level:n} (group {group:n})", (p) => m.engine_from_support_level({ name: p.name, level: p.level, group: p.group })),
   rule("{count:n} {attr} support gems (5 each, one shared source)", (p) => m.engine_from_support_gems({ count: p.count, attr: attr(p.attr) })),
 ];
 
@@ -169,6 +174,15 @@ const HEALTH = [
   rule("{spent:n} passive points spent but at level {level:n} the maximum is {max:n}", (p) => m.engine_points_over({ spent: p.spent, level: p.level, max: p.max })),
   rule("{spent:n} of {available:n} available passive points spent", (p) => m.engine_points_unspent({ spent: p.spent, available: p.available })),
   rule("no ascendancy chosen", () => m.engine_no_ascendancy()),
+  rule("ascendancy ({name}, {points:n} point(s)) is not obtainable at level {level:n}", (p) =>
+    m.engine_ascendancy_unobtainable({ name: p.name === "chosen" ? m.engine_ascendancy_chosen() : p.name, points: p.points, level: p.level }),
+  ),
+  rule("{used:n} ascendancy points allocated, but level {level:n} expects at most {max:n}", (p) =>
+    m.engine_ascendancy_over({ used: p.used, level: p.level, max: p.max }),
+  ),
+  rule("{skill} has {count:n} supports at level {level:n} (base sockets: {base:n}; Lesser Jeweller's Orbs drop around Act 3 / level 25+)", (p) =>
+    m.engine_supports_at_level({ skill: p.skill, count: p.count, level: p.level, base: p.base }),
+  ),
   rule("{used:n} of {expected:n} expected ascendancy points allocated (level {level:n})", (p) => m.engine_ascendancy_points({ used: p.used, expected: p.expected, level: p.level })),
   rule("main skill {skill} has {count:n} support(s) (expected {target:n}+ at level {level:n})", (p) => m.engine_supports_poe2({ skill: p.skill, count: p.count, target: p.target, level: p.level })),
   rule("main skill {skill} has {count:n} effective support(s)", (p) => m.engine_supports_poe1({ skill: p.skill, count: p.count })),
@@ -210,6 +224,11 @@ const FIXES: Record<string, () => string> = {
   "Either the level is unset or the tree is over budget. Call set_level if the level is wrong.": m.engine_fix_points_over,
   "Unspent points.": m.engine_fix_points_unspent,
   "Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.": m.engine_fix_ascendancy,
+  "The first Trial of the Sekhemas unlocks in Act 2 around level 22. Clear the ascendancy or raise the character level.": m.engine_fix_trial_poe2,
+  "The Normal Labyrinth unlocks in Act 3 around level 33. Clear the ascendancy or raise the character level.": m.engine_fix_lab_poe1,
+  "Lower ascendancy points to match the trials/labyrinths available at this level, or raise character level.": m.engine_fix_ascendancy_over,
+  "Trim to 2 supports per skill for Act 1\u20132, or note that extra sockets require traded Jeweller's Orbs.": m.engine_fix_supports_early,
+  "Replace with an item or gem obtainable at this level (list_gems, list_valid_supports, list_bases), run set_gem_levels, or call set_level if planned for a higher level.": m.engine_fix_over_level,
   "Published builds scale supports with Jeweller's Orbs through the campaign and run 4-5 in endgame. Call list_valid_supports for the legal options.": m.engine_fix_supports_poe2,
   "246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.": m.engine_fix_supports_poe1,
   "Replace it with a support from list_valid_supports for that group.": m.engine_fix_dead_support,
