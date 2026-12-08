@@ -54,6 +54,9 @@ const intents: [string, string][] = [
   ["find a timeless jewel seed", "search_timeless_seeds"],
   ["set the imbued support on my body armour", "set_imbued_support"],
   ["fix the socket colours on this item", "optimise_sockets"],
+  ["what gear and skills does my mercenary have", "get_mercenary"],
+  ["give my mercenary a skill", "add_mercenary_gem"],
+  ["equip an item on my mercenary", "equip_mercenary_item"],
 ];
 for (const [query, want] of intents) {
   if (!defs.some((d) => d.name === want) && !CORE.has(want)) continue;

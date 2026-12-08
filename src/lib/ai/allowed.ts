@@ -45,6 +45,7 @@ export const ALLOWED = new Set([
   "suggest_cluster_jewels",
   "list_timeless_options",
   "search_timeless_seeds",
+  "get_mercenary",
   "list_bases",
   "list_affixes",
   "weighted_trade_link",
@@ -78,6 +79,9 @@ export const ALLOWED = new Set([
   "unequip_item",
   "set_flask_active",
   "apply_cluster_jewel",
+  "set_mercenary",
+  "equip_mercenary_item",
+  "add_mercenary_gem",
   "rollback",
   // Replaces the tree and gear, but the reply's checkpoint undoes it like any other write.
   "sync_character",

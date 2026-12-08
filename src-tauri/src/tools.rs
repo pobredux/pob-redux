@@ -808,7 +808,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
 const POE1_TEXT: &[(&str, &str)] = &[
     ("load_build", "Open a build in the app, replacing the one that is open. `source` may be a PoB share code, a pobb.in / Maxroll / Mobalytics / poe.ninja / Pastebin / Rentry link (a Mobalytics build page loads the PoB code its author attached), a local path to a .xml build, or raw PoB build XML."),
     ("sanity_check", "Review the open build and return ranked findings, each with `severity` (high/medium/low), `area`, `message` and a suggested `fix`. Respects build mechanics from PoB's resolved calculations: damage-taken-as conversions (e.g. Sublime Vision, Tempered by War, Divine Flesh, Mahuxotl's Machination), ignored or overridden resistances (Doryani's Prototype, Veil of the Night), lowered max-res caps (Transcendence, Replica Loreweave), Chaos Inoculation, Mind Over Matter, Eldritch Battery, Ward, The Traitor, Micro-Distillery Belt, pseudo-link Elder/Shaper/Essence items, dual-skill setups (e.g. Righteous Fire + Fire Trap), Righteous Fire net regen sustain, and Crystallised Omniscience. Covers resistances, passive and level-gated ascendancy points, effective supports on the main skill, reservation and skill cost warnings, usable flask slots, pantheon gods, defensive pools, movement speed, unmet attribute or Omniscience requirements, dead reduced-attribute-requirement rare affixes, and active gem errors. Run it again after a change: it is the cheapest check that the change did not break something else. An empty list is not proof the build is sound, and a finding is about numbers only: it cannot see how skills interact in play."),
-    ("build_summary", "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill as `skills` (group index, skill, `press` = active/persistent/trigger/granted, support count, enabled, main, `grantedBy` for an item's skill and `duplicateOf` pointing at a socketed copy); a link can hold several skills and each is listed. `persistent` means it reserves mana or life (auras, heralds, golems, spectres, stances); `trigger` means a trigger support, a skill or an item fires it. Also: how many skills need a keypress (`activeSkills`), passive points used against the budget available at that level, ascendancy points, life, energy shield, mana, mana and life reservation (`manaReserved`, `manaReservedPercent`, `manaUnreserved` and the life equivalents), flasks equipped and active, bandit and pantheon gods, resistances, attributes, `requirements` (per attribute: need, have, met, and the item or gem that sets it; the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter. Follow keystoneRules before recommending a line. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build."),
+    ("build_summary", "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill as `skills` (group index, skill, `press` = active/persistent/trigger/granted/mercenary, support count, enabled, main, `grantedBy` for an item's skill and `duplicateOf` pointing at a socketed copy); a link can hold several skills and each is listed. `persistent` means it reserves mana or life (auras, heralds, golems, spectres, stances); `trigger` means a trigger support, a skill or an item fires it; `mercenary` means the Mercenary uses it (get_mercenary). Also: how many skills need a keypress (`activeSkills`), passive points used against the budget available at that level, ascendancy points, life, energy shield, mana, mana and life reservation (`manaReserved`, `manaReservedPercent`, `manaUnreserved` and the life equivalents), flasks equipped and active, bandit and pantheon gods, resistances, attributes, `requirements` (per attribute: need, have, met, and the item or gem that sets it; the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter. Follow keystoneRules before recommending a line. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build."),
     ("get_tree_state", "Allocated passive nodes of the active tree: node ids, class ids, and node overrides, plus the point accounting — points used, ascendancy points, jewel sockets, and the budget available at the character's level. The budget is a range because quest points depend on campaign progress rather than level. Use node_info for details on any id."),
     ("path_plan", "Plan a route from the allocated tree to a node, preferring intermediate nodes that serve an objective. `objective` is \"short\" (fewest points, the default), \"defence\", \"damage\", \"speed\", \"attributes\", or any stat substring such as \"mana\". `max_extra` permits that many points beyond the shortest route when they buy more of the objective — 3 to 5 is usually where a route starts picking up real nodes. Changes nothing; pass the returned node ids to alloc_path."),
     ("node_path_cost", "How many points allocating a node would cost from the current tree, and the path PoB would take. Does not allocate."),
@@ -935,6 +935,72 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         destructive: false,
         idempotent: false,
         open_world: true,
+        slow: false,
+    });
+    defs.push(ToolDef {
+        name: "get_mercenary",
+        description: "The Mercenary the build hires with Order: To me! (from the Luminary's Noble Blood or the gem). `available` is false when the build has no Order: To me!. Gives its `type` (which decides the skills it can use) and the `types` to choose from, its `level`, and the item set it wears (`sharesItemSet` true means the character's own set, PoB's default). `slots` lists its gear: the item in each, `ignored` when it may not use that item, and `options`, the item ids from list_items it can wear there. Also gives `uniqueSlots` (where it may wear uniques), the `skills` its type can use, its skill `groups` (socket groups that get_skills marks `mercenary`, with their supports and `supportOptions`), PoB's Mercenary `warnings`, and `stats`: its own life, resistances and DPS, only while one of its skills is the main skill.".into(),
+        schema: none(),
+        output_schema: None,
+        read_only: true,
+        destructive: false,
+        idempotent: false,
+        open_world: false,
+        slow: false,
+    });
+    defs.push(ToolDef {
+        name: "set_mercenary",
+        description: "Set up the Mercenary. `hire` adds Order: To me! when the build has none. `type` takes a name from get_mercenary's `types`. `item_set_id` points it at a gear set from list_item_sets, and `new_item_set` gives it a new empty gear set with that title. It wears the character's gear until it has a set of its own. Returns the Mercenary as get_mercenary does.".into(),
+        schema: obj(
+            json!({
+                "hire": prop("boolean", "Add Order: To me! if the build has none"),
+                "type": prop("string", "Mercenary type name, or an empty string for none"),
+                "level": prop("integer", "Mercenary level, 1 to 100, or 0 for PoB's default"),
+                "item_set_id": prop("integer", "Item set id from list_item_sets"),
+                "new_item_set": prop("string", "Title of a new empty item set for the Mercenary"),
+            }),
+            &[],
+        ),
+        output_schema: Some(write_output()),
+        read_only: false,
+        destructive: false,
+        idempotent: false,
+        open_world: false,
+        slow: false,
+    });
+    defs.push(ToolDef {
+        name: "equip_mercenary_item",
+        description: "Put an item in one of the Mercenary's gear slots from get_mercenary. Pass `item_id` for an item the build owns that the character does not wear (the slot's `options`), `item_text` for a new item, or item_id 0 to empty the slot. Needs the Mercenary's own item set (set_mercenary new_item_set). It wears a unique only in `uniqueSlots`.".into(),
+        schema: obj(
+            json!({
+                "slot": prop("string", "Slot name from get_mercenary's slots"),
+                "item_id": prop("integer", "Item id from list_items, or 0 to empty the slot"),
+                "item_text": prop("string", "Item text, as in-game Ctrl+C"),
+            }),
+            &["slot"],
+        ),
+        output_schema: Some(write_output()),
+        read_only: false,
+        destructive: false,
+        idempotent: true,
+        open_world: false,
+        slow: false,
+    });
+    defs.push(ToolDef {
+        name: "add_mercenary_gem",
+        description: "Give the Mercenary a skill, or a support for one of its skills. Without `group_index`, `gem` is a skill from get_mercenary's `skills` and becomes a new Mercenary group; set the type first. With `group_index`, `gem` is a support from that group's `supportOptions`; a Lesser, plain or Greater version replaces the one the skill has. remove_gem and remove_socket_group take gems and groups away, set_socket_group turns a group off, and set_main_skill on a Mercenary group shows its stats.".into(),
+        schema: obj(
+            json!({
+                "gem": prop("string", "Skill or support name or gem id from get_mercenary"),
+                "group_index": prop("integer", "1-based index of a Mercenary group, to add a support"),
+            }),
+            &["gem"],
+        ),
+        output_schema: Some(write_output()),
+        read_only: false,
+        destructive: false,
+        idempotent: false,
+        open_world: false,
         slow: false,
     });
     for d in defs.iter_mut() {
@@ -1222,6 +1288,30 @@ fn lean_tree(mut state: Value) -> Value {
 fn lean_slots(mut v: Value) -> Value {
     if let Some(Value::Array(slots)) = v.get_mut("slots") {
         slots.retain(|s| s.get("shown").and_then(Value::as_bool) != Some(false));
+    }
+    v
+}
+
+fn lean_mercenary(mut v: Value) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        if let Some(Value::Array(types)) = o.remove("types") {
+            let current = o.get("type").and_then(Value::as_str).map(str::to_string);
+            if let Some(name) = types.iter().find(|t| t.get("id").and_then(Value::as_str) == current.as_deref()).and_then(|t| t.get("name").cloned()) {
+                o.insert("type".into(), name);
+            }
+            o.insert("types".into(), types.iter().filter_map(|t| t.get("name").cloned()).collect());
+        }
+        if let Some(Value::Array(slots)) = o.get_mut("slots") {
+            slots.retain(|s| s.get("shown").and_then(Value::as_bool) != Some(false));
+            for s in slots.iter_mut() {
+                if let Some(m) = s.as_object_mut() {
+                    m.retain(|k, v| {
+                        let empty = v.is_null() || v.as_array().is_some_and(Vec::is_empty);
+                        !empty && matches!(k.as_str(), "slot" | "itemId" | "itemName" | "parent" | "ignored" | "options")
+                    });
+                }
+            }
+        }
     }
     v
 }
@@ -2012,6 +2102,54 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             json!({ "index": arg_i64(args, "index")?, "skill": arg_str(args, "skill"), "gemId": arg_str(args, "gem_id") }),
         )?),
         "optimise_sockets" => stats(ctx.call("optimise_sockets", json!({ "index": arg_i64(args, "index")?, "skill": arg_str(args, "skill") }))?),
+        "get_mercenary" => read(lean_mercenary(ctx.call("get_mercenary", Value::Null)?)),
+        "set_mercenary" => {
+            let hire = arg_bool(args, "hire") == Some(true);
+            let level = arg_i64(args, "level")?;
+            let mut params = Map::new();
+            if let Some(t) = arg_str(args, "type") {
+                params.insert("type".into(), json!(t));
+            }
+            if let Some(l) = level {
+                params.insert("level".into(), if l == 0 { Value::Null } else { json!(l) });
+            }
+            if let Some(id) = arg_i64(args, "item_set_id")? {
+                params.insert("itemSetId".into(), json!(id));
+            }
+            if let Some(title) = arg_str(args, "new_item_set").filter(|s| !s.trim().is_empty()) {
+                params.insert("newItemSet".into(), json!(title));
+            }
+            if !hire && params.is_empty() {
+                return Err(ToolError::Invalid("pass hire, type, level, item_set_id or new_item_set".into()));
+            }
+            let mut merc = ctx.call("get_mercenary", Value::Null)?;
+            if hire && merc.get("available").and_then(Value::as_bool) != Some(true) {
+                merc = ctx.call("add_mercenary", Value::Null)?;
+            }
+            if !params.is_empty() {
+                merc = ctx.call("set_mercenary", Value::Object(params))?;
+            }
+            stats(lean_mercenary(merc))
+        }
+        "equip_mercenary_item" => {
+            let text = arg_str(args, "item_text").filter(|s| !s.trim().is_empty());
+            let item_id = arg_i64(args, "item_id")?;
+            if text.is_none() && item_id.is_none() {
+                return Err(ToolError::Invalid("item_id or item_text is required".into()));
+            }
+            stats(lean_mercenary(ctx.call(
+                "set_mercenary_item",
+                json!({ "slot": req_str(args, "slot")?, "itemId": item_id.unwrap_or(0), "text": text }),
+            )?))
+        }
+        "add_mercenary_gem" => {
+            let gem = req_str(args, "gem")?;
+            let merc = match arg_i64(args, "group_index")? {
+                Some(group) => ctx.call("add_mercenary_support", json!({ "group": group, "gemId": gem }))?,
+                None => ctx.call("add_mercenary_skill", json!({ "gemId": gem }))?,
+            };
+            stats(lean_mercenary(merc))
+        }
         // Config
         "list_config_options" => read(ctx.call("list_config_options", Value::Null)?),
         "get_config" => read(ctx.call("get_config", Value::Null)?),
@@ -2053,7 +2191,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 89, "PoE1 tool count changed");
+        assert_eq!(d.len(), 93, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }

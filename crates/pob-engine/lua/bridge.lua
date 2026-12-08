@@ -4176,6 +4176,10 @@ end
 function gemUtil.strictProblem(group, gem, p, swapped)
 	local gd = gem.gemData
 	if not gd then return string.format("No gem matches %s. list_gems gives the ids.", tostring(p.gemId or p.skillId or p.nameSpec or gem.nameSpec)) end
+	if (gd.mercenary == true) ~= (group.mercenary == true) then
+		return group.mercenary and "This is a Mercenary skill group; add_mercenary_gem adds the supports its skill can take."
+			or (gd.name or "This gem") .. " is a Mercenary gem; add_mercenary_gem gives it to the Mercenary."
+	end
 	local maxLevel = (gd.naturalMaxLevel or 20) + (gem.corrupted and 1 or 0)
 	if p.level ~= nil and (tonumber(p.level) or 1) > maxLevel then
 		return string.format("%s goes to level %d at most, not %s.", gd.name or "This gem", maxLevel, tostring(p.level))
@@ -4931,7 +4935,7 @@ end
 
 function itemUtil.mercCalls()
 	local calls = build.skillsTab:FindCallMercenaryGems()
-	if not calls[1] then error("this build has no Order: To me! skill to summon a Mercenary; add_mercenary adds it", 0) end
+	if not calls[1] then error("this build has no Order: To me! skill to summon a Mercenary; set_mercenary with hire adds it", 0) end
 	return calls
 end
 
@@ -4969,6 +4973,14 @@ function itemUtil.mercCanEquip(item, slotName, allowed)
 	return true
 end
 
+-- Only the active set is what the character wears; PoB's own check also counts every other set.
+function itemUtil.mercFree(item)
+	for _, slot in pairs(build.itemsTab.slots) do
+		if slot.selItemId == item.id then return false end
+	end
+	return true
+end
+
 function itemUtil.mercSlots(set, allowed)
 	local itemsTab = build.itemsTab
 	local uses = data.skills.CallMercenary.minionUses
@@ -5001,7 +5013,7 @@ function itemUtil.mercSlots(set, allowed)
 		if ownSet and row.shown then
 			for _, id in ipairs(itemsTab.itemOrderList) do
 				local c = itemsTab.items[id]
-				if c and (not held[id] or held[id] == row.key) and itemUtil.squireFree(c)
+				if c and (not held[id] or held[id] == row.key) and itemUtil.mercFree(c)
 					and itemsTab:IsItemValidForSlot(c, row.slot.slotName, set)
 					and (row.child or itemUtil.mercCanEquip(c, row.slot.slotName, allowed)) then
 					options[#options + 1] = id
@@ -5219,26 +5231,39 @@ M.set_mercenary_item = function(p)
 	local itemsTab = build.itemsTab
 	local setId = itemUtil.mercSetId()
 	if setId == itemsTab.activeItemSetId then
-		error("your Mercenary wears your own item set; give it its own set first (set_mercenary newItemSet)", 0)
+		error("your Mercenary wears your own item set; give it its own set first (set_mercenary new_item_set)", 0)
 	end
 	local set = itemsTab.itemSets[setId]
 	local _, allowed = itemUtil.mercUniqueSlots()
-	local row
-	for _, r in ipairs(itemUtil.mercSlots(set, allowed)) do
+	local row, rows = nil, itemUtil.mercSlots(set, allowed)
+	for _, r in ipairs(rows) do
 		if r.slot == p.slot then row = r end
 	end
 	if not row then error("unknown Mercenary slot " .. tostring(p.slot), 0) end
-	local id = tonumber(p.itemId) or 0
-	if id ~= 0 then
-		local item = itemsTab.items[id]
+	local slotName = (row.slot:gsub(" Swap$", ""))
+	local id, item = tonumber(p.itemId) or 0, nil
+	if type(p.text) == "string" then
+		item = new("Item"):Item(p.text)
+		if not item.base then error("could not parse item text (unrecognised base type or format)", 0) end
+	elseif id ~= 0 then
+		item = itemsTab.items[id]
 		if not item then error("unknown item id", 0) end
-		if not isValueInArray(row.options, id) then
-			if not row.shown then error(row.parent .. " has no socket for " .. row.slot, 0) end
-			if not itemUtil.squireFree(item) then error(item.name .. " is equipped on the character; unequip it first", 0) end
-			local fits, why = itemUtil.mercCanEquip(item, (row.slot:gsub(" Swap$", "")), allowed)
-			if row.parent == null and not fits then error(why, 0) end
+	end
+	if item and not (item.id and isValueInArray(row.options, item.id)) then
+		if not row.shown then error(row.parent .. " has no socket for " .. row.slot, 0) end
+		for _, r in ipairs(rows) do
+			if item.id and r.itemId == item.id then error(item.name .. " is already in the Mercenary's " .. r.slot, 0) end
+		end
+		if item.id and not itemUtil.mercFree(item) then error(item.name .. " is equipped on the character; unequip it first", 0) end
+		local fits, why = itemUtil.mercCanEquip(item, slotName, allowed)
+		if row.parent == null and not fits then error(why, 0) end
+		if item.id or not itemsTab:IsItemValidForSlot(item, slotName, set) then
 			error(item.name .. " does not fit the Mercenary's " .. row.slot, 0)
 		end
+		itemsTab:AddItem(item, true)
+	end
+	id = item and item.id or 0
+	if id ~= 0 then
 		for _, entry in pairs(set) do
 			if type(entry) == "table" and entry.selItemId == id then entry.selItemId = 0 end
 		end
@@ -14749,13 +14774,15 @@ M.build_summary = function()
 				skillName = (skillName and skillName ~= "") and skillName or group.displayLabel or "granted"
 				press = "granted"
 			end
+			if group.mercenary then press = "mercenary" end
 			if skillName and skillName ~= "" then
+				local counted = group.enabled ~= false and press ~= "granted" and press ~= "mercenary"
 				-- A default weapon attack or Raise Shield is there because of the
 				-- weapon; it is a button only if the build plays it, so it is
 				-- counted apart from the skills the player chose.
-				if group.enabled ~= false and press ~= "granted" and gemNote then
+				if counted and gemNote then
 					granted = granted + 1
-				elseif group.enabled ~= false and press ~= "granted" then
+				elseif counted then
 					if press == "active" then active = active + 1
 					elseif press == "persistent" then persistent = persistent + 1
 					elseif press == "trigger" then trigger = trigger + 1
