@@ -12,7 +12,7 @@ interface SortOptions<C extends string> {
   scroller: () => HTMLElement | undefined;
   move: (column: C, index: number) => void;
   onstart: () => void;
-  onend: () => void;
+  onend: (end?: { x: number; y: number; outside: boolean }) => void;
 }
 
 const THRESHOLD = 4;
@@ -139,7 +139,8 @@ export function sortDrag<C extends string>(e: PointerEvent, o: SortOptions<C>) {
         if (!el.style.transform) el.style.transition = "";
       }, 260);
     }
-    o.onend();
+    const outside = x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight;
+    o.onend({ x, y, outside });
   };
   window.addEventListener("pointermove", onmove);
   window.addEventListener("pointerup", end);

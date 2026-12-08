@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { tick } from "svelte";
   import { engine, listBuilds, type BuildEntry, type ConfigOption, type ItemInfo } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
+  import { app } from "$lib/state/app.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
+  import { goTo as show } from "$lib/state/tabs.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
@@ -11,6 +15,8 @@
   import Icon from "./Icon.svelte";
   import Kbd from "./Kbd.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { calcLabel, configLabel, slotLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   interface Entry {
     id: string;
@@ -37,9 +43,7 @@
   }
 
   function goTo(view: ViewId, jump: Jump | null = null) {
-    appOptions.open = false;
-    ui.jump = jump;
-    build.view = view;
+    show(view, jump);
   }
 
   $effect(() => {
@@ -102,12 +106,34 @@
         { id: "undo", group: g, label: m.palette_undo(), keys: "Mod+Z", run: () => build.undo() },
         { id: "redo", group: g, label: m.palette_redo(), keys: "Mod+Y", run: () => build.redo() },
       );
+      if (!build.blank) list.push({ id: "close", group: g, label: m.palette_close_build(), run: () => app.closeBuild() });
+    }
+    if (characterSync.available) {
+      list.push({
+        id: "account-update",
+        group: g,
+        label: m.palette_account_update(),
+        run: () => {
+          goTo("import");
+          return characterSync.update();
+        },
+      });
     }
     list.push(
-      { id: "new", group: g, label: m.palette_new_build(), run: () => build.newBuild().then((r) => r && (ui.newBuildOpen = true)) },
+      { id: "new", group: g, label: m.palette_new_build(), run: () => ui.openNewBuild() },
       { id: "assistant", group: g, label: m.palette_assistant(), keys: "Mod+L", run: () => chat.toggle() },
       { id: "sidebar", group: g, label: m.palette_sidebar(), keys: "Mod+B", run: () => ui.toggleSidebar() },
       { id: "options", group: g, label: m.palette_options(), keys: "Mod+,", run: () => (appOptions.open = true) },
+      {
+        id: "hotkeys",
+        group: g,
+        label: m.palette_hotkeys(),
+        keywords: "shortcuts keybinds overlay",
+        run: () => {
+          appOptions.section = "hotkeys";
+          appOptions.open = true;
+        },
+      },
     );
     for (const other of GAMES) {
       if (other !== game.current) list.push({ id: `game-${other}`, group: g, label: m.palette_switch_game({ game: GAME_LABEL[other] }), run: () => game.choose(other) });
@@ -128,7 +154,7 @@
       ["notes", m.view_notes(), "7"],
       ["party", m.view_party(), "8"],
       ["optimise", m.view_optimise(), "9"],
-      ["compare", m.view_compare(), "0"],
+      ["compare", m.view_compare(), ""],
     ];
     return all
       .filter(([id]) => build.loaded || id === "import")
@@ -140,43 +166,63 @@
     const alloc = new Set(build.tree?.allocatedNodes ?? []);
     const out: Entry[] = [];
     for (const p of passives) {
+      const locName = gameLocale.passive(p.name);
+      const locStats = p.stats.map((s) => gameLocale.statLine(s));
       out.push({
         id: `node-${p.id}`,
         group: m.palette_group_passives(),
-        label: p.name,
+        label: locName,
         detail: alloc.has(p.id) ? m.palette_allocated() : undefined,
-        keywords: p.stats.join(" "),
+        keywords: [p.name, ...p.stats, ...locStats].join(" "),
         run: () => goTo("tree", { view: "tree", node: p.id, name: p.name }),
       });
     }
     for (const it of items) {
-      out.push({ id: `item-${it.id}`, group: m.palette_group_items(), label: it.name, detail: it.equippedSlot ?? undefined, run: () => goTo("items", { view: "items", item: it.id }) });
+      const locName = gameLocale.itemName(it.name, it.rarity);
+      out.push({
+        id: `item-${it.id}`,
+        group: m.palette_group_items(),
+        label: locName,
+        detail: it.equippedSlot ? slotLabel(it.equippedSlot) : undefined,
+        keywords: [it.name, it.baseName, it.baseName ? gameLocale.base(it.baseName) : ""].filter(Boolean).join(" "),
+        run: () => goTo("items", { view: "items", item: it.id }),
+      });
     }
     for (const grp of build.skills?.socketGroups ?? []) {
       const gems = grp.gems.map((gem) => gem.name ?? gem.nameSpec ?? "").filter(Boolean);
-      const label = stripPobText(grp.displayLabel ?? grp.label ?? gems[0] ?? "");
-      if (!label) continue;
+      const rawLabel = stripPobText(grp.displayLabel ?? grp.label ?? gems[0] ?? "");
+      if (!rawLabel) continue;
       out.push({
         id: `group-${grp.index}`,
         group: m.palette_group_skills(),
-        label,
-        detail: grp.slot ?? undefined,
-        keywords: gems.join(" "),
+        label: gameLocale.gem(rawLabel),
+        detail: grp.slot ? slotLabel(grp.slot) : undefined,
+        keywords: [rawLabel, ...gems, ...gems.map((gem) => gameLocale.gem(gem))].join(" "),
         run: () => goTo("skills", { view: "skills", group: grp.index }),
       });
     }
     for (const o of configOptions) {
-      const label = stripPobText(o.label ?? o.var).replace(/:$/, "");
+      const raw = stripPobText(o.label ?? o.var).replace(/:$/, "");
+      const label = configLabel(raw);
       out.push({
         id: `config-${o.var}`,
         group: m.palette_group_config(),
         label,
         detail: o.group ? stripPobText(o.group).replace(/:$/, "") : (o.section ?? undefined),
-        run: () => goTo("config", { view: "config", label }),
+        keywords: raw !== label ? raw : undefined,
+        run: () => goTo("config", { view: "config", label: raw }),
       });
     }
-    for (const { label, where, row } of calcRows) {
-      out.push({ id: `calc-${where}-${label}`, group: m.palette_group_calcs(), label, detail: where !== row ? where : undefined, run: () => goTo("calcs", { view: "calcs", label: row }) });
+    for (const { label: raw, where, row } of calcRows) {
+      const label = calcLabel(raw);
+      out.push({
+        id: `calc-${where}-${raw}`,
+        group: m.palette_group_calcs(),
+        label,
+        detail: where !== row ? calcLabel(where) : undefined,
+        keywords: raw !== label ? raw : undefined,
+        run: () => goTo("calcs", { view: "calcs", label: row }),
+      });
     }
     return out;
   });
@@ -186,7 +232,7 @@
       id: `build-${b.path}`,
       group: m.palette_group_builds(),
       label: b.name,
-      detail: [b.ascend_class_name ?? b.class_name, b.level ? `L${b.level}` : null].filter(Boolean).join(" "),
+      detail: [gameLocale.className(b.ascend_class_name ?? b.class_name), b.level ? `L${b.level}` : null].filter(Boolean).join(" "),
       keywords: b.folder,
       run: () => build.loadFile(b.path),
     })),
@@ -279,7 +325,7 @@
           oninput={() => (active = 0)}
         />
       </div>
-      <div class="plist" id="palette-list" role="listbox" aria-label={m.palette_title()}>
+      <div class="plist scroll-hint" {@attach scrollHint} id="palette-list" role="listbox" aria-label={m.palette_title()}>
         {#each groups as g (g.name)}
           <div class="ghead" role="presentation">{g.name}</div>
           {#each g.entries as e (e.id)}
@@ -364,11 +410,9 @@
   }
   .ghead {
     padding: 8px 10px 4px;
-    color: var(--fg-3);
-    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
   .prow {
     display: flex;

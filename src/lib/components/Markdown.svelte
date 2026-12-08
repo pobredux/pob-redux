@@ -95,10 +95,8 @@
 {/if}
 
 <style>
+  /* Block layout lets the reply's floated action buttons wrap only the first line. */
   .md {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
     word-break: break-word;
   }
   p,
@@ -107,6 +105,9 @@
   pre {
     margin: 0;
   }
+  .md > * + * {
+    margin-top: 8px;
+  }
   .h {
     font-weight: 600;
     color: var(--fg-0);
@@ -114,9 +115,9 @@
   ul,
   ol {
     padding-left: 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
+  }
+  li + li {
+    margin-top: 3px;
   }
   code,
   pre {
@@ -185,7 +186,7 @@
     border-bottom: 0;
   }
   .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     text-align: right;
     padding-right: 0;
     padding-left: 10px;

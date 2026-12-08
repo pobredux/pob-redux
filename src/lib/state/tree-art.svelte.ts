@@ -17,6 +17,7 @@ class TreeArtStore {
   generation = $state(0);
   private started: Promise<void> | null = null;
   private waiters: (() => void)[] = [];
+  private readyListeners = new Set<() => void>();
   private finished: Partial<Record<"poe1" | "poe2", TreeArtStatus["state"]>> = {};
   /** True for a few seconds after a download that fetched files finishes. */
   justDone = $state(false);
@@ -46,7 +47,15 @@ class TreeArtStore {
     this.finished[s.game] = s.state;
     if (s.game === game.current) {
       for (const resolve of this.waiters.splice(0)) resolve();
+      if (s.state === "ready" && (before === "checking" || before === "downloading" || before === "failed")) {
+        for (const fn of this.readyListeners) fn();
+      }
     }
+  }
+
+  onReady(fn: () => void): () => void {
+    this.readyListeners.add(fn);
+    return () => this.readyListeners.delete(fn);
   }
 
   /** Resolves once the current game's art is on disk, has failed, or does not exist. */

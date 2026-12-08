@@ -16,7 +16,7 @@ export type Jump =
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
   | { view: "calcs"; label: string };
-export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium"] as const;
+export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium", "ezomyr", "harvest", "wildwood", "kingsmarch"] as const;
 export type Theme = (typeof THEMES)[number];
 export const SCALE_MIN = 0.75;
 export const SCALE_MAX = 2;
@@ -28,7 +28,8 @@ const CONTRAST_REACH = [0.8, 0.7, 0.65, 0.6];
 const CONTRAST_SYSTEM = 25;
 
 class UiStore {
-  sidebarCollapsed = $state(false);
+  private sidebarPref = $state(false);
+  private sidebarAutoCollapsed = $state(false);
   treeBarDock = $state<Dock>("top");
   theme = $state<Theme>("system");
   contrastAuto = $state(true);
@@ -38,37 +39,32 @@ class UiStore {
   treeWeaponSet = $state<WeaponSetMode>(0);
   treeStatDiff = $state(true);
   treeAscCentre = $state(true);
+  treeGpu = $state(true);
   tabIcons = $state(false);
   squirePreview = $state(false);
+  mercenaryPreview = $state(false);
+  startEmpty = $state(false);
   cursor = $state("system");
   paletteOpen = $state(false);
   newBuildOpen = $state(false);
+  newBuildFolder = $state<string | null>(null);
   jump = $state<Jump | null>(null);
 
   private systemLight = window.matchMedia("(prefers-color-scheme: light)");
   private systemContrast = window.matchMedia("(prefers-contrast: more)");
 
   constructor() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-      if (typeof saved.sidebarCollapsed === "boolean") this.sidebarCollapsed = saved.sidebarCollapsed;
-      if (saved.treeBarDock === "top" || saved.treeBarDock === "bottom") this.treeBarDock = saved.treeBarDock;
-      if ((THEMES as readonly string[]).includes(saved.theme)) this.theme = saved.theme;
-      const named = typeof saved.contrast === "string" ? saved.contrast : null;
-      if (typeof saved.contrastAuto === "boolean") this.contrastAuto = saved.contrastAuto;
-      else if (named) this.contrastAuto = named === "system";
-      if (typeof saved.contrastLevel === "number") this.contrastLevel = clampContrast(saved.contrastLevel);
-      // The three steps this replaced, at the levels that reproduce them.
-      else if (named) this.contrastLevel = named === "most" ? 40 : named === "more" ? CONTRAST_SYSTEM : 0;
-      if (typeof saved.scale === "number") this.scale = clampScale(saved.scale);
-      if (typeof saved.treeStatDiff === "boolean") this.treeStatDiff = saved.treeStatDiff;
-      if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
-      if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
-      if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
-      if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
-    } catch {}
+    this.load();
     this.applyTheme();
     this.applyCursor();
+    // Another window saved its settings: theme, scale and the rest follow in this one.
+    window.addEventListener("storage", (e) => {
+      if (e.key !== KEY) return;
+      this.load();
+      this.applyTheme();
+      this.applyCursor();
+      void this.applyScale();
+    });
     this.systemLight.addEventListener("change", () => this.applyTheme());
     this.systemContrast.addEventListener("change", () => this.applyContrast());
     void this.applyScale();
@@ -82,12 +78,59 @@ class UiStore {
     win.onScaleChanged(refit).catch(() => {});
   }
 
+  private load() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+      if (typeof saved.sidebarCollapsed === "boolean") this.sidebarPref = saved.sidebarCollapsed;
+      if (saved.treeBarDock === "top" || saved.treeBarDock === "bottom") this.treeBarDock = saved.treeBarDock;
+      if ((THEMES as readonly string[]).includes(saved.theme)) this.theme = saved.theme;
+      const named = typeof saved.contrast === "string" ? saved.contrast : null;
+      if (typeof saved.contrastAuto === "boolean") this.contrastAuto = saved.contrastAuto;
+      else if (named) this.contrastAuto = named === "system";
+      if (typeof saved.contrastLevel === "number") this.contrastLevel = clampContrast(saved.contrastLevel);
+      // The three steps this replaced, at the levels that reproduce them.
+      else if (named) this.contrastLevel = named === "most" ? 40 : named === "more" ? CONTRAST_SYSTEM : 0;
+      if (typeof saved.scale === "number") this.scale = clampScale(saved.scale);
+      if (typeof saved.treeStatDiff === "boolean") this.treeStatDiff = saved.treeStatDiff;
+      if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
+      if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
+      if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
+      if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
+      if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
+      if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
+      if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
+    } catch {}
+  }
+
+  get sidebarCollapsed() {
+    return this.sidebarPref || this.sidebarAutoCollapsed;
+  }
+
   get scaleLimited() {
     return this.scaleApplied < this.scale;
   }
 
+  openNewBuild(folder?: string) {
+    this.newBuildFolder = folder ?? null;
+    this.newBuildOpen = true;
+  }
+
+  closeNewBuild() {
+    this.newBuildOpen = false;
+    this.newBuildFolder = null;
+  }
+
+  setSidebarAutoCollapsed(collapsed: boolean) {
+    this.sidebarAutoCollapsed = collapsed && !this.sidebarPref;
+  }
+
   toggleSidebar() {
-    this.sidebarCollapsed = !this.sidebarCollapsed;
+    if (this.sidebarAutoCollapsed) {
+      this.sidebarAutoCollapsed = false;
+      this.sidebarPref = false;
+    } else {
+      this.sidebarPref = !this.sidebarPref;
+    }
     this.save();
   }
 
@@ -101,6 +144,11 @@ class UiStore {
     this.save();
   }
 
+  setTreeGpu(on: boolean) {
+    this.treeGpu = on;
+    this.save();
+  }
+
   setTabIcons(always: boolean) {
     this.tabIcons = always;
     this.save();
@@ -108,6 +156,16 @@ class UiStore {
 
   setSquirePreview(show: boolean) {
     this.squirePreview = show;
+    this.save();
+  }
+
+  setMercenaryPreview(show: boolean) {
+    this.mercenaryPreview = show;
+    this.save();
+  }
+
+  setStartEmpty(empty: boolean) {
+    this.startEmpty = empty;
     this.save();
   }
 
@@ -214,7 +272,7 @@ class UiStore {
       localStorage.setItem(
         KEY,
         JSON.stringify({
-          sidebarCollapsed: this.sidebarCollapsed,
+          sidebarCollapsed: this.sidebarPref,
           treeBarDock: this.treeBarDock,
           theme: this.theme,
           contrastAuto: this.contrastAuto,
@@ -222,8 +280,11 @@ class UiStore {
           scale: this.scale,
           treeStatDiff: this.treeStatDiff,
           treeAscCentre: this.treeAscCentre,
+          treeGpu: this.treeGpu,
           tabIcons: this.tabIcons,
           squirePreview: this.squirePreview,
+          mercenaryPreview: this.mercenaryPreview,
+          startEmpty: this.startEmpty,
           cursor: this.cursor,
         }),
       );

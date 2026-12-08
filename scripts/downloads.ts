@@ -25,6 +25,13 @@ for (const root of ["pob", "pob1"]) {
     files.set(`data/${hash}`, { source: `src-tauri/resources/${root}-data/${rel}`, type: "application/octet-stream" });
   }
 }
+for (const game of ["poe1", "poe2"]) {
+  const manifest = Bun.file(`locales/${game}.json`);
+  if (!(await manifest.exists())) continue;
+  for (const [loc, { hash }] of Object.entries(((await manifest.json()) as { files: Record<string, { hash: string }> }).files)) {
+    files.set(`locales/${hash}.json.zst`, { source: `target/locales/${game}/${loc}.json.zst`, type: "application/zstd" });
+  }
+}
 
 async function pool<T>(items: T[], work: (item: T) => Promise<void>, size = 16) {
   let next = 0;
@@ -54,7 +61,7 @@ if (mode === "check") {
     endpoint: `https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
   });
   const existing = new Set<string>();
-  for (const prefix of ["tree/", "data/"]) {
+  for (const prefix of ["tree/", "data/", "locales/"]) {
     let continuationToken: string | undefined;
     do {
       const page = await s3.list({ prefix, continuationToken });

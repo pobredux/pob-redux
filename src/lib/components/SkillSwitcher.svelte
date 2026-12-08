@@ -2,13 +2,14 @@
   import { engine, type SocketGroup } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
-  import { skillArtUrls } from "$lib/item-art";
+  import { groupArtNames, skillArtUrls } from "$lib/item-art";
   import { stripPobText } from "$lib/pobtext";
   import Switcher, { type SwitcherSection } from "./Switcher.svelte";
   import MinionLibrary from "./MinionLibrary.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
-  const GRANT = { mechanic: "◈", node: "✦", item: "⚔" } as const;
+  const GRANT = { node: "✦", item: "⚔", attack: "⚔" } as const;
 
   const info = $derived(build.info);
   const groups = $derived(build.skills?.socketGroups ?? []);
@@ -18,10 +19,7 @@
   const groupLabel = (g: SocketGroup) =>
     stripPobText(g.displayLabel ?? g.label ?? m.sidebar_group_fallback({ index: g.index })) + (g.duplicateOf ? m.sidebar_group_item_copy({ source: g.duplicateOf }) : "");
   const bare = (label: string) => label.replace(/\s*\(.*\)\s*$/, "");
-  const artNames = (g: SocketGroup) =>
-    [skillOf(g)?.name, ...g.skills.map((s) => s.name), ...g.gems.filter((x) => !x.support).map((x) => x.nameSpec ?? x.name), bare(groupLabel(g))].filter(
-      (x): x is string => !!x,
-    );
+  const artNames = (g: SocketGroup) => groupArtNames(g, bare(groupLabel(g)));
 
   let art = $state<Record<string, string>>({});
   const artFor = (names: (string | null | undefined)[]) => names.map((n) => (n ? art[n] : undefined)).find(Boolean);
@@ -43,9 +41,14 @@
 
   const statSet = $derived(mainSkill?.statSets?.[(mainSkill.statSet ?? 1) - 1]);
   const part = $derived(mainSkill?.parts?.[(mainSkill.part ?? 1) - 1]?.name);
-  const title = $derived(mainSkill?.name ?? (mainGroup ? groupLabel(mainGroup) : m.sidebar_no_skills()));
+  const groupDisplayLabel = (g: SocketGroup) => {
+    const raw = stripPobText(g.displayLabel ?? g.label ?? m.sidebar_group_fallback({ index: g.index }));
+    const loc = gameLocale.gem(raw);
+    return loc + (g.duplicateOf ? m.sidebar_group_item_copy({ source: g.duplicateOf }) : "");
+  };
+  const title = $derived(mainSkill?.name ? gameLocale.gem(mainSkill.name) : mainGroup ? groupDisplayLabel(mainGroup) : m.sidebar_no_skills());
   const detail = $derived(
-    [mainGroup && bare(groupLabel(mainGroup)), statSet, part].filter((x): x is string => !!x && x !== title).join(" · ") || m.sidebar_main_skill(),
+    [mainGroup && bare(groupDisplayLabel(mainGroup)), statSet, part].filter((x): x is string => !!x && x !== title).join(", ") || m.sidebar_main_skill(),
   );
 
   const skillSections = $derived.by(() => {
@@ -55,11 +58,11 @@
         title: m.sidebar_switch_skills(),
         options: groups.map((g) => ({
           key: String(g.index),
-          label: groupLabel(g),
+          label: groupDisplayLabel(g),
           art: artFor(artNames(g)),
           checked: g.index === info?.mainSocketGroup,
           dim: !g.enabled,
-          hint: g.grantedBy ? GRANT[g.grantedBy.kind] : undefined,
+          hint: g.mercenary ? m.mercenary_title() : g.grantedBy ? (g.grantedBy.kind === "mechanic" ? m.skills_tag_mechanic() : GRANT[g.grantedBy.kind]) : undefined,
           hintTitle: g.grantedBy?.source,
           onpick: () => build.setMainSkill(g.index),
         })),
@@ -73,7 +76,7 @@
         title: m.sidebar_active_skill(),
         options: group.skills.map((s) => ({
           key: String(s.index),
-          label: s.name,
+          label: gameLocale.gem(s.name),
           art: art[s.name],
           checked: s.index === (group.mainActiveSkill ?? 1),
           onpick: () => patch({ mainActiveSkill: s.index }),
@@ -175,8 +178,18 @@
     }
     return out;
   });
-  const minionTitle = $derived(minionSkill ?? minion?.name ?? minionSet?.title ?? m.sidebar_minion());
-  const minionDetail = $derived([minion?.name, minion ? minionSet?.title : null].filter((x): x is string => !!x && x !== minionTitle).join(" · ") || m.sidebar_minion());
+  const emptyLibrary = $derived(!!mainSkill?.minionLibrary && !mainSkill.minions?.length);
+  const beastLibrary = $derived(mainSkill?.minionLibrary === "beast");
+  const minionTitle = $derived(
+    emptyLibrary
+      ? beastLibrary ? m.sidebar_no_beasts() : m.sidebar_no_spectres()
+      : (minionSkill ?? minion?.name ?? minionSet?.title ?? m.sidebar_minion()),
+  );
+  const minionDetail = $derived(
+    emptyLibrary
+      ? beastLibrary ? m.sidebar_manage_beasts() : m.sidebar_manage_spectres()
+      : [minion?.name, minion ? minionSet?.title : null].filter((x): x is string => !!x && x !== minionTitle).join(", ") || m.sidebar_minion(),
+  );
 
   let libraryOpen = $state(false);
 </script>
@@ -191,7 +204,14 @@
     disabled={groups.length === 0}
   />
   {#if hasMinion}
-    <Switcher title={minionTitle} detail={minionDetail} art={artFor([minionSkill, minion?.name])} label={m.sidebar_minion_title()} sections={minionSections} />
+    <Switcher
+      title={minionTitle}
+      detail={minionDetail}
+      art={artFor([minionSkill, minion?.name])}
+      label={emptyLibrary ? (beastLibrary ? m.sidebar_manage_beasts_title() : m.sidebar_manage_spectres_title()) : m.sidebar_minion_title()}
+      sections={minionSections}
+      onactivate={emptyLibrary ? () => (libraryOpen = true) : undefined}
+    />
   {/if}
 </div>
 

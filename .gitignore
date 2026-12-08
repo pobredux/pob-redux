@@ -29,6 +29,9 @@ Thumbs.db
 /docs
 /corpus
 /scripts/*.ps1
+# Kept local until winget accepts the PoB Redux package; track it again then.
+/.github/workflows/winget.yml
 CLAUDE.md
 .claude/
 .mcp.json
+/manifests

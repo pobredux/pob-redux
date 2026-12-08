@@ -3,9 +3,13 @@
   import type { NodeCompare } from "$lib/engine.svelte";
   import type { TNode } from "$lib/tree/model";
   import PobText from "$lib/components/PobText.svelte";
+  import KeywordText from "$lib/components/KeywordText.svelte";
+  import type { TreeKeywords } from "$lib/tree/keywords";
   import { keycaps } from "$lib/keys";
   import { wheelScroll } from "$lib/tooltip-scroll";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { tooltipLine } from "$lib/pob-labels";
 
   let {
     node,
@@ -18,9 +22,16 @@
     grant,
     notCalc = new Set(),
     showMastery = false,
+    compareEffect = null,
     recipe = null,
     blocked = null,
     diff = null,
+    keywords = null,
+    interactive = false,
+    hint = null,
+    onpeek,
+    onleave,
+    onpin,
     foot,
   }: {
     node: TNode;
@@ -34,48 +45,66 @@
     grant?: { rarity?: string | null; source?: string | null; slot?: string | null };
     notCalc?: ReadonlySet<string>;
     showMastery?: boolean;
+    compareEffect?: string[] | null;
     recipe?: { word: string; name: string; url: string | null }[] | null;
     blocked?: string | null;
     diff?: NodeCompare | null;
+    keywords?: TreeKeywords | null;
+    /** Takes the pointer, so its keyword links can be hovered. */
+    interactive?: boolean;
+    hint?: string | null;
+    onpeek?: (id: string, el: HTMLElement) => void;
+    onleave?: () => void;
+    onpin?: (id: string, el: HTMLElement) => void;
     /** Left side of the footer; the node id sits right. */
     foot?: Snippet;
   } = $props();
+  const locKeywords = $derived(gameLocale.keywords(keywords));
 </script>
 
-<div class="tip" class:fixed bind:this={el} use:wheelScroll={[node, diff]} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`}>
+{#snippet line(s: string)}{@const shown = gameLocale.statLine(s)}{@const linked = locKeywords?.lines[s]}{#if linked && locKeywords}<KeywordText text={gameLocale.keywordLine(linked, shown, locKeywords.keywords)} keywords={locKeywords.keywords} {onpeek} {onleave} {onpin} />{:else}{shown}{/if}{/snippet}
+
+<div class="tip" class:fixed class:interactive bind:this={el} use:wheelScroll={[node, diff]} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`}>
   <div class="tip-head">
-    <span class="tip-name" class:key={node.kind === "keystone"} class:notable={node.kind === "notable"}>{override?.name ?? node.name}</span>
-    <span class="label">{node.asc ?? node.kind}</span>
+    <span class="tip-name" class:key={node.kind === "keystone"} class:notable={node.kind === "notable"}>{gameLocale.passive(override?.name ?? node.name)}</span>
+    <span class="label">{node.asc ? gameLocale.className(node.asc) : node.kind}</span>
   </div>
   {#if socketed}
     <div class="tip-stat">
       <span class="dim">{m.tree_socketed()}</span>
-      <span class="rarity" data-rarity={socketed.rarity ?? ""}>{socketed.title ?? socketed.name}</span>
+      <span class="rarity" data-rarity={socketed.rarity ?? ""}>{gameLocale.itemName(socketed.title ?? socketed.name, socketed.rarity)}</span>
     </div>
   {/if}
   {#if grant}
     <div class="tip-stat">
       <span class="dim">{m.tree_granted_by()}</span>
-      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ?? m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim"> ({grant.slot})</span>{/if}
+      <span class="rarity" data-rarity={grant.rarity ?? ""}>{grant.source ? gameLocale.itemName(grant.source, grant.rarity) : m.tree_granted_unknown()}</span>{#if grant.slot}<span class="dim">{` (${grant.slot})`}</span>{/if}
     </div>
   {/if}
   {#each override?.stats?.length ? override.stats : node.stats as s}
     {@const nc = notCalc.size > 0 && s.split("\n").some((l) => notCalc.has(l))}
-    <div class="tip-stat" class:nc>{s}{#if nc}<span class="ncnote">{` ${m.not_calculated()}`}</span>{/if}</div>
+    <div class="tip-stat" class:nc>{@render line(s)}{#if nc}<span class="ncnote">{` ${m.not_calculated()}`}</span>{/if}</div>
   {/each}
-  {#if node.masteryEffects && showMastery}
+  {#if compareEffect}
+    <div class="tip-cmp">
+      <div class="dim">{m.tree_compare_effect()}</div>
+      {#each compareEffect as s}
+        <div class="tip-stat">{@render line(s)}</div>
+      {/each}
+    </div>
+  {:else if node.masteryEffects && showMastery}
     {#each node.masteryEffects as e (e.effect)}
-      <div class="tip-stat dim">{e.stats.join(" / ")}</div>
+      <div class="tip-stat dim">{#each e.stats as s, i (i)}{#if i > 0}{" / "}{/if}{@render line(s)}{/each}</div>
     {/each}
   {/if}
   {#if node.flavour}
-    <div class="tip-flav">{node.flavour}</div>
+    <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour)}</div>
   {/if}
   {#if recipe}
     <div class="tip-recipe">
       <span class="dim">{m.tree_anoint()}</span>
       {#each recipe as r, i (i)}
-        <span class="recipe-item" title={r.name}>{#if r.url}<img src={r.url} alt="" />{/if}{r.word}</span>
+        <span class="recipe-item" title={gameLocale.base(r.name)}>{#if r.url}<img src={r.url} alt="" />{/if}{gameLocale.base(r.name) !== r.name ? gameLocale.base(r.name) : r.word}</span>
       {/each}
     </div>
   {/if}
@@ -88,10 +117,13 @@
         <div class="dim">{m.tree_no_changes()}</div>
       {:else}
         {#each diff.lines as l}
-          <div class:head={l.head}><PobText text={l.text} /></div>
+          <div class:head={l.head}><PobText text={tooltipLine(l.text)} /></div>
         {/each}
       {/if}
     </div>
+  {/if}
+  {#if hint}
+    <div class="tip-hint">{hint}</div>
   {/if}
   <div class="tip-foot num">
     {@render foot?.()}
@@ -128,6 +160,14 @@
     font-size: 11px;
     text-align: center;
   }
+  .tip.interactive {
+    pointer-events: auto;
+  }
+  .tip-hint {
+    margin-top: 8px;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+  }
   .tip.fixed {
     position: fixed;
     z-index: 50;
@@ -159,6 +199,15 @@
   }
   .tip-stat.nc {
     color: var(--bad);
+  }
+  .tip-cmp {
+    margin-top: 6px;
+  }
+  .tip-cmp .dim {
+    font-size: var(--fs-xs);
+  }
+  .tip-cmp .tip-stat {
+    color: var(--ok);
   }
   .ncnote {
     color: var(--fg-3);
@@ -209,7 +258,7 @@
     margin-top: 8px;
     padding-top: 6px;
     border-top: 1px solid var(--line-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-xs);
     line-height: 1.45;
   }

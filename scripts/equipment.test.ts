@@ -1,6 +1,27 @@
 import { expect, test } from "bun:test";
-import { assignedGems, equipmentArea, socketedGems, visibleEquipment } from "../src/lib/equipment";
+import { assignedGems, equipmentArea, PANEL_LAYOUT, panelRect, socketedGems, visibleEquipment } from "../src/lib/equipment";
 import type { GemInfo, SlotInfo, SocketGroup } from "../src/lib/engine.svelte";
+
+test("panel slot rectangles stay inside each game's panel bounds and map swaps", () => {
+  for (const game of ["poe1", "poe2"] as const) {
+    const layout = PANEL_LAYOUT[game];
+    for (const [slot, r] of Object.entries(layout.slots)) {
+      expect(r.x, `${game} ${slot}`).toBeGreaterThanOrEqual(0);
+      expect(r.y, `${game} ${slot}`).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.w, `${game} ${slot}`).toBeLessThanOrEqual(layout.width);
+      expect(r.y + r.h, `${game} ${slot}`).toBeLessThanOrEqual(layout.height);
+    }
+    for (const r of layout.weaponSwaps) {
+      expect(r.x).toBeGreaterThanOrEqual(0);
+      expect(r.y).toBeGreaterThanOrEqual(0);
+      expect(r.x + r.w).toBeLessThanOrEqual(layout.width);
+      expect(r.y + r.h).toBeLessThanOrEqual(layout.height);
+    }
+    expect(panelRect(game, "Weapon 1 Swap")).toEqual(panelRect(game, "Weapon 1"));
+    expect(panelRect(game, "Weapon 2 Swap")).toEqual(panelRect(game, "Weapon 2"));
+    expect(panelRect(game, "Body Armour Jewel Socket 1")).toBeUndefined();
+  }
+});
 
 test("only the visible weapon set and active equipment appear", () => {
   const slots = [

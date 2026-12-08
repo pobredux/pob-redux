@@ -74,7 +74,7 @@
     color: var(--fg-1);
   }
   .toast.failed {
-    border-left: 2px solid var(--warn);
+    border-color: color-mix(in oklab, var(--warn) 55%, var(--line-1));
   }
   .head {
     display: flex;
@@ -97,7 +97,7 @@
     color: var(--ok);
   }
   .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     color: var(--fg-1);
   }
   .close {

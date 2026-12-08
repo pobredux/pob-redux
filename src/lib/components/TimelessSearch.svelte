@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import {
@@ -10,6 +11,9 @@
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { timelessName, timelessOption, timelessSocketLabel, timelessStat } from "$lib/engine-text";
+  import { formatNumber } from "$lib/i18n/format";
   import SearchSelect from "./SearchSelect.svelte";
   import SocketPreview from "./SocketPreview.svelte";
 
@@ -48,7 +52,7 @@
 
   const jewel = $derived(info?.jewels.find((j) => j.id === jewelType) ?? null);
   const socketNode = $derived(info?.sockets.find((s) => s.id === socket) ?? null);
-  const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${s.label}` })));
+  const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${timelessSocketLabel(s.label)}` })));
 
   $effect(() => {
     const t = jewelType;
@@ -92,10 +96,14 @@
   const wantedIds = $derived(new Set(wanted.map((w) => w.id)));
   const options = $derived.by(() => {
     const q = search.trim().toLowerCase();
+    const loc = gameLocale.active;
     return (info?.nodes ?? []).filter(
       (n) =>
         !wantedIds.has(n.id) &&
-        (!q || n.name.toLowerCase().includes(q) || n.stats.some((s) => s.toLowerCase().includes(q))),
+        (!q ||
+          n.name.toLowerCase().includes(q) ||
+          n.stats.some((s) => s.toLowerCase().includes(q)) ||
+          (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((s) => loc.statLine(s).toLowerCase().includes(q))))),
     );
   });
   const radiusNotables = $derived((info?.radius ?? []).filter((n) => n.notable || n.keystone));
@@ -140,7 +148,7 @@
       result = await engine.timelessSearchResult(200);
       const ms = performance.now() - started;
       const took = ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
-      note = m.timeless_summary({ found: result.found.toLocaleString(), total: result.total.toLocaleString(), took });
+      note = m.timeless_summary({ found: formatNumber(result.found), total: formatNumber(result.total), took });
     } catch (e) {
       build.error = String(e);
     } finally {
@@ -196,7 +204,7 @@
     <div class="head">
       <span class="label">{m.timeless_title()}</span>
       {#if socketNode}
-        <span class="dim small">{m.timeless_in_range({ count: info?.radius.length ?? 0, socket: socketNode.label })}</span>
+        <span class="dim small">{m.timeless_in_range({ count: info?.radius.length ?? 0, socket: timelessSocketLabel(socketNode.label) })}</span>
       {/if}
     </div>
 
@@ -208,7 +216,7 @@
       </select>
       <select class="select sm" bind:value={conqueror} disabled={running} title={m.timeless_conqueror_title()}>
         {#each jewel?.conquerors ?? [] as c}
-          <option value={c.id}>{c.label}</option>
+          <option value={c.id}>{timelessOption(c.label)}</option>
         {/each}
       </select>
       <div class="grow">
@@ -234,10 +242,10 @@
           <span class="dim num">{options.length}</span>
         </div>
         <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={search} />
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each options as n (n.id)}
-            <button class="row" onclick={() => add(n)} title={n.stats.join("\n")}>
-              <span class="nm">{n.name}</span>
+            <button class="row" onclick={() => add(n)} title={n.stats.map((s) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s))).join("\n")}>
+              <span class="nm">{timelessName(n.name) !== n.name ? timelessName(n.name) : gameLocale.passive(n.name)}</span>
               {#if n.total}<span class="tag">{m.timeless_pooled()}</span>{/if}
             </button>
           {:else}
@@ -256,10 +264,10 @@
             </span>
           {/if}
         </div>
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each wanted as w (w.id)}
             <div class="want">
-              <span class="nm" title={w.id}>{w.name}</span>
+              <span class="nm" title={w.id}>{gameLocale.passive(w.name)}</span>
               <input
                 class="input num xs"
                 type="number"
@@ -296,7 +304,7 @@
         </div>
         {#if jewelType === 4 && radiusNotables.length}
           <div class="shead">{m.timeless_keep()}</div>
-          <div class="scroll short">
+          <div class="scroll short scroll-hint" {@attach scrollHint}>
             {#each radiusNotables as n (n.id)}
               <label class="chk small keeprow">
                 <input
@@ -307,7 +315,7 @@
                       ? [...keep, n.name]
                       : keep.filter((k) => k !== n.name))}
                 />
-                {n.name}
+                {gameLocale.passive(n.name)}
                 {#if n.keystone}<span class="tag">{m.timeless_keystone()}</span>{/if}
               </label>
             {/each}
@@ -323,11 +331,11 @@
       {#if running}
         <button class="btn ghost sm" onclick={() => (cancel = true)}>{m.common_stop()}</button>
         <div class="prog"><span style:width={`${Math.round(progress * 100)}%`}></span></div>
-        <span class="dim num small">{checked.toLocaleString()} / {total.toLocaleString()}</span>
+        <span class="dim num small">{formatNumber(checked)} / {formatNumber(total)}</span>
       {:else if note}
         <span class="dim small">{note}</span>
       {:else if jewel}
-        <span class="dim num small">{m.timeless_seed_range({ min: jewel.seedMin.toLocaleString(), max: jewel.seedMax.toLocaleString() })}</span>
+        <span class="dim num small">{m.timeless_seed_range({ min: formatNumber(jewel.seedMin), max: formatNumber(jewel.seedMax) })}</span>
       {/if}
     </div>
 
@@ -338,14 +346,14 @@
           <span class="dim num">{result.results.length}</span>
           <span class="dim small">{m.timeless_pick_hint()}</span>
         </div>
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each result.results as r (r.seed)}
             <button class="res" class:on={selected.includes(r.seed)} onclick={(e) => toggle(r.seed, e)}>
-              <span class="seed num">{r.seed.toLocaleString()}</span>
+              <span class="seed num">{formatNumber(r.seed)}</span>
               <span class="score num">{r.weight.toFixed(1)}</span>
               <span class="hits">
                 {#each r.nodes as n}
-                  <span class="hit" title={n.targets.join(", ")}>{n.name} <span class="dim num">×{n.targets.length}</span></span>
+                  <span class="hit" title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{gameLocale.passive(n.name)} <span class="dim num">×{n.targets.length}</span></span>
                 {/each}
               </span>
             </button>
@@ -428,11 +436,10 @@
     align-items: baseline;
     gap: 8px;
     padding: 6px 10px;
-    font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
     color: var(--fg-2);
     border-bottom: 1px solid var(--line-0);
+    font-weight: 600;
   }
   .shead .small {
     margin-left: auto;

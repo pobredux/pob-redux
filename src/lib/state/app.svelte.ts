@@ -1,5 +1,5 @@
 import { engine, status as engineStatus, appPaths, sessionInfo, writeTextFile, type EngineStatus, type AppPaths } from "$lib/engine.svelte";
-import { build, autosaveKey } from "$lib/state/build.svelte";
+import { build, readSnapshot } from "$lib/state/build.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { mcp } from "$lib/state/mcp.svelte";
@@ -7,6 +7,8 @@ import { chat } from "$lib/state/chat.svelte";
 import { appUpdate } from "$lib/state/update.svelte";
 import { game, type Game } from "$lib/state/game.svelte";
 import { links } from "$lib/state/links.svelte";
+import { ui } from "$lib/state/ui.svelte";
+import { SHARED_ITEMS_KEY } from "$lib/shared-items";
 import { m } from "$lib/paraglide/messages";
 
 /**
@@ -64,7 +66,7 @@ class AppStore {
     // shared items added in this app are ours to restore (PoB's own
     // settings file, which also holds shared items, is never written)
     try {
-      const raws: string[] = JSON.parse(localStorage.getItem("pob-redux:shared-items") ?? "[]");
+      const raws: string[] = JSON.parse(localStorage.getItem(SHARED_ITEMS_KEY) ?? "[]");
       for (const raw of raws) await engine.addSharedItem({ raw }).catch(() => {});
     } catch {}
     const session = first ? await sessionInfo().catch(() => null) : null;
@@ -82,6 +84,11 @@ class AppStore {
     } else if (session?.uncleanExit && (await this.declineRecovery())) {
       await build.run(async () => {}, { sync: true });
       opened = false;
+    } else if (first && ui.startEmpty && !session?.uncleanExit) {
+      // The untouched blank is not autosaved, so the Builds tab can still offer the last session.
+      await build.run(async () => {}, { sync: true });
+      opened = false;
+      nothingSaved = true;
     } else if (!(await build.reopenLast())) {
       await build.run(async () => {}, { sync: true });
       opened = false;
@@ -117,13 +124,29 @@ class AppStore {
     if (this.paths?.chat_model) chat.setModel(this.paths.chat_model);
   }
 
+  /** Close the open build, asking first if it has unsaved changes; the Builds tab then greets the user. */
+  async closeBuild(): Promise<boolean> {
+    const info = build.info;
+    if (!info || build.blank) return false;
+    if (info.unsaved) {
+      const ok = await confirm.ask({
+        title: m.build_close_title(),
+        message: m.build_close_message({ build: `"${info.name}"` }),
+        ok: m.build_close_ok(),
+        cancel: m.build_close_cancel(),
+      });
+      if (!ok || build.info?.generation !== info.generation) return false;
+    }
+    if (!(await build.close())) return false;
+    this.welcome = { firstRun: false, generation: build.info?.generation };
+    build.view = "import";
+    return true;
+  }
+
   /** True when the user chose Start empty, after a recovered copy is saved. */
   private async declineRecovery(): Promise<boolean> {
-    let saved: { name?: string; xml?: string } | null = null;
-    try {
-      saved = JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
-    } catch {}
-    if (!saved?.xml) return false;
+    const saved = readSnapshot();
+    if (!saved?.xml || saved.closed) return false;
     const name = saved.name || "build";
     const reopen = await confirm.ask({
       title: m.app_recover_title(),

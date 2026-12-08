@@ -44,6 +44,7 @@ export function tooltipArtSize(naturalWidth: number, naturalHeight: number) {
 }
 
 const maps = new Map<Game, Promise<ArtMap | null>>();
+const loadedMaps = new Map<Game, ArtMap>();
 
 function artMap(game: Game): Promise<ArtMap | null> {
   let pending = maps.get(game);
@@ -53,7 +54,8 @@ function artMap(game: Game): Promise<ArtMap | null> {
       .catch(() => null);
     maps.set(game, pending);
     pending.then((map) => {
-      if (!map) maps.delete(game);
+      if (map) loadedMaps.set(game, map);
+      else maps.delete(game);
     });
   }
   return pending;
@@ -85,6 +87,13 @@ export function recipeArt(game: Game, word: string): Promise<{ name: string; url
     recipes.set(key, pending);
   }
   return pending;
+}
+
+export function cachedItemArtUrl(item: ArtItem, supportGem = false): string | null | undefined {
+  const map = loadedMaps.get(item.game);
+  if (!map) return undefined;
+  const path = artPath(map, item, supportGem);
+  return path ? artUrl(map, path) : null;
 }
 
 export async function itemArtUrl(item: ArtItem, supportGem = false): Promise<string | null> {
@@ -194,6 +203,23 @@ export async function skillArtUrls(game: Game, names: string[]): Promise<Record<
     if (url) urls.push([name, url]);
   }
   return Object.fromEntries(urls);
+}
+
+type ArtGem = { name: string | null; nameSpec: string | null; support: boolean };
+
+/** Names to look up for a socket group's icon, best first: its main skill, then its other skills and gems. */
+export function groupArtNames(g: { mainActiveSkill: number | null; skills: { index: number; name: string }[]; gems: ArtGem[] }, label?: string): string[] {
+  const main = g.skills.find((s) => s.index === (g.mainActiveSkill ?? 1)) ?? g.skills[0];
+  return [main?.name, ...g.skills.map((s) => s.name), ...g.gems.filter((x) => !x.support).map((x) => x.nameSpec ?? x.name), label].filter(
+    (x): x is string => !!x,
+  );
+}
+
+export function gemArtNames(game: Game, gem: ArtGem): string[] {
+  const names = [gem.nameSpec, gem.name].filter((x): x is string => !!x);
+  // PoE1 support gems have no skill icon, only gem art, and PoB drops "Support" from their names.
+  if (game === "poe1" && gem.support) return [...names.map((n) => (n.endsWith(" Support") ? n : `${n} Support`)), ...names];
+  return names;
 }
 
 export async function statusEffectArtUrls(game: Game, names: string[]): Promise<Record<string, string>> {

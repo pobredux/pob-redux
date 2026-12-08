@@ -1,4 +1,4 @@
-From 15fa16dec369009fa67b83d372e6b4016b3d4c87 Mon Sep 17 00:00:00 2001
+From d7d04df448aa9520e9557912f68cf2cb2dad3264 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 4 Oct 2026 09:58:36 -0700
 Subject: [PATCH] Fix Node Power giving nodes another node's score
@@ -6,19 +6,20 @@ Subject: [PATCH] Fix Node Power giving nodes another node's score
 PowerBuilder caches one calculation per modKey and reuses it for every node
 with that modKey. Nodes with the same modKey can still calculate differently:
 a radius jewel only applies to the nodes in its radius, small and notable
-passives are scaled separately, and weapon set nodes get a weapon set
+passives are scaled separately, ascendancy passives do not take the increased
+effect of small or notable passives, and weapon set nodes get a weapon set
 condition. A Time-Lost jewel that gives small passives in its radius extra
 damage made every same-stat small passive on the tree show that damage, or
 none of them, depending on which one was scored first.
 
-Key the cache on the modKey plus the node's type, attribute flag, weapon set
-and the radius jewels that cover it.
+Key the cache on the modKey plus the node's type, attribute flag, ascendancy,
+weapon set and the radius jewels that cover it.
 ---
  src/Classes/CalcsTab.lua | 26 ++++++++++++++++++++------
  1 file changed, 20 insertions(+), 6 deletions(-)
 
 diff --git a/src/Classes/CalcsTab.lua b/src/Classes/CalcsTab.lua
-index 2c39f156c..e11617d93 100644
+index 2c39f156c..ad47b4973 100644
 --- a/src/Classes/CalcsTab.lua
 +++ b/src/Classes/CalcsTab.lua
 @@ -547,6 +547,18 @@ function CalcsTabClass:BuildPower()
@@ -26,9 +27,9 @@ index 2c39f156c..e11617d93 100644
  end
  
 +-- Nodes with the same modKey can still calculate differently: radius jewels only apply to the nodes
-+-- in their radius, small and notable passives are scaled separately, and weapon set nodes add a condition
++-- in their radius, small, notable and ascendancy passives are scaled separately, and weapon set nodes add a condition
 +local function powerCacheKey(env, node)
-+	local key = node.modKey .. "|" .. node.type .. (node.isAttribute and "|attribute" or "") .. "|" .. (node.allocMode or 0)
++	local key = node.modKey .. "|" .. node.type .. (node.isAttribute and "|attribute" or "") .. (node.ascendancyName and "|" .. node.ascendancyName or "") .. "|" .. (node.allocMode or 0)
 +	for index, rad in ipairs(env.radiusJewelList) do
 +		if rad.nodes[node.id] then
 +			key = key .. "|" .. index
@@ -71,5 +72,5 @@ index 2c39f156c..e11617d93 100644
  					node.power.singleStat = self:CalculatePowerStat(self.powerStat, output, calcBase)
  					if node.depends and not node.ascendancyName then
 -- 
-2.55.0.windows.5
+2.56.1.windows.1
 

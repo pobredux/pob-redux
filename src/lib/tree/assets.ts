@@ -30,6 +30,7 @@ interface Slot {
   img: ImageBitmap | HTMLImageElement | null;
   ready: boolean;
   failed: boolean;
+  wanted: boolean;
 }
 
 /**
@@ -69,34 +70,39 @@ export class AssetStore {
     return this.manifest.assets[name];
   }
 
-  image(file: string): ImageBitmap | HTMLImageElement | null {
+  /** A `quiet` load tells nobody when it lands, so a sheet nothing has drawn from yet repaints nothing. */
+  image(file: string, quiet = false): ImageBitmap | HTMLImageElement | null {
     let s = this.slots.get(file);
+    if (s && !quiet) s.wanted = true;
     if (!s) {
-      const slot: Slot = { img: null, ready: false, failed: false };
+      const slot: Slot = { img: null, ready: false, failed: false, wanted: !quiet };
       this.slots.set(file, slot);
       const url = convertFileSrc(file, "pobasset");
+      const settled = () => {
+        if (!slot.wanted) return;
+        this.onReady();
+        for (const fn of this.listeners) fn();
+      };
       const done = (img: ImageBitmap | HTMLImageElement) => {
         slot.img = img;
         slot.ready = true;
-        this.onReady();
-        for (const fn of this.listeners) fn();
+        settled();
+      };
+      const fail = () => {
+        slot.failed = true;
+        settled();
       };
       const element = () => {
         const img = new Image();
         img.onload = () => done(img);
-        img.onerror = () => {
-          slot.failed = true;
-          this.onReady();
-          for (const fn of this.listeners) fn();
-        };
+        img.onerror = fail;
         img.src = url;
       };
       // Decoded off the main thread; an <img> decodes on its first draw, mid-frame.
       if (typeof createImageBitmap === "function") {
         fetch(url)
-          .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
-          .then((b) => createImageBitmap(b))
-          .then(done, element);
+          .then((r) => (r.ok ? r.blob() : null))
+          .then((b) => (b ? createImageBitmap(b, { premultiplyAlpha: "premultiply" }).then(done, element) : fail()), fail);
       } else {
         element();
       }
@@ -105,10 +111,23 @@ export class AssetStore {
     return s.ready ? s.img : null;
   }
 
-  /** Kick off loading without drawing. */
-  prefetch(name: string, disabled = false) {
+  retryFailed() {
+    let cleared = false;
+    for (const [file, slot] of this.slots) {
+      if (!slot.failed) continue;
+      this.slots.delete(file);
+      cleared = true;
+    }
+    if (!cleared) return;
+    this.onReady();
+    for (const fn of this.listeners) fn();
+  }
+
+  prefetch(name: string, disabled = false, px?: number) {
     const r = this.rect(name, disabled);
-    if (r) this.image(r.file);
+    if (!r) return;
+    if (px != null) this.source(r, px);
+    else this.image(r.file);
   }
 
   /** Draws `name` centred on (cx, cy) with the given half extents in screen px. */
@@ -124,15 +143,19 @@ export class AssetStore {
 
   /** The smallest copy with twice `px` (just enough resamples soft); until it loads, the nearest loaded one. */
   private source(r: AssetRect, px: number): [ImageBitmap | HTMLImageElement, number] | null {
-    const lods = this.manifest.lods?.[r.file];
+    return this.sheet(r.file, Math.max(r.w, r.h) / (2 * px));
+  }
+
+  /** The smallest copy of `file` shrunk at most `fmax` times; until it loads, the nearest loaded one. */
+  sheet(file: string, fmax: number): [ImageBitmap | HTMLImageElement, number] | null {
+    const lods = this.manifest.lods?.[file];
     if (!lods) {
-      const img = this.image(r.file);
+      const img = this.image(file);
       return img ? [img, 1] : null;
     }
-    const size = Math.max(r.w, r.h);
-    const all = [{ file: r.file, scale: 1 }, ...lods];
+    const all = [{ file, scale: 1 }, ...lods];
     let want = 0;
-    for (let i = 1; i < all.length; i++) if (size / all[i].scale >= 2 * px) want = i;
+    for (let i = 1; i < all.length; i++) if (all[i].scale <= fmax) want = i;
     // Without the downloaded art only the offline copies exist, so a missing file falls back to a smaller one.
     while (want < all.length - 1 && this.slots.get(all[want].file)?.failed) want++;
     const img = this.image(all[want].file);

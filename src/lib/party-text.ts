@@ -116,23 +116,26 @@ function line(mod: PartyMod): string | null {
 export function modLines(mods: PartyMod[], effect: number | null = null, round = false): string[] {
   const scale = effect && effect > 0 ? effect / 100 : 1;
   const list = mods.map((mod) => ({ ...mod, value: scaled(mod, scale, round) }));
-  const used = new Set<number>();
+  const maxFor = new Map<number, number>();
+  const paired = new Set<number>();
+  list.forEach((mod, i) => {
+    const min = /^(\w+)Min$/.exec(mod.name);
+    if (!min || mod.type !== "BASE" || typeof mod.value !== "number") return;
+    const key = JSON.stringify([mod.tags, mod.flags, mod.keywordFlags]);
+    const j = list.findIndex(
+      (o, k) =>
+        !paired.has(k) && o.name === `${min[1]}Max` && o.type === "BASE" && typeof o.value === "number" && JSON.stringify([o.tags, o.flags, o.keywordFlags]) === key,
+    );
+    if (j < 0) return;
+    maxFor.set(i, j);
+    paired.add(j);
+  });
   const out: string[] = [];
   list.forEach((mod, i) => {
-    if (used.has(i)) return;
-    const min = /^(\w+)Min$/.exec(mod.name);
-    if (min && mod.type === "BASE" && typeof mod.value === "number") {
-      const key = JSON.stringify([mod.tags, mod.flags, mod.keywordFlags]);
-      const j = list.findIndex(
-        (o, k) => !used.has(k) && k !== i && o.name === `${min[1]}Max` && o.type === "BASE" && JSON.stringify([o.tags, o.flags, o.keywordFlags]) === key,
-      );
-      if (j >= 0 && typeof list[j].value === "number") {
-        used.add(j);
-        out.push(`Adds ${fmt(mod.value)} to ${fmt(list[j].value as number)} ${words(min[1])} Damage${suffix(mod)}`);
-        return;
-      }
-    }
-    const text = line(mod);
+    if (paired.has(i)) return;
+    const j = maxFor.get(i);
+    const text =
+      j === undefined ? line(mod) : `Adds ${fmt(mod.value as number)} to ${fmt(list[j].value as number)} ${words(mod.name.slice(0, -3))} Damage${suffix(mod)}`;
     if (text) out.push(text);
   });
   return [...new Set(out)];

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
   import { engine, type ItemEnchants, type ItemTarget, type ItemCustomizationEdit } from "$lib/engine.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import SearchSelect from "./SearchSelect.svelte";
 
   let { target, revision, busy, onchange, onclose }: {
@@ -39,8 +41,8 @@
   });
 
   const lines = $derived.by(() => {
-    const q = search.trim().toLowerCase();
-    return (info?.lines ?? []).filter((l) => !q || l.toLowerCase().includes(q));
+    const q = search.trim();
+    return (info?.lines ?? []).filter((l) => gameLocale.matches(l, gameLocale.statLine(l), q));
   });
 
   async function apply(line: string) {
@@ -66,7 +68,7 @@
               <div class="pick">
                 <SearchSelect
                   value={skill ?? ""}
-                  options={(info?.skills ?? []).map((s) => ({ value: s, label: s }))}
+                  options={(info?.skills ?? []).map((s) => ({ value: s, label: gameLocale.gem(s), search: s }))}
                   label={m.enchant_skill()}
                   onchange={(s) => (skill = s)}
                 />
@@ -99,16 +101,16 @@
             <span class="label">{m.enchant_current()}</span>
             {#each info.current as c, i (c + i)}
               <span class="pill">
-                {c}
+                {gameLocale.statLine(c)}
                 <button class="mini x" title={m.common_remove()} onclick={() => removeAt(i)}>✕</button>
               </span>
             {/each}
           </div>
         {/if}
 
-        <div class="scroll">
+        <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each lines as l (l)}
-            <button class="row" onclick={() => apply(l)}>{l}</button>
+            <button class="row" onclick={() => apply(l)}>{gameLocale.statLine(l)}</button>
           {:else}
             <div class="dim small pad">{m.common_nothing_matches()}</div>
           {/each}

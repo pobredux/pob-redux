@@ -29,7 +29,6 @@ pub struct Bounds {
 }
 
 // Async: building a window inside a synchronous command deadlocks on Windows.
-// Async: building a window inside a synchronous command deadlocks on Windows.
 #[tauri::command]
 pub async fn assistant_window_open(app: AppHandle, bounds: Option<Bounds>) -> Result<(), String> {
     if let Some(window) = app.get_webview_window(LABEL) {
@@ -47,7 +46,8 @@ pub async fn assistant_window_open(app: AppHandle, bounds: Option<Bounds>) -> Re
         Some(b) => builder.inner_size(b.width.max(360.0), b.height.max(420.0)).position(b.x, b.y),
         None => builder.inner_size(460.0, 820.0).center(),
     };
-    builder.build().map_err(|e| e.to_string())?;
+    let window = builder.build().map_err(|e| e.to_string())?;
+    crate::webview_keys::disable_browser_keys(&window);
     Ok(())
 }
 

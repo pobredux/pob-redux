@@ -17,7 +17,8 @@ show which ascendancy or skill is popular. For popularity, this file quotes poe.
 The main skill is the skill in the build's largest link, leaving out auras, movement skills and guard skills.
 Ties go to the higher PoB DPS. **47 of 327** ladder characters show under 50,000 DPS in PoB:
 
-- 14 are Luminary. Their damage comes from a hired Mercenary, and PoB's calculation modules do not model it.
+- 14 are Luminary. Their damage comes from a hired Mercenary. Their exported builds carry no Mercenary type or
+  skills, so PoB shows none of its damage. get_mercenary and set_mercenary set the Mercenary up.
 - 27 of the other 33 reserve 85% or more of their mana or life. That is the shape of an aura or curse support
   character.
 

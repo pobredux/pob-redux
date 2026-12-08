@@ -2,6 +2,7 @@
   import { convertFileSrc } from "@tauri-apps/api/core";
   import type { Tooltip, TooltipHeader, TooltipLine } from "$lib/engine.svelte";
   import { game } from "$lib/state/game.svelte";
+  import { tooltipLine } from "$lib/pob-labels";
   import ItemArt from "./ItemArt.svelte";
   import PobText from "./PobText.svelte";
 
@@ -11,7 +12,8 @@
     runic = false,
     uniqueGem = false,
     itemArt,
-  }: { lines: TooltipLine[]; header: NonNullable<TooltipHeader>; runic?: boolean; uniqueGem?: boolean; itemArt?: Tooltip["itemArt"] } = $props();
+    compact = false,
+  }: { lines: TooltipLine[]; header: NonNullable<TooltipHeader>; runic?: boolean; uniqueGem?: boolean; itemArt?: Tooltip["itemArt"]; compact?: boolean } = $props();
 
   // PoB's Tooltip class: header art sizes and the rarity each one frames.
   const ITEM_HEADERS: Record<string, { art: string; height: number; side: number; textY: number; color: string }> = {
@@ -33,17 +35,24 @@
 
   const headerStyle = $derived.by(() => {
     // PoE1 uses the same three-piece frame as items; only PoE2 ships gemhovertitle.
-    if (poe2Gem) return `background-image:${asset(uniqueGem ? "gemhovertitleunique.png" : "gemhovertitle.png")};background-size:auto 59px;background-repeat:no-repeat;min-height:59px`;
+    if (poe2Gem) {
+      const h = compact ? 44 : 59;
+      return `background-image:${asset(uniqueGem ? "gemhovertitleunique.png" : "gemhovertitle.png")};background-size:auto ${h}px;background-repeat:no-repeat;min-height:${h}px`;
+    }
     const h = hdr!;
+    const s = compact ? 0.74 : 1;
+    const height = Math.round(h.height * s);
+    const side = Math.round(h.side * s);
+    const textY = Math.round(h.textY * s);
     const prefix = runic && !gem ? "runicitemsheader" : "itemsheader";
-    const sz = `${h.side}px ${h.height}px`;
+    const sz = `${side}px ${height}px`;
     return [
       `background-image:${asset(`${prefix}${h.art}left.png`)},${asset(`${prefix}${h.art}right.png`)},${asset(`${prefix}${h.art}middle.png`)}`,
       "background-position:left top,right top,center top",
       "background-repeat:no-repeat,no-repeat,repeat-x",
       `background-size:${sz},${sz},${sz}`,
-      `min-height:${h.height}px`,
-      `padding:${h.textY}px ${h.side}px 0`,
+      `min-height:${height}px`,
+      `padding:${textY}px ${side}px 0`,
     ].join(";");
   });
 
@@ -66,16 +75,17 @@
   // PoB's sizes are for its own UI scale; the game font reads larger, so
   // the box is scaled down to sit with the rest of the app.
   function lineStyle(l: TooltipLine): string {
-    const px = Math.round(l.size * 0.78);
+    const px = Math.max(9, Math.round(l.size * (compact ? 0.68 : 0.78)));
+    const lh = px + (compact ? 2 : 4);
     const family = l.font?.includes("ITALIC") ? "font-style:italic" : l.font === "FONTIN SC" ? "font-family:'Fontin SmallCaps',var(--font-ui)" : "";
-    return `font-size:${px}px;line-height:${px + 4}px;${family}`;
+    return `font-size:${px}px;line-height:${lh}px;${family}`;
   }
 </script>
 
-<div class="frame scope-dark" style:border-color={frameColor}>
+<div class="frame scope-dark" class:compact style:border-color={frameColor}>
   <div class="head" class:gem={poe2Gem} style={headerStyle}>
     {#each split.title as l, i (i)}
-      <div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={l.text} /></div>
+      <div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, true)} /></div>
     {/each}
   </div>
   <div class="body">
@@ -83,9 +93,9 @@
       {#if l.sep}
         <div class="sep" style:background-image={sepArt}></div>
       {:else}
-        <div class="line" class:center={l.center} class:note={l.size <= 14} style={lineStyle(l)}><PobText text={l.text} /></div>
+        <div class="line" class:center={l.center} class:note={l.size <= 14} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, false)} /></div>
       {/if}
-      {#if itemArt && i === split.artAfter}
+      {#if itemArt && !compact && i === split.artAfter}
         <ItemArt item={itemArt} />
       {/if}
     {/each}
@@ -99,6 +109,9 @@
     border: 1px solid;
     color: var(--fg-0);
   }
+  .frame.compact {
+    min-width: 200px;
+  }
   .head {
     display: flex;
     flex-direction: column;
@@ -108,11 +121,18 @@
     padding: 6px 12px 4px;
     justify-content: flex-start;
   }
+  .frame.compact .head.gem {
+    padding: 4px 9px 3px;
+  }
   .body {
     padding: 6px 12px 9px;
   }
+  .frame.compact .body {
+    padding: 4px 9px 6px;
+  }
   .line {
     white-space: pre-wrap;
+    overflow-wrap: break-word;
   }
   .center {
     text-align: center;
@@ -126,5 +146,9 @@
     margin: 3px 0;
     background-repeat: no-repeat;
     background-size: 100% 100%;
+  }
+  .frame.compact .sep {
+    height: 6px;
+    margin: 2px 0;
   }
 </style>

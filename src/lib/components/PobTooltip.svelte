@@ -5,6 +5,9 @@
   import { keycaps } from "$lib/keys";
   import { wheelScroll } from "$lib/tooltip-scroll";
   import { m } from "$lib/paraglide/messages";
+  import { tooltipLine } from "$lib/pob-labels";
+
+  type TooltipAnchor = { left: number; right: number; top: number; bottom: number };
 
   let {
     lines,
@@ -15,7 +18,22 @@
     x,
     y,
     width = 540,
-  }: { lines: TooltipLine[]; header?: TooltipHeader; runic?: boolean; uniqueGem?: boolean; itemArt?: Tooltip["itemArt"]; x: number; y: number; width?: number } = $props();
+    compact = false,
+    topMargin = 8,
+    anchor = null,
+  }: {
+    lines: TooltipLine[];
+    header?: TooltipHeader;
+    runic?: boolean;
+    uniqueGem?: boolean;
+    itemArt?: Tooltip["itemArt"];
+    x: number;
+    y: number;
+    width?: number;
+    compact?: boolean;
+    topMargin?: number;
+    anchor?: TooltipAnchor | null;
+  } = $props();
 
   // Placed at the pointer, then slid up and left as far as needed to stay on
   // screen once its size is known.
@@ -26,11 +44,42 @@
     lines;
     const anchorX = x;
     const anchorY = y;
+    const rect = anchor;
+    const minY = topMargin;
     const node = el;
     if (!node) return;
     const place = () => {
-      top = Math.max(8, Math.min(anchorY, window.innerHeight - node.offsetHeight - 8));
-      left = Math.max(8, Math.min(anchorX, window.innerWidth - node.offsetWidth - 8));
+      const pad = 8;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const w = node.offsetWidth;
+      const h = node.offsetHeight;
+      const clampX = (v: number) => Math.max(pad, Math.min(v, vw - w - pad));
+      const clampY = (v: number) => Math.max(minY, Math.min(v, vh - h - pad));
+      if (rect) {
+        const gap = 6;
+        if (rect.right + gap + w <= vw - pad) {
+          left = rect.right + gap;
+          top = clampY(rect.top);
+        } else if (rect.left - gap - w >= pad) {
+          left = rect.left - gap - w;
+          top = clampY(rect.top);
+        } else if (rect.bottom + gap + h <= vh - pad) {
+          left = clampX(rect.left);
+          top = rect.bottom + gap;
+        } else if (rect.top - gap - h >= minY) {
+          left = clampX(rect.left);
+          top = rect.top - gap - h;
+        } else {
+          const cx = (rect.left + rect.right) / 2;
+          const cy = (rect.top + rect.bottom) / 2;
+          left = clampX(cx < vw / 2 ? vw - w - pad : pad);
+          top = clampY(cy < vh / 2 ? vh - h - pad : minY);
+        }
+      } else {
+        top = clampY(anchorY);
+        left = clampX(anchorX);
+      }
     };
     place();
     const observer = new ResizeObserver(place);
@@ -40,6 +89,11 @@
   });
 
   function style(l: TooltipLine): string {
+    if (compact) {
+      if (l.size >= 20) return "font-size:12px;font-weight:600";
+      if (l.size >= 16) return "font-size:11px";
+      return "font-size:10px";
+    }
     if (l.size >= 20) return "font-size:13px;font-weight:600";
     if (l.size >= 16) return "font-size:12px";
     return "font-size:11px";
@@ -47,16 +101,36 @@
 </script>
 
 {#if header}
-  <div class="game" bind:this={el} use:wheelScroll={lines} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`} style:max-width={`${width}px`}>
-    <ItemFrame {lines} {header} {runic} {uniqueGem} {itemArt} />
+  <div
+    class="game"
+    class:compact
+    bind:this={el}
+    use:wheelScroll={lines}
+    data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })}
+    style:left={`${left}px`}
+    style:top={`${top}px`}
+    style:max-width={`min(${width}px, calc(100vw - 16px))`}
+    style:max-height={`calc(100vh - ${topMargin + 8}px)`}
+  >
+    <ItemFrame {lines} {header} {runic} {uniqueGem} {itemArt} {compact} />
   </div>
 {:else}
-  <div class="ptt" bind:this={el} use:wheelScroll={lines} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`} style:width={`${width}px`}>
+  <div
+    class="ptt"
+    class:compact
+    bind:this={el}
+    use:wheelScroll={lines}
+    data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })}
+    style:left={`${left}px`}
+    style:top={`${top}px`}
+    style:width={`min(${width}px, calc(100vw - 16px))`}
+    style:max-height={`calc(100vh - ${topMargin + 8}px)`}
+  >
     {#each lines as l}
       {#if l.sep}
         <div class="sep"></div>
       {:else}
-        <div class="line" class:center={l.center} style={style(l)}><PobText text={l.text} /></div>
+        <div class="line" class:center={l.center} style={style(l)}><PobText text={tooltipLine(l.text)} /></div>
       {/if}
     {/each}
   </div>
@@ -88,9 +162,18 @@
     font-size: 11px;
     text-align: center;
   }
+  .ptt.compact:global(.overflowing)::after,
+  .game.compact:global(.overflowing)::after {
+    padding: 3px 8px;
+    font-size: 10px;
+  }
   .ptt:global(.overflowing)::after {
     bottom: -10px;
     margin: 6px -14px -10px;
+  }
+  .ptt.compact:global(.overflowing)::after {
+    bottom: -7px;
+    margin: 4px -10px -7px;
   }
   .ptt {
     padding: 10px 14px;
@@ -99,9 +182,14 @@
     border-radius: var(--r-2);
     line-height: 1.45;
   }
+  .ptt.compact {
+    padding: 7px 10px;
+    line-height: 1.35;
+  }
   .line {
     color: var(--fg-1);
     white-space: pre-wrap;
+    overflow-wrap: break-word;
   }
   .center {
     text-align: center;

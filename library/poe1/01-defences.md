@@ -192,6 +192,22 @@ In our PoE1 corpus the median ladder `TotalEHP` is **101,759** (45,485 to 186,23
 | Life-based | 91,641 | 18,033 |
 | Hybrid or energy shield | 69,630 | 11,638 |
 
+## Answering "what hit can I survive"
+
+"What is the largest hit I survive", "will I get one-shot", "is my max hit low" and "how tanky am I" are
+all this question.
+
+1. Read the five `…MaximumHitTaken` values in `get_stats` and name the lowest type.
+2. Call `get_calcs` with section `Maximum Hit` and row `Maximum Hit Taken`. The breakdown shows what decides
+   each number: the pool it uses, resistance, armour and other reductions.
+3. Compare with the corpus medians above.
+4. Check `get_config`: the enemy PoB assumes (`enemyIsBoss`, `enemyDamageType`), and any defence the build has
+   in play that the config leaves off, such as Endurance Charges (`useEnduranceCharges`), a flask's effect
+   (`conditionUsingFlask`) or Fortification (`buffFortification`). Say what turning each on would add, and
+   change the config only when the user agrees.
+5. Maximum hit ignores evasion, block and avoidance. For how often hits land, use `TotalEHP` and the Damage
+   Avoidance section of `get_calcs`.
+
 ## Advising
 
 1. Check resistances in `build_summary`. Fix any elemental resistance below 75% first.

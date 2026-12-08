@@ -548,6 +548,11 @@ function __pob_boot()
 	frameFuncs.LoadItems = nil
 	runCallback("OnFrame")
 	frameFuncs.LoadItems = loadItems
+	-- Nothing is drawn headless, yet the tree viewer would lay out every node on each refresh.
+	local treeView = common.classes.PassiveTreeView
+	if treeView then
+		treeView.Draw = function() end
+	end
 	if launch.promptMsg then
 		error("PoB startup failed: " .. tostring(launch.promptMsg), 0)
 	end

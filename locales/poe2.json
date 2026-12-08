@@ -1,0 +1,56 @@
+{
+  "game": "poe2",
+  "version": "0.5.5.10",
+  "files": {
+    "de": {
+      "hash": "8662dc049a43840b4941387272ea3702e43f8e496223f736987a0fa5b820b03c",
+      "size": 1128710,
+      "hasDat": true
+    },
+    "es": {
+      "hash": "a892e541ea4c7988e38c06ba04aca5e0cd75e672532085bdd58b785776d16408",
+      "size": 1093141,
+      "hasDat": true
+    },
+    "fr": {
+      "hash": "65abb7915f68db1d2309455470d7825b19eaca32d979bfd0bcb5bed2855773a6",
+      "size": 1124374,
+      "hasDat": true
+    },
+    "ja": {
+      "hash": "fdf1523ea9f1182e374b1ee0d55181a8878fbb9278e76e28606cab3807eb284e",
+      "size": 1097069,
+      "hasDat": true
+    },
+    "ko": {
+      "hash": "8a9f5789b8a0c2926d9ae171ad1c79c5126a4bcc06d9341e6d21f5748fbc51d0",
+      "size": 1079038,
+      "hasDat": true
+    },
+    "pt-BR": {
+      "hash": "e5302ff1f6b4a2594dd59edf8425102796b9cea6b864b349148285eea1c3871b",
+      "size": 1079066,
+      "hasDat": true
+    },
+    "ru": {
+      "hash": "0343e501ca550cf7e147aa25e0753fe0aca586d8d8ace2a31b8c9802492f223e",
+      "size": 1212607,
+      "hasDat": true
+    },
+    "th": {
+      "hash": "b36ba99a768eceda59deedf96819d12a7f26a1a33c2654cef84c8b410e5a6860",
+      "size": 1140878,
+      "hasDat": true
+    },
+    "zh-CN": {
+      "hash": "4ef83d77e712964e3125f75db5d60788ac9baaa4abdc4a4816a97c0375471afa",
+      "size": 395886,
+      "hasDat": false
+    },
+    "zh-TW": {
+      "hash": "54dd8304619a97870c17221626d458675f935562774fee8cd978002570658ce1",
+      "size": 1101553,
+      "hasDat": true
+    }
+  }
+}

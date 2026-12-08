@@ -102,6 +102,10 @@ export interface BuildEntry {
   ascend_class_name: string | null;
   level: number | null;
   modified: number;
+  life?: number;
+  energy_shield?: number;
+  ehp?: number;
+  dps?: number;
 }
 
 export function listBuilds(): Promise<BuildEntry[]> {
@@ -115,6 +119,14 @@ export function setBuildsDir(dir: string | null): Promise<string> {
 
 export function readTreeJson(version: string): Promise<string> {
   return invoke<string>("read_tree_json", { version });
+}
+
+export function readTreeKeywords(version: string): Promise<string | null> {
+  return invoke<string | null>("read_tree_keywords", { version });
+}
+
+export function readGameLocale(locale: string): Promise<string | null> {
+  return invoke<string | null>("read_game_locale", { locale });
 }
 
 export function readTextFile(path: string): Promise<string> {
@@ -161,11 +173,18 @@ export function poolRelease(): Promise<number> {
   return invoke<number>("pool_release");
 }
 
-/** Node power scored across the worker pool (falls back to PoB's sequential builder). */
-export function powerScanParallel(stat: string | null, maxDepth: number | null, onProgress?: (pct: number) => void): Promise<{ result: TreePower; elapsed_ms: number }> {
+/** Node power scored across the worker pool (falls back to PoB's sequential builder). `onPartial` gets the node scores before the path scores are in. */
+export function powerScanParallel(
+  stat: string | null,
+  maxDepth: number | null,
+  onProgress?: (pct: number) => void,
+  onPartial?: (power: TreePower) => void,
+): Promise<{ result: TreePower; elapsed_ms: number }> {
   const channel = new Channel<number>();
   if (onProgress) channel.onmessage = onProgress;
-  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel });
+  const partial = new Channel<TreePower>();
+  if (onPartial) partial.onmessage = onPartial;
+  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel, onPartial: partial });
 }
 
 export interface PointPlanPick {
@@ -181,6 +200,7 @@ export interface PointPlanPick {
 export interface PointPlan {
   stat: string;
   label: string;
+  base: number | null;
   budget: number;
   spent: number;
   total: number;
@@ -236,6 +256,22 @@ export function exportDiagnostics(path: string): Promise<void> {
 
 export function revealLogs(): Promise<string> {
   return invoke<string>("reveal_logs");
+}
+
+export interface LinkHandler {
+  scheme: "pob" | "pob2";
+  game: "poe1" | "poe2";
+  owner: "redux" | "other" | "none";
+  app: string | null;
+}
+
+/** Empty outside Windows, where the system decides which app opens links. */
+export function linkHandlers(): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("link_handlers");
+}
+
+export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Promise<LinkHandler[]> {
+  return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
 /** Opens an http(s) link in the user's browser. */
@@ -297,6 +333,181 @@ export function gggCharacter(realm: string, name: string): Promise<string> {
   return invoke<string>("ggg_character", { realm, name });
 }
 
+export function gggLinkedCharacter(): Promise<{ name: string; data: string }> {
+  return invoke<{ name: string; data: string }>("ggg_linked_character");
+}
+
+export type CommunityGame = "poe1" | "poe2";
+export type CommunitySort = "new" | "top" | "updated" | "match";
+
+export interface CommunityBuild {
+  slug: string;
+  game: CommunityGame;
+  /** The build's passive tree version, such as `0_5`; `patch_name` is its label, such as "0.5". */
+  patch: string;
+  patch_name: string;
+  class: string;
+  ascendancy: string | null;
+  title: string;
+  tags: string[];
+  main_skill: string | null;
+  weapon: string | null;
+  author: string;
+  votes: number;
+  imports: number;
+  rev: number;
+  code_hash: string;
+  level: number | null;
+  tree_version: string | null;
+  stats: { life: number | null; energy_shield: number | null; ehp: number | null; dps: number | null };
+  created_at: string;
+  updated_at: string;
+  hidden?: boolean;
+}
+
+export type FacetKey = "main_skill" | "supports" | "skills" | "spirit" | "keystones" | "notables" | "anoints" | "uniques" | "weapon";
+export const FACET_KEYS: FacetKey[] = ["main_skill", "supports", "skills", "spirit", "uniques", "keystones", "notables", "anoints", "weapon"];
+
+export interface CommunityFacets {
+  main_skill: string | null;
+  weapon: string | null;
+  supports: string[];
+  skills: string[];
+  spirit: string[];
+  keystones: string[];
+  notables: string[];
+  anoints: string[];
+  uniques: string[];
+}
+
+export interface CommunityFacetsInput {
+  mainSkill: string | null;
+  supports: string[];
+  skills: string[];
+  spirit: string[];
+  keystones: { name: string; node: number | null }[];
+  notables: { name: string; node: number | null }[];
+  anoints: string[];
+  uniques: string[];
+  weapon: string | null;
+}
+
+export interface CommunityFacetCounts {
+  total: number;
+  totals: Partial<Record<FacetKey, number>>;
+  facets: Record<FacetKey, { value: string; count: number }[]>;
+}
+
+export interface CommunitySuggestion {
+  facet: FacetKey;
+  value: string;
+  count: number;
+}
+
+export interface CommunityDetail extends CommunityBuild {
+  notes: string;
+  revisions: { rev: number; code_hash: string; level: number | null; created_at: string }[];
+  facets: CommunityFacets;
+}
+
+export interface CommunityMeta {
+  games: Record<
+    CommunityGame,
+    { patches: { id: string; name: string; builds: number }[]; classes: { name: string; ascendancies: string[] }[] }
+  >;
+  tags: string[];
+}
+
+export interface CommunityQuery {
+  game: CommunityGame;
+  patch?: string;
+  class?: string;
+  ascendancy?: string;
+  q?: string;
+  tag?: string;
+  author?: string;
+  sort?: CommunitySort;
+  page?: number;
+  facets?: Partial<Record<FacetKey, string[]>>;
+}
+
+export interface CommunityDraft {
+  game: CommunityGame;
+  title: string;
+  notes: string;
+  tags: string[];
+  code: string;
+  facets?: CommunityFacetsInput;
+}
+
+export type CommunityChanges = Partial<Pick<CommunityDraft, "title" | "notes" | "tags" | "code" | "facets">>;
+
+export function communityGameBuild(code: string, name: string, author?: string): Promise<{ files: GameBuildExport[] }> {
+  return invoke<{ files: GameBuildExport[] }>("community_game_build", { code, name, author: author ?? null });
+}
+
+/** The label the API gives a tree version: `3_26_ruthless` is "3.26 Ruthless". */
+export function communityPatchName(treeVersion: string): string {
+  const [major, minor, ...variants] = treeVersion.split("_");
+  const number = [major, minor].filter(Boolean).join(".");
+  return [number, ...variants.map((v) => v.charAt(0).toUpperCase() + v.slice(1))].join(" ");
+}
+
+export class CommunityError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly status: number,
+    readonly slug?: string,
+  ) {
+    super(message);
+  }
+}
+
+async function communityCall<T>(method: string, path: string, opts: { body?: unknown; auth?: boolean } = {}): Promise<T> {
+  const r = await invoke<{ status: number; body: unknown }>("community_call", { method, path, body: opts.body ?? null, auth: opts.auth ?? false });
+  if (r.status >= 200 && r.status < 300) return r.body as T;
+  const error = (r.body as { error?: { code?: string; message?: string; slug?: string } } | null)?.error;
+  throw new CommunityError(error?.code ?? "http", error?.message ?? `HTTP ${r.status}`, r.status, error?.slug);
+}
+
+function communityQuery(q: CommunityQuery): string {
+  const params = new URLSearchParams();
+  const { facets, ...rest } = q;
+  for (const [k, v] of Object.entries(rest)) if (v !== undefined && v !== "" && v !== null) params.set(k, String(v));
+  for (const [k, values] of Object.entries(facets ?? {})) for (const v of values ?? []) params.append(k, v);
+  return params.toString();
+}
+
+export const communityApi = {
+  meta: () => communityCall<CommunityMeta>("GET", "/v1/meta"),
+  list: (q: CommunityQuery) => communityCall<{ builds: CommunityBuild[]; page: number; more: boolean }>("GET", `/v1/builds?${communityQuery(q)}`),
+  facets: (q: CommunityQuery) =>
+    communityCall<CommunityFacetCounts>("GET", `/v1/builds/facets?${communityQuery({ ...q, page: undefined, sort: undefined })}`),
+  suggest: (game: CommunityGame, q: string) =>
+    communityCall<{ suggestions: CommunitySuggestion[] }>("GET", `/v1/builds/suggest?${new URLSearchParams({ game, q })}`),
+  /** `fresh` changes the URL so Cloudflare's cached copy is skipped. */
+  detail: (slug: string, fresh = false) =>
+    communityCall<CommunityDetail>("GET", `/v1/builds/${encodeURIComponent(slug)}${fresh ? `?v=${Date.now()}` : ""}`),
+  code: (hash: string) => communityCall<string>("GET", `/v1/codes/${encodeURIComponent(hash)}`),
+  publish: (draft: CommunityDraft) => communityCall<CommunityBuild>("POST", "/v1/builds", { body: draft, auth: true }),
+  update: (slug: string, changes: CommunityChanges) =>
+    communityCall<CommunityBuild>("PUT", `/v1/builds/${encodeURIComponent(slug)}`, { body: changes, auth: true }),
+  remove: (slug: string) => communityCall<null>("DELETE", `/v1/builds/${encodeURIComponent(slug)}`, { auth: true }),
+  vote: (slug: string, on: boolean) =>
+    communityCall<{ voted: boolean; votes: number }>(on ? "PUT" : "DELETE", `/v1/builds/${encodeURIComponent(slug)}/vote`, { auth: true }),
+  report: (slug: string, reason: string) =>
+    communityCall<null>("POST", `/v1/builds/${encodeURIComponent(slug)}/reports`, { body: { reason }, auth: true }),
+  imported: (slug: string) => communityCall<null>("POST", `/v1/builds/${encodeURIComponent(slug)}/imports`),
+  mine: () => communityCall<{ builds: CommunityBuild[] }>("GET", "/v1/me/builds", { auth: true }),
+  myVotes: () => communityCall<{ slugs: string[] }>("GET", "/v1/me/votes", { auth: true }),
+};
+
+export interface CharacterSource {
+  realm?: string;
+  account?: string;
+}
+
 export type GggTradeReply = { kind: "reply"; status: number; body: string } | { kind: "wait"; seconds: number };
 
 /** Sends one request from `engine.tradeResultsStart`. On "wait", send it again after that many seconds. */
@@ -325,7 +536,7 @@ export interface TradeResult {
   weight: number;
   /** Weighted mean of `stats`, in percent. */
   score: number | null;
-  stats: { label: string; stat: string; change: number }[];
+  stats: { label: string; stat: string; change: number; weight: number }[];
 }
 
 export interface TradeLive {
@@ -362,6 +573,8 @@ export interface TradeRow {
   itemRarity: string | null;
   special: string | null;
   needs: "socket" | "ring" | null;
+  defaultNodeId?: number | null;
+  defaultRingSlot?: string | null;
 }
 
 export interface TradeModFilter {
@@ -407,26 +620,27 @@ export interface TradeQueryOptions extends TradeTarget {
   blockedMods?: TradeModFilter[];
 }
 
-export interface NinjaCharacter {
-  name: string;
-  className: string | null;
-  level: number;
+export interface WeightedTradeLinkOptions {
+  item_text: string;
+  slot: string;
   league: string;
-  leagueUrl: string;
-  updated: string | null;
-  isCurrent: boolean;
-  /** "listed" when poe.ninja has the build; otherwise its reason: "belowCutoff", "leagueEnded", "inactive", "notFetched" or "unlisted". */
-  status: string;
-  minLevel: number | null;
+  max_price?: number;
+  currency: string;
+  realm?: "pc" | "xbox" | "sony" | "poe2";
+  stat_weights?: TradeWeight[];
+  status?: string;
+  max_level?: number;
+  sockets?: number;
+  links?: number;
 }
 
-/** `account` comes back as poe.ninja spells it. */
-export function ninjaCharacters(account: string): Promise<{ account: string; characters: NinjaCharacter[] }> {
-  return invoke<{ account: string; characters: NinjaCharacter[] }>("ninja_characters", { account });
-}
-
-export function ninjaCharacterCode(account: string, character: string, league: string): Promise<string> {
-  return invoke<string>("ninja_character_code", { account, character, league });
+export interface SavedBuildFile {
+  ok: boolean;
+  path: string;
+  unsaved: boolean;
+  generation: number;
+  rev: number;
+  snapshot: { xml: string; fileModified: number | null; unsaved: boolean };
 }
 
 export interface MaxrollPobLink {
@@ -555,6 +769,7 @@ export interface BuildInfo {
   title: string;
   points: Points;
   targetVersion: string;
+  characterLinked: boolean;
 }
 
 export interface SidebarRow {
@@ -818,6 +1033,7 @@ export interface PowerReportRow {
 export interface TreePower {
   stat: string | null;
   label: string;
+  base: number | null;
   nodes: Record<string, NodePower>;
   max: { singleStat: number; offence: number; defence: number; offencePerPoint: number; defencePerPoint: number };
   report: PowerReportRow[];
@@ -853,18 +1069,29 @@ export interface GemInfo {
   countable: boolean;
   /** PoE1 Vaal gems: the Vaal skill and its base skill, each switched on or off on its own. */
   globalEffects?: { index: 1 | 2; name: string; enabled: boolean }[] | null;
+  corrupted?: boolean;
+  corruptLevel?: number;
+  /** PoE2 active skill gems the player socketed; PoE1 has no per-gem corruption. */
+  corruptible?: boolean;
   errMsg: string | null;
   /** Set when the game hands the skill out (a weapon's default attack, Raise Shield, a unique's skill): says what it comes with. */
   granted: string | null;
 }
 
-/** Where an item-, node- or mechanic-granted socket group comes from. */
+/** Where an item-, node- or mechanic-granted socket group, or a weapon's default attack, comes from. */
 export interface GrantedBy {
-  kind: "item" | "node" | "mechanic";
+  kind: "item" | "node" | "mechanic" | "attack";
   item: string | null;
   node: string | null;
   slot: string | null;
   source: string;
+  sources: GrantSource[] | null;
+}
+
+export interface GrantSource {
+  name: string;
+  kind: "item" | "node" | "skill" | "other";
+  rarity: string | null;
 }
 
 /** One skill granted by a socket group; selector fields only on the chosen one. */
@@ -897,6 +1124,12 @@ export interface SocketGroup {
   enabled: boolean;
   includeInFullDPS: boolean;
   slot: string | null;
+  /** False when the group sits in the inactive weapon set, which PoB skips. */
+  slotEnabled: boolean;
+  /** PoE1: the socket line of the item in `slot`; null in PoE2, for granted groups, or with no item there. */
+  itemSockets: { text: string | null; socketable: boolean; canOptimise: boolean } | null;
+  /** PoE1: the item's imbued support as it applies to this group; null in PoE2 and for granted groups. */
+  imbued: { name: string | null; gemId: string | null; color: string | null; editable: boolean } | null;
   source: string | null;
   /** How many copies of an item-granted group apply; null when the player socketed it. */
   groupCount: number | null;
@@ -905,6 +1138,7 @@ export interface SocketGroup {
   duplicateOf?: number;
   /** On a socketed group: the item's support-less copy of the same skill. */
   grantedCopy?: number;
+  mercenary: boolean;
   mainActiveSkill: number | null;
   gems: GemInfo[];
   skills: SkillEntry[];
@@ -922,6 +1156,8 @@ export interface Skills {
   mainSocketGroup: number | null;
   skillSets: SkillSetInfo[];
   activeSkillSet: number | null;
+  /** PoE1: PoB's "Socketed in" choices with the item equipped in each; null in PoE2. */
+  socketSlots: { slot: string; label: string; item: string | null }[] | null;
 }
 
 export interface GemSearchRow {
@@ -1054,16 +1290,35 @@ export interface SanityCheck {
   low: number;
 }
 
+export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
+export type GearDefenceProfile =
+  | "auto"
+  | "any"
+  | "Armour"
+  | "Evasion"
+  | "Energy Shield"
+  | "Armour/Evasion"
+  | "Armour/Energy Shield"
+  | "Evasion/Energy Shield";
+
 export interface GearOptParams {
   preset?: "balanced" | "defence" | "damage";
   weights?: { dps: number; life: number; ehp: number };
+  dpsStat?: GearDpsStat;
   slots?: string[];
   itemLevel?: number;
-  /** Roll within each tier, 0 to 1. */
   range?: number;
   resist?: number;
   chaos?: number;
   moveSpeed?: number;
+  maxEhpDrop?: number | false | null;
+  defenceProfile?: GearDefenceProfile;
+  replaceUniques?: boolean;
+  keepAttributes?: boolean;
+  keepSpirit?: boolean;
+  capSuppression?: boolean;
+  requireMods?: string[];
+  blockMods?: string[];
   titlePrefix?: string;
 }
 
@@ -1098,6 +1353,7 @@ export interface GearProposal {
 
 export interface GearOptResult {
   preset: string;
+  dpsStat?: GearDpsStat;
   weights: { dps: number; life: number; ehp: number };
   itemLevel: number;
   range: number;
@@ -1110,6 +1366,119 @@ export interface GearOptResult {
   ms: number;
 }
 
+export type SkillOptMetric =
+  | "CombinedDPS"
+  | "FullDPS"
+  | "TotalDPS"
+  | "AverageDamage"
+  | "TotalDot"
+  | "BleedDPS"
+  | "IgniteDPS"
+  | "TotalPoisonDPS"
+  | "TotalEHP";
+
+export type SkillOptSupportTypes = "ALL" | "NORMAL" | "LINEAGE" | "EXCEPTIONAL";
+export type SkillOptLevelMode = "match" | "default" | "max";
+
+export interface SkillOptParams {
+  groups?: number[];
+  metric?: SkillOptMetric;
+  supportTypes?: SkillOptSupportTypes;
+  includeLegacy?: boolean;
+  gemLevelMode?: SkillOptLevelMode;
+  locked?: string[];
+  respectAttributes?: boolean;
+  keepSustainable?: boolean;
+  maxCostIncreasePct?: number | null;
+  minGainPct?: number;
+  passes?: number;
+  topK?: number;
+}
+
+export interface SkillOptProgress {
+  done: number;
+  total: number;
+  group: string | null;
+  note: string;
+}
+
+export interface SkillOptCandidate {
+  gemId: string;
+  name: string;
+  level: number;
+  quality: number;
+  special: boolean;
+  tags: string | null;
+  description: string;
+  metricValue: number;
+  metricDelta: number;
+  metricPct: number;
+  dpsDelta: number;
+  ehpDelta: number;
+  manaCostDelta: number;
+  lifeCostDelta: number;
+  spiritReservedDelta: number;
+}
+
+export interface SkillOptSwap {
+  id: string;
+  groupIndex: number;
+  groupLabel: string;
+  gemIndex: number;
+  fromGemId: string | null;
+  fromName: string;
+  fromLevel: number;
+  fromQuality: number;
+  fromTags: string | null;
+  fromDescription: string;
+  fromUnsupported: string | null;
+  to: SkillOptCandidate;
+  alternatives: SkillOptCandidate[];
+}
+
+export interface SkillOptHeadline {
+  metric: number;
+  CombinedDPS: number;
+  FullDPS: number;
+  TotalEHP: number;
+  ManaCost: number;
+  LifeCost: number;
+  SpiritReserved: number;
+  SpiritUnreserved: number;
+}
+
+export interface SkillOptGroupReport {
+  groupIndex: number;
+  label: string;
+  before: SkillOptHeadline;
+  after: SkillOptHeadline;
+  metricDelta: number;
+  metricPct: number;
+  evaluations: number;
+  swaps: SkillOptSwap[];
+}
+
+export interface SkillOptResult {
+  metric: SkillOptMetric;
+  supportTypes: SkillOptSupportTypes;
+  gemLevelMode: SkillOptLevelMode;
+  groups: SkillOptGroupReport[];
+  swaps: SkillOptSwap[];
+  skipped: { groupIndex: number; label: string; reason: string }[];
+  evaluations: number;
+  ms: number;
+}
+
+export interface SkillSwapApply {
+  groupIndex: number;
+  gemIndex: number;
+  gemId: string;
+  level?: number;
+  quality?: number;
+}
+
+export type ItemDbName = "unique" | "rare" | "viscera";
+
 export interface SlotInfo {
   slot: string;
   label: string | null;
@@ -1118,6 +1487,7 @@ export interface SlotInfo {
   itemRarity: string | null;
   nodeId: number | null;
   weaponSet: number | null;
+  group?: "wickerman" | null;
   shown: boolean;
   inactive: boolean;
   /** Flask and charm slots only: PoB applies the item's effect only while this is true. */
@@ -1135,6 +1505,57 @@ export interface SquireState {
   level: number | null;
   grantedBy: GrantedBy | null;
   slots: SquireSlot[];
+}
+
+export interface MercenarySlot extends SquireSlot {
+  /** Abyssal sockets: the slot whose item holds them. */
+  parent: string | null;
+  /** Why the Mercenary does not use the item in this slot. */
+  ignored: string | null;
+}
+
+export interface MercenaryGem {
+  index: number;
+  gemId: string | null;
+  name: string | null;
+  support: boolean;
+  errMsg: string | null;
+}
+
+export interface MercenaryGroup {
+  index: number;
+  enabled: boolean;
+  isMainSkill: boolean;
+  /** False when the chosen Mercenary type cannot use the group's skill. */
+  usable: boolean;
+  gems: MercenaryGem[];
+  supportOptions: { gemId: string; name: string }[];
+}
+
+export type MercenaryStatKey =
+  | "Life" | "EnergyShield" | "Mana" | "Armour" | "Evasion"
+  | "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist"
+  | "TotalDPS" | "CombinedDPS" | "Speed" | "CritChance" | "HitChance";
+
+export interface MercenaryState {
+  available: boolean;
+  active: boolean;
+  sourceGroup: number | null;
+  grantedBy: GrantedBy | null;
+  type: string | null;
+  types: { id: string; name: string }[];
+  level: number | null;
+  effectiveLevel: number | null;
+  itemSet: { id: number; title: string } | null;
+  /** PoB gives the Mercenary the first item set until it has its own, which is usually the character's. */
+  sharesItemSet: boolean;
+  uniqueSlots: string[];
+  slots: MercenarySlot[];
+  skills: { gemId: string; name: string; primary: boolean; added: boolean }[];
+  groups: MercenaryGroup[];
+  /** Only while one of the Mercenary's skills is the main skill. */
+  stats: (Record<MercenaryStatKey, number | null> & { skill: string | null }) | null;
+  warnings: string[];
 }
 
 export interface SlotsResponse {
@@ -1248,6 +1669,7 @@ export interface ClusterSuggestion {
 
 export interface ClusterSuggestions {
   summary: string;
+  before?: GearOptStats;
   suggestions: ClusterSuggestion[];
   sockets: { id: number; slot: string; size: number; allocated: boolean; points: number }[];
   errors?: string[];
@@ -1304,6 +1726,60 @@ export interface ItemAffixes {
   affixLimit?: number;
   prefixes: AffixSlot[];
   suffixes: AffixSlot[];
+}
+
+export interface ItemRegexTier {
+  modId: string;
+  tier: number;
+  affix: string;
+  level: number;
+  lines: string[];
+}
+
+export interface ItemRegexSource {
+  id: string;
+  label: string;
+}
+
+export interface ItemRegexFamily {
+  id: string;
+  affixType: "Prefix" | "Suffix" | "Implicit";
+  source: string;
+  group: string;
+  template: string;
+  lines: string[];
+  tags: string[];
+  tiers: ItemRegexTier[];
+}
+
+export interface ItemRegexEquippedMod {
+  line: string;
+  familyId: string | null;
+  modId: string | null;
+  tier: number | null;
+  values: number[];
+}
+
+export interface ItemRegexPool {
+  game: "poe1" | "poe2";
+  baseName: string;
+  itemType: string;
+  itemClass: string;
+  itemLevel: number;
+  magicOnly: boolean;
+  availableSources: ItemRegexSource[];
+  activeSources: string[];
+  implicits: string[];
+  families: ItemRegexFamily[];
+  equipped: {
+    itemId: number;
+    name: string;
+    rarity: string;
+    baseName: string;
+    itemLevel: number | null;
+    raw: string;
+    mods: ItemRegexEquippedMod[];
+  } | null;
 }
 
 export interface RuneOption {
@@ -1613,7 +2089,7 @@ export interface CompareLoadout {
   socketGroups: { index: number; label: string; active: boolean }[];
 }
 
-export type BuySimilarTarget = { itemId: number } | { slot: string; side: "mine" | "theirs" };
+export type BuySimilarTarget = { itemId: number } | { slot: string; side: "mine" | "theirs" } | { raw: string; slot: string };
 
 export interface BuySimilarInfo {
   name: string;
@@ -1642,6 +2118,7 @@ export interface BuySimilarChoices {
 export interface CompareItemRow {
   slot: string;
   label: string | null;
+  nodeId: number | null;
   mine: { name: string; rarity: string | null } | null;
   theirs: { name: string; rarity: string | null } | null;
   same: boolean;
@@ -1731,6 +2208,15 @@ export interface PartyState {
   curses: PartyBox;
   enableExportBuffs: boolean;
   details: PartyDetails;
+  given: PartyGiven;
+}
+
+export interface PartyGiven {
+  auras: PartyBuff[];
+  curses: PartyBuff[];
+  curseLimit: number | null;
+  warcries: PartyBuff[];
+  links: PartyBuff[];
 }
 
 export interface PartyMod {
@@ -1752,6 +2238,16 @@ export interface PartyBuff {
   effect: number | null;
   isMark: boolean;
   mods: PartyMod[];
+  /** Where an aura's or link's effect on party members comes from, when the rows reproduce PoB's effect. */
+  sources?: EffectSource[] | null;
+}
+
+export interface EffectSource {
+  kind: "inc" | "more" | "magnitudeInc" | "magnitudeMore";
+  source: string | null;
+  origin: "tree" | "item" | "skill" | "other";
+  value: number;
+  count: number;
 }
 
 export interface PartyDetails {
@@ -1787,14 +2283,16 @@ export const engine = {
       buildPath: string;
     }>("version"),
   newBuild: (name?: string) => call<BuildInfo>("new_build", { name }),
-  loadBuildXml: (xml: string, name?: string, path?: string) => call<BuildInfo>("load_build_xml", { xml, name, path }),
+  loadBuildXml: (xml: string, name?: string, path?: string, snapshot?: { fileModified?: number | null; unsaved?: boolean }) =>
+    call<BuildInfo>("load_build_xml", { xml, name, path, ...snapshot }),
   loadBuildCode: (code: string, name?: string) => call<BuildInfo>("load_build_code", { code, name }),
   /** Which game a share code belongs to, without loading it. */
   codeGame: (code: string) => call<{ game: "poe1" | "poe2" | null }>("code_game", { code }),
   loadBuildFile: (path: string) => call<BuildInfo>("load_build_file", { path }),
-  saveBuildXml: () => call<{ xml: string }>("save_build_xml"),
+  saveBuildXml: () => call<{ xml: string; fileModified: number | null; unsaved: boolean }>("save_build_xml"),
   saveBuildCode: () => call<{ code: string }>("save_build_code"),
-  saveBuildFile: (path?: string) => call<{ ok: boolean; path: string; unsaved: boolean }>("save_build_file", path ? { path } : undefined),
+  communityFacets: () => call<CommunityFacetsInput>("community_facets"),
+  saveBuildFile: (path?: string) => call<SavedBuildFile>("save_build_file", { path, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),
   getBuild: () => call<BuildInfo>("get_build"),
@@ -1830,11 +2328,13 @@ export const engine = {
   exportTreeUrl: () => call<{ url: string }>("export_tree_url"),
   importTreeUrl: (url: string) => call<TreeState>("import_tree_url", { url }),
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
-  specAlloc: (index: number) => call<{ index: number; allocatedNodes: number[] }>("spec_alloc", { index }),
+  specAlloc: (index: number) =>
+    call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
   allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0) => call<TreeState>("alloc_trace", { ids, weaponSet }),
   socketNodes: (id: number, radiusIndex: number) =>
     call<{ id: number; radiusIndex: number | null; nodes: number[] }>("socket_nodes", { id, radiusIndex }),
   powerStats: () => call<{ stats: PowerStat[] }>("power_stats"),
+  powerStatValues: (stats: string[]) => call<{ values: Record<string, number | null> }>("power_stat_values", { stats }),
   treePower: (stat: string | null, maxDepth: number | null) => call<TreePower>("tree_power", { stat, maxDepth }),
   treePowerStart: (stat: string | null, maxDepth: number | null) =>
     call<{ done: boolean; progress: number }>("tree_power_start", { stat, maxDepth }),
@@ -1861,7 +2361,7 @@ export const engine = {
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
-  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean }) =>
+  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),
@@ -1882,24 +2382,46 @@ export const engine = {
   deleteSkillSet: (id: number) => call<Skills>("delete_skill_set", { id }),
   setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">>) =>
     call<Skills>("set_socket_group", { index, ...patch }),
+  /** PoE1: pass no gemId to remove it. */
+  setImbuedSupport: (index: number, gemId?: string) => call<Skills>("set_imbued_support", { index, gemId }),
+  optimiseSockets: (index: number) => call<Skills>("optimise_sockets", { index }),
   setGem: (
     groupIndex: number,
     gemIndex: number,
-    patch: Partial<Pick<GemInfo, "level" | "quality" | "enabled" | "count">> & { enableGlobal1?: boolean; enableGlobal2?: boolean },
+    patch: Partial<Pick<GemInfo, "level" | "quality" | "enabled" | "count" | "corrupted" | "corruptLevel">> & { enableGlobal1?: boolean; enableGlobal2?: boolean },
   ) =>
     call<Skills>("set_gem", { groupIndex, gemIndex, ...patch }),
   listSlots: () => call<SlotsResponse>("list_slots"),
   getItems: () => call<{ items: ItemInfo[] }>("get_items"),
   getSquire: () => call<SquireState>("get_squire"),
   setSquireItem: (slot: string, itemId: number) => call<SquireState>("set_squire_item", { slot, itemId }),
+  getMercenary: () => call<MercenaryState>("get_mercenary"),
+  addMercenary: () => call<MercenaryState>("add_mercenary"),
+  setMercenary: (patch: { type?: string | null; level?: number | null; itemSetId?: number; newItemSet?: string }) =>
+    call<MercenaryState>("set_mercenary", patch),
+  setMercenaryItem: (slot: string, itemId: number) => call<MercenaryState>("set_mercenary_item", { slot, itemId }),
+  addMercenarySkill: (gemId: string) => call<MercenaryState>("add_mercenary_skill", { gemId }),
+  addMercenarySupport: (group: number, gemId: string) => call<MercenaryState>("add_mercenary_support", { group, gemId }),
+  removeMercenarySupport: (group: number, gemIndex: number) => call<MercenaryState>("remove_mercenary_support", { group, gemIndex }),
+  removeMercenarySkill: (group: number) => call<MercenaryState>("remove_mercenary_skill", { group }),
+  setMercenaryGroup: (group: number, patch: { enabled?: boolean; main?: boolean }) =>
+    call<MercenaryState>("set_mercenary_group", { group, ...patch }),
   equipItemRaw: (text: string, slot?: string, generation?: number) => call<{ ok: boolean; itemId: number; slot: string; itemName: string }>("equip_item_raw", { text, slot, generation }),
   equipItem: (slot: string, itemId: number) => call<SlotsResponse>("equip_item", { slot, itemId }),
   setSlotActive: (slot: string, active: boolean) => call<SlotsResponse>("set_slot_active", { slot, active }),
   deleteItem: (itemId: number) => call<{ items: ItemInfo[] }>("delete_item", { itemId }),
-  itemDbList: (opts: { db: "unique" | "rare"; query?: string; type?: string; limit?: number; offset?: number }) =>
+  itemDbList: (opts: { db: ItemDbName; query?: string; type?: string; slot?: string; limit?: number; offset?: number }) =>
     call<{ items: ItemDbRow[]; total: number; offset: number; types: { type: string; count: number }[] }>("item_db_list", opts),
   statDifferences: (show?: boolean) => call<{ show: boolean }>("stat_differences", show === undefined ? undefined : { show }),
-  itemTooltip: (opts: { itemId?: number; db?: "unique" | "rare"; name?: string; raw?: string; slotName?: string | false }) =>
+  itemTooltip: (opts: {
+    itemId?: number;
+    db?: ItemDbName;
+    name?: string;
+    raw?: string;
+    craft?: { type: string; baseName: string; rarity: string; title?: string };
+    slotName?: string | false;
+    statDifferences?: boolean;
+  }) =>
     call<Tooltip & { rarity: string | null }>("item_tooltip", opts),
   prepareItemPreview: (raw: string, generation: number, normalise: boolean) =>
     call<{ raw?: string }>("item_prepare_preview", { raw, generation, normalise }),
@@ -1910,13 +2432,17 @@ export const engine = {
   itemModifierOptions: (target: ItemTarget, source: string, query: string, implicit = false) =>
     call<{ options: { id: string; label: string; level: number | null }[]; total: number }>("item_modifier_options", { ...target, source, query, implicit }),
   /** `variants`: one entry per pick, a variant's name, a substring of it, or its index. */
-  itemDbEquip: (db: "unique" | "rare", name: string, slotName?: string, variants?: (string | number)[]) =>
+  itemDbEquip: (db: ItemDbName, name: string, slotName?: string, variants?: (string | number)[]) =>
     call<{ ok: boolean; itemId: number; slot: string; itemName: string; variants: string[]; mods: string[] }>("item_db_equip", { db, name, slotName, variants }),
+  itemDbRaw: (db: ItemDbName, name: string) => call<{ raw: string }>("item_db_raw", { db, name }),
   itemRaw: (itemId: number) => call<{ raw: string }>("item_raw", { itemId }),
   itemEdit: (text: string, itemId?: number, generation?: number) => call<{ ok: boolean; itemId: number; name: string }>("item_edit", { text, itemId, generation }),
   setWeaponSet: (set: 1 | 2) => call<SlotsResponse>("set_weapon_set", { set }),
-  craftBases: () => call<{ types: string[]; bases: Record<string, CraftBase[]> }>("craft_bases"),
-  craftItem: (opts: { type: string; baseName: string; rarity?: string; title?: string; equip?: boolean }) =>
+  /** With `slot`, only bases that fit it; `noRare` lists types PoB crafts as Magic at most (flasks, charms). */
+  craftBases: (slot?: string) => call<{ types: string[]; bases: Record<string, CraftBase[]>; noRare: string[] }>("craft_bases", slot ? { slot } : undefined),
+  itemRegexPool: (opts: { slot?: string; itemId?: number; type?: string; baseName?: string; itemLevel?: number; sources?: string[] }) =>
+    call<ItemRegexPool>("item_regex_pool", opts),
+  craftItem: (opts: { type: string; baseName: string; rarity?: string; title?: string; equip?: boolean; slotName?: string }) =>
     call<{ ok: boolean; itemId: number; name: string; crafted: boolean }>("craft_item", opts),
   itemAffixes: (itemId: number) => call<ItemAffixes>("item_affixes", { itemId }),
   itemAffixRolls: (target: ItemTarget, table: "prefixes" | "suffixes", index: number, seriesId: string) =>
@@ -1955,8 +2481,11 @@ export const engine = {
   getSharedItems: () => call<{ items: SharedItem[] }>("get_shared_items"),
   addSharedItem: (p: { itemId?: number; raw?: string }) => call<{ items: SharedItem[] }>("add_shared_item", p),
   removeSharedItem: (index: number) => call<{ items: SharedItem[] }>("remove_shared_item", { index }),
-  equipSharedItem: (index: number, slotName?: string) => call<unknown>("equip_shared_item", { index, slotName }),
+  equipSharedItem: (index: number, slotName?: string) =>
+    call<{ ok: boolean; itemId: number; slot: string; itemName: string }>("equip_shared_item", { index, slotName }),
   tradeSearchStart: (p: TradeQueryOptions) => call<{ started: boolean }>("trade_search_start", p),
+  weightedTradeLink: (p: WeightedTradeLinkOptions) =>
+    call<{ tradeUrl: string; itemName: string; slot: string; realm: string; league: string; maxPrice: number; currency: string }>("weighted_trade_link", p),
   tradeSearchStep: (steps?: number) => call<{ done: boolean }>("trade_search_step", { steps }),
   tradeSearchResult: () => call<{ query: string }>("trade_search_result"),
   /** `query` runs a generated search; `url` prices a pasted trade link. */
@@ -1978,8 +2507,10 @@ export const engine = {
   tradeStatusOptions: () => call<{ options: { id: string; label: string }[] }>("trade_status_options"),
   tradeLeagues: (realm?: string) => call<{ leagues: { id: string; text: string; realm: string | null }[] }>("trade_leagues", { realm }),
   importGameBuild: (json: string, name?: string) => call<GameBuildImportResult>("import_game_build", { json, name }),
-  importCharacter: (p: { data: string; name?: string }) => call<BuildInfo>("import_character", p),
-  importCharacterInto: (p: { data: string } & ReimportOptions) => call<BuildInfo>("import_character_into", p),
+  importCharacter: (p: { data: string; name?: string } & CharacterSource) => call<BuildInfo>("import_character", p),
+  importCharacterInto: (p: { data: string } & ReimportOptions & CharacterSource) => call<BuildInfo>("import_character_into", p),
+  checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
+  rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
   exportGameBuild: (p?: { mode?: PlannerMode; author?: string; link?: string; description?: string }) =>
     call<{ files: GameBuildExport[] }>("export_game_build", p ?? {}),
@@ -2047,6 +2578,12 @@ export const engine = {
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
+  gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
+  skillOptStart: (p: SkillOptParams) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_start", p),
+  skillOptStep: (budgetMs = 150) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_step", { budgetMs }),
+  skillOptResult: () => call<SkillOptResult>("skill_opt_result"),
+  skillOptCancel: () => call<{ cancelled: boolean }>("skill_opt_cancel"),
+  applySkillSwaps: (swaps: SkillSwapApply[]) => call<Skills>("apply_skill_swaps", { swaps }),
   /** Every unique jewel scored in every allocated socket, one engine; the assistant's tool runs it across the pool. */
   suggestUniqueJewels: (p: JewelSuggestParams = {}) => call<JewelSuggestions>("suggest_unique_jewels", p),
   suggestClusterJewels: (preset?: "balanced" | "defence" | "damage", limit?: number) => call<ClusterSuggestions>("suggest_cluster_jewels", { preset, limit }),

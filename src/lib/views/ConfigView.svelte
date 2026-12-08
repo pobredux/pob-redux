@@ -1,14 +1,18 @@
 <script lang="ts">
+  import { scrollHint } from "$lib/scroll-hint";
+  import { keepScroll } from "$lib/view-memory";
   import { engine, type ConfigOption, type ConfigState, type CustomModBlock } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import { stripPobText } from "$lib/pobtext";
   import { untrack } from "svelte";
   import { ui } from "$lib/state/ui.svelte";
-  import { modKey } from "$lib/keys";
+  import { modKey, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { modSourceText } from "$lib/engine-text";
 
   let options = $state<ConfigOption[]>([]);
   let config = $state<Record<string, unknown>>({});
@@ -53,7 +57,7 @@
     const q = filter.trim().toLowerCase();
     const out: { name: string; items: ConfigOption[] }[] = [];
     for (const o of options) {
-      if (q && !`${o.group ?? ""} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
+      if (q && !`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
       // Hide options PoB would hide for this build, but never hide one the user changed.
       if (relevantOnly && !q && visibility && !visibility[o.var] && !isChanged(o, config[o.var])) continue;
       const name = o.section ?? m.config_section_general();
@@ -158,7 +162,7 @@
     const words = browserQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length) return browserMods.slice(0, 200);
     return browserMods.filter((mod) => {
-      const t = mod.text.toLowerCase();
+      const t = `${mod.text} ${gameLocale.statLine(mod.text)}`.toLowerCase();
       return words.every((w) => t.includes(w));
     }).slice(0, 200);
   });
@@ -173,7 +177,7 @@
 
   let filterEl = $state<HTMLInputElement>();
   function onKey(e: KeyboardEvent) {
-    if (modKey(e) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f") {
       e.preventDefault();
       filterEl?.focus();
       filterEl?.select();
@@ -249,7 +253,7 @@
       {/if}
     </span>
   </div>
-  <div class="scroll">
+  <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("config")}>
     <section class="card custom">
       <button class="chead" aria-expanded={!collapsed.has("__custom")} onclick={() => toggle("__custom")}>
         <span class="caret" class:open={!collapsed.has("__custom")}>▸</span>
@@ -313,8 +317,7 @@
           <button class="chead" aria-expanded={!collapsed.has(sec.name)} onclick={() => toggle(sec.name)}>
             <span class="caret" class:open={!collapsed.has(sec.name)}>▸</span>
             <span class="cname">{configLabel(sec.name)}</span>
-            {#if changed}<span class="cset num">{m.config_set_count({ count: changed })}</span>{/if}
-            <span class="ccount num">{sec.items.length}</span>
+            {#if changed}<span class="cset">{m.config_set_count({ count: changed, total: sec.items.length })}</span>{:else}<span class="ccount num">{sec.items.length}</span>{/if}
           </button>
           {#if !collapsed.has(sec.name)}
             <div class="items">
@@ -324,7 +327,7 @@
                 {#if o.group && o.group !== sec.items[i - 1]?.group}
                   <div class="ogroup"><PobText text={configLabel(o.group.replace(/:\s*$/, ""))} /></div>
                 {/if}
-                <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ?? undefined}>
+                <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
                   <span class="olabel"><PobText text={configLabel(o.label ?? o.var)} /></span>
                   {#if o.type === "check"}
                     <input type="checkbox" checked={v === true} onchange={(e) => set(o, (e.target as HTMLInputElement).checked ? true : null)} />
@@ -359,14 +362,14 @@
       </div>
       <!-- svelte-ignore a11y_autofocus -->
       <input class="input msearch" placeholder={m.config_browser_search()} bind:value={browserQuery} autofocus />
-      <div class="mlist">
+      <div class="mlist scroll-hint" {@attach scrollHint}>
         {#if !browserMods}
           <div class="dim small pad">{m.common_loading()}</div>
         {:else if !browserList.length}
           <div class="dim small pad">{m.config_browser_none()}</div>
         {:else}
           {#each browserList as mod}
-            <button class="mrow" title={mod.sources.join(", ")} onclick={() => addModFromBrowser(mod.text)}>{mod.text}</button>
+            <button class="mrow" title={mod.sources.map(modSourceText).join(", ")} onclick={() => addModFromBrowser(mod.text)}>{gameLocale.statLine(mod.text)}</button>
           {/each}
           {#if browserMods.length > browserList.length && !browserQuery.trim()}
             <div class="dim small pad">{m.config_browser_more({ count: browserMods.length - browserList.length })}</div>
@@ -412,10 +415,6 @@
     flex: 1;
     overflow-y: auto;
     padding: 14px;
-    scrollbar-width: none;
-  }
-  .scroll::-webkit-scrollbar {
-    display: none;
   }
   .count {
     margin-left: auto;
@@ -460,21 +459,16 @@
   .cname {
     flex: 1;
     min-width: 0;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-md);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }
   .ccount {
     font-size: var(--fs-xs);
     color: var(--fg-2);
   }
   .cset {
-    padding: 1px 7px;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--focus) var(--sel-mix), var(--bg-1));
-    color: var(--fg-0);
-    font-size: var(--fs-2xs);
+    color: var(--fg-1);
+    font-size: var(--fs-xs);
   }
   .caret {
     display: inline-block;
@@ -579,8 +573,8 @@
     color: var(--fg-1);
   }
   .opt.set {
+    background: var(--bg-2);
     color: var(--fg-0);
-    box-shadow: inset 2px 0 0 var(--focus);
   }
   .opt input[type="text"],
   .opt input[type="number"] {
@@ -588,11 +582,9 @@
   }
   .ogroup {
     padding: 10px 12px 2px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--fg-3);
+    color: var(--fg-2);
   }
   .olabel {
     min-width: 0;

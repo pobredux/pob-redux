@@ -5,25 +5,74 @@
   import { ui } from "$lib/state/ui.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { game, GAMES, GAME_SHORT, GAME_LABEL, type Game } from "$lib/state/game.svelte";
-  import Icon, { type IconName } from "$lib/components/Icon.svelte";
+  import Icon from "$lib/components/Icon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
-  import { isTextField } from "$lib/keys";
+  import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import type { MenuItem } from "$lib/components/MoreMenu.svelte";
+  import { goTo, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
+  import { isTextField, shortcutKey } from "$lib/keys";
+  import { wheelX } from "$lib/wheel-x";
   import { m } from "$lib/paraglide/messages";
 
   import LogoMark from "$lib/components/LogoMark.svelte";
+  import AccountMenu from "$lib/components/AccountMenu.svelte";
 
   const win = getCurrentWindow();
   let maximized = $state(false);
   let tabsEl = $state<HTMLDivElement | null>(null);
   let spacerEl = $state<HTMLDivElement | null>(null);
   let measureEl = $state<HTMLDivElement | null>(null);
-  let labelsWidth = $state(0);
-  let room = $state(0);
-  const compact = $derived(ui.tabIcons || labelsWidth > room);
+  let measureTightEl = $state<HTMLDivElement | null>(null);
+  let labelFit = $state<"full" | "tight" | "icons">("full");
+  const compact = $derived(ui.tabIcons || labelFit === "icons");
+  const tight = $derived(!compact && labelFit === "tight");
 
   function openView(id: ViewId) {
-    appOptions.open = false;
-    build.view = id;
+    goTo(id);
+  }
+
+  let menu = $state<{ x: number; y: number; view: ViewId } | null>(null);
+  const menuItems = $derived.by<MenuItem[]>(() => {
+    const at = menu;
+    if (!at) return [];
+    return tabWindows.isTorn(at.view)
+      ? [
+          { label: m.tab_window_show(), onclick: () => tabWindows.show(at.view) },
+          { label: m.tab_window_dock_menu(), onclick: () => tabWindows.dock(at.view) },
+        ]
+      : [{ label: m.tab_window_open(), onclick: () => void tabWindows.tearOff(at.view) }];
+  });
+
+  function openMenu(e: MouseEvent, view: ViewId) {
+    e.preventDefault();
+    if (build.loaded && tearable(view)) menu = { x: e.clientX, y: e.clientY, view };
+  }
+
+  // A tab dragged out of the window and dropped opens in its own window there.
+  let pull: { view: ViewId; pointer: number } | null = null;
+  let pulling = $state<ViewId | null>(null);
+  let tore = false;
+
+  const outside = (e: PointerEvent) => e.clientX < 0 || e.clientY < 0 || e.clientX > window.innerWidth || e.clientY > window.innerHeight;
+
+  function pullStart(e: PointerEvent, view: ViewId) {
+    tore = false;
+    if (e.button !== 0 || !build.loaded || !tearable(view) || tabWindows.isTorn(view)) return;
+    pull = { view, pointer: e.pointerId };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  }
+
+  function pullMove(e: PointerEvent) {
+    if (pull?.pointer === e.pointerId) pulling = outside(e) ? pull.view : null;
+  }
+
+  function pullEnd(e: PointerEvent) {
+    const p = pull;
+    pull = null;
+    pulling = null;
+    if (p?.pointer !== e.pointerId || e.type === "pointercancel" || !outside(e)) return;
+    tore = true;
+    void tabWindows.tearOff(p.view, true);
   }
 
   // Declining the unsaved-changes prompt leaves the game as it was, which the
@@ -39,21 +88,10 @@
     tabsEl?.querySelector(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
 
-  const tabs = $derived<{ id: ViewId; label: string; key: string; icon: IconName }[]>([
-    { id: "import", label: m.view_builds(), key: "1", icon: "folder" },
-    { id: "overview", label: m.view_overview(), key: "", icon: "squares-four" },
-    { id: "tree", label: m.view_tree(), key: "2", icon: "graph" },
-    { id: "skills", label: m.view_skills(), key: "3", icon: "diamonds-four" },
-    { id: "items", label: m.view_items(), key: "4", icon: "sword" },
-    { id: "calcs", label: m.view_calcs(), key: "5", icon: "calculator" },
-    { id: "config", label: m.view_config(), key: "6", icon: "sliders-horizontal" },
-    { id: "notes", label: m.view_notes(), key: "7", icon: "note-pencil" },
-    { id: "party", label: m.view_party(), key: "8", icon: "users-three" },
-    { id: "optimise", label: m.view_optimise(), key: "9", icon: "chart-line-up" },
-    { id: "compare", label: m.view_compare(), key: "", icon: "scales" },
-  ]);
+  const tabs = $derived(tabList());
 
-  function tabTitle(t: { label: string; key: string }) {
+  function tabTitle(t: { id: ViewId; label: string; key: string }) {
+    if (tabWindows.isTorn(t.id)) return m.tab_window_torn_title({ tab: t.label });
     const shortcut = t.key ? `Ctrl+${t.key}` : "";
     if (!compact) return shortcut || undefined;
     return shortcut ? `${t.label} (${shortcut})` : t.label;
@@ -69,74 +107,71 @@
     win.isMaximized().then((v) => (maximized = v));
     const un = win.onResized(async () => (maximized = await win.isMaximized()));
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey && !e.altKey && e.key === "Tab") {
-        const open = tabs.filter((t) => build.loaded || t.id === "import");
+      const key = shortcutKey(e);
+      if (e.ctrlKey && !e.altKey && key === "Tab") {
+        const open = tabs.filter((t) => (build.loaded || t.id === "import") && !tabWindows.isTorn(t.id));
         const at = Math.max(0, open.findIndex((t) => t.id === build.view));
         openView(open[(at + (e.shiftKey ? -1 : 1) + open.length) % open.length].id);
         e.preventDefault();
         return;
       }
-      if (e.ctrlKey && e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
+      if (e.ctrlKey && e.shiftKey && !e.altKey && key.toLowerCase() === "s") {
         void build.saveAs();
         e.preventDefault();
         return;
       }
       if (e.ctrlKey && !e.shiftKey && !e.altKey) {
-        if (e.key === "s") {
+        if (key === "s") {
           void build.save();
           e.preventDefault();
         }
-        const t = tabs.find((t) => t.key === e.key);
+        const t = tabs.find((t) => t.key === key);
         if (t && build.loaded) {
           openView(t.id);
           e.preventDefault();
         }
         const treeUndo = build.view === "tree" && !appOptions.open && !isTextField(e.target);
-        if (e.key === "z" && treeUndo) {
+        if (key === "z" && treeUndo) {
           build.undo();
           e.preventDefault();
         }
-        if (e.key === "y" && treeUndo) {
+        if (key === "y" && treeUndo) {
           build.redo();
           e.preventDefault();
         }
-        if (e.key === "b") {
+        if (key === "b") {
           ui.toggleSidebar();
           e.preventDefault();
         }
-        if (e.key === ",") {
+        if (key === ",") {
           appOptions.open = !appOptions.open;
           e.preventDefault();
         }
-        if (e.key === "=" || e.key === "+") {
+        if (key === "=" || key === "+") {
           ui.stepScale(1);
           e.preventDefault();
         }
-        if (e.key === "-") {
+        if (key === "-") {
           ui.stepScale(-1);
           e.preventDefault();
         }
-        if (e.key === "0") {
+        if (key === "0") {
           ui.setScale(1);
           e.preventDefault();
         }
       }
     };
     window.addEventListener("keydown", onKey);
-    const onWheel = (e: WheelEvent) => {
-      if (!tabsEl || tabsEl.scrollWidth <= tabsEl.clientWidth || !e.deltaY) return;
-      tabsEl.scrollLeft += e.deltaY;
-      e.preventDefault();
-    };
-    tabsEl?.addEventListener("wheel", onWheel, { passive: false });
+    const width = (el: HTMLElement | null) => el?.getBoundingClientRect().width ?? 0;
     const fit = new ResizeObserver(() => {
-      labelsWidth = measureEl?.offsetWidth ?? 0;
-      room = (tabsEl?.clientWidth ?? 0) + (spacerEl?.clientWidth ?? 0);
+      const room = width(tabsEl) + width(spacerEl);
+      // Each layout splits the room differently, so without slack a borderline width flips them every frame.
+      const fits = (el: HTMLElement | null, mode: typeof labelFit) => width(el) <= room - (labelFit === mode ? 0 : 1);
+      labelFit = fits(measureEl, "full") ? "full" : fits(measureTightEl, "tight") ? "tight" : "icons";
     });
-    for (const el of [measureEl, tabsEl, spacerEl]) if (el) fit.observe(el);
+    for (const el of [measureEl, measureTightEl, tabsEl, spacerEl]) if (el) fit.observe(el);
     return () => {
       fit.disconnect();
-      tabsEl?.removeEventListener("wheel", onWheel);
       un.then((f) => f());
       window.removeEventListener("keydown", onKey);
     };
@@ -144,9 +179,9 @@
 </script>
 
 <header class="titlebar" data-tauri-drag-region>
-  <div class="brand" class:wide={!ui.sidebarCollapsed} data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
     <LogoMark class="mark" />
-    <span class="name">PoB <span class="thin">Redux</span></span>
+    <span class="name">PoB <span class="redux">Redux</span></span>
     <button
       class="sb"
       class:on={!ui.sidebarCollapsed}
@@ -176,19 +211,30 @@
   </div>
 
 
-  <div class="tabs" class:compact role="tablist" bind:this={tabsEl}>
+  <div class="tabs" class:compact class:tight role="tablist" bind:this={tabsEl} {@attach wheelX}>
     {#each tabs as t (t.id)}
       <button
         role="tab"
         class="tab"
         class:active={build.view === t.id && !appOptions.open}
+        class:torn={tabWindows.isTorn(t.id)}
+        class:pulling={pulling === t.id}
         aria-selected={build.view === t.id && !appOptions.open}
         disabled={!build.loaded && t.id !== "import"}
-        onclick={() => openView(t.id)}
+        onclick={() => {
+          if (tore) tore = false;
+          else openView(t.id);
+        }}
+        oncontextmenu={(e) => openMenu(e, t.id)}
+        onpointerdown={(e) => pullStart(e, t.id)}
+        onpointermove={pullMove}
+        onpointerup={pullEnd}
+        onpointercancel={pullEnd}
         title={tabTitle(t)}
         aria-label={t.label}
       >
         {#if compact}<Icon name={t.icon} size={16} />{:else}{t.label}{/if}
+        {#if tabWindows.isTorn(t.id)}<span class="out"><Icon name="arrow-square-out" size={11} /></span>{/if}
       </button>
     {/each}
   </div>
@@ -196,6 +242,9 @@
   <div class="spacer" data-tauri-drag-region bind:this={spacerEl}></div>
   <div class="measure" aria-hidden="true">
     <div class="tabs" bind:this={measureEl}>
+      {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
+    </div>
+    <div class="tabs tight" bind:this={measureTightEl}>
       {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
     </div>
   </div>
@@ -208,6 +257,7 @@
         <Kbd keys="Mod+K" />
       </button>
     {/if}
+    <AccountMenu />
   </div>
 
   <div class="controls">
@@ -239,6 +289,10 @@
   </div>
 </header>
 
+{#if menu}
+  <ContextMenu x={menu.x} y={menu.y} label={m.tab_window_menu()} items={menuItems} onclose={() => (menu = null)} />
+{/if}
+
 <style>
   .titlebar {
     height: var(--titlebar-h);
@@ -253,11 +307,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    width: var(--sidebar-w);
     padding: 0 10px 0 14px;
     border-right: 1px solid var(--line-0);
-  }
-  .brand.wide {
-    width: var(--sidebar-w);
   }
   .sb {
     appearance: none;
@@ -289,13 +341,12 @@
   }
   .name {
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--fg-0);
   }
-  .thin {
-    font-weight: 400;
+  .redux {
     color: var(--fg-2);
   }
   .game {
@@ -313,9 +364,8 @@
     background-position: right 6px center;
     border-color: transparent;
     color: var(--fg-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
   }
   .gsel:hover:not(:disabled) {
     background-color: var(--bg-hover);
@@ -330,33 +380,40 @@
   }
   .tabs {
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
     min-width: 0;
     overflow-x: auto;
-    scrollbar-width: none;
+    overflow-y: hidden;
     -webkit-app-region: no-drag;
-  }
-  .tabs::-webkit-scrollbar {
-    display: none;
   }
   .tab {
     flex: none;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     white-space: nowrap;
     appearance: none;
     border: 0;
-    border-right: 1px solid var(--line-0);
+    border-radius: 6px;
     background: transparent;
     color: var(--fg-2);
     font-size: var(--fs-sm);
-    padding: 0 16px;
+    padding: 0 12px;
     cursor: var(--cursor-pointer, pointer);
     position: relative;
     letter-spacing: 0.01em;
+    transition: background-color 120ms ease, color 120ms ease;
   }
   .tabs.compact .tab {
-    display: grid;
-    place-items: center;
-    padding: 0 12px;
+    width: 32px;
+    padding: 0;
+  }
+  .tabs.tight .tab {
+    padding: 0 6px;
   }
   .measure {
     position: absolute;
@@ -371,29 +428,41 @@
   }
   .tab:hover:not(:disabled) {
     color: var(--fg-0);
-    background: var(--bg-2);
+    background: var(--bg-hover);
   }
   .tab.active {
     color: var(--fg-0);
-    background: var(--bg-0);
+    background: var(--bg-active);
+    font-weight: 500;
   }
   .tab.active::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 1px;
-    background: var(--bg-0);
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -5px;
+    width: 16px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
-  .tab.active::before {
-    content: "";
+  .tabs.compact .tab.active::after {
+    width: 14px;
+  }
+  .tab.torn {
+    color: var(--fg-3);
+  }
+  .tab.pulling {
+    opacity: 0.5;
+  }
+  .out {
+    display: inline-grid;
+  }
+  .tabs.compact .out {
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: var(--accent);
+    top: 3px;
+    right: 3px;
+    margin: 0;
   }
   .tab:disabled {
     color: var(--fg-4);
@@ -412,6 +481,7 @@
   .findcell {
     display: flex;
     align-items: center;
+    gap: 6px;
     padding-right: 6px;
     -webkit-app-region: no-drag;
   }
@@ -447,29 +517,47 @@
     background: var(--bg-hover);
     color: var(--fg-0);
   }
+  .wc.opts {
+    position: relative;
+    align-self: center;
+    width: 30px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 6px;
+    cursor: var(--cursor-pointer, pointer);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
   .wc.opts.on {
     color: var(--fg-0);
     background: var(--bg-active);
   }
-  .wc.opts {
-    width: 40px;
-    margin-right: 6px;
-    border-right: 1px solid var(--line-0);
-    cursor: var(--cursor-pointer, pointer);
+  .wc.opts.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -5px;
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .wc.close:hover {
     background: #c42b1c;
     color: #fff;
   }
   @media (max-width: 1360px) {
-    .brand.wide {
+    .brand {
       width: auto;
     }
     .name {
       display: none;
     }
     .tab {
-      padding: 0 11px;
+      padding: 0 9px;
+    }
+    .tabs.compact .tab {
+      padding: 0;
     }
   }
 </style>
