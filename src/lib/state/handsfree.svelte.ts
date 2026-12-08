@@ -4,6 +4,7 @@ import { chat } from "$lib/state/chat.svelte";
 import { voice, vocabulary } from "$lib/state/voice.svelte";
 import { IS_ASSISTANT_WINDOW, IS_MAIN_WINDOW } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
+import { locale } from "$lib/state/locale.svelte";
 
 const KEY = "pob-redux:handsfree";
 
@@ -19,6 +20,18 @@ interface TtsStatus {
   voices: TtsVoice[];
 }
 
+export type TtsEngine = "phonon" | "server";
+
+export interface SpeechServer {
+  url: string;
+  model: string;
+  reference: string;
+  referenceText: string;
+}
+
+/** vLLM-Omni's default; llama.cpp-omni's llama-tts-server listens on 8080 instead. */
+export const DEFAULT_SPEECH_SERVER: SpeechServer = { url: "http://127.0.0.1:8000/v1/audio/speech", model: "openbmb/VoxCPM2", reference: "", referenceText: "" };
+
 interface WakeStatus {
   running: boolean;
   profile: number | null;
@@ -33,8 +46,8 @@ export type SetupEvent =
   | { stage: "done"; generic: number; personal: number; tries: number }
   | { stage: "failed"; error: string };
 
-/** Markdown to plain sentences, with the names Phonon would otherwise mispronounce spelled out. */
-export function speakable(md: string): string {
+/** Markdown to plain sentences. For Phonon, which reads English only, names it would otherwise mispronounce are spelled out. */
+export function speakable(md: string, respell = true): string {
   let t = md
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/`([^`]*)`/g, "$1")
@@ -48,14 +61,16 @@ export function speakable(md: string): string {
     .replace(/[*_~]+/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .replace(/\bPoB Redux\b/gi, "P.O.B. Ree-ducks")
-    .replace(/\bRedux\b/gi, "Ree-ducks")
-    .replace(/\bPoB\b/g, "P.O.B.")
     .replace(/\bPoE ?2\b/gi, "Path of Exile 2")
     .replace(/\bPoE ?1\b/gi, "Path of Exile 1")
-    .replace(/\bPoE\b/g, "Path of Exile")
-    .replace(/\bDPS\b/g, "D.P.S.")
-    .replace(/\bEHP\b/g, "effective H.P.");
+    .replace(/\bPoE\b/g, "Path of Exile");
+  if (respell)
+    t = t
+      .replace(/\bPoB Redux\b/gi, "P.O.B. Ree-ducks")
+      .replace(/\bRedux\b/gi, "Ree-ducks")
+      .replace(/\bPoB\b/g, "P.O.B.")
+      .replace(/\bDPS\b/g, "D.P.S.")
+      .replace(/\bEHP\b/g, "effective H.P.");
   if (t.length > 900) {
     const cut = t.slice(0, 900);
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
@@ -65,14 +80,18 @@ export function speakable(md: string): string {
 }
 
 const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox)\b[\s,.!?:-]*/iu;
+// Whisper may spell "Redux" phonetically when it transcribes another language ("Ridaks", "Redüks").
+// These also match English words such as "Redis", so only non-English interfaces use them.
+const WAKE_PHONETIC = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox|r[eiı]\s?d[aeiıuü]k?[sx])\b[\s,.!?:-]*/iu;
 
 /** The capture starts 1.5 s before the trigger, so a real call is transcribed with the wake phrase first. */
-export function splitWake(text: string): { heard: boolean; question: string } {
+export function splitWake(text: string, phonetic = false): { heard: boolean; question: string } {
+  const wake = phonetic ? WAKE_PHONETIC : WAKE;
   let rest = text.trim();
   let heard = false;
-  while (WAKE.test(rest)) {
+  while (wake.test(rest)) {
     heard = true;
-    rest = rest.replace(WAKE, "").trim();
+    rest = rest.replace(wake, "").trim();
   }
   return { heard, question: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
@@ -99,6 +118,8 @@ class HandsFree {
   wake = $state(false);
   speak = $state(false);
   voiceId = $state("default");
+  engine = $state<TtsEngine>("phonon");
+  server = $state<SpeechServer>({ ...DEFAULT_SPEECH_SERVER });
   state = $state<"off" | "listening" | "capturing" | "paused" | "setup" | "stopped" | "error">("off");
   profile = $state<number | null>(null);
   tts = $state<TtsStatus | null>(null);
@@ -126,6 +147,8 @@ class HandsFree {
       this.wake = saved.wake === true;
       this.speak = saved.speak === true;
       if (typeof saved.voice === "string") this.voiceId = saved.voice;
+      if (saved.engine === "server") this.engine = "server";
+      if (saved.server && typeof saved.server === "object") this.server = { ...DEFAULT_SPEECH_SERVER, ...saved.server };
     } catch {}
     await listen<string>("wake:state", (e) => (this.state = e.payload as HandsFree["state"]));
     await listen<SetupEvent>("wake:setup", (e) => (this.setup = [...this.setup, e.payload]));
@@ -157,7 +180,7 @@ class HandsFree {
 
   private persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ wake: this.wake, speak: this.speak, voice: this.voiceId }));
+      localStorage.setItem(KEY, JSON.stringify({ wake: this.wake, speak: this.speak, voice: this.voiceId, engine: this.engine, server: this.server }));
     } catch {}
   }
 
@@ -189,6 +212,23 @@ class HandsFree {
 
   setSpeak(on: boolean) {
     this.speak = on;
+    this.persist();
+  }
+
+  /** True when answers can be read aloud: Phonon is downloaded, or a speech server address is set. */
+  get canSpeak() {
+    return this.engine === "server" ? /^https?:\/\/\S+$/.test(this.server.url.trim()) : !!this.tts?.installed;
+  }
+
+  setEngine(engine: TtsEngine) {
+    if (this.speaking) this.stopSpeaking();
+    this.error = null;
+    this.engine = engine;
+    this.persist();
+  }
+
+  setServer(patch: Partial<SpeechServer>) {
+    this.server = { ...this.server, ...patch };
     this.persist();
   }
 
@@ -234,11 +274,14 @@ class HandsFree {
   }
 
   async say(markdown: string) {
-    const text = speakable(markdown);
-    if (!text || !this.tts?.installed) return;
+    const server = this.engine === "server";
+    const text = speakable(markdown, !server);
+    if (!text || !this.canSpeak) return;
+    this.error = null;
     this.speaking = true;
     try {
-      await invoke("tts_speak", { text, voice: this.voiceId });
+      if (server) await invoke("tts_speak_server", { text, server: this.server });
+      else await invoke("tts_speak", { text, voice: this.voiceId });
     } catch (e) {
       this.error = String(e);
     } finally {
@@ -293,7 +336,7 @@ class HandsFree {
     voice.phase = "transcribing";
     voice.level = 0;
     try {
-      const { heard, question: text } = splitWake(await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` }));
+      const { heard, question: text } = splitWake(await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` }), !locale.current.toLowerCase().startsWith("en"));
       voice.phase = "idle";
       voice.wake = false;
       if (!heard) {

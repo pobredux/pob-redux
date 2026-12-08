@@ -1,4 +1,5 @@
-//! Reads assistant replies aloud with Phonon 31M, downloaded on request and run on this computer.
+//! Reads assistant replies aloud with Phonon 31M, downloaded on request and run on this computer,
+//! or with a speech server the user runs (see `SpeechServer`).
 
 use std::collections::VecDeque;
 use std::io::Write;
@@ -13,7 +14,7 @@ use ptts::preprocess::Lang;
 use ptts::synth::{DeviceKind, Quant, SpeechOptions, Synth};
 use rubato::audioadapter_buffers::direct::InterleavedSlice;
 use rubato::{Fft, FixedSync, Resampler};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
@@ -316,4 +317,265 @@ pub async fn tts_speak(app: AppHandle, text: String, voice: String) -> Result<()
 pub fn tts_stop() {
     CURRENT.fetch_add(1, Ordering::SeqCst);
     SPEAKING.store(false, Ordering::SeqCst);
+}
+
+/// A speech server the user runs, reached through the OpenAI `/v1/audio/speech` API.
+/// vLLM-Omni and llama.cpp-omni both serve VoxCPM2 this way, which speaks languages Phonon does not.
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SpeechServer {
+    url: String,
+    model: String,
+    /// A WAV file whose voice every answer is read in. Without one the server picks a voice per request.
+    reference: Option<String>,
+    /// What is said in the reference file; servers that accept it copy the voice more closely.
+    reference_text: Option<String>,
+}
+
+/// Sentences joined up to about 300 characters, so the first one plays while the rest are made.
+fn sentences(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut cur = String::new();
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        cur.push(c);
+        // Chinese and Japanese end a sentence without a space, and carry more per character.
+        let cjk = matches!(c, '。' | '！' | '？');
+        let end = cjk || (matches!(c, '.' | '!' | '?' | '…') && chars.peek().is_none_or(|n| n.is_whitespace()));
+        if end && cur.trim().chars().count() >= if cjk { 12 } else { 40 } {
+            out.push(cur.trim().to_string());
+            cur.clear();
+        }
+    }
+    if !cur.trim().is_empty() {
+        out.push(cur.trim().to_string());
+    }
+    let mut joined: Vec<String> = Vec::new();
+    for s in out {
+        // The first sentence goes alone so it starts playing sooner.
+        let merge = joined.len() > 1;
+        match joined.last_mut() {
+            Some(last) if merge && last.chars().count() + s.chars().count() < 300 => {
+                last.push(' ');
+                last.push_str(&s);
+            }
+            _ => joined.push(s),
+        }
+    }
+    joined
+}
+
+/// Mono samples and their rate from a WAV file: 16, 24 or 32-bit PCM, or 32-bit float.
+fn wav_samples(bytes: &[u8]) -> Result<(Vec<f32>, u32), String> {
+    let bad = || "The speech server did not send a WAV file.".to_string();
+    if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+        return Err(bad());
+    }
+    let u16_at = |i: usize| u16::from_le_bytes([bytes[i], bytes[i + 1]]);
+    let u32_at = |i: usize| u32::from_le_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]);
+    let mut fmt: Option<(u16, u16, u32, u16)> = None;
+    let mut i = 12;
+    while i + 8 <= bytes.len() {
+        let size = u32_at(i + 4) as usize;
+        let body = i + 8;
+        if &bytes[i..i + 4] == b"fmt " && body + 16 <= bytes.len() {
+            let mut format = u16_at(body);
+            if format == 0xFFFE && body + 26 <= bytes.len() {
+                format = u16_at(body + 24);
+            }
+            fmt = Some((format, u16_at(body + 2).max(1), u32_at(body + 4), u16_at(body + 14)));
+        } else if &bytes[i..i + 4] == b"data" {
+            let (format, channels, rate, bits) = fmt.ok_or_else(bad)?;
+            let data = &bytes[body..body.saturating_add(size).min(bytes.len())];
+            let width = (bits / 8) as usize;
+            let frame = width * channels as usize;
+            if width == 0 || frame == 0 {
+                return Err(bad());
+            }
+            let sample = |s: &[u8]| -> Option<f32> {
+                match (format, bits) {
+                    (1, 16) => Some(i16::from_le_bytes([s[0], s[1]]) as f32 / 32768.0),
+                    (1, 24) => Some((i32::from_le_bytes([0, s[0], s[1], s[2]]) >> 8) as f32 / 8_388_608.0),
+                    (1, 32) => Some(i32::from_le_bytes([s[0], s[1], s[2], s[3]]) as f32 / 2_147_483_648.0),
+                    (3, 32) => Some(f32::from_le_bytes([s[0], s[1], s[2], s[3]])),
+                    _ => None,
+                }
+            };
+            let mut out = Vec::with_capacity(data.len() / frame);
+            for f in data.chunks_exact(frame) {
+                let mut sum = 0.0;
+                for c in f.chunks_exact(width) {
+                    sum += sample(c).ok_or_else(|| format!("The speech server sent WAV audio this app cannot read (format {format}, {bits}-bit)."))?;
+                }
+                out.push(sum / channels as f32);
+            }
+            return Ok((out, rate));
+        }
+        i = body + size + (size & 1);
+    }
+    Err(bad())
+}
+
+/// One `/v1/audio/speech` request body. vLLM-Omni reads `ref_audio` as a data URI and
+/// llama.cpp-omni reads `reference_audio` as plain base64; each ignores the other's field.
+fn speech_request(model: &str, input: &str, reference: Option<&str>, reference_text: Option<&str>) -> serde_json::Value {
+    let mut body = serde_json::json!({ "model": model.trim(), "input": input, "voice": "default", "response_format": "wav" });
+    if let Some(b64) = reference {
+        body["ref_audio"] = format!("data:audio/wav;base64,{b64}").into();
+        body["reference_audio"] = b64.into();
+        if let Some(t) = reference_text {
+            body["ref_text"] = t.into();
+        }
+    }
+    body
+}
+
+async fn fetch_speech(client: &reqwest::Client, url: &str, body: &serde_json::Value) -> Result<(Vec<f32>, u32), String> {
+    let res = client.post(url).json(body).send().await.map_err(|e| format!("The speech server could not be reached: {e}"))?;
+    let status = res.status();
+    let bytes = res.bytes().await.map_err(|e| format!("The speech server stopped answering: {e}"))?;
+    if !status.is_success() {
+        let detail: String = String::from_utf8_lossy(&bytes).chars().take(300).collect();
+        return Err(format!("The speech server returned {status}: {detail}"));
+    }
+    wav_samples(&bytes)
+}
+
+fn speak_server(text: &str, server: &SpeechServer, id: u64) -> Result<(), String> {
+    use base64::Engine;
+    let live = || CURRENT.load(Ordering::SeqCst) == id;
+    let url = server.url.trim();
+    if !(url.starts_with("http://") || url.starts_with("https://")) {
+        return Err("Enter the speech server address, starting with http:// or https://.".into());
+    }
+    let reference = match server.reference.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
+        Some(path) => Some(base64::engine::general_purpose::STANDARD.encode(std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)),
+        None => None,
+    };
+    let reference_text = server.reference_text.as_deref().map(str::trim).filter(|t| !t.is_empty());
+    let client = reqwest::Client::builder()
+        .user_agent(concat!("pob-redux/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(180))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let runtime = tokio::runtime::Handle::current();
+    let queue: Queue = Arc::new(Mutex::new(VecDeque::new()));
+    let (_stream, out_rate) = open_output(queue.clone())?;
+    let mut resampler: Option<(usize, Fft<f32>)> = None;
+    for sentence in sentences(text) {
+        if !live() {
+            break;
+        }
+        let body = speech_request(&server.model, &sentence, reference.as_deref(), reference_text);
+        // Stop must not wait for the server: while a request is open the queued sentence keeps
+        // playing, and the wake word would hear it once SPEAKING is cleared.
+        let fetch = fetch_speech(&client, url, &body);
+        let got = runtime.block_on(async {
+            tokio::pin!(fetch);
+            loop {
+                tokio::select! {
+                    r = &mut fetch => break Some(r),
+                    _ = tokio::time::sleep(Duration::from_millis(50)) => if !live() { break None },
+                }
+            }
+        });
+        let Some(got) = got else { break };
+        let (samples, in_rate) = got?;
+        if !live() {
+            break;
+        }
+        let in_rate = in_rate as usize;
+        if resampler.as_ref().is_none_or(|(r, _)| *r != in_rate) {
+            resampler = Some((in_rate, Fft::<f32>::new(in_rate, out_rate as usize, 1024, 1, FixedSync::Input).map_err(|e| e.to_string())?));
+        }
+        let (_, rs) = resampler.as_mut().unwrap();
+        let mut pending = samples;
+        let n = rs.input_frames_next();
+        pending.resize(pending.len().div_ceil(n) * n, 0.0);
+        for block in pending.chunks_exact(n) {
+            if let Ok(input) = InterleavedSlice::new(block, 1, n) {
+                if let Ok(out) = rs.process(&input, None) {
+                    queue.lock().unwrap().extend(out.take_data());
+                }
+            }
+        }
+    }
+    while live() && !queue.lock().unwrap().is_empty() {
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    queue.lock().unwrap().clear();
+    std::thread::sleep(Duration::from_millis(150));
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn tts_speak_server(text: String, server: SpeechServer) -> Result<(), String> {
+    let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
+    SPEAKING.store(true, Ordering::SeqCst);
+    let result = tauri::async_runtime::spawn_blocking(move || speak_server(&text, &server, id)).await.map_err(|e| e.to_string());
+    if CURRENT.load(Ordering::SeqCst) == id {
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        SPEAKING.store(false, Ordering::SeqCst);
+    }
+    result?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn wav(format: u16, bits: u16, channels: u16, data: &[u8]) -> Vec<u8> {
+        let mut v = b"RIFF\0\0\0\0WAVEfmt ".to_vec();
+        v.extend(16u32.to_le_bytes());
+        v.extend(format.to_le_bytes());
+        v.extend(channels.to_le_bytes());
+        v.extend(48_000u32.to_le_bytes());
+        v.extend((48_000 * (bits / 8 * channels) as u32).to_le_bytes());
+        v.extend((bits / 8 * channels).to_le_bytes());
+        v.extend(bits.to_le_bytes());
+        v.extend(b"LIST");
+        v.extend(3u32.to_le_bytes());
+        v.extend([1, 2, 3, 0]);
+        v.extend(b"data");
+        v.extend(u32::MAX.to_le_bytes());
+        v.extend(data);
+        v
+    }
+
+    #[test]
+    fn reads_pcm_and_float_wav() {
+        let pcm: Vec<u8> = [16384i16, -16384].iter().flat_map(|s| s.to_le_bytes()).collect();
+        assert_eq!(wav_samples(&wav(1, 16, 1, &pcm)).unwrap(), (vec![0.5, -0.5], 48_000));
+        assert_eq!(wav_samples(&wav(1, 16, 2, &pcm)).unwrap().0, vec![0.0]);
+        let float: Vec<u8> = [0.25f32].iter().flat_map(|s| s.to_le_bytes()).collect();
+        assert_eq!(wav_samples(&wav(3, 32, 1, &float)).unwrap().0, vec![0.25]);
+        assert!(wav_samples(b"not a wav").is_err());
+    }
+
+    #[test]
+    fn request_suits_both_servers() {
+        let plain = speech_request(" voxcpm ", "Merhaba.", None, Some("ignored"));
+        assert_eq!(plain, serde_json::json!({ "model": "voxcpm", "input": "Merhaba.", "voice": "default", "response_format": "wav" }));
+        let clone = speech_request("openbmb/VoxCPM2", "Merhaba.", Some("UklGRg=="), Some("Bir iki."));
+        assert_eq!(clone["ref_audio"], "data:audio/wav;base64,UklGRg==");
+        assert_eq!(clone["reference_audio"], "UklGRg==");
+        assert_eq!(clone["ref_text"], "Bir iki.");
+    }
+
+    #[test]
+    fn splits_chinese_and_japanese_sentences() {
+        let zh = "你的火焰抗性是百分之五十，比上限低二十五点，建议在腰带和戒指上补足抗性。你的生命值对于这个等级来说偏低，请在装备上增加生命，并检查护甲和闪避的平衡。";
+        assert_eq!(sentences(zh).len(), 2);
+        let ja = "火耐性は50%で、上限より25ポイント低いので、ベルトと指輪で耐性を補ってください。このレベルではライフが低めなので、装備でライフを増やし、アーマーと回避のバランスも確認してください。";
+        assert_eq!(sentences(ja).len(), 2);
+    }
+
+    #[test]
+    fn splits_into_sentences() {
+        let s = sentences("Kısa. Ateş direnciniz yüzde elli, sınırın yirmi beş puan altında. Canınız bu seviye için düşük; kemere ve yüzüklere can ekleyin. v0.8 sürümü.");
+        assert_eq!(s.len(), 2);
+        assert!(s[0].starts_with("Kısa. Ateş"));
+        assert!(s[1].ends_with("v0.8 sürümü."));
+    }
 }

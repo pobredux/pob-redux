@@ -1498,6 +1498,7 @@ pub fn run() {
             tts::tts_remove,
             tts::tts_speak,
             tts::tts_stop,
+            tts::tts_speak_server,
             trade::trade_window_open,
             assistant::assistant_window_open,
             assistant::assistant_window_close,

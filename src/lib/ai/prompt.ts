@@ -638,11 +638,34 @@ The library topic evaluating-changes has the full rules.
  * Appended to PoB's own tool instructions. Kept stable so the whole block stays
  * cacheable — anything that changes per turn goes in the user message instead.
  */
-export function style(game: Game): string {
-  return game === "poe1"
+export function style(game: Game, locale = "en"): string {
+  const body = game === "poe1"
     ? ANSWER + POE1_GAME + POE1_BEFORE + CHANGING + POE1_SKILLS + POE1_GEAR + TREE + SURVIVAL + POE1_GEMS + POE1_GUARD + POE1_LOOKUPS + CLOSING
     : ANSWER + POE2_GAME + POE2_BEFORE + CHANGING + POE2_SKILLS + POE2_GEAR + TREE + SURVIVAL + POE2_GEMS + POE2_GUARD + POE2_LOOKUPS + CLOSING;
+  const name = languageName(locale);
+  return name ? body + replyIn(name) : body;
 }
+
+/** The interface language's English name, or null when it is English. */
+export function languageName(locale: string): string | null {
+  if (locale.split("-")[0].toLowerCase() === "en") return null;
+  try {
+    return new Intl.DisplayNames(["en"], { type: "language" }).of(locale) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+const replyIn = (name: string) => `
+
+## Language
+
+Reply in ${name}, the language of the user's interface, unless the user writes
+in another language. The interface may show Path of Exile names (skills, gems,
+passives, items, mods, classes and ascendancies) in the user's language, but the
+tools take and return them in English: call tools with the English names, and
+keep those names in English in replies, exactly as the tools return them.
+`;
 
 /** For the panel's own loop, which starts with part of the registry. */
 export const LOADING = `
