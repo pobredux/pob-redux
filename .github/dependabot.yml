@@ -14,6 +14,10 @@ updates:
         patterns: ["tauri", "tauri-*"]
       rust-minor:
         update-types: ["minor", "patch"]
+    ignore:
+      # Must stay on the windows-core that webview2-com is built on.
+      - dependency-name: "windows-core"
+        versions: [">=0.63"]
 
   - package-ecosystem: "bun"
     directory: "/"

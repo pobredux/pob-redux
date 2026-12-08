@@ -44,7 +44,7 @@ tauri-plugin-log = "2"
 tokio = { version = "1", features = ["net", "rt", "sync", "macros", "process", "io-util", "time"] }
 cpal = "0.18"
 whisper-rs = { version = "0.16", features = ["log_backend"] }
-ptts = { version = "0.7", features = ["hf"] }
+ptts = { version = "0.8", features = ["hf"] }
 rubato = "5.1"
 rustfft = "6"
 
@@ -62,7 +62,7 @@ libc = "0.2"
 open = "5"
 
 [target."cfg(windows)".dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 windows-registry = "0.6"
 webview2-com = "0.39"
 windows-core = "0.62"
