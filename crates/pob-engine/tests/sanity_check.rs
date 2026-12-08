@@ -438,3 +438,156 @@ fn poe2_campaign_spirit_charms_and_resistances() {
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn poe2_act1_level14_legality_gates_and_sanity_checks() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+
+    reset_build(&engine, 14, "");
+
+    let limits = engine.call("stage_limits", &Value::Null).expect("stage_limits");
+    assert_eq!(limits["characterLevel"], 14);
+    assert_eq!(limits["maxSkillGemTier"], 5);
+    assert_eq!(limits["maxSupportTier"], 1);
+    assert_eq!(limits["lineageSupportsAvailable"], false);
+    assert_eq!(limits["baseSupportSockets"], 2);
+    assert_eq!(limits["maxAscendancyPoints"], 0);
+    assert_eq!(limits["expectedQuestSpirit"], 30);
+
+    let sups = engine
+        .call("list_gems", &json!({ "onlySupports": true, "limit": 500 }))
+        .expect("list_gems supports");
+    let sup_rows = sups["gems"].as_array().unwrap();
+    assert!(!sup_rows.is_empty());
+    for g in sup_rows {
+        assert_ne!(g["lineage"], json!(true), "lineage support leaked at lv14: {g:?}");
+        assert!(
+            g["req_level"].as_i64().unwrap_or(0) <= 14,
+            "over-level support leaked at lv14: {g:?}"
+        );
+        assert_eq!(g["tier"].as_i64(), Some(1), "non-tier-1 support leaked at lv14: {g:?}");
+    }
+
+    let grp = engine.call("add_socket_group", &json!({ "label": "Main" })).unwrap();
+    let gi = grp["groupIndex"].as_i64().unwrap();
+    engine
+        .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Lightning Arrow", "strict": true }))
+        .expect("tier 1 skill must be allowed at lv14");
+
+    assert!(
+        engine
+            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Brutality II", "strict": true }))
+            .is_err(),
+        "Tier 2 support (req lv16) must be rejected at lv14 in strict mode"
+    );
+    assert!(
+        engine
+            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Atziri's Allure", "strict": true }))
+            .is_err(),
+        "Lineage support must be rejected at lv14 in strict mode"
+    );
+    assert!(
+        engine
+            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Ice Shot", "strict": true }))
+            .is_err(),
+        "Tier 9 skill (req lv31) must be rejected at lv14 in strict mode"
+    );
+
+    let valid = engine
+        .call("list_valid_supports", &json!({ "groupIndex": gi }))
+        .expect("list_valid_supports");
+    let valid_rows = valid["supports"].as_array().unwrap();
+    assert!(!valid_rows.is_empty());
+    for s in valid_rows {
+        assert!(
+            s["req_level"].as_i64().unwrap_or(0) <= 14,
+            "over-level valid support leaked at lv14: {s:?}"
+        );
+        assert_eq!(s["tier"].as_i64(), Some(1), "non-tier-1 valid support leaked at lv14: {s:?}");
+    }
+
+    engine
+        .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Brutality II" }))
+        .expect("non-strict add for sanity_check test");
+    engine
+        .call("select_class", &json!({ "classId": 1, "ascendClassId": 1 }))
+        .expect("set ascendancy for sanity_check test");
+    let list = findings(&engine);
+    assert!(
+        find_area(&list, "requirements")
+            .iter()
+            .any(|f| f["severity"] == "high" && f["message"].as_str().unwrap_or("").contains("Brutality II")),
+        "sanity_check must flag Tier 2 support at lv14: {list:?}"
+    );
+    assert!(
+        find_area(&list, "ascendancy")
+            .iter()
+            .any(|f| f["severity"] == "high" && f["message"].as_str().unwrap_or("").contains("not obtainable")),
+        "sanity_check must flag ascendancy chosen at lv14: {list:?}"
+    );
+
+    let bases = engine
+        .call("list_bases", &json!({ "type": "Bow", "maxLevel": 14 }))
+        .expect("list_bases");
+    assert!(bases["hiddenByLevel"].as_i64().unwrap_or(0) > 0);
+    for b in bases["bases"].as_array().unwrap() {
+        let req_lv = b["req"]["level"].as_i64().unwrap_or(0);
+        assert!(req_lv <= 14, "over-level base leaked at maxLevel 14: {b:?}");
+    }
+    let uniques = engine
+        .call("item_db_list", &json!({ "db": "unique", "maxLevel": 14, "limit": 50 }))
+        .expect("item_db_list");
+    assert!(uniques["hiddenByLevel"].as_i64().unwrap_or(0) > 0);
+    for u in uniques["items"].as_array().unwrap() {
+        let req_lv = u["req"]["level"].as_i64().unwrap_or(0);
+        assert!(req_lv <= 14, "over-level unique leaked at maxLevel 14: {u:?}");
+    }
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn poe1_act1_level14_legality_gates_and_sanity_checks() {
+    let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
+        return;
+    };
+
+    reset_build(&engine, 14, "");
+
+    let limits = engine.call("stage_limits", &Value::Null).expect("stage_limits");
+    assert_eq!(limits["characterLevel"], 14);
+    assert_eq!(limits["maxAscendancyPoints"], 0);
+
+    let grp = engine.call("add_socket_group", &json!({ "label": "Main" })).unwrap();
+    let gi = grp["groupIndex"].as_i64().unwrap();
+    assert!(
+        engine
+            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Cyclone", "strict": true }))
+            .is_err(),
+        "PoE1 Cyclone (req lv28) must be rejected at lv14 in strict mode"
+    );
+
+    engine
+        .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Cyclone" }))
+        .expect("non-strict add");
+    engine
+        .call("select_class", &json!({ "classId": 1, "ascendClassId": 1 }))
+        .expect("set ascendancy");
+    let list = findings(&engine);
+    assert!(
+        find_area(&list, "requirements")
+            .iter()
+            .any(|f| f["severity"] == "high" && f["message"].as_str().unwrap_or("").contains("Cyclone")),
+        "sanity_check must flag PoE1 Cyclone at lv14: {list:?}"
+    );
+    assert!(
+        find_area(&list, "ascendancy")
+            .iter()
+            .any(|f| f["severity"] == "high" && f["message"].as_str().unwrap_or("").contains("not obtainable")),
+        "sanity_check must flag PoE1 ascendancy at lv14: {list:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}

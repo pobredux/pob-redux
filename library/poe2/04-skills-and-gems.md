@@ -75,12 +75,25 @@ it fits the build.
 ## Support gem tiers
 
 Supports use tiers **1 to 5** only, matching the level of the Uncut Support Gem
-they are cut from. Poison I is tier 1, Poison II tier 3, Poison III tier 5.
+they are cut from (NOT the 1–20 skill gem ladder). Their drop level thresholds:
+
+| Support Tier | Uncut Support Gem | Obtainable from level |
+|---|---|---|
+| 1 | Level 1 | 1 (Act 1+) |
+| 2 | Level 2 | 16 (Act 2+) |
+| 3 | Level 3 | 33 (Act 3+) |
+| 4 | Level 4 | 45 (Act 4+) |
+| 5 | Level 5 | 55 (Interludes / Endgame) |
+
+Poison I is tier 1, Brutality II is tier 2, Poison II is tier 3, and Poison III
+/ Brutality III are tier 5. At level 14 (Act 1), only **Tier 1** supports are
+obtainable.
 
 **Tier 0 supports are lineage supports** — the unique ones that drop as items
 rather than being cut: Atziri's Allure, Uhtred's Omen, Kurgal's Leash, Olroth's
-Conviction. They are endgame drops. Do not put them in a levelling
-recommendation.
+Conviction. They are endgame drops (level 65+). Do not put them in a levelling
+recommendation. `list_gems`, `list_valid_supports`, and `add_gem` enforce both
+ladders automatically against the build's character level.
 
 ## How gems actually work
 

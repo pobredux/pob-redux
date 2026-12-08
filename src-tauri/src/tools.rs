@@ -26,8 +26,12 @@ budget for that level, spirit and its reservation, charm slots and resistances �
 ranked findings with fixes. The library tool holds game knowledge PoB does not carry (point budgets, gem \
 levels, what published builds do, what belongs in each gear slot); read advising-builds before a \
 recommendation and the topic that matches the question. \
-Set the level with set_level before anything else if the user names one: it changes every number, and gates \
-which gems exist. Inspect further with get_stats / list_stat_keys / get_sidebar / get_tree_state / \
+Set the level with set_level before anything else if the user names a level or act: it changes every number, \
+returns `limits` (passive point range, max skill and support gem tiers, base support sockets, ascendancy cap, \
+expected quest spirit, and item level), and gates list_gems, list_valid_supports, list_bases, search_item_db, \
+add_gem, equip_from_item_db, and craft_rare to what that level can obtain. Before presenting a build, run \
+sanity_check and fix any unmet level/attribute requirements, unobtainable gems, over-reserved spirit, excess \
+early supports, or over-budget passive/ascendancy points. Inspect further with get_stats / list_stat_keys / get_sidebar / get_tree_state / \
 get_items / get_skills / get_config; get_calcs reads the Calcs tab with PoB's breakdowns. For the largest hit the \
 character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", row \"Maximum \
 Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges. Explore the passive tree with search_tree, node_info and \
@@ -58,8 +62,11 @@ file, or raw PoB XML. For advice or a fix, start with build_summary — one call
 and its support count, every skill with whether it needs a keypress (auras, heralds and other skills that \
 reserve count as persistent), the passive point budget for that level, mana and life reservation, flasks, \
 bandit and pantheon, and resistances — then sanity_check for ranked findings with fixes. \
-Set the level with set_level before anything else if the user names one: it changes every number, and gates \
-which gem levels the character can use. Inspect further with get_stats / list_stat_keys / get_sidebar / \
+Set the level with set_level before anything else if the user names a level or act: it changes every number, \
+returns `limits` (passive point range, ascendancy cap, and item level), and gates list_gems, list_valid_supports, \
+list_bases, search_item_db, add_gem, equip_from_item_db, and craft_rare to what that level can obtain. Before \
+presenting a build, run sanity_check and fix any unmet level/attribute requirements, unobtainable gems, \
+over-reserved pools, or over-budget passive/ascendancy points. Inspect further with get_stats / list_stat_keys / get_sidebar / \
 get_tree_state / get_items / get_skills / get_config; get_calcs reads the Calcs tab with PoB's breakdowns. For the \
 largest hit the character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", \
 row \"Maximum Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges or a \
@@ -154,9 +161,13 @@ impl ToolContext {
             .unwrap_or(Value::Null)
     }
 
+    fn character_level(&self) -> Option<i64> {
+        self.call("get_build", Value::Null).ok().and_then(|b| b.get("level").and_then(Value::as_i64))
+    }
+
     /// A crafted mod's level sets the item's requirement, so the pool defaults to what the character can wear.
     fn default_item_level(&self) -> i64 {
-        let level = self.call("get_build", Value::Null).ok().and_then(|b| b.get("level").and_then(Value::as_i64)).unwrap_or(100);
+        let level = self.character_level().unwrap_or(100);
         level.clamp(1, if self.game() == Game::Poe1 { 86 } else { 82 })
     }
 
@@ -538,12 +549,13 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         del("delete_item", "Remove an item from the build entirely.", obj(json!({ "item_id": prop("integer", "Item id from list_items") }), &["item_id"])),
         ro(
             "search_item_db",
-            "Search PoB's unique item database (or its rare templates) by name or base. Each row carries the item's `implicits` and `mods` at its current selection, `variants` (how many exist), `variantPicks` (how many the item takes at once: a Megalomaniac takes 3 notables), the first `variantNames`, and `selectedVariants`. Paged: `total` says how many matched. For unique jewels, suggest_unique_jewels scores them against the build instead of guessing from the names.",
+            "Search PoB's unique item database (or its rare templates) by name or base. Each row carries `req` (level, str, dex, int), `short_by` when attributes fall short, `implicits` and `mods` at its current selection, `variants` (how many exist), `variantPicks` (how many the item takes at once: a Megalomaniac takes 3 notables), the first `variantNames`, and `selectedVariants`. **Items above the open build's level are excluded by default** — pass max_level 0 to see all, or a number to plan ahead. Paged: `total` says how many matched. For unique jewels, suggest_unique_jewels scores them against the build instead of guessing from the names.",
             obj(
                 json!({
                     "query": prop("string", "Case-insensitive substring of the item or base name"),
                     "item_type": prop("string", "Only this item type, e.g. Boots"),
                     "db": { "type": "string", "enum": ["unique", "rare"], "description": "Database to search (default: unique)" },
+                    "max_level": prop("integer", "Level cap for results. Omit to use the build's level; 0 for no cap"),
                     "limit": prop("integer", "Maximum results (default 50)"),
                     "offset": prop("integer", "Skip this many results")
                 }),
@@ -637,8 +649,16 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ).idempotent(),
         ro(
             "list_bases",
-            "Item bases of one type with the numbers that decide between them: weapon damage, attack rate and crit; armour, evasion and energy shield; requirements; implicit; rune sockets. `type` is a family (Boots, Helmet, Ring, Two Hand Mace) or a typed list (Boots: Armour); omit it for the list of types. The best endgame bases are usually the highest requirement ones.",
-            obj(json!({ "type": prop("string", "Item type or family"), "query": prop("string", "Substring of the base name"), "limit": prop("integer", "Maximum results (default 60)") }), &[]),
+            "Item bases of one type with the numbers that decide between them: weapon damage, attack rate and crit; armour, evasion and energy shield; requirements (`req` and `short_by` when attributes fall short); implicit; rune sockets. `type` is a family (Boots, Helmet, Ring, Two Hand Mace) or a typed list (Boots: Armour); omit it for the list of types. **Bases above the open build's level are excluded by default** — pass max_level 0 to see all, or a number to plan ahead.",
+            obj(
+                json!({
+                    "type": prop("string", "Item type or family"),
+                    "query": prop("string", "Substring of the base name"),
+                    "max_level": prop("integer", "Level cap for results. Omit to use the build's level; 0 for no cap"),
+                    "limit": prop("integer", "Maximum results (default 60)")
+                }),
+                &[],
+            ),
         ),
         ro(
             "list_affixes",
@@ -744,7 +764,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         del("remove_gem", "Remove a gem from a socket group.", obj(json!({ "group_index": group_index(), "gem_index": gem_index() }), &["group_index", "gem_index"])),
         ro(
             "list_gems",
-            "Find gem ids for add_gem. Matches the query against display names and ids. Returns `req_level` (the character level the gem needs, derived from its tier), `gem_level` (the highest gem level the character's level allows), `req_str` / `req_dex` / `req_int` (what that gem level asks of the character, by PoB's formula), `attr` (the gem's colour) and `base_sockets` (support sockets before Jeweller's Orbs, which scales with tier: 2 below tier 10, then 3, 4, and 5 at tier 20). Supports have no requirement of their own. **Gems above the open build's level are excluded by default** — set max_level to 0 to see them all, or to a number to plan for a future level. `short_by` names any attribute the build is missing.",
+            "Find gem ids for add_gem. Matches the query against display names and ids. Returns `req_level` (character level from the skill gem tier 1-20 ladder, the support gem tier 1-5 ladder [1/16/33/45/55], or 65 for endgame lineage supports), `gem_level` (the highest gem level the character's level allows), `req_str` / `req_dex` / `req_int` (what that gem level asks of the character, by PoB's formula), `attr` (the gem's colour) and `base_sockets` (support sockets before Jeweller's Orbs, which scales with tier: 2 below tier 10, then 3, 4, and 5 at tier 20). Supports have no requirement of their own. **Gems above the open build's level (including higher-tier supports and lineage supports) are excluded by default** — set max_level to 0 to see them all, or to a number to plan for a future level. `short_by` names any attribute the build is missing.",
             obj(
                 json!({
                     "query": prop("string", "Case-insensitive substring"),
@@ -802,7 +822,7 @@ const POE1_TEXT: &[(&str, &str)] = &[
     ("set_flask_active", "Turn an equipped flask on or off, like the checkbox beside its slot in PoB's Items tab. PoB applies its effect only while it is active, and a build can arrive with all of them off. To compare two flasks, equip each and turn it on."),
     ("list_classes", "Every class and its ascendancies, and the bloodlines (`secondaryAscendancies`), with ids for select_class."),
     ("select_class", "Change class, ascendancy and/or bloodline. Omit an id to leave it unchanged. A class whose start is not connected to the allocated tree drops the nodes it cannot reach, so that is refused unless `reset_tree` is true; `nodesDropped` says how many went. An invalid id leaves the build untouched."),
-    ("list_bases", "Item bases of one type with the numbers that decide between them: weapon damage, attack rate and crit; armour, evasion and energy shield; requirements; implicit. `type` is a family (Boots, Helmet, Ring, Two Hand Mace) or a typed list (Boots: Armour); omit it for the list of types. The best endgame bases are usually the highest requirement ones."),
+    ("list_bases", "Item bases of one type with the numbers that decide between them: weapon damage, attack rate and crit; armour, evasion and energy shield; requirements (`req` and `short_by`); implicit. `type` is a family (Boots, Helmet, Ring, Two Hand Mace) or a typed list (Boots: Armour); omit it for the list of types. **Bases above the open build's level are excluded by default** — pass max_level 0 to see all."),
 ];
 
 fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
@@ -1377,10 +1397,20 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(with_game(ctx, info))
         }
         "set_level" => {
-            let mut info = ctx.call("set_level", json!({ "level": req_i64(args, "level")? }))?;
-            let need = ctx.call("build_summary", Value::Null)?.pointer("/requirements/level").cloned().unwrap_or(Value::Null);
+            let level = req_i64(args, "level")?;
+            let mut info = ctx.call("set_level", json!({ "level": level }))?;
+            info["limits"] = ctx.call("stage_limits", json!({ "level": level }))?;
+            let summary = ctx.call("build_summary", Value::Null)?;
+            let need = summary.pointer("/requirements/level").cloned().unwrap_or(Value::Null);
             if need.get("met").and_then(Value::as_bool) == Some(false) {
                 info["overLevel"] = need;
+            }
+            if let Some(items) = summary
+                .pointer("/requirements/overLevel")
+                .and_then(Value::as_array)
+                .filter(|items| !items.is_empty())
+            {
+                info["overLevelItems"] = Value::Array(items.clone());
             }
             stats(info)
         }
@@ -1671,6 +1701,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "query": arg_str(args, "query"),
                 "type": arg_str(args, "item_type"),
                 "db": arg_str(args, "db"),
+                "maxLevel": arg_i64(args, "max_level")?.or_else(|| ctx.character_level()),
                 "limit": arg_i64(args, "limit")?.unwrap_or(50).max(1),
                 "offset": arg_i64(args, "offset")?.unwrap_or(0).max(0),
             }),
@@ -1804,7 +1835,12 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         "set_gem_levels" => stats(ctx.call("set_gem_levels", json!({ "level": arg_i64(args, "level")?, "raise": arg_bool(args, "raise") }))?),
         "list_bases" => read(ctx.call(
             "list_bases",
-            json!({ "type": arg_str(args, "type"), "query": arg_str(args, "query"), "limit": arg_i64(args, "limit")?.unwrap_or(60) }),
+            json!({
+                "type": arg_str(args, "type"),
+                "query": arg_str(args, "query"),
+                "maxLevel": arg_i64(args, "max_level")?.or_else(|| ctx.character_level()),
+                "limit": arg_i64(args, "limit")?.unwrap_or(60),
+            }),
         )?),
         "list_affixes" => read(ctx.call(
             "list_affixes",

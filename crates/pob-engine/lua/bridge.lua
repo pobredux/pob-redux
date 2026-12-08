@@ -449,16 +449,39 @@ local function countAllocNodes(spec)
 end
 
 -- PoB's gem data has no character level requirement (grantedEffect levels all
--- report levelRequirement 0), only a `Tier`. This is the tier -> level ladder
--- and the base support socket count that comes with it.
+-- report levelRequirement 0), only a `Tier`. Skill/spirit gems follow the 1-20
+-- ladder; support gems use Uncut Support Gem 1-5 drop levels; lineage supports
+-- are Tier 0 endgame drops.
 gemUtil.GEM_TIER_LEVEL = { 1, 3, 6, 10, 14, 18, 22, 26, 31, 36, 41, 46, 52, 58, 64, 66, 72, 78, 84, 90 }
+gemUtil.SUPPORT_TIER_LEVEL = { 1, 16, 33, 45, 55 }
+gemUtil.LINEAGE_REQ_LEVEL = 65
+
+function gemUtil.isLineageSupport(gemData)
+	if not IS_POE2 or not gemData then return false end
+	local ge = gemData.grantedEffect
+	return (ge and ge.isLineage == true) or (gemData.tags and gemData.tags.lineage == true) or false
+end
 
 function gemUtil.gemReqLevel(tier, gemData)
 	if not IS_POE2 then
 		local lv = gemData and gemData.grantedEffect and gemData.grantedEffect.levels and gemData.grantedEffect.levels[1]
 		return lv and lv.levelRequirement or nil
 	end
+	local ge = gemData and gemData.grantedEffect
+	if ge and ge.support then
+		if gemUtil.isLineageSupport(gemData) or not tier then return gemUtil.LINEAGE_REQ_LEVEL end
+		return gemUtil.SUPPORT_TIER_LEVEL[tier]
+	end
 	return tier and gemUtil.GEM_TIER_LEVEL[tier] or nil
+end
+
+function gemUtil.effectiveGemReqLevel(gem)
+	local gd = gem and gem.gemData
+	local ge = gd and gd.grantedEffect
+	local tier = gd and gd.Tier and gd.Tier > 0 and gd.Tier or nil
+	local tierReq = gemUtil.gemReqLevel(tier, gd) or 0
+	local lvlReq = ge and ge.levels and ge.levels[gem.level] and ge.levels[gem.level].levelRequirement or 0
+	return math.max(tierReq, lvlReq), tierReq, lvlReq
 end
 
 function gemUtil.gemBaseSockets(tier)
@@ -658,24 +681,43 @@ function gemUtil.requirementSummary()
 		end
 		out[attr:lower()] = { need = need, have = have, met = have >= need, from = from }
 	end
+	local level = build.characterLevel or 1
 	local need, from = 0, null
+	local overLevel = array({})
 	for _, slot in ipairs(build.itemsTab.orderedSlots) do
 		local item = not slot.inactive and (not slot.nodeId or build.spec.allocNodes[slot.nodeId]) and build.itemsTab.items[slot.selItemId or 0]
 		local req = item and item.requirements and tonumber(item.requirements.level)
 		if req and req > need then need, from = req, string.format("item %s (%s)", item.name or "?", slot.slotName) end
+		if req and req > level then
+			overLevel[#overLevel + 1] = { kind = "item", name = item.name or "?", slot = slot.slotName, need = req }
+		end
 	end
-	for _, group in ipairs(build.skillsTab.socketGroupList) do
+	for gi, group in ipairs(build.skillsTab.socketGroupList) do
 		local slot = group.slot and build.itemsTab.slots[group.slot]
 		if group.enabled ~= false and not (slot and slot.inactive) then
 			for _, gem in ipairs(group.gemList or {}) do
-				local ge = gem.enabled ~= false and gem.gemData and gem.gemData.grantedEffect
-				local lvl = ge and ge.levels and ge.levels[gem.level] and ge.levels[gem.level].levelRequirement
-				if lvl and lvl > need then need, from = lvl, string.format("gem %s %d", gem.gemData.name or gem.nameSpec or "?", gem.level or 0) end
+				if gem.enabled ~= false and gem.gemData then
+					local req = gemUtil.effectiveGemReqLevel(gem)
+					local label = string.format("gem %s %d", gem.gemData.name or gem.nameSpec or "?", gem.level or 0)
+					if req > need then need, from = req, label end
+					if req > level then
+						local tier = gem.gemData.Tier and gem.gemData.Tier > 0 and gem.gemData.Tier or nil
+						overLevel[#overLevel + 1] = {
+							kind = (gem.gemData.grantedEffect and gem.gemData.grantedEffect.support) and "support" or "skill",
+							name = gem.gemData.name or gem.nameSpec or "?",
+							group = gi,
+							gemLevel = gem.level or 0,
+							tier = opt(tier),
+							lineage = gemUtil.isLineageSupport(gem.gemData) or nil,
+							need = req,
+						}
+					end
+				end
 			end
 		end
 	end
-	local level = build.characterLevel or 1
 	out.level = { need = need, have = level, met = level >= need, from = from }
+	out.overLevel = overLevel
 	return out
 end
 
@@ -755,6 +797,50 @@ local function questPointsForLevel(level, extra)
 	local low = act > 0 and QUEST_POINTS_BY_ACT[act] or 0
 	local high = QUEST_POINTS_BY_ACT[math.min(act + 1, 4)] or QUEST_POINTS_MAX
 	return low, high, extra, extra
+end
+
+function gemUtil.expectedAscendancy(level)
+	if IS_POE2 then
+		if level >= 75 then return 8
+		elseif level >= 60 then return 6
+		elseif level >= 38 then return 4
+		elseif level >= 22 then return 2 end
+		return 0
+	end
+	if level >= 75 then return 8
+	elseif level >= 68 then return 6
+	elseif level >= 55 then return 4
+	elseif level >= 33 then return 2 end
+	return 0
+end
+
+function gemUtil.stageLimits(level)
+	level = math.max(1, math.min(100, math.floor(tonumber(level) or (build and build.characterLevel) or 1)))
+	local o = build and build.calcsTab and build.calcsTab.mainOutput or {}
+	local questLow, questHigh, extraLow, extraHigh = questPointsForLevel(level, o.ExtraPoints or 0)
+	local out = {
+		characterLevel = level,
+		passivePointsMin = math.max(0, level - 1) + questLow + extraLow,
+		passivePointsMax = math.max(0, level - 1) + questHigh + extraHigh,
+		maxAscendancyPoints = gemUtil.expectedAscendancy(level),
+		recommendedItemLevel = math.min(level, IS_POE2 and 82 or 86),
+	}
+	if IS_POE2 then
+		local maxSkillTier, maxSupportTier = 1, 1
+		for t, req in ipairs(gemUtil.GEM_TIER_LEVEL) do
+			if req <= level then maxSkillTier = t end
+		end
+		for t, req in ipairs(gemUtil.SUPPORT_TIER_LEVEL) do
+			if req <= level then maxSupportTier = t end
+		end
+		out.maxSkillGemTier = maxSkillTier
+		out.maxSupportTier = maxSupportTier
+		out.lineageSupportsAvailable = level >= gemUtil.LINEAGE_REQ_LEVEL
+		out.baseSupportSockets = gemUtil.gemBaseSockets(maxSkillTier) or 2
+		out.jewellerOrbsAvailable = level >= 25
+		out.expectedQuestSpirit = level >= 55 and 100 or (level >= 35 and 60 or (level >= 10 and 30 or 0))
+	end
+	return out
 end
 
 local function decodeCode(code)
@@ -3590,10 +3676,29 @@ M.equip_item_raw = function(p)
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
 	build.itemsTab:AddUndoState()
 	refresh()
+	local reqWarn = array({})
+	local req = item.requirements
+	local charLevel = build.characterLevel or 1
+	local o = build.calcsTab and build.calcsTab.mainOutput or {}
+	if req then
+		if (tonumber(req.level) or 0) > charLevel then
+			reqWarn[#reqWarn + 1] = string.format("requires character level %d (build is level %d)", tonumber(req.level), charLevel)
+		end
+		if (tonumber(req.str) or 0) > (o.Str or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Str (have %d)", tonumber(req.str), o.Str or 0)
+		end
+		if (tonumber(req.dex) or 0) > (o.Dex or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Dex (have %d)", tonumber(req.dex), o.Dex or 0)
+		end
+		if (tonumber(req.int) or 0) > (o.Int or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Int (have %d)", tonumber(req.int), o.Int or 0)
+		end
+	end
 	return {
 		ok = true, itemId = item.id, slot = slotName, itemName = item.name,
 		replaced = held and held.name or null,
 		notCounted = strArray(M._nc.itemLines(item)),
+		requirementWarnings = #reqWarn > 0 and reqWarn or nil,
 	}
 end
 
@@ -4292,6 +4397,22 @@ function gemUtil.strictProblem(group, gem, p, swapped)
 	local quality = tonumber(gem.quality) or 0
 	if p.quality ~= nil and (quality < 0 or quality > maxQuality) then
 		return string.format("Quality must be 0 to %d, not %s.", maxQuality, tostring(p.quality))
+	end
+	local charLevel = build.characterLevel or 1
+	local reqLevel, tierReq, lvlReq = gemUtil.effectiveGemReqLevel(gem)
+	if reqLevel > charLevel then
+		local detail
+		if gemUtil.isLineageSupport(gd) then
+			detail = "lineage support, endgame drop"
+		elseif tierReq >= lvlReq and gd.Tier and gd.Tier > 0 then
+			detail = string.format("tier %d", gd.Tier)
+		else
+			detail = string.format("gem level %d", gem.level or 1)
+		end
+		return string.format(
+			"%s requires character level %d (%s), but the build is level %d. Use list_gems or list_valid_supports for gems obtainable at level %d, or call set_level first.",
+			gd.name or "This gem", reqLevel, detail, charLevel, charLevel
+		)
 	end
 	local why = swapped and gemUtil.unsupported(group, gem)
 	return why and (why .. " list_valid_supports lists the supports this group can use.") or nil
@@ -5084,6 +5205,8 @@ M.list_gems = function(p)
 					-- The character level the gem needs: PoE2 derives it from the tier
 					-- ladder, PoE1 reads the gem's own level-1 requirement.
 					req_level = opt(reqLevel),
+					lineage = gemUtil.isLineageSupport(gemData) or nil,
+					granted = opt(gemUtil.grantedGemNote(gemData)),
 					-- Support sockets the gem has before Jeweller's Orbs. Scales with
 					-- tier, so a low-tier gem cannot hold five supports.
 					base_sockets = opt(gemUtil.gemBaseSockets(tier)),
@@ -5412,11 +5535,25 @@ M.item_db_list = function(p)
 	local wantType = p.type
 	local wantSlot = p.slot
 	if wantSlot and not build.itemsTab.slots[wantSlot] then error("unknown slot " .. tostring(wantSlot), 0) end
+	local maxLevel = tonumber(p.maxLevel)
+	if maxLevel == 0 then maxLevel = nil end
+	local attrs = nil
+	if build and build.calcsTab and build.calcsTab.mainOutput then
+		local o = build.calcsTab.mainOutput
+		attrs = { str = o.Str or 0, dex = o.Dex or 0, int = o.Int or 0 }
+	end
 	local rows = {}
 	local types = {}
+	local hiddenByLevel = 0
 	for name, item in pairs(db.list) do
 		local itype = item.type or "?"
 		local fits = not wantSlot or (item.base and build.itemsTab:IsItemValidForSlot(item, wantSlot))
+		local req = item.requirements
+		local reqLevel = req and tonumber(req.level) or 0
+		if fits and maxLevel and reqLevel > maxLevel then
+			hiddenByLevel = hiddenByLevel + 1
+			fits = false
+		end
 		if fits then types[itype] = (types[itype] or 0) + 1 end
 		local match = fits and (q == "" or name:lower():find(q, 1, true) ~= nil or (item.baseName or ""):lower():find(q, 1, true) ~= nil)
 			and (not wantType or itype == wantType)
@@ -5429,6 +5566,14 @@ M.item_db_list = function(p)
 			-- long list (a notable per variant) is cut and counted.
 			local variantNames = array({})
 			for i = 1, math.min(40, item.variantList and #item.variantList or 0) do variantNames[i] = item.variantList[i] end
+			local shortBy = null
+			if attrs and req then
+				local miss = {}
+				if (tonumber(req.str) or 0) > attrs.str then miss[#miss + 1] = string.format("Str %d/%d", attrs.str, tonumber(req.str)) end
+				if (tonumber(req.dex) or 0) > attrs.dex then miss[#miss + 1] = string.format("Dex %d/%d", attrs.dex, tonumber(req.dex)) end
+				if (tonumber(req.int) or 0) > attrs.int then miss[#miss + 1] = string.format("Int %d/%d", attrs.int, tonumber(req.int)) end
+				if #miss > 0 then shortBy = table.concat(miss, ", ") end
+			end
 			rows[#rows + 1] = {
 				name = name,
 				rarity = opt(item.rarity),
@@ -5436,6 +5581,8 @@ M.item_db_list = function(p)
 				baseName = opt(item.baseName),
 				slot = opt(item:GetPrimarySlot()),
 				league = opt(item.league),
+				req = req and { level = opt(tonumber(req.level)), str = opt(tonumber(req.str)), dex = opt(tonumber(req.dex)), int = opt(tonumber(req.int)) } or null,
+				short_by = shortBy,
 				implicits = implicits,
 				mods = itemUtil.activeModLines(item),
 				variants = item.variantList and #item.variantList or 0,
@@ -5457,7 +5604,7 @@ M.item_db_list = function(p)
 	local typeList = array({})
 	for t, n in pairs(types) do typeList[#typeList + 1] = { type = t, count = n } end
 	table.sort(typeList, function(a, b) return a.type < b.type end)
-	return { items = page, total = total, offset = offset, types = typeList }
+	return { items = page, total = total, offset = offset, types = typeList, levelCap = opt(maxLevel), hiddenByLevel = hiddenByLevel }
 end
 
 function itemUtil.resolveItem(p)
@@ -5574,6 +5721,11 @@ M.item_db_equip = function(p)
 		if #picks > n then error(item.name .. " takes " .. n .. " variant pick" .. (n == 1 and "" or "s") .. ", not " .. #picks, 0) end
 		itemUtil.setPicks(item, picks)
 		item:BuildAndParseRaw()
+	end
+	local charLevel = build.characterLevel or 1
+	local reqLevel = item.requirements and tonumber(item.requirements.level) or 0
+	if p.strict and reqLevel > charLevel then
+		error(string.format("%s requires character level %d, but the build is level %d. Pick an item at or below level %d, or call set_level first.", item.name or p.name, reqLevel, charLevel, charLevel), 0)
 	end
 	local r = M.equip_item_raw({ text = item.raw, slot = p.slotName, strict = p.strict })
 	local equipped = build.itemsTab.items[r.itemId]
@@ -5903,48 +6055,69 @@ M.list_bases = function(p)
 	local want = p.type and tostring(p.type) or nil
 	local query = p.query and tostring(p.query):lower() or nil
 	local limit = tonumber(p.limit) or 60
+	local maxLevel = tonumber(p.maxLevel)
+	if maxLevel == 0 then maxLevel = nil end
 	if not want then
 		return { types = strArray(data.itemBaseTypeList), bases = array({}), total = 0 }
 	end
-	local out, total = array({}), 0
+	local attrs = nil
+	if build and build.calcsTab and build.calcsTab.mainOutput then
+		local o = build.calcsTab.mainOutput
+		attrs = { str = o.Str or 0, dex = o.Dex or 0, int = o.Int or 0 }
+	end
+	local out, total, hiddenByLevel = array({}), 0, 0
 	for _, t in ipairs(data.itemBaseTypeList) do
 		if t == want or t:match("^(.-):") == want then
 			for _, e in ipairs(data.itemBaseLists[t] or {}) do
 				if not query or e.name:lower():find(query, 1, true) then
-					total = total + 1
-					if #out < limit then
-						local b = e.base
-						local row = {
-							type = t,
-							name = e.name,
-							req = b.req and { level = opt(b.req.level), str = opt(b.req.str), dex = opt(b.req.dex), int = opt(b.req.int) } or null,
-							implicit = opt(b.implicit),
-							sockets = opt(b.socketLimit),
-						}
-						if b.weapon then
-							row.weapon = {
-								physMin = b.weapon.PhysicalMin,
-								physMax = b.weapon.PhysicalMax,
-								attackRate = b.weapon.AttackRateBase,
-								critChance = b.weapon.CritChanceBase,
-								range = opt(b.weapon.Range),
+					local b = e.base
+					local reqLevel = b.req and tonumber(b.req.level) or 0
+					if maxLevel and reqLevel > maxLevel then
+						hiddenByLevel = hiddenByLevel + 1
+					else
+						total = total + 1
+						if #out < limit then
+							local shortBy = null
+							if attrs and b.req then
+								local miss = {}
+								if (tonumber(b.req.str) or 0) > attrs.str then miss[#miss + 1] = string.format("Str %d/%d", attrs.str, tonumber(b.req.str)) end
+								if (tonumber(b.req.dex) or 0) > attrs.dex then miss[#miss + 1] = string.format("Dex %d/%d", attrs.dex, tonumber(b.req.dex)) end
+								if (tonumber(b.req.int) or 0) > attrs.int then miss[#miss + 1] = string.format("Int %d/%d", attrs.int, tonumber(b.req.int)) end
+								if #miss > 0 then shortBy = table.concat(miss, ", ") end
+							end
+							local row = {
+								type = t,
+								name = e.name,
+								req = b.req and { level = opt(b.req.level), str = opt(b.req.str), dex = opt(b.req.dex), int = opt(b.req.int) } or null,
+								short_by = shortBy,
+								implicit = opt(b.implicit),
+								sockets = opt(b.socketLimit),
 							}
+							if b.weapon then
+								row.weapon = {
+									physMin = b.weapon.PhysicalMin,
+									physMax = b.weapon.PhysicalMax,
+									attackRate = b.weapon.AttackRateBase,
+									critChance = b.weapon.CritChanceBase,
+									range = opt(b.weapon.Range),
+								}
+							end
+							if b.armour then
+								row.armour = { armour = opt(b.armour.Armour), evasion = opt(b.armour.Evasion), energyShield = opt(b.armour.EnergyShield) }
+							end
+							if e.charmLimit then row.charmSlots = e.charmLimit end
+							if e.spiritValue then row.spirit = e.spiritValue end
+							out[#out + 1] = row
 						end
-						if b.armour then
-							row.armour = { armour = opt(b.armour.Armour), evasion = opt(b.armour.Evasion), energyShield = opt(b.armour.EnergyShield) }
-						end
-						if e.charmLimit then row.charmSlots = e.charmLimit end
-						if e.spiritValue then row.spirit = e.spiritValue end
-						out[#out + 1] = row
 					end
 				end
 			end
 		end
 	end
-	if total == 0 and not data.itemBaseLists[want] then
+	if total == 0 and hiddenByLevel == 0 and not data.itemBaseLists[want] then
 		error("unknown item type " .. want .. "; valid types: " .. table.concat(data.itemBaseTypeList, ", "), 0)
 	end
-	return { bases = out, total = total, truncated = total > #out }
+	return { bases = out, total = total, truncated = total > #out, levelCap = opt(maxLevel), hiddenByLevel = hiddenByLevel }
 end
 
 M._affix = {}
@@ -6531,12 +6704,30 @@ M.craft_rare = function(p)
 		item:UpdateRunes()
 	end
 	item:BuildAndParseRaw()
+	local charLevel = build.characterLevel or 1
+	local reqLevel = item.requirements and tonumber(item.requirements.level) or 0
+	if p.strict and p.equip ~= false and reqLevel > charLevel then
+		error(string.format("%s requires character level %d (base %s, ilvl %d), but the build is level %d. Pick a lower-level base from list_bases or a lower item_level.", item.name or entry.name, reqLevel, entry.name, itemLevel, charLevel), 0)
+	end
 	build.itemsTab:AddItem(item, true)
 	local slotName
 	if p.equip ~= false then slotName = itemUtil.equipFirstValid(item, p.slot, p.strict) end
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
+	local reqWarn = array({})
+	local o = build.calcsTab and build.calcsTab.mainOutput or {}
+	if item.requirements then
+		if (tonumber(item.requirements.str) or 0) > (o.Str or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Str (have %d)", tonumber(item.requirements.str), o.Str or 0)
+		end
+		if (tonumber(item.requirements.dex) or 0) > (o.Dex or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Dex (have %d)", tonumber(item.requirements.dex), o.Dex or 0)
+		end
+		if (tonumber(item.requirements.int) or 0) > (o.Int or 0) then
+			reqWarn[#reqWarn + 1] = string.format("requires %d Int (have %d)", tonumber(item.requirements.int), o.Int or 0)
+		end
+	end
 	local lines = array({})
 	for _, m in ipairs(item.explicitModLines) do lines[#lines + 1] = m.line end
 	return {
@@ -6547,6 +6738,7 @@ M.craft_rare = function(p)
 		slot = opt(slotName),
 		itemLevel = itemLevel,
 		requirements = { level = opt(item.requirements.level), str = opt(item.requirements.str), dex = opt(item.requirements.dex), int = opt(item.requirements.int) },
+		requirementWarnings = #reqWarn > 0 and reqWarn or nil,
 		affixes = chosen,
 		mods = lines,
 		cluster = itemUtil.clusterSummary(item),
@@ -14280,6 +14472,7 @@ M.build_summary = function()
 		-- need is the highest single source (item, skill gem, or the shared
 		-- support-gem source), as PoB computes it. Never add sources together.
 		requirements = gemUtil.requirementSummary(),
+		limits = gemUtil.stageLimits(level),
 		movementSpeedMod = o.MovementSpeedMod or 0,
 		totalDPS = o.CombinedDPS or o.TotalDPS or 0,
 		-- A minion skill's damage is the minions', not the player's.
@@ -14579,22 +14772,21 @@ M.sanity_check = function()
 			"Unspent points.")
 	end
 	local ascended = s.ascendancyName ~= null and s.ascendancyName ~= "None"
-	local expectedAsc = 0
-	if IS_POE2 then
-		if s.characterLevel >= 75 then expectedAsc = 8
-		elseif s.characterLevel >= 60 then expectedAsc = 6
-		elseif s.characterLevel >= 38 then expectedAsc = 4
-		elseif s.characterLevel >= 22 then expectedAsc = 2 end
-	else
-		if s.characterLevel >= 75 then expectedAsc = 8
-		elseif s.characterLevel >= 68 then expectedAsc = 6
-		elseif s.characterLevel >= 55 then expectedAsc = 4
-		elseif s.characterLevel >= 33 then expectedAsc = 2 end
-	end
-	if expectedAsc > 0 then
+	local expectedAsc = gemUtil.expectedAscendancy(s.characterLevel)
+	if expectedAsc == 0 then
+		if ascended or s.ascendancyPointsUsed > 0 then
+			add("high", "ascendancy",
+				string.format("ascendancy (%s, %d point(s)) is not obtainable at level %d", tostring(s.ascendancyName ~= null and s.ascendancyName or "chosen"), s.ascendancyPointsUsed, s.characterLevel),
+				IS_POE2 and "The first Trial of the Sekhemas unlocks in Act 2 around level 22. Clear the ascendancy or raise the character level."
+					or "The Normal Labyrinth unlocks in Act 3 around level 33. Clear the ascendancy or raise the character level.")
+		end
+	elseif expectedAsc > 0 then
 		if not ascended then
 			add("medium", "ascendancy", "no ascendancy chosen",
 				"Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.")
+		elseif s.ascendancyPointsUsed > expectedAsc then
+			add("high", "ascendancy", string.format("%d ascendancy points allocated, but level %d expects at most %d", s.ascendancyPointsUsed, s.characterLevel, expectedAsc),
+				"Lower ascendancy points to match the trials/labyrinths available at this level, or raise character level.")
 		elseif s.ascendancyPointsUsed < expectedAsc then
 			add("medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
 		end
@@ -14649,6 +14841,16 @@ M.sanity_check = function()
 	for _, d in ipairs(s.deadSupports) do
 		add(d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
 			"Replace it with a support from list_valid_supports for that group.")
+	end
+	if IS_POE2 and s.characterLevel < 25 then
+		local baseSockets = s.limits and s.limits.baseSupportSockets or 2
+		for _, k in ipairs(s.skills) do
+			if k.enabled and k.grantedBy == null and (k.supports or 0) > baseSockets then
+				add("medium", "supports",
+					string.format("%s has %d supports at level %d (base sockets: %d; Lesser Jeweller's Orbs drop around Act 3 / level 25+)", tostring(k.skill), k.supports, s.characterLevel, baseSockets),
+					"Trim to 2 supports per skill for Act 1–2, or note that extra sockets require traded Jeweller's Orbs.")
+			end
+		end
 	end
 
 	local hasMainCostWarning = o.ManaCostWarning or o.LifeCostWarning or o.ESCostWarning
@@ -14815,10 +15017,29 @@ M.sanity_check = function()
 				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
 		end
 	end
-	local lr = s.requirements.level
-	if lr and not lr.met then
-		add("high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
-			"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
+	local overLevel = s.requirements.overLevel or {}
+	if #overLevel > 0 then
+		for _, ov in ipairs(overLevel) do
+			local what
+			if ov.kind == "item" then
+				what = string.format("item %s (%s)", tostring(ov.name), tostring(ov.slot or "?"))
+			elseif ov.lineage then
+				what = string.format("lineage support %s (group %d)", tostring(ov.name), ov.group or 0)
+			elseif type(ov.tier) == "number" then
+				what = string.format("%s %s (tier %d, group %d)", tostring(ov.kind), tostring(ov.name), ov.tier, ov.group or 0)
+			else
+				what = string.format("%s %s %d (group %d)", tostring(ov.kind), tostring(ov.name), ov.gemLevel or 0, ov.group or 0)
+			end
+			add("high", "requirements",
+				string.format("character level %d needed, the build is level %d (from %s)", ov.need, s.characterLevel, what),
+				"Replace with an item or gem obtainable at this level (list_gems, list_valid_supports, list_bases), run set_gem_levels, or call set_level if planned for a higher level.")
+		end
+	else
+		local lr = s.requirements.level
+		if lr and not lr.met then
+			add("high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
+				"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
+		end
 	end
 
 	-- Affixes that spend a rare suffix slot on nothing the build needs.
@@ -14868,6 +15089,11 @@ M.sanity_check = function()
 	local counts = { high = 0, medium = 0, low = 0 }
 	for _, f in ipairs(findings) do counts[f.severity] = counts[f.severity] + 1 end
 	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low }
+end
+
+M.stage_limits = function(p)
+	ensureBuild()
+	return gemUtil.stageLimits(p and p.level or build.characterLevel)
 end
 
 return M
