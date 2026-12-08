@@ -43,8 +43,14 @@ async function pool<T>(items: T[], work: (item: T) => Promise<void>, size = 16) 
 if (mode === "check") {
   const missing: string[] = [];
   await pool([...files.keys()], async (key) => {
-    const res = await fetch(`${BASE}/${key}`, { method: "HEAD" });
-    if (!res.ok) missing.push(key);
+    let status = 0;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      if (attempt) await Bun.sleep(1000 * 2 ** attempt);
+      status = (await fetch(`${BASE}/${key}`, { method: "HEAD" }).catch(() => null))?.status ?? 0;
+      // A CI runner sometimes gets a refusal or a timeout for a file that is there; only a 404 means missing.
+      if ((status >= 200 && status < 300) || status === 404) break;
+    }
+    if (status < 200 || status >= 300) missing.push(`${key} (${status || "no response"})`);
   });
   console.log(`${files.size - missing.length} of ${files.size} downloadable files are on R2`);
   if (missing.length) {
