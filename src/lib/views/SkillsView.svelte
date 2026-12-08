@@ -3,7 +3,7 @@
   import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
   import { onDestroy, untrack } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type SkillEntry, type SkillsOptions, type SocketGroup, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
+  import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type GrantSource, type SkillEntry, type SkillsOptions, type SocketGroup, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
@@ -15,8 +15,11 @@
   import MinionLibrary from "$lib/components/MinionLibrary.svelte";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
+  import { gemArtNames, groupArtNames, skillArtUrls } from "$lib/item-art";
   import { isTextField, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { gemErrorText, grantedText } from "$lib/engine-text";
 
   const groups = $derived(build.skills?.socketGroups ?? []);
   const skillSets = $derived(build.skills?.skillSets ?? []);
@@ -132,6 +135,7 @@
     const g = sel?.index;
     const open = pickerOpen;
     const dps = pickerDps;
+    const loc = gameLocale.active;
     build.rev;
     untrack(() => {
       if (!open || g == null) return;
@@ -139,11 +143,23 @@
       if (pickerBusy) return;
       pickerBusy = true;
       pickerScoring = dps;
+      const localFilter = !!loc && q.trim().length > 0;
       // pre-score across the worker pool so the DPS-sorted search finds a warm cache
       (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: q, limit: 60, sortByDps: dps }))
+        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? "" : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
         .then((r) => {
-          if (stamp === pickerStamp) pickerRows = r.gems;
+          if (stamp !== pickerStamp) return;
+          if (!localFilter) {
+            pickerRows = r.gems;
+            return;
+          }
+          pickerRows = r.gems
+            .filter(
+              (row) =>
+                gameLocale.matches(row.name, loc.gem(row.name), q) ||
+                gameLocale.matches(row.tags, loc.gemTagList(row.tags), q),
+            )
+            .slice(0, 60);
         })
         .catch(() => {})
         .finally(() => {
@@ -217,6 +233,7 @@
   }
   function groupMenu(e: MouseEvent, g: SocketGroup) {
     openMenu(e, [
+      { label: m.skills_set_main(), disabled: g.isMainSkill, onclick: () => build.setMainSkill(g.index) },
       {
         label: m.skills_delete_group(),
         danger: true,
@@ -298,6 +315,23 @@
   const gemColour = (gem: GemInfo) => parsePobText(`${gem.color ?? "^7"}.`)[0]?.color ?? "var(--fg-2)";
   const groupSlot = (g: SocketGroup) => (g.slot && !g.grantedBy ? slotLabel(g.slot) : null);
 
+  let art = $state<Record<string, string>>({});
+  const artOf = (names: string[]) => names.map((n) => art[n]).find(Boolean);
+  const groupArtNamesOf = (g: SocketGroup) => groupArtNames(g, stripPobText(g.displayLabel ?? g.label ?? "").replace(/\s*\(.*\)\s*$/, ""));
+  const groupArt = (g: SocketGroup) => artOf(groupArtNamesOf(g));
+  const gemArt = (gem: GemInfo) => artOf(gemArtNames(game.current, gem));
+  $effect(() => {
+    const current = game.current;
+    const names = groups.flatMap((g) => [...groupArtNamesOf(g), ...g.gems.flatMap((x) => gemArtNames(current, x))]);
+    let live = true;
+    skillArtUrls(current, [...new Set(names)])
+      .then((urls) => live && (art = urls))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  });
+
   function showGroupTip(e: MouseEvent, g: SocketGroup) {
     clearTimeout(tipTimer);
     const x = e.clientX + 16;
@@ -310,7 +344,7 @@
       if (g.enabled && !g.slotEnabled) lines.push(line(`^8${m.skills_inactive_set()}`, 14), { ...line(""), sep: true });
       for (const gem of g.gems) {
         const off = gem.enabled ? "" : ` ^9${m.common_off()}`;
-        lines.push(line(`${gem.color ?? "^7"}${gem.name ?? gem.nameSpec ?? "?"} ^7${gem.level ?? 1}/${gem.quality ?? 0}${corruptTag(gem)}${off}`));
+        lines.push(line(`${gem.color ?? "^7"}${gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} ^7${gem.level ?? 1}/${gem.quality ?? 0}${corruptTag(gem)}${off}`));
       }
       if (g.gems.length) tip = { tt: { lines, header: null, runic: false, uniqueGem: false }, x, y, width: 320 };
     }, 120);
@@ -330,20 +364,25 @@
     { label: m.set_delete(), danger: true, disabled: skillSets.length <= 1, onclick: () => activeSet && build.run(() => engine.deleteSkillSet(activeSet.id)) },
   ]);
 
-  // Item-, node- and mechanic-granted groups, and gems the game hands out
-  // (a weapon's default attack, Raise Shield): each gets a mark and a sentence.
-  type Mark = { glyph: string; text: string; kind: "item" | "node" | "mechanic" | "gem" };
+  const RARITY_COLOUR: Record<string, string> = { UNIQUE: "var(--c-unique)", RELIC: "var(--c-gem)", RARE: "var(--c-rare)", MAGIC: "var(--c-magic)" };
+  const sourceKindLabel = (kind: GrantSource["kind"]) =>
+    kind === "item" ? m.skills_source_item() : kind === "node" ? m.skills_source_node() : kind === "skill" ? m.skills_source_skill() : "";
+
+  // Item- and node-granted groups, default attacks, and gems the game hands out
+  // (Raise Shield): each gets a mark and a sentence. Mechanic groups get a tag instead.
+  type Mark = { glyph: string; text: string; kind: "item" | "node" | "gem" };
   function markOf(g: SocketGroup): Mark | null {
     const by = g.grantedBy;
-    if (by?.kind === "mechanic") return { glyph: "◈", text: m.skills_mark_mechanic({ source: by.source }), kind: "mechanic" };
-    if (by?.kind === "node") return { glyph: "✦", text: m.skills_mark_node({ node: by.node ?? m.skills_mark_node_fallback() }), kind: "node" };
+    if (by?.kind === "mechanic") return null;
+    if (by?.kind === "attack") return { glyph: "⚔", text: by.item ? m.skills_mark_attack({ weapon: gameLocale.itemName(by.item) }) : m.skills_mark_attack_unarmed(), kind: "item" };
+    if (by?.kind === "node") return { glyph: "✦", text: m.skills_mark_node({ node: by.node ? gameLocale.passive(by.node) : m.skills_mark_node_fallback() }), kind: "node" };
     if (by?.kind === "item") {
-      const where = by.item ? `${by.item}${by.slot ? ` (${by.slot})` : ""}` : m.skills_mark_item_fallback();
+      const where = by.item ? `${gameLocale.itemName(by.item)}${by.slot ? ` (${slotLabel(by.slot)})` : ""}` : m.skills_mark_item_fallback();
       const duplicate = g.duplicateOf ? m.skills_mark_item_duplicate({ source: g.duplicateOf }) : "";
       return { glyph: "⚔", text: m.skills_mark_item({ where, duplicate }), kind: "item" };
     }
     const gem = g.gems.find((x) => !x.support && x.granted);
-    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ?? m.skills_mark_gem_fallback(), granted: gem.granted ?? "" }), kind: "gem" };
+    if (gem) return { glyph: "⚔", text: m.skills_mark_gem({ name: gem.name ? gameLocale.gem(gem.name) : m.skills_mark_gem_fallback(), granted: grantedText(gem.granted ?? "") }), kind: "gem" };
     return null;
   }
 </script>
@@ -430,12 +469,20 @@
     <section class="col list scroll-hint" {@attach scrollHint} {@attach keepScroll("skills:list")} bind:this={listEl}>
       {#each groups as g (g.index)}
         {@const gmark = markOf(g)}
-        {@const gslot = groupSlot(g)}
+        {@const gslot = g.mercenary ? m.mercenary_title() : groupSlot(g)}
+        {@const icon = groupArt(g)}
+        {@const first = g.gems.find((x) => !x.support)}
         <div class="grow-row" class:sel={sel?.index === g.index} class:off={!g.enabled || !g.slotEnabled} class:dup={!!g.duplicateOf} {@attach onContextMenu((e) => groupMenu(e, g))}>
-          <button class="gmain" title={m.skills_set_main()} class:ismain={g.isMainSkill} onclick={() => build.setMainSkill(g.index)}>⌾</button>
           <button class="gname" onclick={() => (selectedIdx = g.index)} onmouseenter={(e) => showGroupTip(e, g)} onmouseleave={hideTip}>
+            <span class="gicon" class:main={g.isMainSkill}>
+              {#if icon}
+                <img src={icon} alt="" />
+              {:else if first}
+                <span class="gicon-dot" style:background={gemColour(first)}></span>
+              {/if}
+            </span>
             <span class="glabel">
-              <PobText text={g.displayLabel ?? g.label ?? m.skills_group_fallback({ index: g.index })} />
+              <PobText text={g.displayLabel ? gameLocale.gem(g.displayLabel) : (g.label ? gameLocale.gem(g.label) : m.skills_group_fallback({ index: g.index }))} />
               {#if gmark}
                 <span class="granted mark-{gmark.kind}" title={gmark.text}>{gmark.glyph}</span>
               {/if}
@@ -443,15 +490,26 @@
                 <span class="dim small">{m.skills_item_copy_of({ source: g.duplicateOf })}</span>
               {/if}
             </span>
-            {#if gslot}<span class="gslot">{gslot}</span>{/if}
-            {#if g.gems.length}
-              <span class="gdots" aria-hidden="true">
-                {#each g.gems as gem (gem.index)}
-                  <span class="gdot" class:sup={gem.support} class:off={!gem.enabled} style:background={gemColour(gem)}></span>
-                {/each}
-              </span>
-            {/if}
           </button>
+          {#if g.isMainSkill}
+            <span class="mainmark" role="img" title={m.sidebar_main_skill()} aria-label={m.sidebar_main_skill()}><Icon name="star-fill" /></span>
+          {:else}
+            <button class="mainmark set" title={m.skills_set_main()} aria-label={m.skills_set_main()} onclick={() => build.setMainSkill(g.index)}><Icon name="star" /></button>
+          {/if}
+          <span class="gmeta">
+            {#if g.grantedBy?.kind === "mechanic"}
+              <span class="gslot">{m.skills_tag_mechanic()}</span>
+            {:else}
+              {#if gslot}<span class="gslot">{gslot}</span>{/if}
+              {#if g.gems.length}
+                <span class="gdots" aria-hidden="true">
+                  {#each g.gems as gem (gem.index)}
+                    <span class="gdot" class:sup={gem.support} class:off={!gem.enabled} style:background={gemColour(gem)}></span>
+                  {/each}
+                </span>
+              {/if}
+            {/if}
+          </span>
           <span class="ops">
             <button class="mini" title={m.common_move_up()} disabled={g.index <= 1} onclick={() => moveGroup(g.index, -1)}>▲</button>
             <button class="mini" title={m.common_move_down()} disabled={g.index >= groups.length} onclick={() => moveGroup(g.index, 1)}>▼</button>
@@ -509,7 +567,7 @@
               <select class="select sm slotsel" value={sel.slot ?? ""} onchange={(e) => patchGroup(sel.index, { slot: (e.target as HTMLSelectElement).value })}>
                 <option value="">{m.skills_slot_none()}</option>
                 {#each socketSlots as s (s.slot)}
-                  <option value={s.slot}>{s.item ? `${s.label} · ${s.item}` : s.label}</option>
+                  <option value={s.slot}>{s.item ? `${s.label}: ${s.item}` : s.label}</option>
                 {/each}
               </select>
             </label>
@@ -544,10 +602,10 @@
                 >
                   <option value="">{m.skills_slot_none()}</option>
                   {#if imb.gemId && !imbuedRows.some((r) => r.gemId === imb.gemId)}
-                    <option value={imb.gemId}>{imb.name}</option>
+                    <option value={imb.gemId}>{gameLocale.gem(imb.name)}</option>
                   {/if}
                   {#each imbuedRows as row (row.gemId)}
-                    <option value={row.gemId}>{row.name}</option>
+                    <option value={row.gemId}>{gameLocale.gem(row.name)}</option>
                   {/each}
                 </select>
               </label>
@@ -563,7 +621,7 @@
                 <span class="label">{m.skills_skill()}</span>
                 <select class="select sm" value={sel.mainActiveSkill ?? 1} onchange={(e) => patchSkill({ mainActiveSkill: Number((e.target as HTMLSelectElement).value) })}>
                   {#each sel.skills as s}
-                    <option value={s.index}>{s.name}</option>
+                    <option value={s.index}>{gameLocale.gem(s.name)}</option>
                   {/each}
                 </select>
               </label>
@@ -652,116 +710,136 @@
           </div>
         {/if}
 
-        <div class="gems" class:poe2={game.isPoe2}>
-          <div class="gcols label"><span></span><span>{m.skills_col_gem()}</span><span class="r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="r">{m.skills_col_level()}</span><span class="r">{m.skills_col_quality()}</span><span class="r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span>{m.skills_col_corrupt()}</span>{/if}<span></span></div>
-          {#each sel.gems as gem (gem.index)}
-            {@const w = worth.get(gem.index)}
-            <div class="gem" class:disabled={!gem.enabled} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
-              <span class="ops">
-                <button class="mini" disabled={gem.index <= 1} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index - 1))}>▲</button>
-                <button class="mini" disabled={gem.index >= sel.gems.length} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index + 1))}>▼</button>
-              </span>
-              <span
-                class="gemname"
-                class:sup={gem.support}
-                role="note"
-                onmouseenter={(e) => showTip(e, sel.index, gem.index)}
-                onmouseleave={hideTip}
-              >
-                <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
-                <PobText text={(gem.color ?? "^7") + (gem.name ?? gem.nameSpec ?? "?")} />
-                {#if gem.errMsg}<span class="err small">{gem.errMsg}</span>{/if}
-              </span>
-              <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}</span>
-              <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
-              <input class="input sm num r" type="number" min="0" max="30" value={gem.quality ?? 0} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
-              {#if gem.countable}
-                <input
-                  class="input sm num r"
-                  type="number"
-                  min="0"
-                  step={game.isPoe2 ? "any" : 1}
-                  title={m.skills_gem_count_title()}
-                  value={gem.count ?? 1}
-                  onchange={(e) => patchGem(sel.index, gem.index, { count: Number((e.target as HTMLInputElement).value) })}
-                />
-              {:else}
-                <span></span>
-              {/if}
-              {#if game.isPoe2}
-                {#if gem.corruptible}
-                  <select
-                    class="select sm"
-                    aria-label={m.skills_col_corrupt()}
-                    value={corruptKey(gem)}
-                    onchange={(e) => patchGem(sel.index, gem.index, CORRUPT[(e.target as HTMLSelectElement).value as CorruptKey])}
-                  >
-                    {#each corruptOptions as o (o.key)}
-                      <option value={o.key}>{o.label}</option>
-                    {/each}
-                  </select>
+        {#if sel.grantedBy?.kind === "mechanic"}
+          {@const sources = sel.grantedBy.sources ?? []}
+          <div class="mech">
+            <p>{sources.length ? m.skills_mechanic_from() : m.skills_mechanic_unknown()}</p>
+            {#if sources.length}
+              <ul>
+                {#each sources as source (source.name)}
+                  <li>
+                    <span class="mkind">{sourceKindLabel(source.kind)}</span>
+                    <span style:color={source.rarity ? RARITY_COLOUR[source.rarity] : undefined}>{source.name}</span>
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+            <p class="dim small">{m.skills_mechanic_note()}</p>
+          </div>
+        {:else}
+          <div class="gems" class:poe2={game.isPoe2}>
+            <div class="gcols label"><span></span><span>{m.skills_col_gem()}</span><span class="r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="r">{m.skills_col_level()}</span><span class="r">{m.skills_col_quality()}</span><span class="r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span>{m.skills_col_corrupt()}</span>{/if}<span></span></div>
+            {#each sel.gems as gem (gem.index)}
+              {@const w = worth.get(gem.index)}
+              {@const gicon = gemArt(gem)}
+              <div class="gem" class:disabled={!gem.enabled} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
+                <span class="ops">
+                  <button class="mini" disabled={gem.index <= 1} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index - 1))}>▲</button>
+                  <button class="mini" disabled={gem.index >= sel.gems.length} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index + 1))}>▼</button>
+                </span>
+                <span
+                  class="gemname"
+                  class:sup={gem.support}
+                  role="note"
+                  onmouseenter={(e) => showTip(e, sel.index, gem.index)}
+                  onmouseleave={hideTip}
+                >
+                  <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
+                  <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
+                  <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
+                  {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
+                </span>
+                <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}</span>
+                <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
+                <input class="input sm num r" type="number" min="0" max="30" value={gem.quality ?? 0} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
+                {#if gem.countable}
+                  <input
+                    class="input sm num r"
+                    type="number"
+                    min="0"
+                    step={game.isPoe2 ? "any" : 1}
+                    title={m.skills_gem_count_title()}
+                    value={gem.count ?? 1}
+                    onchange={(e) => patchGem(sel.index, gem.index, { count: Number((e.target as HTMLInputElement).value) })}
+                  />
                 {:else}
                   <span></span>
                 {/if}
-              {/if}
-              <button class="mini x" title={m.skills_remove_gem()} onclick={() => build.run(() => engine.removeGem(sel.index, gem.index))}>✕</button>
-              {#if gem.globalEffects?.length}
-                <span class="effects">
-                  {#each gem.globalEffects as effect (effect.index)}
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={effect.enabled}
-                        onchange={(e) => patchGem(sel.index, gem.index, { [`enableGlobal${effect.index}`]: (e.target as HTMLInputElement).checked })}
-                      />
-                      {m.skills_enable_effect({ name: effect.name })}
-                    </label>
-                  {/each}
-                </span>
+                {#if game.isPoe2}
+                  {#if gem.corruptible}
+                    <select
+                      class="select sm"
+                      aria-label={m.skills_col_corrupt()}
+                      value={corruptKey(gem)}
+                      onchange={(e) => patchGem(sel.index, gem.index, CORRUPT[(e.target as HTMLSelectElement).value as CorruptKey])}
+                    >
+                      {#each corruptOptions as o (o.key)}
+                        <option value={o.key}>{o.label}</option>
+                      {/each}
+                    </select>
+                  {:else}
+                    <span></span>
+                  {/if}
+                {/if}
+                <button class="mini x" title={m.skills_remove_gem()} onclick={() => build.run(() => engine.removeGem(sel.index, gem.index))}>✕</button>
+                {#if gem.globalEffects?.length}
+                  <span class="effects">
+                    {#each gem.globalEffects as effect (effect.index)}
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={effect.enabled}
+                          onchange={(e) => patchGem(sel.index, gem.index, { [`enableGlobal${effect.index}`]: (e.target as HTMLInputElement).checked })}
+                        />
+                        {m.skills_enable_effect({ name: effect.name })}
+                      </label>
+                    {/each}
+                  </span>
+                {/if}
+              </div>
+            {/each}
+
+            <div class="adder" class:open={pickerOpen}>
+              <input
+                class="input"
+                placeholder={m.skills_add_gem()}
+                bind:value={pickerQuery}
+                onfocus={() => (pickerOpen = true)}
+                onkeydown={(e) => {
+                  if (e.key === "Escape") {
+                    pickerOpen = false;
+                    (e.target as HTMLInputElement).blur();
+                  }
+                  if (e.key === "Enter" && pickerRows[0]) addGem(pickerRows[0]);
+                }}
+              />
+              {#if pickerOpen}
+                <button class="btn sm" class:on={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
+                <button class="btn sm ghost" onclick={() => (pickerOpen = false)}>{m.common_close()}</button>
               {/if}
             </div>
-          {/each}
-
-          <div class="adder" class:open={pickerOpen}>
-            <input
-              class="input"
-              placeholder={m.skills_add_gem()}
-              bind:value={pickerQuery}
-              onfocus={() => (pickerOpen = true)}
-              onkeydown={(e) => {
-                if (e.key === "Escape") {
-                  pickerOpen = false;
-                  (e.target as HTMLInputElement).blur();
-                }
-                if (e.key === "Enter" && pickerRows[0]) addGem(pickerRows[0]);
-              }}
-            />
             {#if pickerOpen}
-              <button class="btn sm" class:on={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
-              <button class="btn sm ghost" onclick={() => (pickerOpen = false)}>{m.common_close()}</button>
+              <div class="picker scroll-hint" {@attach scrollHint}>
+                {#if pickerScoring}
+                  <div class="dim small pad">{m.skills_scoring()}</div>
+                {/if}
+                {#each pickerRows as row (row.gemId)}
+                  <button class="prow" class:invalid={!row.valid} onclick={() => addGem(row)} title={row.valid ? row.gemId : m.skills_cannot_support()}>
+                    <span class="pname"><PobText text={row.color + gameLocale.gem(row.name)} /></span>
+                    <span class="ptags dim">{gameLocale.gemTagList(row.tags)}</span>
+                    {#if pickerDps}
+                      <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}</span>
+                    {/if}
+                    <span class="pkind dim">{row.support ? (row.valid ? m.skills_kind_support() : m.skills_kind_support_invalid()) : m.skills_kind_active()}</span>
+                  </button>
+                {/each}
+                {#if pickerRows.length === 0 && !pickerScoring}
+                  <div class="dim small pad">{m.skills_no_gems()}</div>
+                {/if}
+              </div>
             {/if}
           </div>
-          {#if pickerOpen}
-            <div class="picker scroll-hint" {@attach scrollHint}>
-              {#if pickerScoring}
-                <div class="dim small pad">{m.skills_scoring()}</div>
-              {/if}
-              {#each pickerRows as row (row.gemId)}
-                <button class="prow" class:invalid={!row.valid} onclick={() => addGem(row)} title={row.valid ? row.gemId : m.skills_cannot_support()}>
-                  <span class="pname"><PobText text={row.color + row.name} /></span>
-                  <span class="ptags dim">{row.tags ?? ""}</span>
-                  {#if pickerDps}
-                    <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}</span>
-                  {/if}
-                  <span class="pkind dim">{row.support ? (row.valid ? m.skills_kind_support() : m.skills_kind_support_invalid()) : m.skills_kind_active()}</span>
-                </button>
-              {/each}
-              {#if pickerRows.length === 0 && !pickerScoring}
-                <div class="dim small pad">{m.skills_no_gems()}</div>
-              {/if}
-            </div>
-          {/if}
-        </div>
+        {/if}
       {:else}
         <div class="dim pad">{m.skills_no_selection()}</div>
       {/if}
@@ -826,36 +904,88 @@
     border-right: 1px solid var(--line-0);
   }
   .grow-row {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 4px;
     border-bottom: 1px solid var(--line-0);
-    padding-right: 6px;
+    padding: 0 6px 0 8px;
   }
   .grow-row.sel {
-    background: var(--bg-2);
-    box-shadow: inset 2px 0 0 var(--fg-0);
+    background: var(--bg-active);
+  }
+  .grow-row.sel::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .grow-row.off .gname,
   .grow-row.dup .gname {
     opacity: 0.45;
   }
-  .gmain {
-    appearance: none;
+  .gicon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    background: var(--bg-3);
+    overflow: hidden;
+  }
+  .gicon img,
+  .gemicon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .gicon-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .grow-row.off .gicon,
+  .grow-row.dup .gicon {
+    filter: grayscale(1);
+  }
+  .mainmark {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    padding: 0;
     border: 0;
+    border-radius: 3px;
     background: none;
+    color: var(--fg-0);
+  }
+  .mainmark.set {
+    appearance: none;
     color: var(--fg-2);
-    font-size: 19px;
-    line-height: 1;
-    width: 30px;
-    height: 30px;
+    opacity: 0;
     cursor: var(--cursor-pointer, pointer);
   }
-  .gmain:hover {
-    color: var(--fg-1);
+  .grow-row:hover .mainmark.set,
+  .mainmark.set:focus-visible {
+    opacity: 1;
   }
-  .gmain.ismain {
-    color: var(--warn);
+  .mainmark.set:hover {
+    background: var(--bg-hover);
+    color: var(--fg-0);
+  }
+  .gemicon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
   }
   .granted {
     margin-left: 8px;
@@ -864,16 +994,12 @@
     line-height: 1;
     vertical-align: -1px;
   }
-  .granted.mark-mechanic {
-    color: var(--fg-3);
-    font-size: 13px;
-  }
   .gname {
     appearance: none;
     border: 0;
     background: none;
     color: var(--fg-1);
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     display: flex;
     align-items: center;
@@ -883,8 +1009,20 @@
     font-size: var(--fs-sm);
     cursor: var(--cursor-pointer, pointer);
   }
+  .gname::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .gmeta {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
   .glabel {
-    flex: 1;
+    flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
@@ -936,6 +1074,8 @@
     background: var(--bg-2);
   }
   .ops {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     gap: 2px;
   }
@@ -1023,12 +1163,44 @@
     width: 64px;
     text-align: right;
   }
+  .mech {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 640px;
+    font-size: var(--fs-sm);
+    color: var(--fg-1);
+  }
+  .mech p {
+    margin: 0;
+  }
+  .mech ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mech li {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--fg-0);
+  }
+  .mkind {
+    flex-shrink: 0;
+    width: 56px;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
   .gems {
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-width: 760px;
+    max-width: 800px;
   }
   .gcols,
   .gem {

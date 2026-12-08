@@ -4,6 +4,8 @@
   import { stripPobText } from "$lib/pobtext";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { calcLabel } from "$lib/pob-labels";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   let { sections }: { sections: BreakdownSection[] } = $props();
 
@@ -33,6 +35,31 @@
   function isNoteLine(line: string) {
     const text = plainLine(line);
     return /^\(.+\)$/.test(text) || /^note:/i.test(text);
+  }
+
+  const LEADING_CODES = /^((?:\^x[0-9a-fA-F]{6}|\^\d)*)([\s\S]*)$/;
+
+  function locSourceCell(value: string): string {
+    if (!value || !gameLocale.active) return calcLabel(value);
+    const [, codes, rest] = LEADING_CODES.exec(value)!;
+    const trimmed = rest.trim();
+    if (!trimmed) return value;
+    const passive = gameLocale.passive(trimmed);
+    if (passive !== trimmed) return codes + passive;
+    const unique = gameLocale.unique(trimmed);
+    if (unique !== trimmed) return codes + unique;
+    const gem = gameLocale.gem(trimmed);
+    if (gem !== trimmed) return codes + gem;
+    const base = gameLocale.base(trimmed);
+    if (base !== trimmed) return codes + base;
+    return calcLabel(value);
+  }
+
+  function locCell(value: string, key: string): string {
+    if (!value) return value;
+    if (key === "sourceName" || key === "source" || key === "name") return locSourceCell(value);
+    if (key === "type" || key === "stat" || key === "flags" || key === "tags") return calcLabel(value);
+    return value;
   }
 
   function radiusPath(radius: number) {
@@ -72,13 +99,13 @@
     {:else if s.type === "table"}
       {@const columns = visibleColumns(s)}
       <div class="tbl">
-        {#if s.label}<div class="tlabel"><PobText text={s.label} calcs /></div>{/if}
+        {#if s.label}<div class="tlabel"><PobText text={calcLabel(s.label)} calcs /></div>{/if}
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
                 {#each columns as c}
-                  <th class:r={c.right} scope="col"><PobText text={c.label} calcs /></th>
+                  <th class:r={c.right} scope="col"><PobText text={calcLabel(c.label)} calcs /></th>
                 {/each}
               </tr>
             </thead>
@@ -86,14 +113,14 @@
               {#each s.rows as row}
                 <tr>
                   {#each columns as c}
-                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}><PobText text={row[c.key] ?? ""} calcs /></td>
+                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}><PobText text={locCell(row[c.key] ?? "", c.key)} calcs /></td>
                   {/each}
                 </tr>
               {/each}
             </tbody>
           </table>
         </div>
-        {#if s.footer}<div class="tfoot"><PobText text={s.footer} calcs /></div>{/if}
+        {#if s.footer}<div class="tfoot"><PobText text={calcLabel(s.footer)} calcs /></div>{/if}
       </div>
     {:else if s.type === "radius"}
       <figure class="radius">
@@ -147,7 +174,7 @@
   .tl.formula {
     padding-left: 8px;
     color: var(--fg-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
   .tl.note {
     margin-top: 3px;
@@ -173,7 +200,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: var(--fs-2xs);
   }
   th {
@@ -183,9 +210,7 @@
     background: var(--bg-3);
     color: var(--fg-0);
     font-family: var(--font-ui);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-weight: 600;
     text-align: left;
     white-space: nowrap;
   }
@@ -224,7 +249,7 @@
   .tfoot {
     margin-top: 7px;
     padding: 7px 9px;
-    border-left: 2px solid var(--line-2);
+    border-radius: var(--r-1);
     background: var(--bg-2);
     color: var(--fg-2);
     white-space: pre-wrap;

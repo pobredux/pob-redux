@@ -1,7 +1,58 @@
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl } from "$lib/engine.svelte";
+import { openUrl, type TradeResult, type TradeSort } from "$lib/engine.svelte";
 
 const KEY = "pob-redux:trade-window";
+
+export interface TraderFilter {
+  tradeId: string;
+  value: string;
+}
+
+export interface TraderRowSaved {
+  url: string;
+  error: string | null;
+  hint: string | null;
+  results: TradeResult[] | null;
+  picked: number;
+  more: boolean;
+  collapsed: boolean;
+  open: number | null;
+  equipSlot: string | null;
+  nodeId: number | null;
+  ringSlot: string | null;
+  allMods: boolean;
+  filtersOpen: boolean;
+  required: TraderFilter[];
+  blocked: TraderFilter[];
+}
+
+export interface TraderSessionSnapshot {
+  rev: number;
+  sort: TradeSort;
+  weights: string;
+  before: Record<string, number | null> | null;
+  rows: Record<string, TraderRowSaved>;
+}
+
+class TraderSession {
+  private byKey = new Map<string, TraderSessionSnapshot>();
+  private scope = "";
+
+  get(scope: string, key: string): TraderSessionSnapshot | undefined {
+    if (this.scope !== scope) return undefined;
+    return this.byKey.get(key);
+  }
+
+  set(scope: string, key: string, snapshot: TraderSessionSnapshot) {
+    if (this.scope !== scope) {
+      this.byKey.clear();
+      this.scope = scope;
+    }
+    this.byKey.set(key, snapshot);
+  }
+}
+
+export const traderSession = new TraderSession();
 
 class TradeWindow {
   inApp = $state(false);

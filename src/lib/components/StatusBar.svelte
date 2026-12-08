@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { openUrl, poolStatus, telemetry, type EngineStatus, type AppPaths, type PoolStatus } from "$lib/engine.svelte";
+  import { getVersion } from "@tauri-apps/api/app";
+  import { openUrl, type EngineStatus, type AppPaths } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
-  import { mcp } from "$lib/state/mcp.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
   import { appOptions } from "$lib/state/options.svelte";
@@ -11,55 +11,37 @@
   let { status, paths }: { status: EngineStatus | null; paths: AppPaths | null } = $props();
 
   const DISCORD_URL = "https://discord.pobredux.com/";
+  let version = $state("");
+  getVersion().then((v) => (version = v)).catch(() => {});
 
-  // Workers spawn on demand and boot in the background; poll only while one is
-  // booting, and look again whenever engine activity starts or stops.
-  let pool = $state<PoolStatus | null>(null);
-  $effect(() => {
-    if (status?.state !== "ready") return;
-    void telemetry.inflight;
-    let timer = 0;
-    const tick = async () => {
-      try {
-        pool = await poolStatus();
-      } catch {
-        pool = null;
-        return;
-      }
-      if (pool.spawned > pool.ready) timer = window.setTimeout(tick, 1500);
-    };
-    tick();
-    return () => clearTimeout(timer);
-  });
-
-  const stateColor = $derived(
-    status?.state === "ready" ? "var(--ok)" : status?.state === "error" ? "var(--bad)" : "var(--warn)",
-  );
+  const engineIssue = $derived(status != null && status.state !== "ready");
+  const stateColor = $derived(status?.state === "error" ? "var(--bad)" : "var(--warn)");
 </script>
 
 <footer class="statusbar">
-  <div class="seg">
-    <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting" || telemetry.inflight > 0}></span>
-    <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
-    {#if status?.boot_ms != null}<span class="dim num">{m.status_boot_ms({ ms: status.boot_ms })}</span>{/if}
-  </div>
-  {#if pool && pool.size > 0}
-    <div class="seg dim" title={m.status_workers_title()}>
-      <span>{m.status_workers()}</span>
-      <span class="num" class:pulse={pool.spawned > pool.ready}>{pool.ready}/{pool.size}</span>
-    </div>
+  {#if version}
+    <button
+      type="button"
+      class="seg ver"
+      title={m.settings_about()}
+      onclick={() => {
+        appOptions.section = "about";
+        appOptions.open = true;
+      }}
+    >
+      <span class="num">v{version}</span>
+    </button>
   {/if}
   {#if paths?.sync}
-    <div class="seg">
+    <div class="seg" title={paths.sync.upstream_commit}>
       <span class="dim">PoB</span>
       <span class="num">{paths.sync.upstream_version}</span>
-      <span class="dim num" title={paths.sync.upstream_commit}>{paths.sync.upstream_commit.slice(0, 8)}</span>
     </div>
   {/if}
-  {#if mcp.status?.running}
-    <div class="seg" title={m.status_mcp_title()}>
-      <span class="dim">mcp</span>
-      <span class="num">:{mcp.status.port}</span>
+  {#if engineIssue}
+    <div class="seg">
+      <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting"}></span>
+      <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
     </div>
   {/if}
   <div class="grow"></div>
@@ -69,15 +51,6 @@
     </button>
   {:else if build.notice}
     <div class="seg ok"><span>{build.notice}</span></div>
-  {/if}
-  {#if telemetry.lastMethod}
-    <div class="seg dim">
-      <span class="mono">{telemetry.lastMethod}</span>
-      <span class="num">{telemetry.lastMs.toFixed(1)} ms</span>
-    </div>
-  {/if}
-  {#if build.info}
-    <div class="seg dim"><span>{m.status_rev()}</span><span class="num">{build.info.rev}</span></div>
   {/if}
   {#if handsfree.listening}
     <span class="seg dim wake" class:hot={handsfree.state === "capturing"} title={handsfree.state === "capturing" ? m.status_wake_capturing() : m.status_wake_title()}><Icon name="ear" size={13} /></span>
@@ -113,7 +86,6 @@
     border-top: 1px solid var(--line-0);
     font-size: var(--fs-xs);
     color: var(--fg-2);
-    letter-spacing: 0.02em;
   }
   .seg {
     display: flex;
@@ -178,6 +150,10 @@
     color: var(--ok);
   }
   .seg.on {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .ver:hover {
     color: var(--fg-0);
     background: var(--bg-hover);
   }

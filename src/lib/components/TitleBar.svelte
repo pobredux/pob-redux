@@ -11,17 +11,21 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import { goTo, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
   import { isTextField, shortcutKey } from "$lib/keys";
+  import { wheelX } from "$lib/wheel-x";
   import { m } from "$lib/paraglide/messages";
 
   import LogoMark from "$lib/components/LogoMark.svelte";
+  import AccountMenu from "$lib/components/AccountMenu.svelte";
 
   const win = getCurrentWindow();
   let maximized = $state(false);
   let tabsEl = $state<HTMLDivElement | null>(null);
   let spacerEl = $state<HTMLDivElement | null>(null);
   let measureEl = $state<HTMLDivElement | null>(null);
-  let labelsFit = $state(true);
-  const compact = $derived(ui.tabIcons || !labelsFit);
+  let measureTightEl = $state<HTMLDivElement | null>(null);
+  let labelFit = $state<"full" | "tight" | "icons">("full");
+  const compact = $derived(ui.tabIcons || labelFit === "icons");
+  const tight = $derived(!compact && labelFit === "tight");
 
   function openView(id: ViewId) {
     goTo(id);
@@ -158,22 +162,16 @@
       }
     };
     window.addEventListener("keydown", onKey);
-    const onWheel = (e: WheelEvent) => {
-      if (!tabsEl || tabsEl.scrollWidth <= tabsEl.clientWidth || !e.deltaY) return;
-      tabsEl.scrollLeft += e.deltaY;
-      e.preventDefault();
-    };
-    tabsEl?.addEventListener("wheel", onWheel, { passive: false });
     const width = (el: HTMLElement | null) => el?.getBoundingClientRect().width ?? 0;
     const fit = new ResizeObserver(() => {
       const room = width(tabsEl) + width(spacerEl);
-      // The two layouts split the room differently, so without slack a borderline width flips them every frame.
-      labelsFit = width(measureEl) <= room - (labelsFit ? 0 : 1);
+      // Each layout splits the room differently, so without slack a borderline width flips them every frame.
+      const fits = (el: HTMLElement | null, mode: typeof labelFit) => width(el) <= room - (labelFit === mode ? 0 : 1);
+      labelFit = fits(measureEl, "full") ? "full" : fits(measureTightEl, "tight") ? "tight" : "icons";
     });
-    for (const el of [measureEl, tabsEl, spacerEl]) if (el) fit.observe(el);
+    for (const el of [measureEl, measureTightEl, tabsEl, spacerEl]) if (el) fit.observe(el);
     return () => {
       fit.disconnect();
-      tabsEl?.removeEventListener("wheel", onWheel);
       un.then((f) => f());
       window.removeEventListener("keydown", onKey);
     };
@@ -181,9 +179,9 @@
 </script>
 
 <header class="titlebar" data-tauri-drag-region>
-  <div class="brand" class:wide={!ui.sidebarCollapsed} data-tauri-drag-region>
+  <div class="brand" data-tauri-drag-region>
     <LogoMark class="mark" />
-    <span class="name">PoB <span class="thin">Redux</span></span>
+    <span class="name">PoB <span class="redux">Redux</span></span>
     <button
       class="sb"
       class:on={!ui.sidebarCollapsed}
@@ -213,7 +211,7 @@
   </div>
 
 
-  <div class="tabs" class:compact role="tablist" bind:this={tabsEl}>
+  <div class="tabs" class:compact class:tight role="tablist" bind:this={tabsEl} {@attach wheelX}>
     {#each tabs as t (t.id)}
       <button
         role="tab"
@@ -246,6 +244,9 @@
     <div class="tabs" bind:this={measureEl}>
       {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
     </div>
+    <div class="tabs tight" bind:this={measureTightEl}>
+      {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
+    </div>
   </div>
 
   <div class="findcell">
@@ -256,6 +257,7 @@
         <Kbd keys="Mod+K" />
       </button>
     {/if}
+    <AccountMenu />
   </div>
 
   <div class="controls">
@@ -305,11 +307,9 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    width: var(--sidebar-w);
     padding: 0 10px 0 14px;
     border-right: 1px solid var(--line-0);
-  }
-  .brand.wide {
-    width: var(--sidebar-w);
   }
   .sb {
     appearance: none;
@@ -341,13 +341,12 @@
   }
   .name {
     font-size: var(--fs-sm);
-    font-weight: 600;
+    font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--fg-0);
   }
-  .thin {
-    font-weight: 400;
+  .redux {
     color: var(--fg-2);
   }
   .game {
@@ -365,9 +364,8 @@
     background-position: right 6px center;
     border-color: transparent;
     color: var(--fg-0);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-xs);
-    letter-spacing: 0.06em;
   }
   .gsel:hover:not(:disabled) {
     background-color: var(--bg-hover);
@@ -382,33 +380,40 @@
   }
   .tabs {
     display: flex;
-    align-items: stretch;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
     min-width: 0;
     overflow-x: auto;
-    scrollbar-width: none;
+    overflow-y: hidden;
     -webkit-app-region: no-drag;
-  }
-  .tabs::-webkit-scrollbar {
-    display: none;
   }
   .tab {
     flex: none;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
     white-space: nowrap;
     appearance: none;
     border: 0;
-    border-right: 1px solid var(--line-0);
+    border-radius: 6px;
     background: transparent;
     color: var(--fg-2);
     font-size: var(--fs-sm);
-    padding: 0 16px;
+    padding: 0 12px;
     cursor: var(--cursor-pointer, pointer);
     position: relative;
     letter-spacing: 0.01em;
+    transition: background-color 120ms ease, color 120ms ease;
   }
   .tabs.compact .tab {
-    display: grid;
-    place-items: center;
-    padding: 0 12px;
+    width: 32px;
+    padding: 0;
+  }
+  .tabs.tight .tab {
+    padding: 0 6px;
   }
   .measure {
     position: absolute;
@@ -423,29 +428,26 @@
   }
   .tab:hover:not(:disabled) {
     color: var(--fg-0);
-    background: var(--bg-2);
+    background: var(--bg-hover);
   }
   .tab.active {
     color: var(--fg-0);
-    background: var(--bg-0);
+    background: var(--bg-active);
+    font-weight: 500;
   }
   .tab.active::after {
     content: "";
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 1px;
-    background: var(--bg-0);
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -5px;
+    width: 16px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
-  .tab.active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: var(--accent);
+  .tabs.compact .tab.active::after {
+    width: 14px;
   }
   .tab.torn {
     color: var(--fg-3);
@@ -455,13 +457,11 @@
   }
   .out {
     display: inline-grid;
-    margin-left: 5px;
-    vertical-align: -1px;
   }
   .tabs.compact .out {
     position: absolute;
-    top: 5px;
-    right: 4px;
+    top: 3px;
+    right: 3px;
     margin: 0;
   }
   .tab:disabled {
@@ -481,6 +481,7 @@
   .findcell {
     display: flex;
     align-items: center;
+    gap: 6px;
     padding-right: 6px;
     -webkit-app-region: no-drag;
   }
@@ -516,29 +517,47 @@
     background: var(--bg-hover);
     color: var(--fg-0);
   }
+  .wc.opts {
+    position: relative;
+    align-self: center;
+    width: 30px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: 6px;
+    cursor: var(--cursor-pointer, pointer);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
   .wc.opts.on {
     color: var(--fg-0);
     background: var(--bg-active);
   }
-  .wc.opts {
-    width: 40px;
-    margin-right: 6px;
-    border-right: 1px solid var(--line-0);
-    cursor: var(--cursor-pointer, pointer);
+  .wc.opts.on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -5px;
+    width: 14px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--focus);
   }
   .wc.close:hover {
     background: #c42b1c;
     color: #fff;
   }
   @media (max-width: 1360px) {
-    .brand.wide {
+    .brand {
       width: auto;
     }
     .name {
       display: none;
     }
     .tab {
-      padding: 0 11px;
+      padding: 0 9px;
+    }
+    .tabs.compact .tab {
+      padding: 0;
     }
   }
 </style>

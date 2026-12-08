@@ -10,6 +10,7 @@
     type ItemTarget,
   } from "$lib/engine.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import SearchSelect from "./SearchSelect.svelte";
 
   let { slot, table, target, onchange, onbegin, onend }: {
@@ -248,8 +249,8 @@
   disabled={changing}
   options={[
     { value: "", label: table === "prefixes" ? m.items_empty_prefix() : m.items_empty_suffix() },
-    ...(missingCurrent ? [{ value: slot.modId, label: missingLabel }] : []),
-    ...families.map((family) => ({ value: family.id, label: family.label })),
+    ...(missingCurrent ? [{ value: slot.modId, label: gameLocale.statLine(missingLabel), search: missingLabel }] : []),
+    ...families.map((family) => ({ value: family.id, label: gameLocale.statLine(family.label), search: family.label })),
   ]}
   onchange={(seriesId) => void changeFamily(seriesId)}
 />
@@ -257,7 +258,7 @@
   <div class="affix-roll">
     <div class="affix-detail">
       <span>{shownChoice ? [shownChoice.affix, m.items_affix_tier({ tier: shownChoice.tier })].filter(Boolean).join(" - ") : slot.affix}</span>
-      <span class="value">{valueText}</span>
+      <span class="value">{gameLocale.statLine(valueText)}</span>
     </div>
     {#if choices.length > 1 && shownChoice}
       <div class="slider-wrap" style:--fill={shownChoice.position / lastPosition}>

@@ -13,7 +13,7 @@
 
 <style>
   .t {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
   }
 </style>

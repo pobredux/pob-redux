@@ -1,7 +1,8 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import {
@@ -20,7 +21,6 @@
     resolveMobalytics,
     isMaxrollGuideLink,
     resolveMaxroll,
-    gggCharacters,
     gggCharacter,
     saveGameBuildFiles,
     listGameBuilds,
@@ -41,20 +41,24 @@
     type MaxrollPobLink,
   } from "$lib/engine.svelte";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
-  import { build, autosaveKey } from "$lib/state/build.svelte";
+  import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
   import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
-  import { ggg } from "$lib/state/ggg.svelte";
+  import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
+  import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import { stripPobText } from "$lib/pobtext";
+  import { classColours } from "$lib/class-colours";
+  import { HEADLINE_DPS, headlineDps } from "$lib/dps";
   import { m } from "$lib/paraglide/messages";
   import { formatDate, formatDateTime, formatNumber } from "$lib/i18n/format";
 
@@ -88,6 +92,57 @@
     try {
       localStorage.setItem(VIEW_KEY, v);
     } catch {}
+  }
+
+  const RAIL_KEY = "pob-redux:builds-rail";
+  const RAIL_WIDTH = 230;
+  const MIN_RAIL = 200;
+  const MAIN_MIN_AND_SIDE_MAX = 290 + 380;
+  let railWidth = $state(RAIL_WIDTH);
+  let pageWidth = $state(0);
+  let railDrag = $state(false);
+  try {
+    const saved = Number(localStorage.getItem(RAIL_KEY));
+    if (saved > 0) railWidth = saved;
+  } catch {}
+  const railMax = $derived(Math.max(MIN_RAIL, pageWidth - MAIN_MIN_AND_SIDE_MAX));
+  const railShown = $derived(pageWidth ? Math.min(railWidth, railMax) : railWidth);
+
+  function setRail(px: number) {
+    railWidth = Math.round(Math.max(MIN_RAIL, Math.min(px, railMax)));
+  }
+  function saveRail() {
+    try {
+      localStorage.setItem(RAIL_KEY, String(railWidth));
+    } catch {}
+  }
+  function dragRail(e: PointerEvent) {
+    const grip = e.currentTarget as HTMLElement;
+    const left = grip.parentElement?.getBoundingClientRect().left ?? 0;
+    grip.setPointerCapture(e.pointerId);
+    railDrag = true;
+    const move = (ev: PointerEvent) => setRail(ev.clientX - left);
+    const end = () => {
+      railDrag = false;
+      saveRail();
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", end);
+      grip.removeEventListener("pointercancel", end);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", end);
+    grip.addEventListener("pointercancel", end);
+  }
+  function nudgeRail(e: KeyboardEvent) {
+    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    setRail(railShown + dir * (e.shiftKey ? 40 : 12));
+    saveRail();
+  }
+  function resetRail() {
+    railWidth = RAIL_WIDTH;
+    saveRail();
   }
   let sort = $state<"modified" | "name" | "level" | "class">("modified");
   let flash = $state<string | null>(null);
@@ -153,12 +208,10 @@
     } catch {}
   }
 
-  let autosave = $state<{ name: string; file: string | null; at: number; xml: string } | null>(null);
-  try {
-    autosave = JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
-  } catch {
-    autosave = null;
-  }
+  let autosave = $derived.by(() => {
+    void build.info?.generation;
+    return readSnapshot();
+  });
 
   const ascendByKey = $derived.by(() => {
     const map = new Map<string, { cls: string; asc: string }>();
@@ -182,36 +235,7 @@
   const welcome = $derived(app.welcome && build.info?.generation === app.welcome.generation ? app.welcome : null);
   const otherGame = $derived<Game>(game.isPoe2 ? "poe1" : "poe2");
 
-  // As PoB colours classes: by their strongest base attributes.
-  const ATTR_COLOUR: Record<string, string> = {
-    "100": "var(--c-life)",
-    "010": "var(--ok)",
-    "001": "var(--c-mana)",
-    "110": "var(--c-rare)",
-    "101": "var(--c-chaos)",
-    "011": "var(--c-es)",
-    "111": "color-mix(in oklab, var(--c-normal) 45%, var(--c-life))",
-  };
-  // A wider hue step would cross into a neighbouring class's hue, so siblings also step in lightness.
-  const ASCENDANCY_HUE_STEP = 12;
-  const ASCENDANCY_LIGHTNESS_STEP = 0.07;
-  const classColour = $derived.by(() => {
-    const map = new Map<string, string>();
-    for (const c of build.classes) {
-      const attrs = [c.str ?? 0, c.dex ?? 0, c.int ?? 0];
-      const top = Math.max(...attrs);
-      const colour = ATTR_COLOUR[attrs.map((v) => (v === top ? 1 : 0)).join("")];
-      if (!top || !colour) continue;
-      map.set(c.name, colour);
-      c.ascendancies.forEach((a, i, all) => {
-        const t = all.length > 1 ? (2 * i) / (all.length - 1) - 1 : 0;
-        const shade = `oklch(from ${colour} calc(l - ${ASCENDANCY_LIGHTNESS_STEP * t}) c calc(h + ${ASCENDANCY_HUE_STEP * t}))`;
-        map.set(a.name, shade);
-        if (a.internalId) map.set(a.internalId, shade);
-      });
-    }
-    return map;
-  });
+  const classColour = $derived(classColours(build.classes));
   const buildColour = (cls: string | null | undefined, asc: string | null | undefined) =>
     classColour.get(asc ?? "") ?? classColour.get(cls ?? "");
 
@@ -225,9 +249,16 @@
     try {
       localStorage.setItem(SOURCE_KEY, next);
     } catch {}
+    if (next.startsWith("char:")) void findCharacters(CHARS_FRESH_MS);
   }
   const activeSource = $derived.by(() => {
     if (source === "planner") return game.isPoe2 ? source : "all";
+    if (source.startsWith("char:")) {
+      if (!ggg.account) return "all";
+      if (!shownList) return source;
+      if (charLeagues.includes(source.slice(5))) return source;
+      return charLeagues.length ? `char:${charLeagues[0]}` : "all";
+    }
     if (source.startsWith("dir:")) {
       const f = source.slice(4);
       return f === "" || folders.includes(f) ? source : "all";
@@ -279,6 +310,47 @@
   const showFolderCol = $derived(activeSource === "all" || activeSource === "recent");
   const rootName = $derived(paths?.builds_dir.split(/[\\/]/).filter(Boolean).pop() || m.import_top_level_group());
   const folderLabel = (f: string) => (f === "" ? rootName : f);
+  const folderName = (f: string) => (f === "" ? rootName : f.slice(f.lastIndexOf("/") + 1));
+  const parentFolder = (f: string) => f.slice(0, Math.max(0, f.lastIndexOf("/")));
+
+  const EXPANDED_KEY = "pob-redux:builds-expanded";
+  let expanded = $state<Set<string>>(new Set());
+  try {
+    expanded = new Set(JSON.parse(localStorage.getItem(EXPANDED_KEY) ?? "[]"));
+  } catch {}
+  function toggleFolder(f: string, open = !expanded.has(f)) {
+    const next = new Set(expanded);
+    open ? next.add(f) : next.delete(f);
+    expanded = next;
+    try {
+      localStorage.setItem(EXPANDED_KEY, JSON.stringify([...next]));
+    } catch {}
+  }
+
+  type DirRow = { kind: "folder"; path: string; depth: number; count: number; open: boolean } | { kind: "build"; b: BuildEntry; depth: number };
+  // A filter opens every folder with a match, so it searches the whole tree below the open folder.
+  const dirRows = $derived.by(() => {
+    if (!activeSource.startsWith("dir:")) return [];
+    const rows: DirRow[] = [];
+    const walk = (dir: string, depth: number) => {
+      for (const f of folderList) {
+        if (f === "" || parentFolder(f) !== dir) continue;
+        const count = visible.filter((b) => inFolder(b.folder, f)).length;
+        if (filtering && count === 0) continue;
+        const open = filtering || expanded.has(f);
+        rows.push({ kind: "folder", path: f, depth, count, open });
+        if (open) walk(f, depth + 1);
+      }
+      for (const b of visible) if (b.folder === dir) rows.push({ kind: "build", b, depth });
+    };
+    walk(activeSource.slice(4), 0);
+    return rows;
+  });
+  const crumbs = $derived.by(() => {
+    if (!activeSource.startsWith("dir:")) return [];
+    const parts = activeSource.slice(4).split("/").filter(Boolean);
+    return ["", ...parts.map((_, i) => parts.slice(0, i + 1).join("/"))];
+  });
 
   // GGG Build Planner (*.build) files
   let gameBuilds = $state<GameBuildList | null>(null);
@@ -305,6 +377,7 @@
     return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b, undefined, { sensitivity: "base" }));
   });
 
+  const charSource = $derived(activeSource.startsWith("char:") ? activeSource.slice(5) : null);
   const sourceTitle = $derived(
     activeSource === "all"
       ? m.builds_all()
@@ -312,7 +385,9 @@
         ? m.import_recent_title()
         : activeSource === "planner"
           ? m.import_planner()
-          : folderLabel(activeSource.slice(4)),
+          : charSource !== null
+            ? charSource
+            : folderLabel(activeSource.slice(4)),
   );
   type Item = { kind: "pob"; path: string; b: BuildEntry } | { kind: "planner"; path: string; gb: GameBuild };
   const allItems = $derived.by(() => {
@@ -332,7 +407,9 @@
     };
     return items.sort(cmp[sort]);
   });
-  const sourceCount = $derived(activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : listed.length);
+  const sourceCount = $derived.by(() =>
+    activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : charSource !== null ? leagueCharacters.length : listed.length,
+  );
 
   function toggleAuthor(author: string) {
     const s = new Set(gbCollapsed);
@@ -364,7 +441,10 @@
   const selPath = $derived(selected ?? build.info?.file ?? null);
   const selEntry = $derived(selPath ? (builds.find((b) => b.path === selPath) ?? null) : null);
   const selPlanner = $derived(selected ? (gameBuilds?.builds.find((g) => g.path === selected) ?? null) : null);
-  const panel = $derived(selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty");
+  const selCharacter = $derived.by(() => (selected?.startsWith("char:") ? (shownList?.rows.find((c) => `char:${c.key}` === selected) ?? null) : null));
+  const panel = $derived(
+    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty",
+  );
 
   function startAct(b: BuildEntry, act: NonNullable<typeof panelAct>) {
     select(b.path);
@@ -391,16 +471,24 @@
     return statCells(f(b.life), f(b.energy_shield), f(b.ehp), f(b.dps));
   }
   const hasStats = (b: BuildEntry) => [b.life, b.energy_shield, b.ehp, b.dps].some((v) => v !== undefined);
-  function sideStat(stat: string) {
-    const row = build.sidebar?.rows.find((r) => r.stat === stat);
-    return row?.rhs ? stripPobText(row.rhs) : null;
-  }
-  // PoB leaves a zero stat out of the sidebar, so a missing row reads as 0 once any row is tagged.
+  let openRaw = $state<Record<string, number> | null>(null);
+  $effect(() => {
+    if (!build.loaded) return;
+    void `${build.info?.generation}:${build.rev}`;
+    let live = true;
+    engine
+      .getStats([...HEADLINE_DPS, "Life", "EnergyShield", "TotalEHP"])
+      .then((r) => live && (openRaw = Object.fromEntries(Object.entries(r.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  });
   const openStats = $derived.by(() => {
-    if (!build.sidebar?.rows.some((r) => r.stat)) return null;
-    const full = sideStat("FullDPS");
-    const dps = full && parseFloat(full.replace(/[^\d.]/g, "")) > 0 ? full : (sideStat("CombinedDPS") ?? sideStat("TotalDPS"));
-    return statCells(sideStat("Life") ?? "0", sideStat("EnergyShield") ?? "0", sideStat("TotalEHP") ?? "0", dps ?? "0");
+    if (!openRaw) return null;
+    const raw = openRaw;
+    const f = (v?: number) => formatNumber(Math.round(v ?? 0));
+    return statCells(f(raw.Life), f(raw.EnergyShield), f(raw.TotalEHP), f(headlineDps((k) => raw[k])));
   });
 
   let newFolder = $state<string | null>(null);
@@ -452,12 +540,82 @@
       if (source.startsWith("dir:") && inFolder(source.slice(4), folder)) pickSource(`dir:${next}${source.slice(4 + folder.length)}`);
       if (selected && moved.has(selected)) selected = moved.get(selected)!;
       const open = build.info?.file;
-      if (open && moved.has(open)) await build.loadFile(moved.get(open)!);
+      if (open && moved.has(open)) await build.loadFile(moved.get(open)!, false);
       say(m.import_folder_renamed({ name: next }));
     } catch (e) {
       build.error = String(e);
     }
   }
+
+  let renameWhere = $state<"nav" | "list">("nav");
+  function beginRenameFolder(f: string, where: "nav" | "list") {
+    renamingFolder = f;
+    renameWhere = where;
+    folderRenameDraft = f.split("/").pop() ?? f;
+  }
+
+  const folderFull = (f: string) => folderCount(f) > 0 || folders.some((x) => parentFolder(x) === f);
+
+  function folderPath(f: string) {
+    const root = paths?.builds_dir ?? "";
+    const sep = root.includes("\\") ? "\\" : "/";
+    return f ? `${root}${sep}${f.replaceAll("/", sep)}` : root;
+  }
+
+  async function askDeleteFolder(f: string) {
+    const ok = await confirm.ask({
+      title: m.builds_folder_delete_title(),
+      message: m.builds_folder_delete_message({ folder: folderName(f) }),
+      ok: m.common_delete(),
+      cancel: m.common_cancel(),
+    });
+    if (ok) await commitDeleteFolder(f);
+  }
+
+  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry };
+  let ctx = $state<({ x: number; y: number } & CtxTarget) | null>(null);
+
+  function openCtx(e: MouseEvent, target: CtxTarget) {
+    e.preventDefault();
+    let { clientX: x, clientY: y } = e;
+    // The menu key and Shift+F10 open it with no pointer position.
+    if (!x && !y) {
+      const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      x = r.left + 24;
+      y = r.bottom;
+    }
+    if (target.kind === "build") select(target.b.path);
+    ctx = { x, y, ...target };
+  }
+
+  const ctxItems = $derived.by((): MenuItem[] => {
+    const c = ctx;
+    if (!c) return [];
+    if (c.kind === "build") {
+      const b = c.b;
+      return [
+        { label: m.builds_open(), disabled: build.busy > 0, onclick: () => void openBuild(b) },
+        { label: m.import_show_folder(), onclick: () => reveal(b.path) },
+        { label: m.common_rename(), separator: true, onclick: () => startAct(b, "rename") },
+        { label: m.import_move_title(), onclick: () => startAct(b, "move") },
+        { label: m.common_delete(), danger: true, onclick: () => startAct(b, "delete") },
+      ];
+    }
+    const f = c.path;
+    const items: MenuItem[] = [];
+    if (c.where === "list") items.push({ label: m.builds_folder_open(), onclick: () => pickSource(`dir:${f}`) });
+    items.push(
+      { label: m.import_new_build(), disabled: build.busy > 0, onclick: () => newBuild(f || undefined) },
+      { label: m.import_show_folder(), disabled: !paths, onclick: () => reveal(folderPath(f)) },
+    );
+    if (f) {
+      items.push(
+        { label: m.common_rename(), separator: true, onclick: () => beginRenameFolder(f, c.where) },
+        { label: m.common_delete(), danger: true, disabled: folderFull(f), onclick: () => void askDeleteFolder(f) },
+      );
+    }
+    return items;
+  });
 
   async function commitDeleteFolder(folder: string) {
     confirmFolder = null;
@@ -522,6 +680,7 @@
   }
 
   async function importGameBuildJson(json: string, name: string) {
+    if (!(await build.confirmReplace())) return;
     try {
       const r = await build.run(() => engine.importGameBuild(json, name));
       if (r) {
@@ -631,11 +790,10 @@
   }
 
   function newBuild(folder?: string) {
-    build.newBuild(undefined, folder).then((r) => r && (ui.newBuildOpen = true));
+    ui.openNewBuild(folder);
   }
 
   let importOpen = $state(false);
-  let importTab = $state<"code" | "character">("code");
   let importBox = $state<HTMLElement>();
   function onWindowPointer(e: PointerEvent) {
     if (importOpen && importBox && !importBox.contains(e.target as Node)) importOpen = false;
@@ -698,18 +856,8 @@
     }
   }
 
-  interface CharRow {
-    key: string;
-    name: string;
-    className: string;
-    level: number;
-    league: string;
-    when: number;
-  }
   const CHAR_KEY = "pob-redux:character-import";
   let charRealm = $state("pc");
-  let charList = $state<{ game: string; account: string; rows: CharRow[] } | null>(null);
-  let charLeague = $state("");
   let charBusy = $state<string | null>(null);
   try {
     const saved = JSON.parse(localStorage.getItem(CHAR_KEY) ?? "{}");
@@ -720,56 +868,60 @@
 
   async function signIn() {
     try {
-      if (await ggg.signIn()) await findCharacters();
+      await ggg.signIn();
     } catch (e) {
       build.error = String(e);
     }
   }
 
-  const shownList = $derived(charList && charList.game === game.current && ggg.account !== null ? charList : null);
+  const shownList = $derived(ggg.characters(game.current, charRealm));
   const charLeagues = $derived.by(() => {
     const seen = new Map<string, number>();
     for (const c of shownList?.rows ?? []) seen.set(c.league, Math.max(seen.get(c.league) ?? 0, c.when));
     return [...seen.entries()].sort((a, b) => b[1] - a[1]).map(([l]) => l);
   });
-  const shownCharacters = $derived(
-    (shownList?.rows ?? []).filter((c) => !charLeague || c.league === charLeague).sort((a, b) => b.when - a.when || b.level - a.level),
-  );
+  function charWho(c: CharRow): Who {
+    return ascendByKey.get(c.className) ?? (build.classes.some((k) => k.name === c.className) ? { cls: c.className, asc: null } : { cls: null, asc: c.className });
+  }
+  function charMatches(c: CharRow) {
+    const w = charWho(c);
+    return classOk(w) && (!query || `${c.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+  }
+  const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
+  const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
 
-  async function findCharacters() {
-    if (charBusy || ggg.account === null) return;
-    charBusy = "list";
-    const g = game.current;
+  // The saved list shows without a request; only a missing list is fetched on open.
+  let charFetched = "";
+  $effect(() => {
+    const account = ggg.account?.name;
+    if (!account) charFetched = "";
+    if (!account || pageView !== "mine" || shownList) return;
+    const want = `${game.current}:${account}:${charRealm}`;
+    if (want === charFetched) return;
+    charFetched = want;
+    untrack(() => void findCharacters());
+  });
+
+  function pickRealm(realm: string) {
+    charRealm = realm;
     try {
-      const characters = await gggCharacters(charRealm);
-      charList = {
-        game: g,
-        account: ggg.account?.name ?? "",
-        rows: characters.map((c) => ({
-          key: `${c.league ?? ""}/${c.name}`,
-          name: c.name,
-          className: c.class,
-          level: c.level,
-          league: c.league ?? "",
-          when: c.current ? 1 : 0,
-        })),
-      };
-      charLeague = charLeagues[0] ?? "";
-      try {
-        localStorage.setItem(CHAR_KEY, JSON.stringify({ realm: charRealm }));
-      } catch {}
+      localStorage.setItem(CHAR_KEY, JSON.stringify({ realm }));
+    } catch {}
+  }
+
+  async function findCharacters(maxAge = 0) {
+    if (charBusy || ggg.account === null) return;
+    try {
+      await ggg.listCharacters(game.current, charRealm, maxAge);
     } catch (e) {
-      charList = null;
       build.error = String(e);
       await ggg.sync();
-    } finally {
-      charBusy = null;
     }
   }
 
   async function importCharacter(c: CharRow) {
     const list = shownList;
-    if (!list || charBusy) return;
+    if (!list || charBusy || !(await build.confirmReplace())) return;
     charBusy = c.key;
     try {
       const name = [list.account.replace(/[#-]\d+$/, ""), c.name].filter(Boolean).join(" - ");
@@ -787,7 +939,6 @@
     }
   }
 
-  let updating = $state<string | null>(null);
   const reimport = characterSync.options;
 
   async function reimportCharacter(c: CharRow) {
@@ -797,10 +948,7 @@
     try {
       const data = await gggCharacter(charRealm, c.name);
       const r = await build.run(() => engine.importCharacterInto({ data, ...reimport, realm: charRealm, account: list.account }));
-      if (r) {
-        updating = null;
-        build.say(m.import_reimported({ name: c.name }));
-      }
+      if (r) build.say(m.import_reimported({ name: c.name }));
     } catch (e) {
       build.error = String(e);
       await ggg.sync();
@@ -890,7 +1038,6 @@
     } catch (e) {
       // The clipboard can be held by another app; the code box is the fallback.
       code = text;
-      importTab = "code";
       importOpen = true;
       say(m.import_clipboard_failed({ error: String(e), what: what.toLowerCase() }));
     }
@@ -982,7 +1129,7 @@
       say(m.import_renamed_to({ name }));
       recent = recent.map((p) => (p === b.path ? np : p));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np);
+      if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
     } catch (e) {
       build.error = String(e);
@@ -997,7 +1144,7 @@
       say(m.import_moved_to({ folder: folder || m.import_top_level_name() }));
       recent = recent.map((p) => (p === b.path ? np : p));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np);
+      if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
     } catch (e) {
       build.error = String(e);
@@ -1018,9 +1165,7 @@
   }
 
   async function restoreAutosave() {
-    if (!autosave) return;
-    await build.loadXml(autosave.xml, autosave.name);
-    say(m.import_autosave_restored());
+    if (await build.restoreSnapshot()) build.say(m.import_autosave_restored());
   }
 
   function fmtDate(t: number) {
@@ -1044,7 +1189,7 @@
 
 {#snippet whoLine(w: Who, level: number | null | undefined)}
   <span class="sub"
-    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc ?? w.cls ?? "?"}</span>{#if w.asc && w.cls}<span class="dim">{` · ${w.cls}`}</span>{/if}{#if level !== undefined}<span class="dim">{" · "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
+    ><span style:color={buildColour(w.cls, w.asc)}>{w.asc || w.cls ? gameLocale.className(w.asc ?? w.cls) : "?"}</span>{#if w.asc && w.cls}<span class="dim">{` ${gameLocale.className(w.cls)}`}</span>{/if}{#if level !== undefined}<span class="dim">{", "}</span><span class="num dim">{m.builds_level({ level: level ?? "?" })}</span>{/if}</span
   >
 {/snippet}
 
@@ -1097,15 +1242,84 @@
   </div>
 {/snippet}
 
-{#snippet buildRow(b: BuildEntry)}
+{#snippet charRow(c: CharRow)}
+  {@const w = charWho(c)}
+  {@const id = `char:${c.key}`}
+  <div class="row" class:sel={selected === id}>
+    <button
+      class="name"
+      aria-pressed={selected === id}
+      title={m.builds_char_hint()}
+      onclick={() => select(id)}
+      ondblclick={() => importCharacter(c)}
+      onkeydown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          importCharacter(c);
+        }
+      }}
+    >
+      {@render art(w.cls, w.asc, 24)}
+      <span class="ntext">
+        <span class="nname"><span class="ntrunc">{c.name}</span>{#if charBusy === c.key}<span class="openmark">{m.import_importing()}</span>{/if}</span>
+        {@render whoLine(w, c.level)}
+      </span>
+    </button>
+  </div>
+{/snippet}
+
+{#snippet folderRow(f: string, depth: number, count: number, open: boolean)}
+  <div class="row dirrow" style:--depth={depth}>
+    {#if renamingFolder === f && renameWhere === "list"}
+      <!-- svelte-ignore a11y_autofocus -->
+      <input
+        class="input"
+        aria-label={m.import_folder_rename_title()}
+        bind:value={folderRenameDraft}
+        autofocus
+        onblur={() => commitRenameFolder(f)}
+        onkeydown={(e) => {
+          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+          if (e.key === "Escape") (renamingFolder = null);
+        }}
+      />
+    {:else}
+      <button
+        class="name"
+        aria-expanded={open}
+        title={m.builds_folder_hint()}
+        onclick={() => toggleFolder(f)}
+        ondblclick={() => pickSource(`dir:${f}`)}
+        oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "list" })}
+        onkeydown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            pickSource(`dir:${f}`);
+          } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            toggleFolder(f, e.key === "ArrowRight");
+          }
+        }}
+      >
+        <span class="caret" class:open>▸</span>
+        <Icon name={open ? "folder-open" : "folder"} size={16} />
+        <span class="nname"><span class="ntrunc">{folderName(f)}</span></span>
+        <span class="num dim fcount">{count}</span>
+      </button>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet buildRow(b: BuildEntry, depth = 0)}
   {@const w = whoOf(b.class_name, b.ascend_class_name)}
-  <div class="row" class:sel={selPath === b.path}>
+  <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
     <button
       class="name"
       aria-pressed={selPath === b.path}
       title={m.builds_open_hint()}
       onclick={() => select(b.path)}
       ondblclick={() => openBuild(b)}
+      oncontextmenu={(e) => openCtx(e, { kind: "build", b })}
       onkeydown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -1140,7 +1354,26 @@
   </div>
 {/snippet}
 
-<div class="page">
+<div
+  class="page"
+  class:resizing={railDrag}
+  bind:clientWidth={pageWidth}
+  style:grid-template-columns={`minmax(${MIN_RAIL}px, ${railShown}px) minmax(290px, 1fr) minmax(300px, 380px)`}
+>
+  <div
+    class="railgrip"
+    class:dragging={railDrag}
+    role="slider"
+    aria-label={m.builds_resize_rail()}
+    aria-valuenow={railShown}
+    aria-valuemin={MIN_RAIL}
+    aria-valuemax={railMax}
+    tabindex="0"
+    title={m.items_resize_title()}
+    onpointerdown={dragRail}
+    onkeydown={nudgeRail}
+    ondblclick={resetRail}
+  ></div>
   {#if pageView === "community"}
   <header class="bhead">{@render viewSwitch()}</header>
   <CommunityBuilds {art} colour={buildColour} bind:searchEl={communitySearchEl} />
@@ -1162,124 +1395,19 @@
         {#if importOpen}
           <div class="pop" role="dialog" aria-label={m.import_title()} tabindex="-1" onkeydown={(e) => e.key === "Escape" && (importOpen = false)}>
             <div class="pophead">
-              <div class="seg" role="tablist" aria-label={m.import_title()}>
-                <button class="segb" class:on={importTab === "code"} role="tab" aria-selected={importTab === "code"} onclick={() => (importTab = "code")}>{m.builds_import_code()}</button>
-                <button class="segb" class:on={importTab === "character"} role="tab" aria-selected={importTab === "character"} onclick={() => (importTab = "character")}>{m.import_character()}</button>
-              </div>
+              <span class="label">{m.builds_import_code()}</span>
               <span class="grow"></span>
               <button class="ibtn" title={m.common_close()} aria-label={m.common_close()} onclick={() => (importOpen = false)}><Icon name="x" size={13} /></button>
             </div>
-            <div class="popbody scroll-hint" {@attach scrollHint}>
-              {#if importTab === "code"}
-                <!-- svelte-ignore a11y_autofocus -->
-                <textarea class="textarea" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
-                <div class="actions">
-                  <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
-                    {fetching ? m.import_fetching() : m.import_title()}
-                  </button>
-                  <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
-                </div>
-              {:else}
-                <div class="acct">
-                  <span class="label">{m.ggg_account_title()}</span>
-                  {#if ggg.account}
-                    <div class="arow">
-                      <span class="grow aname">{ggg.account.name}</span>
-                      {#if ggg.daysLeft > 1}
-                        <span class="dim small">{m.ggg_reauth_days({ count: ggg.daysLeft })}</span>
-                      {:else}
-                        <span class="small" style:color="var(--warn)">{m.ggg_reauth_soon()}</span>
-                      {/if}
-                      <button class="btn sm ghost" onclick={() => ggg.signOut().catch((e) => (build.error = String(e)))} disabled={charBusy !== null}>{m.import_ggg_sign_out()}</button>
-                    </div>
-                  {:else if ggg.signingIn}
-                    <div class="arow">
-                      <span class="dim small grow">{m.import_ggg_waiting()}</span>
-                      {#if ggg.link}
-                        <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
-                      {/if}
-                      <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
-                    </div>
-                  {:else}
-                    <div class="actions">
-                      <button class="btn primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
-                    </div>
-                  {/if}
-                </div>
-                {#if ggg.account}
-                  <div class="charform">
-                    {#if !game.isPoe2}
-                      <select class="select" bind:value={charRealm} title={m.import_realm()} aria-label={m.import_realm()}>
-                        <option value="pc">{m.import_realm_pc()}</option>
-                        <option value="xbox">{m.import_realm_xbox()}</option>
-                        <option value="sony">{m.import_realm_sony()}</option>
-                      </select>
-                    {/if}
-                    <button class="btn" onclick={findCharacters} disabled={charBusy !== null}>
-                      {charBusy === "list" ? m.import_finding() : m.import_ggg_find()}
-                    </button>
-                  </div>
-                {:else}
-                  <div class="dim small">{m.import_ggg_need_sign_in()}</div>
-                {/if}
-                {#if shownList}
-                  <div class="charhead">
-                    <select class="select sm" bind:value={charLeague} aria-label={m.import_all_leagues()}>
-                      {#each charLeagues as l}<option value={l}>{l}</option>{/each}
-                      <option value="">{m.import_all_leagues()}</option>
-                    </select>
-                    <span class="dim small"><span class="num">{shownCharacters.length}</span> {m.import_characters()}</span>
-                  </div>
-                  <div class="charlist scroll-hint" {@attach scrollHint}>
-                    {#each shownCharacters as c (c.key)}
-                      {@const cw = ascendByKey.get(c.className) ?? (build.classes.some((k) => k.name === c.className) ? { cls: c.className, asc: null } : undefined)}
-                      <div class="charrow">
-                        {@render art(cw?.cls ?? null, cw?.asc ?? null, 18)}
-                        <span class="cname" title={m.import_char_title({ name: c.name, league: c.league })}>
-                          {c.name}{#if !charLeague}<span class="dim small cleague">{c.league}</span>{/if}
-                        </span>
-                        <span class="dim small"><span style:color={classColour.get(c.className)}>{cw?.asc ?? c.className}</span> <span class="num">{c.level}</span></span>
-                        {#if build.info}
-                          <button
-                            class="act"
-                            class:on={updating === c.key}
-                            aria-expanded={updating === c.key}
-                            title={m.import_update_open_title()}
-                            onclick={() => (updating = updating === c.key ? null : c.key)}
-                            disabled={charBusy !== null || build.busy > 0}>{m.import_update_open()}</button
-                          >
-                        {/if}
-                        <button class="act" onclick={() => importCharacter(c)} disabled={charBusy !== null || build.busy > 0}>
-                          {charBusy === c.key && updating !== c.key ? m.import_importing() : m.import_import_short()}
-                        </button>
-                      </div>
-                      {#if updating === c.key && build.info}
-                        <div class="reimport">
-                          <div class="rpart">
-                            <label class="chk small"><input type="checkbox" bind:checked={reimport.tree} /> {m.import_reimport_tree()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteJewels} disabled={!reimport.tree} /> {m.import_reimport_delete_jewels()}</label>
-                          </div>
-                          <div class="rpart">
-                            <label class="chk small"><input type="checkbox" bind:checked={reimport.gear} /> {m.import_reimport_gear()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteEquipment} disabled={!reimport.gear} /> {m.import_reimport_delete_equipment()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteSkills} disabled={!reimport.gear} /> {m.import_reimport_delete_skills()}</label>
-                            <label class="chk small sub"><input type="checkbox" bind:checked={reimport.ignoreWeaponSwap} disabled={!reimport.gear} /> {m.import_reimport_ignore_swap()}</label>
-                          </div>
-                          <div class="rgo">
-                            <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
-                            <button
-                              class="btn sm primary"
-                              onclick={() => reimportCharacter(c)}
-                              disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || build.busy > 0}
-                            >{charBusy === c.key ? m.import_updating() : m.import_update()}</button>
-                          </div>
-                        </div>
-                      {/if}
-                    {/each}
-                  </div>
-                {/if}
-                <div class="dim small">{m.import_char_others()}</div>
-              {/if}
+            <div class="popbody">
+              <!-- svelte-ignore a11y_autofocus -->
+              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
+              <div class="actions">
+                <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
+                  {fetching ? m.import_fetching() : m.import_title()}
+                </button>
+                <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
+              </div>
             </div>
           </div>
         {/if}
@@ -1295,6 +1423,49 @@
         <div class="rhead"><span class="label">{m.builds_library()}</span></div>
         {@render navItem("all", m.builds_all(), allItems.length)}
         {@render navItem("recent", m.import_recent_title(), recentShown.length, m.import_recent_desc())}
+      </section>
+
+      <section class="rsec" aria-label={m.builds_characters()}>
+        <div class="rhead">
+          <span class="label">{m.builds_characters()}</span>
+          {#if ggg.account}
+            <span class="ricons">
+              <button class="ibtn" title={m.import_ggg_find()} aria-label={m.import_ggg_find()} disabled={charBusy !== null || ggg.listing} onclick={() => findCharacters()}><Icon name="arrows-clockwise" size={13} /></button>
+            </span>
+          {/if}
+        </div>
+        {#if !ggg.account}
+          {#if ggg.signingIn}<p class="rnote">{m.import_ggg_waiting()}</p>{/if}
+          <div class="rbtns">
+            {#if ggg.signingIn}
+              {#if ggg.link}
+                <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
+              {/if}
+              <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
+            {:else}
+              <button class="btn sm primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
+            {/if}
+          </div>
+        {:else}
+          {#if !game.isPoe2}
+            <select class="select" value={charRealm} title={m.import_realm()} aria-label={m.import_realm()} onchange={(e) => pickRealm((e.target as HTMLSelectElement).value)}>
+              <option value="pc">{m.import_realm_pc()}</option>
+              <option value="xbox">{m.import_realm_xbox()}</option>
+              <option value="sony">{m.import_realm_sony()}</option>
+            </select>
+          {/if}
+          {#if shownList}
+            {#each charLeagues as l (l)}
+              {@render navItem(`char:${l}`, l, charsShown.filter((c) => c.league === l).length)}
+            {:else}
+              <p class="rnote">{m.builds_no_characters()}</p>
+            {/each}
+          {:else if ggg.listing}
+            <p class="rnote">{m.import_finding()}</p>
+          {:else}
+            <div class="rbtns"><button class="btn sm" onclick={() => findCharacters()}>{m.import_ggg_find()}</button></div>
+          {/if}
+        {/if}
       </section>
 
       <section class="rsec" aria-label={m.builds_pob()}>
@@ -1314,7 +1485,7 @@
         {#each folderList as f (f)}
           {@const id = `dir:${f}`}
           <div class="frow" style:--depth={f === "" ? 0 : f.split("/").length}>
-            {#if renamingFolder === f}
+            {#if renamingFolder === f && renameWhere === "nav"}
               <!-- svelte-ignore a11y_autofocus -->
               <input
                 class="input fdraft"
@@ -1328,7 +1499,13 @@
                 }}
               />
             {:else}
-              <button class="nav" class:on={activeSource === id} aria-current={activeSource === id ? "true" : undefined} onclick={() => pickSource(id)}>
+              <button
+                class="nav"
+                class:on={activeSource === id}
+                aria-current={activeSource === id ? "true" : undefined}
+                onclick={() => pickSource(id)}
+                oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "nav" })}
+              >
                 <span class="nlabel"><Icon name={activeSource === id ? "folder-open" : "folder"} size={13} /><span class="ftext">{f === "" ? rootName : f.split("/").pop()}</span></span>
                 <span class="num ncount">{inDirCount(f)}</span>
               </button>
@@ -1343,16 +1520,13 @@
                       class="ibtn"
                       title={m.import_folder_rename_title()}
                       aria-label={m.import_folder_rename_title()}
-                      onclick={() => {
-                        renamingFolder = f;
-                        folderRenameDraft = f.split("/").pop() ?? f;
-                      }}><Icon name="pencil" size={13} /></button
+                      onclick={() => beginRenameFolder(f, "nav")}><Icon name="pencil" size={13} /></button
                     >
                     <button
                       class="ibtn"
-                      title={folderCount(f) ? m.import_folder_not_empty() : m.import_folder_delete_title()}
+                      title={folderFull(f) ? m.import_folder_not_empty() : m.import_folder_delete_title()}
                       aria-label={m.import_folder_delete_title()}
-                      disabled={folderCount(f) > 0}
+                      disabled={folderFull(f)}
                       onclick={() => (confirmFolder = f)}><Icon name="trash" size={13} /></button
                     >
                   {/if}
@@ -1414,22 +1588,35 @@
         </div>
         <select class="select" value={classFilter} aria-label={m.builds_any_class()} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
           <option value="">{m.builds_any_class()}</option>
-          {#each classOptions as c (c)}<option value={c}>{c}</option>{/each}
+          {#each classOptions as c (c)}<option value={c}>{gameLocale.className(c)}</option>{/each}
         </select>
         <select class="select" value={ascFilter} aria-label={m.builds_any_ascendancy()} onchange={(e) => pickAscendancy((e.target as HTMLSelectElement).value)}>
           <option value="">{m.builds_any_ascendancy()}</option>
-          {#each ascOptions as a (a)}<option value={a}>{a}</option>{/each}
+          {#each ascOptions as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
         </select>
       </section>
     </nav>
 
     <section class="main" aria-label={sourceTitle}>
       <div class="mbar">
-        <span class="mtitle2">{sourceTitle}</span>
+        {#if crumbs.length > 1}
+          <nav class="crumbs" aria-label={m.builds_folder_path()}>
+            {#each crumbs as c, i (c)}
+              {#if i > 0}<span class="csep" aria-hidden="true">/</span>{/if}
+              {#if i < crumbs.length - 1}
+                <button class="crumb" onclick={() => pickSource(`dir:${c}`)}>{folderName(c)}</button>
+              {:else}
+                <span class="mtitle2" aria-current="page">{folderName(c)}</span>
+              {/if}
+            {/each}
+          </nav>
+        {:else}
+          <span class="mtitle2">{sourceTitle}</span>
+        {/if}
         <span class="num count">{sourceCount}</span>
         {#if filtering}<button class="btn sm ghost" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
         <span class="grow"></span>
-        {#if activeSource !== "planner" && activeSource !== "recent"}
+        {#if activeSource !== "planner" && activeSource !== "recent" && charSource === null}
           <select class="select" bind:value={sort} title={m.import_sort()} aria-label={m.import_sort()}>
             <option value="modified">{m.import_sort_recent()}</option>
             <option value="name">{m.import_sort_name()}</option>
@@ -1463,9 +1650,9 @@
             </div>
           </div>
         {/if}
-        {#if autosave && autosave.name !== build.info?.name}
+        {#if autosave?.xml && autosave.at && (autosave.closed || autosave.name !== build.info?.name)}
           <div class="recover">
-            <span>{m.import_autosave()} <b>{autosave.name}</b> · {fmtTime(autosave.at)}</span>
+            <span>{m.import_autosave()} <b>{autosave.name}</b>, {fmtTime(autosave.at)}</span>
             <span class="acts2">
               <button class="btn sm" onclick={restoreAutosave} disabled={build.busy > 0}>{m.import_restore()}</button>
               <button class="btn sm ghost" onclick={() => { localStorage.removeItem(autosaveKey()); autosave = null; }}>{m.import_dismiss()}</button>
@@ -1528,6 +1715,28 @@
               {#if filtering}<button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
             </div>
           {/if}
+        {:else if charSource !== null}
+          <div class="thead label">
+            <span class="tname">{m.import_character()}</span>
+          </div>
+          {#each leagueCharacters as c (c.key)}
+            {@render charRow(c)}
+          {/each}
+          {#if !shownList}
+            <div class="empty">
+              {#if ggg.listing}
+                <span>{m.import_finding()}</span>
+              {:else}
+                <button class="btn sm" onclick={() => findCharacters()}>{m.import_ggg_find()}</button>
+              {/if}
+            </div>
+          {:else if leagueCharacters.length === 0}
+            <div class="empty">
+              <span>{m.builds_no_match_characters()}</span>
+              <button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>
+            </div>
+          {/if}
+          <p class="charnote">{m.import_char_others()}</p>
         {:else}
           <div class="thead label">
             <span class="tname">{m.builds_col_build()}</span>
@@ -1538,15 +1747,26 @@
             {#each allItems as it (it.path)}
               {#if it.kind === "pob"}{@render buildRow(it.b)}{:else}{@render plannerRow(it.gb, true)}{/if}
             {/each}
+          {:else if crumbs.length}
+            {#each dirRows as r (r.kind === "folder" ? `dir:${r.path}` : r.b.path)}
+              {#if r.kind === "folder"}{@render folderRow(r.path, r.depth, r.count, r.open)}{:else}{@render buildRow(r.b, r.depth)}{/if}
+            {/each}
           {:else}
             {#each listed as b (b.path)}
               {@render buildRow(b)}
             {/each}
           {/if}
-          {#if sourceCount === 0}
+          {#if crumbs.length ? dirRows.length === 0 : sourceCount === 0}
             <div class="empty">
               <span>{filtering ? m.builds_no_match() : activeSource.startsWith("dir:") ? m.import_empty_folder() : m.import_no_builds()}</span>
-              {#if filtering}<button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
+              {#if filtering}
+                <button class="btn sm" onclick={clearFilters}>{m.builds_clear_filters()}</button>
+              {:else}
+                <span class="eacts">
+                  <button class="btn sm" onclick={() => (importOpen = true)}>{m.import_title()}</button>
+                  <button class="btn sm primary" onclick={() => newBuild(activeSource.startsWith("dir:") ? activeSource.slice(4) || undefined : undefined)} disabled={build.busy > 0}>{m.import_new_build()}</button>
+                </span>
+              {/if}
             </div>
           {/if}
         {/if}
@@ -1554,7 +1774,45 @@
     </section>
 
     <aside class="details scroll-hint" aria-label={m.builds_details()} {@attach scrollHint}>
-      {#if panel === "file" && selEntry}
+      {#if panel === "character" && selCharacter}
+        {@const c = selCharacter}
+        {@const w = charWho(c)}
+        <div class="dhead">
+          {@render art(w.cls, w.asc, 40)}
+          <div class="dtitle">
+            <h2 class="dname">{c.name}</h2>
+            {@render whoLine(w, c.level)}
+            <span class="dpath">{c.league}</span>
+          </div>
+        </div>
+        <button class="btn primary wide" onclick={() => importCharacter(c)} disabled={charBusy !== null || build.busy > 0}>
+          {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
+        </button>
+        {#if build.info}
+          <div class="dedit">
+            <span class="label">{m.builds_char_update()}</span>
+            <div class="rpart">
+              <label class="chk small"><input type="checkbox" bind:checked={reimport.tree} /> {m.import_reimport_tree()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteJewels} disabled={!reimport.tree} /> {m.import_reimport_delete_jewels()}</label>
+            </div>
+            <div class="rpart">
+              <label class="chk small"><input type="checkbox" bind:checked={reimport.gear} /> {m.import_reimport_gear()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteEquipment} disabled={!reimport.gear} /> {m.import_reimport_delete_equipment()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.deleteSkills} disabled={!reimport.gear} /> {m.import_reimport_delete_skills()}</label>
+              <label class="chk small sub"><input type="checkbox" bind:checked={reimport.ignoreWeaponSwap} disabled={!reimport.gear} /> {m.import_reimport_ignore_swap()}</label>
+            </div>
+            <div class="rgo">
+              <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
+              <button
+                class="btn sm"
+                title={m.import_update_open_title()}
+                onclick={() => reimportCharacter(c)}
+                disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || build.busy > 0}
+              >{charBusy === c.key ? m.import_updating() : m.import_update()}</button>
+            </div>
+          </div>
+        {/if}
+      {:else if panel === "file" && selEntry}
         {@const b = selEntry}
         {@const w = whoOf(b.class_name, b.ascend_class_name)}
         <div class="dhead">
@@ -1562,7 +1820,7 @@
           <div class="dtitle">
             <h2 class="dname">{b.name}</h2>
             {@render whoLine(w, b.level)}
-            <span class="dpath mono" title={b.path}>{folderLabel(b.folder)} · {fmtDate(b.modified)}</span>
+            <span class="dpath" title={b.path}>{folderLabel(b.folder)}, {fmtDate(b.modified)}</span>
           </div>
         </div>
         {#if hasStats(b)}
@@ -1659,7 +1917,7 @@
             <h2 class="dname">{gb.name}</h2>
             {#if w.asc}{@render whoLine(w, undefined)}{/if}
             <span class="sub aname">{gb.author ?? m.import_unknown_author()}</span>
-            <span class="dpath mono" title={gb.path}>{gb.path.replace(/^.*[\\/]/, "")} · {fmtDate(gb.modified)}</span>
+            <span class="dpath" title={gb.path}><span class="mono">{gb.path.replace(/^.*[\\/]/, "")}</span>, {fmtDate(gb.modified)}</span>
           </div>
         </div>
         <p class="dim small">{m.builds_planner_note()}</p>
@@ -1722,6 +1980,9 @@
               {#if build.info.unsaved}<span class="unsaved">{m.import_unsaved()}</span>{/if}
             </span>
           </div>
+          {#if !build.blank}
+            <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
+          {/if}
         </div>
         {#if openStats}{@render statGrid(openStats)}{/if}
         {#if characterSync.done}
@@ -1885,7 +2146,7 @@
             <div class="mrow">
               <div class="mtext">
                 <div class="mtitle">{l.name}</div>
-                <div class="dim small mtrunc" title={l.url}>{l.source} · <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
+                <div class="dim small mtrunc" title={l.url}>{l.source}: <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
               </div>
               <button class="btn sm" class:primary={i === 0} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
             </div>
@@ -1896,13 +2157,50 @@
   {/if}
 </div>
 
+{#if ctx}
+  <ContextMenu
+    x={ctx.x}
+    y={ctx.y}
+    label={ctx.kind === "build" ? m.builds_build_menu() : m.builds_folder_menu()}
+    items={ctxItems}
+    onclose={() => (ctx = null)}
+  />
+{/if}
+
 <style>
   .page {
+    position: relative;
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(210px, 230px) minmax(290px, 1fr) minmax(300px, 380px);
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
+  }
+  .page.resizing {
+    cursor: col-resize;
+    user-select: none;
+  }
+  .railgrip {
+    position: absolute;
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+    top: 0;
+    bottom: 0;
+    right: -3px;
+    width: 7px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .railgrip:hover::after,
+  .railgrip:focus-visible::after,
+  .railgrip.dragging::after {
+    content: "";
+    position: absolute;
+    inset: 0 3px;
+    background: var(--focus);
+  }
+  .railgrip:focus-visible {
+    outline: none;
   }
   .bhead,
   .body {
@@ -2019,11 +2317,6 @@
     padding: 6px 8px;
     resize: vertical;
   }
-  .acct {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
   .rail {
     display: flex;
     flex-direction: column;
@@ -2068,6 +2361,16 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
+  }
+  .rsec > .rbtns {
+    gap: 6px;
+    padding: 4px 6px 0;
+  }
+  .rnote {
+    margin: 0;
+    padding: 0 6px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
   }
   .nav {
     appearance: none;
@@ -2246,11 +2549,51 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px;
+    padding: 6px 12px 6px calc(12px + var(--depth, 0) * 22px);
     color: var(--fg-1);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
     font-size: var(--fs-sm);
+  }
+  .dirrow .name {
+    gap: 8px;
+  }
+  .dirrow .input {
+    flex: 1;
+    margin: 4px 0 4px calc(12px + var(--depth, 0) * 22px);
+  }
+  .fcount {
+    font-size: var(--fs-xs);
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin-left: -4px;
+  }
+  .crumbs .mtitle2 {
+    padding: 2px 4px;
+  }
+  .crumb {
+    appearance: none;
+    flex: none;
+    border: 0;
+    border-radius: var(--r-1);
+    background: none;
+    padding: 2px 4px;
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-md);
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .crumb:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .csep {
+    color: var(--fg-3);
   }
   .row:hover .name,
   .row.sel .name {
@@ -2282,8 +2625,6 @@
     border: 1px solid var(--line-2);
     border-radius: 8px;
     font-size: var(--fs-2xs);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   .sub {
@@ -2329,6 +2670,16 @@
     padding: 40px 16px;
     color: var(--fg-2);
     font-size: var(--fs-sm);
+  }
+  .eacts {
+    display: flex;
+    gap: 8px;
+  }
+  .charnote {
+    margin: 0;
+    padding: 12px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
   }
   .details {
     display: flex;
@@ -2483,7 +2834,6 @@
     color: var(--fg-1);
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0.03em;
   }
   .ahead .aname {
     font-size: var(--fs-md);
@@ -2573,7 +2923,7 @@
     margin: 8px 10px;
     padding: 10px 12px;
     border: 1px solid var(--line-1);
-    border-left: 2px solid var(--focus);
+    background: var(--bg-2);
     border-radius: var(--r-1);
     font-size: var(--fs-sm);
     color: var(--fg-1);
@@ -2611,7 +2961,7 @@
     margin: 8px 10px;
     padding: 7px 10px;
     border: 1px solid var(--line-1);
-    border-left: 2px solid var(--focus);
+    background: var(--bg-2);
     border-radius: var(--r-1);
     font-size: var(--fs-xs);
     color: var(--fg-1);
@@ -2637,20 +2987,6 @@
   }
   .act.danger {
     color: var(--bad);
-  }
-  .act.on {
-    background: var(--bg-active);
-    color: var(--fg-0);
-  }
-  .reimport {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 0 8px 6px;
-    padding: 8px 10px;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-1);
-    background: var(--bg-1);
   }
   .rpart {
     display: flex;
@@ -2708,12 +3044,6 @@
     flex-wrap: wrap;
     gap: 6px;
   }
-  .charform,
-  .charhead {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
   .linked {
     display: flex;
     align-items: center;
@@ -2723,38 +3053,6 @@
     border: 1px solid var(--line-1);
     border-radius: var(--r-1);
     background: var(--bg-0);
-  }
-  .charlist {
-    display: flex;
-    flex-direction: column;
-    max-height: 260px;
-    overflow-y: auto;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-2);
-    background: var(--bg-1);
-  }
-  .charrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 3px 8px;
-    font-size: var(--fs-sm);
-  }
-  .charrow + .charrow {
-    border-top: 1px solid var(--line-0);
-  }
-  .charrow:hover {
-    background: var(--bg-2);
-  }
-  .cleague {
-    margin-left: 6px;
-  }
-  .cname {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .flash {
     padding: 6px 8px;

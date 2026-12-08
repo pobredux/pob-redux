@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window, the popped-out assistant, the popped-out item and torn-off tabs",
-  "windows": ["main", "assistant", "item", "tab-*"],
+  "windows": ["main", "assistant", "item", "tab-*", "overlay-*"],
   "permissions": [
     "core:default",
     "core:window:allow-start-dragging",

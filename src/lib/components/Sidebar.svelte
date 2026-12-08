@@ -12,10 +12,12 @@
   import SkillSwitcher from "./SkillSwitcher.svelte";
   import { engine, type BreakdownSection } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { app } from "$lib/state/app.svelte";
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
   import { statLabelText } from "$lib/pob-labels";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { m } from "$lib/paraglide/messages";
+  import { pobWarningText } from "$lib/engine-text";
 
   const COLLAPSED_KEY = "pob-redux:stats-collapsed";
   let collapsed = $state<Set<string>>(new Set());
@@ -144,6 +146,7 @@
         ]
       : []),
     { label: m.sidebar_rename_build(), separator: loadouts.loadouts.length > 0, onclick: () => (nameEdit = info?.name ?? "") },
+    { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
   ]);
 
   // Click the build name to rename it; Enter or blur commits, Escape cancels.
@@ -305,7 +308,7 @@
               {:else if card.kind === "warnings"}
                 <div class="cardbody warnings">
                   {#each side.warnings as w}
-                    <div class="warn">{w}</div>
+                    <div class="warn">{pobWarningText(w)}</div>
                   {/each}
                 </div>
               {:else if side.notCounted}
@@ -313,7 +316,7 @@
                 <div class="cardbody notcounted">
                   {#each [...nc.items.map((x) => ({ key: x.slot, head: x.slot, sub: stripPobText(x.name), lines: x.lines })), ...nc.nodes.map((x) => ({ key: String(x.id), head: x.name ?? "", sub: "", lines: x.lines }))] as src (src.key)}
                     <div class="ncsrc">
-                      <div class="nchead">{src.head}{#if src.sub}<span class="dim">{` · ${src.sub}`}</span>{/if}</div>
+                      <div class="nchead">{src.head}{#if src.sub}<span class="dim">{`, ${src.sub}`}</span>{/if}</div>
                       {#each src.lines as l}<div class="ncline">{l}</div>{/each}
                     </div>
                   {/each}
@@ -473,11 +476,7 @@
     gap: 8px;
     padding: 8px 8px 16px;
     background-color: var(--bg-0);
-    scrollbar-width: none;
     transition: opacity 120ms;
-  }
-  .stats::-webkit-scrollbar {
-    display: none;
   }
   .scard {
     flex: none;
@@ -524,7 +523,7 @@
     color: var(--warn);
   }
   .cardbody {
-    padding: 5px 10px 6px;
+    padding: 5px 10px 6px 14px;
   }
   .stats.busy {
     opacity: 0.6;
@@ -534,10 +533,8 @@
   }
   .shead {
     padding: 8px 0 3px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   .scenter {
@@ -627,7 +624,7 @@
   }
   .warn {
     padding: 6px 0;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--warn);
     line-height: 1.35;
   }

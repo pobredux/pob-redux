@@ -23,6 +23,7 @@ export const LOCALE_LABEL: Record<Locale, string> = {
   "pt-BR": "Português (Brasil)",
   ru: "Русский",
   th: "ไทย",
+  tr: "Türkçe",
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",
 };

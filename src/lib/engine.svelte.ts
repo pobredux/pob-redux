@@ -125,6 +125,10 @@ export function readTreeKeywords(version: string): Promise<string | null> {
   return invoke<string | null>("read_tree_keywords", { version });
 }
 
+export function readGameLocale(locale: string): Promise<string | null> {
+  return invoke<string | null>("read_game_locale", { locale });
+}
+
 export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
@@ -169,11 +173,18 @@ export function poolRelease(): Promise<number> {
   return invoke<number>("pool_release");
 }
 
-/** Node power scored across the worker pool (falls back to PoB's sequential builder). */
-export function powerScanParallel(stat: string | null, maxDepth: number | null, onProgress?: (pct: number) => void): Promise<{ result: TreePower; elapsed_ms: number }> {
+/** Node power scored across the worker pool (falls back to PoB's sequential builder). `onPartial` gets the node scores before the path scores are in. */
+export function powerScanParallel(
+  stat: string | null,
+  maxDepth: number | null,
+  onProgress?: (pct: number) => void,
+  onPartial?: (power: TreePower) => void,
+): Promise<{ result: TreePower; elapsed_ms: number }> {
   const channel = new Channel<number>();
   if (onProgress) channel.onmessage = onProgress;
-  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel });
+  const partial = new Channel<TreePower>();
+  if (onPartial) partial.onmessage = onPartial;
+  return invoke<{ result: TreePower; elapsed_ms: number }>("power_scan_parallel", { stat, maxDepth, onProgress: channel, onPartial: partial });
 }
 
 export interface PointPlanPick {
@@ -189,6 +200,7 @@ export interface PointPlanPick {
 export interface PointPlan {
   stat: string;
   label: string;
+  base: number | null;
   budget: number;
   spent: number;
   total: number;
@@ -326,7 +338,7 @@ export function gggLinkedCharacter(): Promise<{ name: string; data: string }> {
 }
 
 export type CommunityGame = "poe1" | "poe2";
-export type CommunitySort = "new" | "top" | "updated";
+export type CommunitySort = "new" | "top" | "updated" | "match";
 
 export interface CommunityBuild {
   slug: string;
@@ -384,6 +396,12 @@ export interface CommunityFacetCounts {
   total: number;
   totals: Partial<Record<FacetKey, number>>;
   facets: Record<FacetKey, { value: string; count: number }[]>;
+}
+
+export interface CommunitySuggestion {
+  facet: FacetKey;
+  value: string;
+  count: number;
 }
 
 export interface CommunityDetail extends CommunityBuild {
@@ -466,6 +484,8 @@ export const communityApi = {
   list: (q: CommunityQuery) => communityCall<{ builds: CommunityBuild[]; page: number; more: boolean }>("GET", `/v1/builds?${communityQuery(q)}`),
   facets: (q: CommunityQuery) =>
     communityCall<CommunityFacetCounts>("GET", `/v1/builds/facets?${communityQuery({ ...q, page: undefined, sort: undefined })}`),
+  suggest: (game: CommunityGame, q: string) =>
+    communityCall<{ suggestions: CommunitySuggestion[] }>("GET", `/v1/builds/suggest?${new URLSearchParams({ game, q })}`),
   /** `fresh` changes the URL so Cloudflare's cached copy is skipped. */
   detail: (slug: string, fresh = false) =>
     communityCall<CommunityDetail>("GET", `/v1/builds/${encodeURIComponent(slug)}${fresh ? `?v=${Date.now()}` : ""}`),
@@ -553,6 +573,8 @@ export interface TradeRow {
   itemRarity: string | null;
   special: string | null;
   needs: "socket" | "ring" | null;
+  defaultNodeId?: number | null;
+  defaultRingSlot?: string | null;
 }
 
 export interface TradeModFilter {
@@ -1011,6 +1033,7 @@ export interface PowerReportRow {
 export interface TreePower {
   stat: string | null;
   label: string;
+  base: number | null;
   nodes: Record<string, NodePower>;
   max: { singleStat: number; offence: number; defence: number; offencePerPoint: number; defencePerPoint: number };
   report: PowerReportRow[];
@@ -1055,13 +1078,20 @@ export interface GemInfo {
   granted: string | null;
 }
 
-/** Where an item-, node- or mechanic-granted socket group comes from. */
+/** Where an item-, node- or mechanic-granted socket group, or a weapon's default attack, comes from. */
 export interface GrantedBy {
-  kind: "item" | "node" | "mechanic";
+  kind: "item" | "node" | "mechanic" | "attack";
   item: string | null;
   node: string | null;
   slot: string | null;
   source: string;
+  sources: GrantSource[] | null;
+}
+
+export interface GrantSource {
+  name: string;
+  kind: "item" | "node" | "skill" | "other";
+  rarity: string | null;
 }
 
 /** One skill granted by a socket group; selector fields only on the chosen one. */
@@ -1108,6 +1138,7 @@ export interface SocketGroup {
   duplicateOf?: number;
   /** On a socketed group: the item's support-less copy of the same skill. */
   grantedCopy?: number;
+  mercenary: boolean;
   mainActiveSkill: number | null;
   gems: GemInfo[];
   skills: SkillEntry[];
@@ -1259,16 +1290,35 @@ export interface SanityCheck {
   low: number;
 }
 
+export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
+export type GearDefenceProfile =
+  | "auto"
+  | "any"
+  | "Armour"
+  | "Evasion"
+  | "Energy Shield"
+  | "Armour/Evasion"
+  | "Armour/Energy Shield"
+  | "Evasion/Energy Shield";
+
 export interface GearOptParams {
   preset?: "balanced" | "defence" | "damage";
   weights?: { dps: number; life: number; ehp: number };
+  dpsStat?: GearDpsStat;
   slots?: string[];
   itemLevel?: number;
-  /** Roll within each tier, 0 to 1. */
   range?: number;
   resist?: number;
   chaos?: number;
   moveSpeed?: number;
+  maxEhpDrop?: number | false | null;
+  defenceProfile?: GearDefenceProfile;
+  replaceUniques?: boolean;
+  keepAttributes?: boolean;
+  keepSpirit?: boolean;
+  capSuppression?: boolean;
+  requireMods?: string[];
+  blockMods?: string[];
   titlePrefix?: string;
 }
 
@@ -1303,6 +1353,7 @@ export interface GearProposal {
 
 export interface GearOptResult {
   preset: string;
+  dpsStat?: GearDpsStat;
   weights: { dps: number; life: number; ehp: number };
   itemLevel: number;
   range: number;
@@ -1313,6 +1364,117 @@ export interface GearOptResult {
   proposals: GearProposal[];
   skipped: { slot: string; reason: string }[];
   ms: number;
+}
+
+export type SkillOptMetric =
+  | "CombinedDPS"
+  | "FullDPS"
+  | "TotalDPS"
+  | "AverageDamage"
+  | "TotalDot"
+  | "BleedDPS"
+  | "IgniteDPS"
+  | "TotalPoisonDPS"
+  | "TotalEHP";
+
+export type SkillOptSupportTypes = "ALL" | "NORMAL" | "LINEAGE" | "EXCEPTIONAL";
+export type SkillOptLevelMode = "match" | "default" | "max";
+
+export interface SkillOptParams {
+  groups?: number[];
+  metric?: SkillOptMetric;
+  supportTypes?: SkillOptSupportTypes;
+  includeLegacy?: boolean;
+  gemLevelMode?: SkillOptLevelMode;
+  locked?: string[];
+  respectAttributes?: boolean;
+  keepSustainable?: boolean;
+  maxCostIncreasePct?: number | null;
+  minGainPct?: number;
+  passes?: number;
+  topK?: number;
+}
+
+export interface SkillOptProgress {
+  done: number;
+  total: number;
+  group: string | null;
+  note: string;
+}
+
+export interface SkillOptCandidate {
+  gemId: string;
+  name: string;
+  level: number;
+  quality: number;
+  special: boolean;
+  tags: string | null;
+  description: string;
+  metricValue: number;
+  metricDelta: number;
+  metricPct: number;
+  dpsDelta: number;
+  ehpDelta: number;
+  manaCostDelta: number;
+  lifeCostDelta: number;
+  spiritReservedDelta: number;
+}
+
+export interface SkillOptSwap {
+  id: string;
+  groupIndex: number;
+  groupLabel: string;
+  gemIndex: number;
+  fromGemId: string | null;
+  fromName: string;
+  fromLevel: number;
+  fromQuality: number;
+  fromTags: string | null;
+  fromDescription: string;
+  fromUnsupported: string | null;
+  to: SkillOptCandidate;
+  alternatives: SkillOptCandidate[];
+}
+
+export interface SkillOptHeadline {
+  metric: number;
+  CombinedDPS: number;
+  FullDPS: number;
+  TotalEHP: number;
+  ManaCost: number;
+  LifeCost: number;
+  SpiritReserved: number;
+  SpiritUnreserved: number;
+}
+
+export interface SkillOptGroupReport {
+  groupIndex: number;
+  label: string;
+  before: SkillOptHeadline;
+  after: SkillOptHeadline;
+  metricDelta: number;
+  metricPct: number;
+  evaluations: number;
+  swaps: SkillOptSwap[];
+}
+
+export interface SkillOptResult {
+  metric: SkillOptMetric;
+  supportTypes: SkillOptSupportTypes;
+  gemLevelMode: SkillOptLevelMode;
+  groups: SkillOptGroupReport[];
+  swaps: SkillOptSwap[];
+  skipped: { groupIndex: number; label: string; reason: string }[];
+  evaluations: number;
+  ms: number;
+}
+
+export interface SkillSwapApply {
+  groupIndex: number;
+  gemIndex: number;
+  gemId: string;
+  level?: number;
+  quality?: number;
 }
 
 export type ItemDbName = "unique" | "rare" | "viscera";
@@ -1343,6 +1505,57 @@ export interface SquireState {
   level: number | null;
   grantedBy: GrantedBy | null;
   slots: SquireSlot[];
+}
+
+export interface MercenarySlot extends SquireSlot {
+  /** Abyssal sockets: the slot whose item holds them. */
+  parent: string | null;
+  /** Why the Mercenary does not use the item in this slot. */
+  ignored: string | null;
+}
+
+export interface MercenaryGem {
+  index: number;
+  gemId: string | null;
+  name: string | null;
+  support: boolean;
+  errMsg: string | null;
+}
+
+export interface MercenaryGroup {
+  index: number;
+  enabled: boolean;
+  isMainSkill: boolean;
+  /** False when the chosen Mercenary type cannot use the group's skill. */
+  usable: boolean;
+  gems: MercenaryGem[];
+  supportOptions: { gemId: string; name: string }[];
+}
+
+export type MercenaryStatKey =
+  | "Life" | "EnergyShield" | "Mana" | "Armour" | "Evasion"
+  | "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist"
+  | "TotalDPS" | "CombinedDPS" | "Speed" | "CritChance" | "HitChance";
+
+export interface MercenaryState {
+  available: boolean;
+  active: boolean;
+  sourceGroup: number | null;
+  grantedBy: GrantedBy | null;
+  type: string | null;
+  types: { id: string; name: string }[];
+  level: number | null;
+  effectiveLevel: number | null;
+  itemSet: { id: number; title: string } | null;
+  /** PoB gives the Mercenary the first item set until it has its own, which is usually the character's. */
+  sharesItemSet: boolean;
+  uniqueSlots: string[];
+  slots: MercenarySlot[];
+  skills: { gemId: string; name: string; primary: boolean; added: boolean }[];
+  groups: MercenaryGroup[];
+  /** Only while one of the Mercenary's skills is the main skill. */
+  stats: (Record<MercenaryStatKey, number | null> & { skill: string | null }) | null;
+  warnings: string[];
 }
 
 export interface SlotsResponse {
@@ -1456,6 +1669,7 @@ export interface ClusterSuggestion {
 
 export interface ClusterSuggestions {
   summary: string;
+  before?: GearOptStats;
   suggestions: ClusterSuggestion[];
   sockets: { id: number; slot: string; size: number; allocated: boolean; points: number }[];
   errors?: string[];
@@ -1512,6 +1726,60 @@ export interface ItemAffixes {
   affixLimit?: number;
   prefixes: AffixSlot[];
   suffixes: AffixSlot[];
+}
+
+export interface ItemRegexTier {
+  modId: string;
+  tier: number;
+  affix: string;
+  level: number;
+  lines: string[];
+}
+
+export interface ItemRegexSource {
+  id: string;
+  label: string;
+}
+
+export interface ItemRegexFamily {
+  id: string;
+  affixType: "Prefix" | "Suffix" | "Implicit";
+  source: string;
+  group: string;
+  template: string;
+  lines: string[];
+  tags: string[];
+  tiers: ItemRegexTier[];
+}
+
+export interface ItemRegexEquippedMod {
+  line: string;
+  familyId: string | null;
+  modId: string | null;
+  tier: number | null;
+  values: number[];
+}
+
+export interface ItemRegexPool {
+  game: "poe1" | "poe2";
+  baseName: string;
+  itemType: string;
+  itemClass: string;
+  itemLevel: number;
+  magicOnly: boolean;
+  availableSources: ItemRegexSource[];
+  activeSources: string[];
+  implicits: string[];
+  families: ItemRegexFamily[];
+  equipped: {
+    itemId: number;
+    name: string;
+    rarity: string;
+    baseName: string;
+    itemLevel: number | null;
+    raw: string;
+    mods: ItemRegexEquippedMod[];
+  } | null;
 }
 
 export interface RuneOption {
@@ -1850,6 +2118,7 @@ export interface BuySimilarChoices {
 export interface CompareItemRow {
   slot: string;
   label: string | null;
+  nodeId: number | null;
   mine: { name: string; rarity: string | null } | null;
   theirs: { name: string; rarity: string | null } | null;
   same: boolean;
@@ -1939,6 +2208,15 @@ export interface PartyState {
   curses: PartyBox;
   enableExportBuffs: boolean;
   details: PartyDetails;
+  given: PartyGiven;
+}
+
+export interface PartyGiven {
+  auras: PartyBuff[];
+  curses: PartyBuff[];
+  curseLimit: number | null;
+  warcries: PartyBuff[];
+  links: PartyBuff[];
 }
 
 export interface PartyMod {
@@ -1960,6 +2238,16 @@ export interface PartyBuff {
   effect: number | null;
   isMark: boolean;
   mods: PartyMod[];
+  /** Where an aura's or link's effect on party members comes from, when the rows reproduce PoB's effect. */
+  sources?: EffectSource[] | null;
+}
+
+export interface EffectSource {
+  kind: "inc" | "more" | "magnitudeInc" | "magnitudeMore";
+  source: string | null;
+  origin: "tree" | "item" | "skill" | "other";
+  value: number;
+  count: number;
 }
 
 export interface PartyDetails {
@@ -2107,6 +2395,17 @@ export const engine = {
   getItems: () => call<{ items: ItemInfo[] }>("get_items"),
   getSquire: () => call<SquireState>("get_squire"),
   setSquireItem: (slot: string, itemId: number) => call<SquireState>("set_squire_item", { slot, itemId }),
+  getMercenary: () => call<MercenaryState>("get_mercenary"),
+  addMercenary: () => call<MercenaryState>("add_mercenary"),
+  setMercenary: (patch: { type?: string | null; level?: number | null; itemSetId?: number; newItemSet?: string }) =>
+    call<MercenaryState>("set_mercenary", patch),
+  setMercenaryItem: (slot: string, itemId: number) => call<MercenaryState>("set_mercenary_item", { slot, itemId }),
+  addMercenarySkill: (gemId: string) => call<MercenaryState>("add_mercenary_skill", { gemId }),
+  addMercenarySupport: (group: number, gemId: string) => call<MercenaryState>("add_mercenary_support", { group, gemId }),
+  removeMercenarySupport: (group: number, gemIndex: number) => call<MercenaryState>("remove_mercenary_support", { group, gemIndex }),
+  removeMercenarySkill: (group: number) => call<MercenaryState>("remove_mercenary_skill", { group }),
+  setMercenaryGroup: (group: number, patch: { enabled?: boolean; main?: boolean }) =>
+    call<MercenaryState>("set_mercenary_group", { group, ...patch }),
   equipItemRaw: (text: string, slot?: string, generation?: number) => call<{ ok: boolean; itemId: number; slot: string; itemName: string }>("equip_item_raw", { text, slot, generation }),
   equipItem: (slot: string, itemId: number) => call<SlotsResponse>("equip_item", { slot, itemId }),
   setSlotActive: (slot: string, active: boolean) => call<SlotsResponse>("set_slot_active", { slot, active }),
@@ -2121,6 +2420,7 @@ export const engine = {
     raw?: string;
     craft?: { type: string; baseName: string; rarity: string; title?: string };
     slotName?: string | false;
+    statDifferences?: boolean;
   }) =>
     call<Tooltip & { rarity: string | null }>("item_tooltip", opts),
   prepareItemPreview: (raw: string, generation: number, normalise: boolean) =>
@@ -2140,6 +2440,8 @@ export const engine = {
   setWeaponSet: (set: 1 | 2) => call<SlotsResponse>("set_weapon_set", { set }),
   /** With `slot`, only bases that fit it; `noRare` lists types PoB crafts as Magic at most (flasks, charms). */
   craftBases: (slot?: string) => call<{ types: string[]; bases: Record<string, CraftBase[]>; noRare: string[] }>("craft_bases", slot ? { slot } : undefined),
+  itemRegexPool: (opts: { slot?: string; itemId?: number; type?: string; baseName?: string; itemLevel?: number; sources?: string[] }) =>
+    call<ItemRegexPool>("item_regex_pool", opts),
   craftItem: (opts: { type: string; baseName: string; rarity?: string; title?: string; equip?: boolean; slotName?: string }) =>
     call<{ ok: boolean; itemId: number; name: string; crafted: boolean }>("craft_item", opts),
   itemAffixes: (itemId: number) => call<ItemAffixes>("item_affixes", { itemId }),
@@ -2276,6 +2578,12 @@ export const engine = {
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
+  gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
+  skillOptStart: (p: SkillOptParams) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_start", p),
+  skillOptStep: (budgetMs = 150) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_step", { budgetMs }),
+  skillOptResult: () => call<SkillOptResult>("skill_opt_result"),
+  skillOptCancel: () => call<{ cancelled: boolean }>("skill_opt_cancel"),
+  applySkillSwaps: (swaps: SkillSwapApply[]) => call<Skills>("apply_skill_swaps", { swaps }),
   /** Every unique jewel scored in every allocated socket, one engine; the assistant's tool runs it across the pool. */
   suggestUniqueJewels: (p: JewelSuggestParams = {}) => call<JewelSuggestions>("suggest_unique_jewels", p),
   suggestClusterJewels: (preset?: "balanced" | "defence" | "damage", limit?: number) => call<ClusterSuggestions>("suggest_cluster_jewels", { preset, limit }),

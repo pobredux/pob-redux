@@ -90,8 +90,8 @@ Build a table of labels inside `$derived`, never at module scope, or it keeps th
 first built with.
 
 To add a language, put its tag in `locales` in `project.inlang/settings.json`, add
-`messages/<tag>.json`, and add the language's own name to `LOCALE_LABEL` in
-`src/lib/state/locale.svelte.ts`.
+`messages/<tag>.json`, add the language's own name to `LOCALE_LABEL` in
+`src/lib/state/locale.svelte.ts`, and add its flag in `src/lib/components/LocaleFlag.svelte`.
 
 Some labels come from Path of Building: the stat labels in the sidebar and the Compare summary, the
 item slot labels, and the labels on the Config and Calcs tabs. Their English text is generated into
@@ -107,8 +107,31 @@ text: `pob_stat_*`, `pob_slot_*`, `pob_config_*` or `pob_calc_*`.
 After a PoB update, `bun run i18n:labels` regenerates the English file and `bun run check:labels`
 fails if it is out of date.
 
-Other game data, such as passive names, item mods and gem names, comes from Path of Building and
-stays in English whatever the interface language is.
+### Game data and languages not in GGG's game files
+
+PoB's Lua engine always runs in English internally so calculations, imports, and assistant tools
+stay intact. The frontend localizes displayed game data (classes, item bases, uniques, gems,
+passives, descriptions, keywords, tooltips, and stat lines) and converts localized Ctrl+C item
+pastes back to English.
+
+- **Languages in GGG's international CDN** (`de`, `es`, `fr`, `ja`, `ko`, `pt-BR`, `ru`, `th`,
+  `zh-TW`, plus `zh-CN` stat templates) are exported into compressed packs on R2 (manifested in
+  `locales/poe1.json` and `locales/poe2.json`) and downloaded on demand when selected.
+- **Languages not shipped by GGG** (for example Turkish `tr`, Polish `pl`, or Italian `it`), or
+  corrections and missing proper nouns (such as `zh-CN`), use plain JSON override files in
+  `messages/game/poe2/<tag>.json` and `messages/game/poe1/<tag>.json`.
+
+To add a language that GGG's game files do not provide yet:
+
+1. Register the locale in `project.inlang/settings.json`, `src/lib/state/locale.svelte.ts`, and
+   `src/lib/components/LocaleFlag.svelte`.
+2. Add app UI strings in `messages/<tag>.json`.
+3. Add Path of Building labels in `messages/pob/<tag>.json`.
+4. Optionally add community game-data translations in `messages/game/poe2/<tag>.json` and
+   `messages/game/poe1/<tag>.json` (see `messages/game/README.md` for the schema). Every section
+   is optional and works standalone when no R2 pack exists; any omitted entry falls back to English.
+   When GGG later ships official game files for that language, the app automatically merges your
+   override file on top of the R2 pack.
 
 ## Update the bundled PoB data
 

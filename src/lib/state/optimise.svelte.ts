@@ -2,32 +2,107 @@ import {
   engine,
   powerScanParallel,
   planPointsParallel,
+  type BuildSummary,
   type PointPlan,
   type PowerReportRow,
+  type GearDefenceProfile,
+  type GearDpsStat,
   type GearOptParams,
   type GearOptProgress,
   type GearOptResult,
   type GearProposal,
+  type SkillOptCandidate,
+  type SkillOptLevelMode,
+  type SkillOptMetric,
+  type SkillOptParams,
+  type SkillOptProgress,
+  type SkillOptResult,
+  type SkillOptSupportTypes,
+  type SkillOptSwap,
   type ClusterSuggestion,
   type ClusterSuggestions,
 } from "$lib/engine.svelte";
+import { reviewGearProposal, reviewSkillSwap, type GearProposalReview, type SkillSwapReview } from "$lib/ai/optimise-review";
 import { build } from "$lib/state/build.svelte";
+import { decider } from "$lib/state/decide.svelte";
+import { game } from "$lib/state/game.svelte";
 
-export type GearAim = "balanced" | "defence" | "damage";
+export type GearAim = "balanced" | "defence" | "damage" | "custom";
+export type OptimiseTab = "gear" | "skills" | "tree";
 
-/** The Optimize tab's inputs and results, kept while the user visits other tabs and dropped when another build opens. */
+const PRESET_WEIGHTS: Record<Exclude<GearAim, "custom">, { dps: number; life: number; ehp: number }> = {
+  balanced: { dps: 1, life: 1, ehp: 1 },
+  defence: { dps: 0.5, life: 1.5, ehp: 1.5 },
+  damage: { dps: 2, life: 0.6, ehp: 0.6 },
+};
+
+function parseKeywords(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 class OptimiseStore {
+  activeTab = $state<OptimiseTab>("gear");
+
   preset = $state<GearAim>("balanced");
+  weightDps = $state(1);
+  weightLife = $state(1);
+  weightEhp = $state(1);
+  dpsStat = $state<GearDpsStat>("CombinedDPS");
   itemLevel = $state(82);
   itemLevelTouched = $state(false);
   range = $state(1);
+  resistTarget = $state(75);
+  chaosTarget = $state(0);
+  keepMoveSpeed = $state(true);
+  protectEhp = $state(true);
+  maxEhpDrop = $state(5);
+  defenceProfile = $state<GearDefenceProfile>("auto");
+  replaceUniques = $state(false);
+  keepAttributes = $state(true);
+  keepSpirit = $state(false);
+  capSuppression = $state(false);
+  requireModsText = $state("");
+  blockModsText = $state("");
+  gearUseDecider = $state(false);
+  gearShowAdvanced = $state(false);
+
   chosen = $state<Set<string>>(new Set());
   running = $state(false);
   progress = $state<GearOptProgress | null>(null);
   result = $state<GearOptResult | null>(null);
   error = $state<string | null>(null);
   applied = $state<Set<string>>(new Set());
+  gearReviewing = $state(false);
+  gearReviews = $state<Map<string, GearProposalReview>>(new Map());
+  gearReviewError = $state<string | null>(null);
   cancel = false;
+
+  skillGroups = $state<Set<number>>(new Set());
+  skillMetric = $state<SkillOptMetric>("CombinedDPS");
+  skillSupportTypes = $state<SkillOptSupportTypes>("ALL");
+  skillIncludeLegacy = $state(false);
+  skillLevelMode = $state<SkillOptLevelMode>("match");
+  skillLocked = $state<Set<string>>(new Set());
+  skillRespectAttributes = $state(true);
+  skillKeepSustainable = $state(true);
+  skillMaxCostPct = $state<number | null>(null);
+  skillMinGainPct = $state(1);
+  skillTwoPass = $state(true);
+  skillUseDecider = $state(false);
+
+  skillRunning = $state(false);
+  skillProgress = $state<SkillOptProgress | null>(null);
+  skillResult = $state<SkillOptResult | null>(null);
+  skillError = $state<string | null>(null);
+  skillApplied = $state<Set<string>>(new Set());
+  skillChoice = $state<Map<string, string>>(new Map());
+  skillReviewing = $state(false);
+  skillReviews = $state<Map<string, SkillSwapReview>>(new Map());
+  skillReviewError = $state<string | null>(null);
+  skillCancel = false;
 
   clusterRunning = $state(false);
   clusters = $state<ClusterSuggestions | null>(null);
@@ -38,7 +113,7 @@ class OptimiseStore {
   treeStatChosen = false;
   notablesOnly = $state(true);
   treeRunning = $state(false);
-  treeRows = $state<{ best: PowerReportRow[]; weakest: PowerReportRow[]; stat: string; ms: number } | null>(null);
+  treeRows = $state<{ best: PowerReportRow[]; weakest: PowerReportRow[]; stat: string; key: string; base: number | null; ms: number } | null>(null);
   treeError = $state<string | null>(null);
   treeStale = $state(false);
 
@@ -54,6 +129,10 @@ class OptimiseStore {
     return this.clusters != null && build.rev !== this.clusterRev;
   }
 
+  get canUseDecider() {
+    return decider.enabled && decider.ready;
+  }
+
   syncBuild = () => {
     const generation = build.info?.generation;
     if (generation === this.generation) return;
@@ -61,11 +140,22 @@ class OptimiseStore {
     this.generation = generation;
     if (first) return;
     this.cancel = true;
+    this.skillCancel = true;
     this.itemLevelTouched = false;
     this.chosen = new Set();
     this.result = null;
     this.error = null;
     this.applied = new Set();
+    this.gearReviews = new Map();
+    this.gearReviewError = null;
+    this.skillGroups = new Set();
+    this.skillLocked = new Set();
+    this.skillResult = null;
+    this.skillError = null;
+    this.skillApplied = new Set();
+    this.skillChoice = new Map();
+    this.skillReviews = new Map();
+    this.skillReviewError = null;
     this.clusters = null;
     this.clusterError = null;
     this.treeStatChosen = false;
@@ -78,6 +168,23 @@ class OptimiseStore {
     this.planStale = false;
   };
 
+  setPreset = (aim: Exclude<GearAim, "custom">) => {
+    this.preset = aim;
+    const w = PRESET_WEIGHTS[aim];
+    this.weightDps = w.dps;
+    this.weightLife = w.life;
+    this.weightEhp = w.ehp;
+    this.protectEhp = aim !== "damage";
+  };
+
+  setWeight = (which: "dps" | "life" | "ehp", value: number) => {
+    const v = Math.max(0, Math.min(5, Number.isFinite(value) ? value : 0));
+    if (which === "dps") this.weightDps = v;
+    else if (which === "life") this.weightLife = v;
+    else this.weightEhp = v;
+    this.preset = "custom";
+  };
+
   toggleSlot = (slot: string) => {
     const next = new Set(this.chosen);
     if (next.has(slot)) next.delete(slot);
@@ -85,14 +192,62 @@ class OptimiseStore {
     this.chosen = next;
   };
 
-  run = async () => {
+  toggleSkillGroup = (groupIndex: number) => {
+    const next = new Set(this.skillGroups);
+    if (next.has(groupIndex)) next.delete(groupIndex);
+    else next.add(groupIndex);
+    this.skillGroups = next;
+  };
+
+  toggleSkillLock = (groupIndex: number, gemIndex: number) => {
+    const key = `${groupIndex}:${gemIndex}`;
+    const next = new Set(this.skillLocked);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.skillLocked = next;
+  };
+
+  selectSkillCandidate = (swapId: string, gemId: string) => {
+    const next = new Map(this.skillChoice);
+    next.set(swapId, gemId);
+    this.skillChoice = next;
+  };
+
+  selectedCandidate = (swap: SkillOptSwap): SkillOptCandidate => {
+    const picked = this.skillChoice.get(swap.id);
+    return swap.alternatives.find((c) => c.gemId === picked) ?? swap.to;
+  };
+
+  run = async (summary: BuildSummary | null = null) => {
     if (this.running || !build.loaded) return;
     this.running = true;
     this.cancel = false;
     this.error = null;
     this.result = null;
     this.applied = new Set();
-    const params: GearOptParams = { preset: this.preset, itemLevel: this.itemLevel, range: this.range, slots: [...this.chosen] };
+    this.gearReviews = new Map();
+    this.gearReviewError = null;
+    const reqMods = parseKeywords(this.requireModsText);
+    const blkMods = parseKeywords(this.blockModsText);
+    const params: GearOptParams = {
+      preset: this.preset === "custom" ? undefined : this.preset,
+      weights: { dps: this.weightDps, life: this.weightLife, ehp: this.weightEhp },
+      dpsStat: this.dpsStat,
+      itemLevel: this.itemLevel,
+      range: this.range,
+      resist: this.resistTarget,
+      chaos: this.chaosTarget,
+      moveSpeed: this.keepMoveSpeed ? 1 : 0,
+      maxEhpDrop: this.protectEhp ? Math.max(0, Math.min(99, this.maxEhpDrop)) : false,
+      defenceProfile: this.defenceProfile,
+      replaceUniques: this.replaceUniques,
+      keepAttributes: this.keepAttributes,
+      keepSpirit: game.isPoe2 ? this.keepSpirit : false,
+      capSuppression: game.isPoe1 ? this.capSuppression : false,
+      requireMods: reqMods.length ? reqMods : undefined,
+      blockMods: blkMods.length ? blkMods : undefined,
+      slots: [...this.chosen],
+    };
     try {
       let r = await engine.gearOptStart(params);
       this.progress = r.progress;
@@ -101,15 +256,36 @@ class OptimiseStore {
         this.progress = r.progress;
         await new Promise((res) => setTimeout(res, 0));
       }
-      if (!this.cancel) {
-        this.result = await engine.gearOptResult();
-        await build.sync();
+      if (this.cancel) await engine.gearOptCancel();
+      else this.result = await engine.gearOptResult();
+      await build.sync();
+      if (!this.cancel && this.result && this.result.proposals.length > 0 && this.gearUseDecider && this.canUseDecider) {
+        await this.reviewGear(summary);
       }
     } catch (e) {
       this.error = String(e);
     } finally {
       this.running = false;
       this.progress = null;
+    }
+  };
+
+  reviewGear = async (summary: BuildSummary | null = null) => {
+    if (!this.result || this.gearReviewing || !this.canUseDecider) return;
+    this.gearReviewing = true;
+    this.gearReviewError = null;
+    const aim = `${this.preset} (dps:${this.weightDps} pool:${this.weightLife} ehp:${this.weightEhp}, target:${this.dpsStat})`;
+    try {
+      const next = new Map(this.gearReviews);
+      for (const p of this.result.proposals) {
+        const rev = await reviewGearProposal(p, aim, summary, game.current);
+        next.set(p.slot, rev);
+        this.gearReviews = new Map(next);
+      }
+    } catch (e) {
+      this.gearReviewError = String(e);
+    } finally {
+      this.gearReviewing = false;
     }
   };
 
@@ -125,12 +301,122 @@ class OptimiseStore {
     }
   };
 
+  runSkills = async (summary: BuildSummary | null = null) => {
+    if (this.skillRunning || !build.loaded || this.skillGroups.size === 0) return;
+    this.skillRunning = true;
+    this.skillCancel = false;
+    this.skillError = null;
+    this.skillResult = null;
+    this.skillApplied = new Set();
+    this.skillChoice = new Map();
+    this.skillReviews = new Map();
+    this.skillReviewError = null;
+    const params: SkillOptParams = {
+      groups: [...this.skillGroups].sort((a, b) => a - b),
+      metric: this.skillMetric,
+      supportTypes: this.skillSupportTypes,
+      includeLegacy: this.skillIncludeLegacy,
+      gemLevelMode: this.skillLevelMode,
+      locked: [...this.skillLocked],
+      respectAttributes: this.skillRespectAttributes,
+      keepSustainable: this.skillKeepSustainable,
+      maxCostIncreasePct: this.skillMaxCostPct,
+      minGainPct: this.skillMinGainPct,
+      passes: this.skillTwoPass ? 2 : 1,
+      topK: 5,
+    };
+    try {
+      let r = await engine.skillOptStart(params);
+      this.skillProgress = r.progress;
+      while (!r.done && !this.skillCancel) {
+        r = await engine.skillOptStep(120);
+        this.skillProgress = r.progress;
+        await new Promise((res) => setTimeout(res, 0));
+      }
+      if (this.skillCancel) {
+        await engine.skillOptCancel();
+      } else {
+        const res = await engine.skillOptResult();
+        this.skillResult = res;
+        const choices = new Map<string, string>();
+        for (const s of res.swaps) choices.set(s.id, s.to.gemId);
+        this.skillChoice = choices;
+      }
+      await build.sync();
+      if (!this.skillCancel && this.skillResult && this.skillResult.swaps.length > 0 && this.skillUseDecider && this.canUseDecider) {
+        await this.reviewSkills(summary);
+      }
+    } catch (e) {
+      this.skillError = String(e);
+    } finally {
+      this.skillRunning = false;
+      this.skillProgress = null;
+    }
+  };
+
+  reviewSkills = async (summary: BuildSummary | null = null) => {
+    if (!this.skillResult || this.skillReviewing || !this.canUseDecider) return;
+    this.skillReviewing = true;
+    this.skillReviewError = null;
+    try {
+      const next = new Map(this.skillReviews);
+      for (const s of this.skillResult.swaps) {
+        const rev = await reviewSkillSwap(s, this.skillResult.metric, summary, game.current);
+        next.set(s.id, rev);
+        this.skillReviews = new Map(next);
+      }
+    } catch (e) {
+      this.skillReviewError = String(e);
+    } finally {
+      this.skillReviewing = false;
+    }
+  };
+
+  applySkillSwap = async (swap: SkillOptSwap) => {
+    const picked = this.selectedCandidate(swap);
+    const ok = await build.run(() =>
+      engine.applySkillSwaps([
+        {
+          groupIndex: swap.groupIndex,
+          gemIndex: swap.gemIndex,
+          gemId: picked.gemId,
+          level: picked.level,
+          quality: picked.quality,
+        },
+      ]),
+    );
+    if (ok) this.skillApplied = new Set([...this.skillApplied, swap.id]);
+  };
+
+  applyAllSkillSwaps = async () => {
+    if (!this.skillResult) return;
+    const pending = this.skillResult.swaps.filter((s) => !this.skillApplied.has(s.id));
+    if (pending.length === 0) return;
+    const batch = pending.map((s) => {
+      const picked = this.selectedCandidate(s);
+      return {
+        groupIndex: s.groupIndex,
+        gemIndex: s.gemIndex,
+        gemId: picked.gemId,
+        level: picked.level,
+        quality: picked.quality,
+      };
+    });
+    const ok = await build.run(() => engine.applySkillSwaps(batch));
+    if (ok) {
+      const next = new Set(this.skillApplied);
+      for (const s of pending) next.add(s.id);
+      this.skillApplied = next;
+    }
+  };
+
   findClusters = async () => {
     if (this.clusterRunning || !build.loaded) return;
     this.clusterRunning = true;
     this.clusterError = null;
     try {
-      const r = await engine.suggestClusterJewels(this.preset, 8);
+      const preset = this.preset === "custom" ? "balanced" : this.preset;
+      const r = await engine.suggestClusterJewels(preset, 8);
       await build.sync();
       this.clusters = r;
       this.clusterRev = build.rev;
@@ -159,7 +445,7 @@ class OptimiseStore {
         .filter((r) => r.allocated && r.type !== "ClassStart")
         .sort((a, b) => b.power - a.power)
         .slice(0, 8);
-      this.treeRows = { best, weakest, stat: result.label, ms: result.ms };
+      this.treeRows = { best, weakest, stat: result.label, key: result.stat ?? this.treeStat, base: result.base ?? null, ms: result.ms };
       this.treeStale = false;
     } catch (e) {
       this.treeError = String(e);

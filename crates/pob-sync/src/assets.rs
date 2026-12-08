@@ -142,7 +142,6 @@ pub fn inspect(src_tree: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Icons stay lossless (`None`); large soft art (class plates, mastery effects) is lossy.
 fn save_webp(img: &RgbaImage, out: &Path, quality: Option<f32>) -> Result<()> {
     let enc = webp::Encoder::from_rgba(img.as_raw(), img.width(), img.height());
     let mem = match quality {
@@ -314,13 +313,54 @@ fn decode_sheet(
         }
         if let Some(atlas) = atlas {
             let out = web.join(format!("{base}.webp"));
-            save_webp(&atlas, &out, None)?;
+            save_webp(&atlas, &out, if round { Some(90.0) } else { None })?;
             files += 1;
             bytes += fs::metadata(&out)?.len();
             if round {
                 let (list, n, b) = write_lods(&atlas, w.max(h), 16, web, version, &format!("{base}.webp"))?;
                 files += n;
                 bytes += b;
+                lods.push((file, list));
+            }
+        }
+    } else if base.starts_with("mastery-active-effect") && !wanted.is_empty() {
+        const MAX_ATLAS: u32 = 2048;
+        let count = wanted.len() as u32;
+        let cols = (count as f64).sqrt().ceil().max(1.0) as u32;
+        let rows = count.div_ceil(cols);
+        let cell = ((MAX_ATLAS / cols.max(rows)).min(256)) & !3;
+        let inner = cell.saturating_sub(4).max(1);
+        let file = format!("TreeData/{version}/web/{}.webp", same.unwrap_or(base));
+        let mut atlas = same.is_none().then(|| RgbaImage::new(cols * cell, rows * cell));
+        for (idx, (&(layer, (x, y, rw, rh)), layer_names)) in wanted.iter().enumerate() {
+            let idx = idx as u32;
+            let (cx, cy) = ((idx % cols) * cell, (idx / cols) * cell);
+            let mut img = decode_layer(&dds, layer).with_context(|| format!("layer {layer}"))?;
+            if (x, y, rw, rh) != (0, 0, w, h) {
+                img = image::imageops::crop_imm(&img, x, y, rw, rh).to_image();
+            }
+            let (ow, oh) = (img.width(), img.height());
+            let scale = (inner as f32 / ow.max(oh) as f32).min(1.0);
+            let nw = ((ow as f32 * scale).round() as u32).max(1);
+            let nh = ((oh as f32 * scale).round() as u32).max(1);
+            if let Some(atlas) = atlas.as_mut() {
+                let resized = image::imageops::resize(&img, nw, nh, image::imageops::FilterType::CatmullRom);
+                image::imageops::replace(atlas, &resized, cx as i64, cy as i64);
+                decoded += 1;
+            }
+            for name in layer_names {
+                rects.insert(name.clone(), AssetRect { file: file.clone(), x: cx, y: cy, w: nw, h: nh, ow, oh, round: false });
+            }
+        }
+        if let Some(atlas) = atlas {
+            let out = web.join(format!("{base}.webp"));
+            save_webp(&atlas, &out, Some(85.0))?;
+            files += 1;
+            bytes += fs::metadata(&out)?.len();
+            let (list, n, b) = write_lods(&atlas, cell, 64, web, version, &format!("{base}.webp"))?;
+            files += n;
+            bytes += b;
+            if !list.is_empty() {
                 lods.push((file, list));
             }
         }

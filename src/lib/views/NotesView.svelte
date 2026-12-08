@@ -15,18 +15,18 @@
 
   // PoB's own notes palette, from Data/Global.lua.
   const COLOURS: [string, string][] = [
-    ["NORMAL", "^xC8C8C8"],
-    ["MAGIC", "^x8888FF"],
-    ["RARE", "^xFFFF77"],
-    ["UNIQUE", "^xAF6025"],
-    ["FIRE", "^xB97123"],
-    ["COLD", "^x3F6DB3"],
-    ["LIGHTNING", "^xADAA47"],
-    ["CHAOS", "^xD02090"],
-    ["STRENGTH", "^xE05030"],
-    ["DEXTERITY", "^x70FF70"],
-    ["INTELLIGENCE", "^x7070FF"],
-    ["DEFAULT", "^7"],
+    ["Normal", "^xC8C8C8"],
+    ["Magic", "^x8888FF"],
+    ["Rare", "^xFFFF77"],
+    ["Unique", "^xAF6025"],
+    ["Fire", "^xB97123"],
+    ["Cold", "^x3F6DB3"],
+    ["Lightning", "^xADAA47"],
+    ["Chaos", "^xD02090"],
+    ["Strength", "^xE05030"],
+    ["Dexterity", "^x70FF70"],
+    ["Intelligence", "^x7070FF"],
+    ["Default", "^7"],
   ];
 
   /** Drop a colour code at the cursor, the way PoB's buttons do. */
@@ -113,7 +113,6 @@
     border-radius: var(--r-2);
     padding: 2px 7px;
     font-size: var(--fs-xs);
-    letter-spacing: 0.04em;
     cursor: var(--cursor-pointer, pointer);
   }
   .swatch:hover:not(:disabled) {
@@ -138,5 +137,8 @@
     font-family: var(--font-mono);
     font-size: var(--fs-sm);
     line-height: 1.55;
+  }
+  .notes::placeholder {
+    font-family: var(--font-ui);
   }
 </style>

@@ -214,7 +214,7 @@
     color: var(--fg-1);
   }
   .numtile {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
     font-size: 10px;
     color: var(--fg-2);
   }

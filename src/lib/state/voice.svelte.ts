@@ -22,6 +22,9 @@ interface VoiceStatus {
 
 export const appSpeech = () => locale.current.split("-")[0].toLowerCase();
 
+// English-only models cannot hear other languages; small is the fastest multilingual one that copes.
+const defaultModel = () => (appSpeech() === "en" ? DEFAULT_MODEL : "small");
+
 /** Names from the open build, so Whisper spells them the way PoB does. */
 export function vocabulary() {
   const names = new Set<string>();
@@ -75,11 +78,11 @@ class VoiceStore {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
       this.enabled = saved.enabled === true;
-      if (typeof saved.model === "string") this.model = saved.model;
+      this.model = typeof saved.model === "string" ? saved.model : defaultModel();
       if (typeof saved.language === "string") this.language = saved.language;
     } catch {}
     await this.refresh();
-    if (this.status && !this.current) this.model = DEFAULT_MODEL;
+    if (this.status && !this.current) this.model = defaultModel();
   }
 
   async refresh() {

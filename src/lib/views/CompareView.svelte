@@ -18,9 +18,12 @@
   import { build } from "$lib/state/build.svelte";
   import { stripPobText } from "$lib/pobtext";
   import { slotLabel, statLabel } from "$lib/pob-labels";
+  import { compareLabel } from "$lib/engine-text";
   import PobText from "$lib/components/PobText.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
+  import SocketViewer from "$lib/components/SocketViewer.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   type Pane = "summary" | "tree" | "items" | "skills" | "config";
 
@@ -47,6 +50,7 @@
   let summary = $state<CompareSummary | null>(null);
   let loadouts = $state<{ mine: CompareLoadout; theirs: CompareLoadout } | null>(null);
   let items = $state<CompareItemRow[]>([]);
+  let socketView = $state<{ nodeId: number; anchor: DOMRect } | null>(null);
   let skills = $state<CompareSkillRow[]>([]);
   let config = $state<CompareConfigRow[]>([]);
   let tree = $state<CompareTree | null>(null);
@@ -220,7 +224,7 @@
       {#if entries.length}
         <select class="select sm cmp" value={active} onchange={(e) => pick(Number((e.target as HTMLSelectElement).value))} disabled={busy}>
           {#each entries as e (e.index)}
-            <option value={e.index}>{e.label}{e.className ? ` · ${e.ascendClassName ?? e.className} ${e.level}` : ""}</option>
+            <option value={e.index}>{e.label}{e.className ? ` (${gameLocale.className(e.ascendClassName ?? e.className)} ${e.level})` : ""}</option>
           {/each}
         </select>
         <button class="btn sm ghost" onclick={() => drop(active)} disabled={busy} title={m.compare_remove_title()}>{m.compare_remove()}</button>
@@ -260,7 +264,7 @@
           <button class="brow" onclick={() => addFromFile(b)} disabled={busy}>
             <span class="nm">{b.name}</span>
             {#if b.folder}<span class="dim small">{b.folder}</span>{/if}
-            <span class="dim small">{b.ascend_class_name ?? b.class_name ?? ""} {b.level ?? ""}</span>
+            <span class="dim small">{gameLocale.className(b.ascend_class_name ?? b.class_name)} {b.level ?? ""}</span>
           </button>
         {:else}
           <div class="dim small pad">{m.compare_no_saved()}</div>
@@ -280,7 +284,7 @@
         <span class="olabel">{m.compare_their_loadout()}</span>
         <select class="select sm" value={loadouts.theirs.specs.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ spec: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.specs as s (s.index)}
-            <option value={s.index}>{stripPobText(s.title)} · {s.nodes}</option>
+            <option value={s.index}>{stripPobText(s.title)} ({s.nodes})</option>
           {/each}
         </select>
         <select class="select sm" value={loadouts.theirs.itemSets.find((s) => s.active)?.id ?? 0} onchange={(e) => setLoadout({ itemSet: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
@@ -295,7 +299,7 @@
         </select>
         <select class="select sm grow" value={loadouts.theirs.socketGroups.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ socketGroup: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.socketGroups as s (s.index)}
-            <option value={s.index}>{stripPobText(s.label)}</option>
+            <option value={s.index}>{gameLocale.gem(stripPobText(s.label))}</option>
           {/each}
         </select>
       </div>
@@ -306,7 +310,7 @@
         {#if summary}
           <div class="thead">
             <span class="tlabel">{m.compare_col_stat()}</span>
-            <span class="tnum">{summary.mine.label}</span>
+            <span class="tnum">{compareLabel(summary.mine.label)}</span>
             <span class="tnum">{current?.label ?? m.compare_fallback_label()}</span>
             <span class="tnum">{m.compare_col_change()}</span>
             <span class="tpct"></span>
@@ -332,22 +336,22 @@
             <div class="tcard">
               <div class="label">{stripPobText(tree.mine.title)}</div>
               <div class="big num">{tree.mine.nodes}</div>
-              <div class="dim small">{m.compare_passives_allocated({ className: tree.mine.className })}</div>
+              <div class="dim small">{m.compare_passives_allocated({ className: gameLocale.className(tree.mine.className) })}</div>
               {#if tree.keystonesLost.length}
                 <div class="klist">
                   <span class="dim small">{m.compare_only_yours()}</span>
-                  {#each tree.keystonesLost as k}<span class="key down">{k}</span>{/each}
+                  {#each tree.keystonesLost as k}<span class="key down">{gameLocale.passive(k)}</span>{/each}
                 </div>
               {/if}
             </div>
             <div class="tcard">
               <div class="label">{stripPobText(tree.theirs.title)}</div>
               <div class="big num">{tree.theirs.nodes}</div>
-              <div class="dim small">{m.compare_passives_allocated({ className: tree.theirs.className })}</div>
+              <div class="dim small">{m.compare_passives_allocated({ className: gameLocale.className(tree.theirs.className) })}</div>
               {#if tree.keystonesGained.length}
                 <div class="klist">
                   <span class="dim small">{m.compare_only_theirs()}</span>
-                  {#each tree.keystonesGained as k}<span class="key up">{k}</span>{/each}
+                  {#each tree.keystonesGained as k}<span class="key up">{gameLocale.passive(k)}</span>{/each}
                 </div>
               {/if}
             </div>
@@ -368,10 +372,18 @@
         </div>
         <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("compare:items")}>
           {#each items as r (r.slot)}
-            <div class="srow">
+            <div
+              class="srow"
+              role="group"
+              aria-label={slotLabel(r.label ?? r.slot)}
+              onmouseenter={(e) => r.nodeId != null && (socketView = { nodeId: r.nodeId, anchor: e.currentTarget.getBoundingClientRect() })}
+              onmouseleave={() => (socketView = null)}
+              onfocusin={(e) => r.nodeId != null && (socketView = { nodeId: r.nodeId, anchor: e.currentTarget.getBoundingClientRect() })}
+              onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && (socketView = null)}
+            >
               <span class="tlabel">{slotLabel(r.label ?? r.slot)}</span>
-              <span class="tside" style:color={rarityColor[r.mine?.rarity ?? ""] ?? "var(--fg-2)"}>{r.mine?.name ?? "—"}</span>
-              <span class="tside" style:color={rarityColor[r.theirs?.rarity ?? ""] ?? "var(--fg-2)"}>{r.theirs?.name ?? "—"}</span>
+              <span class="tside" style:color={rarityColor[r.mine?.rarity ?? ""] ?? "var(--fg-2)"}>{r.mine ? gameLocale.itemName(r.mine.name, r.mine.rarity) : "—"}</span>
+              <span class="tside" style:color={rarityColor[r.theirs?.rarity ?? ""] ?? "var(--fg-2)"}>{r.theirs ? gameLocale.itemName(r.theirs.name, r.theirs.rarity) : "—"}</span>
               <span class="tact">
                 {#if r.theirs}
                   <button class="btn sm ghost" onclick={() => (buySimilarSlot = r.slot)} disabled={busy} title={m.compare_buy_similar_title()}>{m.compare_buy_similar()}</button>
@@ -392,17 +404,17 @@
         <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("compare:skills")}>
           {#each skills as r (r.index)}
             <div class="srow tall">
-              <span class="tlabel"><PobText text={r.mine?.label ?? r.theirs?.label ?? m.compare_group_fallback({ index: r.index })} /></span>
+              <span class="tlabel"><PobText text={r.mine?.label ? gameLocale.gem(r.mine.label) : r.theirs?.label ? gameLocale.gem(r.theirs.label) : m.compare_group_fallback({ index: r.index })} /></span>
               <span class="tside gems">
                 {#each r.mine?.gems ?? [] as g}
-                  <span class="gem" class:off={!g.enabled}>{g.name} <span class="dim num">{g.level}/{g.quality}</span></span>
+                  <span class="gem" class:off={!g.enabled}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
                 {:else}
                   <span class="dim small">—</span>
                 {/each}
               </span>
               <span class="tside gems">
                 {#each r.theirs?.gems ?? [] as g}
-                  <span class="gem" class:off={!g.enabled}>{g.name} <span class="dim num">{g.level}/{g.quality}</span></span>
+                  <span class="gem" class:off={!g.enabled}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
                 {:else}
                   <span class="dim small">—</span>
                 {/each}
@@ -431,6 +443,9 @@
         </div>
       {/if}
     </div>
+  {/if}
+  {#if socketView && pane === "items"}
+    <SocketViewer nodeId={socketView.nodeId} anchor={socketView.anchor} />
   {/if}
   {#if buySimilarSlot}
     <BuySimilarDialog target={{ slot: buySimilarSlot, side: "theirs" }} onclose={() => (buySimilarSlot = null)} />
@@ -561,11 +576,10 @@
     padding: 3px 6px;
   }
   .thead {
-    font-size: var(--fs-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--fs-sm);
     color: var(--fg-2);
     border-bottom: 1px solid var(--line-0);
+    font-weight: 600;
   }
   .srow:hover {
     background: var(--bg-hover);

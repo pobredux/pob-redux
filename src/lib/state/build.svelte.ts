@@ -18,6 +18,7 @@ import {
   type WeaponSetMode,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
+import { confirm } from "$lib/state/confirm.svelte";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { emit } from "@tauri-apps/api/event";
 import { IS_MAIN_WINDOW, WINDOW_LABEL } from "$lib/window";
@@ -30,6 +31,16 @@ export function autosaveKey() {
 }
 
 type Snapshot = { xml: string; name: string; file: string | null; fileModified: number | null; unsaved: boolean };
+/** `closed`: the user closed this build, so the next start does not reopen it; the Builds tab still offers it. */
+export type StoredSnapshot = Partial<Snapshot> & { at?: number; closed?: boolean };
+
+export function readSnapshot(): StoredSnapshot | null {
+  try {
+    return JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
+  } catch {
+    return null;
+  }
+}
 
 export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "optimise" | "compare" | "import";
 
@@ -118,11 +129,16 @@ class BuildStore {
     this.autosaveTimer = setTimeout(() => void this.autosave(), 3_000);
   }
 
-  private blankAt: { generation: number; rev: number } | null = null;
+  private blankAt = $state<{ generation: number; rev: number } | null>(null);
 
   /** Boot's blank fallback is not autosaved until it changes, so an untouched start greets the user again. */
   markBlank(blank: boolean) {
     this.blankAt = blank && this.info ? { generation: this.info.generation, rev: this.info.rev } : null;
+  }
+
+  /** The untouched blank from boot or from closing a build: nothing to close or save. */
+  get blank() {
+    return !!this.blankAt && this.info?.generation === this.blankAt.generation && this.info.rev === this.blankAt.rev;
   }
 
   private async autosave(saved?: SavedBuildFile) {
@@ -154,11 +170,8 @@ class BuildStore {
    * is nothing to reopen or the snapshot no longer loads.
    */
   async reopenLast(): Promise<boolean> {
-    let saved: Partial<Snapshot> | null = null;
-    try {
-      saved = JSON.parse(localStorage.getItem(autosaveKey()) ?? "null");
-    } catch {}
-    if (!saved?.xml) return false;
+    const saved = readSnapshot();
+    if (!saved?.xml || saved.closed) return false;
     try {
       await engine.loadBuildXml(saved.xml, saved.name, saved.file ?? undefined, {
         fileModified: saved.fileModified,
@@ -172,6 +185,44 @@ class BuildStore {
       this.error = m.app_reopen_failed({ build: saved.name ? `"${saved.name}"` : m.app_recover_build_fallback(), reason });
       return false;
     }
+  }
+
+  /** The Builds tab's Restore: the snapshot reopens with its file and unsaved state, as at startup. */
+  async restoreSnapshot() {
+    const saved = readSnapshot();
+    const xml = saved?.xml;
+    if (!saved || !xml) return undefined;
+    const r = await this.run(() =>
+      engine.loadBuildXml(xml, saved.name, saved.file ?? undefined, { fileModified: saved.fileModified, unsaved: saved.unsaved }),
+    );
+    if (r) {
+      this.newBuildFolder = null;
+      this.view = "overview";
+      // Clears the closed mark now, so quitting within the autosave delay still reopens it next time.
+      void this.autosave();
+    }
+    return r;
+  }
+
+  /** Put a blank build in its place. Unsaved work stays in the snapshot, marked closed, for the Builds tab to restore. */
+  async close() {
+    const info = this.info;
+    if (!info) return undefined;
+    clearTimeout(this.autosaveTimer);
+    const key = autosaveKey();
+    const r = await this.run(async () => {
+      const { xml, fileModified, unsaved } = await engine.saveBuildXml();
+      if (unsaved) {
+        const snapshot: StoredSnapshot = { xml, name: info.name, file: info.file ?? null, fileModified, unsaved, closed: true, at: Date.now() };
+        localStorage.setItem(key, JSON.stringify(snapshot));
+      } else localStorage.removeItem(key);
+      return engine.newBuild();
+    });
+    if (!r) return undefined;
+    this.lastAutosave = null;
+    this.newBuildFolder = null;
+    this.markBlank(true);
+    return r;
   }
 
   /** The build summary only, for the popped-out assistant: no views, no autosave. */
@@ -285,44 +336,57 @@ class BuildStore {
     this.lastAutosave = null;
   }
 
-  /** A build from the other game switches to it first; false if the user declined. */
-  private async ensureGameFor(sniff: () => Promise<"poe1" | "poe2" | null>): Promise<boolean> {
-    const g = await sniff().catch(() => null);
-    if (!g || g === game.current) return true;
-    return game.choose(g);
+  async confirmReplace(): Promise<boolean> {
+    const info = this.info;
+    if (!info?.unsaved || this.blank) return true;
+    const ok = await confirm.ask({
+      title: m.build_replace_title(),
+      message: m.build_replace_message({ build: `"${info.name}"` }),
+      ok: m.build_replace_ok(),
+      cancel: m.build_replace_cancel(),
+    });
+    return ok && this.info?.generation === info.generation;
   }
 
-  newBuild(name?: string, folder?: string) {
+  /** A build from the other game switches to it first, and switching asks about unsaved changes itself; false if the user declined. */
+  private async ensureGameFor(sniff: () => Promise<"poe1" | "poe2" | null>, ask: boolean): Promise<boolean> {
+    const g = await sniff().catch(() => null);
+    if (g && g !== game.current) return game.choose(g);
+    return !ask || this.confirmReplace();
+  }
+
+  async newBuild(name?: string, folder?: string, switchView = true) {
+    if (!(await this.confirmReplace())) return undefined;
     return this.run(() => engine.newBuild(name)).then((r) => {
       if (r) {
-        this.view = "tree";
+        if (switchView) this.view = "tree";
         this.newBuildFolder = folder ?? null;
       }
       return r;
     });
   }
 
-  async loadCode(code: string, name?: string) {
+  async loadCode(code: string, name?: string, ask = true) {
+    if (!(await this.ensureGameFor(() => engine.codeGame(code.trim()).then((r) => r.game), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => engine.codeGame(code.trim()).then((r) => r.game)))) return undefined;
     return this.run(() => engine.loadBuildCode(code.trim(), name)).then((r) => {
       if (r) this.view = "overview";
       return r;
     });
   }
 
-  async loadXml(xml: string, name?: string) {
+  async loadXml(xml: string, name?: string, ask = true) {
+    if (!(await this.ensureGameFor(() => buildXmlGame(xml), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => buildXmlGame(xml)))) return undefined;
     return this.run(() => engine.loadBuildXml(xml, name)).then((r) => {
       if (r) this.view = "overview";
       return r;
     });
   }
 
-  async loadFile(path: string) {
+  async loadFile(path: string, ask = true) {
+    if (!(await this.ensureGameFor(() => buildFileGame(path), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => buildFileGame(path)))) return undefined;
     return this.run(() => engine.loadBuildFile(path)).then((r) => {
       if (r) this.view = "overview";
       return r;

@@ -669,245 +669,9 @@
       "hash": "d6c62afaff081f00a2eb866c7d168c312e4e44700c49acdb8afdb96180668b1d",
       "size": 15302
     },
-    "lod2/mastery-active-effect_784_776_BC7/0.webp": {
-      "hash": "7ef42fd6c6a6eb110c232b9368835299a82d3b0b07ae2705be5ce806d45c7e31",
-      "size": 32366
-    },
-    "lod2/mastery-active-effect_784_776_BC7/1.webp": {
-      "hash": "2c39451b2d657da1d3a8769fd433c6ffc806f6bebc12dbafbc006d8032303656",
-      "size": 30470
-    },
-    "lod2/mastery-active-effect_784_776_BC7/10.webp": {
-      "hash": "7c08519ec9921ce6cbd6673aacd5fdbd95daa78abd74b983c45b8e0525634058",
-      "size": 20790
-    },
-    "lod2/mastery-active-effect_784_776_BC7/11.webp": {
-      "hash": "0665d61c811a60528c8ca722a77834812fb8c41ebd6d3d48adb0ab2ebaea9e7b",
-      "size": 32228
-    },
-    "lod2/mastery-active-effect_784_776_BC7/12.webp": {
-      "hash": "cf645d778d5b00fe62583fce324d1fad18a32275ef86c644c279561b5ce03b2c",
-      "size": 39632
-    },
-    "lod2/mastery-active-effect_784_776_BC7/13.webp": {
-      "hash": "061ff59b5d73e90f6805dc06cd49e6fb37dd3f4b19ae0e4e1aa4b87f953b0507",
-      "size": 37836
-    },
-    "lod2/mastery-active-effect_784_776_BC7/14.webp": {
-      "hash": "5761358734973743920a01aabde9c96c6290c3d59288a1d84ba2abc56e0178dd",
-      "size": 34244
-    },
-    "lod2/mastery-active-effect_784_776_BC7/15.webp": {
-      "hash": "f7bc3d6c2a3d675ec74635ed9d3d6b2401920907c86a958fa9bbc10d5de514cc",
-      "size": 45064
-    },
-    "lod2/mastery-active-effect_784_776_BC7/16.webp": {
-      "hash": "613be4a15042f9909f7c20da2bcb2f233aa820961010e949fc644cdb41d38273",
-      "size": 21146
-    },
-    "lod2/mastery-active-effect_784_776_BC7/17.webp": {
-      "hash": "b9f68cdc893248e3a5e80ac77714609487070c740ea79ea83aaecd83791d10c6",
-      "size": 46870
-    },
-    "lod2/mastery-active-effect_784_776_BC7/18.webp": {
-      "hash": "6f1d16c934db511b494e852e3af863f84e2a8a79b8166a21ef455b16eff6286c",
-      "size": 52664
-    },
-    "lod2/mastery-active-effect_784_776_BC7/19.webp": {
-      "hash": "15aabae00ea1ecbd39d4cd7e3ebcc284ba3cb6e5a3afffb379348f6620e5232b",
-      "size": 41540
-    },
-    "lod2/mastery-active-effect_784_776_BC7/2.webp": {
-      "hash": "4376ca5a20a5a9b7ba3c34e68ca06e3086e54bf49186d6e0dd1318b2bfbea306",
-      "size": 29508
-    },
-    "lod2/mastery-active-effect_784_776_BC7/20.webp": {
-      "hash": "81d8a4e27ad09920b122d1430cf2c0de20adb59903204cc687910bd3613e265e",
-      "size": 36080
-    },
-    "lod2/mastery-active-effect_784_776_BC7/21.webp": {
-      "hash": "d2e32674162b880739c636bf47bb40ba2179ac88467e7981120f6f58fe4c89cd",
-      "size": 33458
-    },
-    "lod2/mastery-active-effect_784_776_BC7/22.webp": {
-      "hash": "fcc74dda4a243e929474ff1c2cc2a129cf6454ba77485569378249fd3caad25f",
-      "size": 26832
-    },
-    "lod2/mastery-active-effect_784_776_BC7/23.webp": {
-      "hash": "0bf1056772ccbb53ef9664dc07b0f66469dd9e61b2065910d105ea6bf1df0b9a",
-      "size": 36510
-    },
-    "lod2/mastery-active-effect_784_776_BC7/24.webp": {
-      "hash": "51b0df0a4e144f7b7264c1350e0726ec4f3cdee1bafdfa24dd260918390cbbe3",
-      "size": 28834
-    },
-    "lod2/mastery-active-effect_784_776_BC7/25.webp": {
-      "hash": "7d3b81ae8a3aa922cd6143172033b69f47aebafdbe3c4c0e1cc4980f48963958",
-      "size": 43010
-    },
-    "lod2/mastery-active-effect_784_776_BC7/26.webp": {
-      "hash": "04e586b7e575b2b5cc2b40eb0871a0904ca64c01eba0199ae50631be804dd676",
-      "size": 37582
-    },
-    "lod2/mastery-active-effect_784_776_BC7/27.webp": {
-      "hash": "fb35f5977620e41e1611fe5c0ae2257009e74b30c5c47300c5d14d36d4a3d2f5",
-      "size": 37414
-    },
-    "lod2/mastery-active-effect_784_776_BC7/28.webp": {
-      "hash": "5f45e7365ddb6c4324404e1092d1b9157eaecf77e1a09562f37f4df5ca70dc51",
-      "size": 33396
-    },
-    "lod2/mastery-active-effect_784_776_BC7/29.webp": {
-      "hash": "98588163bcb5ff7f5783687f8f567ef4b6cc6a2ffbf74c8d5c9ff3c32f505e0b",
-      "size": 43566
-    },
-    "lod2/mastery-active-effect_784_776_BC7/3.webp": {
-      "hash": "af42404fb91ce26b3e4ae95410d70a5f7ebc84ceb4ccf8930106c0ac8ae7f42a",
-      "size": 23980
-    },
-    "lod2/mastery-active-effect_784_776_BC7/30.webp": {
-      "hash": "c21d5704ae4d5529cb42d5bdd88610f336ce6076c270ca107de5947407943b40",
-      "size": 35324
-    },
-    "lod2/mastery-active-effect_784_776_BC7/31.webp": {
-      "hash": "8bf53302522837ade758310d00bafd864f64510b28163bc31aaa386b66197cdc",
-      "size": 29960
-    },
-    "lod2/mastery-active-effect_784_776_BC7/32.webp": {
-      "hash": "8ef83cb693b93c0eff6925663bc6d2b9170f698723795bc71d3aed5db77508ee",
-      "size": 39040
-    },
-    "lod2/mastery-active-effect_784_776_BC7/33.webp": {
-      "hash": "e2345e6a432eec6a04ae88daceddb72eac7899bd4b49cfc49f1194783946355c",
-      "size": 44454
-    },
-    "lod2/mastery-active-effect_784_776_BC7/34.webp": {
-      "hash": "301a2925e39c409af8aa03fe1cdaa302c6ee7cbea2aff77aba6c443b348f93f5",
-      "size": 34356
-    },
-    "lod2/mastery-active-effect_784_776_BC7/35.webp": {
-      "hash": "8d180664d1d22401a7b154e7ef997be296ec57b49d13f74fb417e300788fe689",
-      "size": 50820
-    },
-    "lod2/mastery-active-effect_784_776_BC7/36.webp": {
-      "hash": "4b2a5953ae37fd2bb22f094a98eee3278b4a049e18abc4a557ef5507af1954f3",
-      "size": 45918
-    },
-    "lod2/mastery-active-effect_784_776_BC7/37.webp": {
-      "hash": "3f0240525644bd63dcfc32892701bab30d088555639fc223fe61d95ea8ac6a41",
-      "size": 30384
-    },
-    "lod2/mastery-active-effect_784_776_BC7/38.webp": {
-      "hash": "6bd22f42ec0ec70a876351364e1d858a7d6818fcb25b7ebda640100090c58141",
-      "size": 33854
-    },
-    "lod2/mastery-active-effect_784_776_BC7/39.webp": {
-      "hash": "39aa8ca6001bdb68c751fe29f1edd8a50002d5244e30aba8ea1f501d54ea6a65",
-      "size": 49476
-    },
-    "lod2/mastery-active-effect_784_776_BC7/4.webp": {
-      "hash": "e9a282d2af249470cf3fb8f2f58462f3376ff6d9cc6a6300b111b10fd6fc302f",
-      "size": 28292
-    },
-    "lod2/mastery-active-effect_784_776_BC7/40.webp": {
-      "hash": "ecd9de5a91f1b7ae27e0eaef6c8764c12c5471012f72fa7a6a5c8848c3a06828",
-      "size": 23902
-    },
-    "lod2/mastery-active-effect_784_776_BC7/41.webp": {
-      "hash": "7ac55ac39e302089ae5951ea60687e109545d491b2eb7d1ddad896cc53a8faf1",
-      "size": 28394
-    },
-    "lod2/mastery-active-effect_784_776_BC7/42.webp": {
-      "hash": "d50e68d30641077c0955d9ecf0e830d6d3139b7dab0b59d607af25b73c3eab3b",
-      "size": 29556
-    },
-    "lod2/mastery-active-effect_784_776_BC7/43.webp": {
-      "hash": "b6181a826ac3cee615075c81ab05c2b712acc318a2313e8d56b4391c7af03500",
-      "size": 26938
-    },
-    "lod2/mastery-active-effect_784_776_BC7/44.webp": {
-      "hash": "6c5c8f85145870a066e0dcac072cfdda48b20509ea2d137511afc3a6eac556cd",
-      "size": 28732
-    },
-    "lod2/mastery-active-effect_784_776_BC7/45.webp": {
-      "hash": "2fca9bfb630f08f614aa18a4d40fa9850355d75c11e59a6be0cae7e02b6809e2",
-      "size": 40326
-    },
-    "lod2/mastery-active-effect_784_776_BC7/46.webp": {
-      "hash": "e01256f878badea0540e384eff90f1f14c4514c213537b939dbb6e0044daa0fa",
-      "size": 43116
-    },
-    "lod2/mastery-active-effect_784_776_BC7/47.webp": {
-      "hash": "edb0940719103b7d6e6d4a2413fb715d40bd6801781163b1754fd52e954e7353",
-      "size": 31292
-    },
-    "lod2/mastery-active-effect_784_776_BC7/48.webp": {
-      "hash": "80972238551bc88dd43f1af17c90a7e601c1f3a648e76bc7a2567c0f779d8d14",
-      "size": 29476
-    },
-    "lod2/mastery-active-effect_784_776_BC7/49.webp": {
-      "hash": "6b5205e21cdded94fffa64114ed564e8057f1f2676804bb867d63e2390498393",
-      "size": 34720
-    },
-    "lod2/mastery-active-effect_784_776_BC7/5.webp": {
-      "hash": "530771abbae4ab6086cf1babc3d23248238a1ccf72bb8adc4b076a1bcc8074c9",
-      "size": 28830
-    },
-    "lod2/mastery-active-effect_784_776_BC7/50.webp": {
-      "hash": "5532d8a59b1ed2811e22cad994415dba9e0eca7961b2140f4e9cfd74bfbf4ba1",
-      "size": 42012
-    },
-    "lod2/mastery-active-effect_784_776_BC7/51.webp": {
-      "hash": "7f09976997447f6182bc9096d11a574e4dd3efd0120e72ac91365c44ef6e8dbc",
-      "size": 25466
-    },
-    "lod2/mastery-active-effect_784_776_BC7/52.webp": {
-      "hash": "d9fd137918c303081a4f9d2b76ecde499ebe7ff0139f13e33d3a2fd6a2935d38",
-      "size": 27902
-    },
-    "lod2/mastery-active-effect_784_776_BC7/53.webp": {
-      "hash": "84883856ebd2be48fe1a3ec524acc8766a3483c3af2e22cf8e1e11c606dbaf1a",
-      "size": 30512
-    },
-    "lod2/mastery-active-effect_784_776_BC7/54.webp": {
-      "hash": "ebd530129c334f5534d459cf0fa3058f2556c47828fa0bcffaf8aa9484d00231",
-      "size": 36544
-    },
-    "lod2/mastery-active-effect_784_776_BC7/55.webp": {
-      "hash": "58abc585e11b2618ca958c7b63e20c6860f0a9ae2ddb5171f3e37ad72bd4e41f",
-      "size": 44678
-    },
-    "lod2/mastery-active-effect_784_776_BC7/56.webp": {
-      "hash": "feb7ef20b5b034cc0b509cfba9eeba6048929dde9989c001319352b5449d0c6e",
-      "size": 33270
-    },
-    "lod2/mastery-active-effect_784_776_BC7/57.webp": {
-      "hash": "73b9f087b36b5af7d0cebaccf313c2058ed076ea39564385ddef73202b2313f5",
-      "size": 38294
-    },
-    "lod2/mastery-active-effect_784_776_BC7/58.webp": {
-      "hash": "85a670dc24165c6c72cd246e58990b3c947eb39c9b9540fa2eb7e3e73ec62c24",
-      "size": 37420
-    },
-    "lod2/mastery-active-effect_784_776_BC7/59.webp": {
-      "hash": "6120712e1d705d7ffd93077e2e69fe80604e66589638b57cd4b1323d99857ee0",
-      "size": 30540
-    },
-    "lod2/mastery-active-effect_784_776_BC7/6.webp": {
-      "hash": "ad6c515691198ff692016758c984384be44e0598d878412f1f3c88ba1872c811",
-      "size": 30272
-    },
-    "lod2/mastery-active-effect_784_776_BC7/7.webp": {
-      "hash": "360aff253e0d4537f1f67aefee6504485986608f83ccfe8e8ce8b772c9db4151",
-      "size": 41556
-    },
-    "lod2/mastery-active-effect_784_776_BC7/8.webp": {
-      "hash": "a44d9e4967ccd784ad7d2b88092e629b070d0bcf53acea182da6fe80eec03b77",
-      "size": 25376
-    },
-    "lod2/mastery-active-effect_784_776_BC7/9.webp": {
-      "hash": "01ef8a1d880aa0403a93488da3f14ffc2fb2cdfff3c07e6a007ff5d9abc52804",
-      "size": 29212
+    "lod2/mastery-active-effect_784_776_BC7.webp": {
+      "hash": "eb13fa8b3b1893f4c0ab0e4145d25e037c703201434f78332417bcfafa5ba003",
+      "size": 295590
     },
     "lod2/skills_128_128_BC1.webp": {
       "hash": "1b6bdcb2b52fe9c69c5433084a0ab9ed308c815722648b17caeed6f843cca495",
@@ -1169,245 +933,9 @@
       "hash": "1f261ef15d91108c8335d9a5e19f6301b6f220c1503da4601bacceac981c1264",
       "size": 5300
     },
-    "lod4/mastery-active-effect_784_776_BC7/0.webp": {
-      "hash": "5a910e6c8ac9bd0b6b32d05e0beb4e565022148dc61fc958759d6a8aa111d7d2",
-      "size": 9798
-    },
-    "lod4/mastery-active-effect_784_776_BC7/1.webp": {
-      "hash": "8990bac08f505012f8c1b3090937fa189ba2d6c70593722373224170b2b3fa35",
-      "size": 8948
-    },
-    "lod4/mastery-active-effect_784_776_BC7/10.webp": {
-      "hash": "cbdc2202df7edf2f51924a50ee6e1ef0ebb91ac77d13fd3d8cdb0de68261a507",
-      "size": 6756
-    },
-    "lod4/mastery-active-effect_784_776_BC7/11.webp": {
-      "hash": "463d06b045a18fdac6093d6eb9b383a7c81df30f3fc6a716ba4b96c423353248",
-      "size": 10742
-    },
-    "lod4/mastery-active-effect_784_776_BC7/12.webp": {
-      "hash": "d7ef0480320789c39470a8d0da605fd386e595953831fc9f493e6c2ce3f1330b",
-      "size": 13126
-    },
-    "lod4/mastery-active-effect_784_776_BC7/13.webp": {
-      "hash": "d7fa6caa76ef3e88f9afb1876cdc52707780a0a6279680ff9105caeb8a7668e0",
-      "size": 12438
-    },
-    "lod4/mastery-active-effect_784_776_BC7/14.webp": {
-      "hash": "6b01961e575fb668f95711ade1f801fbc2040e55def4202f6813ffb60e363c10",
-      "size": 9940
-    },
-    "lod4/mastery-active-effect_784_776_BC7/15.webp": {
-      "hash": "5d2576bdc28817cc01934a09eb74a4f072be6eca20d3bffc77ee508550f2e901",
-      "size": 12710
-    },
-    "lod4/mastery-active-effect_784_776_BC7/16.webp": {
-      "hash": "2885b22cbb156f34af6f4e6848a879419bf8bfdb85284191886e9cfec5c90cfc",
-      "size": 6742
-    },
-    "lod4/mastery-active-effect_784_776_BC7/17.webp": {
-      "hash": "6f61e29a8b73c773ac0c2c7baa3d6f2db9d2d41150bc37c7f514076646226098",
-      "size": 13940
-    },
-    "lod4/mastery-active-effect_784_776_BC7/18.webp": {
-      "hash": "0cdbdb367a0ebaaa7782ded8a3fab1d653bd24f040d89d5331590d23b8d41580",
-      "size": 16282
-    },
-    "lod4/mastery-active-effect_784_776_BC7/19.webp": {
-      "hash": "3649122f8c8bba3f7da2133b761afb3e7d84d49854675d1f22fb3487ae037b58",
-      "size": 12518
-    },
-    "lod4/mastery-active-effect_784_776_BC7/2.webp": {
-      "hash": "41902d9940bbfc1008c52e3276848d19e6f873728acc3648e57bbbe0b4833922",
-      "size": 9220
-    },
-    "lod4/mastery-active-effect_784_776_BC7/20.webp": {
-      "hash": "95103284484057539dd1c776d5927fd24b906f8de7ce50414cdcd61ed067506e",
-      "size": 12150
-    },
-    "lod4/mastery-active-effect_784_776_BC7/21.webp": {
-      "hash": "18b58601fb99d77d1c2119333064d6cb95367299484aefebc8be5b5bab8dba53",
-      "size": 10846
-    },
-    "lod4/mastery-active-effect_784_776_BC7/22.webp": {
-      "hash": "959a703780c3b2bb46a172a7a92ea0e3f2d51a5535fd40fce70ee46d5cbe537c",
-      "size": 8238
-    },
-    "lod4/mastery-active-effect_784_776_BC7/23.webp": {
-      "hash": "68a04bd284ccdf738bcb0cdf4bcf445eb95b569bd00f9a1fd77b9bdbe7d6f316",
-      "size": 11958
-    },
-    "lod4/mastery-active-effect_784_776_BC7/24.webp": {
-      "hash": "ebc5f128b1e29562bf3e1eb87b9ff967e8e0eac73cb9b74b7e0600f3af914bd0",
-      "size": 8970
-    },
-    "lod4/mastery-active-effect_784_776_BC7/25.webp": {
-      "hash": "9825228e4758fdefa241ad7f0b05f84d0d3936aee073557f7cc4a30457c64c0b",
-      "size": 12486
-    },
-    "lod4/mastery-active-effect_784_776_BC7/26.webp": {
-      "hash": "7956745aa61db04cad5f268c5d17c338a416658018be9c1e85576cf96604361d",
-      "size": 11610
-    },
-    "lod4/mastery-active-effect_784_776_BC7/27.webp": {
-      "hash": "f6af7c5244861018dce1842ed420dc688ee9e0af13611d1f08e94c9c665e096a",
-      "size": 11526
-    },
-    "lod4/mastery-active-effect_784_776_BC7/28.webp": {
-      "hash": "d32519fb127885cc97fe74b19437e2d6150f9b5567f9f2942a3f5959c8371025",
-      "size": 10150
-    },
-    "lod4/mastery-active-effect_784_776_BC7/29.webp": {
-      "hash": "c443d727bc1ff29aab7351bfbc1aebdfd074d9e2a84516bc9a88ee954553b226",
-      "size": 12408
-    },
-    "lod4/mastery-active-effect_784_776_BC7/3.webp": {
-      "hash": "de57c6e2fb445c1f254bb9331db73d3641665b0841b17a816d64ffe7f4db0090",
-      "size": 7814
-    },
-    "lod4/mastery-active-effect_784_776_BC7/30.webp": {
-      "hash": "0344ed7c7f8f002956f713160de281d3b105c3c8fd8b8d20025c8a8211158978",
-      "size": 10242
-    },
-    "lod4/mastery-active-effect_784_776_BC7/31.webp": {
-      "hash": "960217c823728cfc0860c038c6b04c94fba4e92202e3f69fd854e3f4bb699dac",
-      "size": 10042
-    },
-    "lod4/mastery-active-effect_784_776_BC7/32.webp": {
-      "hash": "7572123fe4053dcdb02621a8210ab79cdf786a598636201ffc32a0a5ce39df3a",
-      "size": 12668
-    },
-    "lod4/mastery-active-effect_784_776_BC7/33.webp": {
-      "hash": "4271036b922d31f3293ff9a8b13bd0a48641d043b3701e8251f3d93ee96a2b12",
-      "size": 13036
-    },
-    "lod4/mastery-active-effect_784_776_BC7/34.webp": {
-      "hash": "43cd54ced1b1136090b30fd9fc31322661c7f8f7ab42b021119e6af42e796a08",
-      "size": 11698
-    },
-    "lod4/mastery-active-effect_784_776_BC7/35.webp": {
-      "hash": "72cc94d565b62691ebe24f6f06cd810c03d6e8445825de0f023c3d49797e4aaf",
-      "size": 15588
-    },
-    "lod4/mastery-active-effect_784_776_BC7/36.webp": {
-      "hash": "673b7b547a385c9a64c830d10205b7ebe98ad70e0a9dc2b265f875ea6140b487",
-      "size": 12798
-    },
-    "lod4/mastery-active-effect_784_776_BC7/37.webp": {
-      "hash": "030ca87759166504cd596b6081cf1625fdfbf2516f39564f27902a92fb900b6f",
-      "size": 9848
-    },
-    "lod4/mastery-active-effect_784_776_BC7/38.webp": {
-      "hash": "ada0f7961677851ff267db1224423bd5e539b567a5b0e0891f47328bbdf4bdb6",
-      "size": 11192
-    },
-    "lod4/mastery-active-effect_784_776_BC7/39.webp": {
-      "hash": "a8304c5ee1fb6e960f8b2ee0924d24aa5dc11198d211d1a9a51eb4e5c5a72ce0",
-      "size": 14242
-    },
-    "lod4/mastery-active-effect_784_776_BC7/4.webp": {
-      "hash": "440af17caa06d991d87db6ea13ac6eeef3c6dcf2dc0e20be432c9fdba8f1d425",
-      "size": 9098
-    },
-    "lod4/mastery-active-effect_784_776_BC7/40.webp": {
-      "hash": "e596ebad97c102e1d3631aa5ad132c39c7c7eb8dae4948073ae32e277a4afba2",
-      "size": 7728
-    },
-    "lod4/mastery-active-effect_784_776_BC7/41.webp": {
-      "hash": "ceacd5cd8c13e3f1009984e6a6a35bf1bc72afb5c7c987fc604fa3601c6dee07",
-      "size": 9236
-    },
-    "lod4/mastery-active-effect_784_776_BC7/42.webp": {
-      "hash": "b96b9ef9d43fe533b429f5562f753e37f60f997e258db7644fbca12e5624bea9",
-      "size": 9692
-    },
-    "lod4/mastery-active-effect_784_776_BC7/43.webp": {
-      "hash": "9c95f9dd714e3f00adaabdc868e973c93bb7a8ec5255527645658f9085c4f283",
-      "size": 8486
-    },
-    "lod4/mastery-active-effect_784_776_BC7/44.webp": {
-      "hash": "2af77d9add607a1ed4630c35e02ffdfda32edfcafb5a55569fd668ec90f68279",
-      "size": 8206
-    },
-    "lod4/mastery-active-effect_784_776_BC7/45.webp": {
-      "hash": "9d36b6be469ddfa94eab4ee3c11574cde391b1027d14cddcdadf90d305718067",
-      "size": 12704
-    },
-    "lod4/mastery-active-effect_784_776_BC7/46.webp": {
-      "hash": "544051d47ccc85288956d76354df5d23eda3d74a92622405b4fbaa2251c0fce4",
-      "size": 13294
-    },
-    "lod4/mastery-active-effect_784_776_BC7/47.webp": {
-      "hash": "97dcf6ed171fac86f594649723e2d8f68a899f9cf09819fcc8727f8a037b1313",
-      "size": 10158
-    },
-    "lod4/mastery-active-effect_784_776_BC7/48.webp": {
-      "hash": "ded6a55151f971316ad47dee409b861280d5ccd01cf0d29cd41f3fca2ccfa5e0",
-      "size": 9826
-    },
-    "lod4/mastery-active-effect_784_776_BC7/49.webp": {
-      "hash": "d3055117361c4eac68ee54d89b7f943c60750bfa407fa69d1fb0f2abf0652d4e",
-      "size": 11438
-    },
-    "lod4/mastery-active-effect_784_776_BC7/5.webp": {
-      "hash": "a75afd420860fd5755c92e987fc636a7b42d924baff9002a3d443cd4aaa537a0",
-      "size": 9422
-    },
-    "lod4/mastery-active-effect_784_776_BC7/50.webp": {
-      "hash": "268e43446bb01695313d86477dfaa7db7c6da96d70700603c551e9576dc94f63",
-      "size": 12436
-    },
-    "lod4/mastery-active-effect_784_776_BC7/51.webp": {
-      "hash": "8e08a5bcf8dca393207a45e19107fae50c7674c41767febebf78361869c2e0f2",
-      "size": 8712
-    },
-    "lod4/mastery-active-effect_784_776_BC7/52.webp": {
-      "hash": "553b09fb37b03c1623436b9852b49ebd92529da718caa000e28f91613df8a8f7",
-      "size": 8734
-    },
-    "lod4/mastery-active-effect_784_776_BC7/53.webp": {
-      "hash": "f64103dfeb657030e1d433d4cfb4d93b6b7b88c49a9dcba612c406de828f33f9",
-      "size": 9680
-    },
-    "lod4/mastery-active-effect_784_776_BC7/54.webp": {
-      "hash": "a62eff1a61f942a7abdd2e965432718b6978691957201e07ab5a785f8259cac6",
-      "size": 12164
-    },
-    "lod4/mastery-active-effect_784_776_BC7/55.webp": {
-      "hash": "d341c0c976cc52e64edc7246cdc957e9ff0d7d2beebadd5e763748929474f0e7",
-      "size": 14420
-    },
-    "lod4/mastery-active-effect_784_776_BC7/56.webp": {
-      "hash": "17a58a561c24c8cb8740f8dc635e61919fc560e6e7b2ada7cdc7cab53d2b9533",
-      "size": 11002
-    },
-    "lod4/mastery-active-effect_784_776_BC7/57.webp": {
-      "hash": "6d644abe82ce9d9b13059744cf8b53ac48e4587389b32670270071c36e86268f",
-      "size": 12694
-    },
-    "lod4/mastery-active-effect_784_776_BC7/58.webp": {
-      "hash": "5455eb8aef007a0d12c513056c07c7dd4a6a63bb6d74877c3dea05cc64100652",
-      "size": 11982
-    },
-    "lod4/mastery-active-effect_784_776_BC7/59.webp": {
-      "hash": "e0bf225377ab09fe39b019c3a82ddef01e22965f633fcd73dd555fee9abd6450",
-      "size": 10176
-    },
-    "lod4/mastery-active-effect_784_776_BC7/6.webp": {
-      "hash": "c8e6eab2c9b453d04ab8a4b7d0ad7f6aa3a3120f8b4bf80b4c09d90cd99ee4b6",
-      "size": 9634
-    },
-    "lod4/mastery-active-effect_784_776_BC7/7.webp": {
-      "hash": "e3d5ed0dafc3b39f6c1979c16acddc3fb3c70d404e3bb3989cb1fd337db81277",
-      "size": 12498
-    },
-    "lod4/mastery-active-effect_784_776_BC7/8.webp": {
-      "hash": "3eabf188a7a8c3ed07b6e3b80e188874f40a2508db51ec87c33493da95d75110",
-      "size": 8126
-    },
-    "lod4/mastery-active-effect_784_776_BC7/9.webp": {
-      "hash": "43749d78e57bcbcff9752e3f30f43b2c7b040c7e48b8f803a88a7ef9e54ccab0",
-      "size": 9700
+    "lod4/mastery-active-effect_784_776_BC7.webp": {
+      "hash": "dc9e9ee65de89d5ab8b683c5e00ae5ce28ff4651fb0623209764cecb43e81895",
+      "size": 100060
     },
     "lod4/skills_128_128_BC1.webp": {
       "hash": "15bb115264b6358b9d0863ba9884b3ce0a6f4bb45cce913fe8dff08588914584",
@@ -1653,246 +1181,6 @@
       "hash": "168196e13ec32c11c609e1822af096d8f315142cfc7cdd8f1d4750fbacbe7cb7",
       "size": 2074
     },
-    "lod8/mastery-active-effect_784_776_BC7/0.webp": {
-      "hash": "aa092bfb6a62d4fcf6e66bc91a42d975dc490225f677469165aca85759cd786e",
-      "size": 3144
-    },
-    "lod8/mastery-active-effect_784_776_BC7/1.webp": {
-      "hash": "8e6263d300e56271daed963410df6ff0d2298f4b1435d8d8a45243a006f47e77",
-      "size": 3010
-    },
-    "lod8/mastery-active-effect_784_776_BC7/10.webp": {
-      "hash": "4808350b6569ae0c0fe6622129ad12f3513140390804e4fe7c2951d00c82190d",
-      "size": 2302
-    },
-    "lod8/mastery-active-effect_784_776_BC7/11.webp": {
-      "hash": "fabaa20af6dd863c4ed2ddf17779a2af97f1df8d5a2c3c9eac2abc57099535f3",
-      "size": 3434
-    },
-    "lod8/mastery-active-effect_784_776_BC7/12.webp": {
-      "hash": "2ad67937a988f1fc09f2d1484e851fc22808ac7fb4edb6bd9954ddb464b3d5f8",
-      "size": 4352
-    },
-    "lod8/mastery-active-effect_784_776_BC7/13.webp": {
-      "hash": "18a2073097d866d916361d4a52afdf9aa040b505dc46cf6e24ff74ff7cf2c0ac",
-      "size": 4080
-    },
-    "lod8/mastery-active-effect_784_776_BC7/14.webp": {
-      "hash": "919b4a552e07c78c04f58a20c1e2eb470dbb86843af96b5fe1b4cb9e67752398",
-      "size": 3102
-    },
-    "lod8/mastery-active-effect_784_776_BC7/15.webp": {
-      "hash": "80eeb1d5ee81560473958ffc0b8eef5754d628406da8e64046be93623a423465",
-      "size": 3724
-    },
-    "lod8/mastery-active-effect_784_776_BC7/16.webp": {
-      "hash": "18f2d8c6ab1d3fb103820e902da0ca590bbf39623a7f4fb619729001566e90ed",
-      "size": 2308
-    },
-    "lod8/mastery-active-effect_784_776_BC7/17.webp": {
-      "hash": "99c61256fbbab875b3a2570efa18ea879327248e367cc30b4cec7e7e2c8a2762",
-      "size": 4476
-    },
-    "lod8/mastery-active-effect_784_776_BC7/18.webp": {
-      "hash": "7446cd2c1734090b28dad473459041d785a146788dd6534e50c175f65e672bb7",
-      "size": 4794
-    },
-    "lod8/mastery-active-effect_784_776_BC7/19.webp": {
-      "hash": "b087a7786bab37cf3887df39ab04a6803caf18f2501bb9e9ce6a91c61a5b916a",
-      "size": 3826
-    },
-    "lod8/mastery-active-effect_784_776_BC7/2.webp": {
-      "hash": "237e5e20278375c52a81593ef5dab085b2c6f09eae785898d00127435cc52cd7",
-      "size": 2892
-    },
-    "lod8/mastery-active-effect_784_776_BC7/20.webp": {
-      "hash": "2270e36c6f4c76235ce5226052f497fc5633086f70d97f8c1e1d45d372a50e18",
-      "size": 3984
-    },
-    "lod8/mastery-active-effect_784_776_BC7/21.webp": {
-      "hash": "0d76b409a20df8759df0cddf967e2cca415fb15e90cf0031ee3e5af354e22bce",
-      "size": 3400
-    },
-    "lod8/mastery-active-effect_784_776_BC7/22.webp": {
-      "hash": "00d6d153628c01f478d952b4ff3047623b2829b7260704e99b162c15b7b18ff1",
-      "size": 2774
-    },
-    "lod8/mastery-active-effect_784_776_BC7/23.webp": {
-      "hash": "a19c155c9ff31f7a6076466b56d264ed0229ff26749f05bcf325d8df2773adb2",
-      "size": 3874
-    },
-    "lod8/mastery-active-effect_784_776_BC7/24.webp": {
-      "hash": "7b2779c3da9938beb0aac5d6ed51760ce71ca62cc8ca4f165f5d9cb44a6495f9",
-      "size": 3022
-    },
-    "lod8/mastery-active-effect_784_776_BC7/25.webp": {
-      "hash": "f5849de6e68ea8a6a1e7970becc7146167b33d4c98dc708e32ad853f9b0c6d27",
-      "size": 3850
-    },
-    "lod8/mastery-active-effect_784_776_BC7/26.webp": {
-      "hash": "5db9b9f8a7fe94bf2f9930c8d1d5c181d71260ec3875be4e1837337b223f766a",
-      "size": 3630
-    },
-    "lod8/mastery-active-effect_784_776_BC7/27.webp": {
-      "hash": "f86f66ec1274db519a2f7bb535e1b1828b38ab95be296ae16c82a883f84ccdd0",
-      "size": 3434
-    },
-    "lod8/mastery-active-effect_784_776_BC7/28.webp": {
-      "hash": "9c3a3a2e247da90bf7735a3d9664e76543720c4f93b139b830600bec817d12d5",
-      "size": 2994
-    },
-    "lod8/mastery-active-effect_784_776_BC7/29.webp": {
-      "hash": "9db87ee9e108d993e2954f13064c82d9995c8e176dae90efc36d88a755e409af",
-      "size": 3584
-    },
-    "lod8/mastery-active-effect_784_776_BC7/3.webp": {
-      "hash": "5e45d4b7f018659912a9d44562e784aa8047122a0fd392f2b6958ee8f2889278",
-      "size": 2528
-    },
-    "lod8/mastery-active-effect_784_776_BC7/30.webp": {
-      "hash": "621911b48616f913493fa28e63181d02a1173428cd5e69860353bca475f5ed1a",
-      "size": 2850
-    },
-    "lod8/mastery-active-effect_784_776_BC7/31.webp": {
-      "hash": "c347fc46fc9cb6ab796bd81fb2ee00cae0c07812a9126d893e51ca0cfdabb76e",
-      "size": 3316
-    },
-    "lod8/mastery-active-effect_784_776_BC7/32.webp": {
-      "hash": "2dfdf003c2916784453d403b84abc3e805d5306b3b92f98e556492812edf1982",
-      "size": 3912
-    },
-    "lod8/mastery-active-effect_784_776_BC7/33.webp": {
-      "hash": "fb6743229196c66d553c8a046edef3cfee38a203ca76855f3c2dcd9a2d45fe63",
-      "size": 3882
-    },
-    "lod8/mastery-active-effect_784_776_BC7/34.webp": {
-      "hash": "5124c741320720983432f12c5e689c9a43e1936dbd1d73832dc65818eb234e75",
-      "size": 3862
-    },
-    "lod8/mastery-active-effect_784_776_BC7/35.webp": {
-      "hash": "80cba7288a7d29d122d71e01151fbf8723d179ace8bef3c93bb445207aa0ebde",
-      "size": 4602
-    },
-    "lod8/mastery-active-effect_784_776_BC7/36.webp": {
-      "hash": "caedb38f717bc48ba1469a0a24e162b756e32ea72a7bb09bf75ec1184be96a61",
-      "size": 4058
-    },
-    "lod8/mastery-active-effect_784_776_BC7/37.webp": {
-      "hash": "150a6a64039476fb56fd1eba8a470afddd2e929bf931d948acf15a373c6bab23",
-      "size": 3172
-    },
-    "lod8/mastery-active-effect_784_776_BC7/38.webp": {
-      "hash": "59f46256c1b05392e947fa649bc94ec477bcff23cd6fd5e1f8bf9ba9f805925f",
-      "size": 3644
-    },
-    "lod8/mastery-active-effect_784_776_BC7/39.webp": {
-      "hash": "46344d462daa933343d511627d95942162d59da8c3d89687929aafed80e37f5e",
-      "size": 4212
-    },
-    "lod8/mastery-active-effect_784_776_BC7/4.webp": {
-      "hash": "79ff651bf64e25e940c672240f2ae8e859cec696e6e9b906511d9307d640de6d",
-      "size": 3016
-    },
-    "lod8/mastery-active-effect_784_776_BC7/40.webp": {
-      "hash": "7923125519af78dfdca1f6ad0f256268a6e7a6fada901c22466ff446e88f87cd",
-      "size": 2650
-    },
-    "lod8/mastery-active-effect_784_776_BC7/41.webp": {
-      "hash": "9ae9d76d0eb61d5606318b52af7770531e6c1d11f39dc111f2f7aefa0d7c2c31",
-      "size": 2992
-    },
-    "lod8/mastery-active-effect_784_776_BC7/42.webp": {
-      "hash": "0b615059e154498606b594f7cfcddd593c46026acde0cd0a394f7c1003993cba",
-      "size": 3202
-    },
-    "lod8/mastery-active-effect_784_776_BC7/43.webp": {
-      "hash": "953a38bbcb2170b1631e94c25aa46aa3a96aaf2f5281b5cdb5f3b0a78895017c",
-      "size": 2886
-    },
-    "lod8/mastery-active-effect_784_776_BC7/44.webp": {
-      "hash": "1f63087e13d78bab8e06898dd56d3ddfb7f9af8d98a15694ba4cc2c39b57e205",
-      "size": 2450
-    },
-    "lod8/mastery-active-effect_784_776_BC7/45.webp": {
-      "hash": "bc2ab0abcd9bbea7bb8a6aa25e92903282de503da43323bf61ab63312fe1c066",
-      "size": 4104
-    },
-    "lod8/mastery-active-effect_784_776_BC7/46.webp": {
-      "hash": "4deb990552ebf76da11b7de99f0085340c49019b655fe418e5e2a5e876375e48",
-      "size": 4104
-    },
-    "lod8/mastery-active-effect_784_776_BC7/47.webp": {
-      "hash": "c004cd75e76120e7291c3b04c524681fe1b34d843468f44dd565445259e2df47",
-      "size": 3008
-    },
-    "lod8/mastery-active-effect_784_776_BC7/48.webp": {
-      "hash": "a3819a79659d6ec59658fbf559c8ed14aa23dcefeaadae04f686cc8af0e8353c",
-      "size": 3220
-    },
-    "lod8/mastery-active-effect_784_776_BC7/49.webp": {
-      "hash": "77956ed4133d72914c3491e6f452107e94ff915563485668b1e5bb610ad61e0b",
-      "size": 3826
-    },
-    "lod8/mastery-active-effect_784_776_BC7/5.webp": {
-      "hash": "e44326777f60f5655b5e0607d838d0f58c9e1135c17420889e1855f4bf5e1904",
-      "size": 3162
-    },
-    "lod8/mastery-active-effect_784_776_BC7/50.webp": {
-      "hash": "d0ee64f12ec6794d1b2abd7e67d65df2437c0afe5dfc6cbe73f6943495fb83c9",
-      "size": 3688
-    },
-    "lod8/mastery-active-effect_784_776_BC7/51.webp": {
-      "hash": "c8057107574841efa5ffd9a15d10a58f555c599811add8b2fcf42f746ce1629d",
-      "size": 3044
-    },
-    "lod8/mastery-active-effect_784_776_BC7/52.webp": {
-      "hash": "b62c8da505d8a820302b82b25630c0000a4280fc04865f67a25ff04c1d0fb425",
-      "size": 2844
-    },
-    "lod8/mastery-active-effect_784_776_BC7/53.webp": {
-      "hash": "cb3d785741095985dd1403bed11590a630736aafef5dfa8df3b8534d8af2db2c",
-      "size": 3124
-    },
-    "lod8/mastery-active-effect_784_776_BC7/54.webp": {
-      "hash": "ba2613a32c7f04b7680e1e606ef573926cfa90c8e3cd6cd7d3e4b54551a1fb50",
-      "size": 4012
-    },
-    "lod8/mastery-active-effect_784_776_BC7/55.webp": {
-      "hash": "c9b3f5e9b65d6be8c07ff3f17a29ef7d8b685b8ba367f7948c952bc80511f40e",
-      "size": 3862
-    },
-    "lod8/mastery-active-effect_784_776_BC7/56.webp": {
-      "hash": "029a263bb84fb8740ca15252e142eb6c77585601a3c6a41321c19862c5872e9a",
-      "size": 3576
-    },
-    "lod8/mastery-active-effect_784_776_BC7/57.webp": {
-      "hash": "462c31e88127faa53927bcbb1e5041b71c37b364aa249bd283b8c8ddcbb7e374",
-      "size": 3898
-    },
-    "lod8/mastery-active-effect_784_776_BC7/58.webp": {
-      "hash": "dc1c29411a1f3ea8101b95dcd876041db945dc22f51c9fe3b14454bc40eaea47",
-      "size": 3904
-    },
-    "lod8/mastery-active-effect_784_776_BC7/59.webp": {
-      "hash": "9102f58c214c298a78cd126a19c7ddd22d57856d2dff80c4b347573c0541000f",
-      "size": 3350
-    },
-    "lod8/mastery-active-effect_784_776_BC7/6.webp": {
-      "hash": "20837e3e3fc0cf79cb15e8d0b2b58f548e0eeaececf17354a6498d2c700b0b5f",
-      "size": 3194
-    },
-    "lod8/mastery-active-effect_784_776_BC7/7.webp": {
-      "hash": "33ceef4d3679b302d6613045bbd11569ca9853fea241639babe9eb7e21079118",
-      "size": 3872
-    },
-    "lod8/mastery-active-effect_784_776_BC7/8.webp": {
-      "hash": "5b709b076637731c896314c31d33227a793c3360e9106e9faaefb736a656fd05",
-      "size": 2608
-    },
-    "lod8/mastery-active-effect_784_776_BC7/9.webp": {
-      "hash": "4c42107b185e8a2c445d71dcf9d27754c8d8e3c0c31d4f40c9f6f5ffb9211ef4",
-      "size": 2998
-    },
     "lod8/skills_128_128_BC1.webp": {
       "hash": "cec7021073d15f1ee21d17e4030386b9ff9c3deac0e3ea2a2dc11fb1b3e5f1f2",
       "size": 58346
@@ -1905,265 +1193,29 @@
       "hash": "cf630862de0917f5346e439ffbf64f75bed93b272fad7eb365f6c9a6f025fbb1",
       "size": 700
     },
-    "mastery-active-effect_784_776_BC7/0.webp": {
-      "hash": "e6413b98925c73b2d73229f2a5a670b0912a4d14d6b504775ee75eb1cdf9a637",
-      "size": 88646
-    },
-    "mastery-active-effect_784_776_BC7/1.webp": {
-      "hash": "2d35134be407e684dcf649f79b1887ad4ea9b409199b27a3fddd84aeb139b42e",
-      "size": 78790
-    },
-    "mastery-active-effect_784_776_BC7/10.webp": {
-      "hash": "53aae706f6415cde1129d50ba027bfc8cd526d092c8e61cb1757b4e28c9a11a5",
-      "size": 53622
-    },
-    "mastery-active-effect_784_776_BC7/11.webp": {
-      "hash": "eca814c5fbe6657f5ed7f8154ba1a7aed15600f9917595be9a412801cde4eae1",
-      "size": 80728
-    },
-    "mastery-active-effect_784_776_BC7/12.webp": {
-      "hash": "1df56d040049a25fecc42fe4cc8be37d978da141c723eed386d1127244b4fd90",
-      "size": 100948
-    },
-    "mastery-active-effect_784_776_BC7/13.webp": {
-      "hash": "8103566ecffa1e548ec886b19398b2aeb1824424f90483194522eb792c008d6e",
-      "size": 112296
-    },
-    "mastery-active-effect_784_776_BC7/14.webp": {
-      "hash": "52e3dcffe7641e95419d4895ed9f2cca7632ff067d701f689f972d494e09f508",
-      "size": 90382
-    },
-    "mastery-active-effect_784_776_BC7/15.webp": {
-      "hash": "1d2d5a6cde8594c626273c85e8ecbcc325a18d2e520b746e6b2e88bfe2cbf7c2",
-      "size": 120378
-    },
-    "mastery-active-effect_784_776_BC7/16.webp": {
-      "hash": "7cd57c57eae1b4e84379e98a7fd5a07068b931b9e6c2b37cfc4732cdf821078b",
-      "size": 57612
-    },
-    "mastery-active-effect_784_776_BC7/17.webp": {
-      "hash": "6e61f423506ff9e63eec98ed08d9b1dc73d914740465985fab94d91894f2ee81",
-      "size": 122230
-    },
-    "mastery-active-effect_784_776_BC7/18.webp": {
-      "hash": "3745597717035cfae72d0a932b5c032a95b75a30060bf446f28ac14d094c8dd3",
-      "size": 141482
-    },
-    "mastery-active-effect_784_776_BC7/19.webp": {
-      "hash": "66135e88418720646c81c9c84d1d8b2d227ab7e8cdb13418dc11d1d7ea52d59a",
-      "size": 111928
-    },
-    "mastery-active-effect_784_776_BC7/2.webp": {
-      "hash": "8864c6a64f2d2fc2f9c9e2ccae927531b9581b0ee73bb44e51078cdbfbdfd514",
-      "size": 83384
-    },
-    "mastery-active-effect_784_776_BC7/20.webp": {
-      "hash": "f9c14dfe618c5d4f803dfb920822294418780594b5b459a75c0823b8608c9af1",
-      "size": 91754
-    },
-    "mastery-active-effect_784_776_BC7/21.webp": {
-      "hash": "1e3f094e9c1bd85588f989f368713845f00c3e9e9170ebfbef6d3d23a5e2c60a",
-      "size": 94036
-    },
-    "mastery-active-effect_784_776_BC7/22.webp": {
-      "hash": "7b4c5023865bdba06f88d7117818a3e31792ec84c6ffa22f76a2d3a6b02dfcd5",
-      "size": 69674
-    },
-    "mastery-active-effect_784_776_BC7/23.webp": {
-      "hash": "99b95ab65f74d5d00fd74273dc9a32555069dd122d3aa7b3dfc88d3fb08eebde",
-      "size": 104238
-    },
-    "mastery-active-effect_784_776_BC7/24.webp": {
-      "hash": "de23659fab4e74b9aaa592ae320daccf607f516645579ab399a552b23ee04b71",
-      "size": 78632
-    },
-    "mastery-active-effect_784_776_BC7/25.webp": {
-      "hash": "296a7910463e311569799625bd192f7a4e116ad4b3b845e72bb241c6452fb840",
-      "size": 118256
-    },
-    "mastery-active-effect_784_776_BC7/26.webp": {
-      "hash": "756392baf1f6f96bf82c089a339e6202bfd54f73304533db41aeb16ad768a0aa",
-      "size": 96550
-    },
-    "mastery-active-effect_784_776_BC7/27.webp": {
-      "hash": "722aaa70c436c53c57f818f5228aabc33783ce3c5b780121601d884197909164",
-      "size": 98236
-    },
-    "mastery-active-effect_784_776_BC7/28.webp": {
-      "hash": "f2ba9f98c57c81371457a33e9b6ad92273aea37648b70868d4c1f30d66d335ae",
-      "size": 88924
-    },
-    "mastery-active-effect_784_776_BC7/29.webp": {
-      "hash": "c83531cc454232cee73af851ea3635fb797358bc4bd9571a6cf28ead9f143708",
-      "size": 119490
-    },
-    "mastery-active-effect_784_776_BC7/3.webp": {
-      "hash": "6c86f3b45e492190f79865f3429bed71583f7e6fb9c7a75ba564b845fd9eba1f",
-      "size": 69596
-    },
-    "mastery-active-effect_784_776_BC7/30.webp": {
-      "hash": "5b635b526c48e461804a3e698594be0f71001791a35b5c51894f4413ac651f93",
-      "size": 99210
-    },
-    "mastery-active-effect_784_776_BC7/31.webp": {
-      "hash": "d59343589951b8db3fee7ede1c5f440433ad87d53dd739b9fa723d8f3837261f",
-      "size": 74144
-    },
-    "mastery-active-effect_784_776_BC7/32.webp": {
-      "hash": "3c06dc476e61d7b10eb4d5de92c1cfa73b4e7c883307e090b2adf0f50a02d81a",
-      "size": 105860
-    },
-    "mastery-active-effect_784_776_BC7/33.webp": {
-      "hash": "a4873c4564c9275a3fb28c57f3df722eccfba7d73a77335f54049b8b8d053965",
-      "size": 119722
-    },
-    "mastery-active-effect_784_776_BC7/34.webp": {
-      "hash": "42395beabaec742b6751221ed85e70df089d27e66fde1cb07a956d52193d37ed",
-      "size": 89190
-    },
-    "mastery-active-effect_784_776_BC7/35.webp": {
-      "hash": "d66bb1983c7f590af8309b778220b3acbb3fd5536689b1e7914fbd73c68896ac",
-      "size": 135998
-    },
-    "mastery-active-effect_784_776_BC7/36.webp": {
-      "hash": "245b20c48265058060ed3b0a2eac2f1420df0fac5a7504d83d5a7afed0dff4b5",
-      "size": 123140
-    },
-    "mastery-active-effect_784_776_BC7/37.webp": {
-      "hash": "f9b18770fb3d7f24ef54cdf927d50764b2d885b4c9859ea5b251f233352ce04f",
-      "size": 81940
-    },
-    "mastery-active-effect_784_776_BC7/38.webp": {
-      "hash": "86b4d8b2968cdaded88ec0a991ec1dde607f805195b68d758fb8fa89832090b6",
-      "size": 92004
-    },
-    "mastery-active-effect_784_776_BC7/39.webp": {
-      "hash": "1dd12a53bec21b60c3ba64b8e5cc68a0323335e74a9d48682657de97b243f066",
-      "size": 132234
-    },
-    "mastery-active-effect_784_776_BC7/4.webp": {
-      "hash": "058291009af3916b85462c8429cef1de27c99d08433d65305cd35f1ae4e43f68",
-      "size": 76812
-    },
-    "mastery-active-effect_784_776_BC7/40.webp": {
-      "hash": "b5be95cde22a92949a44fd7f3e04046e12c4aa532d067c93e2e0233d5ff45e42",
-      "size": 62776
-    },
-    "mastery-active-effect_784_776_BC7/41.webp": {
-      "hash": "4b0e88b69e005b825fbb94fa2913daad98d1476b7056b9d49ae65d6361d9267c",
-      "size": 73324
-    },
-    "mastery-active-effect_784_776_BC7/42.webp": {
-      "hash": "b38eeb0a5b3613c8d65450d76edcefeebf41a67fcfbac28617a17f12526f3bd1",
-      "size": 73156
-    },
-    "mastery-active-effect_784_776_BC7/43.webp": {
-      "hash": "cc8cac7355a34e4a8af2c8bfe719a26e5540b34f2b670aefa557b0ef5a58f602",
-      "size": 75876
-    },
-    "mastery-active-effect_784_776_BC7/44.webp": {
-      "hash": "c46a919d0bd4f1524a7a48ddbb651153f26ca6a78dad50ce17cc204cd98b0bd5",
-      "size": 80446
-    },
-    "mastery-active-effect_784_776_BC7/45.webp": {
-      "hash": "82ec16110d07bcd31489a9d243c5d1f78fdae408cfd8b39e5e3bdd929a11890f",
-      "size": 110130
-    },
-    "mastery-active-effect_784_776_BC7/46.webp": {
-      "hash": "e6f19ccfc783ed2a10221bb029b6684416841c293c5c8944e2c208fa4cbd6627",
-      "size": 117850
-    },
-    "mastery-active-effect_784_776_BC7/47.webp": {
-      "hash": "bf1b497c46d45d437cd15f3b1491b9d0080742979fec13a3a020554af35bf18e",
-      "size": 88186
-    },
-    "mastery-active-effect_784_776_BC7/48.webp": {
-      "hash": "57c48d81e963848ce37c98e7212bee5777503fffdddd563ed7a0e31393f697ca",
-      "size": 71140
-    },
-    "mastery-active-effect_784_776_BC7/49.webp": {
-      "hash": "b6053a091ad24b22f3d07376b489f71bcede9ecc95c3d40dc0aeb287c1860af2",
-      "size": 92640
-    },
-    "mastery-active-effect_784_776_BC7/5.webp": {
-      "hash": "b9bb1d0b8f80c1e2a5229110cbda7acea0cab481c034c434a3e937a11e428c6f",
-      "size": 74414
-    },
-    "mastery-active-effect_784_776_BC7/50.webp": {
-      "hash": "78216c563cff372ee636522cad06d5ea728e7101dcb405da774db89c29a5aaa8",
-      "size": 112456
-    },
-    "mastery-active-effect_784_776_BC7/51.webp": {
-      "hash": "8911dd5b3bca034a19a54335c24a78ee256aa98fe16cc2d5ec6bffa231fef5b7",
-      "size": 67564
-    },
-    "mastery-active-effect_784_776_BC7/52.webp": {
-      "hash": "97bd20522e510731eaf05a6b4280cd6fa8dd8be479ca0e1832ae8ddaa3cba666",
-      "size": 72768
-    },
-    "mastery-active-effect_784_776_BC7/53.webp": {
-      "hash": "9c713876662574211697c5ecadad1a7e93eab36751faf52e1be04ec52b6411f7",
-      "size": 78874
-    },
-    "mastery-active-effect_784_776_BC7/54.webp": {
-      "hash": "d03c6c3be33ded0c3518d2be4e23b9c1c35295a4e247b813300d34ee5857a65b",
-      "size": 96616
-    },
-    "mastery-active-effect_784_776_BC7/55.webp": {
-      "hash": "3e87c2a4529abd4e66ae12655d72f100f273ead931d7c996788fe095729669f9",
-      "size": 119530
-    },
-    "mastery-active-effect_784_776_BC7/56.webp": {
-      "hash": "d750ab215f8785a1993282d773d77582eb7c81fdf8d321cda6877690f11a1bef",
-      "size": 84948
-    },
-    "mastery-active-effect_784_776_BC7/57.webp": {
-      "hash": "a2a4e1b4a2843c45c36c0b009ca28227041f3e415d2700378bbab96d2644f639",
-      "size": 96486
-    },
-    "mastery-active-effect_784_776_BC7/58.webp": {
-      "hash": "3e3932679a0e9d53f4a59c87cfbca8a9e0397ac3bb845fc75cab36cc41fe6a3e",
-      "size": 106346
-    },
-    "mastery-active-effect_784_776_BC7/59.webp": {
-      "hash": "bc224c88a708faf8332e862ffc568a1e51361e311aebe5e5bcc3bc5ece7d9fb5",
-      "size": 76770
-    },
-    "mastery-active-effect_784_776_BC7/6.webp": {
-      "hash": "30d0f41d8ec1c7f8742ed194ef32f21f5afdcd13580a22bbe89ced9e57b31225",
-      "size": 89668
-    },
-    "mastery-active-effect_784_776_BC7/7.webp": {
-      "hash": "981686c6b8a57c67fc9d6711584dacbfede82800dbc885102ab99661e6e06db5",
-      "size": 110872
-    },
-    "mastery-active-effect_784_776_BC7/8.webp": {
-      "hash": "71df565e303b3f6e19b2cf50386c0f2cd762793d0b831cfcf75f98bdfbbfdf19",
-      "size": 72940
-    },
-    "mastery-active-effect_784_776_BC7/9.webp": {
-      "hash": "8588f39ca2671268954ba836eeeb64d5aaeda15718fab5d6b0618a2b86b07ac7",
-      "size": 79368
+    "mastery-active-effect_784_776_BC7.webp": {
+      "hash": "1932c1c3f38bee7ad53ae35ac5ab05f89918ca1ad77412da8476b750d3d3b411",
+      "size": 869116
     },
     "oils_108_108_RGBA.webp": {
       "hash": "a94bfe73eee98e0f186ed013298b97aba6fd0eb0faac2dd20ff1af62b3300e48",
       "size": 168122
     },
     "skills_128_128_BC1.webp": {
-      "hash": "f5d9dad2086a5a1c5fa25795b26a4739a9cb55b083e220ae97656d0f5a28f4f6",
-      "size": 5178024
+      "hash": "63d64f25119ce8f792a7a95ab9ea22ebd22cd67c1a5514fa5ad73669cde259af",
+      "size": 2159008
     },
     "skills_172_172_BC1.webp": {
-      "hash": "7819a0c63f139a5043bd76637202d1b153ec38db2363195c53f945b941ea9922",
-      "size": 19848
+      "hash": "8a93289477563cba996489eb5c31b32a3d0dfc2a25aa7e7b9ccb327267e8774b",
+      "size": 6566
     },
     "skills_176_176_BC1.webp": {
-      "hash": "0223dfe4fc30e2fe25a4b9e1b409c97c2cfa3f76f3fa0e52cc16002d4381b8a7",
-      "size": 24882
+      "hash": "c4c0daa9506d68930a425134210708bdd3e271df2e8aa203e439e5edbec16777",
+      "size": 13106
     },
     "skills_64_64_BC1.webp": {
-      "hash": "c330faba6b06cb3012b3ef2a8853223ec7638cc192c6f848c6f57e3174e6bc4c",
-      "size": 683738
+      "hash": "bca2d98d9a362d0b42beb3c0ec6aa09cbdadae3bad19f3b6fd3e903521859fbe",
+      "size": 331434
     }
   },
   "offline": [
@@ -2237,66 +1289,7 @@
     "lod4/legion_572_572_BC7/7.webp",
     "lod4/legion_572_572_BC7/8.webp",
     "lod4/legion_572_572_BC7/9.webp",
-    "lod4/mastery-active-effect_784_776_BC7/0.webp",
-    "lod4/mastery-active-effect_784_776_BC7/1.webp",
-    "lod4/mastery-active-effect_784_776_BC7/10.webp",
-    "lod4/mastery-active-effect_784_776_BC7/11.webp",
-    "lod4/mastery-active-effect_784_776_BC7/12.webp",
-    "lod4/mastery-active-effect_784_776_BC7/13.webp",
-    "lod4/mastery-active-effect_784_776_BC7/14.webp",
-    "lod4/mastery-active-effect_784_776_BC7/15.webp",
-    "lod4/mastery-active-effect_784_776_BC7/16.webp",
-    "lod4/mastery-active-effect_784_776_BC7/17.webp",
-    "lod4/mastery-active-effect_784_776_BC7/18.webp",
-    "lod4/mastery-active-effect_784_776_BC7/19.webp",
-    "lod4/mastery-active-effect_784_776_BC7/2.webp",
-    "lod4/mastery-active-effect_784_776_BC7/20.webp",
-    "lod4/mastery-active-effect_784_776_BC7/21.webp",
-    "lod4/mastery-active-effect_784_776_BC7/22.webp",
-    "lod4/mastery-active-effect_784_776_BC7/23.webp",
-    "lod4/mastery-active-effect_784_776_BC7/24.webp",
-    "lod4/mastery-active-effect_784_776_BC7/25.webp",
-    "lod4/mastery-active-effect_784_776_BC7/26.webp",
-    "lod4/mastery-active-effect_784_776_BC7/27.webp",
-    "lod4/mastery-active-effect_784_776_BC7/28.webp",
-    "lod4/mastery-active-effect_784_776_BC7/29.webp",
-    "lod4/mastery-active-effect_784_776_BC7/3.webp",
-    "lod4/mastery-active-effect_784_776_BC7/30.webp",
-    "lod4/mastery-active-effect_784_776_BC7/31.webp",
-    "lod4/mastery-active-effect_784_776_BC7/32.webp",
-    "lod4/mastery-active-effect_784_776_BC7/33.webp",
-    "lod4/mastery-active-effect_784_776_BC7/34.webp",
-    "lod4/mastery-active-effect_784_776_BC7/35.webp",
-    "lod4/mastery-active-effect_784_776_BC7/36.webp",
-    "lod4/mastery-active-effect_784_776_BC7/37.webp",
-    "lod4/mastery-active-effect_784_776_BC7/38.webp",
-    "lod4/mastery-active-effect_784_776_BC7/39.webp",
-    "lod4/mastery-active-effect_784_776_BC7/4.webp",
-    "lod4/mastery-active-effect_784_776_BC7/40.webp",
-    "lod4/mastery-active-effect_784_776_BC7/41.webp",
-    "lod4/mastery-active-effect_784_776_BC7/42.webp",
-    "lod4/mastery-active-effect_784_776_BC7/43.webp",
-    "lod4/mastery-active-effect_784_776_BC7/44.webp",
-    "lod4/mastery-active-effect_784_776_BC7/45.webp",
-    "lod4/mastery-active-effect_784_776_BC7/46.webp",
-    "lod4/mastery-active-effect_784_776_BC7/47.webp",
-    "lod4/mastery-active-effect_784_776_BC7/48.webp",
-    "lod4/mastery-active-effect_784_776_BC7/49.webp",
-    "lod4/mastery-active-effect_784_776_BC7/5.webp",
-    "lod4/mastery-active-effect_784_776_BC7/50.webp",
-    "lod4/mastery-active-effect_784_776_BC7/51.webp",
-    "lod4/mastery-active-effect_784_776_BC7/52.webp",
-    "lod4/mastery-active-effect_784_776_BC7/53.webp",
-    "lod4/mastery-active-effect_784_776_BC7/54.webp",
-    "lod4/mastery-active-effect_784_776_BC7/55.webp",
-    "lod4/mastery-active-effect_784_776_BC7/56.webp",
-    "lod4/mastery-active-effect_784_776_BC7/57.webp",
-    "lod4/mastery-active-effect_784_776_BC7/58.webp",
-    "lod4/mastery-active-effect_784_776_BC7/59.webp",
-    "lod4/mastery-active-effect_784_776_BC7/6.webp",
-    "lod4/mastery-active-effect_784_776_BC7/7.webp",
-    "lod4/mastery-active-effect_784_776_BC7/8.webp",
-    "lod4/mastery-active-effect_784_776_BC7/9.webp",
+    "lod4/mastery-active-effect_784_776_BC7.webp",
     "lod4/skills_128_128_BC1.webp",
     "lod4/skills_172_172_BC1.webp",
     "lod4/skills_176_176_BC1.webp",
@@ -8156,544 +7149,544 @@
         "y": 2304
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/0.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEnergyShieldPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/1.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 256,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEvasionPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/2.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 512,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/3.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 768,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/4.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 1024,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttributesPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/5.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 1280,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAxePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/6.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 1536,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBannerPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/7.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
+        "w": 252,
+        "x": 1792,
         "y": 0
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/8.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlindPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/9.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlockPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/10.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBowPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/11.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBrandPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/12.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBucklersPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/13.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/14.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChaosPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/15.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 256
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/16.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCharmsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/17.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/18.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/19.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCriticalsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/20.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCursePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/21.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDamageOverTimePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/22.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDualWieldPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/23.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 512
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/24.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/25.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEnergyPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/26.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionAndEnergyShieldPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/27.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/28.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/29.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/30.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFortifyPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/31.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 768
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/32.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryInstillationsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/33.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/34.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/35.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/36.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLinkPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/37.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMacePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/38.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/39.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 1024
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMarkPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/40.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionDefencePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/41.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/42.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/43.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/44.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/45.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/46.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReservationPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/47.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 1280
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryResistancesAndAilmentProtectionPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/48.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryShieldPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/49.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpearsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/50.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/51.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStaffPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/52.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1024,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStunPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/53.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1280,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySwordPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/54.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1536,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryThornsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/55.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 1792,
+        "y": 1536
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/56.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
+        "w": 252,
         "x": 0,
-        "y": 0
+        "y": 1792
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTrapsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/57.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 256,
+        "y": 1792
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTwoHandsPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/58.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 512,
+        "y": 1792
       },
       "Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryWarcryPattern": {
-        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7/59.webp",
-        "h": 766,
+        "file": "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp",
+        "h": 249,
         "oh": 766,
         "ow": 774,
-        "w": 774,
-        "x": 0,
-        "y": 0
+        "w": 252,
+        "x": 768,
+        "y": 1792
       },
       "AscendancyMiddle": {
         "file": "TreeData/0_5/web/group-background_100_100_BC7.webp",
@@ -17201,844 +16194,14 @@
           "scale": 8
         }
       ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/0.webp": [
+      "TreeData/0_5/web/mastery-active-effect_784_776_BC7.webp": [
         {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/0.webp",
+          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7.webp",
           "scale": 2
         },
         {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/0.webp",
+          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7.webp",
           "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/0.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/1.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/1.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/1.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/1.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/10.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/10.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/10.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/10.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/11.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/11.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/11.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/11.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/12.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/12.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/12.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/12.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/13.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/13.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/13.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/13.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/14.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/14.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/14.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/14.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/15.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/15.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/15.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/15.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/16.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/16.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/16.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/16.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/17.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/17.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/17.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/17.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/18.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/18.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/18.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/18.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/19.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/19.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/19.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/19.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/2.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/2.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/2.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/2.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/20.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/20.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/20.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/20.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/21.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/21.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/21.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/21.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/22.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/22.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/22.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/22.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/23.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/23.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/23.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/23.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/24.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/24.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/24.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/24.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/25.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/25.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/25.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/25.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/26.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/26.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/26.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/26.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/27.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/27.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/27.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/27.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/28.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/28.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/28.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/28.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/29.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/29.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/29.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/29.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/3.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/3.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/3.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/3.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/30.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/30.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/30.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/30.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/31.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/31.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/31.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/31.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/32.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/32.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/32.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/32.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/33.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/33.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/33.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/33.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/34.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/34.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/34.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/34.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/35.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/35.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/35.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/35.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/36.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/36.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/36.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/36.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/37.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/37.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/37.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/37.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/38.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/38.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/38.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/38.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/39.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/39.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/39.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/39.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/4.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/4.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/4.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/4.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/40.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/40.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/40.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/40.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/41.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/41.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/41.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/41.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/42.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/42.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/42.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/42.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/43.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/43.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/43.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/43.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/44.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/44.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/44.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/44.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/45.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/45.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/45.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/45.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/46.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/46.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/46.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/46.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/47.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/47.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/47.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/47.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/48.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/48.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/48.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/48.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/49.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/49.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/49.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/49.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/5.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/5.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/5.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/5.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/50.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/50.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/50.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/50.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/51.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/51.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/51.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/51.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/52.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/52.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/52.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/52.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/53.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/53.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/53.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/53.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/54.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/54.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/54.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/54.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/55.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/55.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/55.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/55.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/56.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/56.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/56.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/56.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/57.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/57.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/57.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/57.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/58.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/58.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/58.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/58.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/59.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/59.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/59.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/59.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/6.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/6.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/6.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/6.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/7.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/7.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/7.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/7.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/8.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/8.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/8.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/8.webp",
-          "scale": 8
-        }
-      ],
-      "TreeData/0_5/web/mastery-active-effect_784_776_BC7/9.webp": [
-        {
-          "file": "TreeData/0_5/web/lod2/mastery-active-effect_784_776_BC7/9.webp",
-          "scale": 2
-        },
-        {
-          "file": "TreeData/0_5/web/lod4/mastery-active-effect_784_776_BC7/9.webp",
-          "scale": 4
-        },
-        {
-          "file": "TreeData/0_5/web/lod8/mastery-active-effect_784_776_BC7/9.webp",
-          "scale": 8
         }
       ],
       "TreeData/0_5/web/skills_128_128_BC1.webp": [

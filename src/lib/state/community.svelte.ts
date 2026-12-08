@@ -11,6 +11,7 @@ import {
   type CommunityMeta,
   type CommunityQuery,
   type CommunitySort,
+  type CommunitySuggestion,
   type FacetKey,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
@@ -19,6 +20,7 @@ import { m } from "$lib/paraglide/messages";
 
 const CACHE_MS = 5 * 60_000;
 const MAX_FACET_VALUES = 20;
+const SUGGEST_MIN = 2;
 const NO_FACETS: CommunityFacets = {
   main_skill: null,
   weapon: null,
@@ -60,7 +62,8 @@ class CommunityStore {
   tag = $state("");
   q = $state("");
   sort = $state<CommunitySort>("new");
-  facets = $state<Partial<Record<FacetKey, string[]>>>({});
+  searchSort = $state<CommunitySort>("match");
+  facets =$state<Partial<Record<FacetKey, string[]>>>({});
   counts = $state<CommunityFacetCounts | null>(null);
   countsLoading = $state(false);
   builds = $state<CommunityBuild[]>([]);
@@ -81,6 +84,20 @@ class CommunityStore {
 
   get gameMeta() {
     return this.meta?.games[game.current] ?? null;
+  }
+
+  get searching() {
+    return this.q.trim().length > 0;
+  }
+
+  get activeSort() {
+    return this.searching ? this.searchSort : this.sort;
+  }
+
+  setSort(sort: CommunitySort) {
+    if (this.searching) this.searchSort = sort;
+    else this.sort = sort;
+    void this.search();
   }
 
   get facetCount() {
@@ -171,7 +188,7 @@ class CommunityStore {
       ascendancy: this.asc,
       q: this.q.trim(),
       tag: this.tag,
-      sort: this.sort,
+      sort: this.activeSort,
       page,
       facets: this.facets,
     };
@@ -207,6 +224,17 @@ class CommunityStore {
       if (seq === this.#seq) this.error = communityMessage(e);
     } finally {
       if (seq === this.#seq) this.loading = this.loadingMore = false;
+    }
+  }
+
+  async suggest(text: string): Promise<CommunitySuggestion[]> {
+    const q = text.trim();
+    if (q.length < SUGGEST_MIN) return [];
+    try {
+      const r = await this.#cached(`suggest:${game.current}:${q.toLowerCase()}`, () => communityApi.suggest(game.current, q));
+      return r.suggestions;
+    } catch {
+      return [];
     }
   }
 

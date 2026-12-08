@@ -1,34 +1,69 @@
 <script lang="ts">
   import type { ItemInfo, SlotInfo, SocketGroup } from "$lib/engine.svelte";
-  import { socketedGems, equipmentArea, slotArtBase, socketPosition, visibleEquipment } from "$lib/equipment";
+  import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, visibleEquipment, type PanelRect } from "$lib/equipment";
   import { m } from "$lib/paraglide/messages";
   import { slotLabel } from "$lib/pob-labels";
   import { socketArtUrls } from "$lib/item-art";
+  import poe1Panel from "$lib/assets/inventory/poe1-panel.webp";
+  import poe1RingSlot from "$lib/assets/inventory/poe1-ring-slot.webp";
+  import poe1Swap1 from "$lib/assets/inventory/poe1-swap-1.webp";
+  import poe1Swap2 from "$lib/assets/inventory/poe1-swap-2.webp";
+  import poe2Panel from "$lib/assets/inventory/poe2-panel.webp";
+  import poe2RingSlot from "$lib/assets/inventory/poe2-ring-slot.webp";
+  import poe2CharmBlocker from "$lib/assets/inventory/poe2-charm-blocker.webp";
+  import poe2Swap1On from "$lib/assets/inventory/poe2-swap-1-on.webp";
+  import poe2Swap1Off from "$lib/assets/inventory/poe2-swap-1-off.webp";
+  import poe2Swap2On from "$lib/assets/inventory/poe2-swap-2-on.webp";
+  import poe2Swap2Off from "$lib/assets/inventory/poe2-swap-2-off.webp";
   import ItemIcon from "./ItemIcon.svelte";
   import Icon from "./Icon.svelte";
 
-  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, legend = true }:
+  const PANEL_ART = {
+    poe1: { bg: poe1Panel, ring3: poe1RingSlot, charmBlocker: null, swapCombined: { 1: poe1Swap1, 2: poe1Swap2 }, swapTabs: null },
+    poe2: {
+      bg: poe2Panel,
+      ring3: poe2RingSlot,
+      charmBlocker: poe2CharmBlocker,
+      swapCombined: null,
+      swapTabs: { 1: { on: poe2Swap1On, off: poe2Swap1Off }, 2: { on: poe2Swap2On, off: poe2Swap2Off } },
+    },
+  } as const;
+
+  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, legend = true, framed = false, weaponSet = 1, weaponSetDisabled = false, onweaponset }:
     { slots: SlotInfo[]; items: ItemInfo[]; game: "poe1" | "poe2"; groups?: SocketGroup[]; areas?: Record<string, string>; selectedItem: number | null; targetSlot?: string | null;
       onselect: (id: number) => void; onempty?: (slot: string) => void; onslotmenu?: (event: MouseEvent, slot: string) => void;
       onactive?: (slot: string, active: boolean) => void;
       onitemhover: (event: MouseEvent | FocusEvent, itemId: number) => void;
       ongemhover: (event: MouseEvent | FocusEvent, group: number, gem: number) => void; onleave: () => void;
-      legend?: boolean } = $props();
+      legend?: boolean; framed?: boolean; weaponSet?: 1 | 2; weaponSetDisabled?: boolean; onweaponset?: (set: 1 | 2) => void } = $props();
   let keyboardSlot = $state<string | null>(null);
   const visible = $derived(visibleEquipment(slots));
+  const useFrame = $derived(framed && !areas);
+  const panel = $derived(PANEL_LAYOUT[game]);
+  const panelArt = $derived(PANEL_ART[game]);
   const areaOf = (slot: SlotInfo) => areas?.[slot.slot] ?? equipmentArea(slot.slot);
-  const body = $derived(visible.filter((slot) => areaOf(slot)));
+  const body = $derived(visible.filter((slot) => (useFrame ? !!panelRect(game, slot.slot) : !!areaOf(slot))));
+  const hasRing3 = $derived(body.some((slot) => slot.slot === "Ring 3"));
+  const blockedCharms = $derived(
+    useFrame && game === "poe2"
+      ? Object.keys(panel.slots).filter((name) => name.startsWith("Charm ") && !body.some((slot) => slot.slot === name))
+      : [],
+  );
   const isLimb = (slot: SlotInfo) => /^(Arm|Leg) [12]$/.test(slot.slot);
   const limbs = $derived(visible.filter((slot) => isLimb(slot) && byId.has(slot.itemId)));
   const extras = $derived.by(() => {
-    const other = visible.filter((slot) => !areaOf(slot) && !isLimb(slot));
+    const other = visible.filter((slot) => (useFrame ? !panelRect(game, slot.slot) : !areaOf(slot)) && !isLimb(slot));
     if (game !== "poe2") return other;
-    const order = ["Flask 1", "Charm 1", "Charm 2", "Charm 3", "Flask 2"];
-    return other.sort((a, b) => {
-      const rank = (slot: string) => order.includes(slot) ? order.indexOf(slot) : order.length;
-      return rank(a.slot) - rank(b.slot);
-    });
+    const rank = (slot: string) => {
+      if (slot === "Flask 1") return 0;
+      const charm = /^Charm (\d+)$/.exec(slot);
+      if (charm) return Number(charm[1]);
+      return slot === "Flask 2" ? 99 : 100;
+    };
+    return other.sort((a, b) => rank(a.slot) - rank(b.slot));
   });
+  const rectStyle = (rect: PanelRect) =>
+    `left:${(rect.x / panel.width) * 100}%;top:${(rect.y / panel.height) * 100}%;width:${(rect.w / panel.width) * 100}%;height:${(rect.h / panel.height) * 100}%`;
   const byId = $derived(new Map(items.map((item) => [item.id, item])));
   let sockets = $state<Record<string, string>>({});
   $effect(() => {
@@ -44,14 +79,19 @@
   const rarity: Record<string, string> = { UNIQUE: "var(--c-unique)", RELIC: "var(--c-gem)", RARE: "var(--c-rare)", MAGIC: "var(--c-magic)" };
 </script>
 
-{#snippet cell(slot: SlotInfo)}
+{#snippet cell(slot: SlotInfo, rect?: PanelRect)}
   {@const item = byId.get(slot.itemId)}
   {@const sockets = item?.sockets ?? []}
   {@const gems = game === "poe1" ? socketedGems(slot.slot, sockets, groups) : []}
-  <div class="cell" class:occupied={!!item} class:off={!!item && slot.active === false} class:selected={!!item && selectedItem === item.id} class:targeted={!item && targetSlot === slot.slot} class:keyboard={keyboardSlot === slot.slot}
+  <div class="cell" class:occupied={!!item} class:off={!!item && slot.active === false} class:selected={!!item && selectedItem === item.id} class:targeted={!item && targetSlot === slot.slot} class:keyboard={keyboardSlot === slot.slot} class:placed={!!rect}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
-    style:grid-area={areaOf(slot)} style:--rarity={rarity[item?.rarity ?? ""] ?? "var(--line-1)"}>
+    style:left={rect ? `${(rect.x / panel.width) * 100}%` : undefined}
+    style:top={rect ? `${(rect.y / panel.height) * 100}%` : undefined}
+    style:width={rect ? `${(rect.w / panel.width) * 100}%` : undefined}
+    style:height={rect ? `${(rect.h / panel.height) * 100}%` : undefined}
+    style:grid-area={rect ? undefined : areaOf(slot)}
+    style:--rarity={rarity[item?.rarity ?? ""] ?? "var(--line-1)"}>
     <button class="gear" disabled={!item && !onempty} aria-label={`${slotLabel(slot.label ?? slot.slot)}: ${item?.name ?? m.items_empty_slot()}`}
       title={item || !onempty ? undefined : m.items_slot_add({ slot: slotLabel(slot.label ?? slot.slot) })}
       aria-pressed={item ? selectedItem === item.id : undefined}
@@ -65,7 +105,7 @@
       }}>
       {#if item}
         <ItemIcon item={{ game, name: item.title ?? item.name, baseName: item.baseName, rarity: item.rarity }} fallback={item.name} />
-      {:else}
+      {:else if !rect}
         {@const ghost = slotArtBase(game, slot.slot)}
         {#if ghost}
           <span class="ghost"><ItemIcon item={{ game, name: ghost, baseName: ghost, rarity: null }} fallback={slotLabel(slot.label ?? slot.slot)} /></span>
@@ -73,6 +113,8 @@
           <span class="empty">{slotLabel(slot.label ?? slot.slot)}</span>
         {/if}
         {#if onempty}<span class="plus" aria-hidden="true"><Icon name="plus" size={12} /></span>{/if}
+      {:else if onempty}
+        <span class="plus" aria-hidden="true"><Icon name="plus" size={12} /></span>
       {/if}
     </button>
     {#if item && slot.active != null && onactive}
@@ -133,10 +175,63 @@
   </div>
 {/snippet}
 
-<div class="equipment">
-  <div class="paperdoll" role="group" aria-label={m.items_equipment()}>
-    {#each body as slot (slot.slot)}{@render cell(slot)}{/each}
-  </div>
+<div class="equipment" class:framed={useFrame} class:scope-dark={useFrame}>
+  {#if useFrame}
+    <div class="stage" role="group" aria-label={m.items_equipment()} style:aspect-ratio={`${panel.width} / ${panel.height}`}>
+      <img class="backdrop" src={panelArt.bg} alt="" draggable="false" />
+      {#if hasRing3}
+        <img class="overlay" src={panelArt.ring3} alt="" draggable="false" style={rectStyle(panel.ring3Frame)} />
+      {/if}
+      {#if panelArt.charmBlocker}
+        {#each blockedCharms as name (name)}
+          {@const rect = panel.slots[name]}
+          {#if rect}
+            <img class="overlay" src={panelArt.charmBlocker} alt="" draggable="false" style={rectStyle(rect)} />
+          {/if}
+        {/each}
+      {/if}
+      {#each body as slot (slot.slot)}
+        {@const rect = panelRect(game, slot.slot)}
+        {#if rect}{@render cell(slot, rect)}{/if}
+      {/each}
+      {#if onweaponset}
+        {#each panel.weaponSwaps as rect, idx (idx)}
+          <div class="wswap" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()} style={rectStyle(rect)}>
+            {#if panelArt.swapCombined}
+              <img class="swapbg" src={panelArt.swapCombined[weaponSet]} alt="" draggable="false" />
+              {#each [1, 2] as const as set (set)}
+                <button
+                  class="swaphit"
+                  class:on={weaponSet === set}
+                  aria-pressed={weaponSet === set}
+                  aria-label={`${m.items_weapon_set()} ${set === 1 ? "I" : "II"}`}
+                  disabled={weaponSetDisabled}
+                  onclick={() => weaponSet !== set && onweaponset(set)}
+                ></button>
+              {/each}
+            {:else if panelArt.swapTabs}
+              {#each [1, 2] as const as set (set)}
+                <button
+                  class="swaptab"
+                  class:on={weaponSet === set}
+                  aria-pressed={weaponSet === set}
+                  aria-label={`${m.items_weapon_set()} ${set === 1 ? "I" : "II"}`}
+                  disabled={weaponSetDisabled}
+                  onclick={() => weaponSet !== set && onweaponset(set)}
+                >
+                  <img src={weaponSet === set ? panelArt.swapTabs[set].on : panelArt.swapTabs[set].off} alt="" draggable="false" />
+                </button>
+              {/each}
+            {/if}
+          </div>
+        {/each}
+      {/if}
+    </div>
+  {:else}
+    <div class="paperdoll" role="group" aria-label={m.items_equipment()}>
+      {#each body as slot (slot.slot)}{@render cell(slot)}{/each}
+    </div>
+  {/if}
   {#if extras.length}
     <div class="extras">{#each extras as slot (slot.slot)}{@render cell(slot)}{/each}</div>
   {/if}
@@ -148,22 +243,42 @@
 
 <style>
   .equipment { padding: 16px 12px 10px; border-bottom: 1px solid var(--line-0); background: radial-gradient(ellipse at 50% 35%, var(--bg-2), transparent 75%); }
+  .equipment.framed { padding: 0; border-bottom: 0; background: #09090b; }
+  .stage { position: relative; width: 100%; max-width: 560px; margin: 0 auto; user-select: none; }
+  .backdrop { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .overlay { position: absolute; object-fit: fill; pointer-events: none; }
+  .wswap { position: absolute; display: flex; z-index: 2; }
+  .swapbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+  .swaphit, .swaptab { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; cursor: var(--cursor-pointer, pointer); }
+  .swaphit:not(.on):hover:enabled { background: rgb(255 255 255 / 0.1); }
+  .swaptab img { display: block; width: 100%; height: 144.2%; object-fit: fill; pointer-events: none; }
+  .swaptab:not(.on):hover:enabled img { filter: brightness(1.3); }
+  .swaphit:disabled, .swaptab:disabled { cursor: var(--cursor-arrow, default); }
+  .swaphit:focus-visible, .swaptab:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 1px; z-index: 1; }
   .paperdoll { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 5px; aspect-ratio: 8 / 6; max-width: 400px; margin: 0 auto; }
   .cell { position: relative; container-type: size; min-width: 0; min-height: 0; border: 1px solid var(--line-1); border-radius: 3px; background: var(--bg-0); }
+  .cell.placed { position: absolute; border: 0; border-radius: 1px; background: transparent; }
   .cell.occupied { border-color: color-mix(in srgb, var(--rarity) 40%, var(--line-0)); background: color-mix(in srgb, var(--rarity) 7%, var(--bg-0)); }
+  .cell.placed.occupied { background: color-mix(in srgb, var(--rarity) 11%, rgb(0 0 0 / 0.22)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity) 40%, transparent); }
   .cell.occupied:hover, .cell:focus-within, .cell.selected { border-color: var(--rarity); box-shadow: 0 0 0 1px var(--rarity); }
+  .cell.placed.occupied:hover, .cell.placed:focus-within, .cell.placed.selected { box-shadow: inset 0 0 0 1.5px var(--rarity), inset 0 0 10px color-mix(in srgb, var(--rarity) 24%, transparent); }
+  .equipment.framed .extras { padding: 8px 12px 10px; margin-top: 0; }
   .gear { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3px; background: none; border: 0; color: var(--fg-2); cursor: var(--cursor-pointer, pointer); }
   .gear:disabled { cursor: var(--cursor-arrow, default); }
   .cell:not(.occupied):has(.gear:enabled):hover { border-color: var(--line-2); background: var(--bg-1); }
-  .cell:not(.occupied):hover .gear:enabled .empty { opacity: 0.9; }
+  .cell.placed:not(.occupied):has(.gear:enabled):hover { background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .cell:not(.occupied):hover .gear:enabled .empty { color: var(--fg-1); }
   .cell.targeted { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+  .cell.placed.targeted { box-shadow: inset 0 0 0 1.5px var(--focus); }
   .gear:focus-visible, .gem:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
-  .empty { font-size: 9px; line-height: 1.2; overflow-wrap: anywhere; opacity: 0.55; }
+  .empty { font-size: clamp(9px, 26cqi, var(--fs-2xs)); line-height: 1.2; color: var(--fg-3); }
   .ghost { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6%; pointer-events: none; }
   .ghost :global(img) { opacity: 0.14; filter: grayscale(1); transition: opacity 120ms; }
-  .ghost :global(.fallback) { font-size: 9px; opacity: 0.55; }
+  .cell .ghost :global(.fallback) { overflow-wrap: normal; color: var(--fg-3); }
   .cell:hover .ghost :global(img), .cell.targeted .ghost :global(img) { opacity: 0.3; }
-  .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-1) 85%, transparent); color: var(--fg-2); pointer-events: none; }
+  .plus { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-1) 85%, transparent); color: var(--fg-2); pointer-events: none; transition: opacity 120ms; }
+  .cell.placed .plus { opacity: 0; }
+  .cell.placed:hover .plus, .cell.placed:focus-within .plus, .cell.placed.targeted .plus { opacity: 1; }
   .cell:hover .plus, .cell.targeted .plus { color: var(--fg-0); border-color: var(--fg-2); }
   .cell.off .gear { opacity: 0.4; filter: grayscale(1); }
   .act { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: var(--bg-0); }
@@ -187,5 +302,6 @@
   .gem.disabled { opacity: 0.45; }
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
-  .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: 10px; color: var(--fg-3); }
+  .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
+  .equipment.framed .legend { margin-top: 0; padding: 6px 10px; border-top: 1px solid var(--line-0); border-bottom: 1px solid var(--line-0); background: var(--bg-1); }
 </style>

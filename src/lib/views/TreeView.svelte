@@ -8,15 +8,21 @@
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
+  import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
+  import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
   import { loadTree } from "$lib/tree/load";
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
   import KeywordPopup from "$lib/components/KeywordPopup.svelte";
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { stripPobText } from "$lib/pobtext";
+  import { treeBlockedText } from "$lib/engine-text";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
+  import CharacterDialog from "$lib/components/CharacterDialog.svelte";
+  import { classColours } from "$lib/class-colours";
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
@@ -26,6 +32,8 @@
   import { recipeArt } from "$lib/item-art";
 
   let timelessOpen = $state(false);
+  let ascOpen = $state(false);
+  let ascBefore: string | null = null;
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wrap = $state<HTMLDivElement | null>(null);
   let searchEl = $state<HTMLInputElement | null>(null);
@@ -246,6 +254,7 @@
   /** The ascendancy the current one's nodes are tagged with; a variant borrows those of the one it replaces. */
   const currentAscNodes = $derived(model?.classes.flatMap((c) => c.ascendancies).find((a) => a.name === currentAsc)?.replace ?? currentAsc);
   const currentClass = $derived(build.info?.className ?? null);
+  const ascColour = $derived(currentAsc ? classColours(build.classes).get(currentAsc) : undefined);
   const activeSpec = $derived(build.specs.find((s) => s.active) ?? null);
 
   let dirty = true;
@@ -285,24 +294,6 @@
     palette.search = v("--warn", palette.search);
     palette.bad = v("--bad", palette.bad);
   }
-
-  // Connector art approximated as two-tone strokes (widths in tree units),
-  // sampled from PoB's Character_orbit_*.png line art.
-  const LINE = {
-    Normal: { outer: "#141210", inner: "#3a3122", ow: 12, iw: 3.5 },
-    Intermediate: { outer: "#2e2a24", inner: "#9b917c", ow: 13, iw: 5 },
-    Active: { outer: "#5d4717", inner: "#d9b256", ow: 14, iw: 7 },
-    Set1Path: { outer: "#270004", inner: "#860010", ow: 13, iw: 5 },
-    Set2Path: { outer: "#092a11", inner: "#1f913a", ow: 13, iw: 5 },
-    Set1: { outer: "#500003", inner: "#bc000b", ow: 14, iw: 7 },
-    Set2: { outer: "#12470a", inner: "#2bb228", ow: 14, iw: 7 },
-    CompareGain: { outer: "#173d24", inner: "#67d38a", ow: 13, iw: 6 },
-    CompareLoss: { outer: "#4a1616", inner: "#f06a6a", ow: 13, iw: 6 },
-    Depend: { outer: "#4a1616", inner: "#f06a6a", ow: 14, iw: 7 },
-  } as const;
-  type LineState = keyof typeof LINE;
-  // PoB's NEGATIVE and POSITIVE colour codes, which it multiplies into weapon set art.
-  const SET_TINT = ["", "#dd0022", "#33ff77"];
 
   function toScreen(x: number, y: number): [number, number] {
     return [(x - cx) * scale + w / 2, (y - cy) * scale + h / 2];
@@ -371,7 +362,18 @@
         // worker pool: one call, all cores; the sequential builder remains the fallback
         const st = await poolStatus();
         if (st.size > 0) {
-          const r = await powerScanParallel(powerStat, powerDepth, (p) => (powerProgress = p));
+          let settled = false;
+          const r = await powerScanParallel(
+            powerStat,
+            powerDepth,
+            (p) => (powerProgress = p),
+            (partial) => {
+              if (settled) return;
+              power = partial;
+              invalidate();
+            },
+          );
+          settled = true;
           power = r.result;
           powerNote = m.tree_power_elapsed({ ms: Math.round(r.elapsed_ms), engines: Math.max(1, st.ready) });
           scored = true;
@@ -412,7 +414,7 @@
         .filter((r) => !r.allocated && (byNode ? r.power : r.pathPower) !== 0 && listed(M.nodes.get(r.id)))
         .sort((a, b) => (byNode ? b.power - a.power : b.pathPower - a.pathPower))
         .slice(0, 60)
-        .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: r.name, kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
+        .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: gameLocale.passive(r.name), kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
     }
     const rows: { key: string; id: number; name: string; kind: string; a: string; b: string; dist: number; score: number }[] = [];
     for (const [id, pw] of Object.entries(power.nodes)) {
@@ -423,7 +425,7 @@
       const o = (pw.o ?? 0) * 100;
       const d = (pw.d ?? 0) * 100;
       if (o <= 0 && d <= 0) continue;
-      rows.push({ key: id, id: n.id, name: n.name, kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (o + d) / per });
+      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (o + d) / per });
     }
     return rows.sort((x, y) => y.score - x.score).slice(0, 60);
   });
@@ -667,8 +669,8 @@
     tiles: Map<string, Tile>;
   }
   const TILE = 256;
-  // Tiles that something else can stand in for wait for a frame with time left.
-  const TILE_BUDGET = 6;
+  // Tiles that something else can stand in for wait for a frame with time left; nothing moves once input stops.
+  const TILE_BUDGET = { busy: 6, idle: 12 };
   let tileSet: TileSet | null = null;
   let fallbackSet: TileSet | null = null;
   // The whole tree, small, so whatever a zoom reveals has a stand-in at once.
@@ -679,10 +681,16 @@
   let assetsGen = 0;
   let zooming = false;
   let zoomTimer = 0;
+  let zoomAt: [number, number] | null = null;
   // Blitting tiles magnified past this looks soft, so they are redrawn.
   const ZOOM_BAND = 1.7;
   function layerKey(S: Scene): unknown[] {
     return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.cmp, S.heat];
+  }
+  // Zooming back by the same steps lands a rounding error away from the scale the old tiles were drawn at.
+  function snapScale(s: number): number {
+    for (const set of [tileSet, fallbackSet]) if (set && Math.abs(set.scale / s - 1) < 1e-9) return set.scale;
+    return s;
   }
   function dropSet(set: TileSet | null) {
     if (!set) return;
@@ -784,20 +792,24 @@
     } else if (T0.scale !== scale) {
       const z = scale / T0.scale;
       if (!zooming || z < 1 / ZOOM_BAND || z > ZOOM_BAND) {
-        if (fallbackSet && coverage(fallbackSet, V) > coverage(T0, V)) {
-          dropSet(T0);
-        } else {
-          dropSet(fallbackSet);
+        if (fallbackSet?.scale === scale) {
+          tileSet = fallbackSet;
           fallbackSet = T0;
+        } else {
+          if (fallbackSet && coverage(fallbackSet, V) > coverage(T0, V)) {
+            dropSet(T0);
+          } else {
+            dropSet(fallbackSet);
+            fallbackSet = T0;
+          }
+          tileSet = { scale, dpr, key, tiles: new Map() };
         }
-        tileSet = { scale, dpr, key, tiles: new Map() };
       }
     }
     const T = tileSet!;
     const r = tileRange(T, V);
-    const deadline = performance.now() + TILE_BUDGET;
+    const deadline = performance.now() + (zooming || drag?.moved ? TILE_BUDGET.busy : TILE_BUDGET.idle);
     const late: [number, number][] = [];
-    let missing = false;
     for (let j = r.j0; j <= r.j1; j++) {
       for (let i = r.i0; i <= r.i1; i++) {
         const t = T.tiles.get(`${i},${j}`);
@@ -805,12 +817,15 @@
           if (t.gen !== assetsGen) late.push([i, j]);
         } else if (overviewReady || (fallbackSet && covers(fallbackSet, T, i, j))) {
           late.push([i, j]);
-          missing = true;
         } else {
           renderTile(T, i, j, S);
         }
       }
     }
+    const tw = TILE / T.dpr / T.scale;
+    const [fx, fy] = zoomAt ?? [V.cx, V.cy];
+    const away = ([i, j]: [number, number]) => ((i + 0.5) * tw - fx) ** 2 + ((j + 0.5) * tw - fy) ** 2;
+    late.sort((a, b) => away(a) - away(b));
     let left = false;
     for (const [i, j] of late) {
       if (performance.now() > deadline) {
@@ -818,10 +833,6 @@
         break;
       }
       renderTile(T, i, j, S);
-    }
-    if (!left && fallbackSet && !missing) {
-      dropSet(fallbackSet);
-      fallbackSet = null;
     }
     const ring = tileRange(T, V, 1);
     if (!left && T.scale === scale) {
@@ -857,7 +868,7 @@
       overviewReady = O.tiles.size === (i1 - i0 + 1) * (j1 - j0 + 1);
     }
     const keep = (ring.i1 - ring.i0 + 1) * (ring.j1 - ring.j0 + 1) + 12;
-    if (T.tiles.size > keep) {
+    if (T.scale === scale && T.tiles.size > keep) {
       // From the ring's edge: by distance from its centre, a wide ring evicts its own corners and redraws them every frame.
       const beyond = (t: Tile) => Math.hypot(Math.max(ring.i0 - t.i, 0, t.i - ring.i1), Math.max(ring.j0 - t.j, 0, t.j - ring.j1));
       const far = [...T.tiles.entries()].sort(([, a], [, b]) => beyond(b) - beyond(a));
@@ -881,9 +892,21 @@
         invalidate();
       }, 50);
     });
-    const ctx = canvas.getContext("2d", { alpha: false })!;
+    if (gl === undefined) startGL();
+    const ctx = canvas.getContext("2d", { alpha: gl !== null })!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const S = scene();
+    if (gl && assets) {
+      const V: View = { cx, cy, w, h };
+      syncGL(gl, S);
+      const { inView } = viewMath(V);
+      spinning = glSpinRings.some((r) => inView(r.x, r.y, r.rad.outer));
+      const uploading = gl.draw({ cx, cy, scale, w, h, dpr }, cssColor(palette.bg));
+      ctx.clearRect(0, 0, w, h);
+      // Marks and jewel rings draw in GL: WebKitGTK can show this overlay a frame after the GL canvas.
+      if (drawFocus(ctx, V) || uploading) invalidate();
+      return;
+    }
     // Snapped to device pixels so tiles at the view's scale blit unscaled.
     let V: View = { cx, cy, w, h };
     if (!zooming) {
@@ -923,6 +946,327 @@
     drawRings(ctx, S, V);
     const pulsing = drawFocus(ctx, V);
     if (more || pulsing) invalidate();
+  }
+
+  // Undefined until the first frame tries WebGL2; null means the canvas tiles draw instead.
+  let gl: TreeGL | null | undefined;
+  let glCanvas = $state<HTMLCanvasElement | null>(null);
+  let glActive = $state(false);
+  let glModel: TreeModel | null = null;
+  let glArt: AssetStore | null = null;
+  let glKey: unknown[] | null = null;
+  let glHoverKey: unknown[] | null = null;
+  let glMarkKey: unknown[] | null = null;
+  let glRingKey: unknown[] | null = null;
+  let glSpinRings: RingDraw[] = [];
+  let edgeIds: { model: TreeModel; map: Map<TEdge, number> } | null = null;
+  const EVERYWHERE: View = { cx: 0, cy: 0, w: 1e12, h: 1e12 };
+  const EFFECT_SCALE = 0.045;
+
+  function startGL() {
+    gl =
+      glCanvas && ui.treeGpu
+        ? TreeGL.create(
+            glCanvas,
+            (file, fmax) => assets?.sheet(file, fmax) ?? null,
+            () => {
+              gl = null;
+              glActive = false;
+              invalidate();
+            },
+          )
+        : null;
+    glActive = gl !== null;
+    resize();
+  }
+
+  let gpuChosen = ui.treeGpu;
+  $effect(() => {
+    if (ui.treeGpu === gpuChosen) return;
+    gpuChosen = ui.treeGpu;
+    gl?.destroy();
+    gl = undefined;
+    glActive = false;
+    glModel = null;
+    glArt = null;
+    glKey = null;
+    glHoverKey = null;
+    glMarkKey = null;
+    glRingKey = null;
+    dropSet(tileSet);
+    dropSet(fallbackSet);
+    dropSet(overviewSet);
+    tileSet = fallbackSet = overviewSet = null;
+    overviewReady = false;
+    invalidate();
+  });
+
+  function syncGL(G: TreeGL, S: Scene) {
+    const M = model!;
+    if (glArt !== assets) {
+      G.dropTextures();
+      glArt = assets;
+      glKey = null;
+    }
+    if (glModel !== M) {
+      G.setModel(M);
+      glModel = M;
+      glKey = null;
+    }
+    const key = layerKey(S);
+    if (!glKey || glKey.length !== key.length || glKey.some((v, i) => v !== key[i])) {
+      const B = baseScene(S);
+      G.set("below", glBelow(B));
+      G.set("nodes", glNodes(B));
+      glKey = key;
+      glHoverKey = null;
+      glMarkKey = null;
+      glRingKey = null;
+    }
+    const hk = [S.hover, S.path, S.dep, S.hover?.kind === "socket" ? socketRadius.get(S.hover.id) : undefined];
+    if (!glHoverKey || hk.some((v, i) => v !== glHoverKey![i])) {
+      const H = hoverParts(S, EVERYWHERE);
+      G.set("hoverBelow", H ? glHoverBelow(H) : null);
+      G.set("hoverNodes", H ? glHoverNodes(S, H) : null);
+      glHoverKey = hk;
+    }
+    const mk = [S.match];
+    if (!glMarkKey || mk.some((v, i) => v !== glMarkKey![i])) {
+      const sets = markPlan(S);
+      G.set("marks", sets.length ? glMarks(sets) : null);
+      glMarkKey = mk;
+    }
+    const t = ringAngle();
+    const rk = [S.hover, S.radii, assetsGen, glSpinRings.length ? t : 0];
+    if (!glRingKey || rk.some((v, i) => v !== glRingKey![i])) {
+      const rings = ringPlan(S);
+      glSpinRings = rings.filter(glRingArt);
+      G.set("rings", rings.length ? glRings(rings, t) : null);
+      glRingKey = rk;
+    }
+  }
+
+  function glPut(l: Layer, name: string | null | undefined, x: number, y: number, hw: number, hh: number, o?: SpriteOpts, disabled = false) {
+    const r = name ? assets?.rect(name, disabled) : undefined;
+    if (r) l.sprite(r.file, r, x, y, hw, hh, o);
+  }
+  function glRound(l: Layer, name: string, x: number, y: number, half: number, disabled: boolean, o: SpriteOpts) {
+    const r = assets?.rect(name, disabled);
+    if (r) l.sprite(r.file, r, x, y, half, half, { ...o, circle: !r.round });
+  }
+  const glDot = (size: number): CircleShape => ({ r: size * 0.75, min: 0.5, w: size * 0.5, wMin: 0.7 });
+  const withAlpha = (c: RGBA, a: number): RGBA => [c[0], c[1], c[2], c[3] * a];
+  function glEdgeId(M: TreeModel, e: TEdge): number {
+    if (edgeIds?.model !== M) edgeIds = { model: M, map: new Map(M.edges.map((x, i) => [x, i])) };
+    return edgeIds.map.get(e) ?? -1;
+  }
+  function glEdges(l: Layer, buckets: number[][]) {
+    for (let i = 0; i < EDGE_ORDER.length; i++) {
+      for (let d = 1; d >= 0; d--) {
+        const style = LINE[EDGE_ORDER[i]];
+        const a = d === 1 ? 0.45 : 1;
+        l.edges(buckets[i * 2 + d], [
+          { color: withAlpha(cssColor(style.outer), a), w: style.ow, min: 1.2 },
+          { color: withAlpha(cssColor(style.inner), a), w: style.iw, min: 0.6 },
+        ]);
+      }
+    }
+  }
+
+  function glBelow(S: Scene): DrawList {
+    const M = model!;
+    const A = assets!;
+    const list = new DrawList();
+    const back = A.rect("Background2");
+    if (back) list.layer().backdrop(back.file, back, 100);
+    if (M.poe1) {
+      const [area, groups, starts] = [list.layer(), list.layer(), list.layer()];
+      const art = (l: Layer, name: string, x: number, y: number, mirrored = false) => {
+        const r = name ? A.rect(name) : undefined;
+        if (!r) return;
+        const hw = r.ow * 1.33;
+        const hh = r.oh * 1.33;
+        if (!(mirrored && r.oh * 1.5 < r.ow)) return l.sprite(r.file, r, x, y, hw, hh);
+        l.sprite(r.file, r, x, y - hh, hw, hh);
+        l.sprite(r.file, r, x, y + hh, hw, hh, { flipY: true });
+      };
+      const cls = M.classes.find((c) => c.name === S.cls);
+      if (cls?.area) art(area, cls.area.bg, cls.area.x, cls.area.y);
+      for (const g of M.groups) art(groups, g.bg, g.x, g.y, g.mirrored);
+      for (const c of M.classes) if (c.name !== S.cls && c.startNode != null) art(starts, "PSStartNodeBackgroundInactive", c.bgX, c.bgY);
+    }
+    const [hub, active, ring, ascs] = [list.layer(), list.layer(), list.layer(), list.layer()];
+    const cls = M.classes.find((c) => c.name === S.cls);
+    if (cls && cls.bg) {
+      const ascBg = S.asc && cls.hubAsc ? cls.ascendancies.find((a) => a.name === S.asc)?.bg : null;
+      glPut(hub, ascBg ?? cls.bg, cls.bgX, cls.bgY, cls.bgHalf, cls.bgHalf);
+      const start = cls.startNode != null ? M.nodes.get(cls.startNode) : null;
+      if (start) glPut(active, "BGTreeActive", cls.bgX, cls.bgY, cls.activeHalf, cls.activeHalf, { rot: Math.PI / 2 + Math.atan2(start.y - cls.bgY, start.x - cls.bgX) });
+      glPut(ring, "BGTree", cls.bgX, cls.bgY, cls.ringHalf, cls.ringHalf);
+    }
+    const curAscId = M.classes.flatMap((c) => c.ascendancies).find((a) => a.name === S.asc)?.id ?? S.asc;
+    for (const c of M.ascOnHub ? [] : M.classes) {
+      for (const a of c.ascendancies) {
+        if (a.replaceBy && (a.replaceBy === curAscId || a.replaceBy === S.asc)) continue;
+        if (a.replace && a.name !== S.asc && a.id !== curAscId) continue;
+        glPut(ascs, a.bg, a.x, a.y, a.half, a.half, { alpha: a.name === S.asc ? 1 : 0.45 });
+      }
+    }
+    if (S.heat === null) {
+      const glow = list.layer();
+      for (const n of M.nodes.values()) {
+        if (n.hidden || n.kind === "classStart" || n.kind === "onlyImage") continue;
+        const ov = S.ovAny ? S.ov[String(n.id)] : undefined;
+        const effect = ov?.effect ?? n.effect;
+        if (!effect) continue;
+        let reach = n.size.effect;
+        if (ov?.effect) {
+          const r = A.rect(ov.effect);
+          if (!r) continue;
+          reach = r.ow * (M.poe1 ? 1.33 : 1);
+        } else if (reach <= 0) continue;
+        const lit = !!ov?.effect || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
+        const dimAsc = n.asc !== null && n.asc !== S.ascNodes;
+        glPut(glow, effect, n.x, n.y, reach, reach, { alpha: (lit ? 1 : 0.15) * (dimAsc ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1), lo: EFFECT_SCALE });
+      }
+    } else {
+      const heat = list.layer();
+      for (const n of M.nodes.values()) {
+        if (n.hidden || S.alloc.has(n.id) || S.granted.has(n.id)) continue;
+        const h = heatOf(n.id, S);
+        if (!h) continue;
+        const [r, g, b] = h.rgb.split(",").map((v) => Number(v) / 255);
+        heat.heat(n.x, n.y, n.kind === "mastery" ? n.size.base * 0.4 : n.size.overlay || n.size.base, h.k, [r, g, b, 1]);
+      }
+    }
+    const buckets: number[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => []);
+    M.edges.forEach((e, i) => {
+      const dim = (e.asc !== null && e.asc !== S.ascNodes) || otherSet(e.a, S) || otherSet(e.b, S);
+      buckets[EDGE_INDEX[edgeState(M.nodes.get(e.a)!, M.nodes.get(e.b)!, S)] * 2 + (dim ? 1 : 0)].push(i);
+    });
+    glEdges(list.layer(), buckets);
+    return list;
+  }
+
+  function glNodes(S: Scene): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    const [effects, ascs, icons, shades, frames, jewels, dotLayer] = Array.from({ length: 7 }, () => list.layer());
+    const shade = cssColor(M.poe1 ? OFF_SHADE.poe1 : OFF_SHADE.poe2);
+    for (const n of M.nodes.values()) {
+      if (n.hidden || n.kind === "classStart") continue;
+      if (n.kind === "onlyImage") {
+        if (n.effect) glPut(effects, n.effect, n.x, n.y, n.size.base, n.size.base, { alpha: 0.15, lo: EFFECT_SCALE });
+        continue;
+      }
+      if (n.kind === "ascStart") {
+        glPut(ascs, n.overlay?.unalloc ?? "AscendancyMiddle", n.x, n.y, n.size.overlay, n.size.overlay, { alpha: n.asc === S.ascNodes ? 1 : 0.5 });
+        continue;
+      }
+      const lit = S.alloc.has(n.id) || S.granted.has(n.id);
+      const st = nodeState(n, S);
+      const alpha = (n.asc !== null && n.asc !== S.ascNodes ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1);
+      if (n.kind === "socket") {
+        const size = n.size.base;
+        const cut = DOT_PX / size;
+        dotLayer.circle(n.x, n.y, glDot(size), cssColor(DOT_FILL[dotBucket(n, st)]), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, lo: cut });
+        const jewel = S.sockets.get(n.id);
+        if (jewel && lit) {
+          const art = jewelArt(assets, jewel, n.overlay?.alloc === "JewelSocketAltActive");
+          if (art) glRound(jewels, art, n.x, n.y, n.size.overlay, false, { alpha, lo: cut });
+        }
+        continue;
+      }
+      if (n.size.base > 0) {
+        const off = !lit && !(S.heat && heatOf(n.id, S));
+        const lo = ICON_PX / n.size.base;
+        glRound(icons, iconFor(n, S, lit), n.x, n.y, n.size.base, off, { alpha, lo });
+        if (off) shades.circle(n.x, n.y, { r: n.size.base, fill: true }, withAlpha(shade, alpha), lo);
+      }
+      const size = n.size.overlay;
+      if (size > 0) {
+        const cut = DOT_PX / size;
+        const tint = tintFor(n, S);
+        dotLayer.circle(n.x, n.y, glDot(size), cssColor(DOT_FILL[dotBucket(n, st, tint)]), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
+      }
+    }
+    return list;
+  }
+
+  function glHoverBelow(H: Hover): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    glEdges(
+      list.layer(),
+      H.edges.map((es) => es.map((e) => glEdgeId(M, e)).filter((i) => i >= 0)),
+    );
+    return list;
+  }
+
+  function glHoverNodes(S: Scene, H: Hover): DrawList {
+    const M = model!;
+    const list = new DrawList();
+    const [frames, deps, rings] = [list.layer(), list.layer(), list.layer()];
+    const B = H.base;
+    for (const id of H.hot) {
+      const n = M.nodes.get(id);
+      if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart") continue;
+      const st = nodeState(n, S);
+      const size = n.kind === "socket" ? n.size.base : n.size.overlay;
+      const tint = tintFor(n, S);
+      if ((st !== nodeState(n, B) || tint !== tintFor(n, B)) && size > 0) {
+        const alpha = n.asc !== null && n.asc !== S.ascNodes ? 0.6 : 1;
+        const cut = DOT_PX / size;
+        frames.circle(n.x, n.y, glDot(size), withAlpha(cssColor(DOT_FILL[dotBucket(n, st, tint)]), alpha), 0, cut);
+        glPut(frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
+      }
+      if (S.dep.has(n.id) && S.hover?.id !== n.id) deps.circle(n.x, n.y, { r: n.r, min: 3, fill: true }, cssColor("rgba(240,106,106,0.35)"));
+    }
+    if (H.socketSet) {
+      const c = cssColor(H.socketColor);
+      for (const id of H.socketSet) {
+        const n = M.nodes.get(id);
+        if (n) rings.circle(n.x, n.y, { r: Math.max(n.r, 30), pad: 5, wMin: 1.75 }, c);
+      }
+    }
+    return list;
+  }
+
+  // Until a sheet loads, or if it fails, the ring falls back to a plain stroke as on the canvas.
+  const glRingArt = (r: RingDraw) => {
+    if (!r.art) return false;
+    let ready = true;
+    for (const [name, half] of r.art.parts) {
+      if (half <= 0) continue;
+      const rect = assets?.rect(name);
+      if (!rect || !assets!.sheet(rect.file, 4)) ready = false;
+    }
+    return ready;
+  };
+  function glRings(rings: RingDraw[], t: number): DrawList {
+    const list = new DrawList();
+    const [art, lines] = [list.layer(), list.layer()];
+    for (const r of rings) {
+      if (glRingArt(r)) {
+        for (const [name, half, speed] of r.art!.parts) if (half > 0) glPut(art, name, r.x, r.y, half, half, { rot: speed * t });
+        continue;
+      }
+      const color = withAlpha(cssColor(r.color), r.alpha);
+      lines.circle(r.x, r.y, { r: r.rad.outer, wMin: r.width }, color);
+      if (r.rad.inner) lines.circle(r.x, r.y, { r: r.rad.inner, wMin: r.width }, color);
+    }
+    return list;
+  }
+  function glMarks(sets: MarkSet[]): DrawList {
+    const list = new DrawList();
+    const l = list.layer();
+    for (const m of sets) {
+      const color = cssColor(m.color);
+      for (const n of m.nodes) l.circle(n.x, n.y, { r: Math.max(n.r, 30), pad: m.pad, wMin: m.width, dash: m.dash }, color);
+    }
+    return list;
   }
 
   /** True while the jump pulse is still running. */
@@ -972,8 +1316,6 @@
   const DOT_PX = 3;
   // Below this radius an icon is too small to make out.
   const ICON_PX = 2;
-  // PoE2 ships no greyed icons, so PoB halves an unallocated one's colour; PoE1's are already grey.
-  const OFF_SHADE = { poe1: "rgba(0, 0, 0, 0.3)", poe2: "rgba(0, 0, 0, 0.5)" };
   // The average colour of PoB's frame art at a couple of pixels across, by
   // state and by node size, so a dot reads the same as the art it replaces.
   const DOT_FILL = ["#caa371", "#806650", "#454139", "#bc9b64", "#a0754d", "#716248", "#af000f", "#28a335"];
@@ -1284,7 +1626,7 @@
           if (frameName) A.draw(ctx, frameName, sx, sy, half, half);
           const jewel = S.sockets.get(n.id);
           if (jewel && lit) {
-            const art = socketArt(jewel.baseName, n.overlay?.alloc === "JewelSocketAltActive") ?? (jewel.title && A.has(jewel.title) ? jewel.title : jewel.baseName);
+            const art = jewelArt(A, jewel, n.overlay?.alloc === "JewelSocketAltActive");
             if (art) drawCircularAsset(ctx, A, art, sx, sy, n.size.overlay * scale);
           }
         }
@@ -1341,20 +1683,6 @@
       ctx.lineWidth = Math.max(list[2] * 0.5, 0.7);
       ctx.stroke();
     }
-  }
-
-  /** Keep square sprite sheets inside the circular node frame. */
-  function drawCircularAsset(ctx: CanvasRenderingContext2D, store: AssetStore, name: string, cx: number, cy: number, radius: number, disabled = false) {
-    if (store.rect(name, disabled)?.round) {
-      store.draw(ctx, name, cx, cy, radius, radius, disabled);
-      return;
-    }
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.clip();
-    store.draw(ctx, name, cx, cy, radius, radius, disabled);
-    ctx.restore();
   }
 
   // Only the hover highlight changes as the pointer moves, so it is painted
@@ -1470,58 +1798,166 @@
     }
   }
 
-  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
-  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+  interface MarkSet {
+    nodes: TNode[];
+    pad: number;
+    width: number;
+    color: string;
+    dash: boolean;
+  }
+
+  function markPlan(S: Scene): MarkSet[] {
     const M = model;
-    if (!M) return;
-    const { tx, ty, inView } = viewMath(V);
-    const rings = (ids: Iterable<number>, pad: number, skip?: Set<number>) => {
-      const out: [number, number, number][] = [];
+    const sets: MarkSet[] = [];
+    if (!M) return sets;
+    const add = (ids: Iterable<number>, pad: number, width: number, color: string, skip?: Set<number>, dash = false) => {
+      const nodes: TNode[] = [];
       for (const id of ids) {
         if (skip?.has(id)) continue;
         const n = M.nodes.get(id);
-        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart" || !inView(n.x, n.y, nodeReach(n))) continue;
-        out.push([tx(n.x), ty(n.y), Math.max(n.r, 30) * scale + pad]);
+        if (!n || n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart") continue;
+        nodes.push(n);
       }
-      return out;
+      if (nodes.length) sets.push({ nodes, pad, width, color, dash });
     };
-    const stroke = (list: [number, number, number][], color: string, width: number) => {
-      if (!list.length) return;
-      ctx.beginPath();
-      for (const [x, y, r] of list) {
-        ctx.moveTo(x + r, y);
-        ctx.arc(x, y, r, 0, Math.PI * 2);
-      }
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    };
+    add(S.granted.keys(), 3, 1.25, palette.edgeAlloc, undefined, true);
+    add(S.match, 6, 1.5, palette.search);
+    if (S.cmp) {
+      add(S.cmp, 4, 2, "#67d38a", S.alloc);
+      add(S.alloc, 4, 2, "#f06a6a", S.cmp);
+    }
+    return sets;
+  }
+
+  // Painted live: in a tile magnified as a zoom stand-in, their pixel offsets and widths would grow with it.
+  function drawMarks(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const { tx, ty, inView } = viewMath(V);
     ctx.save();
     ctx.lineCap = "butt";
-    ctx.strokeStyle = palette.edgeAlloc;
-    ctx.lineWidth = 1.25;
-    for (const [x, y, r] of rings(S.granted.keys(), 3)) {
-      const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
-      ctx.setLineDash([dash, dash]);
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.setLineDash([]);
-    stroke(rings(S.match, 6), palette.search, 1.5);
-    if (S.cmp) {
-      stroke(rings(S.cmp, 4, S.alloc), "#67d38a", 2);
-      stroke(rings(S.alloc, 4, S.cmp), "#f06a6a", 2);
+    for (const m of markPlan(S)) {
+      ctx.strokeStyle = m.color;
+      ctx.lineWidth = m.width;
+      if (!m.dash) ctx.beginPath();
+      for (const n of m.nodes) {
+        if (!inView(n.x, n.y, nodeReach(n))) continue;
+        const x = tx(n.x);
+        const y = ty(n.y);
+        const r = Math.max(n.r, 30) * scale + m.pad;
+        if (m.dash) {
+          const dash = (Math.PI * r) / Math.max(4, Math.round((Math.PI * r) / 3));
+          ctx.setLineDash([dash, dash]);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+        }
+      }
+      if (m.dash) ctx.setLineDash([]);
+      else ctx.stroke();
     }
     ctx.restore();
   }
 
-  function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
-    const { tx, ty, toScreen, inView } = viewMath(V);
+  type RingPart = [name: string, half: number, speed: number];
+  interface RingDraw {
+    x: number;
+    y: number;
+    rad: JewelRadius;
+    art: { id: string; parts: RingPart[] } | null;
+    color: string;
+    alpha: number;
+    width: number;
+  }
+
+  // The rings turn at PoB's rate (DrawImageRotated: angle × ms × 0.00003).
+  // They hold still while the view moves, so a pan reuses their art.
+  function ringAngle(): number {
+    if (animate && !drag?.moved && !zooming) ringTime = performance.now() * 0.00003;
+    return animate ? ringTime : 0;
+  }
+
+  function ringPlan(S: Scene): RingDraw[] {
     const A = assets;
-    if (!model) return;
     const M = model;
+    const rings: RingDraw[] = [];
+    if (!M || !S.radii.length) return rings;
     // --- jewel radius rings ---
+    // From Nothing and Impossible Escape put their ring on the keystones they
+    // name, not on their socket (PassiveTreeView.drawJewelRadius). Null means
+    // an ordinary jewel, or one whose keystones this tree does not carry, and
+    // either way the ring falls back to the socket.
+    const keystoneCenters = (j: SocketedJewel): { x: number; y: number }[] | null => {
+      if (!j.radiusKeystones?.length) return null;
+      const out: { x: number; y: number }[] = [];
+      for (const kid of j.radiusKeystones) {
+        const k = M.nodes.get(kid);
+        if (k) out.push({ x: k.x, y: k.y });
+      }
+      return out.length ? out : null;
+    };
+    // Their inner edge is a fixed 150 tree units, without the 1.06 stretch
+    // every other jewel's inner ring gets.
+    const KEYSTONE_INNER = 150;
+    // Allocated S.sockets with a jewel show their radius persistently: PoB's
+    // shaded rings, or a timeless jewel's own pair, turning slowly against
+    // each other.
+    for (const [nodeId, j] of S.sockets) {
+      if (!j.radiusIndex || !S.alloc.has(nodeId) || S.hover?.id === nodeId) continue;
+      const rad = S.radii[j.radiusIndex - 1];
+      if (!rad) continue;
+      let centers = keystoneCenters(j);
+      const onKeystone = centers !== null;
+      if (!centers) {
+        const n = M.nodes.get(nodeId);
+        if (!n) continue;
+        centers = [n];
+      }
+      const inner = onKeystone ? KEYSTONE_INNER : rad.inner * 1.06;
+      const radius = onKeystone ? { ...rad, inner: KEYSTONE_INNER } : rad;
+      const art = timelessRings(j, A);
+      const outer = rad.outer;
+      const parts: RingPart[] | null = art
+        ? [
+            [art[0], outer, -0.7],
+            [art[1], outer, 0.7],
+          ]
+        : A?.has("ShadedOuterRing")
+          ? [
+              ["ShadedOuterRing", outer, -0.7],
+              ["ShadedOuterRingFlipped", outer, 0.7],
+              ["ShadedInnerRing", inner, -0.7],
+              ["ShadedInnerRingFlipped", inner, 0.7],
+            ]
+          : null;
+      for (const c of centers) rings.push({ x: c.x, y: c.y, rad: radius, art: parts && { id: `${nodeId}:${c.x}:${c.y}`, parts }, color: "#e6e6ea", alpha: 0.25, width: 1 });
+    }
+    // Hovered socket: the socketed jewel's radius, or every radius when empty.
+    if (S.hover?.kind === "socket") {
+      const socketed = S.sockets.get(S.hover.id);
+      const own = socketed?.radiusIndex ? S.radii[socketed.radiusIndex - 1] : null;
+      if (own) {
+        const keystones = keystoneCenters(socketed!);
+        const centers = keystones ?? [{ x: S.hover.x, y: S.hover.y }];
+        const rad = keystones ? { ...own, inner: KEYSTONE_INNER } : own;
+        for (const c of centers) rings.push({ x: c.x, y: c.y, rad, art: null, color: pobColor(own.color), alpha: 0.9, width: 1.5 });
+      } else {
+        const variable = socketed?.radiusLabel === "Variable";
+        for (const r of S.radii) {
+          if (variable ? r.inner === 0 : r.inner !== 0) continue;
+          rings.push({ x: S.hover.x, y: S.hover.y, rad: r, art: null, color: pobColor(r.color), alpha: 0.8, width: 1.25 });
+        }
+      }
+    }
+    return rings;
+  }
+
+  function drawRings(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const { tx, ty, inView } = viewMath(V);
+    const A = assets;
+    const t = ringAngle();
+    const rings = ringPlan(S);
     const ring = (x: number, y: number, rad: JewelRadius, color: string, alpha: number, width: number) => {
       ctx.beginPath();
       ctx.arc(x, y, rad.outer * scale, 0, Math.PI * 2);
@@ -1535,200 +1971,59 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
     };
-    if (S.radii.length) {
-      // Allocated S.sockets with a jewel show their radius persistently: PoB's
-      // shaded rings, or a timeless jewel's own pair, turning slowly against
-      // each other (DrawImageRotated: angle × ms × 0.00003).
-      // They hold still while the view moves, so a pan reuses their cached art.
-      if (animate && !drag?.moved && !zooming) ringTime = performance.now() * 0.00003;
-      const t = animate ? ringTime : 0;
-      const spin = (name: string, sx: number, sy: number, half: number, speed: number) => {
-        if (!A || half <= 0) return false;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.rotate(speed * t);
-        const ok = A.draw(ctx, name, 0, 0, half, half);
-        ctx.restore();
+    const spin = (name: string, sx: number, sy: number, half: number, speed: number) => {
+      if (!A || half <= 0) return false;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.rotate(speed * t);
+      const ok = A.draw(ctx, name, 0, 0, half, half);
+      ctx.restore();
+      return ok;
+    };
+    const spinSet = (id: string, parts: RingPart[], sx: number, sy: number, outer: number) => {
+      if (!A || outer <= 0) return false;
+      const size = Math.ceil(outer * 2 * dpr) + 2;
+      if (size > 1600) {
+        let ok = false;
+        for (const [name, half, speed] of parts) ok = spin(name, sx, sy, half, speed) || ok;
         return ok;
-      };
-      const spinSet = (id: string, parts: [string, number, number][], sx: number, sy: number, outer: number) => {
-        if (!A || outer <= 0) return false;
-        const size = Math.ceil(outer * 2 * dpr) + 2;
-        if (size > 1600) {
-          let ok = false;
-          for (const [name, half, speed] of parts) ok = spin(name, sx, sy, half, speed) || ok;
-          return ok;
-        }
-        const key = `${parts.map((p) => `${p[0]}:${p[1]}`).join("|")}:${t}:${assetsGen}:${dpr}`;
-        let entry = ringCache.get(id);
-        if (!entry || entry.key !== key) {
-          const c = entry?.canvas ?? document.createElement("canvas");
-          if (c.width !== size) {
-            c.width = size;
-            c.height = size;
-          }
-          const rc = c.getContext("2d")!;
-          rc.setTransform(1, 0, 0, 1, 0, 0);
-          rc.clearRect(0, 0, size, size);
-          rc.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
-          let ok = true;
-          for (const [name, half, speed] of parts) {
-            rc.save();
-            rc.rotate(speed * t);
-            ok = A.draw(rc, name, 0, 0, half, half) && ok;
-            rc.restore();
-          }
-          entry = { canvas: c, key: ok ? key : "" };
-          ringCache.set(id, entry);
-        }
-        ctx.drawImage(entry.canvas, sx - size / 2 / dpr, sy - size / 2 / dpr, size / dpr, size / dpr);
-        return entry.key !== "";
-      };
-      // From Nothing and Impossible Escape put their ring on the keystones they
-      // name, not on their socket (PassiveTreeView.drawJewelRadius). Null means
-      // an ordinary jewel, or one whose keystones this tree does not carry, and
-      // either way the ring falls back to the socket.
-      const keystoneCenters = (j: SocketedJewel): { x: number; y: number }[] | null => {
-        if (!j.radiusKeystones?.length) return null;
-        const out: { x: number; y: number }[] = [];
-        for (const kid of j.radiusKeystones) {
-          const k = M.nodes.get(kid);
-          if (k) out.push({ x: k.x, y: k.y });
-        }
-        return out.length ? out : null;
-      };
-      // Their inner edge is a fixed 150 tree units, without the 1.06 stretch
-      // every other jewel's inner ring gets.
-      const KEYSTONE_INNER = 150;
-      for (const [nodeId, j] of S.sockets) {
-        if (!j.radiusIndex || !S.alloc.has(nodeId) || S.hover?.id === nodeId) continue;
-        const rad = S.radii[j.radiusIndex - 1];
-        if (!rad) continue;
-        let centers = keystoneCenters(j);
-        const onKeystone = centers !== null;
-        if (!centers) {
-          const n = model.nodes.get(nodeId);
-          if (!n) continue;
-          centers = [n];
-        }
-        const inner = (onKeystone ? KEYSTONE_INNER : rad.inner * 1.06) * scale;
-        const radius = onKeystone ? { ...rad, inner: KEYSTONE_INNER } : rad;
-        const rings = timelessRings(j);
-        for (const c of centers) {
-          if (!inView(c.x, c.y, rad.outer)) continue;
-          const sx = tx(c.x);
-          const sy = ty(c.y);
-          const outer = rad.outer * scale;
-          const parts: [string, number, number][] | null = rings
-            ? [
-                [rings[0], outer, -0.7],
-                [rings[1], outer, 0.7],
-              ]
-            : A?.has("ShadedOuterRing")
-              ? [
-                  ["ShadedOuterRing", outer, -0.7],
-                  ["ShadedOuterRingFlipped", outer, 0.7],
-                  ["ShadedInnerRing", inner, -0.7],
-                  ["ShadedInnerRingFlipped", inner, 0.7],
-                ]
-              : null;
-          const drew = parts ? spinSet(`${nodeId}:${c.x}:${c.y}`, parts, sx, sy, outer) : false;
-          if (drew) spinning = true;
-          else ring(sx, sy, radius, "#e6e6ea", 0.25, 1);
-        }
       }
-      // Hovered socket: the socketed jewel's radius, or every radius when empty.
-      if (S.hover?.kind === "socket") {
-        const socketed = S.sockets.get(S.hover.id);
-        const own = socketed?.radiusIndex ? S.radii[socketed.radiusIndex - 1] : null;
-        if (own) {
-          const keystones = keystoneCenters(socketed!);
-          const centers = keystones ?? [{ x: S.hover.x, y: S.hover.y }];
-          const rad = keystones ? { ...own, inner: KEYSTONE_INNER } : own;
-          for (const c of centers) {
-            const [cx, cy] = toScreen(c.x, c.y);
-            ring(cx, cy, rad, pobColor(own.color), 0.9, 1.5);
-          }
-        } else {
-          const [sx, sy] = toScreen(S.hover.x, S.hover.y);
-          const variable = socketed?.radiusLabel === "Variable";
-          for (const r of S.radii) {
-            if (variable ? r.inner === 0 : r.inner !== 0) continue;
-            ring(sx, sy, r, pobColor(r.color), 0.8, 1.25);
-          }
+      const key = `${parts.map((p) => `${p[0]}:${p[1]}`).join("|")}:${t}:${assetsGen}:${dpr}`;
+      let entry = ringCache.get(id);
+      if (!entry || entry.key !== key) {
+        const c = entry?.canvas ?? document.createElement("canvas");
+        if (c.width !== size) {
+          c.width = size;
+          c.height = size;
         }
+        const rc = c.getContext("2d")!;
+        rc.setTransform(1, 0, 0, 1, 0, 0);
+        rc.clearRect(0, 0, size, size);
+        rc.setTransform(dpr, 0, 0, dpr, size / 2, size / 2);
+        let ok = true;
+        for (const [name, half, speed] of parts) {
+          rc.save();
+          rc.rotate(speed * t);
+          ok = A.draw(rc, name, 0, 0, half, half) && ok;
+          rc.restore();
+        }
+        entry = { canvas: c, key: ok ? key : "" };
+        ringCache.set(id, entry);
       }
+      ctx.drawImage(entry.canvas, sx - size / 2 / dpr, sy - size / 2 / dpr, size / dpr, size / dpr);
+      return entry.key !== "";
+    };
+    for (const r of rings) {
+      if (!inView(r.x, r.y, r.rad.outer)) continue;
+      const sx = tx(r.x);
+      const sy = ty(r.y);
+      const drew = r.art ? spinSet(r.art.id, r.art.parts.map(([name, half, speed]): RingPart => [name, half * scale, speed]), sx, sy, r.rad.outer * scale) : false;
+      if (drew) spinning = true;
+      else ring(sx, sy, r.rad, r.color, r.alpha, r.width);
     }
   }
 
-  /** PoB's GetJewelSocketOverlay: the art a socketed jewel puts in its socket, by base. */
-  function socketArt(base: string | null, expansion: boolean): string | null {
-    if (!base) return null;
-    const alt = expansion ? "Alt" : "";
-    switch (base) {
-      case "Crimson Jewel":
-        return `JewelSocketActiveRed${alt}`;
-      case "Viridian Jewel":
-        return `JewelSocketActiveGreen${alt}`;
-      case "Cobalt Jewel":
-        return `JewelSocketActiveBlue${alt}`;
-      case "Prismatic Jewel":
-        return `JewelSocketActivePrismatic${alt}`;
-      case "Timeless Jewel":
-        return `JewelSocketActiveLegion${alt}`;
-      case "Large Cluster Jewel":
-        return "JewelSocketActiveAltPurple";
-      case "Medium Cluster Jewel":
-        return "JewelSocketActiveAltBlue";
-      case "Small Cluster Jewel":
-        return "JewelSocketActiveAltRed";
-      case "Ursine Charm":
-        return "CharmSocketActiveStr";
-      case "Corvine Charm":
-        return "CharmSocketActiveInt";
-      case "Lupine Charm":
-        return "CharmSocketActiveDex";
-    }
-    if (base.endsWith("Eye Jewel")) return `JewelSocketActiveAbyss${alt}`;
-    return null;
-  }
-
-  /** A timeless jewel's legion when PoB did not say: PoE1's titles are fixed per legion. */
-  function conquerorOf(title: string | null): string | null {
-    if (!title) return null;
-    if (title.startsWith("Glorious Vanity")) return "vaal";
-    if (title.startsWith("Lethal Pride")) return "karui";
-    if (title.startsWith("Brutal Restraint")) return "maraketh";
-    if (title.startsWith("Militant Faith")) return "templar";
-    if (title.startsWith("Elegant Hubris")) return "eternal";
-    if (title.startsWith("Heroic Tragedy")) return "kalguur";
-    return null;
-  }
-
-  /** The ring pair a timeless-style jewel draws instead of the shaded rings, in either game's asset naming. */
-  function timelessRings(j: SocketedJewel): [string, string] | null {
-    const c = j.conqueror ?? conquerorOf(j.title);
-    if (!c || !assets) return null;
-    const A = assets;
-    const poe1: Record<string, string> = { vaal: "Vaal", karui: "Karui", maraketh: "Maraketh", templar: "Templar", eternal: "EternalEmpire", kalguur: "Kalguuran" };
-    const p1 = poe1[c];
-    if (p1 && A.has(`${p1}JewelCircle1`)) return [`${p1}JewelCircle1`, `${p1}JewelCircle2`];
-    const dir = "art/textures/interface/2d/2dart/uiimages/ingame/";
-    if (c.startsWith("abyss")) {
-      const one = `${dir}abyss/abysspassiveskillscreenjewelcircle1.dds`;
-      return A.has(one) ? [one, one] : null;
-    }
-    for (const p2 of [c, c === "kalguur" ? "kalguuran" : c === "eternal" ? "eternalempire" : c]) {
-      const one = `${dir}passiveskillscreen${p2}jewelcircle1.dds`;
-      if (A.has(one)) return [one, `${dir}passiveskillscreen${p2}jewelcircle2.dds`];
-    }
-    return null;
-  }
-
-  function pobColor(code: string): string {
-    const hit = /\^x([0-9a-fA-F]{6})/.exec(code);
-    return hit ? `#${hit[1]}` : palette.search;
-  }
+  const pobColor = (code: string) => colorOf(code, palette.search);
 
   function drawFallback(ctx: CanvasRenderingContext2D, n: TNode, sx: number, sy: number, isAlloc: boolean, onPath: boolean, isHover: boolean) {
     const r = Math.max((n.size.overlay || n.size.base || 30) * 0.5 * scale, 1.2);
@@ -1760,6 +2055,12 @@
     canvas.height = Math.floor(h * dpr);
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
+    if (glCanvas && gl) {
+      glCanvas.width = canvas.width;
+      glCanvas.height = canvas.height;
+      glCanvas.style.width = `${w}px`;
+      glCanvas.style.height = `${h}px`;
+    }
     invalidate();
   }
 
@@ -1795,6 +2096,16 @@
     focusAscendancy();
   });
 
+  function openAscPicker() {
+    ascBefore = currentAsc;
+    ascOpen = true;
+  }
+
+  function closeAscPicker() {
+    ascOpen = false;
+    if (currentAsc && currentAsc !== ascBefore) focusAscendancy();
+  }
+
   function fitAll() {
     if (!model) return;
     const b = model.bounds;
@@ -1820,16 +2131,17 @@
     const sy = e.clientY - rect.top;
     const [wx, wy] = toWorld(sx, sy);
     const factor = Math.exp(-e.deltaY * 0.0015);
-    scale = Math.min(1.2, Math.max(0.012, scale * factor));
+    scale = snapScale(Math.min(1.2, Math.max(0.012, scale * factor)));
     cx = wx - (sx - w / 2) / scale;
     cy = wy - (sy - h / 2) / scale;
+    zoomAt = [wx, wy];
     zooming = true;
     if (zoomTimer) clearTimeout(zoomTimer);
     zoomTimer = window.setTimeout(() => {
       zoomTimer = 0;
       zooming = false;
       invalidate();
-    }, 120);
+    }, 80);
     invalidate();
   }
 
@@ -1839,6 +2151,7 @@
     tattooMenu = null;
     if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
     canvas!.setPointerCapture(e.pointerId);
+    zoomAt = null;
     drag = { sx: e.clientX, sy: e.clientY, cx0: cx, cy0: cy, moved: false, button: e.button };
   }
 
@@ -1935,7 +2248,7 @@
             hoverPath = new Set(r.blocked ? [] : r.path);
             hoverDep = new Set(r.blocked ? [] : r.depends);
             hoverCost = r.cost ?? null;
-            hoverBlocked = r.blocked;
+            hoverBlocked = r.blocked ? treeBlockedText(r.blocked) : null;
             invalidate();
           }
         } catch {
@@ -2037,7 +2350,7 @@
     hoverPath = new Set();
     hoverDep = new Set();
     const r = await build.clickNode(n.id, { weaponSet: wsMode });
-    if (r?.blocked) build.say(r.blocked);
+    if (r?.blocked) build.say(treeBlockedText(r.blocked));
     else if (r?.needsAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
     else if (r?.needsMastery) masteryMenu = { id: n.id, name: r.name ?? n.name, x: mouse.x, y: mouse.y, effects: r.effects ?? [], selected: r.selected ?? null };
     else if (r?.needsConfirm === "class_change") classConfirm = { id: n.id, className: r.className ?? "?", ascendClassName: r.ascendClassName ?? null };
@@ -2071,28 +2384,30 @@
   }
 
   function zoomBy(factor: number) {
-    scale = Math.min(1.2, Math.max(0.012, scale * factor));
+    scale = snapScale(Math.min(1.2, Math.max(0.012, scale * factor)));
+    zoomAt = null;
     invalidate();
   }
 
   function onKey(e: KeyboardEvent) {
+    if (ascOpen) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
     const key = shortcutKey(e);
-    if (key === "+" || key === "=" || key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
+    if (key === "Escape" && pins.length) pins = [];
+    else if (key === "Escape" && focusNode !== null) clearFocus();
+    else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
+    else if (key === "f" && modKey(e)) searchEl?.focus();
+    else if (e.ctrlKey || e.metaKey || e.altKey) return;
+    else if (key === "+" || key === "=" || key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
     else if (key === "-" || key === "PageDown") zoomBy(e.shiftKey ? 1 / 2.2 : 1 / 1.3);
     else if (key === "Home" || key === "h") focusClass();
     else if (key === "a") focusAscendancy();
     else if (key === "p") powerOn = !powerOn;
     else if (key === "r" && powerOn) showReport = !showReport;
-    else if (key === "Escape" && pins.length) pins = [];
-    else if (key === "Escape" && focusNode !== null) clearFocus();
-    else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
-    else if (key === "f" && !e.ctrlKey && !e.metaKey) fitAll();
-    else if (key === "/" || (key === "f" && modKey(e))) {
-      e.preventDefault();
-      searchEl?.focus();
-    } else return;
+    else if (key === "f") fitAll();
+    else if (key === "/") searchEl?.focus();
+    else return;
     e.preventDefault();
   }
 
@@ -2177,7 +2492,9 @@
 
   $effect(() => {
     const q = search.trim().toLowerCase();
-    if (!model || q.length < 2) {
+    const minLen = /[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2;
+    const loc = gameLocale.active;
+    if (!model || q.length < minLen) {
       matches = new Set();
       invalidate();
       return;
@@ -2185,7 +2502,13 @@
     const s = new Set<number>();
     for (const n of model.nodes.values()) {
       if (n.hidden || n.r <= 0) continue;
-      if (n.name.toLowerCase().includes(q) || n.stats.some((t) => t.toLowerCase().includes(q))) s.add(n.id);
+      if (
+        n.name.toLowerCase().includes(q) ||
+        n.stats.some((t) => t.toLowerCase().includes(q)) ||
+        (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
+      ) {
+        s.add(n.id);
+      }
     }
     matches = s;
     invalidate();
@@ -2233,11 +2556,22 @@
     }
     (async () => {
       try {
-        const [tree, radii, pstats] = await Promise.all([
-          loadTree(v),
-          engine.jewelRadii().catch(() => ({ radii: [] as JewelRadius[] })),
-          engine.powerStats().catch(() => ({ stats: [] as PowerStat[] })),
-        ]);
+        engine
+          .jewelRadii()
+          .then((r) => {
+            if (v !== loadedVersion) return;
+            jewelRadii = r.radii;
+            invalidate();
+          })
+          .catch(() => {});
+        engine
+          .powerStats()
+          .then((r) => {
+            if (v !== loadedVersion) return;
+            powerStats = r.stats;
+          })
+          .catch(() => {});
+        const tree = await loadTree(v);
         if (v !== loadedVersion) return;
         const store = tree.assets;
         if (assets && assets !== store) assets.onReady = () => {};
@@ -2252,11 +2586,6 @@
         deriveModel();
         assets = store;
         assetsMissing = !store;
-        jewelRadii = radii.radii;
-        powerStats = pstats.stats;
-        if (store) {
-          for (const n of ["BGTree", "BGTreeActive", "AscendancyMiddle"]) store.prefetch(n);
-        }
         loadError = null;
         resize();
         const cam = resumeCamera ? recall<TreeCamera>("tree:camera", buildScope()) : undefined;
@@ -2323,6 +2652,7 @@
       if (spinTimer) clearTimeout(spinTimer);
       if (zoomTimer) clearTimeout(zoomTimer);
       if (assets) assets.onReady = () => {};
+      gl?.destroy();
     };
   });
 </script>
@@ -2343,7 +2673,7 @@
       {:else}
         <select class="select spec" value={activeSpec?.index ?? 1} onchange={onSpecChange} disabled={build.busy > 0} title={m.tree_spec_title()}>
           {#each build.specs as s}
-            <option value={s.index}>{stripPobText(s.title)} · {s.allocatedNodeCount}</option>
+            <option value={s.index}>{stripPobText(s.title)} ({s.allocatedNodeCount})</option>
           {/each}
         </select>
       {/if}
@@ -2376,6 +2706,10 @@
     {#if build.info}
       {@const pts = build.info.points}
       <div class="group pts num" title={pts.requiredLevelText ?? ""}>
+        <button class="select ascpick" class:none={!currentAsc} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
+          {#if currentAsc}<span style:color={ascColour}>{currentAsc}</span>{:else}{m.tree_asc_choose()}{/if}
+        </button>
+        <span class="vr"></span>
         <label class="lvl">
           <span class="dim">{m.tree_level_short()}</span>
           <input
@@ -2391,13 +2725,13 @@
         <button
           class="btn sm ghost lvlauto"
           class:on={build.info.levelAuto}
+          aria-pressed={build.info.levelAuto}
           title={build.info.levelAuto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
           onclick={() => build.setLevelAuto(!build.info?.levelAuto)}>{m.sidebar_level_auto()}</button
         >
         <span class="vr"></span>
         <span class:over={pts.used > pts.max}>{pts.used}<span class="dim">/{pts.max}</span></span>
-        <span class="dim">·</span>
-        <span class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
+        <span class="ascpts" class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
         <span class="dim">{m.tree_points_asc()}</span>
       </div>
     {/if}
@@ -2408,7 +2742,7 @@
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
       <button class="btn sm ghost" onclick={focusClass} title={m.tree_class_title()}>{m.tree_class()}</button>
-      <button class="btn sm ghost" onclick={focusAscendancy} disabled={!currentAsc} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
+      <button class="btn sm ghost" onclick={currentAsc ? focusAscendancy : openAscPicker} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
       <button class="btn sm ghost icon" onclick={() => build.undo()} title={m.tree_undo_title()} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
@@ -2464,16 +2798,20 @@
     </button>
   </div>
   <div class="tree scope-dark" bind:this={wrap}>
-    <canvas
-      bind:this={canvas}
-      class:panning
-      onwheel={onWheel}
-      onpointerdown={onPointerDown}
-      onpointermove={onPointerMove}
-      onpointerup={onPointerUp}
-      onpointerleave={onLeave}
-      oncontextmenu={(e) => e.preventDefault()}
-    ></canvas>
+    <!-- A lost WebGL context cannot be revived and an opaque 2D one would hide it, so a switch takes fresh canvases. -->
+    {#key ui.treeGpu}
+      <canvas class="gl" class:off={!glActive} bind:this={glCanvas} aria-hidden="true"></canvas>
+      <canvas
+        bind:this={canvas}
+        class:panning
+        onwheel={onWheel}
+        onpointerdown={onPointerDown}
+        onpointermove={onPointerMove}
+        onpointerup={onPointerUp}
+        onpointerleave={onLeave}
+        oncontextmenu={(e) => e.preventDefault()}
+      ></canvas>
+    {/key}
   
   
     {#if wsMode > 0}
@@ -2489,7 +2827,7 @@
     {/if}
 
     {#if assetsMissing}
-      <div class="notice">{m.tree_assets_missing_before()} <span class="mono">bun run sync</span>{m.tree_assets_missing_after()}</div>
+      <div class="notice">{#if import.meta.env.DEV}{m.tree_assets_missing_before()} <span class="mono">bun run sync</span>{m.tree_assets_missing_after()}{:else}{m.tree_assets_missing()}{/if}</div>
     {/if}
   
     {#if build.meta && build.tree && build.tree.treeVersion !== build.meta.latestTreeVersion}
@@ -2555,7 +2893,7 @@
   
     {#if masteryMenu}
       <div class="menu mastery" style:left={`${Math.min(masteryMenu.x, w - 360)}px`} style:top={`${Math.min(masteryMenu.y, h - 40 * (masteryMenu.effects.length + 2))}px`}>
-        <div class="label">{masteryMenu.name}</div>
+        <div class="label">{gameLocale.passive(masteryMenu.name)}</div>
         {#each masteryMenu.effects as e (e.effect)}
           <button
             class="mi effect"
@@ -2564,7 +2902,7 @@
             title={e.takenBy != null && e.takenBy !== masteryMenu.id ? m.tree_mastery_taken() : ""}
             onclick={() => pickMastery(e.effect)}
           >
-            {#each e.stats as s}<span>{s}</span>{/each}
+            {#each e.stats as s}<span>{gameLocale.statLine(s)}</span>{/each}
             {#if e.effect === compareMasteries.get(masteryMenu.id)}<span class="cmptag">{m.tree_compare_effect_tag()}</span>{/if}
           </button>
         {/each}
@@ -2575,7 +2913,7 @@
     {#if tattooMenu}
       <div class="menu mastery" style:left={`${Math.min(tattooMenu.x, w - 380)}px`} style:top={`${Math.min(tattooMenu.y, Math.max(h - 320, 10))}px`}>
         <div class="label">
-          {tattooMenu.info.nodeName}
+          {gameLocale.passive(tattooMenu.info.nodeName)}
           <span class="dim num">{tattooMenu.info.count}/{tattooMenu.info.limit}</span>
         </div>
         <label class="mi chk">
@@ -2594,8 +2932,8 @@
         <div class="tatlist scroll-hint" {@attach scrollHint}>
           {#each tattooMenu.info.options as t (t.id)}
             <button class="mi effect" class:on={t.name === tattooMenu.info.applied?.name} onclick={() => pickTattoo(t.id)}>
-              <span class="tatname">{t.name}</span>
-              {#each t.stats as s}<span class="dim small">{s}</span>{/each}
+              <span class="tatname">{gameLocale.base(t.name)}</span>
+              {#each t.stats as s}<span class="dim small">{gameLocale.statLine(s)}</span>{/each}
             </button>
           {/each}
         </div>
@@ -2614,7 +2952,7 @@
       <div class="modal">
         <div class="panel dialog">
           <div class="label">{m.tree_class_change()}</div>
-          <p>{m.tree_class_change_body({ ascendancy: classConfirm.ascendClassName ?? classConfirm.className, className: classConfirm.className })}</p>
+          <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
           <div class="actions">
             <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
             <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
@@ -2656,19 +2994,13 @@
       >
         {#snippet foot()}
           {@const node = hover!}
-          {#if allocated.has(node.id)}
-            {@const set = weaponSets.get(node.id)}
-            <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{set ? m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" }) : m.tree_allocated()}</span>
-            {#if !hoverBlocked}
-              <span class="dim">{hoverDep.size > 1 ? m.tree_click_removes({ count: hoverDep.size }) : m.tree_click_to_remove()}{node.isAttribute ? m.tree_right_click_switch() : node.kind === "mastery" ? m.tree_right_click_effect() : ""}</span>
-            {/if}
-          {:else if hoverCost != null}
+          {@const set = allocated.has(node.id) ? weaponSets.get(node.id) : undefined}
+          {#if set}
+            <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" })}</span>
+          {:else if !allocated.has(node.id) && hoverCost != null}
             <span>{m.tree_point_cost({ count: hoverCost })}</span>
-            {#if !hoverBlocked}
-              <span class="dim">{shiftDown && trace.length ? m.tree_tracing() : node.kind === "mastery" ? m.tree_choose_effect() : m.tree_click_allocate()}</span>
-            {/if}
-          {:else if !hoverBlocked}
-            <span class="dim">…</span>
+          {:else}
+            <span></span>
           {/if}
         {/snippet}
       </NodeTooltip>
@@ -2678,7 +3010,7 @@
       {/if}
     {/if}
     {#if keywords}
-      {@const all = keywords.keywords}
+      {@const all = (gameLocale.keywords(keywords) ?? keywords).keywords}
       {#each pins as p (p.key)}
         <KeywordPopup
           keyword={all[p.id]}
@@ -2704,6 +3036,7 @@
       {/each}
     {/if}
   </div>
+  {#if ascOpen}<CharacterDialog mode="ascendancy" onclose={closeAscPicker} />{/if}
 </div>
 
 <style>
@@ -2721,9 +3054,18 @@
     background: var(--bg-0);
   }
   canvas {
+    position: relative;
     display: block;
     cursor: var(--cursor-arrow, default);
     touch-action: none;
+  }
+  canvas.gl {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  canvas.gl.off {
+    display: none;
   }
   canvas.panning {
     cursor: grabbing;
@@ -2745,8 +3087,11 @@
   }
   .group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px 6px;
+    min-width: 0;
+    max-width: 100%;
   }
   .dock {
     position: absolute;
@@ -2768,19 +3113,24 @@
   }
   .search {
     width: 220px;
+    max-width: 100%;
     height: 24px;
   }
   .hinted {
     position: relative;
     display: flex;
+    min-width: 0;
+    max-width: 100%;
   }
   .spec {
     width: 220px;
+    max-width: 100%;
     height: 24px;
     font-size: var(--fs-xs);
   }
   .url {
     width: 420px;
+    max-width: 100%;
     height: 24px;
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);
@@ -2830,7 +3180,7 @@
     background: color-mix(in oklab, var(--ok) 22%, var(--bg-1));
   }
   .seg .rn {
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-weight: 600;
   }
   .seg .num {
@@ -2850,6 +3200,23 @@
     font-size: var(--fs-xs);
     color: var(--fg-0);
   }
+  .ascpick {
+    height: 22px;
+    max-width: 180px;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ascpick:hover {
+    border-color: var(--line-2);
+  }
+  .ascpick.none {
+    font-weight: 400;
+    color: var(--fg-1);
+  }
   .lvl {
     display: inline-flex;
     align-items: center;
@@ -2866,10 +3233,11 @@
     display: none;
   }
   .lvlauto {
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+  }
+  .ascpts {
+    margin-left: 8px;
   }
   .lvlauto.on {
     color: var(--ok);
@@ -2892,13 +3260,12 @@
     font-size: var(--fs-xs);
     color: var(--fg-1);
     background: color-mix(in srgb, var(--bg-1) 90%, transparent);
-    border: 1px solid var(--line-1);
-    border-left: 2px solid var(--bad);
+    border: 1px solid color-mix(in oklab, var(--bad) 55%, var(--line-1));
     border-radius: var(--r-1);
     pointer-events: none;
   }
   .wsbadge.set2 {
-    border-left-color: var(--ok);
+    border-color: color-mix(in oklab, var(--ok) 55%, var(--line-1));
   }
   .select.sm {
     height: 22px;
@@ -2985,7 +3352,7 @@
     pointer-events: none;
   }
   .scanning .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-num);
   }
   .scan-track {
     grid-column: 1 / -1;
@@ -3034,7 +3401,6 @@
   .report-row.sel {
     background: color-mix(in oklab, var(--focus) var(--sel-mix), var(--bg-1));
     color: var(--fg-0);
-    box-shadow: inset 2px 0 0 var(--focus);
   }
   .rn {
     white-space: nowrap;
@@ -3062,8 +3428,7 @@
     font-size: var(--fs-xs);
     color: var(--fg-1);
     background: color-mix(in srgb, var(--bg-1) 92%, transparent);
-    border: 1px solid var(--line-1);
-    border-left: 2px solid var(--warn);
+    border: 1px solid color-mix(in oklab, var(--warn) 55%, var(--line-1));
     border-radius: var(--r-1);
   }
   .banner span {

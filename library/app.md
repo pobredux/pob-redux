@@ -12,15 +12,23 @@ macOS.
 
 - **Title bar**, left to right: the sidebar toggle (Ctrl+B), the **Game** dropdown (POE1 or POE2;
   switching restarts the engine and asks first if the build has unsaved changes), the tabs,
-  **Search** (Ctrl+K), the **Settings** gear (Ctrl+,), and the window buttons.
+  **Search** (Ctrl+K), the Path of Exile account button, the **Settings** gear (Ctrl+,), and the
+  window buttons. The account button reads **Sign in** until you sign in with Path of Exile
+  (finishes in the browser; the button's menu offers **Copy link** and **Cancel** meanwhile), then
+  shows the account name. Clicking it then shows how many days are left before you must sign in
+  again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
-  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, the main-skill switcher
+  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
+  build** (also in Search; asks first if there are unsaved changes, then opens the Builds tab with
+  a blank build; the next start does not reopen a closed build), the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
-  order" restores them. Hover a stat for its breakdown; click to pin the breakdown.
-- **Status bar** at the bottom: engine state, worker count, PoB version, the MCP port when the
-  server is on, the latest error or notice, the **Assistant** icon (Ctrl+L) and a Discord link.
+  order" restores them. Hover a stat for its breakdown; click to pin the breakdown. The sidebar
+  collapses automatically on the Builds tab and restores on other tabs unless it was already
+  collapsed.
+- **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
+  **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
   saved builds. Its last entry sends the typed text to the assistant.
 
@@ -44,9 +52,15 @@ the tree.
   players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
   (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
+- The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
+  double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
-  sign-in. The header has "Search community builds…" (Ctrl+F; searches titles, classes,
-  ascendancies and main skills) and **Share current build**. Left column: **Browse** and **My shared builds**,
+  sign-in. The header has "Search community builds…" (Ctrl+F) and **Share current build**. The search
+  finds builds where every typed word starts a word in the title, class, ascendancy, tags, author,
+  skills, supports, uniques, weapon, passives or notes ("light arr" finds Lightning Arrow). From two
+  letters, a list under the box suggests matching classes, ascendancies, tags and build contents;
+  picking one (click, or arrow keys and Enter) clears the text and adds it as a filter. Enter without
+  a pick searches at once; Esc closes the list. Left column: **Browse** and **My shared builds**,
   "Filter" (patch, class and ascendancy dropdowns; the patch list shows each patch's build count, and the
   x clears all three), "Tags" (click one
   to filter, again to clear), then build contents like poe.ninja: **Main skill**, **Main skill
@@ -57,7 +71,8 @@ the tree.
   Several values in one group must all be in a build, except Main skill and Weapons, where any of them
   matches. Up to 20 values at once. Active values show as chips above the list (click to remove).
   Middle: builds with main skill, votes and last update; the sort dropdown has
-  **Newest**, **Most votes** and **Recently updated**; **Load more** at the end. Right: the
+  **Newest**, **Most votes** and **Recently updated**, plus **Best match** while there is search text
+  (the default then; clearing the search returns to the order chosen before); **Load more** at the end. Right: the
   selected build's title, author, patch and tags, then **Open build** (replaces the open build, asking
   first if it has unsaved changes), the vote button, **Copy code**, in PoE2 **.build file…** (saves
   the build for the game's Build Planner without opening it, credited to its author) and
@@ -72,63 +87,87 @@ the tree.
   is no league to pick: PoB builds don't record one, so each build is listed under its patch,
   taken from the passive tree version it uses (0.5, or 3.26 Ruthless for a Ruthless tree).
   Replacing the build updates its patch and its contents. Publishing reads the contents filters
-  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in from Import →
-  Character; there is no separate community account. Signing out of Path of Exile also ends the
+  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in (the title
+  bar's account button, or "Characters" under My builds); there is no separate community account. Signing out of Path of Exile also ends the
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and
   are not checked by the server.
-- **Import** opens a menu with two tabs. **Code or link**: paste a share code, PoB XML or a link and
-  click **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
+- **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
+  **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
-  which one; a Mobalytics build offers its PoB code and its Build Planner files. **Character**: the
-  Path of Exile account (**Sign in with Path of Exile**, which finishes in the browser, and **Sign
-  out**), **List my characters**, then per character **import**, or **update open build** with
-  checkboxes for the tree, items and skills. Only the signed-in account's own characters are
-  listed. For anyone else's character, open it on poe.ninja and click **Open in Path of
-  Building**, or copy the code under Import Code for Path of Building and paste it in **Code or
-  link**.
-- Left column, in four sections. "Library": **All builds** (in PoE2 this includes the Build
-  Planner files, marked "Build planner" in the Folder column) and **Recently opened**. "PoB builds":
+  which one; a Mobalytics build offers its PoB code and its Build Planner files.
+- Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
+  Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
+  "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
+  it shows **Sign in with Path of Exile** (finishes in the browser). The arrows icon in its heading
+  reloads the list (**List my characters**). The list is remembered between visits and restarts;
+  clicking a league reloads it only when it is more than five minutes old. In PoE1 a realm
+  dropdown (PC, Xbox, PlayStation) sits above the leagues. Only the signed-in account's own characters are listed. For anyone else's
+  character, open it on poe.ninja and click **Open in Path of Building**, or copy the code under
+  Import Code for Path of Building and paste it under **Import**. "PoB builds":
   the same folders the original PoB uses (Documents/Path of Building (PoE2)/Builds and
   Documents/Path of Building/Builds), one entry per folder (hover for new build here, rename,
-  delete when empty); the icons in its heading are new folder, show in folder (its tooltip shows
+  delete when empty; right-click for the same plus show in folder); the icons in its heading are new folder, show in folder (its tooltip shows
   the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
   **All .build files**, the game's own planner files, with show in folder, choose folder and
   reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
 - Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
   build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
-  to folder and delete. "Unsaved session" offers the last session's build with **Restore**. Build
+  to folder and delete. A folder lists its subfolders first, with a build count: click one to
+  expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
+  Expanded folders are remembered. While a filter is on, only folders with matches show, already
+  expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
+  Right-click a build for Open build, Show in folder, Rename, Move to folder and Delete.
+  Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
+  folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
+  unsaved changes, with **Restore**, until another build is edited. Build
   Planner files are grouped by author; the person icon on a group sets the author on all of them.
+  A league under "Characters" lists its characters (class art, name, ascendancy, level); click
+  one to see it on the right, double-click or Enter imports it as a new build.
+- Right: a selected character shows **Import as a new build** and, when a build is open, "Update
+  the open build" with checkboxes for the passive tree and jewels and for items and skills, then
+  **Update**.
 - Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
   file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
-  rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
+  **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
   to the game's Build Planner. **Show** under "Current build" returns to it.
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
   Ctrl+K offers it as "Update build from account". A build with no link yet, such as one imported
-  by an older version, gets one from a single **update open build** in the character list. The
+  by an older version, gets one from a single **Update** in a character's details. The
   `sync_character` tool does the same for the assistant and MCP clients.
 - `pob://` and `pob2://` links (the "Open in Path of Building" buttons on build sites) open the
   build in the app.
 
 ### Overview
 
-The portrait (click to change class, ascendancy or level), name, level and headline DPS; tiles for
-EHP, life, energy shield, mana, spirit (PoE2) and resistances; and movable panels Gear, Skills,
-Build health, Defences and Passives. Build health lists problems with links to the tab that fixes
-them. "Reset layout" restores the panels.
+The top section shows the ascendancy's art behind the character name, the level and class line
+(click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
+headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
+chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
+Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
+shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
+Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
+The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
+header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
+each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
+health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
+app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
+"Reset layout" restores the panel order.
 
 ### Tree
 
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree; **Compare** to overlay another
   tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
-  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**,
-  **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
+  ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
+  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**
+  (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds).
@@ -141,16 +180,24 @@ them. "Reset layout" restores the panels.
   by their title, and close with their X or Esc. Only the current tree version of each game has them.
 - Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc closes
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
-- The toolbar can dock at the bottom. In PoE2, Settings, Appearance has "Ascendancy in the tree
+- The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
   center".
+- The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
+  GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
 
 ### Skills
 
 The skill set dropdown and its actions, **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
-socket groups (set the main skill, reorder, right-click or Delete to remove). The right side edits
-the selected group: label, Full DPS and Enabled checkboxes, the skill's options (skill part, stages,
-minion, minion skill), and the gem table. For Raise Spectre (and Companion in PoE2) the **Minion**
+socket groups, each with its skill's icon. A filled star marks the main skill's group; to change
+it, hover another group and click its hollow star, or right-click it and pick **Set as main
+skill**. The arrows reorder groups; right-click or Delete removes one. Groups PoB adds for a
+mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of gem dots. Selecting
+one lists the items, passives and skills that grant it, in place of the gem table; such a group
+takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
+granted mark, and selecting it names the weapon. The right side edits the selected group: label,
+Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill), and
+the gem table, with each gem's icon. For Raise Spectre (and Companion in PoE2) the **Minion**
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder
@@ -165,9 +212,20 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
-- Column 1, Equipment: every slot with a picker; the magnifier is **Buy similar**; right-click a slot
-  for Add unique, Add template, Craft item… and Remove from slot. Sub-tabs Squire (PoE2) and
-  Wickerman appear only when the build uses them.
+- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs above every slot
+  picker; the magnifier is **Buy similar**; right-click a slot
+  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. **Create regex…**
+  opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
+  live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
+  pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
+  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2), Mercenary
+  (PoE1) and Wickerman appear only when the build uses them. The Mercenary sub-tab sets the
+  Mercenary's type, level and item set (**Give it its own set** when it still wears the
+  character's), equips its gear from items the character does not wear (uniques only in slots a
+  Luminary passive unlocks), and adds its skills and their supports; the star makes a Mercenary
+  skill the main skill, which shows the Mercenary's stats in the sidebar. A build without one gets
+  **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
+  preview of the passive tree around that socket, with the radius of every socketed jewel.
 - Column 2, Items in build: **Equip**, **Edit**, delete.
 - Column 3, the database: Uniques, Templates and saved templates, with search (Ctrl+F) and a type
   filter. **Equip** adds an item and equips it. Double-click a name (or press Enter on it) to open
@@ -201,37 +259,55 @@ Paste a support build's code or link and **Import** what it gives (auras, curses
 skills, party member stats, enemy conditions), with **Clear**, **Disable effects** and **Rebuild
 all**.
 
+**What you give your party**, at the top, lists the open build's own auras, curses, warcries and link
+skills with each one's effect on party members (for example Anger 298%) and the values they get at
+that effect. This is where an aurabot checks aura effect on allies. Click an aura's or link's effect
+to see where it comes from: each increased and more source (supports such as Generosity, passives,
+items), with its value.
+
 ### Optimize
 
 - **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
-- **Gear**: pick Aim (Balanced, Defence, Damage), Item level, Rolls (Perfect, Good, Average) and the
-  slots, then **Optimize {n} slots**. Each proposed item has **Apply**, and **Trade**, which opens
-  Buy similar for that item so the user can search the trade site for it. **Apply all** applies
-  every proposal.
-- **Cluster jewels** (PoE1): **Find cluster jewels**, then **Apply**.
-- **Tree**: pick a stat, **Scan** for the best nodes to add and the weakest allocated ones, or
-  **Plan** a number of points and **Allocate all**.
+- The right pane is split into **Gear**, **Skills** and **Tree** tabs.
+- **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
+- **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.
+- When the Decision Model is enabled and ready in Settings, both **Gear** and **Skills** offer an opt-in **Review picks with Decision Model** pass that flags practical caveats and trade-offs on PoB's verified candidates.
+- **Tree**: pick a stat, **Scan** for the best nodes to add and the weakest allocated ones, or **Plan** a number of points and **Allocate all**. In PoE1, **Cluster jewels** sits below the passive tree (**Find cluster jewels**, then **Apply**).
+- Gains in Life, Energy Shield, EHP, Armour, Evasion and DPS also show as a percentage: the gear table's **%** column and each proposal's chips, the tree plan total and each pick, scanned nodes (per point) and cluster jewel chips. A gear proposal's percentage is measured against the build with the earlier proposals applied; a plan pick's against the build after the earlier picks.
 - Results stay while the user visits other tabs and clear when another build opens.
 
 ### Compare
 
 "Compare with" another build (**Add build…** takes a code, link or saved build), then the Summary,
 Tree, Items, Skills and Config panes with **Only differences**. The Tree pane can copy their tree
-into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
+into this build; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
+jewel socket row shows where that socket sits on your tree.
 
 ## Settings (Ctrl+,)
 
-- **Appearance**: language, theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual,
-  Delirium), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it, Ctrl+0 resets it),
-  "Always show tabs as icons", and in PoE2 "Ascendancy in the tree center".
-- **Startup**: "Start with an empty build". Off reopens the last build; on starts empty, and the
-  Builds tab still offers the last build under Unsaved session. On Windows, "Open PoE1 build links
-  (pob://)" and "Open PoE2 build links (pob2://)" choose whether those links open in PoB Redux; each
-  row says which app opens them now. Turning one off gives the links back to the app that had them
-  before, or to Path of Building if it is installed. The installer never takes these links from
-  another app, and uninstalling gives them back the same way.
-- **Numbers and defaults**: thousands and decimal separators, default gem quality, default level
-  for new builds, default affix roll.
+- **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
+  starts empty, and the Builds tab still offers the last build under Unsaved session), and **Links
+  and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
+  choose whether those links open in PoB Redux; each row says which app opens them now, and turning
+  one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
+  the app").
+- **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
+  Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
+  Ctrl+0 resets it), and "Always show tabs as icons".
+- **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
+  passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
+  (thousands and decimal separators), and **Defaults** (default gem quality, default level for new
+  builds, default affix roll).
+- **Audio**: **Speech input** (voice input on this computer with a choice of Whisper speech models
+  and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
+  voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
+  aloud** (**Read answers aloud** and a **Speech engine**: **Phonon (English)**, a downloadable
+  English voice with a voice picker, or **Speech server**, a text-to-speech server the user runs,
+  such as VoxCPM2 with vLLM-Omni or llama.cpp-omni, for answers in other languages. A speech server
+  has an address and model name, an optional voice sample WAV with its transcript so every answer
+  uses one voice, and a test button. With a speech server, answers are sent to that address).
+- **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
+  show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
   as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
@@ -240,15 +316,11 @@ into this build; the Items pane has **Buy similar** and **Use theirs** per slot.
   (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client.
-- **Experimental**: decision models, voice input (speech is turned into text on this computer, with
-  a choice of Whisper speech models and, for the multilingual ones, the language you speak), the
-  "Hey Redux" **Wake word** with **Your voice** (a two-minute setup: say it eight times, read a
-  paragraph, say it three more), **Read answers aloud** with a downloadable Phonon voice and a
-  voice picker,
-  "Open trade searches in the app", and the Squire panel.
-- **Updates**: version, **Check for updates**, then Update and Restart. The app also checks once
-  shortly after start.
-- **Diagnostics**: the log folder and **Save report…** for bug reports.
+- **Experimental**: decision models, the Squire panel and the Mercenary panel.
+- **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
+  checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
+  the PoB version and commit, the MCP address when the server is on, the last engine call, the build
+  revision, the log folder and **Save report…** for bug reports).
 
 ## The assistant panel
 
@@ -266,7 +338,8 @@ Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphon
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
-is on, and each reply has a read-aloud button once the Phonon voice is downloaded.
+is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
+voice is downloaded, or a speech server address is set.
 
 ## Trade
 
@@ -280,15 +353,18 @@ is on, and each reply has a read-aloud button once the Phonon voice is downloade
   the box. Clicking the **Weigh by** or **Slots** header collapses that box to one line, and the
   Trader remembers it. **Find all slots** opens the slot list again.
 - Each slot lists its top three listings with price, score and the change in every weighted
-  stat; **Show N more** lists the rest. Clicking a listing's stat changes opens how each weight
-  adds up to the score. Clicking the name picks the listing for the total. **Import** and
-  **Whisper** (or **Open listing**) act on that listing.
+  stat; **Show N more** lists the rest. Clicking a slot name with results (or **Hide listings**)
+  collapses its listings without losing them, and closing **Trader** keeps the pulled listings for
+  the open build so reopening re-scores them locally without hitting the trade API again. Clicking a
+  listing's stat changes opens how each weight adds up to the score. Clicking the name picks the
+  listing for the total. **Import** and **Whisper** (or **Open listing**) act on that listing.
+- Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
   dialog with league, listing status and the item's mods to tick, then **Open search**. From an
   Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
   Life and Effective HP weights and an optional max price; **Exact mods** is the tick-list search.
-- Searches open in the browser, or in an app window when Settings, Experimental, "Open trade
-  searches in the app" is on.
+- Searches open in the browser, or in an app window when Settings, General, "Open trade searches in
+  the app" is on.
 
 ## Not in the app
 

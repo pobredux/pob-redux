@@ -21,7 +21,9 @@
   import { calcBreakdownKey, type CalcBreakdownRef } from "$lib/calc-breakdown";
   import { CHARGE_COLOURS, ROW_COLOURS } from "$lib/calc-colours";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatNumber } from "$lib/i18n/format";
+  import { wheelX } from "$lib/wheel-x";
 
   let actor = $state<"player" | "minion">("player");
 
@@ -281,8 +283,18 @@
     return formatNumber(Math.round(value));
   }
 
+  // PoB writes a few English words into otherwise numeric cells and card extras.
+  function calcWords(text: string) {
+    return text
+      .replace(/(\d%?) to (?=[-+^\d])/g, `$1 ${m.calcs_to()} `)
+      .replace(/ Fuses$/, ` ${m.calcs_fuses()}`)
+      .replace(/ total DoT$/, ` ${m.calcs_total_dot()}`)
+      .replace(/ Avg Combined Impact/, ` ${m.calcs_avg_combined_impact()}`)
+      .replace(/ Max Combined Impact/, ` ${m.calcs_max_combined_impact()}`);
+  }
+
   function compactHitDamage(text: string) {
-    return stripPobText(text).replace(/-?\d[\d,]*(?:\.\d+)?/g, (match) => compactHitNumber(Number(match.replaceAll(",", ""))));
+    return stripPobText(calcWords(text)).replace(/-?\d[\d,]*(?:\.\d+)?/g, (match) => compactHitNumber(Number(match.replaceAll(",", ""))));
   }
 
   function isSkillHitDamageRow(sec: CalcSection, row: CalcRow) {
@@ -314,9 +326,10 @@
     if (maxHitSub && typeRow && valueRow) {
       for (const cell of valueRow.cells) {
         const type = typeRow.cells.find((header) => header.index === cell.index);
+        const rawType = type?.text.replace(/:$/, "");
         heroes.push({
           key: `max-hit-${cell.index}`,
-          label: `${type?.text.replace(/:$/, "") ?? m.calcs_maximum()} ${m.calcs_hit()}`,
+          label: `${rawType ? calcLabel(rawType) : m.calcs_maximum()} ${m.calcs_hit()}`,
           value: cell.text,
           sub: maxHitSub.index,
           row: valueRow.index,
@@ -335,7 +348,7 @@
   function cardHeaderExtra(section: CalcSection, extra: string | null) {
     if (!extra) return extra;
     if (section.id === "Resist") return extra.replace(/[+-]\d+(?=\^7|\/|$)/g, "");
-    return extra;
+    return calcWords(extra);
   }
 
   function calcRowLabel(section: CalcSection, label: string | null) {
@@ -348,8 +361,11 @@
     return section.id === "Attributes" && ATTRIBUTE_REQUIREMENT_LABELS.has(row.label ?? "");
   }
 
-  function calcCellText(section: CalcSection, subsection: CalcSubSection, row: CalcRow, cellIndex: number, text: string) {
-    if (section.id !== "Attributes" || !row.label) return text;
+  function calcCellText(section: CalcSection, subsection: CalcSubSection, row: CalcRow, cellIndex: number, cellText: string) {
+    if (!row.label) return calcLabel(cellText);
+    // A cell without digits is one of PoB's fixed format words ("True", "Shared", "Projectiles").
+    const text = /\d/.test(stripPobText(cellText)) ? calcWords(cellText) : calcLabel(cellText);
+    if (section.id !== "Attributes") return text;
     const requirementLabel = ATTRIBUTE_REQUIREMENTS[row.label];
     if (!requirementLabel) return text;
     const requirement = subsection.rows.find((candidate) => candidate.label === requirementLabel)?.cells.find((cell) => cell.index === cellIndex)?.text;
@@ -375,7 +391,9 @@
   // Measure cards because the desktop webview lacks CSS masonry rows.
   function masonryCard(node: HTMLElement) {
     let frame = 0;
-    const layout = () => {
+    const observer = new ResizeObserver(([entry]) => {
+      // The layout size: getBoundingClientRect includes flip's scale while cards reorder.
+      const height = entry.borderBoxSize[0].blockSize;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const grid = node.parentElement;
@@ -384,13 +402,11 @@
         const rowHeight = Number.parseFloat(style.gridAutoRows);
         const rowGap = Number.parseFloat(style.rowGap);
         if (!Number.isFinite(rowHeight) || !Number.isFinite(rowGap)) return;
-        const span = Math.ceil((node.getBoundingClientRect().height + rowGap) / (rowHeight + rowGap));
+        const span = Math.ceil((height + rowGap) / (rowHeight + rowGap));
         node.style.gridRowEnd = `span ${Math.max(1, span)}`;
       });
-    };
-    const observer = new ResizeObserver(layout);
+    });
     observer.observe(node);
-    layout();
     return {
       destroy() {
         observer.disconnect();
@@ -427,7 +443,7 @@
         onchange={(e) => setCalcSkill({ group: Number((e.target as HTMLSelectElement).value) })}
       >
         {#each calcSkill.groups as group}
-          <option value={group.index}>{stripPobText(group.label)}</option>
+          <option value={group.index}>{gameLocale.gem(stripPobText(group.label))}</option>
         {/each}
       </select>
     </label>
@@ -441,7 +457,7 @@
           onchange={(e) => setCalcSkill({ activeSkill: Number((e.target as HTMLSelectElement).value) })}
         >
           {#each calcSkill.activeSkills as skill}
-            <option value={skill.index}>{stripPobText(skill.label)}</option>
+            <option value={skill.index}>{gameLocale.gem(stripPobText(skill.label))}</option>
           {/each}
         </select>
       </label>
@@ -466,18 +482,20 @@
   <div class="body">
       <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
         {#if effects.length > 0}
-          <div class="effectbar" role="list">
+          <div class="effectbar" role="list" {@attach wheelX}>
             {#each effects as effect (`${effect.kind}:${effect.name}`)}
+              {@const locEffect = gameLocale.gem(effect.name)}
               <div
                 class="effect"
                 class:debuff={effect.kind === "debuff"}
+                class:named={!effectArt[effect.artName]}
                 role="listitem"
-                title={effect.count != null ? `${effect.name} (${effect.count})` : effect.name}
+                title={effect.count != null ? `${locEffect} (${effect.count})` : locEffect}
               >
                 {#if effectArt[effect.artName]}
-                  <img src={effectArt[effect.artName]} alt={effect.name} />
+                  <img src={effectArt[effect.artName]} alt={locEffect} />
                 {:else}
-                  <span class="sigil" aria-label={effect.name}>{effectInitials(effect.name)}</span>
+                  <span class="ename">{locEffect}</span>
                 {/if}
                 {#if effect.count != null}
                   <span class="effectcount">{effect.count}</span>
@@ -571,7 +589,7 @@
                           <div class="subhead" class:first={si === 0} class:match={hit(sub.label)}>
                             <span class="sublabel"><PobText text={calcSubsectionLabel(sec, sub.label)} /></span>
                             {#if sub.extra && !(sec.id === "DamageTaken" && sub.label === 'Effective "Health" Pool')}
-                              <span class="extra num"><PobText text={sub.extra} /></span>
+                              <span class="extra num"><PobText text={calcWords(sub.extra)} /></span>
                             {/if}
                           </div>
                         {/if}
@@ -589,11 +607,11 @@
                                   class:span
                                   aria-pressed={pinned}
                                   disabled={!cell.hasBreakdown}
-                                  title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(cell.text) : undefined}
+                                  title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}
                                   style:grid-column={span ? `${i + 2} / -1` : null}
-                                  onmouseenter={(e) => cell.hasBreakdown && showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)} · ${calcLabel(row.label ?? "")}`), false)}
+                                  onmouseenter={(e) => cell.hasBreakdown && showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
                                   onmouseleave={leaveBreakdown}
-                                  onclick={(e) => showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)} · ${calcLabel(row.label ?? "")}`), true)}
+                                  onclick={(e) => showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true)}
                                 >
                                   <span class="ct">
                                     {#if cell.text}
@@ -612,11 +630,12 @@
                         </div>
                         {#if chargeArt}
                           {@const chargeCount = currentChargeCount(sub)}
-                          <div class="effect charge-effect" title={`${sub.label} Charges (${chargeCount})`}>
+                          {@const locCharge = stripPobText(calcLabel(sub.label))}
+                          <div class="effect charge-effect" title={`${locCharge} (${chargeCount})`}>
                             {#if effectArt[chargeArt]}
-                              <img src={effectArt[chargeArt]} alt={`${sub.label} Charge`} />
+                              <img src={effectArt[chargeArt]} alt={locCharge} />
                             {:else}
-                              <span class="sigil" aria-label={`${sub.label} Charge`}>{effectInitials(sub.label)}</span>
+                              <span class="sigil" aria-label={locCharge}>{effectInitials(locCharge)}</span>
                             {/if}
                             <span class="effectcount">{chargeCount}</span>
                           </div>
@@ -679,10 +698,8 @@
     border: 0;
     background: none;
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     cursor: var(--cursor-pointer, pointer);
     padding: 2px 6px;
     border-radius: 3px;
@@ -710,10 +727,6 @@
     flex-direction: column;
     gap: 14px;
     padding: 14px;
-    scrollbar-width: none;
-  }
-  .cards::-webkit-scrollbar {
-    display: none;
   }
   .sectiongrid {
     position: relative;
@@ -742,7 +755,6 @@
     color: var(--fg-2);
     font-size: var(--fs-xs);
     font-weight: 600;
-    letter-spacing: 0.09em;
     line-height: 1;
   }
   .section-title::before,
@@ -800,6 +812,26 @@
   .effect.debuff {
     --effect-accent: var(--bad);
     --effect-art-border: var(--bad);
+  }
+  .effect.named {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 160px;
+    display: grid;
+    place-items: center;
+    padding: 0 10px;
+  }
+  .ename {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: var(--fg-0);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: center;
   }
   .effect img,
   .sigil {
@@ -920,10 +952,8 @@
   }
   .stat-hero-label {
     color: var(--fg-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
   .stat-hero.pinned .stat-hero-label {
     max-width: calc(100% - 18px);
@@ -952,7 +982,7 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 8px;
-    padding: 8px 12px 4px;
+    padding: 8px 12px 4px 14px;
     margin-top: 6px;
     border-top: 1px solid var(--line-0);
   }
@@ -980,10 +1010,8 @@
       inset 0 0 7px var(--bg-0);
   }
   .sublabel {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     color: var(--fg-2);
   }
   /* One grid per subsection, so a table's columns line up across its rows as PoB draws them. */
@@ -992,7 +1020,7 @@
     grid-template-columns: minmax(130px, max-content) minmax(0, 1fr);
     column-gap: 8px;
     align-items: baseline;
-    padding: 6px 12px 8px;
+    padding: 6px 12px 8px 14px;
     font-size: var(--fs-sm);
     line-height: 1.5;
   }

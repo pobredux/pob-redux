@@ -56,7 +56,7 @@
   function tip(t: ThreadMeta) {
     const st = status(t);
     if (chat.busy && t.id !== chat.thread.id) return m.threads_busy();
-    return st === "wait" ? `${t.title} · ${m.threads_needs_you()}` : st === "busy" ? `${t.title} · ${m.threads_working()}` : t.title;
+    return st === "wait" ? `${t.title} (${m.threads_needs_you()})` : st === "busy" ? `${t.title} (${m.threads_working()})` : t.title;
   }
 
   const ago = (ts: number) => {
@@ -118,7 +118,7 @@
 
 {#snippet mark(t: ThreadMeta | null)}
   {@const st = t && status(t)}
-  <span class="mono" class:open={t ? t.id === chat.thread.id : fresh} class:new={!t} class:hued={!!t} style:--h={t ? hue(t.id) : null}>
+  <span class="monogram" class:open={t ? t.id === chat.thread.id : fresh} class:new={!t} class:hued={!!t} style:--h={t ? hue(t.id) : null}>
     {#if t}{monogram(t.title)}{:else}<Icon name="plus" size={13} />{/if}
     {#if st}<span class="dot {st}"></span>{/if}
   </span>
@@ -194,7 +194,7 @@
             {:else}
               <span>{ago(t.updatedAt)}</span>
             {/if}
-            {#if t.build}<span class="sep">·</span><span class="build">{t.build}</span>{/if}
+            {#if t.build}<span class="build">{t.build}</span>{/if}
           </span>
         </span>
       </button>
@@ -219,7 +219,7 @@
       class="icon"
       class:on={full}
       aria-expanded={full}
-      title={`${full ? m.threads_collapse() : m.threads_expand()} · ${m.threads_menu_title()}`}
+      title={`${full ? m.threads_collapse() : m.threads_expand()}. ${m.threads_menu_title()}`}
       aria-label={full ? m.threads_collapse() : m.threads_expand()}
       onclick={ontoggle}
     >
@@ -343,7 +343,7 @@
     opacity: var(--fade-off);
   }
 
-  .mono {
+  .monogram {
     position: relative;
     display: grid;
     flex: none;
@@ -354,27 +354,27 @@
     border-radius: var(--r-2);
     background: var(--bg-2);
     color: var(--fg-2);
-    font-family: var(--font-mono);
+    font-family: var(--font-ui);
     font-size: var(--fs-2xs);
     font-weight: 600;
     letter-spacing: 0.02em;
   }
-  .mono.new {
+  .monogram.new {
     border-style: dashed;
     background: none;
   }
-  .mono.open {
+  .monogram.open {
     border-color: var(--line-2);
     background: var(--bg-active);
     color: var(--fg-0);
   }
-  .mono.hued {
+  .monogram.hued {
     --tag: oklch(var(--c-thread-l) var(--c-thread-c) var(--h));
     border-color: color-mix(in oklab, var(--tag) 35%, var(--bg-1));
     background: color-mix(in oklab, var(--tag) 14%, var(--bg-1));
     color: var(--tag);
   }
-  .mono.hued.open {
+  .monogram.hued.open {
     border-color: var(--tag);
     background: color-mix(in oklab, var(--tag) 30%, var(--bg-1));
     color: color-mix(in oklab, var(--tag) 45%, var(--fg-0));
@@ -410,24 +410,24 @@
   .tile.add {
     margin-top: 6px;
   }
-  .tile:hover:not(:disabled) .mono {
+  .tile:hover:not(:disabled) .monogram {
     border-color: var(--line-2);
     color: var(--fg-0);
   }
-  .tile:hover:not(:disabled) .mono.hued {
+  .tile:hover:not(:disabled) .monogram.hued {
     border-color: var(--tag);
     color: color-mix(in oklab, var(--tag) 45%, var(--fg-0));
   }
   .tile:focus-visible {
     outline: none;
   }
-  .tile:focus-visible .mono {
+  .tile:focus-visible .monogram {
     border-color: var(--focus);
   }
   .tile:disabled {
     cursor: var(--cursor-arrow, default);
   }
-  .tile:disabled .mono {
+  .tile:disabled .monogram {
     opacity: var(--fade-off);
   }
   .tile.open::before {
@@ -448,7 +448,6 @@
     padding: 4px 0 6px;
     overflow-x: hidden;
     overflow-y: auto;
-    scrollbar-width: none;
   }
   .rule {
     flex: none;
@@ -473,10 +472,9 @@
   }
   .sec {
     padding: 8px 8px 3px;
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg-3);
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+    font-weight: 600;
   }
   .row {
     position: relative;
@@ -544,6 +542,7 @@
   .t2 {
     display: flex;
     align-items: baseline;
+    gap: 8px;
     min-width: 0;
     font-size: var(--fs-xs);
     color: var(--fg-3);
@@ -553,9 +552,6 @@
   }
   .t2 .build {
     flex: 0 1 auto;
-  }
-  .sep {
-    margin: 0 4px;
   }
   .working {
     color: var(--fg-1);

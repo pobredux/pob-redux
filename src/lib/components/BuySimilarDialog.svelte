@@ -7,6 +7,8 @@
   import { game } from "$lib/state/game.svelte";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { listedLabel } from "$lib/engine-text";
 
   let {
     target,
@@ -23,7 +25,7 @@
   const TRADE_REALM: Record<string, WeightedTradeLinkOptions["realm"]> = { PC: "pc", PS4: "sony", Xbox: "xbox", PoE2: "poe2" };
 
   let weighted = $state(false);
-  let maxPrice = $state("");
+  let maxPrice = $state<number | null>(null);
   let currency = $state("");
   let currencies = $state<{ id: string; name: string }[]>([]);
   let info = $state<BuySimilarInfo | null>(null);
@@ -49,14 +51,14 @@
   const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
 
   onMount(async () => {
-    let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: string; currency?: string } = {};
+    let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: unknown; currency?: string } = {};
     try {
       saved = JSON.parse(localStorage.getItem(prefsKey()) ?? "{}");
       league = saved.league ?? localStorage.getItem("pob-redux:trade-league") ?? "";
     } catch {}
     if (weights?.length && "raw" in target) {
       weighted = saved.weighted ?? true;
-      maxPrice = saved.maxPrice ?? "";
+      maxPrice = typeof saved.maxPrice === "number" && saved.maxPrice > 0 ? saved.maxPrice : null;
       engine
         .tradeOptions()
         .then((o) => {
@@ -106,7 +108,7 @@
                 league,
                 realm: TRADE_REALM[realm],
                 currency,
-                max_price: num(maxPrice) ?? undefined,
+                max_price: maxPrice != null && maxPrice > 0 ? maxPrice : undefined,
                 stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
               })
             ).tradeUrl
@@ -192,7 +194,7 @@
             <label class="fld">
               <span class="label">{m.buy_listed()}</span>
               <select class="select sm" bind:value={listed}>
-                {#each info.listed as l, i}<option value={i + 1}>{l}</option>{/each}
+                {#each info.listed as l, i}<option value={i + 1}>{listedLabel(l)}</option>{/each}
               </select>
             </label>
           {/if}
@@ -205,15 +207,15 @@
           </div>
           <div class="dim small">{m.buy_weighted_hint()}</div>
         {:else if info.unique}
-          <div class="dim small">{m.buy_unique_note({ name: info.name })}</div>
+          <div class="dim small">{m.buy_unique_note({ name: gameLocale.unique(info.name) })}</div>
         {:else}
           <div class="grid">
             <span class="dim small">{m.buy_category()}</span>
-            <span class="small">{info.category}</span>
+            <span class="small">{gameLocale.itemClass(info.category)}</span>
             <span></span>
             <span></span>
             {#if info.baseName}
-              <label class="chk small span2"><input type="checkbox" bind:checked={baseType} /> {m.buy_only_base({ base: info.baseName })}</label>
+              <label class="chk small span2"><input type="checkbox" bind:checked={baseType} /> {m.buy_only_base({ base: gameLocale.base(info.baseName) })}</label>
               <span></span>
               <span></span>
             {/if}
@@ -233,7 +235,7 @@
           {#each info.mods as mod, i}
             <label class="chk small span2" class:off={!mod.searchable} title={mod.searchable ? "" : m.buy_mod_unsearchable()}>
               <input type="checkbox" bind:checked={mods[i].checked} disabled={!mod.searchable} />
-              <span class="lines">{#each mod.lines as l}<span class="line"><PobText text={l} /></span>{/each}</span>
+              <span class="lines">{#each mod.lines as l}<span class="line"><PobText text={gameLocale.statLine(l)} /></span>{/each}</span>
             </label>
             {#if mod.ranged && mod.searchable}
               <input class="input sm num" placeholder={m.common_min()} bind:value={mods[i].min} />

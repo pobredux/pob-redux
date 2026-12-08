@@ -24,7 +24,7 @@ pub async fn item_window_open(app: AppHandle, item_id: i64) -> Result<(), String
         let _ = window.set_focus();
         return Ok(());
     }
-    WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
+    let window = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
         .title("PoB Redux Item")
         .decorations(false)
         .min_inner_size(380.0, 480.0)
@@ -33,6 +33,7 @@ pub async fn item_window_open(app: AppHandle, item_id: i64) -> Result<(), String
         .background_color(tauri::window::Color(11, 11, 12, 255))
         .build()
         .map_err(|e| e.to_string())?;
+    crate::webview_keys::disable_browser_keys(&window);
     Ok(())
 }
 

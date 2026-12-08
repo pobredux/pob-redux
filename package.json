@@ -1,7 +1,7 @@
 {
   "name": "pob-redux",
   "private": true,
-  "version": "0.8.1",
+  "version": "0.8.21",
   "description": "Path of Building for Path of Exile 1 and 2, rebuilt.",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,7 @@
     "sync:poe2": "cargo run -p pob-sync -- --tree-assets",
     "sync:poe1": "cargo run -p pob-sync -- --game poe1 --tree-assets",
     "sync:fast": "cargo run -p pob-sync -- && cargo run -p pob-sync -- --game poe1",
+    "sync:locales": "bun scripts/sync-locales.ts",
     "downloads": "bun scripts/downloads.ts",
     "ctl": "cargo run -p pob-engine --bin pobctl --",
     "golden": "cargo run -p pob-engine --bin pobctl -- --pob-root src-tauri/resources/pob golden corpus/poe2/index.json --out target/golden-poe2.json --baseline golden/poe2.json --check",
@@ -29,26 +30,24 @@
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.71",
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@tauri-apps/api": "^2.12.4",
+    "@ai-sdk/openai-compatible": "^3.0.97",
+    "@tauri-apps/api": "~2.12.5",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
-    "@tauri-apps/plugin-dialog": "^2.8.3",
-    "@tauri-apps/plugin-opener": "^2.7.2",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
-    "@tauri-apps/plugin-updater": "^2.14.0",
-    "ai": "^7.0.143"
+    "@tauri-apps/plugin-updater": "^2.14.1",
+    "ai": "^7.0.185"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^2.29.0",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
-    "@tauri-apps/cli": "^2.12.3",
-    "@types/node": "^26.6.5",
-    "svelte": "^5.57.2",
-    "svelte-check": "^4.7.7",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@tauri-apps/cli": "~2.12.6",
+    "@types/node": "^26.6.11",
+    "svelte": "^5.59.2",
+    "svelte-check": "^4.7.8",
     "typescript": "^6.0.3",
-    "vite": "^8.3.4"
+    "vite": "^8.4.0"
   },
   "trustedDependencies": [
     "esbuild"

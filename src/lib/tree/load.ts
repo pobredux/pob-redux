@@ -11,10 +11,13 @@ export interface LoadedTree {
 
 // The tree view unmounts on every tab switch; the last tree outlives it.
 let last: { key: string; tree: Promise<LoadedTree> } | null = null;
+let unsubArt: (() => void) | null = null;
 
 export function loadTree(version: string): Promise<LoadedTree> {
   const key = `${version}#${treeArt.generation}`;
   if (last?.key !== key) {
+    unsubArt?.();
+    unsubArt = null;
     const tree = Promise.all([readTreeJson(version), loadArt(version)]).then(([json, assets]) => ({ model: parseTree(version, json), assets }));
     const entry = { key, tree };
     tree.catch(() => {
@@ -27,7 +30,47 @@ export function loadTree(version: string): Promise<LoadedTree> {
 
 // pob-sync builds sprite sheets for the newest tree only.
 async function loadArt(version: string): Promise<AssetStore | null> {
-  await treeArt.settled();
+  void treeArt.init();
   const latest = build.meta?.latestTreeVersion;
-  return (await AssetStore.load(version)) ?? (latest && latest !== version ? AssetStore.load(latest) : null);
+  const store = (await AssetStore.load(version)) ?? (latest && latest !== version ? await AssetStore.load(latest) : null);
+  if (store) {
+    unsubArt?.();
+    unsubArt = treeArt.onReady(() => store.retryFailed());
+  }
+  return store;
+}
+
+export function warmTreeArt(model: TreeModel, store: AssetStore, className?: string | null, ascendancy?: string | null) {
+  const scale = 0.13;
+  const dpr = window.devicePixelRatio || 1;
+  const px = (half: number) => 2 * half * scale * dpr;
+  store.prefetch("Background2", false, 100 * dpr);
+  const cls = model.classes.find((c) => c.name === className) ?? model.classes.find((c) => c.startNode != null);
+  if (cls) {
+    const ascBg = ascendancy && cls.hubAsc ? cls.ascendancies.find((a) => a.name === ascendancy)?.bg : null;
+    if (ascBg ?? cls.bg) store.prefetch(ascBg ?? cls.bg, false, px(cls.bgHalf));
+    if (cls.activeHalf > 0) store.prefetch("BGTreeActive", false, px(cls.activeHalf));
+    if (cls.ringHalf > 0) store.prefetch("BGTree", false, px(cls.ringHalf));
+  }
+  const seen = new Set<string>();
+  for (const n of model.nodes.values()) {
+    if (n.hidden || n.kind === "classStart" || n.kind === "onlyImage" || n.kind === "ascStart") continue;
+    if (n.size.base > 0 && n.icon) {
+      for (const off of [true, false]) {
+        const r = store.rect(n.icon, off);
+        if (r && !seen.has(r.file)) {
+          seen.add(r.file);
+          store.prefetch(n.icon, off, px(n.size.base));
+        }
+      }
+    }
+    if (n.size.overlay > 0 && n.overlay?.unalloc) {
+      const r = store.rect(n.overlay.unalloc, false);
+      if (r && !seen.has(r.file)) {
+        seen.add(r.file);
+        store.prefetch(n.overlay.unalloc, false, px(n.size.overlay));
+      }
+    }
+    if (seen.size >= 8) break;
+  }
 }

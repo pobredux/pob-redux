@@ -206,3 +206,69 @@ fn weighted_trade_poe1() {
 fn weighted_trade_poe2() {
     check_trade("poe2", "POB_REDUX_POB_ROOT", "pob", "/trade2/search/poe2/Test%20League");
 }
+
+#[test]
+fn special_trade_rows_poe1_socket_defaults() {
+    let root = std::env::var_os("POB_REDUX_POB1_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob1"));
+    if !root.join("SYNC.json").is_file() {
+        eprintln!("skipping poe1: run pob-sync");
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-special-rows-poe1-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).unwrap();
+    engine.call("new_build", &json!({ "name": "Special rows test" })).unwrap();
+
+    // Allocate two jewel sockets so Watcher's Eye sits in the second one, not sockets[0].
+    let two_sockets: Value = engine
+        .eval(
+            r#"
+            local b = launch.main.modes.BUILD
+            local picked = {}
+            for id, n in pairs(b.spec.nodes) do
+                if n.type == "Socket" and not n.containJewelSocket then
+                    b.spec.allocNodes[id] = n
+                    picked[#picked + 1] = id
+                    if #picked == 2 then break end
+                end
+            end
+            b.spec:BuildAllDependsAndPaths()
+            b.itemsTab:UpdateSockets()
+            return picked
+            "#,
+        )
+        .unwrap();
+    assert_eq!(two_sockets.as_array().unwrap().len(), 2);
+
+    let initial: Value = engine.call("trade_rows", &Value::Null).unwrap();
+    let sockets = initial["sockets"].as_array().unwrap();
+    assert!(sockets.len() >= 2);
+    let second_slot = sockets[1]["slot"].as_str().unwrap();
+    let second_node = sockets[1]["nodeId"].as_i64().unwrap();
+
+    engine
+        .call(
+            "equip_item_raw",
+            &json!({
+                "slot": second_slot,
+                "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n+5% to maximum Life"
+            }),
+        )
+        .unwrap();
+
+    let rows_resp: Value = engine.call("trade_rows", &Value::Null).unwrap();
+    let rows = rows_resp["rows"].as_array().unwrap();
+    let megalo = rows.iter().find(|r| r["special"] == "Megalomaniac").unwrap();
+    let watchers = rows.iter().find(|r| r["special"] == "Watcher's Eye").unwrap();
+    let pearl = rows.iter().find(|r| r["special"] == "Pearl of Tsoatha").unwrap();
+
+    assert!(megalo["needs"].is_null());
+    assert!(megalo["defaultNodeId"].is_null());
+    assert_eq!(pearl["needs"], "ring");
+    assert!(pearl["defaultNodeId"].is_null());
+    assert_eq!(watchers["needs"], "socket");
+    assert_eq!(watchers["defaultNodeId"], second_node);
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}

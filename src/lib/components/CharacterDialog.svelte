@@ -1,26 +1,85 @@
 <script lang="ts">
-  import ClassArt from "./ClassArt.svelte";
+  import { untrack } from "svelte";
+  import ClassBackdrop from "./ClassBackdrop.svelte";
+  import Icon from "./Icon.svelte";
+  import type { ClassInfo } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { game, GAME_LABEL } from "$lib/state/game.svelte";
+  import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
-  let { mode, onclose }: { mode: "new" | "ascendancy"; onclose: () => void } = $props();
+  let { mode, folder = null, onclose }: { mode: "new" | "ascendancy"; folder?: string | null; onclose: () => void } = $props();
 
   const info = build.info;
-  let classId = $state(info?.classId ?? 0);
-  let ascId = $state(info?.ascendClassId ?? 0);
-  let secondaryId = $state(info?.secondaryAscendClassId ?? 0);
-  let level = $state(info?.level ?? 1);
-  let auto = $state(info?.levelAuto ?? false);
+  const isNew = untrack(() => mode === "new");
+  let classId = $state<number | null>(isNew ? null : (info?.classId ?? 0));
+  let ascId = $state(isNew ? 0 : (info?.ascendClassId ?? 0));
+  let secondaryId = $state(isNew ? 0 : (info?.secondaryAscendClassId ?? 0));
+  let level = $state(isNew ? (appOptions.values?.defaultCharLevel ?? 1) : (info?.level ?? 1));
+  let auto = $state(isNew ? false : (info?.levelAuto ?? false));
   let busy = $state(false);
 
   const version = $derived(build.tree?.treeVersion ?? "");
-  const cls = $derived(build.classes.find((c) => c.id === classId));
-  const changed = $derived(
-    !!info &&
-      (classId !== info.classId || ascId !== info.ascendClassId || secondaryId !== (info.secondaryAscendClassId ?? 0) || auto !== info.levelAuto || (!auto && level !== info.level)),
+  const cls = $derived(classId == null ? null : (build.classes.find((c) => c.id === classId) ?? null));
+  const asc = $derived(cls?.ascendancies.find((a) => a.id === ascId) ?? null);
+  const classNames = $derived(build.classes.map((c) => c.name));
+  const gameName = $derived(GAME_LABEL[game.current]);
+
+  const canSubmit = $derived(
+    mode === "new"
+      ? classId != null
+      : !!info &&
+          (classId !== info.classId ||
+            ascId !== info.ascendClassId ||
+            secondaryId !== (info.secondaryAscendClassId ?? 0) ||
+            auto !== info.levelAuto ||
+            (!auto && level !== info.level)),
   );
 
   const refund = $derived(mode === "ascendancy" && !!info?.ascendClassName && ascId !== info.ascendClassId && info.points.ascUsed > 0);
+
+  type AttrKey = "str" | "dex" | "int";
+  const ATTR_COLOR: Record<AttrKey, string> = {
+    str: "var(--c-life)",
+    dex: "var(--c-gem)",
+    int: "var(--c-mana)",
+  };
+  const ATTR_LABEL: Record<AttrKey, string> = {
+    str: "Strength",
+    dex: "Dexterity",
+    int: "Intelligence",
+  };
+
+  function primaryAttrs(c: ClassInfo | null | undefined): AttrKey[] {
+    if (!c) return [];
+    const vals: [AttrKey, number][] = [
+      ["str", c.str ?? 0],
+      ["dex", c.dex ?? 0],
+      ["int", c.int ?? 0],
+    ];
+    const max = Math.max(...vals.map(([, v]) => v));
+    if (max <= 0) return [];
+    return vals.filter(([, v]) => v >= max * 0.9).map(([k]) => k);
+  }
+
+  const accentBg = $derived.by(() => {
+    const attrs = primaryAttrs(cls);
+    if (attrs.length === 0) return "var(--fg-1)";
+    if (attrs.length === 1) return ATTR_COLOR[attrs[0]];
+    return `linear-gradient(90deg, ${attrs.map((a) => ATTR_COLOR[a]).join(", ")})`;
+  });
+
+  const accentSolid = $derived.by(() => {
+    const attrs = primaryAttrs(cls);
+    return attrs.length ? ATTR_COLOR[attrs[0]] : "var(--line-2)";
+  });
+
+  const attrFocusLabel = $derived(
+    primaryAttrs(cls)
+      .map((a) => gameLocale.clientLabel(ATTR_LABEL[a]))
+      .join(" / "),
+  );
 
   function pickClass(id: number) {
     if (id === classId) return;
@@ -29,10 +88,26 @@
   }
 
   async function apply() {
-    const now = build.info;
-    if (!now || busy) return;
+    if (busy || !canSubmit || classId == null) return;
     busy = true;
     try {
+      if (mode === "new") {
+        const created = await build.newBuild(undefined, folder ?? undefined, false);
+        if (!created) return;
+        if (classId !== created.classId || ascId !== created.ascendClassId) {
+          await build.selectClass(classId, ascId);
+        }
+        if (secondaryId !== (created.secondaryAscendClassId ?? 0)) {
+          await build.selectClass(undefined, undefined, secondaryId);
+        }
+        if (auto !== build.info?.levelAuto) await build.setLevelAuto(auto);
+        if (!auto && level !== build.info?.level) await build.setLevel(level);
+        build.view = "tree";
+        onclose();
+        return;
+      }
+      const now = build.info;
+      if (!now) return;
       if (classId !== now.classId) await build.selectClass(classId, ascId);
       else if (ascId !== now.ascendClassId) await build.selectClass(undefined, ascId);
       if (secondaryId !== (now.secondaryAscendClassId ?? 0)) await build.selectClass(undefined, undefined, secondaryId);
@@ -45,63 +120,200 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === "Escape" && onclose()} />
+<svelte:window onkeydown={(e) => e.key === "Escape" && !busy && onclose()} />
 
-<div class="overlay" role="presentation" onclick={onclose}>
-  <div class="modal" role="dialog" aria-modal="true" aria-label={mode === "new" ? m.char_new_title() : m.char_asc_title()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Enter" && changed && apply()}>
-    <div class="mhead"><span class="label">{mode === "new" ? m.char_new_title() : m.char_asc_title()}</span></div>
+<div class="overlay" role="presentation" onclick={() => !busy && onclose()}>
+  <div
+    class="modal"
+    class:narrow={mode === "ascendancy"}
+    role="dialog"
+    aria-modal="true"
+    aria-label={mode === "new" ? m.char_new_title() : m.char_asc_title()}
+    tabindex="-1"
+    onclick={(e) => e.stopPropagation()}
+    onkeydown={(e) => e.key === "Enter" && canSubmit && !busy && apply()}
+  >
+    <div class="mhead">
+      <span class="mtitle">{mode === "new" ? m.char_new_title() : m.char_asc_title()}</span>
+      <span class="mgame">{gameName}</span>
+      {#if mode === "new" && folder}
+        <span class="folder small">{folder}</span>
+      {/if}
+      <button class="close" type="button" aria-label={m.common_close()} disabled={busy} onclick={onclose}>
+        <Icon name="x" size={14} />
+      </button>
+    </div>
+
+    <div class="hero scope-dark" style:--hero-accent={accentSolid}>
+      <div class="hero-media">
+        {#if cls}
+          <ClassBackdrop {version} mode="hero" className={cls.name} ascendancy={asc?.name ?? null} />
+        {:else if classNames.length}
+          <ClassBackdrop {version} mode="montage" montage={classNames} />
+        {/if}
+      </div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span>{gameName}</span>
+          {#if cls}
+            <span class="sep">·</span>
+            <span>{gameLocale.className(cls.name)}</span>
+          {/if}
+        </div>
+        <div class="hero-title">{asc ? gameLocale.className(asc.name) : cls ? gameLocale.className(cls.name) : m.char_choose_class()}</div>
+        <div class="hero-rule" style:background={accentBg}></div>
+        {#if cls && (cls.str != null || cls.dex != null || cls.int != null)}
+          <div class="hero-stats">
+            {#if cls.str != null}<span class="stat"><span class="dot str"></span><span class="k">{gameLocale.clientLabel("Str")}</span><span class="num">{cls.str}</span></span>{/if}
+            {#if cls.dex != null}<span class="stat"><span class="dot dex"></span><span class="k">{gameLocale.clientLabel("Dex")}</span><span class="num">{cls.dex}</span></span>{/if}
+            {#if cls.int != null}<span class="stat"><span class="dot int"></span><span class="k">{gameLocale.clientLabel("Int")}</span><span class="num">{cls.int}</span></span>{/if}
+            {#if !asc}
+              <span class="stat-sep">·</span>
+              <span class="k">{m.char_base_class()}</span>
+            {/if}
+          </div>
+        {:else}
+          <div class="hero-hint">{m.char_choose_class_hint()}</div>
+        {/if}
+      </div>
+    </div>
+
     <div class="body">
       {#if mode === "new"}
-        <span class="label">{m.char_class()}</span>
-        <div class="picks">
-          {#each build.classes as c (c.id)}
-            <button class="pick" class:on={c.id === classId} onclick={() => pickClass(c.id)}>
-              <ClassArt {version} className={c.name} size={56} />
-              <span>{c.name}</span>
-            </button>
-          {/each}
+        <div class="section">
+          <div class="shead">
+            <span class="stitle">{m.char_class()}</span>
+            {#if attrFocusLabel}<span class="dim xs">{attrFocusLabel}</span>{/if}
+          </div>
+          <div class="cls-grid" style:--cols={Math.max(1, build.classes.length)}>
+            {#each build.classes as c (c.id)}
+              {@const attrs = primaryAttrs(c)}
+              {@const selected = c.id === classId}
+              <button class="art-card cls-card scope-dark" class:on={selected} type="button" disabled={busy} onclick={() => pickClass(c.id)}>
+                <div class="card-media">
+                  <ClassBackdrop {version} mode="class" className={c.name} />
+                </div>
+                <div class="card-scrim" aria-hidden="true"></div>
+                {#if selected}
+                  <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
+                {/if}
+                <div class="card-foot">
+                  <span class="cname">{gameLocale.className(c.name)}</span>
+                  {#if attrs.length}
+                    <span class="dots" aria-hidden="true">
+                      {#each attrs as a (a)}<span class="dot {a}"></span>{/each}
+                    </span>
+                  {/if}
+                </div>
+              </button>
+            {/each}
+          </div>
         </div>
       {/if}
-      <span class="label">{m.char_ascendancy()}</span>
-      <div class="picks">
-        <button class="pick" class:on={ascId === 0} onclick={() => (ascId = 0)}>
-          <span class="none">—</span>
-          <span>{m.sidebar_ascendancy_none()}</span>
-        </button>
-        {#each cls?.ascendancies ?? [] as a (a.id)}
-          <button class="pick" class:on={a.id === ascId} onclick={() => (ascId = a.id)}>
-            <ClassArt {version} className={cls?.name ?? ""} ascendancy={a.name} size={56} />
-            <span>{a.name}</span>
-          </button>
-        {/each}
-      </div>
-      {#if build.secondaryAscendancies.length}
+
+      {#if cls}
+        <div class="section">
+          <div class="shead">
+            <span class="stitle">{m.char_ascendancy()}</span>
+            <span class="dim xs">{gameLocale.className(cls.name)}</span>
+          </div>
+          <div class="asc-grid">
+            <button
+              class="art-card asc-card none-card scope-dark"
+              class:on={ascId === 0}
+              type="button"
+              disabled={busy}
+              onclick={() => (ascId = 0)}
+              ondblclick={() => canSubmit && apply()}
+            >
+              <span class="none-dash" aria-hidden="true">—</span>
+              <div class="none-copy">
+                <span class="aname">{m.sidebar_ascendancy_none()}</span>
+                <span class="asub">{m.char_base_class()}</span>
+              </div>
+              {#if ascId === 0}
+                <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
+              {/if}
+            </button>
+            {#each cls.ascendancies as a (a.id)}
+              {@const selected = a.id === ascId}
+              <button
+                class="art-card asc-card scope-dark"
+                class:on={selected}
+                type="button"
+                disabled={busy}
+                onclick={() => (ascId = a.id)}
+                ondblclick={() => {
+                  ascId = a.id;
+                  apply();
+                }}
+              >
+                <div class="card-media">
+                  <ClassBackdrop {version} mode="ascendancy" className={cls.name} ascendancy={a.name} />
+                </div>
+                <div class="card-scrim" aria-hidden="true"></div>
+                {#if selected}
+                  <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
+                {/if}
+                <div class="card-foot">
+                  <span class="aname">{gameLocale.className(a.name)}</span>
+                </div>
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+
+      {#if cls && build.secondaryAscendancies.length}
         <label class="row">
-          <span class="label">{m.sidebar_second_ascendancy()}</span>
-          <select class="select" bind:value={secondaryId}>
+          <span class="stitle">{m.sidebar_second_ascendancy()}</span>
+          <select class="select" bind:value={secondaryId} disabled={busy}>
             <option value={0}>{m.sidebar_ascendancy_none()}</option>
             {#each build.secondaryAscendancies as a (a.id)}
-              <option value={a.id}>{a.name}</option>
+              <option value={a.id}>{gameLocale.className(a.name)}</option>
             {/each}
           </select>
         </label>
       {/if}
+
       {#if refund && info}
-        <p class="note">{m.char_refund({ count: info.points.ascUsed, name: info.ascendClassName ?? "" })}</p>
+        <p class="note">{m.char_refund({ count: info.points.ascUsed, name: gameLocale.className(info.ascendClassName) })}</p>
       {/if}
     </div>
+
     <div class="foot">
+      <span class="summary small">
+        {#if asc && cls}
+          <span class="sum-hi">{gameLocale.className(asc.name)}</span><span class="dim"> · {gameLocale.className(cls.name)}</span>
+        {:else if cls}
+          <span class="sum-hi">{gameLocale.className(cls.name)}</span>
+        {:else}
+          <span class="dim">{m.char_choose_class()}</span>
+        {/if}
+      </span>
       {#if mode === "new"}
-        <span class="label">{m.sidebar_level()}</span>
-        <input class="input num lvl" type="number" min="1" max="100" bind:value={level} disabled={auto} />
-        <button class="btn sm ghost auto" class:on={auto} title={auto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()} onclick={() => (auto = !auto)}>{m.sidebar_level_auto()}</button>
+        <div class="lvl-ctl">
+          <span class="dim xs">{m.sidebar_level()}</span>
+          <input class="input num lvl" type="number" min="1" max="100" bind:value={level} disabled={auto || busy} />
+          <button
+            class="btn sm ghost auto"
+            class:on={auto}
+            type="button"
+            disabled={busy}
+            title={auto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
+            onclick={() => (auto = !auto)}
+          >
+            {m.sidebar_level_auto()}
+          </button>
+        </div>
       {/if}
       <span class="grow"></span>
-      <button class="btn sm ghost" onclick={onclose}>{m.common_cancel()}</button>
+      <button class="btn sm ghost" type="button" disabled={busy} onclick={onclose}>{m.common_cancel()}</button>
       {#if mode === "new"}
-        <button class="btn sm primary" disabled={busy} onclick={() => (changed ? apply() : onclose())}>{m.char_start()}</button>
+        <button class="btn sm primary act" type="button" disabled={busy || !canSubmit} onclick={apply}>{m.char_start()}</button>
       {:else}
-        <button class="btn sm primary" disabled={busy || !changed} onclick={apply}>{m.char_apply()}</button>
+        <button class="btn sm primary act" type="button" disabled={busy || !canSubmit} onclick={apply}>{m.char_apply()}</button>
       {/if}
     </div>
   </div>
@@ -116,73 +328,323 @@
     align-items: center;
     justify-content: center;
     background: var(--backdrop);
+    backdrop-filter: blur(4px);
   }
   .modal {
-    width: 680px;
-    max-width: 92vw;
-    max-height: 90vh;
-    overflow-y: auto;
+    width: 860px;
+    max-width: 94vw;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--bg-1);
     border: 1px solid var(--line-1);
     border-radius: var(--r-2);
     box-shadow: var(--shadow-modal);
   }
+  .modal.narrow {
+    width: 680px;
+  }
   .mhead {
-    padding: 10px 14px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 11px 16px;
     border-bottom: 1px solid var(--line-0);
   }
-  .body {
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .mtitle {
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--fg-0);
   }
-  .picks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+  .mgame {
+    font-size: var(--fs-sm);
+    color: var(--fg-3);
   }
-  .pick {
-    appearance: none;
-    width: 76px;
-    padding: 6px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    border: 1px solid transparent;
+  .folder {
+    padding: 1px 7px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    background: var(--bg-2);
+    color: var(--fg-2);
+  }
+  .close {
+    margin-left: auto;
+    align-self: center;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
     border-radius: var(--r-1);
     background: transparent;
     color: var(--fg-2);
-    font: inherit;
-    font-size: var(--fs-xs);
-    text-align: center;
     cursor: var(--cursor-pointer, pointer);
   }
-  .pick:hover {
+  .close:hover {
     background: var(--bg-hover);
     color: var(--fg-0);
   }
-  .pick.on {
-    border-color: var(--line-2);
-    background: var(--bg-active);
+  .hero {
+    position: relative;
+    height: 184px;
+    flex: none;
+    overflow: hidden;
+    background: #0d0d10;
+    border-bottom: 1px solid color-mix(in oklch, var(--hero-accent) 42%, var(--line-0));
+  }
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    opacity: 0.92;
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #0d0d10 0%, rgb(13 13 16 / 0.94) 24%, rgb(13 13 16 / 0.52) 48%, rgb(13 13 16 / 0.08) 76%, rgb(13 13 16 / 0.25) 100%),
+      linear-gradient(to top, rgb(13 13 16 / 0.8) 0%, transparent 42%);
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+    max-width: 56%;
+  }
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .sep {
+    color: var(--fg-3);
+  }
+  .hero-title {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--fg-0);
   }
-  .pick :global(.art) {
-    box-shadow: 0 0 0 1px var(--line-2);
+  .hero-rule {
+    width: 38px;
+    height: 2.5px;
+    border-radius: 2px;
+    margin: 2px 0 3px;
   }
-  .pick.on :global(.art) {
-    box-shadow: 0 0 0 2px var(--fg-0);
+  .hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--fs-xs);
+    color: var(--fg-1);
   }
-  .none {
-    width: 56px;
-    height: 56px;
+  .hero-stats .k {
+    color: var(--fg-3);
+  }
+  .stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-sep {
+    color: var(--fg-4);
+  }
+  .hero-hint {
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .dot.str {
+    background: var(--c-life);
+  }
+  .dot.dex {
+    background: var(--c-gem);
+  }
+  .dot.int {
+    background: var(--c-mana);
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .shead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .stitle {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--fg-1);
+  }
+  .xs {
+    font-size: var(--fs-xs);
+  }
+  .cls-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 7px;
+  }
+  .asc-grid {
+    display: grid;
+    grid-template-columns: 112px repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .art-card {
+    position: relative;
+    appearance: none;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    background: #101014;
+    color: var(--fg-1);
+    font: inherit;
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+    transition:
+      border-color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+  .cls-card {
+    height: 116px;
+  }
+  .asc-card {
+    height: 132px;
+  }
+  .card-media {
+    position: absolute;
+    inset: 0;
+    filter: brightness(0.62) saturate(0.72);
+    transform: scale(1);
+    transition:
+      filter 0.16s ease,
+      transform 0.22s ease;
+  }
+  .art-card:hover:not(:disabled) {
+    border-color: var(--line-2);
+  }
+  .art-card:hover:not(:disabled) .card-media {
+    filter: brightness(0.95) saturate(1);
+    transform: scale(1.04);
+  }
+  .art-card.on {
+    border-color: var(--fg-0);
+    box-shadow: inset 0 0 0 1px var(--fg-0);
+  }
+  .art-card.on .card-media {
+    filter: brightness(1.05) saturate(1.08);
+  }
+  .card-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(8 8 11 / 0.92) 0%, rgb(8 8 11 / 0.36) 44%, transparent 78%);
+    pointer-events: none;
+  }
+  .card-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 7px 8px;
+  }
+  .cname,
+  .aname {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--fg-1);
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .art-card:hover .cname,
+  .art-card:hover .aname,
+  .art-card.on .cname,
+  .art-card.on .aname {
+    color: var(--fg-0);
+  }
+  .dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: none;
+  }
+  .check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 18px;
+    height: 18px;
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: var(--bg-3);
+    background: var(--fg-0);
+    color: #0d0d10;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.55);
+  }
+  .none-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 9px 10px;
+    background: #101014;
+  }
+  .none-card:hover:not(:disabled) {
+    background: #17171d;
+  }
+  .none-card.on {
+    background: #1a1a21;
+  }
+  .none-dash {
+    position: absolute;
+    top: 34%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
     color: var(--fg-3);
-    box-shadow: 0 0 0 1px var(--line-2);
+  }
+  .none-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .asub {
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
   }
   .row {
     display: flex;
@@ -195,34 +657,64 @@
   .foot {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 14px 10px;
+    gap: 12px;
+    padding: 10px 18px;
+    background: var(--bg-0);
     border-top: 1px solid var(--line-0);
   }
+  .summary {
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .sum-hi {
+    color: var(--fg-0);
+    font-weight: 600;
+  }
+  .lvl-ctl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line-0);
+  }
   .lvl {
-    width: 56px;
-    height: 24px;
+    width: 54px;
+    height: 25px;
     text-align: center;
   }
   .lvl::-webkit-inner-spin-button {
     display: none;
   }
   .auto {
-    font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--font-ui);
+    font-size: var(--fs-xs);
+    border: 1px solid var(--line-1);
   }
   .auto.on {
     color: var(--ok);
+    border-color: var(--ok);
     background: transparent;
+  }
+  .act {
+    min-width: 84px;
   }
   .grow {
     flex: 1;
   }
   .note {
     margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--warn);
+    border-radius: var(--r-1);
     font-size: var(--fs-sm);
     color: var(--warn);
+  }
+  @media (max-width: 720px) {
+    .cls-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .asc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

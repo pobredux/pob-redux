@@ -2,6 +2,7 @@
   import type { Tooltip, TooltipLine } from "$lib/engine.svelte";
   import ItemFrame from "./ItemFrame.svelte";
   import PobText from "./PobText.svelte";
+  import { tooltipLine } from "$lib/pob-labels";
 
   let { tt, art = true }: { tt: Tooltip; art?: boolean } = $props();
 
@@ -20,7 +21,7 @@
   <div class="plain">
     {#each tt.lines as l}
       {#if l.sep}<div class="sep"></div>
-      {:else}<div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={l.text} /></div>{/if}
+      {:else}<div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={tooltipLine(l.text)} /></div>{/if}
     {/each}
   </div>
 {/if}

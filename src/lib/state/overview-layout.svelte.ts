@@ -3,6 +3,7 @@ export type Column = "left" | "right";
 export type Layout = Record<Column, PanelId[]>;
 
 const KEY = "pob-redux:overview-layout";
+const COLLAPSED_KEY = "pob-redux:overview-collapsed";
 const COLUMNS: Column[] = ["left", "right"];
 const DEFAULT: Layout = { left: ["gear", "skills"], right: ["health", "defences", "passives"] };
 
@@ -26,8 +27,30 @@ function load(): Layout {
   return out;
 }
 
+function loadCollapsed(): PanelId[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]");
+    const known = new Set<string>([...DEFAULT.left, ...DEFAULT.right]);
+    return Array.isArray(saved) ? saved.filter((id): id is PanelId => known.has(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
 class OverviewLayout {
   columns = $state<Layout>(load());
+  collapsed = $state<PanelId[]>(loadCollapsed());
+
+  isOpen(id: PanelId): boolean {
+    return !this.collapsed.includes(id);
+  }
+
+  toggle(id: PanelId) {
+    this.collapsed = this.isOpen(id) ? [...this.collapsed, id] : this.collapsed.filter((p) => p !== id);
+    try {
+      localStorage.setItem(COLLAPSED_KEY, JSON.stringify(this.collapsed));
+    } catch {}
+  }
 
   get changed(): boolean {
     return COLUMNS.some((c) => this.columns[c].join() !== DEFAULT[c].join());

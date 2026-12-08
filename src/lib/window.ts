@@ -13,3 +13,8 @@ export const IS_ITEM_WINDOW = WINDOW_LABEL === "item";
 
 /** The tab this webview holds when it is a tab torn off the main window (`tab_window.rs`). */
 export const TAB_VIEW = WINDOW_LABEL.startsWith("tab-") ? (WINDOW_LABEL.slice(4) as ViewId) : null;
+
+export type OverlayKind = "gear" | "skills";
+
+export const OVERLAY_KIND: OverlayKind | null =
+  WINDOW_LABEL === "overlay-gear" ? "gear" : WINDOW_LABEL === "overlay-skills" ? "skills" : null;
