@@ -411,6 +411,28 @@
   });
 
   /** Engine errors arrive with a Lua traceback; only the first line says anything. */
+  // Display names for engine values; the value itself goes back to the engine.
+  const STATUS_LABEL: Record<string, () => string> = {
+    securable: m.trader_status_securable,
+    available: m.trader_status_available,
+    onlineleague: m.trader_status_onlineleague,
+    online: m.trader_status_online,
+    any: m.trader_status_any,
+  };
+  const MODE_LABEL: Record<string, () => string> = {
+    "Copy Current": m.trader_mode_copy,
+    Keep: m.trader_mode_keep,
+    Remove: m.trader_mode_remove,
+    "Keep regular": m.trader_mode_keep_regular,
+    "Keep regular+presence": m.trader_mode_keep_presence,
+  };
+  const JEWEL_LABEL: Record<string, () => string> = {
+    Base: m.trader_jewel_base,
+    Abyss: m.trader_jewel_abyss,
+    Radius: m.trader_jewel_radius,
+    Any: m.trader_jewel_any,
+  };
+
   function friendly(e: unknown) {
     const first = String(e).split("\n")[0].replace(/^EngineError: [a-z_]+: /, "").replace(/^runtime error: /, "").replace(/^Error: /, "");
     if (first.includes("found no mods to search for")) return m.trader_nothing_to_weigh();
@@ -816,7 +838,7 @@
         <span class="olabel">{m.trader_listings()}</span>
         <select class="select sm" bind:value={status} title={m.trader_listings_title()}>
           {#each statuses as s (s.id)}
-            <option value={s.id}>{s.label}</option>
+            <option value={s.id}>{STATUS_LABEL[s.id]?.() ?? s.label}</option>
           {/each}
         </select>
       </div>
@@ -993,31 +1015,31 @@
         <span class="olabel">{m.trader_jewels()}</span>
         <select class="select sm" bind:value={jewelType} title={m.trader_jewels_title()}>
           {#each options?.jewelTypes ?? [] as type (type)}
-            <option value={type}>{type}</option>
+            <option value={type}>{JEWEL_LABEL[type]?.() ?? type}</option>
           {/each}
         </select>
         {#if options?.runeBehaviours}
           <span class="olabel">{m.trader_runes()}</span>
           <select class="select sm" bind:value={runeBehaviour} title={m.trader_runes_title()}>
-            {#each options.runeBehaviours as mode (mode)}<option value={mode}>{mode}</option>{/each}
+            {#each options.runeBehaviours as mode (mode)}<option value={mode}>{MODE_LABEL[mode]?.() ?? mode}</option>{/each}
           </select>
         {/if}
         {#if options?.anointBehaviours}
           <span class="olabel">{m.trader_anoint()}</span>
           <select class="select sm" bind:value={anointBehaviour} title={m.trader_anoint_title()}>
-            {#each options.anointBehaviours as mode (mode)}<option value={mode}>{mode}</option>{/each}
+            {#each options.anointBehaviours as mode (mode)}<option value={mode}>{MODE_LABEL[mode]?.() ?? mode}</option>{/each}
           </select>
         {/if}
         {#if options?.eldritch}
           <span class="olabel">{m.trader_eldritch()}</span>
           <select class="select sm" bind:value={eldritch} title={m.trader_eldritch_title()}>
-            {#each options.eldritch as mode (mode)}<option value={mode}>{mode}</option>{/each}
+            {#each options.eldritch as mode (mode)}<option value={mode}>{MODE_LABEL[mode]?.() ?? mode}</option>{/each}
           </select>
         {/if}
         {#if options?.enchantModes}
           <span class="olabel">{m.trader_enchants()}</span>
           <select class="select sm" bind:value={enchantMode} title={m.trader_enchants_title()}>
-            {#each options.enchantModes as mode (mode)}<option value={mode}>{mode}</option>{/each}
+            {#each options.enchantModes as mode (mode)}<option value={mode}>{MODE_LABEL[mode]?.() ?? mode}</option>{/each}
           </select>
         {/if}
         {#if options?.scourge && scourgeLeague}
