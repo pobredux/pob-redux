@@ -1,0 +1,13 @@
+{
+  "version": "0.8.22",
+  "debs": {
+    "x86_64-linux": {
+      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.8.22/PoB.Redux_0.8.22_amd64.deb",
+      "hash": "sha256-YhwgWBsDw7/tfxzvLnsuk15OlFkIOM0eaZybh1sGkSA="
+    },
+    "aarch64-linux": {
+      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.8.22/PoB.Redux_0.8.22_arm64.deb",
+      "hash": "sha256-VbLHljNc7h1lQqaO7ouMAV0KsqCZrRwWObWl4MdFOEs="
+    }
+  }
+}
