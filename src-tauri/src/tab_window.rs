@@ -46,7 +46,8 @@ pub async fn tab_window_open(app: AppHandle, view: String, bounds: Option<Bounds
         (None, Some(b)) if on_screen(&app, b.x, b.y) => builder.position(b.x, b.y),
         _ => builder.center(),
     };
-    builder.build().map_err(|e| e.to_string())?;
+    let window = builder.build().map_err(|e| e.to_string())?;
+    crate::webview_keys::disable_browser_keys(&window);
     Ok(())
 }
 

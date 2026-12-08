@@ -33,6 +33,7 @@ mod tts;
 mod voice;
 mod wake;
 mod web;
+mod webview_keys;
 
 use std::sync::Arc;
 
@@ -1341,6 +1342,9 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .setup(|app| {
+            if let Some(main) = app.get_webview_window("main") {
+                webview_keys::disable_browser_keys(&main);
+            }
             #[cfg(desktop)]
             app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
             #[cfg(desktop)]

@@ -390,6 +390,7 @@ pub async fn overlay_window_open(
             _ => builder.center(),
         };
         let window = builder.build().map_err(|e| e.to_string())?;
+        crate::webview_keys::disable_browser_keys(&window);
         apply_flags(&window, &cfg);
     }
 
