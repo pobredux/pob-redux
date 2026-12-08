@@ -4030,6 +4030,7 @@ M.get_skills = function()
 			-- Set on groups a weapon, shield or other item grants: the skill
 			-- comes with the item and is not a socket the player filled.
 			grantedBy = gemUtil.grantedBy(group),
+			mercenary = group.mercenary == true,
 			mainActiveSkill = opt(group.mainActiveSkill),
 			gems = gems,
 			skills = groupSkills(group),
@@ -4912,6 +4913,424 @@ M.remove_gem = function(p)
 	return M.get_skills()
 end
 
+-- PoB (PR #10501) models the Mercenary as the minion of Order: To me!: an item set is its gear and mercenary socket groups are its skills.
+itemUtil.MERC_GEM = "Metadata/Items/Gems/SkillGemCallMercenary"
+itemUtil.MERC_STATS = { "Life", "EnergyShield", "Mana", "Armour", "Evasion", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "TotalDPS", "CombinedDPS", "Speed", "CritChance", "HitChance" }
+
+function itemUtil.mercReady()
+	ensureBuild()
+	if IS_POE2 then error("Mercenaries are a PoE1 mechanic", 0) end
+end
+
+function itemUtil.mercCalls()
+	local calls = build.skillsTab:FindCallMercenaryGems()
+	if not calls[1] then error("this build has no Order: To me! skill to summon a Mercenary; add_mercenary adds it", 0) end
+	return calls
+end
+
+function itemUtil.mercType()
+	return data.mercenaryBuildById[build.configTab.input.mercenaryBuild or ""]
+end
+
+function itemUtil.mercSetId()
+	local env = build.calcsTab.mainEnv
+	local call = env and env.callMercenarySkill
+	local src = call and call.activeEffect.srcInstance or build.skillsTab:FindCallMercenaryGems()[1]
+	local id = src and src.skillMinionItemSet
+	return build.itemsTab.itemSets[id or 0] and id or build.itemsTab.itemSetOrderList[1]
+end
+
+function itemUtil.mercUniqueSlots()
+	local env = build.calcsTab.mainEnv
+	local list, allowed = array({}), {}
+	for _, slotName in ipairs(env and env.player.modDB:List(nil, "MercenaryUniqueSlot") or {}) do
+		if not allowed[slotName] then
+			allowed[slotName] = true
+			list[#list + 1] = slotName
+		end
+	end
+	return list, allowed
+end
+
+function itemUtil.mercCanEquip(item, slotName, allowed)
+	if item.rarity ~= "UNIQUE" and item.rarity ~= "RELIC" then return true end
+	local minion = data.minions.Mercenary
+	for _, title in ipairs(minion and minion.disabledUniques or {}) do
+		if item.title == title then return false, title .. " cannot be worn by a Mercenary" end
+	end
+	if not allowed[slotName] then return false, "your Mercenary needs a Luminary passive to wear a unique item in " .. slotName end
+	return true
+end
+
+function itemUtil.mercSlots(set, allowed)
+	local itemsTab = build.itemsTab
+	local uses = data.skills.CallMercenary.minionUses
+	local rows, held = {}, {}
+	for _, slot in ipairs(itemsTab.orderedSlots) do
+		local parent = slot.parentSlot
+		local main = not parent and uses[slot.slotName]
+		local child = parent and uses[parent.slotName]
+		if main or child then
+			local key = (main and slot.weaponSet == 1 and set.useSecondWeaponSet) and (slot.slotName .. " Swap") or slot.slotName
+			local item = itemsTab.items[set[key] and set[key].selItemId or 0]
+			local shown = true
+			if child then
+				local parentItem = itemsTab.items[set[parent.slotName] and set[parent.slotName].selItemId or 0]
+				shown = parentItem ~= nil and (parentItem.abyssalSocketCount or 0) >= (slot.slotNum or 1)
+			end
+			rows[#rows + 1] = { slot = slot, key = key, item = item, child = child, shown = shown }
+			if item then held[item.id] = key end
+		end
+	end
+	local ownSet = set.id ~= itemsTab.activeItemSetId
+	local out = array({})
+	for _, row in ipairs(rows) do
+		local ignored = null
+		if row.item and not row.child then
+			local ok, why = itemUtil.mercCanEquip(row.item, row.slot.slotName, allowed)
+			if not ok then ignored = why end
+		end
+		local options = array({})
+		if ownSet and row.shown then
+			for _, id in ipairs(itemsTab.itemOrderList) do
+				local c = itemsTab.items[id]
+				if c and (not held[id] or held[id] == row.key) and itemUtil.squireFree(c)
+					and itemsTab:IsItemValidForSlot(c, row.slot.slotName, set)
+					and (row.child or itemUtil.mercCanEquip(c, row.slot.slotName, allowed)) then
+					options[#options + 1] = id
+				end
+			end
+		end
+		out[#out + 1] = {
+			slot = row.key,
+			label = opt(row.slot.label),
+			itemId = row.item and row.item.id or 0,
+			itemName = row.item and row.item.name or null,
+			itemRarity = row.item and opt(row.item.rarity) or null,
+			nodeId = null,
+			weaponSet = null,
+			parent = row.child and row.slot.parentSlot.slotName or null,
+			shown = row.shown,
+			inactive = false,
+			active = null,
+			ignored = ignored,
+			options = options,
+		}
+	end
+	return out
+end
+
+function itemUtil.mercGem(key, within)
+	key = tostring(key or "")
+	local gd = data.gems[key] or data.gems["Mercenary/" .. key]
+	if gd and gd.mercenary then return gd end
+	for _, id in ipairs(within or {}) do
+		local g = data.gems["Mercenary/" .. id]
+		if g and g.name:lower() == key:lower() then return g end
+	end
+	return nil
+end
+
+function itemUtil.mercGroup(index)
+	local group, i = requireGroup(index)
+	if not group.mercenary then error("socket group " .. tostring(index) .. " is not a Mercenary skill", 0) end
+	local skill
+	for _, gem in ipairs(group.gemList) do
+		local ge = gem.gemData and gem.gemData.grantedEffect
+		if ge and not ge.support then skill = ge break end
+	end
+	return group, i, skill
+end
+
+function itemUtil.mercGemEntry(gd)
+	return { nameSpec = "", gemId = gd.id, level = 1, quality = 0, enabled = true, count = 1, enableGlobal1 = true, enableGlobal2 = true }
+end
+
+-- Lesser, plain and Greater tiers of one Mercenary support share an id stem.
+function itemUtil.mercSupportStem(id)
+	return (tostring(id):gsub("Low$", ""):gsub("Mid$", ""):gsub("High$", ""))
+end
+
+M.get_mercenary = function()
+	itemUtil.mercReady()
+	local itemsTab, skillsTab = build.itemsTab, build.skillsTab
+	local env = build.calcsTab.mainEnv
+	local call = env and env.callMercenarySkill
+	local callSrc = call and call.activeEffect.srcInstance
+	local srcGroup, srcIndex
+	for i, group in ipairs(skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.gemList) do
+			if gem.skillId == "CallMercenary" and (gem == callSrc or not srcGroup) then srcGroup, srcIndex = group, i end
+		end
+	end
+	local mtype = itemUtil.mercType()
+	local types = array({})
+	for _, b in ipairs(data.mercenaryBuilds) do types[#types + 1] = { id = b.id, name = b.name } end
+	local added, groups = {}, array({})
+	for i, group in ipairs(skillsTab.socketGroupList) do
+		if group.mercenary then
+			local gems, present, skill = array({}), {}, nil
+			for gi, gem in ipairs(group.gemList) do
+				local gd = gem.gemData
+				local ge = gd and gd.grantedEffect
+				if gd then present[gd.id] = true end
+				if ge and not ge.support and not skill then
+					skill = ge
+					added[gd.id] = true
+				end
+				gems[#gems + 1] = {
+					index = gi,
+					gemId = opt(gd and gd.id),
+					name = opt(gd and gd.name or gem.nameSpec),
+					support = (ge and ge.support) == true,
+					errMsg = opt(gem.errMsg),
+				}
+			end
+			local supportOptions = array({})
+			for _, id in ipairs(skill and skill.mercenarySupports or {}) do
+				local gd = data.gems["Mercenary/" .. id]
+				if gd and not present[gd.id] then supportOptions[#supportOptions + 1] = { gemId = gd.id, name = gd.name } end
+			end
+			local usable = true
+			if mtype and skill then usable = isValueInArray(mtype.skills, skill.id) ~= nil end
+			groups[#groups + 1] = {
+				index = i,
+				enabled = group.enabled ~= false,
+				isMainSkill = build.mainSocketGroup == i,
+				usable = usable,
+				gems = gems,
+				supportOptions = supportOptions,
+			}
+		end
+	end
+	local skills = array({})
+	for _, id in ipairs(mtype and mtype.skills or {}) do
+		local gd = data.gems["Mercenary/" .. id]
+		if gd then
+			skills[#skills + 1] = { gemId = gd.id, name = gd.name, primary = isValueInArray(mtype.primarySkills or {}, id) ~= nil, added = added[gd.id] == true }
+		end
+	end
+	local warnings = array({})
+	for _, line in ipairs(build.controls.warnings and build.controls.warnings.lines or {}) do
+		if tostring(line):find("Mercenary", 1, true) then
+			warnings[#warnings + 1] = (tostring(line):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""))
+		end
+	end
+	local stats = null
+	if env and env.minion and env.minion.minionData.mercenary then
+		local o = build.calcsTab.mainOutput.Minion or {}
+		stats = {}
+		for _, key in ipairs(itemUtil.MERC_STATS) do stats[key] = isScalar(o[key]) and o[key] or null end
+		local skill = env.minion.mainSkill
+		stats.skill = opt(skill and skill.activeEffect.grantedEffect.name)
+	end
+	local setId = itemUtil.mercSetId()
+	local set = itemsTab.itemSets[setId]
+	local uniqueSlots, allowed = itemUtil.mercUniqueSlots()
+	return {
+		available = srcGroup ~= nil,
+		active = call ~= nil and not (call.skillFlags and call.skillFlags.disable),
+		sourceGroup = opt(srcIndex),
+		grantedBy = srcGroup and gemUtil.grantedBy(srcGroup) or null,
+		type = mtype and mtype.id or null,
+		types = types,
+		level = opt(tonumber(build.configTab.input.mercenaryLevel)),
+		effectiveLevel = opt(call and call.minion and call.minion.level),
+		itemSet = set and { id = setId, title = set.title or "Default" } or null,
+		sharesItemSet = setId == itemsTab.activeItemSetId,
+		uniqueSlots = uniqueSlots,
+		slots = set and itemUtil.mercSlots(set, allowed) or array({}),
+		skills = skills,
+		groups = groups,
+		stats = stats,
+		warnings = warnings,
+	}
+end
+
+M.add_mercenary = function()
+	itemUtil.mercReady()
+	if build.skillsTab:FindCallMercenaryGems()[1] then error("this build already has Order: To me!", 0) end
+	local group = { label = "", enabled = true, gemList = { itemUtil.mercGemEntry(data.gems[itemUtil.MERC_GEM]) } }
+	table.insert(build.skillsTab.socketGroupList, group)
+	build.skillsTab:ProcessSocketGroup(group)
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
+M.set_mercenary = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	local calls = itemUtil.mercCalls()
+	local configTab = build.configTab
+	local input = configTab.configSets[configTab.activeConfigSetId].input
+	if p.type ~= nil then
+		local key = p.type ~= null and tostring(p.type) or ""
+		if key == "" or key == "NONE" then
+			input.mercenaryBuild = nil
+		else
+			local found = data.mercenaryBuildById[key]
+			for _, b in ipairs(data.mercenaryBuilds) do
+				if not found and b.name:lower() == key:lower() then found = b end
+			end
+			if not found then error("unknown Mercenary type " .. key .. "; get_mercenary lists the types", 0) end
+			input.mercenaryBuild = found.id
+		end
+	end
+	if p.level ~= nil then
+		local level = p.level ~= null and tonumber(p.level) or nil
+		if p.level ~= null and not (level and level >= 1 and level <= 100) then error("level takes a number from 1 to 100", 0) end
+		input.mercenaryLevel = level and math.floor(level) or nil
+	end
+	local setId
+	if p.newItemSet ~= nil and p.newItemSet ~= null then
+		setId = build.itemsTab:NewItemSet(nil, tostring(p.newItemSet)).id
+		build.itemsTab:AddUndoState()
+	elseif p.itemSetId ~= nil then
+		setId = tonumber(p.itemSetId)
+		if not setId or not build.itemsTab.itemSets[setId] then error("unknown item set id", 0) end
+	end
+	if setId then
+		for _, gem in ipairs(calls) do
+			gem.skillMinionItemSet = setId
+			gem.skillMinionItemSetCalcs = setId
+		end
+		build.skillsTab:AddUndoState()
+	end
+	if p.type ~= nil or p.level ~= nil then
+		configTab:BuildModList()
+		configTab.modFlag = true
+		configTab:AddUndoState()
+	end
+	refresh()
+	return M.get_mercenary()
+end
+
+M.set_mercenary_item = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	local itemsTab = build.itemsTab
+	local setId = itemUtil.mercSetId()
+	if setId == itemsTab.activeItemSetId then
+		error("your Mercenary wears your own item set; give it its own set first (set_mercenary newItemSet)", 0)
+	end
+	local set = itemsTab.itemSets[setId]
+	local _, allowed = itemUtil.mercUniqueSlots()
+	local row
+	for _, r in ipairs(itemUtil.mercSlots(set, allowed)) do
+		if r.slot == p.slot then row = r end
+	end
+	if not row then error("unknown Mercenary slot " .. tostring(p.slot), 0) end
+	local id = tonumber(p.itemId) or 0
+	if id ~= 0 then
+		local item = itemsTab.items[id]
+		if not item then error("unknown item id", 0) end
+		if not isValueInArray(row.options, id) then
+			if not row.shown then error(row.parent .. " has no socket for " .. row.slot, 0) end
+			if not itemUtil.squireFree(item) then error(item.name .. " is equipped on the character; unequip it first", 0) end
+			local fits, why = itemUtil.mercCanEquip(item, (row.slot:gsub(" Swap$", "")), allowed)
+			if row.parent == null and not fits then error(why, 0) end
+			error(item.name .. " does not fit the Mercenary's " .. row.slot, 0)
+		end
+		for _, entry in pairs(set) do
+			if type(entry) == "table" and entry.selItemId == id then entry.selItemId = 0 end
+		end
+	end
+	set[row.slot] = set[row.slot] or {}
+	set[row.slot].selItemId = id
+	itemsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
+M.add_mercenary_skill = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	itemUtil.mercCalls()
+	local mtype = itemUtil.mercType()
+	if not mtype then error("choose a Mercenary type first; the type decides which skills it can use", 0) end
+	local gd = itemUtil.mercGem(p.gemId, mtype.skills)
+	if not gd then
+		for _, g in pairs(data.gems) do
+			if g.mercenary and not g.grantedEffect.support and g.name:lower() == tostring(p.gemId):lower() then gd = g break end
+		end
+	end
+	if not gd or gd.grantedEffect.support then
+		error("unknown Mercenary skill " .. tostring(p.gemId) .. "; get_mercenary lists the skills its type can use", 0)
+	end
+	if not isValueInArray(mtype.skills, gd.grantedEffectId) then error("the " .. mtype.name .. " Mercenary cannot use " .. gd.name, 0) end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.mercenary and group.gemList or {}) do
+			if gem.gemData == gd then error("your Mercenary already has " .. gd.name, 0) end
+		end
+	end
+	local group = { label = "", enabled = true, mercenary = true, gemList = { itemUtil.mercGemEntry(gd) } }
+	table.insert(build.skillsTab.socketGroupList, group)
+	build.skillsTab:ProcessSocketGroup(group)
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
+M.add_mercenary_support = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	local group, _, skill = itemUtil.mercGroup(p.group)
+	if not skill then error("this Mercenary group has no skill", 0) end
+	local gd = itemUtil.mercGem(p.gemId, skill.mercenarySupports)
+	if not gd or not gd.grantedEffect.support or not isValueInArray(skill.mercenarySupports or {}, gd.grantedEffectId) then
+		error(skill.name .. " cannot take " .. tostring(p.gemId) .. "; get_mercenary lists its supports", 0)
+	end
+	local stem, at = itemUtil.mercSupportStem(gd.grantedEffectId), nil
+	for gi, gem in ipairs(group.gemList) do
+		if gem.gemData == gd then error(skill.name .. " already has " .. gd.name, 0) end
+		if gem.gemData and itemUtil.mercSupportStem(gem.gemData.grantedEffectId) == stem then at = gi end
+	end
+	if at then
+		group.gemList[at] = itemUtil.mercGemEntry(gd)
+	else
+		table.insert(group.gemList, itemUtil.mercGemEntry(gd))
+	end
+	build.skillsTab:ProcessSocketGroup(group)
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
+M.remove_mercenary_support = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	local group = itemUtil.mercGroup(p.group)
+	local gi = tonumber(p.gemIndex)
+	local gem = group.gemList[gi or -1]
+	if not gem then error("unknown gem index", 0) end
+	if not (gem.gemData and gem.gemData.grantedEffect.support) then error("gem " .. gi .. " is the skill; remove_mercenary_skill removes it", 0) end
+	table.remove(group.gemList, gi)
+	build.skillsTab:ProcessSocketGroup(group)
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
+M.remove_mercenary_skill = function(p)
+	itemUtil.mercReady()
+	local _, index = itemUtil.mercGroup(p and p.group)
+	M.remove_socket_group({ index = index })
+	return M.get_mercenary()
+end
+
+M.set_mercenary_group = function(p)
+	itemUtil.mercReady()
+	p = p or {}
+	local group, index = itemUtil.mercGroup(p.group)
+	if p.enabled ~= nil then group.enabled = p.enabled == true end
+	if p.main == true then calcsSelection.setMainSocketGroup(index) end
+	build.skillsTab:ProcessSocketGroup(group)
+	build.skillsTab:AddUndoState()
+	refresh()
+	return M.get_mercenary()
+end
+
 M.list_gems = function(p)
 	p = p or {}
 	local query = p.query and tostring(p.query):lower() or nil
@@ -4931,8 +5350,8 @@ M.list_gems = function(p)
 	local total, hiddenByLevel = 0, 0
 	for gemId, gemData in pairs(data.gems) do
 		local isSupport = (gemData.grantedEffect and gemData.grantedEffect.support) and true or false
-		local include = true
-		if p.onlySupports ~= nil then include = (isSupport == p.onlySupports) end
+		local include = not gemData.mercenary
+		if include and p.onlySupports ~= nil then include = (isSupport == p.onlySupports) end
 		if include and query and query ~= "" then
 			include = (gemData.name and gemData.name:lower():find(query, 1, true)) ~= nil
 				or gemId:lower():find(query, 1, true) ~= nil
@@ -5062,6 +5481,8 @@ M.list_valid_supports = function(p)
 	local limit = tonumber(p.limit) or 0
 	for gemId, gemData in pairs(data.gems) do
 		local hidden = not IS_POE2 and gemData.grantedEffect and gemData.grantedEffect.legacy and not build.skillsTab.showLegacyGems
+			or (gemData.mercenary == true) ~= (group.mercenary == true)
+			or group.mercenary and not isValueInArray(activeSkill.activeEffect.grantedEffect.mercenarySupports or {}, gemData.grantedEffectId)
 		if gemData.grantedEffect and gemData.grantedEffect.support and not hidden and (not imbued or gemUtil.imbuable(gemData)) then
 			local ok, supports = pcall(calcLib.canGrantedEffectSupportActiveSkill, gemData.grantedEffect, activeSkill, imbued)
 			if ok and supports then

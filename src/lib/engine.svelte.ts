@@ -1138,6 +1138,7 @@ export interface SocketGroup {
   duplicateOf?: number;
   /** On a socketed group: the item's support-less copy of the same skill. */
   grantedCopy?: number;
+  mercenary: boolean;
   mainActiveSkill: number | null;
   gems: GemInfo[];
   skills: SkillEntry[];
@@ -1504,6 +1505,57 @@ export interface SquireState {
   level: number | null;
   grantedBy: GrantedBy | null;
   slots: SquireSlot[];
+}
+
+export interface MercenarySlot extends SquireSlot {
+  /** Abyssal sockets: the slot whose item holds them. */
+  parent: string | null;
+  /** Why the Mercenary does not use the item in this slot. */
+  ignored: string | null;
+}
+
+export interface MercenaryGem {
+  index: number;
+  gemId: string | null;
+  name: string | null;
+  support: boolean;
+  errMsg: string | null;
+}
+
+export interface MercenaryGroup {
+  index: number;
+  enabled: boolean;
+  isMainSkill: boolean;
+  /** False when the chosen Mercenary type cannot use the group's skill. */
+  usable: boolean;
+  gems: MercenaryGem[];
+  supportOptions: { gemId: string; name: string }[];
+}
+
+export type MercenaryStatKey =
+  | "Life" | "EnergyShield" | "Mana" | "Armour" | "Evasion"
+  | "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist"
+  | "TotalDPS" | "CombinedDPS" | "Speed" | "CritChance" | "HitChance";
+
+export interface MercenaryState {
+  available: boolean;
+  active: boolean;
+  sourceGroup: number | null;
+  grantedBy: GrantedBy | null;
+  type: string | null;
+  types: { id: string; name: string }[];
+  level: number | null;
+  effectiveLevel: number | null;
+  itemSet: { id: number; title: string } | null;
+  /** PoB gives the Mercenary the first item set until it has its own, which is usually the character's. */
+  sharesItemSet: boolean;
+  uniqueSlots: string[];
+  slots: MercenarySlot[];
+  skills: { gemId: string; name: string; primary: boolean; added: boolean }[];
+  groups: MercenaryGroup[];
+  /** Only while one of the Mercenary's skills is the main skill. */
+  stats: (Record<MercenaryStatKey, number | null> & { skill: string | null }) | null;
+  warnings: string[];
 }
 
 export interface SlotsResponse {
@@ -2343,6 +2395,17 @@ export const engine = {
   getItems: () => call<{ items: ItemInfo[] }>("get_items"),
   getSquire: () => call<SquireState>("get_squire"),
   setSquireItem: (slot: string, itemId: number) => call<SquireState>("set_squire_item", { slot, itemId }),
+  getMercenary: () => call<MercenaryState>("get_mercenary"),
+  addMercenary: () => call<MercenaryState>("add_mercenary"),
+  setMercenary: (patch: { type?: string | null; level?: number | null; itemSetId?: number; newItemSet?: string }) =>
+    call<MercenaryState>("set_mercenary", patch),
+  setMercenaryItem: (slot: string, itemId: number) => call<MercenaryState>("set_mercenary_item", { slot, itemId }),
+  addMercenarySkill: (gemId: string) => call<MercenaryState>("add_mercenary_skill", { gemId }),
+  addMercenarySupport: (group: number, gemId: string) => call<MercenaryState>("add_mercenary_support", { group, gemId }),
+  removeMercenarySupport: (group: number, gemIndex: number) => call<MercenaryState>("remove_mercenary_support", { group, gemIndex }),
+  removeMercenarySkill: (group: number) => call<MercenaryState>("remove_mercenary_skill", { group }),
+  setMercenaryGroup: (group: number, patch: { enabled?: boolean; main?: boolean }) =>
+    call<MercenaryState>("set_mercenary_group", { group, ...patch }),
   equipItemRaw: (text: string, slot?: string, generation?: number) => call<{ ok: boolean; itemId: number; slot: string; itemName: string }>("equip_item_raw", { text, slot, generation }),
   equipItem: (slot: string, itemId: number) => call<SlotsResponse>("equip_item", { slot, itemId }),
   setSlotActive: (slot: string, active: boolean) => call<SlotsResponse>("set_slot_active", { slot, active }),
