@@ -2,8 +2,7 @@
 let
   inherit (pkgs) lib;
 
-  # Runtime libraries for WebKitGTK, the Tauri window and native crates
-  # (cpal -> ALSA, keyring -> D-Bus, whisper-rs -> libstdc++).
+  # Runtime libraries for WebKitGTK, Tauri, cpal, keyring and whisper-rs.
   runtimeLibs = with pkgs; [
     alsa-lib
     at-spi2-core

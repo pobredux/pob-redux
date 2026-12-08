@@ -8,8 +8,7 @@ let
 in
 pkgs.callPackage ./package.nix {
   inherit pobResources;
-  # Nix copies the whole path for non-flake builds (`nix-build packaging/nix`),
-  # so drop build outputs that would otherwise be uploaded to the store.
+  # Drop build outputs before Nix copies the working tree for non-flake builds.
   source = pkgs.lib.cleanSourceWith {
     src = ../..;
     filter =
@@ -22,7 +21,6 @@ pkgs.callPackage ./package.nix {
       !(builtins.elem name [
         ".git"
         ".direnv"
-        ".serena"
         "dist"
         "node_modules"
         "result"

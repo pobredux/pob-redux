@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Refresh the Nix packaging pins and hashes.
 #
-#   ./packaging/nix/update.sh              # npins + bunDepsHash + PoB hashes + Paraglide pins
+#   ./packaging/nix/update.sh              # npins + bunDepsHash + Paraglide pins
 #   ./packaging/nix/update.sh npins bun    # only the named parts
 #
-# Targets: npins, bun, pob, paraglide, all.
+# Targets: npins, bun, paraglide, all.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 PKG=package.nix
-TOML=../../pob-sync.toml
 SETTINGS=$PWD/../../project.inlang/settings.json
 PLUGINS=pins/paraglide.nix
 bun_backup=
@@ -34,19 +33,9 @@ Usage: update.sh [target...]
 Targets:
   npins     update the nixpkgs pin (packaging/nix/pins)
   bun       refresh bunDepsHash after bun.lock changes
-  pob       refresh the upstream PoB tarball hashes after pob-sync.toml pins move
   paraglide regenerate the plugin pins from project.inlang/settings.json
   all       all of the above (the default when no target is given)
 EOF
-}
-
-# Reads commit = "..." from a [game] table in pob-sync.toml.
-pin() {
-  awk -v section="[$1]" '
-    $0 == section { in_section = 1; next }
-    /^\[/ { in_section = 0 }
-    in_section && /^commit/ { print; exit }
-  ' "$TOML" | cut -d'"' -f2
 }
 
 update_npins() {
@@ -92,31 +81,6 @@ update_bun() {
   echo "Updated bunDepsHash -> $got"
 }
 
-update_pob() {
-  echo "==> upstream PoB hashes"
-  local rev1 rev2 hash1 hash2
-
-  rev2=$(pin poe2)
-  rev1=$(pin poe1)
-  if [ -z "$rev2" ] || [ -z "$rev1" ]; then
-    echo "Could not read the poe1/poe2 commits from $TOML" >&2
-    exit 1
-  fi
-
-  echo "Prefetching PathOfBuilding-PoE2 $rev2..."
-  hash2=$(nix-prefetch-url --unpack "https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/archive/${rev2}.tar.gz")
-
-  echo "Prefetching PathOfBuilding $rev1..."
-  hash1=$(nix-prefetch-url --unpack "https://github.com/PathOfBuildingCommunity/PathOfBuilding/archive/${rev1}.tar.gz")
-
-  sed -i -E "s|(sha256 = \")[^\"]+(\"; # poe2)|\1${hash2}\2|" "$PKG"
-  sed -i -E "s|(sha256 = \")[^\"]+(\"; # poe1)|\1${hash1}\2|" "$PKG"
-
-  echo "Updated package.nix:"
-  echo "  poe2 $rev2 -> $hash2"
-  echo "  poe1 $rev1 -> $hash1"
-}
-
 update_paraglide() {
   echo "==> Paraglide plugin pins"
   local url sha key tmp
@@ -128,8 +92,7 @@ update_paraglide() {
     py=(nix shell nixpkgs#python3 -c python3)
   fi
 
-  # The cache file name is the plugin URL's FNV-1a 64-bit hash in base 36;
-  # inlang derives it in @inlang/sdk/src/plugin/cache.ts.
+  # The cache name is @inlang/sdk's FNV-1a 64-bit hash of the URL in base 36.
   local fnv_script='
 import sys
 h = 14695981039346656037
@@ -173,8 +136,8 @@ print(out or "0")
 targets=()
 for arg in "$@"; do
   case "$arg" in
-    all) targets=(npins bun pob paraglide); break ;;
-    npins | bun | pob | paraglide) targets+=("$arg") ;;
+    all) targets=(npins bun paraglide); break ;;
+    npins | bun | paraglide) targets+=("$arg") ;;
     -h | --help | help) usage; exit 0 ;;
     *)
       echo "Unknown target: $arg" >&2
@@ -185,14 +148,13 @@ for arg in "$@"; do
 done
 
 if [ ${#targets[@]} -eq 0 ]; then
-  targets=(npins bun pob paraglide)
+  targets=(npins bun paraglide)
 fi
 
 for target in "${targets[@]}"; do
   case "$target" in
     npins) update_npins ;;
     bun) update_bun ;;
-    pob) update_pob ;;
     paraglide) update_paraglide ;;
   esac
 done

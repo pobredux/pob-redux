@@ -1,8 +1,8 @@
 # PoB Redux (Nix)
 
-Nix packaging for [PoB Redux](https://github.com/pobredux/pob-redux) on Linux.
-Self-contained in `packaging/nix`, with both flake and non-flake entry points, so
-the repo root stays clean.
+Nix packaging for [PoB Redux](https://github.com/pobredux/pob-redux) on
+`x86_64-linux`. Self-contained in `packaging/nix`, with both flake and non-flake
+entry points, so the repo root stays clean.
 
 The flake has no inputs; nixpkgs is pinned with npins, and the non-flake
 `default.nix`/`shell.nix` entries share it.
@@ -98,13 +98,15 @@ nix-build packaging/nix --arg pobResources /path/to/resources
 ./packaging/nix/update.sh          # refresh everything
 ./packaging/nix/update.sh npins    # nixpkgs pin
 ./packaging/nix/update.sh bun      # bunDepsHash after bun.lock changes
-./packaging/nix/update.sh pob      # upstream PoB hashes after pob-sync.toml moves
 ./packaging/nix/update.sh paraglide # plugin pins from project.inlang/settings.json
 ```
 
 `update.sh` does the work in place and finishes by suggesting a `nix build` to
 verify. The npins directory is `pins/`, so use `update.sh npins` (or
 `nix-shell -p npins --run "npins -d pins update"` if you invoke npins directly).
+
+PoB revisions are read straight from `pob-sync.toml` with `builtins.fetchGit`, so
+there are no PoB hashes to refresh.
 
 Paraglide plugin pins are generated from `project.inlang/settings.json` into
 `pins/paraglide.nix`. When the plugin URLs change, run:
@@ -115,11 +117,13 @@ Paraglide plugin pins are generated from `project.inlang/settings.json` into
 
 The default `update.sh` run includes this step.
 
-`.github/workflows/nix.yml` can run all of this from the Actions tab. It is
-manual-only, so it never runs on pushes or pull requests. By default it only
-evaluates the flake, which is fast and catches expression errors; choose `build`
-for the full compile (slow, and rough on a hosted runner) or `none` to skip
-verification. It only commits when you ask it to.
+`.github/workflows/nix.yml` opens a pull request when it changes something. It
+runs from the Actions tab, and automatically on `main` pushes that change
+`bun.lock`, `package.json` or `project.inlang/settings.json`. It needs
+**Settings → Actions → General → Allow GitHub Actions to create and approve pull
+requests**, and PRs created with `GITHUB_TOKEN` need a maintainer to approve CI. By
+default it only evaluates the flake, which is fast and catches expression errors;
+choose `build` for the full compile or `none` to skip verification.
 
 ### Files
 
