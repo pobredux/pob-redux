@@ -191,7 +191,7 @@ local GAME = (tostring(APP_NAME or ""):find("PoE2", 1, true) or tostring(liveTar
 local IS_POE2 = GAME == "poe2"
 
 -- Tables, not locals: the main chunk is at LuaJIT's 200-local limit.
-local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil = {}, {}, {}, {}, {}, {}, {}
+local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil = {}, {}, {}, {}, {}, {}, {}, {}
 
 -- CalcSetup's addExtraSupports sets fromItem on the shared data.skills support, so it leaks into
 -- every later build; PoB resets its caches through wipeGlobalCache, so restore the shipped flags there.
@@ -9793,6 +9793,207 @@ local function partyRebuild(pt)
 	build.buildFlag = true
 end
 
+function partyUtil.flagNames(bits, names)
+	local list = array({})
+	for name, v in pairs(names) do
+		if type(v) == "number" and v > 0 and bit.band(v, v - 1) == 0 and bit.band(bits or 0, v) ~= 0 then list[#list + 1] = name end
+	end
+	table.sort(list)
+	return list
+end
+
+function partyUtil.sourceName(src)
+	src = tostring(src or "")
+	local item = src:match("^Item:%d+:(.+)$") or src:match("^Party %- (.+)$")
+	if item then return item end
+	local nodeId = tonumber(src:match("^Tree:(%d+)$"))
+	if nodeId then
+		local node = build.spec and build.spec.tree.nodes[nodeId]
+		return node and node.dn or (nodeId >= 65536 and "Cluster jewel passive" or "Passive skill")
+	end
+	local skillId = src:match("^Skill:(.+)$")
+	if skillId then return data.skills[skillId] and data.skills[skillId].name or skillId end
+	return src ~= "" and src or null
+end
+
+function partyUtil.modInfo(mod)
+	local tags = array({})
+	for _, tag in ipairs(mod) do
+		if tag.type ~= "GlobalEffect" then
+			local t = {}
+			for k, v in pairs(tag) do
+				local kind = type(v)
+				if kind == "string" or kind == "number" or kind == "boolean" then t[k] = v end
+			end
+			tags[#tags + 1] = t
+		end
+	end
+	local kind = type(mod.value)
+	return {
+		name = mod.name,
+		type = mod.type,
+		value = (kind == "number" or kind == "boolean" or kind == "string") and mod.value or null,
+		flags = partyUtil.flagNames(mod.flags, ModFlag),
+		keywordFlags = partyUtil.flagNames(mod.keywordFlags, KeywordFlag),
+		tags = tags,
+		source = partyUtil.sourceName(mod.source),
+	}
+end
+
+function partyUtil.sourceOrigin(src)
+	src = tostring(src or "")
+	return src:match("^Tree:") and "tree" or src:match("^Item:") and "item" or src:match("^Skill:") and "skill" or "other"
+end
+
+-- The stats CalcPerform scales a party aura or link by; effectSources keeps a breakdown only while it still adds up to PoB's effect.
+partyUtil.EFFECT_STATS = { Aura = { "AuraEffect", "BuffEffect" }, AuraDebuff = { "AuraEffect", "BuffEffect", "DebuffEffect" }, Link = { "LinkEffect", "BuffEffect" } }
+
+function partyUtil.effectRows(skill, stats)
+	local rows, byKey = array({}), {}
+	local function collect(kind, modType, names)
+		for _, entry in ipairs(skill.skillModList:Tabulate(modType, skill.skillCfg, unpack(names))) do
+			local value = tonumber(entry.value) or 0
+			if value ~= 0 then
+				local source, origin = partyUtil.sourceName(entry.mod.source), partyUtil.sourceOrigin(entry.mod.source)
+				local key = kind .. "|" .. origin .. "|" .. tostring(source)
+				local row = byKey[key]
+				if row then
+					row.value = modType == "MORE" and ((1 + row.value / 100) * (1 + value / 100) - 1) * 100 or row.value + value
+					local id = tostring(entry.mod.source)
+					if not row.seen[id] then
+						row.seen[id] = true
+						row.count = row.count + 1
+					end
+				else
+					row = { kind = kind, source = source, origin = origin, value = value, count = 1, seen = { [tostring(entry.mod.source)] = true } }
+					byKey[key] = row
+					rows[#rows + 1] = row
+				end
+			end
+		end
+	end
+	collect("inc", "INC", stats)
+	collect("more", "MORE", stats)
+	if IS_POE2 then
+		collect("magnitudeInc", "INC", { "Magnitude" })
+		collect("magnitudeMore", "MORE", { "Magnitude" })
+	end
+	local function factor(incKind, moreKind)
+		local inc, more = 0, 1
+		for _, row in ipairs(rows) do
+			if row.kind == incKind then
+				inc = inc + row.value
+			elseif row.kind == moreKind then
+				more = more * (1 + row.value / 100)
+			end
+		end
+		return (1 + inc / 100) * more
+	end
+	local order = { inc = 1, more = 2, magnitudeInc = 3, magnitudeMore = 4 }
+	for _, row in ipairs(rows) do row.seen = nil end
+	table.sort(rows, function(x, y)
+		if x.kind ~= y.kind then return order[x.kind] < order[y.kind] end
+		if x.value ~= y.value then return x.value > y.value end
+		return tostring(x.source) < tostring(y.source)
+	end)
+	return rows, factor("inc", "more") * factor("magnitudeInc", "magnitudeMore")
+end
+
+function partyUtil.effectSources(env, name, effectMult)
+	if not effectMult then return nil end
+	local skills = {}
+	for _, skill in ipairs(env.player.activeSkillList) do
+		skills[#skills + 1] = skill
+		for _, minionSkill in ipairs(skill.minion and skill.minion.activeSkillList or {}) do skills[#skills + 1] = minionSkill end
+	end
+	for _, skill in ipairs(skills) do
+		if not (skill.skillFlags and skill.skillFlags.disable) and skill.buffList then
+			for _, buff in ipairs(skill.buffList) do
+				local stats = buff.name == name and partyUtil.EFFECT_STATS[buff.type]
+				if stats then
+					local rows, mult = partyUtil.effectRows(skill, stats)
+					if math.abs(mult - effectMult) <= 0.005 + effectMult * 0.005 then return #rows > 0 and rows or nil end
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function partyUtil.addBuff(list, kind, group, name, buff, effect, sources)
+	local bySource, order = {}, {}
+	for _, mod in ipairs(buff.modList) do
+		local info = partyUtil.modInfo(mod)
+		-- Extra aura effects arrive as one block; their item or passive names them better.
+		local key = group == "extraAura" and (info.source ~= null and info.source or name) or name
+		if not bySource[key] then
+			bySource[key] = array({})
+			order[#order + 1] = key
+		end
+		table.insert(bySource[key], info)
+	end
+	for _, key in ipairs(order) do
+		list[#list + 1] = { kind = kind, group = group, name = key, effect = effect or null, isMark = buff.isMark == true, mods = bySource[key], sources = sources }
+	end
+end
+
+-- PoB fills its party export only while "Export support" is on; a throwaway pass captures it without touching the build.
+function partyUtil.ownExports()
+	local pt = build.partyTab
+	local enabled, captured, env = pt.enableExportBuffs, nil, nil
+	pt.enableExportBuffs = true
+	pt.setBuffExports = function(_, exports) captured = exports end
+	local ok, err = pcall(function()
+		local calcs = build.calcsTab.calcs
+		env = calcs.initEnv(build, "MAIN")
+		calcs.perform(env)
+	end)
+	pt.setBuffExports = nil
+	pt.enableExportBuffs = enabled
+	if not ok then error(err, 0) end
+	return captured or {}, env
+end
+
+function partyUtil.given()
+	local exports, env = partyUtil.ownExports()
+	local function percent(buff)
+		local mult = tonumber(buff.effectMult)
+		return mult and mult * 100 or nil
+	end
+	local function effectType(buff, fallback)
+		for _, mod in ipairs(buff.modList) do
+			for _, tag in ipairs(mod) do
+				if tag.type == "GlobalEffect" and tag.effectType then return tag.effectType end
+			end
+		end
+		return fallback
+	end
+	local function list(kind, group, entries)
+		local out = array({})
+		for name, buff in pairs(entries or {}) do
+			if name == "otherEffects" then
+				for inner, b in pairs(buff) do partyUtil.addBuff(out, kind, "otherEffects", inner, b, percent(b)) end
+			elseif name == "extraAura" then
+				partyUtil.addBuff(out, kind, "extraAura", name, buff, nil)
+			elseif type(buff) == "table" and buff.modList then
+				local own = (kind == "aura" or kind == "curse") and effectType(buff, group) or group
+				local base = name:gsub("_Debuff$", "")
+				local sources = (kind == "aura" or kind == "link") and partyUtil.effectSources(env, base, tonumber(buff.effectMult)) or nil
+				partyUtil.addBuff(out, kind, own, base, buff, percent(buff), sources)
+			end
+		end
+		table.sort(out, function(a, b) return a.name < b.name end)
+		return out
+	end
+	return {
+		auras = list("aura", "Aura", exports.Aura),
+		curses = list("curse", "Curse", exports.Curse),
+		curseLimit = tonumber(exports.CurseLimit) or null,
+		warcries = list("warcry", "Warcry", exports.Warcry),
+		links = list("link", "Link", exports.Link),
+	}
+end
+
 -- The spectre and beast libraries: which monsters this build owns. PoB keeps
 -- them on the build, and they only do anything once a Raise Spectre or
 -- Companion gem in the build is set to one of them.
@@ -11340,76 +11541,18 @@ M.get_party = function()
 		}
 	end
 	out.enableExportBuffs = pt.enableExportBuffs and true or false
+	out.given = partyUtil.given()
 
-	local function flagNames(bits, names)
-		local list = array({})
-		for name, v in pairs(names) do
-			if type(v) == "number" and v > 0 and bit.band(v, v - 1) == 0 and bit.band(bits or 0, v) ~= 0 then list[#list + 1] = name end
-		end
-		table.sort(list)
-		return list
-	end
-	local function sourceName(src)
-		src = tostring(src or "")
-		local item = src:match("^Item:%d+:(.+)$") or src:match("^Party %- (.+)$")
-		if item then return item end
-		local nodeId = tonumber(src:match("^Tree:(%d+)$"))
-		if nodeId then
-			local node = build.spec and build.spec.tree.nodes[nodeId]
-			return node and node.dn or (nodeId >= 65536 and "Cluster jewel passive" or "Passive skill")
-		end
-		local skillId = src:match("^Skill:(.+)$")
-		if skillId then return data.skills[skillId] and data.skills[skillId].name or skillId end
-		return src ~= "" and src or null
-	end
-	local function modInfo(mod)
-		local tags = array({})
-		for _, tag in ipairs(mod) do
-			if tag.type ~= "GlobalEffect" then
-				local t = {}
-				for k, v in pairs(tag) do
-					local kind = type(v)
-					if kind == "string" or kind == "number" or kind == "boolean" then t[k] = v end
-				end
-				tags[#tags + 1] = t
-			end
-		end
-		local kind = type(mod.value)
-		return {
-			name = mod.name,
-			type = mod.type,
-			value = (kind == "number" or kind == "boolean" or kind == "string") and mod.value or null,
-			flags = flagNames(mod.flags, ModFlag),
-			keywordFlags = flagNames(mod.keywordFlags, KeywordFlag),
-			tags = tags,
-			source = sourceName(mod.source),
-		}
-	end
+	local modInfo = partyUtil.modInfo
 	local function buffList(kind, groups)
 		local list = array({})
-		local function add(group, name, buff)
-			local bySource, order = {}, {}
-			for _, mod in ipairs(buff.modList) do
-				local info = modInfo(mod)
-				-- Extra aura effects arrive as one block; their item or passive names them better.
-				local key = group == "extraAura" and (info.source ~= null and info.source or name) or name
-				if not bySource[key] then
-					bySource[key] = array({})
-					order[#order + 1] = key
-				end
-				table.insert(bySource[key], info)
-			end
-			for _, key in ipairs(order) do
-				list[#list + 1] = { kind = kind, group = group, name = key, effect = tonumber(buff.effectMult) or null, isMark = buff.isMark == true, mods = bySource[key] }
-			end
-		end
 		for group, entries in pairs(groups or {}) do
 			if type(entries) == "table" then
 				for name, buff in pairs(entries) do
 					if name == "Vaal" then
-						for vaalName, vaalBuff in pairs(buff) do add(group, vaalName, vaalBuff) end
+						for vaalName, vaalBuff in pairs(buff) do partyUtil.addBuff(list, kind, group, vaalName, vaalBuff, tonumber(vaalBuff.effectMult)) end
 					elseif type(buff) == "table" and buff.modList then
-						add(group, name, buff)
+						partyUtil.addBuff(list, kind, group, name, buff, tonumber(buff.effectMult))
 					end
 				end
 			end

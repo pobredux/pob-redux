@@ -2156,6 +2156,15 @@ export interface PartyState {
   curses: PartyBox;
   enableExportBuffs: boolean;
   details: PartyDetails;
+  given: PartyGiven;
+}
+
+export interface PartyGiven {
+  auras: PartyBuff[];
+  curses: PartyBuff[];
+  curseLimit: number | null;
+  warcries: PartyBuff[];
+  links: PartyBuff[];
 }
 
 export interface PartyMod {
@@ -2177,6 +2186,16 @@ export interface PartyBuff {
   effect: number | null;
   isMark: boolean;
   mods: PartyMod[];
+  /** Where an aura's or link's effect on party members comes from, when the rows reproduce PoB's effect. */
+  sources?: EffectSource[] | null;
+}
+
+export interface EffectSource {
+  kind: "inc" | "more" | "magnitudeInc" | "magnitudeMore";
+  source: string | null;
+  origin: "tree" | "item" | "skill" | "other";
+  value: number;
+  count: number;
 }
 
 export interface PartyDetails {

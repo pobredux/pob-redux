@@ -254,6 +254,12 @@ Paste a support build's code or link and **Import** what it gives (auras, curses
 skills, party member stats, enemy conditions), with **Clear**, **Disable effects** and **Rebuild
 all**.
 
+**What you give your party**, at the top, lists the open build's own auras, curses, warcries and link
+skills with each one's effect on party members (for example Anger 298%) and the values they get at
+that effect. This is where an aurabot checks aura effect on allies. Click an aura's or link's effect
+to see where it comes from: each increased and more source (supports such as Generosity, passives,
+items), with its value.
+
 ### Optimize
 
 - **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
