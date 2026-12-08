@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "Engarce",
   "pob_slot_socket_n": "Engarce #{n}",
   "pob_slot_weapon_n": "Arma {n}",
+  "pob_slot_weapon_swap_n": "Arma {n} (set alternativo)",
   "pob_stat_activations_per_brand": "Activaciones por marca",
   "pob_stat_active_minion_limit": "Límite de esbirros activos",
   "pob_stat_aoe_radius": "Radio de AdE",

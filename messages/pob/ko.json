@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "홈",
   "pob_slot_socket_n": "홈 #{n}",
   "pob_slot_weapon_n": "무기 {n}",
+  "pob_slot_weapon_swap_n": "무기 {n} (교체)",
   "pob_stat_activations_per_brand": "낙인당 발동 횟수",
   "pob_stat_active_minion_limit": "활성 소환수 한도",
   "pob_stat_aoe_radius": "효과 범위 반경",

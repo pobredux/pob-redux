@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "Socket",
   "pob_slot_socket_n": "Socket #{n}",
   "pob_slot_weapon_n": "Weapon {n}",
+  "pob_slot_weapon_swap_n": "Weapon {n} Swap",
   "pob_stat_activations_per_brand": "Activations per Brand",
   "pob_stat_active_minion_limit": "Active Minion Limit",
   "pob_stat_aoe_radius": "AoE Radius",

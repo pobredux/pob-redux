@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "Yuva",
   "pob_slot_socket_n": "Yuva #{n}",
   "pob_slot_weapon_n": "Silah {n}",
+  "pob_slot_weapon_swap_n": "Silah {n} (Yedek)",
   "pob_stat_activations_per_brand": "Damga Başına Etkinleşme",
   "pob_stat_active_minion_limit": "Etkin Yardımcı Sınırı",
   "pob_stat_aoe_radius": "AoE Yarıçapı",

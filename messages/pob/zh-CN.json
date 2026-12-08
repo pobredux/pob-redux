@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "插槽",
   "pob_slot_socket_n": "插槽 #{n}",
   "pob_slot_weapon_n": "武器 {n}",
+  "pob_slot_weapon_swap_n": "武器 {n}（切换）",
   "pob_stat_activations_per_brand": "每烙印激活次数",
   "pob_stat_active_minion_limit": "激活召唤物上限",
   "pob_stat_aoe_radius": "范围半径",

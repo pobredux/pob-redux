@@ -9,6 +9,7 @@
   import { wheelScroll } from "$lib/tooltip-scroll";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { tooltipLine } from "$lib/pob-labels";
 
   let {
     node,
@@ -116,7 +117,7 @@
         <div class="dim">{m.tree_no_changes()}</div>
       {:else}
         {#each diff.lines as l}
-          <div class:head={l.head}><PobText text={l.text} /></div>
+          <div class:head={l.head}><PobText text={tooltipLine(l.text)} /></div>
         {/each}
       {/if}
     </div>

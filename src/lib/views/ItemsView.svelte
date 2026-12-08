@@ -1087,7 +1087,7 @@
             <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
               {gameLocale.itemName(it.name, it.rarity)}
             </button>
-            <span class="itag dim">{it.equippedSlot ?? (squireHeld.has(it.id) ? m.squire_tag() : "")}</span>
+            <span class="itag dim">{it.equippedSlot ? slotLabel(it.equippedSlot) : squireHeld.has(it.id) ? m.squire_tag() : ""}</span>
             <span class="iops">
               {#if !it.equippedSlot && it.primarySlot}
                 <button class="mini w" title={m.items_equip_in({ slot: it.primarySlot })} onclick={() => it.primarySlot && build.run(() => engine.equipItem(it.primarySlot!, it.id))}>{m.items_equip()}</button>

@@ -88,6 +88,7 @@ const PLACEHOLDER_RE = /\{(\d+)\}/g;
 const SIGNED_PLACEHOLDER_RE = /\+\{(\d+)\}/g;
 const LEADING_COLOR_RE = /^((?:\s*(?:\^x[0-9a-fA-F]{6}|\^\d))*\s*)([\s\S]*)$/;
 const POB_COLOR_RE = /\^x[0-9a-fA-F]{6}|\^\d/g;
+const TRAILING_COLOR_RE = /(?:\^x[0-9a-fA-F]{6}|\^\d)+$/;
 const POB_COLOR_SPLIT_RE = /(\^x[0-9a-fA-F]{6}|\^\d)/g;
 // Matches PoB value ranges like (60-79) or (1.5-2.5), or signed/plain decimals/integers.
 const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?/g;
@@ -421,10 +422,14 @@ export class CompiledGameLocale {
   itemName(name: string | null | undefined, rarity?: string | null): string {
     if (!name) return "";
     const r = rarity?.toUpperCase();
-    if (r === "UNIQUE" || r === "RELIC") return this.pack.uniques[name] ?? this.pack.bases[name] ?? name;
     if (r === "GEM") return this.gem(name);
     if (r === "NORMAL") return this.base(name);
-    return this.pack.uniques[name] ?? this.pack.bases[name] ?? this.pack.gems[name] ?? name;
+    const unique = r === "UNIQUE" || r === "RELIC";
+    const whole = this.pack.uniques[name] ?? this.pack.bases[name] ?? (unique ? undefined : this.pack.gems[name]);
+    if (whole) return whole;
+    const comma = name.lastIndexOf(", ");
+    if (comma < 0) return name;
+    return `${this.unique(name.slice(0, comma))}, ${this.base(name.slice(comma + 2))}`;
   }
 
   /** Translates a plain English game stat/mod line (preserving PoB colour codes and trailing mod tags). */
@@ -503,6 +508,12 @@ export class CompiledGameLocale {
     const trimmed = rest.trim();
     if (!trimmed) return text;
 
+    // PoB closes most lines with a colour reset; only colours inside the text need the inline handling below.
+    const reset = TRAILING_COLOR_RE.exec(rest)?.[0];
+    if (reset && !rest.slice(0, -reset.length).includes("^")) {
+      return this.tooltipLine(prefix + rest.slice(0, -reset.length), header, isTitle) + reset;
+    }
+
     if (isTitle) {
       const plainTitle = trimmed.replace(POB_COLOR_RE, "").trim();
       if (header === "GEM") {
@@ -577,7 +588,16 @@ export class CompiledGameLocale {
       return prefix + this.pack.gems[trimmed];
     }
 
-    return prefix + this.statLine(trimmed);
+    const stat = this.statLine(trimmed);
+    if (stat !== trimmed) return prefix + stat;
+    return prefix + (this.keywordTerm(trimmed) ?? trimmed);
+  }
+
+  // Keyword ids are the English name in PascalCase: "Legacy of Bismuth" is LegacyOfBismuth.
+  private keywordTerm(name: string): string | undefined {
+    if (!/^[A-Za-z' ]{3,40}$/.test(name)) return undefined;
+    const id = name.replace(/'/g, "").replace(/(?:^|\s+)(\w)/g, (_, c: string) => c.toUpperCase());
+    return this.pack.keywords[id]?.term;
   }
 
   private matchPropertyTemplate(val: string): string | null {

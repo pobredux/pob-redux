@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "รูเสียบ",
   "pob_slot_socket_n": "รูเสียบ #{n}",
   "pob_slot_weapon_n": "อาวุธ {n}",
+  "pob_slot_weapon_swap_n": "อาวุธ {n} (ชุดสำรอง)",
   "pob_stat_activations_per_brand": "ครั้งทำงานต่อตราเวท",
   "pob_stat_active_minion_limit": "ขีดจำกัดมิเนียนที่ทำงาน",
   "pob_stat_aoe_radius": "รัศมีพื้นที่ส่งผล",

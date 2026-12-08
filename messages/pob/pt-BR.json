@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "Engaste",
   "pob_slot_socket_n": "Engaste #{n}",
   "pob_slot_weapon_n": "Arma {n}",
+  "pob_slot_weapon_swap_n": "Arma {n} (conjunto alternativo)",
   "pob_stat_activations_per_brand": "Ativações por Runa",
   "pob_stat_active_minion_limit": "Limite de Lacaios Ativos",
   "pob_stat_aoe_radius": "Raio da Área de Efeito",

@@ -1534,6 +1534,7 @@
   "pob_slot_socket": "Châsse",
   "pob_slot_socket_n": "Châsse n°{n}",
   "pob_slot_weapon_n": "Arme {n}",
+  "pob_slot_weapon_swap_n": "Arme {n} (ensemble secondaire)",
   "pob_stat_activations_per_brand": "Activations par Symbole",
   "pob_stat_active_minion_limit": "Limite de Créatures actives",
   "pob_stat_aoe_radius": "Rayon de Zone d'effet",

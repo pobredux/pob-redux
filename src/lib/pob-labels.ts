@@ -1,6 +1,7 @@
 import { m } from "$lib/paraglide/messages";
 import * as english from "$lib/paraglide/messages/en.js";
 import { labelSlug, slotLabelKey, withoutColon } from "$lib/pob-label-slug";
+import type { Tooltip } from "$lib/engine.svelte";
 import { gameLocale } from "$lib/state/game-locale.svelte";
 
 type Message = (params: { n: string }) => string;
@@ -63,6 +64,59 @@ export function slotLabel(english: string): string {
     if (baseFb) return baseFb + numMatch[2];
   }
   return english;
+}
+
+const TIP_RE = /^Tip: Press Ctrl\+D( in the Items tab)? to (enable|disable) the display of stat differences\.$/;
+const SLOT_HEAD_RE = /^(Removing this item from|Equipping this item in) (.+?) will give you:([\s\S]*)$/;
+const COMPARE_COLORS = new Set(["^x33FF77", "^xDD0022"]);
+const COMPARE_RE = /^([+-][\d,.]+%?) (.+?)((?: \([+-][\d,.]+%\))?)(?: \^8\[(.+) per point\])?$/;
+const TRAILING_CODES = /(?:\^x[0-9a-fA-F]{6}|\^\d)+$/;
+
+const HEADS: Record<string, () => string> = {
+  "Activating this flask will give you:": () => m.tt_gives_flask_on(),
+  "Deactivating this flask will give you:": () => m.tt_gives_flask_off(),
+  "Activating this charm will give you:": () => m.tt_gives_charm_on(),
+  "Deactivating this charm will give you:": () => m.tt_gives_charm_off(),
+  "Allocating this node will give you:": () => m.tt_gives_node_alloc(),
+  "Unallocating this node will give you:": () => m.tt_gives_node_unalloc(),
+  "This node is granted by an item. Removing it will give you:": () => m.tt_gives_node_granted(),
+  "Allocating this node and all nodes leading to it will give you:": () => m.tt_gives_path_alloc(),
+  "Unallocating this node and all nodes depending on it will give you:": () => m.tt_gives_path_unalloc(),
+  "Enabling this gem will give you:": () => m.tt_gives_gem_enable(),
+  "Disabling this gem will give you:": () => m.tt_gives_gem_disable(),
+};
+
+function pobSentence(line: string): string | null {
+  const [, codes, body] = LEADING_CODES.exec(line)!;
+  const reset = TRAILING_CODES.exec(body)?.[0] ?? "";
+  const text = reset ? body.slice(0, -reset.length) : body;
+  const tip = TIP_RE.exec(text);
+  if (tip) {
+    const on = tip[2] === "enable";
+    const out = tip[1] ? (on ? m.tt_tip_diff_on_items() : m.tt_tip_diff_off_items()) : on ? m.tt_tip_diff_on() : m.tt_tip_diff_off();
+    return codes + out + reset;
+  }
+  const head = HEADS[text.trim()];
+  if (head) return codes + head() + reset;
+  const slotHead = SLOT_HEAD_RE.exec(text);
+  if (slotHead) {
+    const slot = slotLabel(slotHead[2]);
+    const out = slotHead[1].startsWith("Removing") ? m.tt_gives_remove_item({ slot }) : m.tt_gives_equip_item({ slot });
+    return codes + out + slotHead[3] + reset;
+  }
+  if (!COMPARE_COLORS.has(codes)) return null;
+  const cmp = COMPARE_RE.exec(text);
+  if (!cmp) return null;
+  const [, value, label, pct, perPoint] = cmp;
+  const shown = statLabel(label);
+  if (shown === label && !perPoint) return null;
+  const per = perPoint ? ` ^8[${m.tt_per_point({ value: perPoint })}]` : "";
+  return `${codes}${value} ${shown}${pct}${per}${reset}`;
+}
+
+/** A tooltip line in the UI language: Path of Building's own sentences first, then the game's text. */
+export function tooltipLine(text: string, header?: Tooltip["header"], isTitle = false): string {
+  return (!isTitle && text && pobSentence(text)) || gameLocale.tooltipLine(text, header, isTitle);
 }
 
 export function statLabelText(pobText: string | null | undefined): string {

@@ -124,6 +124,20 @@ describe("CompiledGameLocale (PoE 2 live packs)", () => {
     assert.equal(tt.lines[5].text, "^xD20000Verderbt");
   });
 
+  test("translates class lines and keyword names that end in a colour reset", () => {
+    assert.equal(ja.tooltipLine("^x7F7F7FBelt^7"), "^x7F7F7Fベルト^7");
+    assert.equal(ja.tooltipLine("^x8888FFLegacy of Bismuth^7"), "^x8888FFビスマスの遺産^7");
+    assert.equal(de.tooltipLine("^x8888FFLegacy of Jade^7"), "^x8888FFVermächtnis der Jade^7");
+    assert.equal(ja.tooltipLine("^x8888FF20% of Flask Recovery applied Instantly^7"), "^x8888FFフラスコによる回復の20%が即時に適用される^7");
+  });
+
+  test("translates item list names that join a name and a base with a comma", () => {
+    assert.equal(de.itemName("Mageblood, Utility Belt", "UNIQUE"), `${de.unique("Mageblood")}, ${de.base("Utility Belt")}`);
+    assert.notEqual(de.itemName("Mageblood, Utility Belt", "UNIQUE"), "Mageblood, Utility Belt");
+    assert.equal(ja.itemName("Brood Pole, Utility Belt", "RARE"), `Brood Pole, ${ja.base("Utility Belt")}`);
+    assert.equal(de.itemName("Mageblood", "UNIQUE"), "Magierblut");
+  });
+
   test("converts localized German and Japanese Ctrl+C items back to English", () => {
     const deBelt = de.base("Heavy Belt");
     const deItemClass = de.itemClass("Belts");
