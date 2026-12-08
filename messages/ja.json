@@ -576,6 +576,7 @@
   "update_install": "アップデート",
   "update_aur_before": "お使いの AUR ヘルパーで",
   "update_aur_after": "を更新してください。",
+  "update_nix": "インストールしたときと同じ方法で、Nix から更新してください。",
   "update_download": "ダウンロード",
   "update_download_title": "パッケージからのインストールはアプリではなくパッケージマネージャーが置き換えます",
   "update_later": "後で",

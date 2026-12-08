@@ -472,6 +472,7 @@
   "update_install": "更新",
   "update_aur_before": "更新至",
   "update_aur_after": "，请使用你的 AUR 助手。",
+  "update_nix": "请按安装时的方式，通过 Nix 更新。",
   "update_download": "下载",
   "update_download_title": "通过包管理器安装的版本由包管理器替换，而不是由本应用更新",
   "update_later": "稍后",

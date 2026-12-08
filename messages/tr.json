@@ -805,6 +805,7 @@
   "update_install": "Güncelle",
   "update_aur_before": "AUR yardımcınızla",
   "update_aur_after": "paketini güncelleyin.",
+  "update_nix": "Kurduğunuz şekilde Nix üzerinden güncelleyin.",
   "update_download": "İndir",
   "update_download_title": "Paket kurulumlarını uygulama değil, paket yöneticisi günceller",
   "update_later": "Daha sonra",

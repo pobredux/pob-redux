@@ -378,12 +378,15 @@ fn open_on_start() -> Option<String> {
 }
 
 /// How this copy gets updates. The updater replaces the running binary, which on
-/// Linux only works for an AppImage. An AUR install updates through pacman, and
-/// a .deb or .rpm install has to fetch the new package.
+/// Linux only works for an AppImage. An AUR install updates through pacman, a Nix
+/// install through Nix, and a .deb or .rpm install has to fetch the new package.
 #[tauri::command]
 fn update_method() -> &'static str {
     if !cfg!(target_os = "linux") || std::env::var_os("APPIMAGE").is_some() {
         return "self";
+    }
+    if std::env::current_exe().is_ok_and(|exe| exe.starts_with("/nix/store")) {
+        return "nix";
     }
     let from_aur = std::fs::read_dir("/var/lib/pacman/local")
         .map(|dir| dir.flatten().any(|e| e.file_name().to_string_lossy().starts_with("pob-redux-bin-")))

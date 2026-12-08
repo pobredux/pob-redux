@@ -815,6 +815,7 @@
   "update_install": "Update",
   "update_aur_before": "Update",
   "update_aur_after": "with your AUR helper.",
+  "update_nix": "Update it through Nix, the same way you installed it.",
   "update_download": "Download",
   "update_download_title": "A package install is replaced by its package manager, not by the app",
   "update_later": "Later",

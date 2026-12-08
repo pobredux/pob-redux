@@ -576,6 +576,7 @@
   "update_install": "อัปเดต",
   "update_aur_before": "อัปเดต",
   "update_aur_after": "ด้วยตัวช่วย AUR ของคุณ",
+  "update_nix": "อัปเดตผ่าน Nix ด้วยวิธีเดียวกับที่คุณติดตั้ง",
   "update_download": "ดาวน์โหลด",
   "update_download_title": "การติดตั้งแบบแพ็กเกจจะถูกแทนที่โดยตัวจัดการแพ็กเกจ ไม่ใช่โดยแอป",
   "update_later": "ไว้ทีหลัง",

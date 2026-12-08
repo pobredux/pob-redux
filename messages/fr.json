@@ -576,6 +576,7 @@
   "update_install": "Mettre à jour",
   "update_aur_before": "Mettez à jour",
   "update_aur_after": "avec votre assistant AUR.",
+  "update_nix": "Mettez-le à jour avec Nix, comme vous l'avez installé.",
   "update_download": "Télécharger",
   "update_download_title": "Une installation par paquet est remplacée par son gestionnaire de paquets, pas par l'application",
   "update_later": "Plus tard",

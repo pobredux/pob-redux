@@ -11,6 +11,8 @@
         <button class="btn sm" onclick={() => appUpdate.install()}>{m.update_install()}</button>
       {:else if appUpdate.method === "aur"}
         <span class="dim">{m.update_aur_before()} <span class="mono">pob-redux-bin</span> {m.update_aur_after()}</span>
+      {:else if appUpdate.method === "nix"}
+        <span class="dim">{m.update_nix()}</span>
       {:else}
         <button class="btn sm" onclick={() => appUpdate.openReleases()} title={m.update_download_title()}>{m.update_download()}</button>
       {/if}

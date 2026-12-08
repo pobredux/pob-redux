@@ -576,6 +576,7 @@
   "update_install": "Aktualisieren",
   "update_aur_before": "Aktualisieren Sie",
   "update_aur_after": "mit Ihrem AUR-Helfer.",
+  "update_nix": "Aktualisieren Sie es über Nix, so wie Sie es installiert haben.",
   "update_download": "Herunterladen",
   "update_download_title": "Eine Paketinstallation wird von ihrem Paketmanager ersetzt, nicht von der App",
   "update_later": "Später",

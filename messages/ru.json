@@ -590,6 +590,7 @@
   "update_install": "Обновить",
   "update_aur_before": "Обновите",
   "update_aur_after": "через ваш помощник AUR.",
+  "update_nix": "Обновите через Nix тем же способом, которым устанавливали.",
   "update_download": "Скачать",
   "update_download_title": "Установку из пакета заменяет менеджер пакетов, а не приложение",
   "update_later": "Позже",
