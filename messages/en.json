@@ -608,6 +608,11 @@
   "calcs_hit": "Hit",
   "calcs_maximum": "Maximum",
   "calcs_required": "{value} Required",
+  "calcs_to": "to",
+  "calcs_fuses": "Fuses",
+  "calcs_total_dot": "total DoT",
+  "calcs_avg_combined_impact": "Avg Combined Impact",
+  "calcs_max_combined_impact": "Max Combined Impact",
   "calcs_search_title": "Find a stat by name (Ctrl+F)",
   "calcs_no_match": "No stat matches this search.",
 
