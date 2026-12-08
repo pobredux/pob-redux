@@ -2,6 +2,10 @@
 /target
 **/*.rs.bk
 
+# Nix
+/result
+/result-*
+
 # Node
 node_modules
 /dist

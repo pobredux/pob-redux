@@ -1,0 +1,79 @@
+name: nix
+
+# Manual only. This never runs on pushes or pull requests, so it adds no cost or
+# noise. Run it from the Actions tab, or run the scripts in packaging/nix locally.
+on:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: What to update
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - npins
+          - bun
+          - pob
+          - paraglide
+      commit:
+        description: Commit and push the result to this branch
+        required: false
+        default: false
+        type: boolean
+      verify:
+        description: How much to verify
+        required: true
+        default: eval
+        type: choice
+        options:
+          - eval
+          - build
+          - none
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    # Manual only: this never runs on pushes or pull requests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: cachix/install-nix-action@v27
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+
+      - name: Update
+        run: ./packaging/nix/update.sh "${{ inputs.update }}"
+
+      - name: Verify (evaluate)
+        if: inputs.verify == 'eval'
+        run: nix eval --raw ./packaging/nix#packages.x86_64-linux.default.drvPath
+
+      - name: Verify (full build)
+        if: inputs.verify == 'build'
+        run: nix build ./packaging/nix
+
+      - name: Show changes
+        run: |
+          git diff --stat
+          git diff -- packaging/nix
+
+      - name: Commit
+        if: inputs.commit
+        run: |
+          if git diff --quiet -- packaging/nix; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add packaging/nix
+          git commit -m "chore(nix): update ${{ inputs.update }}"
+          git push
