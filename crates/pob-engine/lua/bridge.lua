@@ -210,235 +210,21 @@ do
 	end
 end
 
--- PoE1 keeps set copy/rename/delete inside its list controls and has no
--- loadout API; PoE2's methods are supplied here so the rest of the bridge is
--- the same for both games. Mirrors ItemSetListControl.lua,
--- SkillSetListControl.lua, ConfigSetListControl.lua, TreeTab.lua and the
--- loadout dropdown in Build.lua (a loadout is the sets that share a name).
-if not IS_POE2 then
-	local classes = common.classes
-	local function freeId(sets)
-		local id = 1
-		while sets[id] do id = id + 1 end
-		return id
-	end
-	local function orderIndex(list, id)
-		for i, v in ipairs(list) do if v == id then return i end end
-	end
-	local function copyTitle(set, title)
-		return title or ((set.title or "Default") .. " (Copy)")
-	end
-	local ItemsTab = classes.ItemsTab
-	if ItemsTab and not ItemsTab.CopyItemSet then
-		function ItemsTab:CopyItemSet(sourceId, title)
-			local src = self.itemSets[sourceId]
-			local newSet = copyTable(src)
-			newSet.id = freeId(self.itemSets)
-			newSet.title = copyTitle(src, title)
-			self.itemSets[newSet.id] = newSet
-			table.insert(self.itemSetOrderList, newSet.id)
-			self.modFlag = true
-			self.build:SyncLoadouts()
-			return newSet
-		end
-		function ItemsTab:RenameItemSet(id, title)
-			self.itemSets[id].title = title
-			self.modFlag = true
-			self.build:SyncLoadouts()
-		end
-		function ItemsTab:DeleteItemSet(id, index)
-			index = index or orderIndex(self.itemSetOrderList, id)
-			table.remove(self.itemSetOrderList, index)
-			self.itemSets[id] = nil
-			if id == self.activeItemSetId then
-				self:SetActiveItemSet(self.itemSetOrderList[math.max(1, index - 1)])
-			end
-			self:AddUndoState()
-			self.build:SyncLoadouts()
-		end
-	end
-	local SkillsTab = classes.SkillsTab
-	if SkillsTab and not SkillsTab.CopySkillSet then
-		function SkillsTab:CopySkillSet(sourceId, title)
-			local src = self.skillSets[sourceId]
-			local newSet = copyTable(src, true)
-			newSet.socketGroupList = {}
-			for _, group in ipairs(src.socketGroupList) do
-				local newGroup = copyTable(group, true)
-				newGroup.gemList = {}
-				for gi, gem in ipairs(group.gemList) do newGroup.gemList[gi] = copyTable(gem, true) end
-				table.insert(newSet.socketGroupList, newGroup)
-			end
-			newSet.id = freeId(self.skillSets)
-			newSet.title = copyTitle(src, title)
-			self.skillSets[newSet.id] = newSet
-			table.insert(self.skillSetOrderList, newSet.id)
-			self.modFlag = true
-			self.build:SyncLoadouts()
-			return newSet
-		end
-		function SkillsTab:RenameSkillSet(id, title)
-			self.skillSets[id].title = title
-			self.modFlag = true
-			self.build:SyncLoadouts()
-		end
-		function SkillsTab:DeleteSkillSet(id, index)
-			index = index or orderIndex(self.skillSetOrderList, id)
-			table.remove(self.skillSetOrderList, index)
-			self.skillSets[id] = nil
-			if id == self.activeSkillSetId then
-				self:SetActiveSkillSet(self.skillSetOrderList[math.max(1, index - 1)])
-			end
-			self:AddUndoState()
-			self.build:SyncLoadouts()
-		end
-	end
-	local ConfigTab = classes.ConfigTab
-	if ConfigTab and not ConfigTab.CopyConfigSet then
-		function ConfigTab:CopyConfigSet(sourceId, title)
-			local src = self.configSets[sourceId]
-			local newSet = copyTable(src)
-			newSet.id = freeId(self.configSets)
-			newSet.title = copyTitle(src, title)
-			self.configSets[newSet.id] = newSet
-			table.insert(self.configSetOrderList, newSet.id)
-			self.modFlag = true
-			self.build:SyncLoadouts()
-			return newSet
-		end
-		function ConfigTab:RenameConfigSet(id, title)
-			self.configSets[id].title = title
-			self.modFlag = true
-			self.build:SyncLoadouts()
-		end
-		function ConfigTab:DeleteConfigSet(id, index)
-			index = index or orderIndex(self.configSetOrderList, id)
-			table.remove(self.configSetOrderList, index)
-			self.configSets[id] = nil
-			if id == self.activeConfigSetId then
-				self:SetActiveConfigSet(self.configSetOrderList[math.max(1, index - 1)])
-			end
-			self:AddUndoState()
-			self.build:SyncLoadouts()
-		end
-	end
-	local TreeTab = classes.TreeTab
-	if TreeTab and not TreeTab.CopyTree then
-		function TreeTab:CopyTree(sourceId, title)
-			local src = self.specList[sourceId]
-			local newSpec = new("PassiveSpec"):PassiveSpec(self.build, src.treeVersion)
-			newSpec.title = copyTitle(src, title)
-			newSpec.jewels = copyTable(src.jewels)
-			newSpec:RestoreUndoState(src:CreateUndoState())
-			newSpec:BuildClusterJewelGraphs()
-			table.insert(self.specList, newSpec)
-			self.modFlag = true
-			self.build:SyncLoadouts()
-			return newSpec
-		end
-	end
-	if not build.GetLoadoutByName then
-		local function setByTitle(orderList, sets, name)
-			for _, id in ipairs(orderList) do
-				if (sets[id].title or "Default") == name then return id end
-			end
-		end
-		local function loadoutNames(self)
-			local names = {}
-			for _, entry in ipairs(self.controls.buildLoadouts.list) do
-				if type(entry) == "string" and not entry:match("^%^7%^7") and entry ~= "No Loadouts" then names[#names + 1] = entry end
-			end
-			return names
-		end
-		-- As the buildLoadouts dropdown: an exact title, else the set carrying the name's {linkId}.
-		function build:GetLoadoutByName(name)
-			local link = name:match("%{(%w+)%}")
-			if link and not self.treeListSpecialLinks then self:SyncLoadouts() end
-			local function linked(links)
-				return link and links and links[link] and links[link].setId
-			end
-			local function setId(orderList, sets, links)
-				if #orderList == 1 then return orderList[1] end
-				return setByTitle(orderList, sets, name) or linked(links)
-			end
-			local specId
-			for i, specName in ipairs(self.treeTab:GetSpecList()) do
-				if specName == name then specId = i break end
-			end
+-- PoB finds a tree by its listed name, which carries a version prefix on an older tree, and moves an unnamed item set to the first one.
+do
+	local getLoadout = build.GetLoadoutByName
+	function build:GetLoadoutByName(name)
+		local lo = getLoadout(self, name) or {}
+		if not lo.specId then
 			for i, spec in ipairs(self.treeTab.specList) do
-				if specId then break end
-				if (spec.title or "Default") == name then specId = i end
-			end
-			specId = specId or linked(self.treeListSpecialLinks)
-			if not specId then return nil end
-			return {
-				name = name,
-				specId = specId,
-				itemSetId = setId(self.itemsTab.itemSetOrderList, self.itemsTab.itemSets, self.itemListSpecialLinks),
-				skillSetId = setId(self.skillsTab.skillSetOrderList, self.skillsTab.skillSets, self.skillListSpecialLinks),
-				configSetId = setId(self.configTab.configSetOrderList, self.configTab.configSets, self.configListSpecialLinks),
-			}
-		end
-		function build:SetActiveLoadout(lo)
-			if not lo or not lo.specId then return end
-			if lo.specId ~= self.treeTab.activeSpec then self.treeTab:SetActiveSpec(lo.specId) end
-			if lo.itemSetId and lo.itemSetId ~= self.itemsTab.activeItemSetId then self.itemsTab:SetActiveItemSet(lo.itemSetId) end
-			if lo.skillSetId and lo.skillSetId ~= self.skillsTab.activeSkillSetId then self.skillsTab:SetActiveSkillSet(lo.skillSetId) end
-			if lo.configSetId and lo.configSetId ~= self.configTab.activeConfigSetId then self.configTab:SetActiveConfigSet(lo.configSetId) end
-			self:SyncLoadouts()
-			self.activeLoadout = nil
-			for i, n in ipairs(loadoutNames(self)) do
-				if n == lo.name then self.activeLoadout = i end
+				if (spec.title or "Default") == name then lo.specId = i break end
 			end
 		end
-		function build:NewLoadout(name)
-			local newSpec = new("PassiveSpec"):PassiveSpec(self, latestTreeVersion)
-			newSpec.title = name
-			table.insert(self.treeTab.specList, newSpec)
-			local itemSet = self.itemsTab:NewItemSet()
-			itemSet.title = name
-			table.insert(self.itemsTab.itemSetOrderList, itemSet.id)
-			local skillSet = self.skillsTab:NewSkillSet()
-			skillSet.title = name
-			table.insert(self.skillsTab.skillSetOrderList, skillSet.id)
-			local configSet = self.configTab:NewConfigSet(nil, name)
-			table.insert(self.configTab.configSetOrderList, configSet.id)
-			self:SyncLoadouts()
-			self:SetActiveLoadout(self:GetLoadoutByName(name))
-			self.modFlag = true
-		end
-		function build:CopyLoadout(sourceName, name)
-			local lo = self:GetLoadoutByName(sourceName)
-			if not lo then return end
-			self.treeTab:CopyTree(lo.specId, name)
-			self.itemsTab:CopyItemSet(lo.itemSetId or self.itemsTab.itemSetOrderList[1], name)
-			self.skillsTab:CopySkillSet(lo.skillSetId or self.skillsTab.skillSetOrderList[1], name)
-			self.configTab:CopyConfigSet(lo.configSetId or self.configTab.configSetOrderList[1], name)
-			self:SetActiveLoadout(self:GetLoadoutByName(name))
-			self.modFlag = true
-		end
-		function build:RenameLoadout(oldName, newName)
-			local lo = self:GetLoadoutByName(oldName)
-			if not lo then return end
-			self.treeTab.specList[lo.specId].title = newName
-			if lo.itemSetId then self.itemsTab:RenameItemSet(lo.itemSetId, newName) end
-			if lo.skillSetId then self.skillsTab:RenameSkillSet(lo.skillSetId, newName) end
-			if lo.configSetId then self.configTab:RenameConfigSet(lo.configSetId, newName) end
-			self.modFlag = true
-		end
-		function build:DeleteLoadout(name, nextName)
-			local lo = self:GetLoadoutByName(name)
-			if not lo then return end
-			if #self.treeTab.specList > 1 then
-				table.remove(self.treeTab.specList, lo.specId)
-				if self.treeTab.activeSpec > #self.treeTab.specList then self.treeTab:SetActiveSpec(#self.treeTab.specList) end
-			end
-			if lo.itemSetId and #self.itemsTab.itemSetOrderList > 1 then self.itemsTab:DeleteItemSet(lo.itemSetId) end
-			if lo.skillSetId and #self.skillsTab.skillSetOrderList > 1 then self.skillsTab:DeleteSkillSet(lo.skillSetId) end
-			if lo.configSetId and #self.configTab.configSetOrderList > 1 then self.configTab:DeleteConfigSet(lo.configSetId) end
-			self.modFlag = true
-			self:SetActiveLoadout(self:GetLoadoutByName(nextName))
-		end
+		if not lo.specId then return nil end
+		lo.itemSetId = lo.itemSetId or self.itemsTab.activeItemSetId
+		lo.skillSetId = lo.skillSetId or self.skillsTab.activeSkillSetId
+		lo.configSetId = lo.configSetId or self.configTab.activeConfigSetId
+		return lo
 	end
 end
 
@@ -9704,7 +9490,7 @@ M.get_loadouts = function()
 	local ctl = build.controls and build.controls.buildLoadouts
 	local sel = ctl and ctl.list and ctl.list[ctl.selIndex or 0]
 	local name = type(sel) == "string" and not sel:match("^%^7%^7") and sel ~= "No Loadouts" and sel or nil
-	return { loadouts = names, active = name or names[build.activeLoadout or 0] or null }
+	return { loadouts = names, active = name or null }
 end
 
 M.select_loadout = function(p)
