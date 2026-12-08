@@ -172,7 +172,11 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
-  passives, **Search**, then copy or trade the best seeds).
+  passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
+  the results stay until another build opens. **Add** on a result row, or a double-click on it, adds
+  that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
+  socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
+  that jewel back in the socket, so you can switch between seeds on the tree.
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.

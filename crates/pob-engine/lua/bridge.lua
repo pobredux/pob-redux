@@ -10573,12 +10573,16 @@ function timelessUtil.currentLeague()
 	return timelessUtil.league or "Standard"
 end
 
-function timelessUtil.itemText(jewelType, conqueror, seed)
-	local line = timelessUtil.TIMELESS_ITEM_LINES[jewelType]
+function timelessUtil.seedLine(jewelType, conqueror, seed)
 	local name = timelessUtil.TIMELESS_CONQUERORS[jewelType][math.max(conqueror, 2)]:match("^(%S+)")
+	return timelessUtil.TIMELESS_ITEM_LINES[jewelType][1]:format(seed, name)
+end
+
+function timelessUtil.itemText(jewelType, conqueror, seed)
 	return table.concat({
 		"Rarity: Unique", timelessUtil.timelessType(jewelType).label, "Timeless Jewel", "Limited to: 1 Historic",
-		"Radius: Large", "Implicits: 0", line[1]:format(seed, name), "Passives in radius are Conquered by the " .. line[2], "Historic",
+		"Radius: Large", "Implicits: 0", timelessUtil.seedLine(jewelType, conqueror, seed),
+		"Passives in radius are Conquered by the " .. timelessUtil.TIMELESS_ITEM_LINES[jewelType][2], "Historic",
 	}, "\n")
 end
 
@@ -11091,6 +11095,119 @@ M.timeless_trade_url = function(p)
 		.. league:gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
 		.. "/?q=" .. dkjson.encode(search):gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
 	return { url = url, seeds = #(p.seeds or {}), jewelType = jewelType }
+end
+
+-- PoB saves the search setup in the build as <TimelessData>; searchList rows read "id, weight, weight2, minimum".
+M.timeless_setup = function()
+	ensureBuild()
+	timelessUtil.timelessTree()
+	local td = build.timelessData
+	local jewelType = td.jewelType and td.jewelType.id
+	local supported = false
+	for _, t in ipairs(timelessUtil.TIMELESS_TYPES) do
+		if t.id == jewelType then supported = true end
+	end
+	local wanted = array({})
+	for line in tostring(supported and td.searchList or ""):gmatch("[^\r\n]+") do
+		local cols = {}
+		for v in line:gmatch("[^,%s]+") do cols[#cols + 1] = v end
+		if cols[1] then
+			local weight2, min = tonumber(cols[3]), cols[4] == "required" and 0.001 or tonumber(cols[4])
+			wanted[#wanted + 1] = {
+				id = cols[1],
+				weight = tonumber(cols[2]) or 1,
+				weight2 = opt(weight2 and weight2 ~= 0 and weight2 or nil),
+				minWeight = opt(min and min > 0 and min or nil),
+			}
+		end
+	end
+	return {
+		jewelType = opt(supported and jewelType or nil),
+		conqueror = opt(supported and td.conquerorType and td.conquerorType.id or nil),
+		socket = opt(td.jewelSocket and td.jewelSocket.id),
+		socketFilter = td.socketFilter and true or false,
+		socketFilterDistance = tonumber(td.socketFilterDistance) or 0,
+		socketAllocate = td.socketAllocate and true or false,
+		wanted = wanted,
+	}
+end
+
+M.timeless_setup_save = function(p)
+	ensureBuild()
+	timelessUtil.timelessTree()
+	local td, changed = build.timelessData, false
+	local function setId(key, value)
+		value = tonumber(value)
+		if value and (type(td[key]) ~= "table" or td[key].id ~= value) then
+			td[key] = { id = value }
+			changed = true
+		end
+	end
+	local function set(key, value)
+		if td[key] ~= value then
+			td[key] = value
+			changed = true
+		end
+	end
+	local rows = {}
+	for _, w in ipairs(p and p.wanted or {}) do
+		rows[#rows + 1] = table.concat({ tostring(w.id), tostring(tonumber(w.weight) or 1), tostring(tonumber(w.weight2) or 0), tostring(tonumber(w.minWeight) or 0) }, ", ")
+	end
+	setId("jewelType", p.jewelType)
+	setId("conquerorType", p.conqueror)
+	setId("jewelSocket", p.socket)
+	set("socketFilter", p.socketFilter and true or nil)
+	set("socketFilterDistance", tonumber(p.socketFilterDistance) or 0)
+	set("socketAllocate", p.socketAllocate and true or nil)
+	set("searchList", table.concat(rows, "\n"))
+	if changed then build.modFlag = true end
+	return { changed = changed }
+end
+
+-- TimelessJewelListControl:OnSelClick: the title carries "[seed; weight; socket]" so the copies stay apart in the item list.
+M.timeless_add_seed = function(p)
+	ensureBuild()
+	local tree = timelessUtil.timelessTree()
+	local jewelType = tonumber(p and p.jewelType) or 0
+	local label = timelessUtil.timelessType(jewelType).label
+	local seed = tonumber(p.seed)
+	if not seed then error("params.seed is required", 0) end
+	local socketId = tonumber(p.socket)
+	local keystone = "Unknown"
+	for _, s in ipairs(socketId and timelessUtil.timelessSockets(tree) or {}) do
+		if s.id == socketId then keystone = s.keystone end
+	end
+	local itemsTab = build.itemsTab
+	local item = itemsTab.items[tonumber(p.itemId) or -1]
+	if not item then
+		local line = timelessUtil.seedLine(jewelType, tonumber(p.conqueror) or 1, seed)
+		for _, existing in pairs(itemsTab.items) do
+			for _, mod in ipairs(existing.explicitModLines or {}) do
+				if mod.line == line then item = existing end
+			end
+		end
+	end
+	local added = not item
+	if added then
+		local weight = math.floor((tonumber(p.weight) or 0) * 100 + 0.5) / 100
+		local text = timelessUtil.itemText(jewelType, tonumber(p.conqueror) or 1, seed)
+			:gsub("\n" .. label .. "\n", string.format("\n%s [%d; %s; %s]\n", label, seed, tostring(weight), keystone), 1)
+		item = new("Item"):Item(text)
+		itemsTab:AddItem(item, true)
+	end
+	local socket = socketId and itemsTab.sockets[socketId]
+	local allocated = socketId ~= nil and build.spec.allocNodes[socketId] ~= nil
+	local socketed = false
+	if p.equip and socket and allocated and itemsTab:IsItemValidForSlot(item, socket.slotName) then
+		itemUtil.fillSlot(socket, item.id)
+		socketed = true
+	end
+	if added or socketed then
+		itemsTab:PopulateSlots()
+		itemsTab:AddUndoState()
+		refresh()
+	end
+	return { itemId = item.id, name = item.name, added = added, socketed = socketed, allocated = allocated }
 end
 
 -- Mirrors replaceHelperFunc, which PassiveSpec keeps local to BuildAllDependsAndPaths.

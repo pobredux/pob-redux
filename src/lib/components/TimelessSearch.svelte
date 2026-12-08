@@ -1,15 +1,11 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import {
-    engine,
-    type TimelessInfo,
-    type TimelessNode,
-    type TimelessResult,
-    type TimelessWant,
-  } from "$lib/engine.svelte";
+  import { engine, type TimelessInfo, type TimelessNode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { timeless } from "$lib/state/timeless.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { timelessName, timelessOption, timelessSocketLabel, timelessStat } from "$lib/engine-text";
@@ -30,40 +26,34 @@
   }
 
   let info = $state<TimelessInfo | null>(null);
-  let jewelType = $state(2);
-  let conqueror = $state(1);
-  let socket = $state(0);
-  let allocatedOnly = $state(false);
-  let reach = $state(0);
   let league = $state(savedLeague());
   let leagues = $state<{ id: string; text: string }[] | null>(null);
-  let search = $state("");
-  let wanted = $state<(TimelessWant & { name: string })[]>([]);
-  let keep = $state<string[]>([]);
 
-  let running = $state(false);
-  let progress = $state(0);
-  let checked = $state(0);
-  let total = $state(0);
-  let result = $state<TimelessResult | null>(null);
-  let selected = $state<number[]>([]);
-  let note = $state("");
-  let cancel = false;
-
-  const jewel = $derived(info?.jewels.find((j) => j.id === jewelType) ?? null);
-  const socketNode = $derived(info?.sockets.find((s) => s.id === socket) ?? null);
+  const jewel = $derived(info?.jewels.find((j) => j.id === timeless.jewelType) ?? null);
+  const socketNode = $derived(info?.sockets.find((s) => s.id === timeless.socket) ?? null);
   const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${timelessSocketLabel(s.label)}` })));
+  const nodeNames = $derived(new Map((info?.nodes ?? []).map((n) => [n.id, n.name])));
 
   $effect(() => {
-    const t = jewelType;
-    const s = socket;
+    void build.info?.generation;
+    untrack(() => timeless.open());
+  });
+
+  $effect(() => {
+    if (!timeless.ready) return;
+    const t = timeless.jewelType;
+    const s = timeless.socket;
     engine
       .timelessInfo(t, s || undefined)
       .then((r) => {
         info = r;
-        if (!s && r.sockets.length) socket = (r.sockets.find((x) => x.allocated) ?? r.sockets[0]).id;
+        if (r.sockets.length && !r.sockets.some((x) => x.id === s)) timeless.adoptSocket((r.sockets.find((x) => x.allocated) ?? r.sockets[0]).id);
       })
       .catch((e) => (build.error = String(e)));
+  });
+
+  $effect(() => {
+    timeless.scheduleSave();
   });
 
   $effect(() => {
@@ -79,23 +69,9 @@
       });
   });
 
-  // The wanted list is written against one jewel's node ids, so it cannot
-  // carry over to another jewel.
-  let lastJewel = -1;
-  $effect(() => {
-    if (jewelType !== lastJewel) {
-      lastJewel = jewelType;
-      wanted = [];
-      keep = [];
-      result = null;
-      selected = [];
-      note = "";
-    }
-  });
-
-  const wantedIds = $derived(new Set(wanted.map((w) => w.id)));
+  const wantedIds = $derived(new Set(timeless.wanted.map((w) => w.id)));
   const options = $derived.by(() => {
-    const q = search.trim().toLowerCase();
+    const q = timeless.search.trim().toLowerCase();
     const loc = gameLocale.active;
     return (info?.nodes ?? []).filter(
       (n) =>
@@ -109,69 +85,33 @@
   const radiusNotables = $derived((info?.radius ?? []).filter((n) => n.notable || n.keystone));
 
   function add(n: TimelessNode) {
-    wanted = [...wanted, { id: n.id, name: n.name, weight: 1 }];
+    timeless.wanted = [...timeless.wanted, { id: n.id, weight: 1 }];
   }
   function drop(id: string) {
-    wanted = wanted.filter((w) => w.id !== id);
+    timeless.wanted = timeless.wanted.filter((w) => w.id !== id);
   }
   function setWeight(id: string, field: "weight" | "weight2" | "minWeight", value: string) {
     const n = value.trim() === "" ? undefined : Number(value);
-    wanted = wanted.map((w) => (w.id === id ? { ...w, [field]: Number.isFinite(n as number) ? n : undefined } : w));
-  }
-
-  async function run() {
-    if (!wanted.length || !socket) return;
-    running = true;
-    cancel = false;
-    result = null;
-    selected = [];
-    note = "";
-    progress = 0;
-    checked = 0;
-    const started = performance.now();
-    try {
-      let st = await engine.timelessSearchStart({
-        jewelType,
-        socket,
-        desired: wanted.map((w) => ({ id: w.id, weight: w.weight, weight2: w.weight2, minWeight: w.minWeight })),
-        protect: jewelType === 4 ? keep : undefined,
-        socketFilter: allocatedOnly,
-        socketFilterDistance: allocatedOnly ? reach : 0,
-      });
-      total = st.total;
-      while (!st.done && !cancel) {
-        st = await engine.timelessSearchStep(120);
-        progress = st.progress;
-        checked = st.checked;
-        total = st.total;
-      }
-      result = await engine.timelessSearchResult(200);
-      const ms = performance.now() - started;
-      const took = ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(1)}s`;
-      note = m.timeless_summary({ found: formatNumber(result.found), total: formatNumber(result.total), took });
-    } catch (e) {
-      build.error = String(e);
-    } finally {
-      running = false;
-    }
+    timeless.wanted = timeless.wanted.map((w) => (w.id === id ? { ...w, [field]: Number.isFinite(n as number) ? n : undefined } : w));
   }
 
   function toggle(seed: number, e: MouseEvent) {
+    const selected = timeless.selected;
     if (e.shiftKey && selected.length) {
-      const seeds = (result?.results ?? []).map((r) => r.seed);
+      const seeds = (timeless.result?.results ?? []).map((r) => r.seed);
       const from = seeds.indexOf(selected[selected.length - 1]);
       const to = seeds.indexOf(seed);
       if (from >= 0 && to >= 0) {
         const [a, b] = from < to ? [from, to] : [to, from];
-        selected = Array.from(new Set([...selected, ...seeds.slice(a, b + 1)]));
+        timeless.selected = Array.from(new Set([...selected, ...seeds.slice(a, b + 1)]));
         return;
       }
     }
-    selected = selected.includes(seed) ? selected.filter((s) => s !== seed) : [...selected, seed];
+    timeless.selected = selected.includes(seed) ? selected.filter((s) => s !== seed) : [...selected, seed];
   }
 
   const tradeSeeds = $derived(
-    selected.length ? selected : (result?.results ?? []).slice(0, 10).map((r) => r.seed),
+    timeless.selected.length ? timeless.selected : (timeless.result?.results ?? []).slice(0, 10).map((r) => r.seed),
   );
 
   async function trade() {
@@ -180,9 +120,9 @@
       localStorage.setItem(LEAGUE_KEY, league);
     } catch {}
     try {
-      const r = await engine.timelessTradeUrl({ jewelType, seeds: tradeSeeds, conqueror, league });
+      const r = await engine.timelessTradeUrl({ jewelType: timeless.jewelType, seeds: tradeSeeds, conqueror: timeless.conqueror, league });
       await tradeWindow.open(r.url);
-      note = m.timeless_trade_opened({ count: r.seeds });
+      timeless.note = m.timeless_trade_opened({ count: r.seeds });
     } catch (e) {
       build.error = String(e);
     }
@@ -192,7 +132,7 @@
     if (!tradeSeeds.length) return;
     try {
       await writeText(tradeSeeds.join("\n"));
-      note = m.timeless_seeds_copied({ count: tradeSeeds.length });
+      timeless.note = m.timeless_seeds_copied({ count: tradeSeeds.length });
     } catch (e) {
       build.error = String(e);
     }
@@ -209,29 +149,29 @@
     </div>
 
     <div class="filters">
-      <select class="select sm" bind:value={jewelType} disabled={running} title={m.timeless_jewel_title()}>
+      <select class="select sm" value={timeless.jewelType} onchange={(e) => timeless.setJewel(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_jewel_title()}>
         {#each info?.jewels ?? [] as j}
           <option value={j.id}>{j.label}</option>
         {/each}
       </select>
-      <select class="select sm" bind:value={conqueror} disabled={running} title={m.timeless_conqueror_title()}>
+      <select class="select sm" bind:value={timeless.conqueror} disabled={timeless.running} title={m.timeless_conqueror_title()}>
         {#each jewel?.conquerors ?? [] as c}
           <option value={c.id}>{timelessOption(c.label)}</option>
         {/each}
       </select>
       <div class="grow">
-        <SearchSelect value={String(socket)} options={socketOptions} label={m.timeless_socket_title()} disabled={running} onchange={(v) => (socket = Number(v))}>
+        <SearchSelect value={String(timeless.socket)} options={socketOptions} label={m.timeless_socket_title()} disabled={timeless.running} onchange={(v) => (timeless.socket = Number(v))}>
           {#snippet aside(v)}
             <SocketPreview socket={Number(v)} radius={info?.radiusSize ?? 1800} label={info?.sockets.find((s) => String(s.id) === v)?.label ?? ""} />
           {/snippet}
         </SearchSelect>
       </div>
       <label class="chk small" title={m.timeless_taken_only_title()}>
-        <input type="checkbox" bind:checked={allocatedOnly} disabled={running} />
+        <input type="checkbox" bind:checked={timeless.allocatedOnly} disabled={timeless.running} />
         {m.timeless_taken_only()}
       </label>
-      {#if allocatedOnly}
-        <input class="input num sm" type="number" min="0" max="20" bind:value={reach} disabled={running} title={m.timeless_reach_title()} />
+      {#if timeless.allocatedOnly}
+        <input class="input num sm" type="number" min="0" max="20" bind:value={timeless.reach} disabled={timeless.running} title={m.timeless_reach_title()} />
       {/if}
     </div>
 
@@ -241,7 +181,7 @@
           {m.timeless_wanted_source()}
           <span class="dim num">{options.length}</span>
         </div>
-        <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={search} />
+        <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={timeless.search} />
         <div class="scroll scroll-hint" {@attach scrollHint}>
           {#each options as n (n.id)}
             <button class="row" onclick={() => add(n)} title={n.stats.map((s) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s))).join("\n")}>
@@ -257,17 +197,17 @@
       <section class="side">
         <div class="shead">
           {m.timeless_wanted()}
-          <span class="dim num">{wanted.length}</span>
-          {#if wanted.length}
-            <span class="dim small cols3" class:three={jewelType === 1}>
-              <span>{m.timeless_col_weight()}</span>{#if jewelType === 1}<span>{m.timeless_col_second()}</span>{/if}<span>{m.timeless_col_minimum()}</span>
+          <span class="dim num">{timeless.wanted.length}</span>
+          {#if timeless.wanted.length}
+            <span class="dim small cols3" class:three={timeless.jewelType === 1}>
+              <span>{m.timeless_col_weight()}</span>{#if timeless.jewelType === 1}<span>{m.timeless_col_second()}</span>{/if}<span>{m.timeless_col_minimum()}</span>
             </span>
           {/if}
         </div>
         <div class="scroll scroll-hint" {@attach scrollHint}>
-          {#each wanted as w (w.id)}
+          {#each timeless.wanted as w (w.id)}
             <div class="want">
-              <span class="nm" title={w.id}>{gameLocale.passive(w.name)}</span>
+              <span class="nm" title={w.id}>{gameLocale.passive(nodeNames.get(w.id) ?? w.id)}</span>
               <input
                 class="input num xs"
                 type="number"
@@ -276,7 +216,7 @@
                 oninput={(e) => setWeight(w.id, "weight", (e.target as HTMLInputElement).value)}
                 title={m.timeless_weight_title()}
               />
-              {#if jewelType === 1}
+              {#if timeless.jewelType === 1}
                 <input
                   class="input num xs"
                   type="number"
@@ -302,18 +242,18 @@
             <div class="dim small pad">{m.timeless_wanted_empty()}</div>
           {/each}
         </div>
-        {#if jewelType === 4 && radiusNotables.length}
+        {#if timeless.jewelType === 4 && radiusNotables.length}
           <div class="shead">{m.timeless_keep()}</div>
           <div class="scroll short scroll-hint" {@attach scrollHint}>
             {#each radiusNotables as n (n.id)}
               <label class="chk small keeprow">
                 <input
                   type="checkbox"
-                  checked={keep.includes(n.name)}
+                  checked={timeless.keep.includes(n.name)}
                   onchange={(e) =>
-                    (keep = (e.target as HTMLInputElement).checked
-                      ? [...keep, n.name]
-                      : keep.filter((k) => k !== n.name))}
+                    (timeless.keep = (e.target as HTMLInputElement).checked
+                      ? [...timeless.keep, n.name]
+                      : timeless.keep.filter((k) => k !== n.name))}
                 />
                 {gameLocale.passive(n.name)}
                 {#if n.keystone}<span class="tag">{m.timeless_keystone()}</span>{/if}
@@ -325,38 +265,53 @@
     </div>
 
     <div class="runbar">
-      <button class="btn primary" onclick={run} disabled={running || !wanted.length || !socket}>
-        {running ? m.timeless_searching() : m.timeless_search()}
+      <button class="btn primary" onclick={() => timeless.run()} disabled={timeless.running || !timeless.wanted.length || !timeless.socket}>
+        {timeless.running ? m.timeless_searching() : m.timeless_search()}
       </button>
-      {#if running}
-        <button class="btn ghost sm" onclick={() => (cancel = true)}>{m.common_stop()}</button>
-        <div class="prog"><span style:width={`${Math.round(progress * 100)}%`}></span></div>
-        <span class="dim num small">{formatNumber(checked)} / {formatNumber(total)}</span>
-      {:else if note}
-        <span class="dim small">{note}</span>
+      {#if timeless.running}
+        <button class="btn ghost sm" onclick={() => timeless.stop()}>{m.common_stop()}</button>
+        <div class="prog"><span style:width={`${Math.round(timeless.progress * 100)}%`}></span></div>
+        <span class="dim num small">{formatNumber(timeless.checked)} / {formatNumber(timeless.total)}</span>
+      {:else if timeless.note}
+        <span class="dim small">{timeless.note}</span>
       {:else if jewel}
         <span class="dim num small">{m.timeless_seed_range({ min: formatNumber(jewel.seedMin), max: formatNumber(jewel.seedMax) })}</span>
       {/if}
     </div>
 
-    {#if result}
+    {#if timeless.result}
       <div class="side results">
         <div class="shead">
           {m.timeless_best_seeds()}
-          <span class="dim num">{result.results.length}</span>
+          <span class="dim num">{timeless.result.results.length}</span>
           <span class="dim small">{m.timeless_pick_hint()}</span>
+          <label class="chk small equip" title={m.timeless_equip_title()}>
+            <input type="checkbox" bind:checked={timeless.equip} />
+            {m.timeless_equip()}
+          </label>
         </div>
         <div class="scroll scroll-hint" {@attach scrollHint}>
-          {#each result.results as r (r.seed)}
-            <button class="res" class:on={selected.includes(r.seed)} onclick={(e) => toggle(r.seed, e)}>
-              <span class="seed num">{formatNumber(r.seed)}</span>
-              <span class="score num">{r.weight.toFixed(1)}</span>
-              <span class="hits">
-                {#each r.nodes as n}
-                  <span class="hit" title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{gameLocale.passive(n.name)} <span class="dim num">×{n.targets.length}</span></span>
-                {/each}
-              </span>
-            </button>
+          {#each timeless.result.results as r (r.seed)}
+            {@const added = timeless.added[r.seed] !== undefined}
+            <div class="res" class:on={timeless.selected.includes(r.seed)} class:added>
+              <button class="pick" onclick={(e) => toggle(r.seed, e)} ondblclick={() => timeless.add(r.seed)}>
+                <span class="seed num">{formatNumber(r.seed)}</span>
+                <span class="score num">{r.weight.toFixed(1)}</span>
+                <span class="hits">
+                  {#each r.nodes as n}
+                    <span class="hit" title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{gameLocale.passive(n.name)} <span class="dim num">×{n.targets.length}</span></span>
+                  {/each}
+                </span>
+              </button>
+              <button
+                class="btn sm ghost add"
+                onclick={() => timeless.add(r.seed)}
+                disabled={added && !timeless.equip}
+                title={added ? m.timeless_equip_title() : m.timeless_add_title()}
+              >
+                {added ? (timeless.equip ? m.timeless_socket_again() : m.timeless_added_tag()) : m.timeless_add()}
+              </button>
+            </div>
           {:else}
             <div class="dim small pad">{m.timeless_no_results()}</div>
           {/each}
@@ -365,7 +320,7 @@
     {/if}
 
     <div class="acts">
-      {#if result && result.results.length}
+      {#if timeless.result && timeless.result.results.length}
         {#if leagues}
           <select class="select sm lg" bind:value={league} title={m.timeless_league_title()}>
             {#each leagues as l (l.id)}
@@ -550,18 +505,19 @@
   .results .scroll {
     height: 26vh;
   }
+  .shead .equip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 12px;
+    font-weight: 400;
+  }
   .res {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
-    width: 100%;
-    padding: 3px 10px;
-    background: none;
-    border: 0;
+    align-items: center;
+    gap: 6px;
+    padding-right: 6px;
     color: var(--fg-1);
-    font: inherit;
-    text-align: left;
-    cursor: var(--cursor-pointer, pointer);
   }
   .res:hover {
     background: var(--bg-hover);
@@ -569,6 +525,31 @@
   .res.on {
     background: var(--bg-active);
     color: var(--fg-0);
+  }
+  .res.added .seed {
+    color: var(--fg-3);
+  }
+  .pick {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 3px 0 3px 10px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .res .add {
+    opacity: 0;
+  }
+  .res:hover .add,
+  .res:focus-within .add,
+  .res.added .add {
+    opacity: 1;
   }
   .res .seed {
     width: 72px;

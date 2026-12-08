@@ -2054,6 +2054,16 @@ export interface TimelessResult {
   desired: { id: string; name: string; order: number }[];
 }
 
+export interface TimelessSetup {
+  jewelType: number | null;
+  conqueror: number | null;
+  socket: number | null;
+  socketFilter: boolean;
+  socketFilterDistance: number;
+  socketAllocate: boolean;
+  wanted: TimelessWant[];
+}
+
 export interface CompareBuild {
   index: number;
   label: string;
@@ -2548,6 +2558,11 @@ export const engine = {
   timelessSearchResult: (limit?: number) => call<TimelessResult>("timeless_search_result", { limit }),
   timelessTradeUrl: (p: { jewelType: number; seeds: number[]; conqueror?: number; devotion?: number[]; league?: string; realm?: string; status?: string }) =>
     call<{ url: string; seeds: number; jewelType: number }>("timeless_trade_url", p),
+  timelessSetup: () => call<TimelessSetup>("timeless_setup"),
+  timelessSetupSave: (p: Omit<TimelessSetup, "jewelType" | "conqueror" | "socket"> & { jewelType: number; conqueror: number; socket: number }) =>
+    call<{ changed: boolean }>("timeless_setup_save", p),
+  timelessAddSeed: (p: { jewelType: number; conqueror: number; seed: number; weight: number; socket: number; equip: boolean; itemId?: number }) =>
+    call<{ itemId: number; name: string; added: boolean; socketed: boolean; allocated: boolean }>("timeless_add_seed", p),
   nodeTattoos: (node: number, legacy?: boolean) => call<NodeTattoos>("node_tattoos", { node, legacy }),
   setNodeTattoo: (node: number, p: { tattoo?: string; remove?: boolean; legacy?: boolean }) => call<NodeTattoos>("set_node_tattoo", { node, ...p }),
   itemCrucible: (itemId: number) => call<ItemCrucible>("item_crucible", { itemId }),
