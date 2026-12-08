@@ -65,7 +65,7 @@ open = "5"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 windows-registry = "0.6"
 webview2-com = "0.39"
-windows-core = "0.62"
+windows-core = "0.101"
 
 [lints]
 workspace = true
