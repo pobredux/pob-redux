@@ -44,7 +44,7 @@ tauri-plugin-log = "2"
 tokio = { version = "1", features = ["net", "rt", "sync", "macros", "process", "io-util", "time"] }
 cpal = "0.18"
 whisper-rs = { version = "0.16", features = ["log_backend"] }
-ptts = { version = "0.7", features = ["hf"] }
+ptts = { version = "0.8", features = ["hf"] }
 rubato = "5.1"
 rustfft = "6"
 
