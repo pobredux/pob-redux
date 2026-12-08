@@ -294,7 +294,7 @@
   });
 
   let pageEl = $state<HTMLDivElement>();
-  const colEls: Partial<Record<Column, HTMLDivElement>> = {};
+  const colEls = $state<Partial<Record<Column, HTMLDivElement>>>({});
   let dragging = $state<PanelId | null>(null);
 
   const overlayKind = (id: PanelId): OverlayKind | null => (id === "gear" || id === "skills" ? id : null);

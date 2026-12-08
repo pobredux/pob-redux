@@ -3086,8 +3086,11 @@
   }
   .group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px 6px;
+    min-width: 0;
+    max-width: 100%;
   }
   .dock {
     position: absolute;
@@ -3109,19 +3112,24 @@
   }
   .search {
     width: 220px;
+    max-width: 100%;
     height: 24px;
   }
   .hinted {
     position: relative;
     display: flex;
+    min-width: 0;
+    max-width: 100%;
   }
   .spec {
     width: 220px;
+    max-width: 100%;
     height: 24px;
     font-size: var(--fs-xs);
   }
   .url {
     width: 420px;
+    max-width: 100%;
     height: 24px;
     font-family: var(--font-mono);
     font-size: var(--fs-2xs);

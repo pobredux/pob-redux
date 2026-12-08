@@ -22,8 +22,10 @@
   let tabsEl = $state<HTMLDivElement | null>(null);
   let spacerEl = $state<HTMLDivElement | null>(null);
   let measureEl = $state<HTMLDivElement | null>(null);
-  let labelsFit = $state(true);
-  const compact = $derived(ui.tabIcons || !labelsFit);
+  let measureTightEl = $state<HTMLDivElement | null>(null);
+  let labelFit = $state<"full" | "tight" | "icons">("full");
+  const compact = $derived(ui.tabIcons || labelFit === "icons");
+  const tight = $derived(!compact && labelFit === "tight");
 
   function openView(id: ViewId) {
     goTo(id);
@@ -163,10 +165,11 @@
     const width = (el: HTMLElement | null) => el?.getBoundingClientRect().width ?? 0;
     const fit = new ResizeObserver(() => {
       const room = width(tabsEl) + width(spacerEl);
-      // The two layouts split the room differently, so without slack a borderline width flips them every frame.
-      labelsFit = width(measureEl) <= room - (labelsFit ? 0 : 1);
+      // Each layout splits the room differently, so without slack a borderline width flips them every frame.
+      const fits = (el: HTMLElement | null, mode: typeof labelFit) => width(el) <= room - (labelFit === mode ? 0 : 1);
+      labelFit = fits(measureEl, "full") ? "full" : fits(measureTightEl, "tight") ? "tight" : "icons";
     });
-    for (const el of [measureEl, tabsEl, spacerEl]) if (el) fit.observe(el);
+    for (const el of [measureEl, measureTightEl, tabsEl, spacerEl]) if (el) fit.observe(el);
     return () => {
       fit.disconnect();
       un.then((f) => f());
@@ -208,7 +211,7 @@
   </div>
 
 
-  <div class="tabs" class:compact role="tablist" bind:this={tabsEl} {@attach wheelX}>
+  <div class="tabs" class:compact class:tight role="tablist" bind:this={tabsEl} {@attach wheelX}>
     {#each tabs as t (t.id)}
       <button
         role="tab"
@@ -239,6 +242,9 @@
   <div class="spacer" data-tauri-drag-region bind:this={spacerEl}></div>
   <div class="measure" aria-hidden="true">
     <div class="tabs" bind:this={measureEl}>
+      {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
+    </div>
+    <div class="tabs tight" bind:this={measureTightEl}>
       {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
     </div>
   </div>
@@ -405,6 +411,9 @@
   .tabs.compact .tab {
     width: 32px;
     padding: 0;
+  }
+  .tabs.tight .tab {
+    padding: 0 6px;
   }
   .measure {
     position: absolute;
