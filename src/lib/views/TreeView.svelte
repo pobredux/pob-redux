@@ -2394,20 +2394,20 @@
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
     const key = shortcutKey(e);
-    if (key === "+" || key === "=" || key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
+    if (key === "Escape" && pins.length) pins = [];
+    else if (key === "Escape" && focusNode !== null) clearFocus();
+    else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
+    else if (key === "f" && modKey(e)) searchEl?.focus();
+    else if (e.ctrlKey || e.metaKey || e.altKey) return;
+    else if (key === "+" || key === "=" || key === "PageUp") zoomBy(e.shiftKey ? 2.2 : 1.3);
     else if (key === "-" || key === "PageDown") zoomBy(e.shiftKey ? 1 / 2.2 : 1 / 1.3);
     else if (key === "Home" || key === "h") focusClass();
     else if (key === "a") focusAscendancy();
     else if (key === "p") powerOn = !powerOn;
     else if (key === "r" && powerOn) showReport = !showReport;
-    else if (key === "Escape" && pins.length) pins = [];
-    else if (key === "Escape" && focusNode !== null) clearFocus();
-    else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
-    else if (key === "f" && !e.ctrlKey && !e.metaKey) fitAll();
-    else if (key === "/" || (key === "f" && modKey(e))) {
-      e.preventDefault();
-      searchEl?.focus();
-    } else return;
+    else if (key === "f") fitAll();
+    else if (key === "/") searchEl?.focus();
+    else return;
     e.preventDefault();
   }
 
