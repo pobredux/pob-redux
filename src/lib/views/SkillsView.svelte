@@ -468,7 +468,7 @@
     <section class="col list scroll-hint" {@attach scrollHint} {@attach keepScroll("skills:list")} bind:this={listEl}>
       {#each groups as g (g.index)}
         {@const gmark = markOf(g)}
-        {@const gslot = groupSlot(g)}
+        {@const gslot = g.mercenary ? m.mercenary_title() : groupSlot(g)}
         {@const icon = groupArt(g)}
         {@const first = g.gems.find((x) => !x.support)}
         <div class="grow-row" class:sel={sel?.index === g.index} class:off={!g.enabled || !g.slotEnabled} class:dup={!!g.duplicateOf} {@attach onContextMenu((e) => groupMenu(e, g))}>

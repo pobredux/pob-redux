@@ -218,8 +218,13 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
-  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2) and
-  Wickerman appear only when the build uses them. Hovering or focusing a jewel socket row shows a
+  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2), Mercenary
+  (PoE1) and Wickerman appear only when the build uses them. The Mercenary sub-tab sets the
+  Mercenary's type, level and item set (**Give it its own set** when it still wears the
+  character's), equips its gear from items the character does not wear (uniques only in slots a
+  Luminary passive unlocks), and adds its skills and their supports; the star makes a Mercenary
+  skill the main skill, which shows the Mercenary's stats in the sidebar. A build without one gets
+  **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
 - Column 2, Items in build: **Equip**, **Edit**, delete.
 - Column 3, the database: Uniques, Templates and saved templates, with search (Ctrl+F) and a type
@@ -307,7 +312,7 @@ jewel socket row shows where that socket sits on your tree.
   (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client.
-- **Experimental**: decision models and the Squire panel.
+- **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
   the PoB version and commit, the MCP address when the server is on, the last engine call, the build

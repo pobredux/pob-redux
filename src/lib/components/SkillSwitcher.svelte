@@ -62,7 +62,7 @@
           art: artFor(artNames(g)),
           checked: g.index === info?.mainSocketGroup,
           dim: !g.enabled,
-          hint: g.grantedBy ? (g.grantedBy.kind === "mechanic" ? m.skills_tag_mechanic() : GRANT[g.grantedBy.kind]) : undefined,
+          hint: g.mercenary ? m.mercenary_title() : g.grantedBy ? (g.grantedBy.kind === "mechanic" ? m.skills_tag_mechanic() : GRANT[g.grantedBy.kind]) : undefined,
           hintTitle: g.grantedBy?.source,
           onpick: () => build.setMainSkill(g.index),
         })),

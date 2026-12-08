@@ -42,6 +42,7 @@ class UiStore {
   treeGpu = $state(true);
   tabIcons = $state(false);
   squirePreview = $state(false);
+  mercenaryPreview = $state(false);
   startEmpty = $state(false);
   cursor = $state("system");
   paletteOpen = $state(false);
@@ -95,6 +96,7 @@ class UiStore {
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
+      if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
       if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
     } catch {}
@@ -154,6 +156,11 @@ class UiStore {
 
   setSquirePreview(show: boolean) {
     this.squirePreview = show;
+    this.save();
+  }
+
+  setMercenaryPreview(show: boolean) {
+    this.mercenaryPreview = show;
     this.save();
   }
 
@@ -276,6 +283,7 @@ class UiStore {
           treeGpu: this.treeGpu,
           tabIcons: this.tabIcons,
           squirePreview: this.squirePreview,
+          mercenaryPreview: this.mercenaryPreview,
           startEmpty: this.startEmpty,
           cursor: this.cursor,
         }),

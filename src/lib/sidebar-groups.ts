@@ -111,6 +111,7 @@ export function groupSidebar(rows: SidebarRow[]): SidebarSection[] {
   const buckets = new Map<StatGroup, SidebarItem[]>();
   let ctx: "player" | "minion" = "player";
   let cur: StatGroup | null = null;
+  let minionLabel = m.sidebar_minion();
 
   rows.forEach((row, index) => {
     const it = { row, index };
@@ -132,8 +133,9 @@ export function groupSidebar(rows: SidebarRow[]): SidebarSection[] {
       return;
     }
     const head = row.lhs && !row.rhs ? stripPobText(row.lhs).trim() : "";
-    if (head === "Minion:") {
+    if (head === "Minion:" || head === "Mercenary:") {
       ctx = "minion";
+      if (head === "Mercenary:") minionLabel = m.mercenary_title();
       return;
     }
     if (head === "Player:") {
@@ -149,7 +151,7 @@ export function groupSidebar(rows: SidebarRow[]): SidebarSection[] {
   const infoRows = trimmed(info);
   if (infoRows.length) out.push({ key: "info", label: null, items: infoRows });
   const minionRows = trimmed(minion);
-  if (minionRows.length) out.push({ key: "minion", label: m.sidebar_minion(), items: minionRows });
+  if (minionRows.length) out.push({ key: "minion", label: minionLabel, items: minionRows });
   for (const g of ORDER) {
     const items = trimmed(buckets.get(g) ?? []);
     if (items.length) out.push({ key: g, label: LABEL[g](), items });

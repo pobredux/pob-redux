@@ -13,6 +13,7 @@
     type ItemDbRow,
     type ItemInfo,
     type ItemSetInfo,
+    type MercenaryState,
     type SharedItem,
     type SlotsResponse,
     type SquireSlot,
@@ -29,6 +30,7 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
+  import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
   import { stripPobText } from "$lib/pobtext";
@@ -75,7 +77,7 @@
   let restoreItem = recall<number | null>("items:selected", memoryScope) ?? null;
   onDestroy(() => remember("items:selected", memoryScope, selectedItem));
   let squire = $state<SquireState | null>(null);
-  let doll = $state<"character" | "squire" | "wickerman">("character");
+  let doll = $state<"character" | "squire" | "wickerman" | "mercenary">("character");
   const squireOffered = $derived(game.current === "poe2" && (ui.squirePreview || !!squire?.present));
   const squireOpen = $derived(squireOffered && doll === "squire");
   const squireLabels = $derived<Record<string, string>>({
@@ -88,6 +90,10 @@
   });
   const squireSlots = $derived<SquireSlot[]>((squire?.slots ?? []).map((s) => ({ ...s, label: squireLabels[s.slot] ?? s.slot })));
   const squireHeld = $derived(new Set(squireSlots.filter((s) => s.itemId !== 0).map((s) => s.itemId)));
+  let merc = $state<MercenaryState | null>(null);
+  const mercOffered = $derived(game.current === "poe1" && (ui.mercenaryPreview || !!merc?.available));
+  const mercOpen = $derived(mercOffered && doll === "mercenary");
+  const mercHeld = $derived(new Set(merc && !merc.sharesItemSet ? merc.slots.filter((s) => s.itemId !== 0).map((s) => s.itemId) : []));
   let buySimilarFor = $state<number | null>(null);
 
   let dbTab = $state<ItemDbName>("unique");
@@ -471,12 +477,14 @@
     tipCache.clear();
     hideTip();
     let live = true;
-    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), engine.getSquire().catch(() => null)]).then(([s, i, sets, sq]) => {
+    const mercFetch = game.current === "poe1" ? engine.getMercenary().catch(() => null) : Promise.resolve(null);
+    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), engine.getSquire().catch(() => null), mercFetch]).then(([s, i, sets, sq, mc]) => {
       if (!live) return;
       slotsResp = s;
       items = i.items;
       itemSets = sets.itemSets;
       squire = sq;
+      merc = mc;
       if (restoreItem != null && items.some((it) => it.id === restoreItem)) selectedItem = restoreItem;
       restoreItem = null;
     });
@@ -988,12 +996,15 @@
     <section class="col slots" bind:this={slotsCol}>
       {@render grip("slots")}
       <div class="panel-head">
-        {#if squireOffered || wickermanSlots.length}
-          {@const characterOpen = !squireOpen && !wickermanOpen}
+        {#if squireOffered || mercOffered || wickermanSlots.length}
+          {@const characterOpen = !squireOpen && !wickermanOpen && !mercOpen}
           <span class="tabs2" role="tablist" aria-label={m.items_equipment()}>
             <button class="t2" role="tab" aria-selected={characterOpen} class:on={characterOpen} onclick={() => (doll = "character")}>{m.squire_character()}</button>
             {#if squireOffered}
               <button class="t2" role="tab" aria-selected={squireOpen} class:on={squireOpen} onclick={() => (doll = "squire")}>{m.squire_title()}</button>
+            {/if}
+            {#if mercOffered}
+              <button class="t2" role="tab" aria-selected={mercOpen} class:on={mercOpen} onclick={() => (doll = "mercenary")}>{m.mercenary_title()}</button>
             {/if}
             {#if wickermanSlots.length}
               <button class="t2" role="tab" aria-selected={wickermanOpen} class:on={wickermanOpen} onclick={() => (doll = "wickerman")}>{m.wickerman_title()}</button>
@@ -1015,6 +1026,14 @@
         {/each}
         <p class="sqnote">{m.wickerman_hint()}</p>
         {#if wickermanEmpty}<p class="sqnote">{m.wickerman_no_items()}</p>{/if}
+      </div>
+      {:else if mercOpen && merc}
+      <div class="scroll scroll-hint" {@attach scrollHint}>
+        <MercenaryPanel {merc} {items} {itemSets} busy={itemBusy} selectedItem={shownItem} optionsFor={squireOptions}
+          onstate={(next) => (merc = next)}
+          onselect={selectItem}
+          onitemhover={itemTip}
+          onleave={hideTip} />
       </div>
       {:else if squireOpen}
       <div class="scroll scroll-hint" {@attach scrollHint}>
@@ -1087,7 +1106,7 @@
             <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
               {gameLocale.itemName(it.name, it.rarity)}
             </button>
-            <span class="itag dim">{it.equippedSlot ? slotLabel(it.equippedSlot) : squireHeld.has(it.id) ? m.squire_tag() : ""}</span>
+            <span class="itag dim">{it.equippedSlot ? slotLabel(it.equippedSlot) : squireHeld.has(it.id) ? m.squire_tag() : mercHeld.has(it.id) ? m.mercenary_title() : ""}</span>
             <span class="iops">
               {#if !it.equippedSlot && it.primarySlot}
                 <button class="mini w" title={m.items_equip_in({ slot: it.primarySlot })} onclick={() => it.primarySlot && build.run(() => engine.equipItem(it.primarySlot!, it.id))}>{m.items_equip()}</button>

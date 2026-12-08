@@ -856,6 +856,16 @@
             <input class="switch" type="checkbox" role="switch" checked={ui.squirePreview} onchange={(e) => ui.setSquirePreview((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+        <h2 class="label ghead">{m.mercenary_title()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.mercenary_preview_enable()}
+              <span class="hint">{m.mercenary_preview_enable_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.mercenaryPreview} onchange={(e) => ui.setMercenaryPreview((e.target as HTMLInputElement).checked)} />
+          </label>
+        </div>
       {:else if active === "hotkeys"}
         {@render head(m.settings_hotkeys(), m.settings_hotkeys_desc())}
         <div class="ghead-row">

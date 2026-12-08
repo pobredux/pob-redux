@@ -4343,11 +4343,18 @@ M.gem_search = function(p)
 	local activeSkill = group and group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local gemColor = { [1] = colorCodes.STRENGTH, [2] = colorCodes.DEXTERITY, [3] = colorCodes.INTELLIGENCE }
 	local dpsCache = (p.sortByDps and group) and gemUtil.gemDpsFor(group, groupIndex) or nil
+	local mercSupports = group and group.mercenary and (activeSkill and activeSkill.activeEffect.grantedEffect.mercenarySupports or {})
 	local out = array({})
 	local total = 0
 	for gemId, gemData in pairs(data.gems) do
 		local ge = gemData.grantedEffect
-		if ge and not ge.hidden then
+		local offered
+		if mercSupports then
+			offered = ge and gemData.mercenary and (not ge.support or isValueInArray(mercSupports, gemData.grantedEffectId) ~= nil)
+		else
+			offered = ge and not ge.hidden
+		end
+		if offered then
 			local match = q == ""
 				or gemData.name:lower():find(q, 1, true) ~= nil
 				or (gemData.tagString or ""):lower():find(q, 1, true) ~= nil
