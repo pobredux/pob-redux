@@ -56,58 +56,76 @@
   }
 
   // breakdown popup for hovered/pinned stat rows
-  let bd = $state<{ sections: BreakdownSection[]; row: number; title: string; y: number; pinned: boolean; ready: boolean } | null>(null);
+  type Breakdown = { sections: BreakdownSection[]; row: number; title: string; y: number; ready: boolean };
+  let pinnedBd = $state.raw<Breakdown | null>(null);
+  let hoverBd = $state.raw<Breakdown | null>(null);
+  const bd = $derived(hoverBd ?? pinnedBd);
+  const bdPinned = $derived(bd !== null && bd === pinnedBd);
   let bdPop = $state<HTMLElement>();
   let bdTimer = 0;
+  let bdRequest = 0;
   const bdCache = new Map<string, BreakdownSection[]>();
 
-  async function placeBreakdown(row: number, clientY: number) {
+  async function placeBreakdown(shown: Breakdown, clientY: number) {
     await tick();
-    if (!bd || bd.row !== row || !bdPop) return;
+    if (bd !== shown || !bdPop) return;
     const height = bdPop.getBoundingClientRect().height;
-    const y = Math.max(40, Math.min(clientY - 40, window.innerHeight - height - 12));
-    bd = { ...bd, y, ready: true };
+    const placed = { ...shown, y: Math.max(40, Math.min(clientY - 40, window.innerHeight - height - 12)), ready: true };
+    if (pinnedBd === shown) pinnedBd = placed;
+    if (hoverBd === shown) hoverBd = placed;
   }
 
   function rowBreakdown(clientY: number, rowIndex: number, title: string, pin: boolean) {
     clearTimeout(bdTimer);
-    if (pin && bd?.pinned && bd.row === rowIndex) {
-      bd = null;
+    const request = ++bdRequest;
+    if (pinnedBd?.row === rowIndex) {
+      hoverBd = null;
+      if (pin) pinnedBd = null;
       return;
     }
-    const y = Math.max(40, clientY - 40);
     const key = `${rowIndex}:${build.rev}`;
     const apply = (sections: BreakdownSection[]) => {
-      bd = { sections, row: rowIndex, title, y, pinned: pin || (bd?.pinned && bd.row === rowIndex) || false, ready: false };
-      void placeBreakdown(rowIndex, clientY);
+      if (!pin && request !== bdRequest) return;
+      const next = { sections, row: rowIndex, title, y: Math.max(40, clientY - 40), ready: false };
+      if (pin) {
+        pinnedBd = next;
+        hoverBd = null;
+      } else {
+        hoverBd = next;
+      }
+      void placeBreakdown(next, clientY);
     };
     const cached = bdCache.get(key);
-    if (cached) {
+    // While a breakdown is pinned, the pointer crosses other rows on its way to it.
+    const delay = pin ? 0 : pinnedBd ? 250 : cached ? 0 : 140;
+    if (cached && delay === 0) {
       apply(cached);
       return;
     }
     bdTimer = window.setTimeout(async () => {
       try {
-        const r = await engine.sidebarBreakdown(rowIndex);
-        bdCache.set(key, r.sections);
-        apply(r.sections);
+        const sections = cached ?? (await engine.sidebarBreakdown(rowIndex)).sections;
+        bdCache.set(key, sections);
+        apply(sections);
       } catch {
         /* row changed under us */
       }
-    }, pin ? 0 : 140);
+    }, delay);
   }
 
   const rowTitle = (lhs: string | null) => statLabelText(lhs).replace(/:\s*$/, "") || m.sidebar_breakdown();
 
   function rowLeave() {
     clearTimeout(bdTimer);
-    if (bd && !bd.pinned) bd = null;
+    bdRequest++;
+    hoverBd = null;
   }
 
   $effect(() => {
     build.rev;
     bdCache.clear();
-    bd = null;
+    pinnedBd = null;
+    hoverBd = null;
   });
 
   const info = $derived(build.info);
@@ -361,7 +379,7 @@
       {:else if k === "center"}
         <div class="scenter"><PobText text={r.lhs} defaultColor="var(--fg-2)" /></div>
       {:else}
-        {@const pinned = bd?.pinned && bd.row === rowIndex + 1}
+        {@const pinned = pinnedBd?.row === rowIndex + 1}
         <div
           class="srow"
           class:hasbd={r.hasBreakdown}
@@ -384,10 +402,13 @@
   {/snippet}
 
   {#if bd}
-    <div bind:this={bdPop} class="bdpop" class:ready={bd.ready} style:top={`${bd.y}px`}>
+    <div bind:this={bdPop} class="bdpop" class:ready={bd.ready} class:pinned={bdPinned} style:top={`${bd.y}px`}>
       <div class="bdhead">
-        <span class="label"><PobText text={bd.title} /></span>
-        {#if bd.pinned}<span class="bdpin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}
+        <span class="bdtitle">
+          {#if bdPinned}<span class="bdpin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}
+          <span class="label"><PobText text={bd.title} /></span>
+        </span>
+        {#if bdPinned}<button class="btn sm ghost" onclick={() => (pinnedBd = null)}>{m.common_close()}</button>{/if}
       </div>
       <div class="bdscroll scroll-hint" {@attach scrollHint}>
         <BreakdownPanel sections={bd.sections} />
@@ -601,10 +622,19 @@
   .bdpop.ready {
     visibility: visible;
   }
+  .bdpop.pinned {
+    pointer-events: auto;
+  }
+  .bdtitle {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
   .bdhead {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     padding: 8px 12px;
     border-bottom: 1px solid var(--line-0);
     border-radius: var(--r-2) var(--r-2) 0 0;

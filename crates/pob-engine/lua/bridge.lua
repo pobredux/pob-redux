@@ -1108,6 +1108,26 @@ end
 -- Serialise the typed sections a CalcBreakdownControl built (TEXT lines,
 -- TABLE with preformatted coloured cells, RADIUS marker).
 local function breakdownSections(ctl)
+	local itemsTab = build.itemsTab
+	-- PoB keeps a row's item and node in hover closures; these are the ids behind them.
+	local function rowLink(r, index)
+		local node = r.sourceNameNode
+		if type(node) == "table" and node.id then
+			return { row = index, col = "sourceName", nodeId = node.id }
+		end
+		local mod = type(r.mod) == "table" and r.mod or nil
+		local itemId = r.sourceNameTooltip and mod and type(mod.source) == "string" and tonumber(mod.source:match("^Item:(%d+):"))
+		if itemId and itemsTab.items[itemId] then
+			local slot = mod.sourceSlot
+			local socket = slot == "Jewel" and mod.sourceSlotNum and itemsTab.sockets[mod.sourceSlotNum]
+			if socket then slot = socket.slotName end
+			return { row = index, col = "sourceName", itemId = itemId, slot = opt(itemsTab.slots[slot] and slot) }
+		end
+		local item = r.sourceLabelTooltip and type(r.item) == "table" and r.item
+		if item and item.id and itemsTab.items[item.id] then
+			return { row = index, col = "sourceLabel", itemId = item.id, slot = opt(itemsTab.slots[r.source] and r.source) }
+		end
+	end
 	local sections = array({})
 	for _, s in ipairs(ctl.sectionList or {}) do
 		if s.type == "TEXT" then
@@ -1118,15 +1138,17 @@ local function breakdownSections(ctl)
 				cols[#cols + 1] = { label = c.label or "", key = c.key, right = c.right == true }
 			end
 			local rows = array({})
-			for _, r in ipairs(s.rowList) do
+			local links = array({})
+			for i, r in ipairs(s.rowList) do
 				local rr = {}
 				for _, c in ipairs(s.colList) do
 					local v = r[c.key]
 					if isScalar(v) then rr[c.key] = tostring(v) end
 				end
 				rows[#rows + 1] = rr
+				links[#links + 1] = rowLink(r, i - 1)
 			end
-			sections[#sections + 1] = { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows }
+			sections[#sections + 1] = { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows, links = links }
 		elseif s.type == "RADIUS" then
 			sections[#sections + 1] = { type = "radius", radius = s.radius }
 		end

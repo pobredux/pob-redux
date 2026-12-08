@@ -24,7 +24,9 @@ macOS.
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
-  order" restores them. Hover a stat for its breakdown; click to pin the breakdown. The sidebar
+  order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
+  stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
+  breakdown after a short pause. The sidebar
   collapses automatically on the Builds tab and restores on other tabs unless it was already
   collapsed.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
@@ -241,7 +243,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 Every calculation PoB makes, in collapsible cards grouped under Offence, Defence and Other, with
 search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). Hover a value for its
-breakdown; click to pin it.
+breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
+an item or passive name in the source column for its tooltip; click it to open the item on Items
+or the passive on the tree.
 
 ### Config
 

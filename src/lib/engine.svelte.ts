@@ -784,9 +784,11 @@ export interface SidebarRow {
   actor: "player" | "minion" | null;
 }
 
+export type BreakdownLink = { row: number; col: string; itemId?: number; slot?: string | null; nodeId?: number };
+
 export type BreakdownSection =
   | { type: "text"; size: number; lines: string[] }
-  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[] }
+  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[]; links?: BreakdownLink[] }
   | { type: "radius"; radius: number };
 
 export interface CalcCell {

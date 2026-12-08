@@ -1,11 +1,18 @@
 <script lang="ts">
   import { convertFileSrc } from "@tauri-apps/api/core";
-  import type { BreakdownSection } from "$lib/engine.svelte";
+  import { untrack } from "svelte";
+  import { engine, type BreakdownLink, type BreakdownSection, type Tooltip } from "$lib/engine.svelte";
   import { stripPobText } from "$lib/pobtext";
   import PobText from "./PobText.svelte";
+  import PobTooltip from "./PobTooltip.svelte";
+  import NodeTooltip from "./NodeTooltip.svelte";
   import { m } from "$lib/paraglide/messages";
   import { calcLabel } from "$lib/pob-labels";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { build } from "$lib/state/build.svelte";
+  import { goTo } from "$lib/state/tabs.svelte";
+  import { loadTree } from "$lib/tree/load";
+  import type { TNode } from "$lib/tree/model";
 
   let { sections }: { sections: BreakdownSection[] } = $props();
 
@@ -13,6 +20,77 @@
   const gameUi = convertFileSrc("Assets/game_ui_small.png", "pobasset");
 
   type TableSection = Extract<BreakdownSection, { type: "table" }>;
+
+  function linkIndex(section: TableSection) {
+    return new Map((section.links ?? []).map((link) => [`${link.row}:${link.col}`, link]));
+  }
+
+  let itemTip = $state<{ tt: Tooltip; anchor: DOMRect } | null>(null);
+  let nodeTip = $state<{ node: TNode; anchor: DOMRect } | null>(null);
+  let nodeTipEl = $state<HTMLDivElement | null>(null);
+  let nodePos = $state({ left: 0, top: 0 });
+  const itemTipCache = new Map<string, Tooltip>();
+  let tipTimer = 0;
+  let tipRequest = 0;
+
+  function showLink(event: MouseEvent | FocusEvent, link: BreakdownLink) {
+    hideLink();
+    const target = event.currentTarget as HTMLElement;
+    const request = tipRequest;
+    tipTimer = window.setTimeout(async () => {
+      try {
+        if (link.nodeId != null) {
+          const version = build.tree?.treeVersion;
+          const node = version ? (await loadTree(version)).model.nodes.get(link.nodeId) : undefined;
+          if (node && request === tipRequest) nodeTip = { node, anchor: target.getBoundingClientRect() };
+        } else if (link.itemId != null) {
+          const key = `${build.rev}:${link.itemId}:${link.slot ?? ""}`;
+          const tt = itemTipCache.get(key) ?? (await engine.itemTooltip({ itemId: link.itemId, slotName: link.slot ?? undefined }));
+          itemTipCache.set(key, tt);
+          if (request === tipRequest) itemTip = { tt, anchor: target.getBoundingClientRect() };
+        }
+      } catch {}
+    }, 120);
+  }
+
+  function hideLink() {
+    tipRequest++;
+    clearTimeout(tipTimer);
+    itemTip = null;
+    nodeTip = null;
+  }
+
+  function openLink(link: BreakdownLink, label: string) {
+    hideLink();
+    if (link.nodeId != null) goTo("tree", { view: "tree", node: link.nodeId, name: stripPobText(label).trim() });
+    else if (link.itemId != null) goTo("items", { view: "items", item: link.itemId });
+  }
+
+  $effect(() => {
+    sections;
+    untrack(hideLink);
+  });
+
+  $effect(() => {
+    const tip = nodeTip;
+    const el = nodeTipEl;
+    if (!tip) return;
+    const pad = 8;
+    const gap = 6;
+    const width = el?.offsetWidth ?? 0;
+    const height = el?.offsetHeight ?? 0;
+    const right = tip.anchor.right + gap;
+    nodePos = {
+      left: right + width <= window.innerWidth - pad ? right : Math.max(pad, tip.anchor.left - gap - width),
+      top: Math.max(pad, Math.min(tip.anchor.top, window.innerHeight - height - pad)),
+    };
+  });
+
+  // The breakdown popups use backdrop-filter, which would make a fixed tooltip inside them position and clip against the popup.
+  function toBody(node: HTMLElement) {
+    document.body.appendChild(node);
+    return () => node.remove();
+  }
 
   function visibleColumns(section: TableSection) {
     return section.cols.filter((column) => section.rows.some((row) => stripPobText(row[column.key] ?? "").trim().length > 0));
@@ -98,6 +176,7 @@
       </div>
     {:else if s.type === "table"}
       {@const columns = visibleColumns(s)}
+      {@const links = linkIndex(s)}
       <div class="tbl">
         {#if s.label}<div class="tlabel"><PobText text={calcLabel(s.label)} calcs /></div>{/if}
         <div class="table-scroll">
@@ -110,10 +189,25 @@
               </tr>
             </thead>
             <tbody>
-              {#each s.rows as row}
+              {#each s.rows as row, rowIndex}
                 <tr>
                   {#each columns as c}
-                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}><PobText text={locCell(row[c.key] ?? "", c.key)} calcs /></td>
+                    {@const link = links.get(`${rowIndex}:${c.key}`)}
+                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}>
+                      {#if link}
+                        <button
+                          type="button"
+                          class="src-link"
+                          onmouseenter={(e) => showLink(e, link)}
+                          onfocus={(e) => showLink(e, link)}
+                          onmouseleave={hideLink}
+                          onblur={hideLink}
+                          onclick={() => openLink(link, row[c.key] ?? "")}
+                        ><PobText text={locCell(row[c.key] ?? "", c.key)} calcs /></button>
+                      {:else}
+                        <PobText text={locCell(row[c.key] ?? "", c.key)} calcs />
+                      {/if}
+                    </td>
                   {/each}
                 </tr>
               {/each}
@@ -138,6 +232,23 @@
   {#if sections.length === 0}
     <div class="dim small">{m.breakdown_none()}</div>
   {/if}
+  <div class="hover-layer" {@attach toBody}>
+    {#if itemTip}
+      <PobTooltip lines={itemTip.tt.lines} header={itemTip.tt.header} runic={itemTip.tt.runic} uniqueGem={itemTip.tt.uniqueGem} itemArt={itemTip.tt.itemArt} x={itemTip.anchor.right} y={itemTip.anchor.top} anchor={itemTip.anchor} />
+    {/if}
+    {#if nodeTip}
+      {@const id = String(nodeTip.node.id)}
+      <NodeTooltip
+        node={nodeTip.node}
+        fixed
+        bind:el={nodeTipEl}
+        left={nodePos.left}
+        top={nodePos.top}
+        override={build.tree?.overrides?.[id]}
+        notCalc={new Set(build.tree?.unsupported?.[id] ?? [])}
+      />
+    {/if}
+  </div>
 </div>
 
 <style>
@@ -242,6 +353,26 @@
   th:last-child,
   td:last-child {
     border-right: 0;
+  }
+  .src-link {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .src-link:hover,
+  .src-link:focus-visible {
+    text-decoration: underline;
+  }
+  .hover-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
   }
   .r {
     text-align: right;
