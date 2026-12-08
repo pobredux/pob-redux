@@ -283,8 +283,18 @@
     return formatNumber(Math.round(value));
   }
 
+  // PoB writes a few English words into otherwise numeric cells and card extras.
+  function calcWords(text: string) {
+    return text
+      .replace(/(\d%?) to (?=[-+^\d])/g, `$1 ${m.calcs_to()} `)
+      .replace(/ Fuses$/, ` ${m.calcs_fuses()}`)
+      .replace(/ total DoT$/, ` ${m.calcs_total_dot()}`)
+      .replace(/ Avg Combined Impact/, ` ${m.calcs_avg_combined_impact()}`)
+      .replace(/ Max Combined Impact/, ` ${m.calcs_max_combined_impact()}`);
+  }
+
   function compactHitDamage(text: string) {
-    return stripPobText(text).replace(/-?\d[\d,]*(?:\.\d+)?/g, (match) => compactHitNumber(Number(match.replaceAll(",", ""))));
+    return stripPobText(calcWords(text)).replace(/-?\d[\d,]*(?:\.\d+)?/g, (match) => compactHitNumber(Number(match.replaceAll(",", ""))));
   }
 
   function isSkillHitDamageRow(sec: CalcSection, row: CalcRow) {
@@ -338,7 +348,7 @@
   function cardHeaderExtra(section: CalcSection, extra: string | null) {
     if (!extra) return extra;
     if (section.id === "Resist") return extra.replace(/[+-]\d+(?=\^7|\/|$)/g, "");
-    return extra;
+    return calcWords(extra);
   }
 
   function calcRowLabel(section: CalcSection, label: string | null) {
@@ -351,8 +361,10 @@
     return section.id === "Attributes" && ATTRIBUTE_REQUIREMENT_LABELS.has(row.label ?? "");
   }
 
-  function calcCellText(section: CalcSection, subsection: CalcSubSection, row: CalcRow, cellIndex: number, text: string) {
-    if (!row.label) return calcLabel(text);
+  function calcCellText(section: CalcSection, subsection: CalcSubSection, row: CalcRow, cellIndex: number, cellText: string) {
+    if (!row.label) return calcLabel(cellText);
+    // A cell without digits is one of PoB's fixed format words ("True", "Shared", "Projectiles").
+    const text = /\d/.test(stripPobText(cellText)) ? calcWords(cellText) : calcLabel(cellText);
     if (section.id !== "Attributes") return text;
     const requirementLabel = ATTRIBUTE_REQUIREMENTS[row.label];
     if (!requirementLabel) return text;
@@ -577,7 +589,7 @@
                           <div class="subhead" class:first={si === 0} class:match={hit(sub.label)}>
                             <span class="sublabel"><PobText text={calcSubsectionLabel(sec, sub.label)} /></span>
                             {#if sub.extra && !(sec.id === "DamageTaken" && sub.label === 'Effective "Health" Pool')}
-                              <span class="extra num"><PobText text={sub.extra} /></span>
+                              <span class="extra num"><PobText text={calcWords(sub.extra)} /></span>
                             {/if}
                           </div>
                         {/if}
@@ -595,7 +607,7 @@
                                   class:span
                                   aria-pressed={pinned}
                                   disabled={!cell.hasBreakdown}
-                                  title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(cell.text) : undefined}
+                                  title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}
                                   style:grid-column={span ? `${i + 2} / -1` : null}
                                   onmouseenter={(e) => cell.hasBreakdown && showBreakdown(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
                                   onmouseleave={leaveBreakdown}
