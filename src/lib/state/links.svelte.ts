@@ -43,7 +43,7 @@ class LinkStore {
     }
     try {
       const r = await fetchBuildCode(link.url);
-      const loaded = await build.loadCode(r.code);
+      const loaded = await build.loadCode(r.code, undefined, false);
       if (loaded) build.say(m.link_opened({ site: r.site }));
       return !!loaded;
     } catch (e) {

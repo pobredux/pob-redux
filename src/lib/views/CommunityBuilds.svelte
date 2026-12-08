@@ -399,7 +399,7 @@
       return;
     await run("open", async () => {
       const code = await community.code(b.code_hash);
-      if (await build.loadCode(code, b.title)) community.imported(b.slug);
+      if (await build.loadCode(code, b.title, false)) community.imported(b.slug);
     });
   }
 

@@ -540,7 +540,7 @@
       if (source.startsWith("dir:") && inFolder(source.slice(4), folder)) pickSource(`dir:${next}${source.slice(4 + folder.length)}`);
       if (selected && moved.has(selected)) selected = moved.get(selected)!;
       const open = build.info?.file;
-      if (open && moved.has(open)) await build.loadFile(moved.get(open)!);
+      if (open && moved.has(open)) await build.loadFile(moved.get(open)!, false);
       say(m.import_folder_renamed({ name: next }));
     } catch (e) {
       build.error = String(e);
@@ -680,6 +680,7 @@
   }
 
   async function importGameBuildJson(json: string, name: string) {
+    if (!(await build.confirmReplace())) return;
     try {
       const r = await build.run(() => engine.importGameBuild(json, name));
       if (r) {
@@ -920,7 +921,7 @@
 
   async function importCharacter(c: CharRow) {
     const list = shownList;
-    if (!list || charBusy) return;
+    if (!list || charBusy || !(await build.confirmReplace())) return;
     charBusy = c.key;
     try {
       const name = [list.account.replace(/[#-]\d+$/, ""), c.name].filter(Boolean).join(" - ");
@@ -1128,7 +1129,7 @@
       say(m.import_renamed_to({ name }));
       recent = recent.map((p) => (p === b.path ? np : p));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np);
+      if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
     } catch (e) {
       build.error = String(e);
@@ -1143,7 +1144,7 @@
       say(m.import_moved_to({ folder: folder || m.import_top_level_name() }));
       recent = recent.map((p) => (p === b.path ? np : p));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np);
+      if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
     } catch (e) {
       build.error = String(e);

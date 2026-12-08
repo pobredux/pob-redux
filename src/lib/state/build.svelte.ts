@@ -18,6 +18,7 @@ import {
   type WeaponSetMode,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
+import { confirm } from "$lib/state/confirm.svelte";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { emit } from "@tauri-apps/api/event";
 import { IS_MAIN_WINDOW, WINDOW_LABEL } from "$lib/window";
@@ -335,14 +336,27 @@ class BuildStore {
     this.lastAutosave = null;
   }
 
-  /** A build from the other game switches to it first; false if the user declined. */
-  private async ensureGameFor(sniff: () => Promise<"poe1" | "poe2" | null>): Promise<boolean> {
-    const g = await sniff().catch(() => null);
-    if (!g || g === game.current) return true;
-    return game.choose(g);
+  async confirmReplace(): Promise<boolean> {
+    const info = this.info;
+    if (!info?.unsaved || this.blank) return true;
+    const ok = await confirm.ask({
+      title: m.build_replace_title(),
+      message: m.build_replace_message({ build: `"${info.name}"` }),
+      ok: m.build_replace_ok(),
+      cancel: m.build_replace_cancel(),
+    });
+    return ok && this.info?.generation === info.generation;
   }
 
-  newBuild(name?: string, folder?: string, switchView = true) {
+  /** A build from the other game switches to it first, and switching asks about unsaved changes itself; false if the user declined. */
+  private async ensureGameFor(sniff: () => Promise<"poe1" | "poe2" | null>, ask: boolean): Promise<boolean> {
+    const g = await sniff().catch(() => null);
+    if (g && g !== game.current) return game.choose(g);
+    return !ask || this.confirmReplace();
+  }
+
+  async newBuild(name?: string, folder?: string, switchView = true) {
+    if (!(await this.confirmReplace())) return undefined;
     return this.run(() => engine.newBuild(name)).then((r) => {
       if (r) {
         if (switchView) this.view = "tree";
@@ -352,27 +366,27 @@ class BuildStore {
     });
   }
 
-  async loadCode(code: string, name?: string) {
+  async loadCode(code: string, name?: string, ask = true) {
+    if (!(await this.ensureGameFor(() => engine.codeGame(code.trim()).then((r) => r.game), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => engine.codeGame(code.trim()).then((r) => r.game)))) return undefined;
     return this.run(() => engine.loadBuildCode(code.trim(), name)).then((r) => {
       if (r) this.view = "overview";
       return r;
     });
   }
 
-  async loadXml(xml: string, name?: string) {
+  async loadXml(xml: string, name?: string, ask = true) {
+    if (!(await this.ensureGameFor(() => buildXmlGame(xml), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => buildXmlGame(xml)))) return undefined;
     return this.run(() => engine.loadBuildXml(xml, name)).then((r) => {
       if (r) this.view = "overview";
       return r;
     });
   }
 
-  async loadFile(path: string) {
+  async loadFile(path: string, ask = true) {
+    if (!(await this.ensureGameFor(() => buildFileGame(path), ask))) return undefined;
     this.newBuildFolder = null;
-    if (!(await this.ensureGameFor(() => buildFileGame(path)))) return undefined;
     return this.run(() => engine.loadBuildFile(path)).then((r) => {
       if (r) this.view = "overview";
       return r;

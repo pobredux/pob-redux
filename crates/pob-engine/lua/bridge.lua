@@ -870,7 +870,14 @@ local function openBuild(path, name, xml)
 	itemUtil.squireState()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
-	if changed then refresh() end
+	if changed then
+		local unsaved = build.unsaved
+		refresh()
+		if not unsaved then
+			build:ResetModFlags()
+			frame()
+		end
+	end
 	return M.get_build()
 end
 
