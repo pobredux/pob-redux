@@ -26,6 +26,7 @@
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import { osKeys } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
 
@@ -202,6 +203,7 @@
     { label: m.hk_ref_save_as(), keys: ["Mod+Shift+S"] },
     { label: m.hk_ref_sidebar(), keys: ["Mod+B"] },
     { label: m.hk_ref_settings(), keys: ["Mod+,"] },
+    { label: m.hk_ref_builds(), keys: ["Mod+O"] },
     { label: m.hk_ref_tabs(), keys: ["Mod+1–9"] },
     { label: m.hk_ref_cycle_tab(), keys: ["Ctrl+Tab", "Ctrl+Shift+Tab"] },
     { label: m.hk_ref_zoom(), keys: ["Mod+=", "Mod+-", "Mod+0"] },
@@ -220,7 +222,7 @@
 
   const viewShortcuts = $derived<{ label: string; keys: string[] }[]>([
     { label: m.hk_ref_calcs_filter(), keys: ["Mod+F"] },
-    { label: m.hk_ref_new_skill_group(), keys: ["Ctrl+N"] },
+    { label: m.hk_ref_new_skill_group(), keys: ["Mod+N"] },
     { label: m.hk_ref_move_panel(), keys: ["Alt+Arrows"] },
     { label: m.hk_ref_scroll_tip(), keys: ["Mod+Scroll"] },
   ]);
@@ -420,7 +422,7 @@
           <label class="opt">
             <span>
               {m.settings_scale()}
-              <span class="hint">{m.settings_scale_hint()}</span>
+              <span class="hint">{osKeys(m.settings_scale_hint())}</span>
               {#if ui.scaleLimited}
                 <span class="hint warn">{m.settings_scale_limited({ applied: pct(ui.scaleApplied), wanted: pct(ui.scale) })}</span>
               {/if}

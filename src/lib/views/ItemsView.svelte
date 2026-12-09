@@ -26,7 +26,7 @@
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
-  import { modKey, shortcutKey } from "$lib/keys";
+  import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
@@ -706,7 +706,7 @@
       if (!e.repeat) void pasteItem();
       return;
     }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "d" && statDiff !== null) {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "d" && statDiff !== null) {
       e.preventDefault();
       void setStatDiff(!statDiff);
     }
@@ -974,11 +974,11 @@
     <span class="vr"></span>
     <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
     <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
-    <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={m.items_paste_hint()}>{m.items_paste()}</button>
+    <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={osKeys(m.items_paste_hint())}>{m.items_paste()}</button>
     <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
     {#if statDiff !== null}
       <span class="vr"></span>
-      <label class="chk small" title={m.items_stat_diff_title()}>
+      <label class="chk small" title={osKeys(m.items_stat_diff_title())}>
         <input type="checkbox" checked={statDiff} onchange={(e) => setStatDiff((e.target as HTMLInputElement).checked)} />
         {m.items_stat_diff()}
       </label>

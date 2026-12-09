@@ -144,8 +144,8 @@
   const views = $derived.by((): Entry[] => {
     const g = m.palette_group_goto();
     const all: [ViewId, string, string][] = [
-      ["import", m.view_builds(), "1"],
-      ["overview", m.view_overview(), ""],
+      ["import", m.view_builds(), "O"],
+      ["overview", m.view_overview(), "1"],
       ["tree", m.view_tree(), "2"],
       ["skills", m.view_skills(), "3"],
       ["items", m.view_items(), "4"],

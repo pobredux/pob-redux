@@ -24,9 +24,8 @@ pub async fn item_window_open(app: AppHandle, item_id: i64) -> Result<(), String
         let _ = window.set_focus();
         return Ok(());
     }
-    let window = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
+    let window = crate::window_frame::framed(WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default()))
         .title("PoB Redux Item")
-        .decorations(false)
         .min_inner_size(380.0, 480.0)
         .inner_size(480.0, 860.0)
         .center()

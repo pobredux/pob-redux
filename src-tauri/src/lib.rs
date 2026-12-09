@@ -34,6 +34,7 @@ mod voice;
 mod wake;
 mod web;
 mod webview_keys;
+mod window_frame;
 
 use std::sync::Arc;
 

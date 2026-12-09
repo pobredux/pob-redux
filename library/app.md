@@ -10,16 +10,19 @@ macOS.
 
 ## Window layout
 
-- **Title bar**, left to right: the sidebar toggle (Ctrl+B), the **Game** dropdown (POE1 or POE2;
-  switching restarts the engine and asks first if the build has unsaved changes), the tabs,
-  **Search** (Ctrl+K), the Path of Exile account button, the **Settings** gear (Ctrl+,), and the
-  window buttons. The account button reads **Sign in** until you sign in with Path of Exile
-  (finishes in the browser; the button's menu offers **Copy link** and **Cancel** meanwhile), then
-  shows the account name. Clicking it then shows how many days are left before you must sign in
-  again, and **Sign out**.
+- **Title bar**, left to right: the PoB Redux logo and name (clicking it also opens the Builds
+  page; a narrow window hides the name first), the sidebar toggle (Ctrl+B) at the sidebar's edge,
+  **Builds** (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
+  while that page is open, and a narrow window shows only the icon), the tabs, **Search** (Ctrl+K; only its magnifier
+  icon when the window is narrow), the Path of Exile account button, the **Settings** gear
+  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
+  account button appears only once you are signed in with Path of Exile; signing in happens where
+  it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
+  dot when sign-in expires within a day. Clicking it shows the account name, how many days are
+  left before you must sign in again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
-  build** (also in Search; asks first if there are unsaved changes, then opens the Builds tab with
+  build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
@@ -27,7 +30,7 @@ macOS.
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
   breakdown after a short pause. The sidebar
-  collapses automatically on the Builds tab and restores on other tabs unless it was already
+  collapses automatically on the Builds page and restores on the tabs unless it was already
   collapsed.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
@@ -36,11 +39,12 @@ macOS.
 
 ## Tabs
 
-All tabs exist in both games. Everything except Builds is disabled until a build is open.
-Ctrl+1 to Ctrl+9 open Builds, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
-Overview and Compare have no shortcut. Ctrl+Tab cycles tabs.
+All tabs exist in both games. They are disabled until a build is open. Builds is a page, not a
+tab: open it with **Builds** before the tabs, Ctrl+O or Search.
+Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
+Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
 
-Any tab except Builds can move to its own window: drag it out of the title bar and drop it, or
+Any tab can move to its own window: drag it out of the title bar and drop it, or
 right-click it and choose **Open in new window**. The window shows only that tab, without the
 sidebar, and stays in step with every other window. Its tab in the main window shows a small arrow;
 clicking it brings the window forward, and right-click offers **Show window** and **Dock in the main
@@ -54,6 +58,11 @@ the tree.
   players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
   (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
+- **PoE 1** and **PoE 2** at the top of the left column, in both views, switch the game. Switching
+  restarts the engine, stays on the Builds page and lists that game's builds, characters and
+  community builds. Each game keeps its own open build: the other game's last build reopens, and
+  switching back reopens this one with any unsaved changes. Search also has "Switch to Path of
+  Exile 1" (or 2).
 - The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
   double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
@@ -294,7 +303,7 @@ jewel socket row shows where that socket sits on your tree.
 ## Settings (Ctrl+,)
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
-  starts empty, and the Builds tab still offers the last build under Unsaved session), and **Links
+  starts empty, and the Builds page still offers the last build under Unsaved session), and **Links
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in

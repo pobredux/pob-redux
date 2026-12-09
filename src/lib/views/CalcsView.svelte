@@ -9,7 +9,7 @@
   import { engine, type CalcEffect, type CalcRow, type CalcSection, type CalcSkillSelection, type CalcSubSection } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
-  import { modKey, shortcutKey } from "$lib/keys";
+  import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
   import { game } from "$lib/state/game.svelte";
   import { statusEffectArtUrls } from "$lib/item-art";
@@ -428,8 +428,8 @@
         bind:this={searchEl}
         bind:value={query}
         placeholder={m.common_search()}
-        aria-label={m.calcs_search_title()}
-        title={m.calcs_search_title()}
+        aria-label={osKeys(m.calcs_search_title())}
+        title={osKeys(m.calcs_search_title())}
         onkeydown={(e) => e.key === "Escape" && (query = "")}
       />
       {#if !query}<Kbd keys="Mod+F" hint />{/if}

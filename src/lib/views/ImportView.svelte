@@ -45,7 +45,7 @@
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
   import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
-  import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
+  import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -53,6 +53,7 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
+  import GameSwitch from "$lib/components/GameSwitch.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
@@ -233,7 +234,6 @@
   const artVersion = $derived(build.tree?.treeVersion ?? build.meta?.latestTreeVersion ?? null);
 
   const welcome = $derived(app.welcome && build.info?.generation === app.welcome.generation ? app.welcome : null);
-  const otherGame = $derived<Game>(game.isPoe2 ? "poe1" : "poe2");
 
   const classColour = $derived(classColours(build.classes));
   const buildColour = (cls: string | null | undefined, asc: string | null | undefined) =>
@@ -1419,6 +1419,7 @@
 
   <div class="body">
     <nav class="rail scroll-hint" aria-label={m.builds_library()} {@attach scrollHint}>
+      <div class="rsec"><GameSwitch /></div>
       <section class="rsec" aria-label={m.builds_library()}>
         <div class="rhead"><span class="label">{m.builds_library()}</span></div>
         {@render navItem("all", m.builds_all(), allItems.length)}
@@ -1641,11 +1642,6 @@
             <div class="wfoot">
               <button class="btn sm" onclick={() => newBuild()} disabled={build.busy > 0}>
                 {m.welcome_start_new()}
-              </button>
-              <span class="vr"></span>
-              <span>{m.welcome_building_for({ game: GAME_LABEL[game.current] })}</span>
-              <button class="btn sm ghost" onclick={() => game.choose(otherGame)} disabled={game.switching || build.busy > 0}>
-                {m.welcome_switch({ game: GAME_LABEL[otherGame] })}
               </button>
             </div>
           </div>
@@ -2784,12 +2780,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .vr {
-    width: 1px;
-    align-self: stretch;
-    margin: 2px 2px;
-    background: var(--line-1);
   }
   .srcwarn {
     display: flex;

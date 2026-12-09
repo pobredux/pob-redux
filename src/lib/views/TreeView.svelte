@@ -26,7 +26,7 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
-  import { modKey, shortcutKey } from "$lib/keys";
+  import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
   import { m } from "$lib/paraglide/messages";
   import { recipeArt } from "$lib/item-art";
@@ -2745,14 +2745,14 @@
       <button class="btn sm ghost" onclick={currentAsc ? focusAscendancy : openAscPicker} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
-      <button class="btn sm ghost icon" onclick={() => build.undo()} title={m.tree_undo_title()} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
-      <button class="btn sm ghost icon" onclick={() => build.redo()} title={m.tree_redo_title()} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={() => build.undo()} title={osKeys(m.tree_undo_title())} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={() => build.redo()} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
       <MoreMenu label={m.tree_link_menu()} icon="link" items={linkMenu} />
       {#if game.isPoe1}
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       {/if}
       <span class="vr"></span>
-      <button class="btn sm ghost" class:on={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={m.tree_stat_diff_title()}>
+      <button class="btn sm ghost" class:on={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
       <button class="btn sm" class:on={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>

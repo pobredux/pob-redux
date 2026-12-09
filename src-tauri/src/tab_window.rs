@@ -33,9 +33,8 @@ pub async fn tab_window_open(app: AppHandle, view: String, bounds: Option<Bounds
         return Ok(());
     }
     let (width, height) = bounds.as_ref().map_or(DEFAULT, |b| (b.width.max(MIN.0), b.height.max(MIN.1)));
-    let builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::default())
+    let builder = crate::window_frame::framed(WebviewWindowBuilder::new(&app, &label, WebviewUrl::default()))
         .title("PoB Redux")
-        .decorations(false)
         .min_inner_size(MIN.0, MIN.1)
         .inner_size(width, height)
         .background_color(tauri::window::Color(11, 11, 12, 255));

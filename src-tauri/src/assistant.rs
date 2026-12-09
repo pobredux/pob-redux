@@ -37,9 +37,8 @@ pub async fn assistant_window_open(app: AppHandle, bounds: Option<Bounds>) -> Re
         let _ = window.set_focus();
         return Ok(());
     }
-    let builder = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default())
+    let builder = crate::window_frame::framed(WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::default()))
         .title("PoB Redux Assistant")
-        .decorations(false)
         .min_inner_size(360.0, 420.0)
         .background_color(tauri::window::Color(11, 11, 12, 255));
     let builder = match bounds {

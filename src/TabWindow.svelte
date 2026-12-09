@@ -16,7 +16,8 @@
   import { overlays } from "$lib/state/overlays.svelte";
   import { followOtherWindows, rememberBounds, tabList } from "$lib/state/tabs.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
-  import { isTextField, modKey, shortcutKey } from "$lib/keys";
+  import { isMac, isTextField, modKey, shortcutKey } from "$lib/keys";
+  import { windowFrame } from "$lib/state/window-frame.svelte";
   import { TAB_VIEW } from "$lib/window";
   import { m } from "$lib/paraglide/messages";
 
@@ -24,7 +25,6 @@
   const win = getCurrentWindow();
   const tab = $derived(tabList().find((t) => t.id === view));
   let ready = $state(false);
-  let maximized = $state(false);
 
   $effect(() => {
     const name = build.info?.name;
@@ -85,16 +85,10 @@
       offs.push(await followOtherWindows());
       offs.push(await listen("game:changed", () => location.reload()));
       offs.push(await win.onMoved(keepBounds));
-      offs.push(
-        await win.onResized(async () => {
-          maximized = await win.isMaximized();
-          keepBounds();
-        }),
-      );
+      offs.push(await win.onResized(keepBounds));
       itemWindow.init();
       overlays.init();
       void rememberBounds();
-      maximized = await win.isMaximized();
       await game.init().catch(() => {});
       await engineReady();
       build.view = view;
@@ -112,7 +106,7 @@
 </script>
 
 <div class="win">
-  <header class="bar" data-tauri-drag-region>
+  <header class="bar" class:lights={windowFrame.lights} data-tauri-drag-region>
     <LogoMark class="mark" />
     {#if tab}<span class="icon" data-tauri-drag-region><Icon name={tab.icon} size={14} /></span>{/if}
     <span class="name" data-tauri-drag-region>{tab?.label ?? view}</span>
@@ -121,19 +115,21 @@
     <button class="wc" title={m.tab_window_dock_title()} aria-label={m.item_window_dock()} onclick={dock}>
       <Icon name="arrow-square-in" size={15} />
     </button>
-    <button class="wc" aria-label={m.titlebar_minimize()} onclick={() => win.minimize()}>
-      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1" /></svg>
-    </button>
-    <button class="wc" aria-label={m.titlebar_maximize()} onclick={() => win.toggleMaximize()}>
-      {#if maximized}
-        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 0.5h7v7M0.5 2.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1" /></svg>
-      {:else}
-        <svg width="10" height="10" viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1" /></svg>
-      {/if}
-    </button>
-    <button class="wc close" aria-label={m.common_close()} onclick={close}>
-      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" stroke-width="1.1" /></svg>
-    </button>
+    {#if !isMac}
+      <button class="wc" aria-label={m.titlebar_minimize()} onclick={() => win.minimize()}>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1" /></svg>
+      </button>
+      <button class="wc" aria-label={m.titlebar_maximize()} onclick={() => win.toggleMaximize()}>
+        {#if windowFrame.maximized}
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M2.5 0.5h7v7M0.5 2.5h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1" /></svg>
+        {:else}
+          <svg width="10" height="10" viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1" /></svg>
+        {/if}
+      </button>
+      <button class="wc close" aria-label={m.common_close()} onclick={close}>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" stroke-width="1.1" /></svg>
+      </button>
+    {/if}
   </header>
   <main class="view">
     {#if ready && build.loaded}
@@ -170,6 +166,9 @@
     border-bottom: 1px solid var(--line-0);
     -webkit-app-region: drag;
     user-select: none;
+  }
+  .bar.lights {
+    padding-left: 78px;
   }
   .bar :global(.mark) {
     align-self: center;

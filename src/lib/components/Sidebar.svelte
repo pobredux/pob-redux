@@ -16,6 +16,7 @@
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
   import { statLabelText } from "$lib/pob-labels";
   import { parsePobText, stripPobText } from "$lib/pobtext";
+  import { osKeys } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { pobWarningText } from "$lib/engine-text";
 
@@ -272,7 +273,7 @@
             title={(info.file ? `${info.file}\n` : m.sidebar_not_saved()) + m.sidebar_rename_title()}
           >
             <span class="bn">{info.name}</span>
-            {#if info.unsaved}<span class="unsaved" title={m.sidebar_unsaved()}>●</span>{/if}
+            {#if info.unsaved}<span class="unsaved" title={osKeys(m.sidebar_unsaved())}>●</span>{/if}
           </button>
         {/if}
         <MoreMenu label={m.sidebar_build_menu()} align="end" items={buildMenu} />

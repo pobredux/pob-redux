@@ -16,8 +16,7 @@ export type Tab = { id: ViewId; label: string; key: string; icon: IconName };
 /** Call inside `$derived`, so the labels follow a language change. */
 export function tabList(): Tab[] {
   return [
-    { id: "import", label: m.view_builds(), key: "1", icon: "folder" },
-    { id: "overview", label: m.view_overview(), key: "", icon: "squares-four" },
+    { id: "overview", label: m.view_overview(), key: "1", icon: "squares-four" },
     { id: "tree", label: m.view_tree(), key: "2", icon: "graph" },
     { id: "skills", label: m.view_skills(), key: "3", icon: "diamonds-four" },
     { id: "items", label: m.view_items(), key: "4", icon: "sword" },

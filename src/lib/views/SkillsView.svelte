@@ -16,7 +16,7 @@
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
   import { gemArtNames, groupArtNames, skillArtUrls } from "$lib/item-art";
-  import { isTextField, shortcutKey } from "$lib/keys";
+  import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { gemErrorText, grantedText } from "$lib/engine-text";
@@ -253,7 +253,7 @@
     if (e.key === "Delete" && !e.ctrlKey && sel && !sel.source && listEl?.contains(document.activeElement)) {
       e.preventDefault();
       void removeGroup();
-    } else if (e.ctrlKey && shortcutKey(e).toLowerCase() === "n" && !isTextField(e.target)) {
+    } else if (modKey(e) && shortcutKey(e).toLowerCase() === "n" && !isTextField(e.target)) {
       e.preventDefault();
       void addGroup();
     }
@@ -419,7 +419,7 @@
     {/if}
     <MoreMenu label={m.set_menu()} items={setMenu} />
     <span class="vr"></span>
-    <button class="btn sm" onclick={addGroup} title={m.skills_new_group_title()}>{m.skills_new_group()}</button>
+    <button class="btn sm" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>{m.skills_new_group()}</button>
     <button class="btn sm ghost" disabled={!sel} onclick={copyGroup} title={m.skills_copy_group_title()}>{m.skills_copy_group()}</button>
     <button class="btn sm ghost" onclick={pasteGroup} title={m.skills_paste_group_title()}>{m.skills_paste_group()}</button>
     <span class="vr"></span>
@@ -519,7 +519,7 @@
       {#if groups.length === 0}
         <div class="dim pad">{m.skills_no_groups()}</div>
       {/if}
-      <button class="addgroup" onclick={addGroup} title={m.skills_new_group_title()}>
+      <button class="addgroup" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>
         <Icon name="plus" size={12} />
         {m.skills_new_group()}
       </button>
