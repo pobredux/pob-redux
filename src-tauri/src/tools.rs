@@ -51,7 +51,8 @@ pass the rare's raw text and slot to weighted_trade_link. Ask for the league and
 If given a total budget for multiple items, ask for the per-slot caps. Give one search per item with its cap. Before a \
 run of changes call checkpoint; every write returns `stats` and a `delta` \
 against the previous state, and rollback restores a checkpoint if the result is worse. Manage alternate \
-trees and gear sets with the list/select/create/copy/rename/delete _spec and _item_set tools. Use \
+trees, gear sets and skill sets with the list/select/create/copy/rename/delete _spec, _item_set and _skill_set tools, \
+and whole loadouts (a tree, gear set, skill set and config set under one name) with the _loadout tools. Use \
 save_build or export_build to persist the result. The loaded build is usually the plan the user follows: when they ask what to use, wear or look for, answer with what the build lists (get_items for the slot: base, rarity, main mods; get_skills for gems), and advise only when asked to improve something. The user is watching the app while you work.";
 
 const INSTRUCTIONS_POE1: &str = "This server drives the build that is open in PoB Redux (Path of Building for \
@@ -89,7 +90,8 @@ pass the rare's raw text and slot to weighted_trade_link. Ask for the league and
 If given a total budget for multiple items, ask for the per-slot caps. Give one search per item with its cap. Before a \
 run of changes call checkpoint; every write returns `stats` and a `delta` \
 against the previous state, and rollback restores a checkpoint if the result is worse. Manage alternate \
-trees and gear sets with the list/select/create/copy/rename/delete _spec and _item_set tools. Use \
+trees, gear sets and skill sets with the list/select/create/copy/rename/delete _spec, _item_set and _skill_set tools, \
+and whole loadouts (a tree, gear set, skill set and config set under one name) with the _loadout tools. Use \
 save_build or export_build to persist the result. The loaded build is usually the plan the user follows: when they ask what to use, wear or look for, answer with what the build lists (get_items for the slot: base, rarity, main mods; get_skills for gems), and advise only when asked to improve something. The user is watching the app while you work.";
 
 pub(crate) fn instructions(game: Game) -> &'static str {
@@ -699,6 +701,13 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         rw("copy_item_set", &format!("Duplicate a gear set (default: the active one). {activates}"), obj(json!({ "id": prop("integer", "Item set id to copy"), "title": title() }), &[])),
         rw("rename_item_set", "Rename a gear set.", obj(json!({ "id": prop("integer", "Item set id"), "title": title() }), &["id", "title"])).no_output_schema().idempotent(),
         del("delete_item_set", "Delete a gear set. Fails if it is the only one.", obj(json!({ "id": prop("integer", "Item set id") }), &["id"])),
+        // Skill sets
+        ro("list_skill_sets", "The build's skill sets (alternate sets of socket groups) and which one is active.", none()),
+        rw("select_skill_set", "Switch the active skill set.", obj(json!({ "id": prop("integer", "Skill set id from list_skill_sets") }), &["id"])).idempotent(),
+        rw("create_skill_set", &format!("Create an empty skill set. {activates}"), obj(json!({ "title": title() }), &[])),
+        rw("copy_skill_set", &format!("Duplicate a skill set (default: the active one). {activates}"), obj(json!({ "id": prop("integer", "Skill set id to copy"), "title": title() }), &[])),
+        rw("rename_skill_set", "Rename a skill set.", obj(json!({ "id": prop("integer", "Skill set id"), "title": title() }), &["id", "title"])).no_output_schema().idempotent(),
+        del("delete_skill_set", "Delete a skill set and its socket groups. Fails if it is the only one.", obj(json!({ "id": prop("integer", "Skill set id") }), &["id"])),
         // Skills
         ro("get_skills", "Socket groups, the gems in each (name, level, quality, enabled), and which group is the main skill.", none()),
         ro(
@@ -801,6 +810,18 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         rw("set_notes", "Replace the build's notes text.", obj(json!({ "text": prop("string", "Notes text") }), &["text"])).no_output_schema().idempotent(),
         ro("get_loadouts", "The build's loadouts (named tree + items + skills + config combinations) and which one is active.", none()),
         rw("select_loadout", "Activate a loadout by name.", obj(json!({ "name": prop("string", "Loadout name from get_loadouts") }), &["name"])).idempotent(),
+        rw("new_loadout", "Create a loadout: an empty tree, gear set, skill set and config set under one name. It becomes active.", obj(json!({ "name": prop("string", "Name of the new loadout") }), &["name"])),
+        rw(
+            "copy_loadout",
+            "Duplicate a loadout's tree, gear set, skill set and config set under a new name. The copy becomes active.",
+            obj(json!({ "source": prop("string", "Loadout name from get_loadouts"), "name": prop("string", "Name of the copy") }), &["source", "name"]),
+        ),
+        rw("rename_loadout", "Rename a loadout and the sets it is made of.", obj(json!({ "name": prop("string", "Loadout name from get_loadouts"), "new_name": prop("string", "New name") }), &["name", "new_name"])).no_output_schema(),
+        del(
+            "delete_loadout",
+            "Delete a loadout's tree and the gear, skill and config sets it is made of. The next loadout becomes active. Fails if it is the only one.",
+            obj(json!({ "name": prop("string", "Loadout name from get_loadouts") }), &["name"]),
+        ),
     ]
 }
 
@@ -1377,6 +1398,11 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
     let before = if is_read_only(name) { None } else { Some(ctx.snapshot()) };
     let stats = |v: Value| Ok((ctx.with_stats(v, before.as_ref()), true));
     let read = |v: Value| Ok((v, false));
+    // The bridge's skill set methods return all of get_skills for the Skills tab.
+    let skill_sets = |method: &str, params: Value| -> Result<Value, ToolError> {
+        ctx.call(method, params)?;
+        ctx.call("list_skill_sets", Value::Null)
+    };
     let tree_summary = |state: Value| -> Value {
         let points = ctx
             .call("get_build", Value::Null)
@@ -1973,6 +1999,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             true,
         )),
         "delete_item_set" => stats(ctx.call("delete_item_set", json!({ "id": req_i64(args, "id")? }))?),
+        // Skill sets
+        "list_skill_sets" => read(ctx.call("list_skill_sets", Value::Null)?),
+        "select_skill_set" => stats(skill_sets("select_skill_set", json!({ "id": req_i64(args, "id")? }))?),
+        "create_skill_set" => stats(skill_sets("create_skill_set", json!({ "title": arg_str(args, "title") }))?),
+        "copy_skill_set" => stats(skill_sets("copy_skill_set", json!({ "id": arg_i64(args, "id")?, "title": arg_str(args, "title") }))?),
+        "rename_skill_set" => Ok((skill_sets("rename_skill_set", json!({ "id": req_i64(args, "id")?, "title": req_str(args, "title")? }))?, true)),
+        "delete_skill_set" => stats(skill_sets("delete_skill_set", json!({ "id": req_i64(args, "id")? }))?),
         // Skills
         "get_skills" => read(ctx.call("get_skills", Value::Null)?),
         "skill_info" => {
@@ -2162,6 +2195,10 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         "set_notes" => Ok((ctx.call("set_notes", json!({ "text": arg_str(args, "text").unwrap_or_default() }))?, true)),
         "get_loadouts" => read(ctx.call("get_loadouts", Value::Null)?),
         "select_loadout" => stats(ctx.call("select_loadout", json!({ "name": req_str(args, "name")? }))?),
+        "new_loadout" => stats(ctx.call("new_loadout", json!({ "name": req_str(args, "name")? }))?),
+        "copy_loadout" => stats(ctx.call("copy_loadout", json!({ "source": req_str(args, "source")?, "name": req_str(args, "name")? }))?),
+        "rename_loadout" => Ok((ctx.call("rename_loadout", json!({ "name": req_str(args, "name")?, "newName": req_str(args, "new_name")? }))?, true)),
+        "delete_loadout" => stats(ctx.call("delete_loadout", json!({ "name": req_str(args, "name")? }))?),
         other => Err(ToolError::Invalid(format!("unknown tool {other}"))),
     }
 }
@@ -2191,7 +2228,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 93, "PoE1 tool count changed");
+        assert_eq!(d.len(), 103, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2209,7 +2246,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 84, "tool count changed");
+        assert_eq!(d.len(), 94, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -2231,7 +2268,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 62_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 66_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]

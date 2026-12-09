@@ -4117,6 +4117,18 @@ M.get_skills = function()
 			end
 		end
 	end
+	local sets = M.list_skill_sets()
+	return {
+		socketGroups = groups,
+		mainSocketGroup = opt(build.mainSocketGroup),
+		skillSets = sets.skillSets,
+		activeSkillSet = sets.activeSkillSet,
+		socketSlots = gemUtil.socketSlots(),
+	}
+end
+
+M.list_skill_sets = function()
+	ensureBuild()
 	local sets = array({})
 	for _, id in ipairs(build.skillsTab.skillSetOrderList) do
 		local set = build.skillsTab.skillSets[id]
@@ -4124,13 +4136,7 @@ M.get_skills = function()
 			sets[#sets + 1] = { id = id, title = set.title or "Default", active = (id == build.skillsTab.activeSkillSetId) }
 		end
 	end
-	return {
-		socketGroups = groups,
-		mainSocketGroup = opt(build.mainSocketGroup),
-		skillSets = sets,
-		activeSkillSet = opt(build.skillsTab.activeSkillSetId),
-		socketSlots = gemUtil.socketSlots(),
-	}
+	return { skillSets = sets, activeSkillSet = opt(build.skillsTab.activeSkillSetId) }
 end
 
 -- Selectors for the chosen skill of a group (part, stat set, stages, minion…).
@@ -10021,53 +10027,61 @@ M.get_loadouts = function()
 	return { loadouts = names, active = name or null }
 end
 
-M.select_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	local loadout = build:GetLoadoutByName(p.name)
-	if not loadout then error("unknown loadout " .. tostring(p.name), 0) end
-	build:SetActiveLoadout(loadout)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.new_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	build:NewLoadout(p.name)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.copy_loadout = function(p)
-	ensureBuild()
-	if not p or not p.source or not p.name then error("params.source and params.name are required", 0) end
-	build:CopyLoadout(p.source, p.name)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.rename_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name or not p.newName then error("params.name and params.newName are required", 0) end
-	build:RenameLoadout(p.name, p.newName)
-	build:SyncLoadouts(true)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.delete_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	local state = M.get_loadouts()
-	local nextName
-	for _, n in ipairs(state.loadouts) do
-		if n ~= p.name then nextName = n break end
+do
+	-- PoB's GetLoadoutByName matches any name while a build has a single set of one kind.
+	local function loadoutName(p, key, shouldExist)
+		local name = p and p[key]
+		if type(name) ~= "string" or name:match("^%s*$") then error("params." .. key .. " is required", 0) end
+		local exists = false
+		for _, n in ipairs(M.get_loadouts().loadouts) do
+			if n == name then exists = true break end
+		end
+		if shouldExist and not exists then error("unknown loadout " .. name, 0) end
+		if not shouldExist and exists then error("a loadout named " .. name .. " already exists", 0) end
+		return name
 	end
-	if not nextName then error("cannot delete the only loadout", 0) end
-	build:DeleteLoadout(p.name, nextName)
-	refresh()
-	return M.get_loadouts()
+
+	M.select_loadout = function(p)
+		ensureBuild()
+		build:SetActiveLoadout(build:GetLoadoutByName(loadoutName(p, "name", true)))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.new_loadout = function(p)
+		ensureBuild()
+		build:NewLoadout(loadoutName(p, "name", false))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.copy_loadout = function(p)
+		ensureBuild()
+		build:CopyLoadout(loadoutName(p, "source", true), loadoutName(p, "name", false))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.rename_loadout = function(p)
+		ensureBuild()
+		build:RenameLoadout(loadoutName(p, "name", true), loadoutName(p, "newName", false))
+		build:SyncLoadouts(true)
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.delete_loadout = function(p)
+		ensureBuild()
+		local name = loadoutName(p, "name", true)
+		local nextName
+		for _, n in ipairs(M.get_loadouts().loadouts) do
+			if n ~= name then nextName = n break end
+		end
+		if not nextName then error("cannot delete the only loadout", 0) end
+		build:DeleteLoadout(name, nextName)
+		refresh()
+		return M.get_loadouts()
+	end
 end
 
 -- ---------------------------------------------------------------------------
