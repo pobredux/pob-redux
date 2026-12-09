@@ -9,7 +9,8 @@
   import { ui, type Theme } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
+  import { gpu } from "$lib/state/gpu.svelte";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
@@ -329,6 +330,36 @@
             <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+        {#if gpu.status}
+          <h2 class="label ghead">{m.settings_graphics()}</h2>
+          <div class="rows">
+            <div class="opt">
+              <span>
+                {m.settings_gpu()}
+                <span class="hint">{m.settings_gpu_hint()}</span>
+                {#if gpu.status.forced}
+                  <span class="hint warn">{m.settings_gpu_forced()}</span>
+                {:else if gpu.needsRestart}
+                  <span class="hint warn">{m.settings_gpu_restart()}</span>
+                {/if}
+              </span>
+              <div class="gpuctl">
+                {#if gpu.needsRestart}<button class="btn sm" onclick={() => gpu.restart()}>{m.update_restart()}</button>{/if}
+                <select
+                  class="select"
+                  value={gpu.status.mode}
+                  disabled={gpu.status.forced}
+                  aria-label={m.settings_gpu()}
+                  onchange={(e) => gpu.set((e.target as HTMLSelectElement).value as GpuMode)}
+                >
+                  <option value="auto">{gpu.status.auto_on ? m.settings_gpu_auto_on() : m.settings_gpu_auto_off()}</option>
+                  <option value="on">{m.settings_gpu_on()}</option>
+                  <option value="off">{m.settings_gpu_off()}</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        {/if}
         <h2 class="label ghead">{m.settings_links_trade()}</h2>
         <div class="rows">
           {#each links as h (h.scheme)}
@@ -1385,6 +1416,11 @@
     display: flex;
     align-items: center;
     gap: 10px;
+  }
+  .gpuctl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .ctrast .range {
     width: 150px;

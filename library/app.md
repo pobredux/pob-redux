@@ -303,7 +303,11 @@ jewel socket row shows where that socket sits on your tree.
 ## Settings (Ctrl+,)
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
-  starts empty, and the Builds page still offers the last build under Unsaved session), and **Links
+  starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
+  (Linux only: "Draw the window on the GPU", Automatic, On or Off; Automatic turns it off on NVIDIA's
+  driver and in the AppImage, where the window can stay black; a change applies after a restart, and
+  the row offers **Restart**; after turning it on, the next start asks "Keep GPU drawing?" and
+  switches back by itself after 20 seconds without an answer, so a black window recovers), and **Links
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
@@ -387,4 +391,5 @@ voice is downloaded, or a speech server address is set.
 
 - Dropping a build file onto the window does nothing. Open files with **Open file…**, or open an
   .xml with PoB Redux from the file manager.
-- There is no GPU setting. On Linux, `POB_REDUX_GPU=1` turns WebKit's DMA-BUF renderer back on.
+- On Windows and macOS the window always draws on the GPU; only Linux has the GPU setting.
+  `POB_REDUX_GPU=1` or `WEBKIT_DISABLE_DMABUF_RENDERER` in the environment overrides it.

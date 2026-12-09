@@ -125,8 +125,11 @@ because it showed a black window there. Other installs draw with the GPU. If you
 start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1`, and without `POB_REDUX_GPU=1`. If the window is
 still black, [open an issue](../../issues) with your distribution and graphics card.
 
-`POB_REDUX_GPU=1` turns the GPU renderer back on where the app turned it off. Tree zooming is sharper
-with it, but it can show a black window.
+Drawing without the GPU is slower, and images can look blurry for a moment. Settings → General →
+**Draw the window on the GPU** turns the GPU renderer on or off and applies after a restart. After you
+turn it on, the app asks whether to keep it and switches back by itself after 20 seconds, so a black
+window recovers. `POB_REDUX_GPU=1` and `WEBKIT_DISABLE_DMABUF_RENDERER` in the environment override
+the setting.
 
 ### An API key will not save on Linux
 

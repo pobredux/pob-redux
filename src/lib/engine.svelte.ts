@@ -274,6 +274,29 @@ export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Prom
   return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
+export type GpuMode = "auto" | "on" | "off";
+
+export interface GpuStatus {
+  mode: GpuMode;
+  auto_on: boolean;
+  active: boolean;
+  forced: boolean;
+  trial: boolean;
+}
+
+/** Null outside Linux, where the webview always draws on the GPU. */
+export function gpuStatus(): Promise<GpuStatus | null> {
+  return invoke<GpuStatus | null>("gpu_status");
+}
+
+export function setGpuMode(mode: GpuMode): Promise<GpuStatus> {
+  return invoke<GpuStatus>("set_gpu_mode", { mode });
+}
+
+export function endGpuTrial(keep: boolean): Promise<GpuStatus> {
+  return invoke<GpuStatus>("end_gpu_trial", { keep });
+}
+
 /** Opens an http(s) link in the user's browser. */
 export function openUrl(url: string): Promise<void> {
   return invoke<void>("open_link", { url });

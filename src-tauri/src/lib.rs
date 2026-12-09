@@ -23,6 +23,7 @@ mod links;
 mod link_handler;
 mod diagnostics;
 mod game;
+mod gpu;
 mod trade;
 mod assistant;
 mod item_window;
@@ -1310,6 +1311,9 @@ fn take_open_link(state: State<'_, AppState>) -> Option<links::Link> {
     state.pending_link.lock().unwrap().take()
 }
 
+#[cfg(target_os = "linux")]
+pub use gpu::prepare as prepare_gpu;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if link_handler::installer_step() {
@@ -1409,6 +1413,9 @@ pub fn run() {
             gem_dps_parallel,
             app_paths,
             set_builds_dir,
+            gpu::gpu_status,
+            gpu::set_gpu_mode,
+            gpu::end_gpu_trial,
             update_method,
             take_open_link,
             link_handler::link_handlers,
