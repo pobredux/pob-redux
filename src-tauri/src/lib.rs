@@ -126,7 +126,7 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
         })
         .unwrap_or_else(|| "unknown".into());
     let mcp = state.mcp.status();
-    let facts: Vec<(&str, String)> = vec![
+    let mut facts: Vec<(&str, String)> = vec![
         ("Version", app.package_info().version.to_string()),
         ("System", format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)),
         ("Game", state.game().id().to_string()),
@@ -138,6 +138,7 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
         ("Last run ended cleanly", if state.session.unclean_exit { "no".into() } else { "yes".into() }),
         ("Safe mode", if state.session.safe_mode { "yes".into() } else { "no".into() }),
     ];
+    facts.extend(diagnostics::graphics_facts(&app));
     let mut secrets = ai::stored_keys(&app);
     secrets.extend(mcp::saved_token(&app));
     secrets.extend(ggg::secrets(&app));
@@ -1425,6 +1426,7 @@ pub fn run() {
             export_diagnostics,
             diagnostics::log_frontend,
             diagnostics::reveal_logs,
+            diagnostics::graphics_info,
             browser::open_link,
             game_status,
             set_game,

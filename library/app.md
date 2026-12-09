@@ -255,6 +255,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   center".
 - The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
   GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
+- If the tree feels slow: Settings, Build and tree, **Tree speed test**, **Run** (or "Test tree
+  speed" in the command palette). A build must be open. The tree pans, zooms and hovers by itself
+  for about 15 seconds (Esc stops it), then a dialog shows frames per second for each and **Copy
+  report**, which copies the numbers with the system and graphics details for a bug report.
 
 ### Skills
 

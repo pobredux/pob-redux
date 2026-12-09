@@ -114,6 +114,42 @@ pub fn prepare() {
     }
 }
 
+#[cfg(target_os = "linux")]
+const REPORTED: &[&str] = &[
+    DISABLE,
+    "WEBKIT_DISABLE_COMPOSITING_MODE",
+    "WEBKIT_FORCE_DMABUF_RENDERER",
+    "WEBKIT_DMABUF_RENDERER_FORCE_SHM",
+    "WEBKIT_SKIA_ENABLE_CPU_RENDERING",
+    "POB_REDUX_GPU",
+    "GDK_BACKEND",
+    "GDK_SCALE",
+    "GSK_RENDERER",
+    "LIBGL_ALWAYS_SOFTWARE",
+    "MESA_LOADER_DRIVER_OVERRIDE",
+    "DRI_PRIME",
+    "__NV_PRIME_RENDER_OFFLOAD",
+    "__GLX_VENDOR_LIBRARY_NAME",
+];
+
+#[cfg(target_os = "linux")]
+pub fn facts(app: &AppHandle) -> Vec<(&'static str, String)> {
+    let s = status(&game::load_settings(app));
+    let ours = std::env::var_os(OURS).is_some();
+    let set: Vec<String> = REPORTED
+        .iter()
+        .filter(|name| !(ours && **name == DISABLE))
+        .filter_map(|name| std::env::var(name).ok().map(|v| format!("{name}={v}")))
+        .collect();
+    let mode = format!("{:?}", s.mode).to_lowercase();
+    let drawn = if s.active { "GPU" } else { "CPU" };
+    let forced = if s.forced { ", set by the environment" } else { "" };
+    vec![
+        ("Window drawing", format!("{drawn} ({mode}{forced})")),
+        ("Environment", if set.is_empty() { "none".into() } else { set.join(" ") }),
+    ]
+}
+
 #[tauri::command]
 pub fn gpu_status(app: AppHandle) -> Option<GpuStatus> {
     cfg!(target_os = "linux").then(|| status(&game::load_settings(&app)))

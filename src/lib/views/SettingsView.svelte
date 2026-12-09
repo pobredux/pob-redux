@@ -11,6 +11,7 @@
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
+  import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
@@ -560,6 +561,13 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.treeGpu && gpuSupported} disabled={!gpuSupported} onchange={(e) => ui.setTreeGpu((e.target as HTMLInputElement).checked)} />
           </label>
+          <div class="opt">
+            <span>
+              {m.settings_tree_speed()}
+              <span class="hint">{build.loaded ? m.settings_tree_speed_hint() : m.settings_tree_speed_no_build()}</span>
+            </span>
+            <button class="btn sm ghost" disabled={!build.loaded} onclick={() => treeSpeed.request()}>{m.settings_tree_speed_run()}</button>
+          </div>
         </div>
         {#if v}
           <div class="cols bcols">

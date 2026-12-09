@@ -9,6 +9,7 @@
   import { chat } from "$lib/state/chat.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
+  import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
   import { stripPobText } from "$lib/pobtext";
@@ -135,6 +136,7 @@
         },
       },
     );
+    if (build.loaded) list.push({ id: "tree-speed", group: g, label: m.palette_tree_speed(), keywords: "performance fps benchmark slow lag", run: () => treeSpeed.request() });
     for (const other of GAMES) {
       if (other !== game.current) list.push({ id: `game-${other}`, group: g, label: m.palette_switch_game({ game: GAME_LABEL[other] }), run: () => game.choose(other) });
     }

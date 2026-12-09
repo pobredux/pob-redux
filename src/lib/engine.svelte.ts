@@ -289,6 +289,10 @@ export function gpuStatus(): Promise<GpuStatus | null> {
   return invoke<GpuStatus | null>("gpu_status");
 }
 
+export function graphicsInfo(): Promise<[string, string][]> {
+  return invoke<[string, string][]>("graphics_info");
+}
+
 export function setGpuMode(mode: GpuMode): Promise<GpuStatus> {
   return invoke<GpuStatus>("set_gpu_mode", { mode });
 }
