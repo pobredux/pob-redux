@@ -17,7 +17,7 @@ const FIELDS = [
   "FireResist", "ColdResist", "LightningResist", "ChaosResist",
   "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken",
   "Armour", "Evasion", "MeleeEvadeChance", "EffectiveBlockChance", "EffectiveSpellBlockChance", "EffectiveSpellSuppressionChance",
-  "LifeRegenRecovery", "ManaRegenRecovery", "EffectiveMovementSpeedMod",
+  "LifeRegenRecovery", "ManaRegenRecovery", "EnergyShieldRegenRecovery", "EffectiveMovementSpeedMod",
 ];
 
 export const fmt = (v: number, digits = 0) => formatNumber(v, { maximumFractionDigits: digits, minimumFractionDigits: digits });

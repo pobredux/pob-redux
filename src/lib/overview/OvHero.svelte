@@ -81,6 +81,13 @@
             <OvKv stat={k} label={h.label} value={`${fmt(n(k))}%`} title={ui.labels.get(k)} />
           {/each}
         </div>
+        <div class="kv ledger">
+          {#if n("Armour") > 0}<OvKv stat="Armour" label={m.ov_armour()} value={fmt(n("Armour"))} />{/if}
+          {#if n("Evasion") > 0}<OvKv stat="Evasion" label={m.ov_evasion()} value={fmt(n("Evasion"))} />{/if}
+          <OvKv stat="LifeRegenRecovery" label={m.ov_life_regen()} value={`${fmt(n("LifeRegenRecovery"), 1)}/s`} />
+          {#if n("EnergyShieldRegenRecovery") > 0}<OvKv stat="EnergyShieldRegenRecovery" label={m.ov_es_regen()} value={`${fmt(n("EnergyShieldRegenRecovery"), 1)}/s`} />{/if}
+          <OvKv stat="ManaRegenRecovery" label={m.ov_mana_regen()} value={`${fmt(n("ManaRegenRecovery"), 1)}/s`} />
+        </div>
       </div>
     </div>
   </div>
@@ -98,7 +105,7 @@
     flex-direction: column;
     gap: 3px;
     min-width: 0;
-    max-width: 680px;
+    max-width: 860px;
   }
   .nm {
     font-size: 20px;
@@ -136,7 +143,7 @@
   }
   .heads {
     display: grid;
-    grid-template-columns: minmax(0, max-content) 56px minmax(0, max-content) 32px minmax(0, max-content);
+    grid-template-columns: minmax(0, max-content) 56px minmax(0, max-content) 32px minmax(0, max-content) 32px minmax(0, max-content);
     row-gap: 3px;
     margin-top: 18px;
   }
@@ -160,6 +167,9 @@
   }
   .ledger + .ledger + .ledger {
     grid-column: 5;
+  }
+  .ledger + .ledger + .ledger + .ledger {
+    grid-column: 7;
   }
   .dps {
     display: flex;

@@ -228,8 +228,9 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
 
 The top section shows the ascendancy's art behind the character name, the level and class line
 (click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
-headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
-chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
+headline DPS and effective HP. Under them, four short lists: speed, crit chance, crit multiplier and hit
+chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance;
+armour, evasion, life regen, energy shield regen and mana regen (armour, evasion and ES regen only when above 0).
 Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
 shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.

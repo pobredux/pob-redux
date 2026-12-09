@@ -644,6 +644,7 @@
   "ov_suppression": "Spell suppression",
   "ov_life_regen": "Life regen",
   "ov_mana_regen": "Mana regen",
+  "ov_es_regen": "ES regen",
   "ov_movement": "Movement speed",
   "ov_passives": "Passives",
   "ov_keystones": "Keystones",
