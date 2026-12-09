@@ -20,10 +20,14 @@ export interface CharList {
   rows: CharRow[];
 }
 
+const hasRepeats = (list: CharList) => new Set(list.rows.map((r) => r.key)).size !== list.rows.length;
+
 function loadCharLists(): Record<string, CharList> {
   try {
     const saved = JSON.parse(localStorage.getItem(CHARS_KEY) ?? "{}");
-    return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : {};
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return {};
+    // A repeated key throws in the Builds page's keyed list, so such a list is fetched again.
+    return Object.fromEntries(Object.entries(saved as Record<string, CharList>).filter(([, l]) => Array.isArray(l?.rows) && !hasRepeats(l)));
   } catch {
     return {};
   }
@@ -31,6 +35,15 @@ function loadCharLists(): Record<string, CharList> {
 
 function charRow(c: GameCharacter): CharRow {
   return { key: `${c.league ?? ""}/${c.name}`, name: c.name, className: c.class, level: c.level, league: c.league ?? "", when: c.current ? 1 : 0 };
+}
+
+function charRows(characters: GameCharacter[]): CharRow[] {
+  const rows = new Map<string, CharRow>();
+  for (const row of characters.filter((c) => !c.deleted).map(charRow)) {
+    const old = rows.get(row.key);
+    if (!old || row.when > old.when || (row.when === old.when && row.level > old.level)) rows.set(row.key, row);
+  }
+  return [...rows.values()];
 }
 
 class GggStore {
@@ -106,7 +119,7 @@ class GggStore {
     try {
       const characters = await gggCharacters(realm);
       if (this.account?.name !== account) return;
-      this.charLists[key] ={ account, at: Date.now(), rows: characters.map(charRow) };
+      this.charLists[key] = { account, at: Date.now(), rows: charRows(characters) };
       this.saveCharLists();
     } finally {
       this.listing = false;

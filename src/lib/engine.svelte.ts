@@ -319,6 +319,7 @@ export interface GameCharacter {
   league?: string;
   level: number;
   current?: boolean;
+  deleted?: boolean;
 }
 
 export interface GggAccount {
