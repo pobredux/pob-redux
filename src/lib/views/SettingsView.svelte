@@ -7,7 +7,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { appUpdate } from "$lib/state/update.svelte";
   import { ui, type Theme } from "$lib/state/ui.svelte";
-  import { fonts, FONT_IDS, type FontId, FONT_LABELS, FONT_DETAILS, FONT_SIZE_PRESETS, type FontSizePreset } from "$lib/state/fonts.svelte";
+  import { fonts, FONT_IDS, type FontId, FONT_LABELS } from "$lib/state/fonts.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
@@ -193,9 +193,6 @@
   const scalePresets = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
   const scales = $derived(scalePresets.includes(ui.scale) ? scalePresets : [...scalePresets, ui.scale].sort((a, b) => a - b));
 
-  const fontOptions = $derived<{ value: FontId; label: string; detail?: string }[]>(
-    FONT_IDS.map((id) => ({ value: id, label: FONT_LABELS[id], detail: FONT_DETAILS[id] })),
-  );
   const pct = (s: number) => `${Math.round(s * 100)}%`;
 
   const v = $derived(appOptions.values);
@@ -351,9 +348,6 @@
                   {#if id === "system"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale={id} />{/if}
                 {/snippet}
               </SearchSelect>
-              {#if locale.preference !== "system"}
-                <span class="hint sm">{m.settings_language_current({ language: LOCALE_LABEL[locale.preference] })}</span>
-              {/if}
             </div>
           </div>
         </div>
@@ -515,10 +509,14 @@
             </span>
             <SearchSelect
               value={fonts.fontUi}
-              options={fontOptions}
+              options={FONT_IDS.map((id) => ({ value: id, label: FONT_LABELS[id] }))}
               label={m.settings_font_ui()}
               onchange={(v) => fonts.set(v as FontId)}
-            />
+            >
+              {#snippet lead(id)}
+                {#if id === "system"}<Icon name="globe" size={14} />{/if}
+              {/snippet}
+            </SearchSelect>
             {#if fonts.fontUi === "custom"}
               <div class="fontpick">
                 <input
@@ -532,22 +530,12 @@
                   >{fonts.customFont ? m.settings_font_custom_change() : m.settings_font_custom_browse()}</button
                 >
                 {#if fonts.customFont}
+                  <button class="btn sm ghost" onclick={() => fonts.clearCustomFont()}>{m.settings_font_custom_remove()}</button>
                   <span class="hint sm">{m.settings_font_custom_selected({ name: fonts.customFont.name })}</span>
                 {/if}
               </div>
             {/if}
           </div>
-          <label class="opt">
-            <span>
-              {m.settings_font_size()}
-              <span class="hint">{m.settings_font_size_hint()}</span>
-            </span>
-            <select class="select" value={String(fonts.fontSize)} onchange={(e) => fonts.setFontSize(Number((e.target as HTMLSelectElement).value) as FontSizePreset)}>
-              {#each FONT_SIZE_PRESETS as pct (pct)}
-                <option value={String(pct)}>{pct}%</option>
-              {/each}
-            </select>
-          </label>
           <div class="opt themeopt">
             <span>
               {layout.on ? m.settings_pages() : m.settings_tabs()}

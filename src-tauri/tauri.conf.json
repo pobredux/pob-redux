@@ -13,6 +13,9 @@
     "deep-link": {
       "desktop": { "schemes": ["pob", "pob2"] }
     },
+    "fs": {
+      "scope": ["$APPDATA/*"]
+    },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY1QUM2QjRGNTJDMTFCMjgKUldRb0c4RlNUMnVzWll6M1kycVN6UHhpQ3VmSVo2Z0htc0xYVCtXcUhLM3dtNUtqWGN3OWR0b2sK",
       "endpoints": [
@@ -36,7 +39,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: pobasset: http://pobasset.localhost pobart: http://pobart.localhost; font-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost pobasset: http://pobasset.localhost pobart: http://pobart.localhost; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: pobasset: http://pobasset.localhost pobart: http://pobart.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost pobasset: http://pobasset.localhost pobart: http://pobart.localhost; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
     }
   },
   "bundle": {

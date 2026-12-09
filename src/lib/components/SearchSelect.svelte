@@ -160,7 +160,7 @@
             onpointermove={() => (active = i)}
             onclick={() => pick(o)}
           >
-            {#if lead}{@render lead(o.value)}{/if}
+            {#if lead}{@render lead(o.value)}/{/if}
             <span class="olabel">{o.label}</span>
             {#if o.detail}<span class="detail">{o.detail}</span>{/if}
             <span class="check">{#if o.value === value}<Icon name="check" size={11} />{/if}</span>
