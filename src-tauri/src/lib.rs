@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
 mod art;
+mod build_index;
 mod downloads;
 mod game_data;
 mod game_locale;
@@ -63,6 +64,7 @@ pub(crate) struct AppState {
     rt: std::sync::RwLock<Runtime>,
     pub(crate) user_dir: PathBuf,
     builds_dirs: std::sync::RwLock<game::BuildsDirs>,
+    build_index: build_index::BuildIndex,
     pub(crate) mcp: mcp::McpState,
     /// True until a game has been chosen, inferred from a file, or set by env.
     first_run: std::sync::atomic::AtomicBool,
@@ -498,6 +500,16 @@ fn list_builds(state: State<'_, AppState>) -> Result<Vec<BuildEntry>, String> {
     scan_builds(&state.builds_dir())
 }
 
+#[tauri::command]
+async fn index_builds(app: tauri::AppHandle) -> Result<std::collections::HashMap<String, build_index::BuildDetail>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        state.build_index.scan(&state.builds_dir(), &state.pob_root())
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
 pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
     let mut out = Vec::new();
     if !root.is_dir() {
@@ -519,26 +531,23 @@ pub(crate) fn scan_builds(root: &Path) -> Result<Vec<BuildEntry>, String> {
             .map(|d| d.as_secs_f64())
             .unwrap_or(0.0);
         let head = read_head(path, 16384);
-        // Attributes of the <Build> element only; gems further down also carry level="".
-        let tag: &str = head
-            .find("<Build ")
-            .map(|i| {
-                let rest = &head[i..];
-                &rest[..rest.find('>').unwrap_or(rest.len())]
-            })
-            .unwrap_or("");
-        let attr = |name: &str| -> Option<String> {
-            let key = format!(" {name}=\"");
-            let i = tag.find(&key)? + key.len();
-            let j = tag[i..].find('"')? + i;
-            Some(tag[i..j].to_string())
-        };
-        let stat = |name: &str| -> Option<f64> {
-            let key = format!("<PlayerStat stat=\"{name}\" value=\"");
-            let i = head.find(&key)? + key.len();
-            let j = head[i..].find('"')? + i;
-            head[i..j].parse().ok().filter(|v: &f64| v.is_finite())
-        };
+        let mut tag = "";
+        let mut stats: std::collections::HashMap<String, f64> = std::collections::HashMap::new();
+        for event in build_index::events(&head) {
+            match event {
+                build_index::Event::Open { name: "Build", attrs, .. } => tag = attrs,
+                build_index::Event::Open { name: "PlayerStat", attrs, .. } => {
+                    let value = build_index::attr(attrs, "value").and_then(|v| v.parse::<f64>().ok()).filter(|v| v.is_finite());
+                    if let (Some(stat), Some(value)) = (build_index::attr(attrs, "stat"), value) {
+                        stats.entry(stat.into_owned()).or_insert(value);
+                    }
+                }
+                build_index::Event::Close("Build") => break,
+                _ => {}
+            }
+        }
+        let attr = |name: &str| build_index::attr(tag, name).map(|v| v.into_owned());
+        let stat = |name: &str| stats.get(name).copied();
         let folder = path
             .parent()
             .and_then(|p| p.strip_prefix(root).ok())
@@ -785,6 +794,30 @@ fn rename_build(state: State<'_, AppState>, path: String, new_name: String) -> R
     }
     std::fs::rename(&src, &dst).map_err(|e| e.to_string())?;
     Ok(dst.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn duplicate_build(state: State<'_, AppState>, path: String, new_name: String) -> Result<String, String> {
+    let src = PathBuf::from(&path);
+    ensure_in_builds(&state.builds_dir(), &src)?;
+    if src.extension().and_then(|e| e.to_str()) != Some("xml") {
+        return Err("only .xml builds can be duplicated".into());
+    }
+    let name = safe_name(&new_name)?;
+    let bytes = std::fs::read(&src).map_err(|e| e.to_string())?;
+    for n in 1..1000 {
+        let dst = src.with_file_name(if n == 1 { format!("{name}.xml") } else { format!("{name} {n}.xml") });
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&dst) {
+            Ok(mut file) => {
+                use std::io::Write;
+                file.write_all(&bytes).map_err(|e| e.to_string())?;
+                return Ok(dst.to_string_lossy().to_string());
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("{}: {e}", dst.display())),
+        }
+    }
+    Err(format!("too many copies of {name}"))
 }
 
 #[tauri::command]
@@ -1374,6 +1407,7 @@ pub fn run() {
                 rt: std::sync::RwLock::new(rt),
                 user_dir,
                 builds_dirs: std::sync::RwLock::new(game::load_settings(handle).builds_dirs),
+                build_index: build_index::BuildIndex::default(),
                 mcp: mcp::McpState::new(),
                 first_run: std::sync::atomic::AtomicBool::new(first_run),
                 pending_link: std::sync::Mutex::new(link),
@@ -1439,6 +1473,7 @@ pub fn run() {
             read_tree_keywords,
             game_locale::read_game_locale,
             list_builds,
+            index_builds,
             list_game_builds,
             read_text_file,
             write_text_file,
@@ -1459,6 +1494,7 @@ pub fn run() {
             share_build_code,
             set_game_build_meta,
             rename_build,
+            duplicate_build,
             move_build,
             delete_build,
             create_build_folder,

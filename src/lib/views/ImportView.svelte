@@ -8,9 +8,11 @@
   import {
     engine,
     listBuilds,
+    indexBuilds,
     setBuildsDir,
     listBuildFolders,
     renameBuild,
+    duplicateBuild,
     moveBuild,
     deleteBuild,
     createBuildFolder,
@@ -34,6 +36,7 @@
     type AppPaths,
     type PlannerMode,
     type BuildEntry,
+    type BuildDetail,
     type GameBuildList,
     type MobalyticsBuild,
     type MobalyticsVariant,
@@ -71,6 +74,7 @@
 
   let code = $state("");
   let builds = $state<BuildEntry[]>([]);
+  let details = $state.raw<Record<string, BuildDetail>>({});
   let folders = $state<string[]>([]);
   let filter = $state("");
   let filterEl = $state<HTMLInputElement>();
@@ -145,7 +149,38 @@
     railWidth = RAIL_WIDTH;
     saveRail();
   }
-  let sort = $state<"modified" | "name" | "level" | "class">("modified");
+  type SortKey = "name" | "skill" | "level" | "folder" | "opened" | "modified";
+  type SortRow = Record<SortKey, string | number | null> & { name: string; modified: number };
+  const SORT_KEY = "pob-redux:builds-sort";
+  const SORT_DESC: Record<SortKey, boolean> = { name: false, skill: false, level: true, folder: false, opened: true, modified: true };
+  let sort = $state<{ key: SortKey; desc: boolean }>({ key: "modified", desc: true });
+  try {
+    const saved = JSON.parse(localStorage.getItem(SORT_KEY) ?? "null");
+    if (saved && saved.key in SORT_DESC) sort = { key: saved.key, desc: !!saved.desc };
+  } catch {}
+  function sortBy(key: SortKey) {
+    sort = { key, desc: sort.key === key ? !sort.desc : SORT_DESC[key] };
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify(sort));
+    } catch {}
+  }
+  function ordered<T>(rows: T[], of: (row: T) => SortRow): T[] {
+    const { key, desc } = sort;
+    return rows
+      .map((row) => ({ row, v: of(row) }))
+      .sort((x, y) => {
+        const a = x.v[key];
+        const b = y.v[key];
+        if (a === null || b === null) {
+          if (a !== b) return a === null ? 1 : -1;
+        } else {
+          const c = typeof a === "string" ? a.localeCompare(String(b), undefined, { sensitivity: "base" }) : a - Number(b);
+          if (c) return desc ? -c : c;
+        }
+        return x.v.name.localeCompare(y.v.name) || y.v.modified - x.v.modified;
+      })
+      .map((x) => x.row);
+  }
   let flash = $state<string | null>(null);
   let fetching = $state(false);
 
@@ -196,17 +231,40 @@
 
   // recent builds (paths, most recent first)
   const RECENT_KEY = "pob-redux:recent";
+  const OPENED_KEY = "pob-redux:opened";
+  const OPENED_MAX = 500;
   let recent = $state<string[]>([]);
+  let openedAt = $state.raw<Record<string, number>>({});
   try {
     recent = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
   } catch {
     recent = [];
   }
-  function noteRecent(path: string) {
-    recent = [path, ...recent.filter((p) => p !== path)].slice(0, 8);
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPENED_KEY) ?? "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) openedAt = saved;
+  } catch {}
+  function saveRecent() {
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+      localStorage.setItem(OPENED_KEY, JSON.stringify(openedAt));
     } catch {}
+  }
+  function noteRecent(path: string) {
+    recent = [path, ...recent.filter((p) => p !== path)].slice(0, 8);
+    const newest = Object.entries({ ...openedAt, [path]: Date.now() }).sort((a, b) => b[1] - a[1]);
+    openedAt = Object.fromEntries(newest.slice(0, OPENED_MAX));
+    saveRecent();
+  }
+  function repathRecent(moved: Map<string, string>) {
+    recent = recent.map((p) => moved.get(p) ?? p);
+    openedAt = Object.fromEntries(Object.entries(openedAt).map(([p, t]) => [moved.get(p) ?? p, t]));
+    saveRecent();
+  }
+  function forgetRecent(path: string) {
+    recent = recent.filter((p) => p !== path);
+    openedAt = Object.fromEntries(Object.entries(openedAt).filter(([p]) => p !== path));
+    saveRecent();
   }
 
   let autosave = $derived.by(() => {
@@ -268,8 +326,34 @@
 
   let classFilter = $state("");
   let ascFilter = $state("");
-  const classOptions = $derived(build.classes.map((c) => c.name));
-  const ascOptions = $derived((classFilter ? build.classes.filter((c) => c.name === classFilter) : build.classes).flatMap((c) => c.ascendancies.map((a) => a.name)));
+  let skillFilter = $state("");
+  const skillOf = (b: BuildEntry) => details[b.path]?.main_skill ?? null;
+  const present = $derived.by(() => {
+    const cls = new Set<string>();
+    const asc = new Set<string>();
+    const skill = new Set<string>();
+    const add = (w: Who) => {
+      if (w.cls) cls.add(w.cls);
+      if (w.asc) asc.add(w.asc);
+    };
+    for (const b of builds) {
+      add(whoOf(b.class_name, b.ascend_class_name));
+      const main = skillOf(b);
+      if (main) skill.add(main);
+    }
+    for (const gb of gameBuilds?.builds ?? []) add(whoOf(null, gb.ascendancy));
+    for (const c of shownList?.rows ?? []) add(charWho(c));
+    return { cls, asc, skill };
+  });
+  const classOptions = $derived(build.classes.map((c) => c.name).filter((n) => present.cls.has(n) || n === classFilter));
+  const ascOptions = $derived(
+    (classFilter ? build.classes.filter((c) => c.name === classFilter) : build.classes)
+      .flatMap((c) => c.ascendancies.map((a) => a.name))
+      .filter((n) => present.asc.has(n) || n === ascFilter),
+  );
+  const skillOptions = $derived(
+    [...new Set([...present.skill, ...(skillFilter ? [skillFilter] : [])])].sort((a, b) => gameLocale.gem(a).localeCompare(gameLocale.gem(b))),
+  );
   function pickClass(name: string) {
     classFilter = name;
     if (ascFilter && ascendByKey.get(ascFilter)?.cls !== name) ascFilter = "";
@@ -279,27 +363,75 @@
     if (name) classFilter = ascendByKey.get(name)?.cls ?? classFilter;
   }
   const classOk = (w: Who) => (!classFilter || w.cls === classFilter) && (!ascFilter || w.asc === ascFilter);
-  const query = $derived(filter.trim().toLowerCase());
-  const filtering = $derived(!!(query || classFilter || ascFilter));
-  function clearFilters() {
-    filter = "";
+  const tokens = $derived(filter.toLowerCase().split(/\s+/).filter(Boolean));
+  const filtering = $derived(!!(tokens.length || classFilter || ascFilter || skillFilter));
+  function clearDropdowns() {
     classFilter = "";
     ascFilter = "";
+    skillFilter = "";
   }
+  function clearFilters() {
+    filter = "";
+    clearDropdowns();
+  }
+  const whoText = (w: Who) => [w.cls, w.asc, w.cls && gameLocale.className(w.cls), w.asc && gameLocale.className(w.asc)].filter(Boolean).join(" ");
+  const textHas = (text: string, level: number | null) => tokens.every((t) => text.includes(t) || (level !== null && String(level) === t));
+
+  type Hay = { shown: string; level: number | null; skills: string[]; uniques: string[]; notables: string[] };
+  const hays = $derived.by(() => {
+    const lower = (list: string[] | undefined) => (list ?? []).map((n) => n.toLowerCase());
+    const map = new Map<string, Hay>();
+    for (const b of builds) {
+      const d = details[b.path];
+      const main = d?.main_skill;
+      map.set(b.path, {
+        shown: `${b.folder}/${b.name} ${whoText(whoOf(b.class_name, b.ascend_class_name))} ${main ? `${main} ${gameLocale.gem(main)}` : ""}`.toLowerCase(),
+        level: b.level,
+        skills: lower(d?.skills.flatMap((n) => [n, gameLocale.gem(n)])),
+        uniques: lower(d?.uniques),
+        notables: lower(d?.notables),
+      });
+    }
+    return map;
+  });
+  type Hit = { kind: "skill" | "unique" | "notable"; name: string };
+  const HIT_LABEL: Record<Hit["kind"], () => string> = { skill: m.builds_hit_skill, unique: m.builds_hit_unique, notable: m.builds_hit_notable };
+  function deepHit(b: BuildEntry, h: Hay, t: string): Hit | null {
+    const d = details[b.path];
+    if (!d) return null;
+    const skill = h.skills.findIndex((n) => n.includes(t));
+    if (skill >= 0) return { kind: "skill", name: gameLocale.gem(d.skills[skill >> 1]) };
+    const unique = h.uniques.findIndex((n) => n.includes(t));
+    if (unique >= 0) return { kind: "unique", name: d.uniques[unique] };
+    const notable = h.notables.findIndex((n) => n.includes(t));
+    return notable >= 0 ? { kind: "notable", name: d.notables[notable] } : null;
+  }
+  const shownHas = (h: Hay, t: string) => h.shown.includes(t) || (h.level !== null && String(h.level) === t);
   function entryMatches(b: BuildEntry) {
-    const w = whoOf(b.class_name, b.ascend_class_name);
-    return classOk(w) && (!query || `${b.folder}/${b.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+    if (!classOk(whoOf(b.class_name, b.ascend_class_name)) || (skillFilter && skillOf(b) !== skillFilter)) return false;
+    const h = hays.get(b.path);
+    return !tokens.length || (!!h && tokens.every((t) => shownHas(h, t) || deepHit(b, h, t)));
+  }
+  function hitNote(b: BuildEntry): Hit | null {
+    const h = hays.get(b.path);
+    if (!h) return null;
+    const phrase = tokens.length > 1 && !h.shown.includes(tokens.join(" ")) ? deepHit(b, h, tokens.join(" ")) : null;
+    if (phrase) return phrase;
+    for (const t of tokens) {
+      if (!shownHas(h, t)) return deepHit(b, h, t);
+    }
+    return null;
   }
 
-  const visible = $derived.by(() => {
-    const cmp: Record<typeof sort, (a: BuildEntry, b: BuildEntry) => number> = {
-      modified: (a, b) => b.modified - a.modified,
-      name: (a, b) => a.name.localeCompare(b.name),
-      level: (a, b) => (b.level ?? 0) - (a.level ?? 0),
-      class: (a, b) => (a.class_name ?? "").localeCompare(b.class_name ?? "") || a.name.localeCompare(b.name),
-    };
-    return builds.filter(entryMatches).sort(cmp[sort]);
+  const buildSortRow = (b: BuildEntry): SortRow => ({
+    name: b.name,
+    skill: skillOf(b) && gameLocale.gem(skillOf(b)),
+    level: b.level,
+    folder: b.folder,
+    opened: openedAt[b.path] ?? null,
+    modified: b.modified,
   });
+  const visible = $derived(ordered(builds.filter(entryMatches), buildSortRow));
   const recentEntries = $derived(recent.map((p) => builds.find((b) => b.path === p)).filter((b): b is BuildEntry => !!b));
   const recentShown = $derived(recentEntries.filter(entryMatches));
   const folderList = $derived(["", ...[...folders].sort((a, b) => a.localeCompare(b))]);
@@ -308,6 +440,8 @@
     activeSource === "recent" ? recentShown : activeSource.startsWith("dir:") ? visible.filter((b) => b.folder === activeSource.slice(4)) : visible,
   );
   const showFolderCol = $derived(activeSource === "all" || activeSource === "recent");
+  const sortable = $derived(activeSource === "all" || activeSource.startsWith("dir:"));
+  const anyOpened = $derived(builds.some((b) => openedAt[b.path]));
   const rootName = $derived(paths?.builds_dir.split(/[\\/]/).filter(Boolean).pop() || m.import_top_level_group());
   const folderLabel = (f: string) => (f === "" ? rootName : f);
   const folderName = (f: string) => (f === "" ? rootName : f.slice(f.lastIndexOf("/") + 1));
@@ -364,7 +498,7 @@
   const plannerShown = $derived(
     (gameBuilds?.builds ?? []).filter((gb) => {
       const w = whoOf(null, gb.ascendancy);
-      return classOk(w) && (!query || `${gb.name} ${gb.author ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+      return classOk(w) && textHas(`${gb.name} ${gb.author ?? ""} ${whoText(w)}`.toLowerCase(), null);
     }),
   );
   const gameBuildGroups = $derived.by(() => {
@@ -393,19 +527,11 @@
   const allItems = $derived.by(() => {
     const items: Item[] = [
       ...visible.map((b) => ({ kind: "pob" as const, path: b.path, b })),
-      ...plannerShown.map((gb) => ({ kind: "planner" as const, path: gb.path, gb })),
+      ...(skillFilter ? [] : plannerShown).map((gb) => ({ kind: "planner" as const, path: gb.path, gb })),
     ];
-    const name = (i: Item) => (i.kind === "pob" ? i.b.name : i.gb.name);
-    const modified = (i: Item) => (i.kind === "pob" ? i.b.modified : i.gb.modified);
-    const level = (i: Item) => (i.kind === "pob" ? (i.b.level ?? 0) : 0);
-    const cls = (i: Item) => (i.kind === "pob" ? (i.b.class_name ?? "") : (whoOf(null, i.gb.ascendancy).cls ?? ""));
-    const cmp: Record<typeof sort, (a: Item, b: Item) => number> = {
-      modified: (a, b) => modified(b) - modified(a),
-      name: (a, b) => name(a).localeCompare(name(b)),
-      level: (a, b) => level(b) - level(a),
-      class: (a, b) => cls(a).localeCompare(cls(b)) || name(a).localeCompare(name(b)),
-    };
-    return items.sort(cmp[sort]);
+    return ordered(items, (i) =>
+      i.kind === "pob" ? buildSortRow(i.b) : { name: i.gb.name, skill: null, level: null, folder: null, opened: null, modified: i.gb.modified },
+    );
   });
   const sourceCount = $derived.by(() =>
     activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : charSource !== null ? leagueCharacters.length : listed.length,
@@ -443,7 +569,7 @@
   const selPlanner = $derived(selected ? (gameBuilds?.builds.find((g) => g.path === selected) ?? null) : null);
   const selCharacter = $derived.by(() => (selected?.startsWith("char:") ? (shownList?.rows.find((c) => `char:${c.key}` === selected) ?? null) : null));
   const panel = $derived(
-    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty",
+    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info && !build.blank ? "open" : "empty",
   );
 
   function startAct(b: BuildEntry, act: NonNullable<typeof panelAct>) {
@@ -533,10 +659,7 @@
         const now = builds.find((x) => x.folder === next + b.folder.slice(folder.length) && x.name === b.name);
         if (now) moved.set(b.path, now.path);
       }
-      recent = recent.map((p) => moved.get(p) ?? p);
-      try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
-      } catch {}
+      repathRecent(moved);
       if (source.startsWith("dir:") && inFolder(source.slice(4), folder)) pickSource(`dir:${next}${source.slice(4 + folder.length)}`);
       if (selected && moved.has(selected)) selected = moved.get(selected)!;
       const open = build.info?.file;
@@ -572,9 +695,15 @@
     if (ok) await commitDeleteFolder(f);
   }
 
-  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry };
+  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry } | { kind: "planner"; gb: GameBuild };
   let ctx = $state<({ x: number; y: number } & CtxTarget) | null>(null);
+  const ctxPath = (t: CtxTarget) => (t.kind === "build" ? t.b.path : t.kind === "planner" ? t.gb.path : null);
 
+  function showCtx(x: number, y: number, target: CtxTarget) {
+    const path = ctxPath(target);
+    if (path) select(path);
+    ctx = { x, y, ...target };
+  }
   function openCtx(e: MouseEvent, target: CtxTarget) {
     e.preventDefault();
     let { clientX: x, clientY: y } = e;
@@ -584,8 +713,17 @@
       x = r.left + 24;
       y = r.bottom;
     }
-    if (target.kind === "build") select(target.b.path);
-    ctx = { x, y, ...target };
+    showCtx(x, y, target);
+  }
+  // The menu closes itself on the press, so the click that follows must not open it again.
+  let moreHeld = false;
+  function holdMore(target: CtxTarget) {
+    moreHeld = !!ctx && ctxPath(ctx) === ctxPath(target);
+  }
+  function openMore(e: MouseEvent, target: CtxTarget) {
+    if (moreHeld) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    showCtx(r.left, r.bottom + 2, target);
   }
 
   const ctxItems = $derived.by((): MenuItem[] => {
@@ -598,7 +736,17 @@
         { label: m.import_show_folder(), onclick: () => reveal(b.path) },
         { label: m.common_rename(), separator: true, onclick: () => startAct(b, "rename") },
         { label: m.import_move_title(), onclick: () => startAct(b, "move") },
-        { label: m.common_delete(), danger: true, onclick: () => startAct(b, "delete") },
+        { label: m.builds_duplicate(), onclick: () => void duplicate(b) },
+        { label: m.common_delete(), danger: true, separator: true, onclick: () => startAct(b, "delete") },
+      ];
+    }
+    if (c.kind === "planner") {
+      const gb = c.gb;
+      return [
+        { label: m.builds_open_planner(), disabled: build.busy > 0, onclick: () => void importGameBuildFile(gb.path, gb.name) },
+        { label: m.import_show_folder(), onclick: () => reveal(gb.path) },
+        { label: m.common_rename(), separator: true, title: m.import_gb_rename_title(), onclick: () => startGbEdit(gb, "name") },
+        { label: m.import_gb_author_title(), onclick: () => startGbEdit(gb, "author") },
       ];
     }
     const f = c.path;
@@ -628,8 +776,13 @@
     }
   }
 
+  let indexRun = 0;
   async function refresh() {
     builds = await listBuilds().catch(() => []);
+    const run = ++indexRun;
+    indexBuilds()
+      .then((d) => run === indexRun && (details = d))
+      .catch(() => {});
     folders = await listBuildFolders().catch(() => []);
     // The game's Build Planner is a PoE2 feature.
     gameBuilds = game.isPoe2 ? await listGameBuilds(plannerDir || undefined).catch(() => null) : null;
@@ -885,7 +1038,7 @@
   }
   function charMatches(c: CharRow) {
     const w = charWho(c);
-    return classOk(w) && (!query || `${c.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+    return classOk(w) && textHas(`${c.name} ${whoText(w)}`.toLowerCase(), c.level);
   }
   const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
   const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
@@ -1127,7 +1280,7 @@
     try {
       const np = await renameBuild(b.path, name);
       say(m.import_renamed_to({ name }));
-      recent = recent.map((p) => (p === b.path ? np : p));
+      repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
       if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
@@ -1142,10 +1295,21 @@
     try {
       const np = await moveBuild(b.path, folder);
       say(m.import_moved_to({ folder: folder || m.import_top_level_name() }));
-      recent = recent.map((p) => (p === b.path ? np : p));
+      repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
       if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
+    } catch (e) {
+      build.error = String(e);
+    }
+  }
+
+  async function duplicate(b: BuildEntry) {
+    try {
+      const path = await duplicateBuild(b.path, m.builds_copy_name({ name: b.name }));
+      await refresh();
+      const copy = builds.find((x) => x.path === path);
+      if (copy) startAct(copy, "rename");
     } catch (e) {
       build.error = String(e);
     }
@@ -1155,7 +1319,7 @@
     panelAct = null;
     try {
       await deleteBuild(b.path);
-      recent = recent.filter((p) => p !== b.path);
+      forgetRecent(b.path);
       if (selected === b.path) selected = null;
       say(m.import_deleted({ name: b.name }));
       refresh();
@@ -1220,6 +1384,7 @@
       title={m.builds_open_hint()}
       onclick={() => select(gb.path)}
       ondblclick={() => importGameBuildFile(gb.path, gb.name)}
+      oncontextmenu={(e) => openCtx(e, { kind: "planner", gb })}
       onkeydown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -1232,13 +1397,15 @@
         <span class="nname"><span class="ntrunc">{gb.name}</span></span>
         {#if w.asc}{@render whoLine(w, undefined)}{/if}
       </span>
+      {#if inAll}
+        <span class="cskill"></span>
+        <span class="clevel"></span>
+        <span class="cfolder dim">{m.builds_planner_location()}</span>
+        <span class="date copened"></span>
+      {/if}
+      <span class="date num dim">{fmtDate(gb.modified)}</span>
     </button>
-    {#if inAll}<span class="cfolder dim">{m.builds_planner_location()}</span>{/if}
-    <span class="date num dim">{fmtDate(gb.modified)}</span>
-    <span class="acts">
-      <button class="ibtn" title={m.import_gb_rename_title()} aria-label={m.common_rename()} onclick={() => startGbEdit(gb, "name")}><Icon name="pencil" size={13} /></button>
-      <button class="ibtn" title={m.import_gb_author_title()} aria-label={m.import_gb_author_title()} onclick={() => startGbEdit(gb, "author")}><Icon name="user" size={13} /></button>
-    </span>
+    {@render moreButton({ kind: "planner", gb })}
   </div>
 {/snippet}
 
@@ -1310,8 +1477,39 @@
   </div>
 {/snippet}
 
+{#snippet moreButton(target: CtxTarget)}
+  <button
+    class="ibtn more"
+    class:on={!!ctx && ctxPath(ctx) === ctxPath(target)}
+    aria-haspopup="menu"
+    title={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
+    aria-label={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
+    onpointerdown={() => holdMore(target)}
+    onclick={(e) => openMore(e, target)}><Icon name="dots-three" size={15} /></button
+  >
+{/snippet}
+
+{#snippet sortHead(key: SortKey, label: string, cls: string)}
+  {#if sortable}
+    <button
+      class="th {cls}"
+      class:on={sort.key === key}
+      title={m.builds_sort_by({ column: label })}
+      aria-label={sort.key === key ? `${label}, ${sort.desc ? m.builds_sorted_desc() : m.builds_sorted_asc()}` : m.builds_sort_by({ column: label })}
+      onclick={() => sortBy(key)}
+    >
+      <span class="thlabel">{label}</span>{#if sort.key === key}<Icon name={sort.desc ? "arrow-down" : "arrow-up"} size={10} />{/if}
+    </button>
+  {:else}
+    <span class="th {cls}"><span class="thlabel">{label}</span></span>
+  {/if}
+{/snippet}
+
 {#snippet buildRow(b: BuildEntry, depth = 0)}
   {@const w = whoOf(b.class_name, b.ascend_class_name)}
+  {@const main = skillOf(b)}
+  {@const hit = tokens.length ? hitNote(b) : null}
+  {@const opened = openedAt[b.path]}
   <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
     <button
       class="name"
@@ -1330,16 +1528,18 @@
       {@render art(w.cls, w.asc, 24)}
       <span class="ntext">
         <span class="nname"><span class="ntrunc">{b.name}</span>{#if build.info?.file === b.path}<span class="openmark">{m.builds_open_mark()}</span>{/if}</span>
-        {@render whoLine(w, b.level)}
+        <span class="subline">
+          {@render whoLine(w, undefined)}
+          {#if hit}<span class="hit"><span class="dim">{HIT_LABEL[hit.kind]()}</span> {hit.name}</span>{/if}
+        </span>
       </span>
+      <span class="cskill">{main ? gameLocale.gem(main) : ""}</span>
+      <span class="clevel num">{b.level ?? ""}</span>
+      {#if showFolderCol}<span class="cfolder dim">{folderLabel(b.folder)}</span>{/if}
+      <span class="date copened num dim">{opened ? fmtDate(opened / 1000) : ""}</span>
+      <span class="date num dim">{fmtDate(b.modified)}</span>
     </button>
-    {#if showFolderCol}<span class="cfolder dim" title={folderLabel(b.folder)}>{folderLabel(b.folder)}</span>{/if}
-    <span class="date num dim">{fmtDate(b.modified)}</span>
-    <span class="acts">
-      <button class="ibtn" title={m.common_rename()} aria-label={m.common_rename()} onclick={() => startAct(b, "rename")}><Icon name="pencil" size={13} /></button>
-      <button class="ibtn" title={m.import_move_title()} aria-label={m.import_move_title()} onclick={() => startAct(b, "move")}><Icon name="folder" size={13} /></button>
-      <button class="ibtn" title={m.common_delete()} aria-label={m.common_delete()} onclick={() => startAct(b, "delete")}><Icon name="trash" size={13} /></button>
-    </span>
+    {@render moreButton({ kind: "build", b })}
   </div>
 {/snippet}
 
@@ -1383,7 +1583,7 @@
     <div class="hcell hmain">
       <span class="hinted search">
         <span class="sicon"><Icon name="magnifying-glass" size={13} /></span>
-        <input class="input" placeholder={m.import_filter()} aria-label={m.import_filter()} bind:value={filter} bind:this={filterEl} />
+        <input class="input" placeholder={m.builds_search()} aria-label={m.builds_search_label()} bind:value={filter} bind:this={filterEl} />
         {#if !filter}<Kbd keys="Mod+F" hint />{/if}
       </span>
     </div>
@@ -1581,9 +1781,9 @@
       <section class="rsec" aria-label={m.builds_filter()}>
         <div class="rhead">
           <span class="label">{m.builds_filter()}</span>
-          {#if classFilter || ascFilter}
+          {#if classFilter || ascFilter || skillFilter}
             <span class="ricons">
-              <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={() => pickClass("")}><Icon name="x" size={12} /></button>
+              <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={clearDropdowns}><Icon name="x" size={12} /></button>
             </span>
           {/if}
         </div>
@@ -1595,10 +1795,14 @@
           <option value="">{m.builds_any_ascendancy()}</option>
           {#each ascOptions as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
         </select>
+        <select class="select" bind:value={skillFilter} aria-label={m.builds_any_skill()}>
+          <option value="">{m.builds_any_skill()}</option>
+          {#each skillOptions as s (s)}<option value={s}>{gameLocale.gem(s)}</option>{/each}
+        </select>
       </section>
     </nav>
 
-    <section class="main" aria-label={sourceTitle}>
+    <section class="main" class:unopened={!anyOpened} aria-label={sourceTitle}>
       <div class="mbar">
         {#if crumbs.length > 1}
           <nav class="crumbs" aria-label={m.builds_folder_path()}>
@@ -1616,15 +1820,6 @@
         {/if}
         <span class="num count">{sourceCount}</span>
         {#if filtering}<button class="btn sm ghost" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
-        <span class="grow"></span>
-        {#if activeSource !== "planner" && activeSource !== "recent" && charSource === null}
-          <select class="select" bind:value={sort} title={m.import_sort()} aria-label={m.import_sort()}>
-            <option value="modified">{m.import_sort_recent()}</option>
-            <option value="name">{m.import_sort_name()}</option>
-            <option value="level">{m.import_sort_level()}</option>
-            <option value="class">{m.import_sort_class()}</option>
-          </select>
-        {/if}
       </div>
       <div class="list scroll-hint" {@attach scrollHint} {@attach keepScroll("builds", false)}>
         {#if welcome}
@@ -1735,9 +1930,13 @@
           <p class="charnote">{m.import_char_others()}</p>
         {:else}
           <div class="thead label">
-            <span class="tname">{m.builds_col_build()}</span>
-            {#if showFolderCol}<span class="cfolder">{m.builds_col_folder()}</span>{/if}
-            <span class="date">{m.builds_col_modified()}</span>
+            {@render sortHead("name", m.builds_col_build(), "tname")}
+            {@render sortHead("skill", m.builds_col_skill(), "cskill")}
+            {@render sortHead("level", m.builds_col_level(), "clevel")}
+            {#if showFolderCol}{@render sortHead("folder", m.builds_col_folder(), "cfolder")}{/if}
+            {@render sortHead("opened", m.builds_col_opened(), "date copened")}
+            {@render sortHead("modified", m.builds_col_modified(), "date")}
+            <span class="morepad"></span>
           </div>
           {#if activeSource === "all"}
             {#each allItems as it (it.path)}
@@ -1900,6 +2099,7 @@
           <div class="dacts">
             <button class="btn sm" onclick={() => startAct(b, "rename")}>{m.common_rename()}</button>
             <button class="btn sm" onclick={() => startAct(b, "move")}>{m.import_move_title()}</button>
+            <button class="btn sm" onclick={() => duplicate(b)}>{m.builds_duplicate()}</button>
             <button class="btn sm" onclick={() => reveal(b.path)}>{m.import_show_folder()}</button>
             <button class="btn sm danger" onclick={() => startAct(b, "delete")}>{m.common_delete()}</button>
           </div>
@@ -1976,9 +2176,7 @@
               {#if build.info.unsaved}<span class="unsaved">{m.import_unsaved()}</span>{/if}
             </span>
           </div>
-          {#if !build.blank}
-            <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
-          {/if}
+          <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
         </div>
         {#if openStats}{@render statGrid(openStats)}{/if}
         {#if characterSync.done}
@@ -2038,7 +2236,7 @@
       {:else}
         <p class="dhint">{m.builds_select_hint()}</p>
       {/if}
-      {#if (panel === "file" || panel === "planner") && build.loaded && build.info}
+      {#if (panel === "file" || panel === "planner") && build.loaded && build.info && !build.blank}
         <div class="backopen">
           <span class="label">{m.import_current()}</span>
           <span class="grow trunc">{build.info.name}</span>
@@ -2157,7 +2355,7 @@
   <ContextMenu
     x={ctx.x}
     y={ctx.y}
-    label={ctx.kind === "build" ? m.builds_build_menu() : m.builds_folder_menu()}
+    label={ctx.kind === "build" ? m.builds_build_menu() : ctx.kind === "planner" ? m.builds_planner_menu() : m.builds_folder_menu()}
     items={ctxItems}
     onclose={() => (ctx = null)}
   />
@@ -2462,8 +2660,21 @@
     min-height: 0;
     container-type: inline-size;
   }
+  .unopened .copened {
+    display: none;
+  }
+  @container (max-width: 900px) {
+    .list .copened {
+      display: none;
+    }
+  }
+  @container (max-width: 760px) {
+    .list .cfolder {
+      display: none;
+    }
+  }
   @container (max-width: 520px) {
-    .cfolder {
+    .list .cskill {
       display: none;
     }
   }
@@ -2505,15 +2716,61 @@
   }
   .thead .tname {
     flex: 1;
-  }
-  .cfolder {
-    flex: none;
-    width: 140px;
     min-width: 0;
-    font-size: var(--fs-xs);
+  }
+  .th {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+  }
+  button.th {
+    cursor: var(--cursor-pointer, pointer);
+  }
+  button.th:hover,
+  .th.on {
+    color: var(--fg-0);
+  }
+  .th.date,
+  .th.clevel {
+    justify-content: flex-end;
+  }
+  .thlabel {
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .morepad {
+    flex: none;
+    width: 24px;
+  }
+  .cskill,
+  .cfolder {
+    flex: none;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cskill {
+    width: 150px;
+  }
+  .cfolder {
+    width: 130px;
+    font-size: var(--fs-xs);
+  }
+  .clevel {
+    flex: none;
+    width: 48px;
+    text-align: right;
   }
   .date {
     flex: none;
@@ -2545,7 +2802,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px 6px calc(12px + var(--depth, 0) * 22px);
+    padding: 6px 0 6px calc(12px + var(--depth, 0) * 22px);
     color: var(--fg-1);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
@@ -2599,7 +2856,20 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1;
     min-width: 0;
+  }
+  .subline {
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+  }
+  .hit {
+    min-width: 0;
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nname {
     display: flex;
@@ -2633,30 +2903,14 @@
     flex: none;
     display: inline-block;
   }
-  .acts {
-    position: absolute;
-    top: 50%;
-    right: 6px;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding-left: 18px;
-    background: linear-gradient(to right, transparent, var(--bg-2) 14px);
+  .more {
     opacity: 0;
-    pointer-events: none;
   }
-  .row.sel .acts {
-    background: linear-gradient(to right, transparent, var(--bg-active) 14px);
-  }
-  .row:hover .acts,
-  .acts:focus-within {
+  .row:hover .more,
+  .row.sel .more,
+  .more:focus-visible,
+  .more.on {
     opacity: 1;
-    pointer-events: auto;
-  }
-  .row:hover .date,
-  .row:has(.acts:focus-within) .date {
-    visibility: hidden;
   }
   .empty {
     display: flex;

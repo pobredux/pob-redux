@@ -109,8 +109,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
 ### Builds
 
 - Header: **My builds** and **Community** switch the page between your own files and builds other
-  players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
-  (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
+  players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
+  passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
 - **PoE 1** and **PoE 2** at the top of the left column, in both views, switch the game. Switching
   restarts the engine, stays on the Builds page and lists that game's builds, characters and
@@ -175,14 +175,24 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   delete when empty; right-click for the same plus show in folder); the icons in its heading are new folder, show in folder (its tooltip shows
   the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
   **All .build files**, the game's own planner files, with show in folder, choose folder and
-  reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
-- Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
-  build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
-  to folder and delete. A folder lists its subfolders first, with a build count: click one to
+  reset icons. "Filter": class, ascendancy and main skill dropdowns, which list only what the
+  builds here use, and an x that clears them.
+- Search: every word typed must match. A word matches the build name, its folder, class,
+  ascendancy or main skill, a skill gem in the build, a unique it wears (including socketed unique
+  jewels) or an allocated notable or keystone. A number matches the level exactly. When a word
+  matched something the row does not show, the row names it ("Unique Headhunter").
+- Middle: the builds in the chosen entry, with **Clear filters**. The columns are Build, Main
+  skill, Level, Folder (in All builds and Recently opened), Opened (when this app last opened the
+  file) and Modified; click a column heading to sort by it, and again to reverse it. The app
+  remembers the sort. Narrow windows hide Opened, then Folder, then Main skill. Click a
+  build to see it on the right; double-click or Enter opens it. The **⋯** button at the end of a
+  row opens the same menu as a right-click. A folder lists its subfolders first, with a build count: click one to
   expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
   Expanded folders are remembered. While a filter is on, only folders with matches show, already
   expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
-  Right-click a build for Open build, Show in folder, Rename, Move to folder and Delete.
+  Right-click a build for Open build, Show in folder, Rename, Move to folder, Duplicate (makes
+  "name copy" in the same folder and asks for a new name) and Delete. Right-click a Build Planner
+  file for Open as a new build, Show in folder, Rename and Set author.
   Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
   folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
   unsaved changes, with **Restore**, until another build is edited. Build
@@ -193,12 +203,13 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   the open build" with checkboxes for the passive tree and jewels and for items and skills, then
   **Update**.
 - Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
-  file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
+  file, **Open build**, **Rename**, **Move to folder**, **Duplicate**, **Show in folder** and **Delete**. A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
   **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
-  to the game's Build Planner. **Show** under "Current build" returns to it.
+  to the game's Build Planner. **Show** under "Current build" returns to it. With no build open and
+  none selected, the pane shows only "Select a build to see its details."
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.

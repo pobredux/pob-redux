@@ -112,6 +112,17 @@ export function listBuilds(): Promise<BuildEntry[]> {
   return invoke<BuildEntry[]>("list_builds");
 }
 
+export interface BuildDetail {
+  main_skill?: string;
+  skills: string[];
+  uniques: string[];
+  notables: string[];
+}
+
+export function indexBuilds(): Promise<Record<string, BuildDetail>> {
+  return invoke<Record<string, BuildDetail>>("index_builds");
+}
+
 /** Sets the current game's builds folder, or restores the default with null. Returns the folder now in use. */
 export function setBuildsDir(dir: string | null): Promise<string> {
   return invoke<string>("set_builds_dir", { dir });
@@ -715,6 +726,10 @@ export function saveGameBuildFiles(files: { name: string; json: string }[], dir?
 
 export function renameBuild(path: string, newName: string): Promise<string> {
   return invoke<string>("rename_build", { path, newName });
+}
+
+export function duplicateBuild(path: string, newName: string): Promise<string> {
+  return invoke<string>("duplicate_build", { path, newName });
 }
 
 export function moveBuild(path: string, folder: string): Promise<string> {
