@@ -374,6 +374,10 @@
     }
   ],
   "ov_health_ok": "Nothing to fix",
+  "health_ignore": "Ignore",
+  "health_ignore_title": "Hide for this build. It shows again if it gets worse.",
+  "health_ignored": "{count} ignored",
+  "health_unignore": "Show again",
   "engine_fire": "fire",
   "engine_cold": "cold",
   "engine_lightning": "lightning",

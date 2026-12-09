@@ -1,5 +1,5 @@
 import { untrack } from "svelte";
-import { engine, type BuildSummary, type ItemInfo, type SanityCheck, type SlotInfo } from "$lib/engine.svelte";
+import { engine, type BuildSummary, type ItemInfo, type SanityCheck, type SanityFinding, type SlotInfo } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { game } from "$lib/state/game.svelte";
 import { loadTree, warmTreeArt } from "$lib/tree/load";
@@ -66,7 +66,8 @@ class OverviewData {
     return { key: null, value: 0, label: m.ov_dps() };
   });
 
-  readonly findings = $derived(this.sanity?.findings ?? []);
+  readonly findings = $derived((this.sanity?.findings ?? []).filter((f) => !f.ignored));
+  readonly ignored = $derived((this.sanity?.findings ?? []).filter((f) => f.ignored));
 
   readonly jewels = $derived(this.slots.filter((s) => s.nodeId && s.itemId > 0));
 
@@ -77,9 +78,10 @@ class OverviewData {
   use(...parts: OverviewPart[]) {
     $effect(() => {
       const key = `${build.info?.generation}:${build.rev}`;
+      const sanityKey = `${key}:${build.info?.findingsRev}`;
       if (!build.loaded) return;
       untrack(() => {
-        for (const part of parts) if (part !== "model") this.load(part, key);
+        for (const part of parts) if (part !== "model") this.load(part, part === "sanity" ? sanityKey : key);
       });
     });
     if (parts.includes("model")) {
@@ -141,6 +143,18 @@ class OverviewData {
       this.useSecondWeaponSet = prevSet;
       this.slots = prevSlots;
     }
+  }
+
+  ignore(f: SanityFinding) {
+    return build.run(async () => {
+      this.sanity = await engine.ignoreFinding(f.id, f.severity);
+    });
+  }
+
+  unignore(f: SanityFinding) {
+    return build.run(async () => {
+      this.sanity = await engine.restoreFinding(f.id);
+    });
   }
 
   private load(part: Exclude<OverviewPart, "model">, key: string) {

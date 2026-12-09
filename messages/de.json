@@ -362,6 +362,10 @@
     }
   ],
   "ov_health_ok": "Alles in Ordnung",
+  "health_ignore": "Ignorieren",
+  "health_ignore_title": "Für diesen Build ausblenden. Es erscheint wieder, wenn es schlimmer wird.",
+  "health_ignored": "Ignoriert: {count}",
+  "health_unignore": "Wieder anzeigen",
   "ov_drop_here": "Bereich hierher ziehen",
   "ov_reset_layout": "Layout zurücksetzen",
   "ov_overlay_open": "Als Overlay-Fenster lösen (oder aus dem Fenster ziehen)",

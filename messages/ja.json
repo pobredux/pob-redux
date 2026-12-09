@@ -362,6 +362,10 @@
     }
   ],
   "ov_health_ok": "問題はありません",
+  "health_ignore": "無視",
+  "health_ignore_title": "このビルドでは非表示にします。悪化すると再び表示されます。",
+  "health_ignored": "無視中: {count}",
+  "health_unignore": "再表示",
   "ov_drop_here": "ここにセクションをドラッグ",
   "ov_reset_layout": "レイアウトをリセット",
   "ov_overlay_open": "オーバーレイウィンドウとして切り離す（またはウィンドウ外へドラッグ）",

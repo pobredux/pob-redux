@@ -740,6 +740,7 @@ local function openBuild(path, name, xml)
 	end
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	itemUtil.squireState()
+	M._health.state()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	if changed then
@@ -939,6 +940,7 @@ M.get_build = function()
 		rev = build.outputRevision,
 		generation = main.__reduxBuildGeneration,
 		unsaved = build.unsaved == true,
+		findingsRev = M._health.rev,
 		title = __window_title,
 		targetVersion = build.targetVersion,
 		characterLinked = type(build.importTab.lastCharacterHash) == "string" and build.importTab.lastCharacterHash ~= "",
@@ -1046,6 +1048,38 @@ M.build_warnings = function()
 	local env = build.calcsTab.mainEnv
 	local main = env and env.player and env.player.mainSkill
 	return { warnings = strArray(lines), mainSkillDisabled = main and main.disableReason and plain(main.disableReason) or null }
+end
+
+-- Ignored health findings live in an <IgnoredFindings> section PoB ignores and drops on save.
+M._health = { RANK = { low = 1, medium = 2, high = 3 }, rev = 0 }
+
+function M._health.saver(state)
+	return {
+		Save = function(_, xml)
+			local ids = {}
+			for id in pairs(state) do ids[#ids + 1] = id end
+			table.sort(ids)
+			for _, id in ipairs(ids) do xml[#xml + 1] = { elem = "Finding", attrib = { id = id, severity = state[id] } } end
+		end,
+	}
+end
+
+function M._health.state()
+	local state = build.__reduxIgnored
+	if not state then
+		state = {}
+		for _, node in ipairs(build.xmlSectionList or {}) do
+			if type(node) == "table" and node.elem == "IgnoredFindings" then
+				for _, child in ipairs(node) do
+					local a = type(child) == "table" and child.elem == "Finding" and child.attrib
+					if a and type(a.id) == "string" and M._health.RANK[a.severity] then state[a.id] = a.severity end
+				end
+			end
+		end
+		build.__reduxIgnored = state
+	end
+	if build.savers then build.savers.IgnoredFindings = next(state) and M._health.saver(state) or nil end
+	return state
 end
 
 -- Lines PoB parsed only partly or not at all; its calcs skip them (Item:BuildModList, PassiveTree:ProcessStats).
@@ -15222,8 +15256,8 @@ M.sanity_check = function()
 	local s = M.build_summary()
 	local keys = keystone.profile()
 	local findings = array({})
-	local function add(severity, area, message, fix)
-		findings[#findings + 1] = { severity = severity, area = area, message = message, fix = opt(fix) }
+	local function add(id, severity, area, message, fix)
+		findings[#findings + 1] = { id = id, severity = severity, area = area, message = message, fix = opt(fix) }
 	end
 
 	local input = build.configTab and build.configTab.input or {}
@@ -15272,10 +15306,10 @@ M.sanity_check = function()
 		local msg = anyLowerCap
 			and string.format("below cap: %s", table.concat(uncapped, ", "))
 			or string.format("below the 75%% cap: %s", table.concat(uncapped, ", "))
-		add(sev, "resistances", msg, fix)
+		add("res.elemental", sev, "resistances", msg, fix)
 	end
 	if #dotOnlyLow > 0 then
-		add("low", "resistances",
+		add("res.dot", "low", "resistances",
 			string.format("hits converted, but negative resistance still applies to damage over time: %s", table.concat(dotOnlyLow, ", ")),
 			"Hit damage is fully shifted away from these elements, so only matching ground effects or DoTs still use this resistance.")
 	end
@@ -15285,13 +15319,13 @@ M.sanity_check = function()
 		if (keys.eleToChaos or 0) >= 25 then
 			local cap = ci and ci.target or 75
 			if s.chaosResist < cap then
-				add(s.chaosResist < 50 and "high" or "medium", "resistances",
+				add("res.chaos-taken", s.chaosResist < 50 and "high" or "medium", "resistances",
 					string.format("chaos resistance is %.0f%% (%.0f%% of elemental damage is taken as chaos)", s.chaosResist, keys.eleToChaos),
 					"Elemental damage shifted to chaos uses chaos resistance instead of elemental resistance. Cap chaos resistance first.")
 			end
 		elseif ci and ci.dotOnly then
 			if s.chaosResist < 0 then
-				add("low", "resistances",
+				add("res.chaos-dot", "low", "resistances",
 					string.format("chaos hits are converted, but chaos resistance is %.0f%% against chaos DoT (%.0f%%)", s.chaosResist, ci.dotKeep),
 					"Chaos hits are fully shifted away, so only chaos damage over time still uses chaos resistance.")
 			end
@@ -15301,36 +15335,36 @@ M.sanity_check = function()
 				or (keys.chaosNotBypassEs
 					and "Chaos damage is blocked by energy shield on this build, but negative chaos resistance still multiplies hits against your pool."
 					or "Chaos damage bypasses energy shield and hits life directly.")
-			add("low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist), fix)
+			add("res.chaos", "low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist), fix)
 		end
 	end
 
 	-- Live characters hold one point more than PoB's quest data allows.
 	if s.passivePointsSpent > s.pointsAvailableMax + 1 then
-		add("high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
+		add("points.over", "high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
 			"Either the level is unset or the tree is over budget. Call set_level if the level is wrong.")
 	elseif s.passivePointsSpent < s.pointsAvailableMin then
-		add("low", "passive points", string.format("%d of %d available passive points spent", s.passivePointsSpent, s.pointsAvailableMin),
+		add("points.unspent", "low", "passive points", string.format("%d of %d available passive points spent", s.passivePointsSpent, s.pointsAvailableMin),
 			"Unspent points.")
 	end
 	local ascended = s.ascendancyName ~= null and s.ascendancyName ~= "None"
 	local expectedAsc = gemUtil.expectedAscendancy(s.characterLevel)
 	if expectedAsc == 0 then
 		if ascended or s.ascendancyPointsUsed > 0 then
-			add("high", "ascendancy",
+			add("asc.early", "high", "ascendancy",
 				string.format("ascendancy (%s, %d point(s)) is not obtainable at level %d", tostring(s.ascendancyName ~= null and s.ascendancyName or "chosen"), s.ascendancyPointsUsed, s.characterLevel),
 				IS_POE2 and "The first Trial of the Sekhemas unlocks in Act 2 around level 22. Clear the ascendancy or raise the character level."
 					or "The Normal Labyrinth unlocks in Act 3 around level 33. Clear the ascendancy or raise the character level.")
 		end
 	elseif expectedAsc > 0 then
 		if not ascended then
-			add("medium", "ascendancy", "no ascendancy chosen",
+			add("asc.none", "medium", "ascendancy", "no ascendancy chosen",
 				"Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.")
 		elseif s.ascendancyPointsUsed > expectedAsc then
-			add("high", "ascendancy", string.format("%d ascendancy points allocated, but level %d expects at most %d", s.ascendancyPointsUsed, s.characterLevel, expectedAsc),
+			add("asc.over", "high", "ascendancy", string.format("%d ascendancy points allocated, but level %d expects at most %d", s.ascendancyPointsUsed, s.characterLevel, expectedAsc),
 				"Lower ascendancy points to match the trials/labyrinths available at this level, or raise character level.")
 		elseif s.ascendancyPointsUsed < expectedAsc then
-			add("medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
+			add("asc.under", "medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
 		end
 	end
 
@@ -15358,7 +15392,7 @@ M.sanity_check = function()
 	if IS_POE2 and s.mainSkill ~= null and mainDealsDamage then
 		local target = s.characterLevel >= 65 and 4 or (s.characterLevel >= 45 and 3 or (s.characterLevel >= 25 and 2 or 0))
 		if target > 0 and mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
-			add(target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
+			add("supports.main", target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
 				string.format("main skill %s has %d support(s) (expected %d+ at level %d)", tostring(s.mainSkill), mainEffectiveSupports, target, s.characterLevel),
 				"Published builds scale supports with Jeweller's Orbs through the campaign and run 4-5 in endgame. Call list_valid_supports for the legal options.")
 		end
@@ -15375,20 +15409,20 @@ M.sanity_check = function()
 		local maxLinks = maxEquippableLinkSockets(keys)
 		local target = math.min(s.characterLevel >= 85 and 5 or 4, maxLinks - 1)
 		if mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
-			add(mainEffectiveSupports < 3 and "high" or "medium", "supports",
+			add("supports.main", mainEffectiveSupports < 3 and "high" or "medium", "supports",
 				string.format("main skill %s has %d effective support(s)", tostring(s.mainSkill), mainEffectiveSupports),
 				"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
 		end
 	end
 	for _, d in ipairs(s.deadSupports) do
-		add(d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
+		add("supports.dead:" .. tostring(d.gem) .. ":" .. tostring(d.group), d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
 			"Replace it with a support from list_valid_supports for that group.")
 	end
 	if IS_POE2 and s.characterLevel < 25 then
 		local baseSockets = s.limits and s.limits.baseSupportSockets or 2
 		for _, k in ipairs(s.skills) do
 			if k.enabled and k.grantedBy == null and (k.supports or 0) > baseSockets then
-				add("medium", "supports",
+				add("supports.early:" .. tostring(k.skill), "medium", "supports",
 					string.format("%s has %d supports at level %d (base sockets: %d; Lesser Jeweller's Orbs drop around Act 3 / level 25+)", tostring(k.skill), k.supports, s.characterLevel, baseSockets),
 					"Trim to 2 supports per skill for Act 1–2, or note that extra sockets require traded Jeweller's Orbs.")
 			end
@@ -15399,7 +15433,7 @@ M.sanity_check = function()
 	if hasMainCostWarning then
 		local pool = o.ManaCostWarning and "mana" or (o.LifeCostWarning and "life" or "energy shield")
 		local fix = "PoB counts the skill as unusable. Drop or swap a reservation, move a reservation to another pool, add reservation efficiency, or enable any reduced-cost flask or Inspiration charges on Config."
-		add("high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool), fix)
+		add("cost.main", "high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool), fix)
 	end
 
 	local pobWarnings = M.build_warnings()
@@ -15409,15 +15443,15 @@ M.sanity_check = function()
 		local isDupMainCost = hasMainCostWarning and lower:find("you do not have enough ", 1, true)
 			and s.mainSkill ~= null and line:find(tostring(s.mainSkill), 1, true) and not line:find(",", 1, true)
 		if not line:find("passive points allocated", 1, true) and not lower:find("requirement", 1, true) and not isDupMainCost then
-			add(line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
+			add("pob:" .. (line:gsub("%d+", "#")), line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
 		end
 	end
 	if pobWarnings.mainSkillDisabled ~= null then
-		add("high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
+		add("main.disabled", "high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
 			"Equip what the skill needs, or choose another main skill with set_main_skill.")
 	end
 	if s.activeSkills > (IS_POE2 and 6 or 10) then
-		add("low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
+		add("buttons", "low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
 			IS_POE2 and "Most builds settle at 4-5. Extra power is usually better spent on a persistent buff, trigger or meta gem."
 				or "Nine in ten builds in our PoE1 corpus press 10 skills or fewer. Extra power is usually better spent on an aura, a trigger setup or a guard skill.")
 	end
@@ -15438,37 +15472,37 @@ M.sanity_check = function()
 				local fix = (keys.chaosImmune or keys.noLifeRecoveryOutsideLeech)
 					and "Utility flasks (resistance, armour, evasion or quicksilver) cover most gaps. Flasks with 'used when' enchants need no keypress."
 					or "A life flask, a resistance or armour utility flask and a quicksilver flask cover most gaps. Flasks with 'used when' enchants need no keypress."
-				add(emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of %d flask slots empty", emptyFlasks, usableFlasks), fix)
+				add("flasks.empty", emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of %d flask slots empty", emptyFlasks, usableFlasks), fix)
 			end
 		end
 		local major = (input.pantheonMajorGod and input.pantheonMajorGod ~= "None") and input.pantheonMajorGod or build.pantheonMajorGod
 		local minor = (input.pantheonMinorGod and input.pantheonMinorGod ~= "None") and input.pantheonMinorGod or build.pantheonMinorGod
 		if s.characterLevel >= 60 and (major == nil or major == "None") and (minor == nil or minor == "None") then
-			add("low", "pantheon", "no pantheon gods chosen",
+			add("pantheon", "low", "pantheon", "no pantheon gods chosen",
 				"Pantheon powers are free defences unlocked in the campaign; set them on the Config tab so the calculation includes them.")
 		end
 	end
 
 	if IS_POE2 then
 		if s.spiritUnreserved < 0 then
-			add("high", "spirit",
+			add("spirit.over", "high", "spirit",
 				string.format("spirit is over-reserved by %d (%d reserved of %d)", -s.spiritUnreserved, s.spiritReserved, s.spirit),
 				"Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
 		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond then
 			-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.
-			add(s.spiritReserved == 0 and "medium" or "low", "spirit",
+			add("spirit.unused", s.spiritReserved == 0 and "medium" or "low", "spirit",
 				string.format("%d of %d spirit unreserved", s.spiritUnreserved, s.spirit),
 				"Spirit is only useful when spent. A herald reserves 30; meta gems reserve more.")
 		end
 		if s.characterLevel >= 15 and s.charmLimit > 0 and s.emptyCharms > 0 and not keys.emptyCharmScaling then
-			add("medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
+			add("charms.empty", "medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
 				"Charms trigger automatically and are the cheapest answer to a specific ailment. Unique charms add a large rider on top.")
 		end
 		if s.charmsEquipped > s.charmLimit then
 			local fix = keys.charmLimitOverrideZero
 				and "Oasis sets your charm limit to 0, so equipped charms do nothing."
 				or "The extra charms do nothing. Charm slots are a belt property; a Heavy Belt base can carry up to 3."
-			add("low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
+			add("charms.over", "low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
 		end
 	end
 
@@ -15478,20 +15512,20 @@ M.sanity_check = function()
 	local wardPool = IS_POE2 and (o.RunicWard or 0) or (o.Ward or 0)
 	if s.characterLevel >= 30 and lifePool < 500 and esPool < 500 and momPool < 500 and wardPool < 500 then
 		if keys.chaosImmune then
-			add("high", "survivability", string.format("energy shield %.0f at level %d (Chaos Inoculation)", s.energyShield, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("energy shield %.0f at level %d (Chaos Inoculation)", s.energyShield, s.characterLevel),
 				"Chaos Inoculation sets maximum life to 1, so energy shield is your entire hit pool.")
 		elseif not IS_POE2 and keys.esProtectsMana and keys.manaFirst == 0 and s.energyShield >= 500 then
-			add("high", "survivability", string.format("life %.0f at level %d (Eldritch Battery moves energy shield to mana)", s.life, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("life %.0f at level %d (Eldritch Battery moves energy shield to mana)", s.life, s.characterLevel),
 				"Without Mind Over Matter, energy shield under Eldritch Battery does not protect life against hits.")
 		else
-			add("high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
 				"Defensive pools are very low for this level.")
 		end
 	end
 
 	if not IS_POE2 and env and env.skillsUsed and (env.skillsUsed["Righteous Fire"] or env.skillsUsed["Righteous Fire of Arcane Devotion"]) then
 		if keys.chaosImmune then
-			add("high", "survivability", "Righteous Fire cannot run with Chaos Inoculation",
+			add("rf.ci", "high", "survivability", "Righteous Fire cannot run with Chaos Inoculation",
 				"Righteous Fire shuts off at 1 life. Drop Chaos Inoculation or swap Righteous Fire.")
 		elseif (o.FireBuildDegen or 0) > 0 and not keys.noLifeRecoveryOutsideLeech and not keys.dissolution and not keys.agnostic then
 			local net
@@ -15503,7 +15537,7 @@ M.sanity_check = function()
 				net = o.NetLifeRegen or 0
 			end
 			if net < -1 then
-				add(net < -100 and "high" or "medium", "survivability",
+				add("rf.degen", net < -100 and "high" or "medium", "survivability",
 					string.format("Righteous Fire outburns recovery (net %.0f/s)", net),
 					"Raise maximum fire resistance, add life or energy shield regeneration, or enable active recovery buffs on the Config tab.")
 			end
@@ -15535,14 +15569,14 @@ M.sanity_check = function()
 		end
 		if not mainTeleport then
 			if untickedQuicksilver then
-				add("low", "movement", string.format("movement speed is %+.0f%% (Quicksilver Flask not active in PoB)", (s.movementSpeedMod - 1) * 100),
+				add("movement", "low", "movement", string.format("movement speed is %+.0f%% (Quicksilver Flask not active in PoB)", (s.movementSpeedMod - 1) * 100),
 					"Toggle your Quicksilver Flask active on the Items tab to include its movement speed, or add movement speed on boots.")
 			elseif kaomsRoots or hasTravel then
-				add("low", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+				add("movement", "low", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
 					kaomsRoots and "Kaom's Roots carries no movement speed by design; rely on travel skills or a Quicksilver Flask."
 						or "Your travel skill covers movement, though boots movement speed still speeds up dodging and Shield Charge.")
 			else
-				add("medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+				add("movement", "medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
 					IS_POE2 and "57 of 63 published builds carry movement speed on boots, usually 20-35%. It shortens the campaign and is a primary avoidance layer."
 						or "317 of 327 ladder characters in our PoE1 corpus have at least +15% and 302 at least +30%, counting their flasks as active as PoB does. It shortens the campaign and is a primary avoidance layer.")
 			end
@@ -15555,7 +15589,7 @@ M.sanity_check = function()
 		local r = s.requirements[attr]
 		if r and r.from ~= null then bindingSources[tostring(r.from)] = true end
 		if r and not r.met then
-			add("high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
+			add("req." .. attr, "high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
 				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
 		end
 	end
@@ -15572,14 +15606,14 @@ M.sanity_check = function()
 			else
 				what = string.format("%s %s %d (group %d)", tostring(ov.kind), tostring(ov.name), ov.gemLevel or 0, ov.group or 0)
 			end
-			add("high", "requirements",
+			add("req.level:" .. tostring(ov.kind) .. ":" .. tostring(ov.name), "high", "requirements",
 				string.format("character level %d needed, the build is level %d (from %s)", ov.need, s.characterLevel, what),
 				"Replace with an item or gem obtainable at this level (list_gems, list_valid_supports, list_bases), run set_gem_levels, or call set_level if planned for a higher level.")
 		end
 	else
 		local lr = s.requirements.level
 		if lr and not lr.met then
-			add("high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
+			add("req.level", "high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
 				"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
 		end
 	end
@@ -15602,7 +15636,7 @@ M.sanity_check = function()
 		end
 	end
 	if #deadLines > 0 then
-		add("low", "gear", string.format("%d affix(es) spent on reduced attribute requirements: %s", #deadLines, table.concat(deadLines, "; ")),
+		add("gear.reduced-req", "low", "gear", string.format("%d affix(es) spent on reduced attribute requirements: %s", #deadLines, table.concat(deadLines, "; ")),
 			"Usually a dead affix: the same suffix slot could carry resistance, life or an attribute, which meets the requirement and adds something. Keep it only when the item is otherwise the best available and nothing else would meet the requirement.")
 	end
 
@@ -15619,7 +15653,7 @@ M.sanity_check = function()
 		end
 	end
 	if #gemErrors > 0 then
-		add("high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
+		add("gems.errors", "high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
 			"PoB sets these for a gem name it does not recognise, or a support where an active skill is needed. Fix the name, or replace the gem.")
 	end
 
@@ -15628,9 +15662,36 @@ M.sanity_check = function()
 		if order[a.severity] ~= order[b.severity] then return order[a.severity] < order[b.severity] end
 		return a.area < b.area
 	end)
-	local counts = { high = 0, medium = 0, low = 0 }
-	for _, f in ipairs(findings) do counts[f.severity] = counts[f.severity] + 1 end
-	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low }
+	local ignoredAt = M._health.state()
+	local counts, ignored = { high = 0, medium = 0, low = 0 }, 0
+	for _, f in ipairs(findings) do
+		local at = ignoredAt[f.id]
+		f.ignored = at ~= nil and M._health.RANK[at] >= M._health.RANK[f.severity]
+		if f.ignored then ignored = ignored + 1 else counts[f.severity] = counts[f.severity] + 1 end
+	end
+	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low, ignored = ignored }
+end
+
+function M._health.set(p, severity)
+	ensureBuild()
+	local id = p and p.id
+	if type(id) ~= "string" or id == "" then error("finding id required", 0) end
+	M._health.state()[id] = severity
+	M._health.state()
+	M._health.rev = M._health.rev + 1
+	build.modFlag = true
+	frame()
+	return M.sanity_check()
+end
+
+M.ignore_finding = function(p)
+	local severity = p and p.severity
+	if not M._health.RANK[severity] then error("severity must be high, medium or low", 0) end
+	return M._health.set(p, severity)
+end
+
+M.restore_finding = function(p)
+	return M._health.set(p, nil)
 end
 
 M.stage_limits = function(p)

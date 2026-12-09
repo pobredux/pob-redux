@@ -362,6 +362,10 @@
     }
   ],
   "ov_health_ok": "문제가 없습니다",
+  "health_ignore": "무시",
+  "health_ignore_title": "이 빌드에서 숨깁니다. 더 나빠지면 다시 표시됩니다.",
+  "health_ignored": "무시됨: {count}",
+  "health_unignore": "다시 표시",
   "ov_drop_here": "섹션을 여기로 드래그하세요",
   "ov_reset_layout": "레이아웃 초기화",
   "ov_overlay_open": "오버레이 창으로 분리 (또는 창 밖으로 드래그)",

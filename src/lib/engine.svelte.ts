@@ -790,6 +790,7 @@ export interface BuildInfo {
   treeVersion: string;
   rev: number;
   unsaved: boolean;
+  findingsRev: number;
   title: string;
   points: Points;
   targetVersion: string;
@@ -1304,10 +1305,12 @@ export interface BuildSummary {
 }
 
 export interface SanityFinding {
+  id: string;
   severity: "high" | "medium" | "low";
   area: string;
   message: string;
   fix: string | null;
+  ignored: boolean;
 }
 
 export interface SanityCheck {
@@ -1315,6 +1318,7 @@ export interface SanityCheck {
   high: number;
   medium: number;
   low: number;
+  ignored: number;
 }
 
 export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
@@ -2617,6 +2621,8 @@ export const engine = {
   // Deterministic build tools (no assistant needed)
   buildSummary: () => call<BuildSummary>("build_summary"),
   sanityCheck: () => call<SanityCheck>("sanity_check"),
+  ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
+  restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),

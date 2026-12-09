@@ -220,7 +220,9 @@ Gear and Skills can also be popped out into standalone overlay windows using the
 The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
-health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
+health lists problems with an "Open <tab>" link to the tab that fixes them. Hover a problem for **Ignore**
+to hide it for this build; it is saved in the build file and shows again if it gets worse. Ignored
+problems collect under "<n> ignored" at the bottom of the panel, where **Show again** brings one back. Click a panel's header to collapse or expand it; the
 app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
 "Reset layout" restores the panel order.
 
@@ -338,7 +340,8 @@ items), with its value.
 
 ### Optimize
 
-- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
+- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts. **Ignore**
+  works here as in Overview's Build health, and the counts leave ignored findings out.
 - The right pane is split into **Gear**, **Skills** and **Tree** tabs.
 - **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
 - **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.

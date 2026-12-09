@@ -362,6 +362,10 @@
     }
   ],
   "ov_health_ok": "Nada a corrigir",
+  "health_ignore": "Ignorar",
+  "health_ignore_title": "Ocultar nesta build. Volta a aparecer se piorar.",
+  "health_ignored": "Ignorados: {count}",
+  "health_unignore": "Mostrar de novo",
   "ov_drop_here": "Arraste uma seção para cá",
   "ov_reset_layout": "Redefinir layout",
   "ov_overlay_open": "Destacar como janela de sobreposição (ou arraste para fora da janela)",

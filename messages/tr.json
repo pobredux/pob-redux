@@ -361,6 +361,10 @@
     }
   ],
   "ov_health_ok": "Düzeltilmesi gereken bir şey yok",
+  "health_ignore": "Yoksay",
+  "health_ignore_title": "Bu build için gizle. Kötüleşirse yeniden görünür.",
+  "health_ignored": "Yoksayılan: {count}",
+  "health_unignore": "Yeniden göster",
   "engine_fire": "ateş",
   "engine_cold": "soğuk",
   "engine_lightning": "yıldırım",

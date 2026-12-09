@@ -4,6 +4,8 @@
   import { stripPobText } from "$lib/pobtext";
   import { healthFix, healthMessage } from "$lib/engine-text";
   import { m } from "$lib/paraglide/messages";
+  import Icon from "$lib/components/Icon.svelte";
+  import type { SanityFinding } from "$lib/engine.svelte";
   import { overviewData as data } from "./data.svelte";
 
   let { links = true }: { links?: boolean } = $props();
@@ -18,16 +20,40 @@
   });
   const sevLabel = $derived<Record<string, string>>({ high: m.opt_sev_high(), medium: m.opt_sev_medium(), low: m.opt_sev_low() });
   const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  let showIgnored = $state(false);
 </script>
 
-{#each data.findings as f, i (i)}
-  {@const view = links ? AREA_VIEW[f.area] : undefined}
-  <div class="finding">
+{#snippet row(f: SanityFinding, ignored: boolean)}
+  {@const view = links && !ignored ? AREA_VIEW[f.area] : undefined}
+  <div class="finding" class:ignored>
     <span class="dot" class:warn={f.severity === "medium"} class:bad={f.severity === "high"} class:low={f.severity === "low"} role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
-    <div class="ft"><div class="msg">{sentence(healthMessage(stripPobText(f.message)))}</div>{#if f.fix}<div class="fix">{healthFix(f.fix)}</div>{/if}</div>
-    {#if view}<button class="golink" onclick={() => goTo(view)}>{m.ov_open_view({ view: VIEW_LABEL[view] })}</button>{/if}
+    <div class="ft"><div class="msg">{sentence(healthMessage(stripPobText(f.message)))}</div>{#if f.fix && !ignored}<div class="fix">{healthFix(f.fix)}</div>{/if}</div>
+    <div class="acts">
+      {#if view}<button class="golink" onclick={() => goTo(view)}>{m.ov_open_view({ view: VIEW_LABEL[view] })}</button>{/if}
+      {#if ignored}
+        <button class="golink" onclick={() => data.unignore(f)}>{m.health_unignore()}</button>
+      {:else}
+        <button class="golink ignore" title={m.health_ignore_title()} onclick={() => data.ignore(f)}>{m.health_ignore()}</button>
+      {/if}
+    </div>
   </div>
+{/snippet}
+
+{#each data.findings as f, i (`${f.id}:${i}`)}
+  {@render row(f, false)}
 {/each}
+{#if data.ignored.length}
+  <button class="toggle" aria-expanded={showIgnored} onclick={() => (showIgnored = !showIgnored)}>
+    <Icon name={showIgnored ? "caret-down" : "caret-right"} size={11} />
+    {m.health_ignored({ count: data.ignored.length })}
+  </button>
+  {#if showIgnored}
+    {#each data.ignored as f, i (`${f.id}:${i}`)}
+      {@render row(f, true)}
+    {/each}
+  {/if}
+{/if}
 
 <style>
   .finding {
@@ -63,12 +89,22 @@
   .msg {
     color: var(--fg-0);
   }
+  .ignored .msg {
+    color: var(--fg-2);
+  }
+  .ignored .dot {
+    opacity: 0.5;
+  }
   .fix {
     max-width: 80ch;
     margin-top: 2px;
     font-size: var(--fs-sm);
     color: var(--fg-2);
     line-height: 1.4;
+  }
+  .acts {
+    display: flex;
+    gap: 12px;
   }
   .golink {
     appearance: none;
@@ -87,5 +123,35 @@
   .golink:hover {
     color: var(--fg-0);
     text-decoration-color: currentColor;
+  }
+  .ignore {
+    color: var(--fg-3);
+    opacity: 0;
+  }
+  .finding:hover .ignore,
+  .ignore:focus-visible {
+    opacity: 1;
+  }
+  .toggle {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 7px 12px;
+    border: 0;
+    border-top: 1px solid var(--line-0);
+    background: none;
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .toggle:first-child {
+    border-top: 0;
+  }
+  .toggle:hover {
+    color: var(--fg-0);
   }
 </style>
