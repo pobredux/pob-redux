@@ -149,6 +149,8 @@
   "settings_mcp_running": "running",
   "settings_mcp_running_port": "Running on port {port}",
   "settings_mcp_port": "Port",
+  "settings_mcp_confirm": "Ask before a tool discards work",
+  "settings_mcp_confirm_hint": "Tools that replace the open build or delete part of it ask first. Your AI client may still ask on its own.",
 
   "experimental_enable": "Use a decision model",
   "experimental_enable_hint": "A small, fast model answers pick-one questions for the assistant, such as which tools it needs. Every number still comes from Path of Building. While this is off, nothing is sent.",

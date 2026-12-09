@@ -41,6 +41,7 @@ export function mcpConfigJson(status: McpStatus | null): string {
 class McpStore {
   enabled = $state(false);
   port = $state(MCP_DEFAULT_PORT);
+  confirm = $state(true);
   status = $state<McpStatus | null>(null);
   busy = $state(false);
 
@@ -52,7 +53,9 @@ class McpStore {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
       if (typeof saved.enabled === "boolean") this.enabled = saved.enabled;
       if (Number.isInteger(saved.port)) this.port = saved.port;
+      if (typeof saved.confirm === "boolean") this.confirm = saved.confirm;
     } catch {}
+    if (!this.confirm) await invoke("mcp_set_confirm", { confirm: false }).catch(() => {});
     await listen<{ tool: string }>("mcp:changed", () => {
       // a client changed the build; re-pull so every view shows PoB's new state
       clearTimeout(this.syncTimer);
@@ -78,7 +81,7 @@ class McpStore {
 
   private persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ enabled: this.enabled, port: this.port }));
+      localStorage.setItem(KEY, JSON.stringify({ enabled: this.enabled, port: this.port, confirm: this.confirm }));
     } catch {}
   }
 
@@ -115,6 +118,12 @@ class McpStore {
 
   setEnabled(on: boolean) {
     return on ? this.start() : this.stop();
+  }
+
+  async setConfirm(on: boolean) {
+    this.confirm = on;
+    this.persist();
+    await invoke("mcp_set_confirm", { confirm: on }).catch(() => {});
   }
 
   async setPort(port: number) {

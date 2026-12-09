@@ -419,7 +419,8 @@ jewel socket row shows where that socket sits on your tree.
   and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
   (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
-  for connecting a client.
+  for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
+  the open build or delete part of it ask first; a client may still ask on its own.
 - **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,

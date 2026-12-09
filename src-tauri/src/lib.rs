@@ -1504,6 +1504,7 @@ pub fn run() {
             mcp::mcp_status,
             mcp::mcp_start,
             mcp::mcp_stop,
+            mcp::mcp_set_confirm,
             ai_tools,
             ai_instructions,
             ai_log_append,

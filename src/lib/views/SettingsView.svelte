@@ -893,6 +893,13 @@
               onchange={(e) => mcp.setPort(Number((e.target as HTMLInputElement).value))}
             />
           </label>
+          <label class="opt">
+            <span>
+              {m.settings_mcp_confirm()}
+              <span class="hint">{m.settings_mcp_confirm_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={mcp.confirm} onchange={(e) => mcp.setConfirm((e.target as HTMLInputElement).checked)} />
+          </label>
           {#if mcp.status?.error}
             <div class="opt err mono">{mcp.status.error}</div>
           {/if}
@@ -1756,6 +1763,7 @@
   }
   .opt.col {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: 6px;
   }
