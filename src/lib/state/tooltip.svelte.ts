@@ -32,7 +32,11 @@ class TooltipStore {
     };
     const focus = (e: FocusEvent) => this.focus(e.target);
     const blurred = (e: FocusEvent) => {
-      if (this.el && e.target === this.el && !this.lifted.has(this.el)) this.close();
+      const target = e.target;
+      // Removing a focused node fires focusout inside Svelte's DOM update, where a state write throws.
+      queueMicrotask(() => {
+        if (this.el && target === this.el && !this.lifted.has(this.el)) this.close();
+      });
     };
     const dismiss = () => this.hide();
     const key = (e: KeyboardEvent) => e.key === "Escape" && dismiss();

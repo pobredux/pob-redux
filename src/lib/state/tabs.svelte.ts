@@ -5,11 +5,14 @@ import type { IconName } from "$lib/components/Icon.svelte";
 import { build, type ViewId } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { ui, type Jump } from "$lib/state/ui.svelte";
-import { IS_MAIN_WINDOW, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
+import { layout } from "$lib/state/layout.svelte";
+import { IS_MAIN_WINDOW, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
 
 const TORN_KEY = "pob-redux:torn-tabs";
-const boundsKey = (view: ViewId) => `pob-redux:tab-window:${view}`;
+const SIDEBAR_KEY = "pob-redux:sidebar-window";
+const SIDEBAR = "sidebar";
+const boundsKey = (key: string) => `pob-redux:tab-window:${key}`;
 
 export type Tab = { id: ViewId; label: string; key: string; icon: IconName };
 
@@ -35,9 +38,9 @@ export function tearable(view: ViewId) {
 
 type Bounds = { x: number; y: number; width: number; height: number };
 
-function savedBounds(view: ViewId): Bounds | null {
+export function savedBounds(key: string): Bounds | null {
   try {
-    const b = JSON.parse(localStorage.getItem(boundsKey(view)) ?? "null");
+    const b = JSON.parse(localStorage.getItem(boundsKey(key)) ?? "null");
     return b && [b.x, b.y, b.width, b.height].every(Number.isFinite) ? b : null;
   } catch {
     return null;
@@ -46,14 +49,15 @@ function savedBounds(view: ViewId): Bounds | null {
 
 /** Torn-off windows keep their own place and size, so the next tear-off or start puts them back there. */
 export async function rememberBounds() {
-  if (!TAB_VIEW) return;
+  const key = TAB_PAGE ? `page-${TAB_PAGE}` : TAB_SIDEBAR ? SIDEBAR : TAB_VIEW;
+  if (!key) return;
   const win = getCurrentWindow();
   if (await win.isMaximized().catch(() => true)) return;
   try {
     const f = await win.scaleFactor();
     const pos = (await win.outerPosition()).toLogical(f);
     const size = (await win.innerSize()).toLogical(f);
-    localStorage.setItem(boundsKey(TAB_VIEW), JSON.stringify({ x: pos.x, y: pos.y, width: size.width, height: size.height }));
+    localStorage.setItem(boundsKey(key), JSON.stringify({ x: pos.x, y: pos.y, width: size.width, height: size.height }));
   } catch {}
 }
 
@@ -92,6 +96,11 @@ class TabsStore {
     void invoke("tab_window_close", { view }).catch(() => {});
   }
 
+  dockAll() {
+    for (const view of this.torn) this.dock(view);
+    this.set([]);
+  }
+
   /** Reopens the windows that were open when the app last closed. */
   restore() {
     for (const view of this.torn) {
@@ -101,11 +110,17 @@ class TabsStore {
   }
 
   init() {
-    void listen<ViewId>("tab-window:closed", (e) => this.closed(e.payload));
-    void listen<ViewId>("tab-window:dock", (e) => {
-      this.closed(e.payload);
+    void listen<string>("tab-window:closed", (e) => {
+      if (e.payload === SIDEBAR) sidebarWindow.closed();
+      else if (e.payload.startsWith("page-")) layout.closed(e.payload.slice(5), false);
+      else this.closed(e.payload as ViewId);
+    });
+    void listen<string>("tab-window:dock", (e) => {
+      if (e.payload === SIDEBAR) return sidebarWindow.closed(true);
+      if (e.payload.startsWith("page-")) return layout.closed(e.payload.slice(5), true);
+      this.closed(e.payload as ViewId);
       appOptions.open = false;
-      build.view = e.payload;
+      build.view = e.payload as ViewId;
     });
     void listen<{ view: ViewId; jump: Jump | null }>("tab:goto", (e) => goTo(e.payload.view, e.payload.jump));
     void listen<"save" | "save-as">("tab:command", (e) => {
@@ -132,8 +147,65 @@ class TabsStore {
 
 export const tabs = new TabsStore();
 
+class SidebarWindowStore {
+  /** The main window's sidebar is in its own window. Kept across starts. */
+  open = $state(localStorage.getItem(SIDEBAR_KEY) === "1");
+
+  async detach() {
+    try {
+      await invoke("tab_window_open", { view: SIDEBAR, bounds: savedBounds(SIDEBAR) });
+    } catch (e) {
+      build.error = String(e);
+      return;
+    }
+    this.set(true);
+  }
+
+  dock() {
+    void invoke("tab_window_close", { view: SIDEBAR }).catch(() => {});
+    this.closed(true);
+  }
+
+  restore() {
+    if (this.open) void invoke("tab_window_open", { view: SIDEBAR, bounds: savedBounds(SIDEBAR) }).catch(() => this.set(false));
+  }
+
+  /** Its window closed; `show` when the user docked it, so it comes back even if the main sidebar was hidden. */
+  closed(show = false) {
+    this.set(false);
+    if (show && ui.sidebarCollapsed) ui.toggleSidebar();
+  }
+
+  private set(open: boolean) {
+    this.open = open;
+    try {
+      if (open) localStorage.setItem(SIDEBAR_KEY, "1");
+      else localStorage.removeItem(SIDEBAR_KEY);
+    } catch {}
+  }
+}
+
+export const sidebarWindow = new SidebarWindowStore();
+
 /** Shows `view`, in whichever window holds it, and hands it `jump` if one is given. */
 export function goTo(view: ViewId, jump: Jump | null = null) {
+  if (TAB_PAGE) {
+    const page = layout.page;
+    if (page && view !== "import" && layout.fits(view, jump)(page)) {
+      ui.jump = jump;
+      build.view = view;
+      layout.reveal(page, view);
+      return;
+    }
+    void emitTo("main", "tab:goto", { view, jump });
+    void invoke("main_window_focus");
+    return;
+  }
+  if (TAB_SIDEBAR) {
+    void emitTo("main", "tab:goto", { view, jump });
+    void invoke("main_window_focus");
+    return;
+  }
   if (TAB_VIEW) {
     if (view === TAB_VIEW) {
       ui.jump = jump;
@@ -143,7 +215,9 @@ export function goTo(view: ViewId, jump: Jump | null = null) {
     void invoke("main_window_focus");
     return;
   }
-  if (IS_MAIN_WINDOW && tabs.isTorn(view)) {
+  if (IS_MAIN_WINDOW && layout.on && view !== "import") {
+    if (layout.routeToWindow(view, jump)) return;
+  } else if (IS_MAIN_WINDOW && tabs.isTorn(view)) {
     if (jump) void emitTo(`tab-${view}`, "tab:jump", jump);
     tabs.show(view);
     return;
@@ -168,10 +242,9 @@ export async function followOtherWindows(): Promise<() => void> {
       resync();
     }),
   ];
-  if (TAB_VIEW) {
-    offs.push(await listen("mcp:changed", resync));
-    offs.push(await listen<Jump>("tab:jump", (e) => (ui.jump = e.payload)));
-  }
+  if (TAB_VIEW || TAB_PAGE || TAB_SIDEBAR) offs.push(await listen("mcp:changed", resync));
+  if (TAB_VIEW) offs.push(await listen<Jump>("tab:jump", (e) => (ui.jump = e.payload)));
+  if (TAB_PAGE) offs.push(await listen<{ view: ViewId; jump: Jump | null }>("tab:goto-page", (e) => goTo(e.payload.view, e.payload.jump)));
   return () => {
     clearTimeout(timer);
     for (const off of offs) off();

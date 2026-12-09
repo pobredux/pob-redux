@@ -27,6 +27,7 @@ mod gpu;
 mod trade;
 mod assistant;
 mod item_window;
+mod layout;
 mod overlay_window;
 mod tab_window;
 mod threads;
@@ -1530,6 +1531,9 @@ pub fn run() {
             overlay_window::overlay_hotkeys_set,
             tab_window::tab_window_open,
             tab_window::tab_window_close,
+            tab_window::tab_window_min_size,
+            layout::layout_load,
+            layout::layout_save,
             threads::threads_list,
             threads::thread_load,
             threads::thread_save,

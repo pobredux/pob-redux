@@ -3,7 +3,7 @@
 How the app the user is in works: where each feature is, what the buttons are called, and the
 shortcuts. Read this for any question about the app itself. PoB Redux runs Path of Building's
 calculations, but its layout, menus and buttons differ from the original Path of Building, so never
-describe the original's interface as this app's. Each message says which tab is open.
+describe the original's interface as this app's. Each message says which tab or page is open.
 
 Labels below are the English ones. The user may run the app in another language. "Ctrl" is Cmd on
 macOS.
@@ -31,7 +31,10 @@ macOS.
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
   breakdown after a short pause. The sidebar
   collapses automatically on the Builds page and restores on the tabs unless it was already
-  collapsed.
+  collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
+  or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
+  window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
+  puts it back, and it reopens on the next start if it was open.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
@@ -44,6 +47,10 @@ tab: open it with **Builds** before the tabs, Ctrl+O or Search.
 Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
 Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
 
+Right-click a tab for **Hide tab**, and **Show hidden tabs** to bring them all back; Settings >
+Appearance > **Tabs** turns each one on or off. A hidden tab still opens from links, Search and its
+Ctrl shortcut, shows in the bar while it is open, and is skipped by Ctrl+Tab.
+
 Any tab can move to its own window: drag it out of the title bar and drop it, or
 right-click it and choose **Open in new window**. The window shows only that tab, without the
 sidebar, and stays in step with every other window. Its tab in the main window shows a small arrow;
@@ -51,6 +58,53 @@ clicking it brings the window forward, and right-click offers **Show window** an
 window**. The window's dock button (or closing it) puts the tab back. Torn-off windows reopen where
 they were on the next start. In a torn-off window Ctrl+S saves and Ctrl+Z and Ctrl+Y undo and redo
 the tree.
+
+### Custom layout
+
+Settings > Appearance > **Custom layout**, or right-click a tab and choose **Use custom layout**,
+replaces the tabs with pages. A page shows one or more views side by side, such as Tree next to
+Items, or single sections of a tab, such as the Overview gear panel next to one Calcs section. It starts with one page per tab, each holding that tab's view, so nothing moves until the user
+changes a page. The sidebar stays on the left unless the page holds the whole sidebar. Each game keeps its own pages.
+
+- **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
+  shown pages and Ctrl+Tab cycles them. Right-click a page for **Add view** (opens the picker and puts
+  the choice along the page's right edge), **Rename**, **Move left**, **Move right**, **Hide page**,
+  **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Open in new
+  window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
+  Appearance > **Pages** turns each page on or off. While editing, double-click a page to rename it.
+- **Right-click menu**: right-click a group of views (its strip of view tabs, any empty part of it,
+  or anywhere in it while editing) for **Add view here…** (stacks it in the group), **Add view to
+  the right…**, **Add view below…**, **Remove <view> from the page** and **Arrange this page** or
+  **Done arranging**. This works outside editing too. Views with their own right-click, such as the
+  tree canvas, keep it, and selected or editable text keeps the normal menu. On an empty page,
+  right-click for **Add view**.
+- **Editing**: the pencil after the pages starts editing. **Done** ends it, and **+** (New page) adds
+  an empty page. While editing, each group of views shows a strip of view tabs. Drag a view's tab
+  onto the middle of another group to stack it there, or onto an edge to put it beside, above or
+  below. The x on a view's tab removes it from the page, and + opens a picker: tabs on the left, then
+  **Whole tab** and that tab's sections on the right, with a search field for both. Drag the line
+  between two groups to resize them; arrow keys move a focused line. A dragged line snaps to
+  halves, thirds and the lines of other groups; holding Ctrl (Cmd on macOS) during the drag reverses
+  this, and Settings > Appearance > **Snap dividers** turns snapping off by default. A view or section appears at most
+  once on a page (the picker ticks the ones already there) but can be on several pages. Outside editing, a group with more than one view keeps its strip to
+  switch between them.
+- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
+  Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
+  **Config sets** and **Custom Modifiers**; Optimize's Review, Gear, Skills and Tree columns; and the
+  sidebar's stat cards (Minion, Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc,
+  Full DPS, Warnings, Not counted), plus **Whole sidebar** (build name, loadout, main skill and every
+  card). A page that holds the whole sidebar hides the left one. A section shows the same data as its tab, and changes made in it
+  (a config option, the Calcs skill) apply to the build. Hovering a stat in a sidebar card opens its
+  breakdown beside the group, and a click pins it. A section with nothing for the open build says so.
+- **Views not on the page**: when something opens a view that the page does not hold (Search, the
+  assistant, a link), another page that holds it opens. If no page holds it, the page area shows that
+  view alone with **Back**, which returns to the page.
+- **Windows**: a whole page can move to its own window: drag its tab out of the title bar, or choose
+  **Open in new window**. That window has its own pencil and **Done**. The last page in the main
+  window cannot move out. Single tabs do not tear off while the custom layout is on; turning it on
+  docks them.
+- **Reset pages** (Settings > Appearance, next to the switch) returns every page to the default tabs
+  and removes added pages.
 
 ### Builds
 
@@ -314,7 +368,9 @@ jewel socket row shows where that socket sits on your tree.
   the app").
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
   Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
-  Ctrl+0 resets it), and "Always show tabs as icons".
+  Ctrl+0 resets it), "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
+  the custom layout is on), and **Custom layout** (pages of views side by side, with **Reset pages**,
+  then **Snap dividers** while it is on; see Custom layout under Tabs).
 - **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
   passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
   (thousands and decimal separators), and **Defaults** (default gem quality, default level for new

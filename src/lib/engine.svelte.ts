@@ -841,6 +841,7 @@ export interface CalcSubSection {
 export interface CalcSection {
   index: number;
   id: string;
+  label: string | null;
   group: number | null;
   colour: string | null;
   enabled: boolean;

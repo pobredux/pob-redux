@@ -5,6 +5,8 @@
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type GrantSource, type SkillEntry, type SkillsOptions, type SocketGroup, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
   import PobText from "$lib/components/PobText.svelte";
@@ -248,7 +250,10 @@
   }
 
   let listEl = $state<HTMLElement | null>(null);
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
     if (e.defaultPrevented || ui.paletteOpen || e.altKey || e.shiftKey) return;
     if (e.key === "Delete" && !e.ctrlKey && sel && !sel.source && listEl?.contains(document.activeElement)) {
       e.preventDefault();
@@ -850,9 +855,11 @@
     <ContextMenu x={menu.x} y={menu.y} label={m.skills_menu()} items={menu.items} onclose={() => (menu = null)} />
   {/if}
 
-  {#if libraryKind}
-    <MinionLibrary kind={libraryKind} onclose={() => (libraryKind = null)} />
-  {/if}
+  <DialogPortal>
+    {#if libraryKind}
+      <MinionLibrary kind={libraryKind} onclose={() => (libraryKind = null)} />
+    {/if}
+  </DialogPortal>
 
   {#if tip}
     <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} x={tip.x} y={tip.y} width={tip.width} />

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { OVERLAY_KIND, TAB_VIEW, type OverlayKind } from "$lib/window";
+import { OVERLAY_KIND, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, type OverlayKind } from "$lib/window";
 
 export interface OverlayConfig {
   open: boolean;
@@ -157,7 +157,7 @@ class OverlaysStore {
   init() {
     if (this.started) return;
     this.started = true;
-    const isMain = !OVERLAY_KIND && !TAB_VIEW;
+    const isMain = !OVERLAY_KIND && !TAB_VIEW && !TAB_PAGE && !TAB_SIDEBAR;
     if (isMain) {
       const saved = loadHotkeys();
       this.hotkeys = saved;

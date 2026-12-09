@@ -1430,6 +1430,7 @@ M.calc_sections = function(p)
 			local secOut = {
 				index = sIndex,
 				id = section.id,
+				label = opt(section.subSection[1] and section.subSection[1].label),
 				group = opt(section.group),
 				colour = hex,
 				enabled = enabled and true or false,

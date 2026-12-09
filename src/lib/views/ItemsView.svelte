@@ -21,6 +21,7 @@
     type Tooltip,
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
@@ -28,6 +29,7 @@
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
@@ -689,7 +691,10 @@
     } catch {}
   }
   let dbSearchEl = $state<HTMLInputElement>();
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
     if (e.defaultPrevented) return;
     if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
       e.preventDefault();
@@ -1263,88 +1268,90 @@
     </section>
   </div>
 
-  {#if craftOpen}
-    <div class="modal">
-      <div class="panel dialog craftdlg">
-        <div class="label">{m.items_craft_title()}</div>
-        {#if craftSlot}
-          <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
-        {/if}
-        <div class="crow">
-          <span class="clabel">{m.items_rarity()}</span>
-          <select class="select" bind:value={craftRarity}>
-            <option value="NORMAL">{m.items_rarity_normal()}</option>
-            <option value="MAGIC">{m.items_rarity_magic()}</option>
-            {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
-            <option value="UNIQUE">{m.items_rarity_unique()}</option>
-          </select>
-        </div>
-        {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
-          <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
-        {/if}
-        <div class="crow">
-          <span class="clabel">{m.items_type()}</span>
-          <SearchSelect
-            value={craftType}
-            options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
-            label={m.items_type()}
-            onchange={(t) => {
-              craftType = t;
-              craftBase = craftData?.bases[t]?.[0]?.name ?? "";
-            }}
-          />
-        </div>
-        <div class="crow">
-          <span class="clabel">{m.items_base()}</span>
-          <SearchSelect
-            value={craftBase}
-            options={(craftData?.bases[craftType] ?? []).map((b) => ({
-              value: b.name,
-              label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
-              search: b.name,
-            }))}
-            label={m.items_base()}
-            onchange={(b) => (craftBase = b)}
-            onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
-          />
-        </div>
-        <div class="crow">
-          <span class="clabel"></span>
-          <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
-        </div>
-        <div class="actions">
-          <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
-          <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
-        </div>
-      </div>
-    </div>
-  {/if}
-
-  {#if editOpen}
-    <div class="modal">
-      <div class="panel dialog">
-        <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
-        <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
-        {#if editError}<div class="err small">{editError}</div>{/if}
-        <div class="actions">
-          {#if editItemId != null}
-            <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
+  <DialogPortal>
+    {#if craftOpen}
+      <div class="modal">
+        <div class="panel dialog craftdlg">
+          <div class="label">{m.items_craft_title()}</div>
+          {#if craftSlot}
+            <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
           {/if}
-          <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
-            {editItemId != null ? m.common_save() : m.items_preview_action()}
-          </button>
-          <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
+          <div class="crow">
+            <span class="clabel">{m.items_rarity()}</span>
+            <select class="select" bind:value={craftRarity}>
+              <option value="NORMAL">{m.items_rarity_normal()}</option>
+              <option value="MAGIC">{m.items_rarity_magic()}</option>
+              {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
+              <option value="UNIQUE">{m.items_rarity_unique()}</option>
+            </select>
+          </div>
+          {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
+            <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
+          {/if}
+          <div class="crow">
+            <span class="clabel">{m.items_type()}</span>
+            <SearchSelect
+              value={craftType}
+              options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
+              label={m.items_type()}
+              onchange={(t) => {
+                craftType = t;
+                craftBase = craftData?.bases[t]?.[0]?.name ?? "";
+              }}
+            />
+          </div>
+          <div class="crow">
+            <span class="clabel">{m.items_base()}</span>
+            <SearchSelect
+              value={craftBase}
+              options={(craftData?.bases[craftType] ?? []).map((b) => ({
+                value: b.name,
+                label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+                search: b.name,
+              }))}
+              label={m.items_base()}
+              onchange={(b) => (craftBase = b)}
+              onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
+            />
+          </div>
+          <div class="crow">
+            <span class="clabel"></span>
+            <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
+          </div>
+          <div class="actions">
+            <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
+            <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
+          </div>
         </div>
       </div>
-    </div>
-  {/if}
+    {/if}
+
+    {#if editOpen}
+      <div class="modal">
+        <div class="panel dialog">
+          <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
+          <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
+          {#if editError}<div class="err small">{editError}</div>{/if}
+          <div class="actions">
+            {#if editItemId != null}
+              <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
+            {/if}
+            <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
+              {editItemId != null ? m.common_save() : m.items_preview_action()}
+            </button>
+            <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
+          </div>
+        </div>
+      </div>
+    {/if}
+
+    {#if traderOpen}
+      <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
+    {/if}
+  </DialogPortal>
 
   {#if slotMenu}
     <ContextMenu x={slotMenu.x} y={slotMenu.y} label={m.items_slot_menu()} items={slotMenuItems} onclose={() => (slotMenu = null)} />
-  {/if}
-
-  {#if traderOpen}
-    <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
   {/if}
 
   {#if buySimilarFor != null}

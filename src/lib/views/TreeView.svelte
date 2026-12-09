@@ -4,6 +4,8 @@
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { engine, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
@@ -2389,7 +2391,10 @@
     invalidate();
   }
 
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
     if (ascOpen) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
@@ -2944,23 +2949,25 @@
       </div>
     {/if}
 
-    {#if timelessOpen}
-      <TimelessSearch onclose={() => (timelessOpen = false)} />
-    {/if}
+    <DialogPortal>
+      {#if timelessOpen}
+        <TimelessSearch onclose={() => (timelessOpen = false)} />
+      {/if}
 
-    {#if classConfirm}
-      <div class="modal">
-        <div class="panel dialog">
-          <div class="label">{m.tree_class_change()}</div>
-          <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
-          <div class="actions">
-            <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
-            <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
-            <button class="btn ghost" onclick={() => (classConfirm = null)}>{m.common_cancel()}</button>
+      {#if classConfirm}
+        <div class="modal">
+          <div class="panel dialog">
+            <div class="label">{m.tree_class_change()}</div>
+            <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
+            <div class="actions">
+              <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
+              <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
+              <button class="btn ghost" onclick={() => (classConfirm = null)}>{m.common_cancel()}</button>
+            </div>
           </div>
         </div>
-      </div>
-    {/if}
+      {/if}
+    </DialogPortal>
   
     {#if hover && !attrMenu && !masteryMenu}
       {@const ov = overrides[String(hover.id)]}

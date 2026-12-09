@@ -3,15 +3,12 @@
   import { keepScroll } from "$lib/view-memory";
   import {
     engine,
-    type BuildSummary,
     type GearDefenceProfile,
     type GearDpsStat,
     type GearProposal,
-    type SanityCheck,
     type SkillOptLevelMode,
     type SkillOptMetric,
     type SkillOptSupportTypes,
-    type SlotInfo,
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { decider } from "$lib/state/decide.svelte";
@@ -21,27 +18,20 @@
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { gemErrorText, groupLabel, healthFix, healthMessage, optimiserNote, optimiserReason, unsupportedText } from "$lib/engine-text";
+  import { gemErrorText, groupLabel, optimiserNote, optimiserReason, unsupportedText } from "$lib/engine-text";
   import { slotLabel } from "$lib/pob-labels";
   import { formatNumber } from "$lib/i18n/format";
+  import { overviewData as data } from "$lib/overview/data.svelte";
+  import OvHealth from "$lib/overview/OvHealth.svelte";
 
-  let summary = $state<BuildSummary | null>(null);
-  let sanity = $state<SanityCheck | null>(null);
-  let slots = $state<SlotInfo[]>([]);
-  let loadedKey = "";
+  let { part = null }: { part?: "review" | OptimiseTab | null } = $props();
 
-  $effect(() => {
-    const key = `${build.info?.generation}:${build.rev}`;
-    if (!build.loaded || key === loadedKey) return;
-    loadedKey = key;
-    Promise.all([engine.buildSummary(), engine.sanityCheck(), engine.listSlots()])
-      .then(([s, c, l]) => {
-        summary = s;
-        sanity = c;
-        slots = l.slots.filter((x) => x.shown !== false && !x.inactive);
-      })
-      .catch(() => {});
-  });
+  data.use("summary", "sanity", "gear");
+  const summary = $derived(data.summary);
+  const sanity = $derived(data.sanity);
+  const slots = $derived(data.slots.filter((x) => x.shown !== false && !x.inactive));
+  const tab = $derived(part && part !== "review" ? part : opt.activeTab);
+  const scrollKey = (key: string) => (part ? `${key}:module` : key);
 
   $effect(() => opt.syncBuild());
 
@@ -192,7 +182,6 @@
 
   const sevClass: Record<string, string> = { high: "bad", medium: "warn", low: "low" };
   const sevLabel = $derived<Record<string, string>>({ high: m.opt_sev_high(), medium: m.opt_sev_medium(), low: m.opt_sev_low() });
-  const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
   const plainImplicit = (s: string) =>
     s
@@ -279,9 +268,10 @@
   }
 </script>
 
-<div class="page">
-  <p class="disclaimer"><strong>{m.opt_disclaimer_title()}</strong> {m.opt_disclaimer()}</p>
-  <section class="col review scroll-hint" {@attach scrollHint} {@attach keepScroll("optimise:review")}>
+<div class="page" class:part={part !== null}>
+  {#if !part}<p class="disclaimer"><strong>{m.opt_disclaimer_title()}</strong> {m.opt_disclaimer()}</p>{/if}
+  {#if !part || part === "review"}
+  <section class="col review scroll-hint" {@attach scrollHint} {@attach keepScroll(scrollKey("optimise:review"))}>
     <div class="head">
       <span class="title">{m.opt_review()}</span>
       {#if sanity}
@@ -306,23 +296,18 @@
         <div class="fact" title={m.opt_resists_title()}><span class="k">{m.opt_resists()}</span><span class="v num"><span class="fire" class:bad={summary.fireResist < 75}>{Math.round(summary.fireResist)}</span> / <span class="cold" class:bad={summary.coldResist < 75}>{Math.round(summary.coldResist)}</span> / <span class="lightning" class:bad={summary.lightningResist < 75}>{Math.round(summary.lightningResist)}</span> / <span class="chaos">{Math.round(summary.chaosResist)}</span></span></div>
       </div>
       <div class="findings">
-        {#if sanity && sanity.findings.length === 0}
+        {#if sanity && data.findings.length === 0}
           <div class="dim small pad">{m.opt_no_findings()}</div>
         {/if}
-        {#each sanity?.findings ?? [] as f}
-          <div class="finding">
-            <span class="sev {sevClass[f.severity]}" role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
-            <div class="ftext">
-              <div>{sentence(healthMessage(stripPobText(f.message)))}</div>
-              {#if f.fix}<div class="dim small">{healthFix(f.fix)}</div>{/if}
-            </div>
-          </div>
-        {/each}
+        <OvHealth links={false} />
       </div>
     {/if}
   </section>
+  {/if}
 
+  {#if part !== "review"}
   <section class="col main">
+    {#if !part}
     <div class="tabbar" role="tablist">
       {#each TABS as t (t.id)}
         <button class="tab" class:on={opt.activeTab === t.id} role="tab" aria-selected={opt.activeTab === t.id} onclick={() => (opt.activeTab = t.id)}>
@@ -331,9 +316,10 @@
         </button>
       {/each}
     </div>
+    {/if}
 
-    {#if opt.activeTab === "gear"}
-      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll("optimise:gear")}>
+    {#if tab === "gear"}
+      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll(scrollKey("optimise:gear"))}>
         <div class="controls">
           <div class="ctl wrap">
             <span class="label">{m.opt_aim()}</span>
@@ -548,8 +534,8 @@
           </div>
         {/if}
       </div>
-    {:else if opt.activeTab === "skills"}
-      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll("optimise:skills")}>
+    {:else if tab === "skills"}
+      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll(scrollKey("optimise:skills"))}>
         <div class="controls">
           <div class="ctl slots">
             <div class="labelcol">
@@ -809,7 +795,7 @@
         {/if}
       </div>
     {:else}
-      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll("optimise:tree")}>
+      <div class="pane scroll-hint" {@attach scrollHint} {@attach keepScroll(scrollKey("optimise:tree"))}>
         <div class="controls">
           <div class="ctl wrap">
             <span class="label">{m.opt_tree_stat()}</span>
@@ -951,6 +937,7 @@
       </div>
     {/if}
   </section>
+  {/if}
 </div>
 
 {#if buyFor}
@@ -975,6 +962,13 @@
     grid-template-columns: minmax(320px, 400px) minmax(440px, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
+  }
+  .page.part {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .part .col.review {
+    border-right: 0;
   }
   .disclaimer {
     grid-column: 1 / -1;
@@ -1113,14 +1107,6 @@
   .findings {
     display: flex;
     flex-direction: column;
-  }
-  .finding {
-    display: flex;
-    gap: 10px;
-    padding: 8px 14px;
-    border-bottom: 1px solid var(--line-0);
-    font-size: var(--fs-sm);
-    line-height: 1.45;
   }
   .sev {
     flex: 0 0 auto;

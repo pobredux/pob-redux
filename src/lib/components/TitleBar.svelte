@@ -5,12 +5,14 @@
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { appOptions } from "$lib/state/options.svelte";
-  import Icon from "$lib/components/Icon.svelte";
+  import Icon, { type IconName } from "$lib/components/Icon.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
-  import { goTo, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
+  import { goTo, sidebarWindow, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
+  import { layout } from "$lib/state/layout.svelte";
+  import { confirm } from "$lib/state/confirm.svelte";
   import { isMac, isTextField, modKey, osKeys, shortcutKey, shortcutLabel } from "$lib/keys";
   import { wheelX } from "$lib/wheel-x";
   import { m } from "$lib/paraglide/messages";
@@ -49,35 +51,123 @@
   const menuItems = $derived.by<MenuItem[]>(() => {
     const at = menu;
     if (!at) return [];
-    return tabWindows.isTorn(at.view)
-      ? [
-          { label: m.tab_window_show(), onclick: () => tabWindows.show(at.view) },
-          { label: m.tab_window_dock_menu(), onclick: () => tabWindows.dock(at.view) },
-        ]
-      : [{ label: m.tab_window_open(), onclick: () => void tabWindows.tearOff(at.view) }];
+    const windowItems: MenuItem[] = !tearable(at.view)
+      ? []
+      : tabWindows.isTorn(at.view)
+        ? [
+            { label: m.tab_window_show(), onclick: () => tabWindows.show(at.view) },
+            { label: m.tab_window_dock_menu(), onclick: () => tabWindows.dock(at.view) },
+          ]
+        : [{ label: m.tab_window_open(), onclick: () => void tabWindows.tearOff(at.view) }];
+    const hidden = ui.hiddenTabs.includes(at.view);
+    const others = tabs.some((t) => t.id !== at.view && !ui.hiddenTabs.includes(t.id));
+    const hideItems: MenuItem[] = [
+      hidden
+        ? { label: m.tab_show(), separator: windowItems.length > 0, onclick: () => ui.setTabHidden(at.view, false) }
+        : { label: m.tab_hide(), separator: windowItems.length > 0, disabled: !others, onclick: () => ui.setTabHidden(at.view, true) },
+    ];
+    if (ui.hiddenTabs.some((id) => id !== at.view)) hideItems.push({ label: m.tab_show_hidden(), onclick: () => ui.showAllTabs() });
+    return [...windowItems, ...hideItems, { label: m.layout_use(), separator: true, onclick: () => layout.setOn(true) }];
   });
 
   function openMenu(e: MouseEvent, view: ViewId) {
     e.preventDefault();
-    if (build.loaded && tearable(view)) menu = { x: e.clientX, y: e.clientY, view };
+    if (build.loaded) menu = { x: e.clientX, y: e.clientY, view };
   }
 
+  let pageMenu = $state<{ x: number; y: number; id: string } | null>(null);
+  const pageMenuItems = $derived.by<MenuItem[]>(() => {
+    const page = pageMenu && layout.find(pageMenu.id);
+    if (!page) return [];
+    const id = page.id;
+    const at = layout.data.pages.indexOf(page);
+    const torn = layout.isTorn(id);
+    const items: MenuItem[] = [
+      { label: m.common_rename(), onclick: () => (renaming = id) },
+      { label: m.layout_move_left(), disabled: at === 0, onclick: () => layout.move(id, -1) },
+      { label: m.layout_move_right(), disabled: at === layout.data.pages.length - 1, onclick: () => layout.move(id, 1) },
+    ];
+    if (!torn) {
+      const x = pageMenu!.x;
+      const y = pageMenu!.y;
+      items.unshift({
+        label: m.layout_add_view(),
+        onclick: () => {
+          if (!pageOpen(id)) layout.openPage(id);
+          layout.picker = { x, y, page: id, path: null, zone: "right" };
+        },
+      });
+      items[1] = { ...items[1], separator: true };
+      items.push(
+        page.hidden
+          ? { label: m.layout_show_page(), onclick: () => layout.setHidden(id, false) }
+          : { label: m.layout_hide_page(), disabled: !layout.canHide(id), onclick: () => layout.setHidden(id, true) },
+      );
+    }
+    if (layout.data.pages.some((p) => p.hidden && p.id !== id)) items.push({ label: m.layout_show_hidden(), onclick: () => layout.showAll() });
+    if (page.preset) items.push({ label: m.layout_reset_page(), disabled: !layout.canReset(page), onclick: () => layout.reset(id) });
+    if (torn) {
+      items.push({ label: m.tab_window_show(), separator: true, onclick: () => layout.openPage(id) });
+      items.push({ label: m.tab_window_dock_menu(), onclick: () => layout.dock(id) });
+    } else {
+      items.push({ label: m.tab_window_open(), separator: true, disabled: !layout.canTear(id), onclick: () => void layout.tearOff(id) });
+    }
+    items.push({ label: m.common_delete(), danger: true, separator: true, disabled: !layout.canRemove(id), onclick: () => void removePage(id) });
+    items.push({ label: m.layout_stop(), separator: true, onclick: () => layout.setOn(false) });
+    return items;
+  });
+
+  function openPageMenu(e: MouseEvent, id: string) {
+    e.preventDefault();
+    if (build.loaded) pageMenu = { x: e.clientX, y: e.clientY, id };
+  }
+
+  async function removePage(id: string) {
+    const page = layout.find(id);
+    if (!page) return;
+    const ok = await confirm.ask({ title: m.layout_delete_title({ page: layout.title(page) }), message: m.layout_delete_message(), ok: m.common_delete() });
+    if (ok) layout.remove(id);
+  }
+
+  let renaming = $state<string | null>(null);
+
+  function renameKey(e: KeyboardEvent & { currentTarget: HTMLInputElement }, id: string) {
+    if (e.key === "Enter") {
+      layout.rename(id, e.currentTarget.value);
+      renaming = null;
+    } else if (e.key === "Escape") {
+      renaming = null;
+    } else return;
+    e.preventDefault();
+  }
+
+  function renameBlur(e: FocusEvent & { currentTarget: HTMLInputElement }, id: string) {
+    if (renaming !== id) return;
+    layout.rename(id, e.currentTarget.value);
+    renaming = null;
+  }
+
+  const selectAll = (node: HTMLInputElement) => {
+    node.focus();
+    node.select();
+  };
+
   // A tab dragged out of the window and dropped opens in its own window there.
-  let pull: { view: ViewId; pointer: number } | null = null;
-  let pulling = $state<ViewId | null>(null);
+  let pull: { id: string; pointer: number; tear: () => void } | null = null;
+  let pulling = $state<string | null>(null);
   let tore = false;
 
   const outside = (e: PointerEvent) => e.clientX < 0 || e.clientY < 0 || e.clientX > window.innerWidth || e.clientY > window.innerHeight;
 
-  function pullStart(e: PointerEvent, view: ViewId) {
+  function pullStart(e: PointerEvent, id: string, tear: (() => void) | null) {
     tore = false;
-    if (e.button !== 0 || !build.loaded || !tearable(view) || tabWindows.isTorn(view)) return;
-    pull = { view, pointer: e.pointerId };
+    if (e.button !== 0 || !build.loaded || !tear) return;
+    pull = { id, pointer: e.pointerId, tear };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function pullMove(e: PointerEvent) {
-    if (pull?.pointer === e.pointerId) pulling = outside(e) ? pull.view : null;
+    if (pull?.pointer === e.pointerId) pulling = outside(e) ? pull.id : null;
   }
 
   function pullEnd(e: PointerEvent) {
@@ -86,19 +176,55 @@
     pulling = null;
     if (p?.pointer !== e.pointerId || e.type === "pointercancel" || !outside(e)) return;
     tore = true;
-    void tabWindows.tearOff(p.view, true);
+    p.tear();
   }
+
+  const viewTear = (view: ViewId) => (tearable(view) && !tabWindows.isTorn(view) ? () => void tabWindows.tearOff(view, true) : null);
+  const pageTear = (id: string) => (layout.canTear(id) && renaming !== id ? () => void layout.tearOff(id, true) : null);
 
   $effect(() => {
     void build.view;
     void appOptions.open;
+    void layout.page;
     tabsEl?.querySelector(".tab.active")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   });
 
+  const pageOpen = (id: string) => !onBuilds && !appOptions.open && !layout.fallback && layout.page?.id === id;
   const tabs = $derived(tabList());
+  const shownTabs = $derived(tabs.filter((t) => !ui.hiddenTabs.includes(t.id) || (build.view === t.id && !appOptions.open)));
+  const pages = $derived.by(() => {
+    if (!layout.on) return null;
+    let n = 0;
+    return layout.data.pages.flatMap((p) => {
+      if (p.hidden && !pageOpen(p.id)) return [];
+      const key = !p.hidden && n < 9 ? String(++n) : "";
+      return [{ id: p.id, label: layout.title(p), icon: tabs.find((t) => t.id === p.preset)?.icon ?? ("layout" as IconName), key, torn: layout.isTorn(p.id) }];
+    });
+  });
+  const labels = $derived<{ id: string; label: string }[]>(pages ?? shownTabs);
 
-  function tabTitle(t: { id: ViewId; label: string; key: string }) {
-    if (tabWindows.isTorn(t.id)) return m.tab_window_torn_title({ tab: t.label });
+  let sideMenu = $state<{ x: number; y: number } | null>(null);
+  const sideShown = $derived(!ui.sidebarCollapsed && !sidebarWindow.open);
+  const sideItems = $derived<MenuItem[]>([
+    { label: sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show(), onclick: toggleSidebar },
+    sidebarWindow.open
+      ? { label: m.sidebar_window_dock(), onclick: () => sidebarWindow.dock() }
+      : { label: m.sidebar_window_open(), disabled: !build.loaded, onclick: () => void sidebarWindow.detach() },
+  ]);
+
+  function toggleSidebar() {
+    if (sidebarWindow.open) sidebarWindow.dock();
+    else ui.toggleSidebar();
+  }
+
+  function startEdit() {
+    const page = layout.page;
+    if (page && (onBuilds || appOptions.open || layout.fallback)) layout.openPage(page.id);
+    layout.editing = true;
+  }
+
+  function tabTitle(t: { label: string; key: string }, torn: boolean) {
+    if (torn) return m.tab_window_torn_title({ tab: t.label });
     const shortcut = t.key ? shortcutLabel(`Mod+${t.key}`) : "";
     if (!compact) return shortcut || undefined;
     return shortcut ? `${t.label} (${shortcut})` : t.label;
@@ -114,8 +240,16 @@
     const onKey = (e: KeyboardEvent) => {
       const key = shortcutKey(e);
       // Cmd+Tab belongs to macOS, so tab cycling stays on Control there too.
+      if (e.ctrlKey && !e.metaKey && !e.altKey && key === "Tab" && pages) {
+        const open = build.loaded ? layout.shown() : [];
+        if (!open.length) return;
+        const at = Math.max(0, open.findIndex((p) => p.id === layout.page?.id));
+        layout.openPage(open[(at + (e.shiftKey ? -1 : 1) + open.length) % open.length].id);
+        e.preventDefault();
+        return;
+      }
       if (e.ctrlKey && !e.metaKey && !e.altKey && key === "Tab") {
-        const open = tabs.filter((t) => build.loaded && !tabWindows.isTorn(t.id));
+        const open = tabs.filter((t) => build.loaded && !tabWindows.isTorn(t.id) && !ui.hiddenTabs.includes(t.id));
         if (!open.length) return;
         const at = Math.max(0, open.findIndex((t) => t.id === build.view));
         openView(open[(at + (e.shiftKey ? -1 : 1) + open.length) % open.length].id);
@@ -143,8 +277,12 @@
           openView("import");
           e.preventDefault();
         }
-        const t = tabs.find((t) => t.key === key);
-        if (t && build.loaded) {
+        const p = pages?.find((p) => p.key === key);
+        const t = pages ? null : tabs.find((t) => t.key === key);
+        if (p && build.loaded) {
+          layout.openPage(p.id);
+          e.preventDefault();
+        } else if (t && build.loaded) {
           openView(t.id);
           e.preventDefault();
         }
@@ -157,7 +295,7 @@
           e.preventDefault();
         }
         if (key === "b") {
-          ui.toggleSidebar();
+          toggleSidebar();
           e.preventDefault();
         }
         if (key === ",") {
@@ -218,16 +356,20 @@
     </button>
     <button
       class="sb"
-      class:on={!ui.sidebarCollapsed}
-      aria-label={ui.sidebarCollapsed ? m.titlebar_sidebar_show() : m.titlebar_sidebar_hide()}
-      aria-expanded={!ui.sidebarCollapsed}
-      title={osKeys(ui.sidebarCollapsed ? m.titlebar_sidebar_show_title() : m.titlebar_sidebar_hide_title())}
-      onclick={() => ui.toggleSidebar()}
+      class:on={sideShown}
+      aria-label={sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show()}
+      aria-expanded={sideShown}
+      title={osKeys(sideShown ? m.titlebar_sidebar_hide_title() : m.titlebar_sidebar_show_title())}
+      onclick={toggleSidebar}
+      oncontextmenu={(e) => {
+        e.preventDefault();
+        sideMenu = { x: e.clientX, y: e.clientY };
+      }}
     >
       <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1">
         <rect x="0.5" y="0.5" width="13" height="11" rx="1.5" />
         <path d="M5 0.5v11" />
-        {#if !ui.sidebarCollapsed}<rect x="1" y="1" width="4" height="10" rx="1" fill="currentColor" stroke="none" opacity="0.45" />{/if}
+        {#if sideShown}<rect x="1" y="1" width="4" height="10" rx="1" fill="currentColor" stroke="none" opacity="0.45" />{/if}
       </svg>
     </button>
   </div>
@@ -248,40 +390,98 @@
   </div>
 
   <div class="tabs" class:compact class:tight role="tablist" bind:this={tabsEl} {@attach wheelX}>
-    {#each tabs as t (t.id)}
-      <button
-        role="tab"
-        class="tab"
-        class:active={build.view === t.id && !appOptions.open}
-        class:torn={tabWindows.isTorn(t.id)}
-        class:pulling={pulling === t.id}
-        aria-selected={build.view === t.id && !appOptions.open}
-        disabled={!build.loaded}
-        onclick={() => {
-          if (tore) tore = false;
-          else openView(t.id);
-        }}
-        oncontextmenu={(e) => openMenu(e, t.id)}
-        onpointerdown={(e) => pullStart(e, t.id)}
-        onpointermove={pullMove}
-        onpointerup={pullEnd}
-        onpointercancel={pullEnd}
-        title={tabTitle(t)}
-        aria-label={t.label}
-      >
-        {#if compact}<Icon name={t.icon} size={16} />{:else}{t.label}{/if}
-        {#if tabWindows.isTorn(t.id)}<span class="out"><Icon name="arrow-square-out" size={11} /></span>{/if}
-      </button>
-    {/each}
+    {#if pages}
+      {#each pages as p (p.id)}
+        {#if renaming === p.id}
+          <input
+            class="tab rename"
+            value={p.label}
+            maxlength="40"
+            aria-label={m.layout_rename_label()}
+            {@attach selectAll}
+            onkeydown={(e) => renameKey(e, p.id)}
+            onblur={(e) => renameBlur(e, p.id)}
+          />
+        {:else}
+          <button
+            role="tab"
+            class="tab"
+            class:active={pageOpen(p.id)}
+            class:torn={p.torn}
+            class:pulling={pulling === p.id}
+            aria-selected={pageOpen(p.id)}
+            disabled={!build.loaded}
+            onclick={() => {
+              if (tore) tore = false;
+              else layout.openPage(p.id);
+            }}
+            ondblclick={() => {
+              if (layout.editing) renaming = p.id;
+            }}
+            oncontextmenu={(e) => openPageMenu(e, p.id)}
+            onpointerdown={(e) => pullStart(e, p.id, pageTear(p.id))}
+            onpointermove={pullMove}
+            onpointerup={pullEnd}
+            onpointercancel={pullEnd}
+            title={tabTitle(p, p.torn)}
+            aria-label={p.label}
+          >
+            {#if compact}<Icon name={p.icon} size={16} />{:else}{p.label}{/if}
+            {#if p.torn}<span class="out"><Icon name="arrow-square-out" size={11} /></span>{/if}
+          </button>
+        {/if}
+      {/each}
+    {:else}
+      {#each shownTabs as t (t.id)}
+        <button
+          role="tab"
+          class="tab"
+          class:active={build.view === t.id && !appOptions.open}
+          class:torn={tabWindows.isTorn(t.id)}
+          class:pulling={pulling === t.id}
+          aria-selected={build.view === t.id && !appOptions.open}
+          disabled={!build.loaded}
+          onclick={() => {
+            if (tore) tore = false;
+            else openView(t.id);
+          }}
+          oncontextmenu={(e) => openMenu(e, t.id)}
+          onpointerdown={(e) => pullStart(e, t.id, viewTear(t.id))}
+          onpointermove={pullMove}
+          onpointerup={pullEnd}
+          onpointercancel={pullEnd}
+          title={tabTitle(t, tabWindows.isTorn(t.id))}
+          aria-label={t.label}
+        >
+          {#if compact}<Icon name={t.icon} size={16} />{:else}{t.label}{/if}
+          {#if tabWindows.isTorn(t.id)}<span class="out"><Icon name="arrow-square-out" size={11} /></span>{/if}
+        </button>
+      {/each}
+    {/if}
+  </div>
+
+  <div class="editcell">
+    {#if pages && build.loaded}
+      {#if layout.editing}
+        <button class="tool" title={m.layout_new_page()} aria-label={m.layout_new_page()} onclick={() => layout.newPage()}>
+          <Icon name="plus" size={14} />
+        </button>
+        <button class="done" onclick={() => (layout.editing = false)}>{m.layout_done()}</button>
+      {:else}
+        <button class="tool" title={m.layout_edit_title()} aria-label={m.layout_edit_title()} onclick={startEdit}>
+          <Icon name="pencil" size={14} />
+        </button>
+      {/if}
+    {/if}
   </div>
 
   <div class="spacer" bind:this={spacerEl}></div>
   <div class="measure" aria-hidden="true">
     <div class="tabs" bind:this={measureEl}>
-      {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
+      {#each labels as t (t.id)}<span class="tab">{t.label}</span>{/each}
     </div>
     <div class="tabs tight" bind:this={measureTightEl}>
-      {#each tabs as t (t.id)}<span class="tab">{t.label}</span>{/each}
+      {#each labels as t (t.id)}<span class="tab">{t.label}</span>{/each}
     </div>
     <span class="find" bind:this={measureFindEl}><Icon name="magnifying-glass" size={12} /><span>{m.palette_button()}</span><Kbd keys="Mod+K" /></span>
     <span class="find icon" bind:this={measureFindIconEl}><Icon name="magnifying-glass" size={12} /></span>
@@ -342,15 +542,21 @@
   </div>
 </header>
 
+{#if sideMenu}
+  <ContextMenu x={sideMenu.x} y={sideMenu.y} label={m.layout_sidebar()} items={sideItems} onclose={() => (sideMenu = null)} />
+{/if}
 {#if menu}
   <ContextMenu x={menu.x} y={menu.y} label={m.tab_window_menu()} items={menuItems} onclose={() => (menu = null)} />
+{/if}
+{#if pageMenu}
+  <ContextMenu x={pageMenu.x} y={pageMenu.y} label={m.layout_page_menu()} items={pageMenuItems} onclose={() => (pageMenu = null)} />
 {/if}
 
 <style>
   .titlebar {
     height: var(--titlebar-h);
     display: grid;
-    grid-template-columns: auto auto minmax(0, auto) minmax(0, 1fr) auto auto;
+    grid-template-columns: auto auto minmax(0, auto) auto minmax(0, 1fr) auto auto;
     align-items: stretch;
     background: linear-gradient(90deg, var(--glow), transparent 55%), var(--bg-1);
     border-bottom: 1px solid var(--line-0);
@@ -535,6 +741,64 @@
   .tab:disabled {
     color: var(--fg-4);
     cursor: var(--cursor-arrow, default);
+  }
+  .tab.rename {
+    width: 14ch;
+    field-sizing: content;
+    min-width: 8ch;
+    max-width: 24ch;
+    border: 1px solid var(--line-2);
+    background: var(--bg-0);
+    color: var(--fg-0);
+    font: inherit;
+    font-size: var(--fs-sm);
+    padding: 0 8px;
+    cursor: text;
+    outline: none;
+  }
+  .tab.rename:focus {
+    border-color: var(--focus);
+  }
+  .editcell {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    -webkit-app-region: no-drag;
+  }
+  .tool {
+    appearance: none;
+    width: 28px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--fg-3);
+    cursor: var(--cursor-pointer, pointer);
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .tool:hover {
+    background: var(--bg-hover);
+    color: var(--fg-0);
+  }
+  .done {
+    appearance: none;
+    height: 24px;
+    margin-right: 4px;
+    padding: 0 10px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    background: var(--bg-active);
+    color: var(--fg-0);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .done:hover {
+    background: var(--bg-hover);
   }
   .spacer {
     display: flex;

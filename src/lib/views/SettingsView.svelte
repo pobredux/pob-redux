@@ -27,13 +27,41 @@
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import { osKeys } from "$lib/keys";
+  import { osKeys, shortcutLabel } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
+  import { layout } from "$lib/state/layout.svelte";
+  import { tabList } from "$lib/state/tabs.svelte";
+  import { confirm } from "$lib/state/confirm.svelte";
 
   type Tone = "ok" | "warn" | "off" | undefined;
 
   const gpuSupported = TreeGL.supported();
+
+  type BarItem = { id: string; label: string; shown: boolean; locked: boolean };
+  const barItems = $derived.by<BarItem[]>(() => {
+    if (layout.on) {
+      return layout.data.pages
+        .filter((p) => !layout.isTorn(p.id))
+        .map((p) => ({ id: p.id, label: layout.title(p), shown: !p.hidden, locked: !p.hidden && !layout.canHide(p.id) }));
+    }
+    const tabs = tabList();
+    const shown = tabs.filter((t) => !ui.hiddenTabs.includes(t.id)).length;
+    return tabs.map((t) => {
+      const on = !ui.hiddenTabs.includes(t.id);
+      return { id: t.id, label: t.label, shown: on, locked: on && shown === 1 };
+    });
+  });
+
+  function toggleBarItem(item: BarItem) {
+    if (layout.on) layout.setHidden(item.id, item.shown);
+    else ui.setTabHidden(item.id, item.shown);
+  }
+
+  async function resetPages() {
+    const ok = await confirm.ask({ title: m.layout_reset_all_title(), message: m.layout_reset_all_message(), ok: m.settings_custom_layout_reset() });
+    if (ok) layout.resetAll();
+  }
 
   let reportNote = $state("");
   async function saveReport() {
@@ -471,6 +499,45 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.tabIcons} onchange={(e) => ui.setTabIcons((e.target as HTMLInputElement).checked)} />
           </label>
+          <div class="opt themeopt">
+            <span>
+              {layout.on ? m.settings_pages() : m.settings_tabs()}
+              <span class="hint">{layout.on ? m.settings_pages_hint() : m.settings_tabs_hint()}</span>
+            </span>
+            <div class="chips" role="group" aria-label={layout.on ? m.settings_pages() : m.settings_tabs()}>
+              {#each barItems as item (item.id)}
+                <button class="chip" class:on={item.shown} aria-pressed={item.shown} disabled={item.locked} onclick={() => toggleBarItem(item)}>{item.label}</button>
+              {/each}
+            </div>
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_custom_layout()}
+              <span class="hint">{m.settings_custom_layout_hint()}</span>
+            </span>
+            <div class="row">
+              {#if layout.on}
+                <button class="btn sm ghost" onclick={resetPages}>{m.settings_custom_layout_reset()}</button>
+              {/if}
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                aria-label={m.settings_custom_layout()}
+                checked={layout.on}
+                onchange={(e) => layout.setOn((e.target as HTMLInputElement).checked)}
+              />
+            </div>
+          </div>
+          {#if layout.on}
+            <label class="opt">
+              <span>
+                {m.settings_snap()}
+                <span class="hint">{m.settings_snap_hint({ key: shortcutLabel("Mod") })}</span>
+              </span>
+              <input class="switch" type="checkbox" role="switch" checked={ui.snapDividers} onchange={(e) => ui.setSnapDividers((e.target as HTMLInputElement).checked)} />
+            </label>
+          {/if}
         </div>
       {:else if active === "build"}
         {@render head(m.settings_build(), m.settings_build_desc())}
@@ -1478,6 +1545,39 @@
   .tcard.on {
     border-color: var(--accent);
     box-shadow: 0 0 0 1px var(--accent);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    appearance: none;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid var(--line-1);
+    border-radius: 13px;
+    background: transparent;
+    color: var(--fg-3);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .chip:hover:not(:disabled) {
+    color: var(--fg-0);
+    border-color: var(--line-2);
+  }
+  .chip.on {
+    border-color: var(--fg-3);
+    background: var(--bg-active);
+    color: var(--fg-0);
+  }
+  .chip:disabled {
+    cursor: var(--cursor-arrow, default);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
   }
   .cursors {
     display: grid;
