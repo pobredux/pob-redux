@@ -7,6 +7,7 @@
   import { getVersion } from "@tauri-apps/api/app";
   import { appUpdate } from "$lib/state/update.svelte";
   import { ui, type Theme } from "$lib/state/ui.svelte";
+  import { fonts, FONT_IDS, type FontId, FONT_LABELS, FONT_DETAILS, FONT_SIZE_PRESETS, type FontSizePreset } from "$lib/state/fonts.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
@@ -191,6 +192,10 @@
   ]);
   const scalePresets = [0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
   const scales = $derived(scalePresets.includes(ui.scale) ? scalePresets : [...scalePresets, ui.scale].sort((a, b) => a - b));
+
+  const fontOptions = $derived<{ value: FontId; label: string; detail?: string }[]>(
+    FONT_IDS.map((id) => ({ value: id, label: FONT_LABELS[id], detail: FONT_DETAILS[id] })),
+  );
   const pct = (s: number) => `${Math.round(s * 100)}%`;
 
   const v = $derived(appOptions.values);
@@ -264,6 +269,7 @@
       .catch(() => (pool = null));
   });
   let scroller = $state<HTMLDivElement | null>(null);
+  let fontFileInput = $state<HTMLInputElement | null>(null);
 
   function go(id: string) {
     appOptions.section = id;
@@ -345,6 +351,9 @@
                   {#if id === "system"}<Icon name="globe" size={14} />{:else}<LocaleFlag locale={id} />{/if}
                 {/snippet}
               </SearchSelect>
+              {#if locale.preference !== "system"}
+                <span class="hint sm">{m.settings_language_current({ language: LOCALE_LABEL[locale.preference] })}</span>
+              {/if}
             </div>
           </div>
         </div>
@@ -498,6 +507,46 @@
               <span class="hint">{m.settings_tab_icons_hint()}</span>
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.tabIcons} onchange={(e) => ui.setTabIcons((e.target as HTMLInputElement).checked)} />
+          </label>
+          <div class="opt">
+            <span>
+              {m.settings_font_ui()}
+              <span class="hint">{m.settings_font_ui_hint()}</span>
+            </span>
+            <SearchSelect
+              value={fonts.fontUi}
+              options={fontOptions}
+              label={m.settings_font_ui()}
+              onchange={(v) => fonts.set(v as FontId)}
+            />
+            {#if fonts.fontUi === "custom"}
+              <div class="fontpick">
+                <input
+                  type="file"
+                  accept=".ttf,.otf,.woff,.woff2"
+                  bind:this={fontFileInput}
+                  onchange={(e) => fonts.handleFileSelected((e.target as HTMLInputElement).files)}
+                  class="sr-only"
+                />
+                <button class="btn sm" onclick={() => fonts.pickCustomFont(fontFileInput!)}
+                  >{fonts.customFont ? m.settings_font_custom_change() : m.settings_font_custom_browse()}</button
+                >
+                {#if fonts.customFont}
+                  <span class="hint sm">{m.settings_font_custom_selected({ name: fonts.customFont.name })}</span>
+                {/if}
+              </div>
+            {/if}
+          </div>
+          <label class="opt">
+            <span>
+              {m.settings_font_size()}
+              <span class="hint">{m.settings_font_size_hint()}</span>
+            </span>
+            <select class="select" value={String(fonts.fontSize)} onchange={(e) => fonts.setFontSize(Number((e.target as HTMLSelectElement).value) as FontSizePreset)}>
+              {#each FONT_SIZE_PRESETS as pct (pct)}
+                <option value={String(pct)}>{pct}%</option>
+              {/each}
+            </select>
           </label>
           <div class="opt themeopt">
             <span>
@@ -1756,5 +1805,26 @@
     white-space: nowrap;
     font-size: var(--fs-xs);
     color: var(--fg-1);
+  }
+  .fontpick {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .fontpick .btn.sm {
+    flex: none;
+  }
+  .fontpick .hint.sm {
+    margin: 0;
+    max-width: none;
+  }
+  .hint.sm {
+    font-size: var(--fs-xs);
+    margin-top: 2px;
+  }
+  .sr-only {
+    display: none;
   }
 </style>
