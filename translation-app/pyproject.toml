@@ -1,0 +1,33 @@
+[project]
+name = "poe-translation-app"
+version = "0.1.0"
+description = "PoE / PoE2 Translation Dictionary & Patcher for pob-redux"
+requires-python = ">=3.11"
+dependencies = [
+    "PySide6>=6.5",
+]
+
+[project.scripts]
+poe-translation-app = "translation_app.main:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["translation_app*"]
+
+[dependency-groups]
+test = [
+    "pytest>=8",
+    "pytest-cov>=7",
+    "pytest-qt>=4",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = ["-v", "--tb=short"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]

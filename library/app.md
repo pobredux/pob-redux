@@ -371,7 +371,8 @@ jewel socket row shows where that socket sits on your tree.
   the app").
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
   Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
-  Ctrl+0 resets it), "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
+  Ctrl+0 resets it), **UI font** (System default, Figtree, Fontin SmallCaps, or a custom .ttf/.otf/.woff/.woff2 file),
+  "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
   the custom layout is on), and **Custom layout** (pages of views side by side, with **Reset pages**,
   then **Snap dividers** while it is on; see Custom layout under Tabs).
 - **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
