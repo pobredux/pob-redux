@@ -1444,8 +1444,12 @@
   }
   .themeopt {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
     gap: 10px;
+  }
+  .themeopt > span:first-child {
+    flex: none;
   }
   .themes {
     display: grid;
