@@ -1245,7 +1245,8 @@
   "timeless_search": "Search",
   "timeless_seed_range": "seeds {min}–{max}",
   "timeless_best_seeds": "Best seeds",
-  "timeless_pick_hint": "click to pick, shift-click for a run, double-click to add",
+  "timeless_pick_hint": "click to pick, Ctrl-click for more, Shift-click for a run, double-click to add",
+  "timeless_clear_picks": "Clear selection",
   "timeless_equip": "Socket the jewel",
   "timeless_equip_title": "Adding a seed also puts its jewel in the searched socket and replaces the jewel there. The socket must be allocated.",
   "timeless_add": "Add",
@@ -1266,6 +1267,13 @@
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
       "match": { "countPlural=one": "Trade {count} seed", "countPlural=*": "Trade {count} seeds" }
+    }
+  ],
+  "timeless_trade_next": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Trade next {count} seed", "countPlural=*": "Trade next {count} seeds" }
     }
   ],
   "timeless_trade_opened": [

@@ -22,6 +22,7 @@ class TimelessStore {
   total = $state(0);
   result = $state<TimelessResult | null>(null);
   selected = $state<number[]>([]);
+  traded = $state<number[]>([]);
   /** Seed to the item id of its added jewel. */
   added = $state<Record<number, number>>({});
   note = $state("");
@@ -114,6 +115,7 @@ class TimelessStore {
   private clearResults() {
     this.result = null;
     this.selected = [];
+    this.traded = [];
     this.added = {};
     this.note = "";
   }

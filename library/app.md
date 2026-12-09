@@ -255,7 +255,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
-  the results stay until another build opens. **Add** on a result row, or a double-click on it, adds
+  the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
+  more, Shift-click for a run; **Clear selection** drops the picks. **Trade** searches the picked
+  seeds, or the top 10 when none are picked, and picks them; pressed again it reads **Trade next**
+  and searches the same number of seeds that follow. **Add** on a result row, or a double-click on it, adds
   that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
   socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
   that jewel back in the socket, so you can switch between seeds on the tree.

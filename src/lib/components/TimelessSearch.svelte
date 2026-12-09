@@ -95,44 +95,67 @@
     timeless.wanted = timeless.wanted.map((w) => (w.id === id ? { ...w, [field]: Number.isFinite(n as number) ? n : undefined } : w));
   }
 
-  function toggle(seed: number, e: MouseEvent) {
+  const order = $derived((timeless.result?.results ?? []).map((r) => r.seed));
+  let anchor: number | null = null;
+  let resultsEl = $state<HTMLDivElement>();
+
+  function pick(seed: number, e: MouseEvent) {
     const selected = timeless.selected;
-    if (e.shiftKey && selected.length) {
-      const seeds = (timeless.result?.results ?? []).map((r) => r.seed);
-      const from = seeds.indexOf(selected[selected.length - 1]);
-      const to = seeds.indexOf(seed);
-      if (from >= 0 && to >= 0) {
-        const [a, b] = from < to ? [from, to] : [to, from];
-        timeless.selected = Array.from(new Set([...selected, ...seeds.slice(a, b + 1)]));
-        return;
-      }
+    const keep = e.ctrlKey || e.metaKey;
+    const from = anchor === null ? -1 : order.indexOf(anchor);
+    if (e.shiftKey && from >= 0) {
+      const to = order.indexOf(seed);
+      const run = order.slice(Math.min(from, to), Math.max(from, to) + 1);
+      timeless.selected = keep ? Array.from(new Set([...selected, ...run])) : run;
+      return;
     }
-    timeless.selected = selected.includes(seed) ? selected.filter((s) => s !== seed) : [...selected, seed];
+    anchor = seed;
+    if (keep) timeless.selected = selected.includes(seed) ? selected.filter((s) => s !== seed) : [...selected, seed];
+    else timeless.selected = [seed];
   }
 
-  const tradeSeeds = $derived(
-    timeless.selected.length ? timeless.selected : (timeless.result?.results ?? []).slice(0, 10).map((r) => r.seed),
-  );
+  function clearPicks() {
+    timeless.selected = [];
+    anchor = null;
+  }
+
+  const picked = $derived(timeless.selected.length ? timeless.selected : order.slice(0, 10));
+
+  const nextBatch = $derived.by(() => {
+    const last = timeless.traded;
+    const selected = timeless.selected;
+    if (!last.length || last.length !== selected.length || !last.every((s) => selected.includes(s))) return null;
+    const end = Math.max(...last.map((s) => order.indexOf(s)));
+    const seeds = order.slice(end + 1, end + 1 + last.length);
+    return seeds.length ? seeds : null;
+  });
+
+  const tradeSeeds = $derived(nextBatch ?? picked);
 
   async function trade() {
-    if (!tradeSeeds.length) return;
+    const seeds = tradeSeeds;
+    if (!seeds.length) return;
     try {
       localStorage.setItem(LEAGUE_KEY, league);
     } catch {}
     try {
-      const r = await engine.timelessTradeUrl({ jewelType: timeless.jewelType, seeds: tradeSeeds, conqueror: timeless.conqueror, league });
+      const r = await engine.timelessTradeUrl({ jewelType: timeless.jewelType, seeds, conqueror: timeless.conqueror, league });
       await tradeWindow.open(r.url);
+      timeless.selected = seeds;
+      timeless.traded = seeds;
+      anchor = seeds[0];
       timeless.note = m.timeless_trade_opened({ count: r.seeds });
+      resultsEl?.querySelector(`[data-seed="${seeds[0]}"]`)?.scrollIntoView({ block: "nearest" });
     } catch (e) {
       build.error = String(e);
     }
   }
 
   async function copySeeds() {
-    if (!tradeSeeds.length) return;
+    if (!picked.length) return;
     try {
-      await writeText(tradeSeeds.join("\n"));
-      timeless.note = m.timeless_seeds_copied({ count: tradeSeeds.length });
+      await writeText(picked.join("\n"));
+      timeless.note = m.timeless_seeds_copied({ count: picked.length });
     } catch (e) {
       build.error = String(e);
     }
@@ -284,17 +307,20 @@
         <div class="shead">
           {m.timeless_best_seeds()}
           <span class="dim num">{timeless.result.results.length}</span>
+          {#if timeless.selected.length}
+            <button class="clear" onclick={clearPicks}>{m.timeless_clear_picks()}</button>
+          {/if}
           <span class="dim small">{m.timeless_pick_hint()}</span>
           <label class="chk small equip" title={m.timeless_equip_title()}>
             <input type="checkbox" bind:checked={timeless.equip} />
             {m.timeless_equip()}
           </label>
         </div>
-        <div class="scroll scroll-hint" {@attach scrollHint}>
+        <div class="scroll scroll-hint" {@attach scrollHint} bind:this={resultsEl}>
           {#each timeless.result.results as r (r.seed)}
             {@const added = timeless.added[r.seed] !== undefined}
-            <div class="res" class:on={timeless.selected.includes(r.seed)} class:added>
-              <button class="pick" onclick={(e) => toggle(r.seed, e)} ondblclick={() => timeless.add(r.seed)}>
+            <div class="res" class:on={timeless.selected.includes(r.seed)} class:added data-seed={r.seed}>
+              <button class="pick" onclick={(e) => pick(r.seed, e)} ondblclick={() => timeless.add(r.seed)}>
                 <span class="seed num">{formatNumber(r.seed)}</span>
                 <span class="score num">{r.weight.toFixed(1)}</span>
                 <span class="hits">
@@ -332,7 +358,7 @@
         {/if}
         <button class="btn sm ghost" onclick={copySeeds}>{m.timeless_copy_seeds()}</button>
         <button class="btn sm" onclick={trade} title={m.timeless_trade_title()}>
-          {m.timeless_trade({ count: tradeSeeds.length })}
+          {nextBatch ? m.timeless_trade_next({ count: tradeSeeds.length }) : m.timeless_trade({ count: tradeSeeds.length })}
         </button>
         <span class="sp"></span>
       {/if}
@@ -504,6 +530,21 @@
   }
   .results .scroll {
     height: 26vh;
+  }
+  .shead .clear {
+    appearance: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .shead .clear:hover {
+    color: var(--fg-0);
+    text-decoration: underline;
   }
   .shead .equip {
     display: flex;
