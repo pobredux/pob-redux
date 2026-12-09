@@ -91,8 +91,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   turns snapping off by default.
 - **Narrow groups**: when a page holds more views than the window has room for, the groups shrink to
   fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
-  is hidden that way. Hold the middle mouse button and drag to pan it, or hold Shift and turn the
-  wheel.
+  is hidden that way, and a thin scrollbar along its bottom can be dragged. Hold the middle mouse
+  button and drag to pan it, or hold Shift and turn the wheel.
 - **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
   **Config sets** and **Custom Modifiers**; Optimize's Review, Gear, Skills and Tree columns; and the

@@ -132,7 +132,7 @@
     </div>
   {/if}
   <div class="pwrap side-hint">
-    <div class="pbody" inert={layout.editing} onpointerdowncapture={claim} onfocusin={claim} {@attach panDrag} {@attach sideHint}>
+    <div class="pbody hscroll" inert={layout.editing} onpointerdowncapture={claim} onfocusin={claim} {@attach panDrag} {@attach sideHint}>
       <div class="pfit" style:min-width="{active ? moduleMinWidth(active) : 0}px">
         {#if active}<ModuleHost id={active} />{/if}
       </div>

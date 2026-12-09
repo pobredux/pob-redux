@@ -27,7 +27,7 @@
   </div>
 {:else}
   <div class="secwrap side-hint">
-    <div class="sec scroll-hint" {@attach scrollHint} {@attach sideHint}>
+    <div class="sec scroll-hint hscroll" {@attach scrollHint} {@attach sideHint}>
       {#if sec && sectionHasContent(sec)}
         <CalcCardBody {sec} />
       {:else if data.loaded}
