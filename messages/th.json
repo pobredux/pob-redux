@@ -49,8 +49,6 @@
   "settings_gpu_off": "ปิด",
   "settings_gpu_restart": "เริ่มโปรแกรมใหม่เพื่อใช้การตั้งค่านี้",
   "settings_gpu_forced": "มีการตั้งค่า POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER ในสภาพแวดล้อม ซึ่งมีผลเหนือการตั้งค่านี้",
-  "gpu_trial_title": "ใช้การวาดด้วย GPU ต่อไหม",
-  "gpu_trial_body": "ตอนนี้หน้าต่างวาดด้วย GPU หากทุกอย่างแสดงถูกต้อง ให้เก็บไว้",
   "gpu_trial_keep": "เก็บไว้",
   "gpu_trial_revert": "เปลี่ยนกลับ",
   "gpu_trial_countdown": "จะเปลี่ยนกลับใน {seconds} วินาที",

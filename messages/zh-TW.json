@@ -49,8 +49,6 @@
   "settings_gpu_off": "關",
   "settings_gpu_restart": "重新啟動應用程式後生效。",
   "settings_gpu_forced": "環境中設定了 POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER，它優先於此設定。",
-  "gpu_trial_title": "保留 GPU 繪製？",
-  "gpu_trial_body": "視窗現在使用 GPU 繪製。如果顯示正常，請保留。",
   "gpu_trial_keep": "保留",
   "gpu_trial_revert": "改回",
   "gpu_trial_countdown": "{seconds} 秒後改回。",

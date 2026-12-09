@@ -49,8 +49,6 @@
   "settings_gpu_off": "Aus",
   "settings_gpu_restart": "Starten Sie die App neu, um dies zu übernehmen.",
   "settings_gpu_forced": "POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER ist in der Umgebung gesetzt und hat Vorrang.",
-  "gpu_trial_title": "Zeichnen auf der GPU beibehalten?",
-  "gpu_trial_body": "Das Fenster wird jetzt auf der GPU gezeichnet. Behalten Sie es, wenn alles richtig aussieht.",
   "gpu_trial_keep": "Behalten",
   "gpu_trial_revert": "Zurückschalten",
   "gpu_trial_countdown": "Zurückschalten in {seconds} s.",

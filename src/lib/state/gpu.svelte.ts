@@ -1,17 +1,16 @@
 import { relaunch } from "@tauri-apps/plugin-process";
-import { endGpuTrial, gpuStatus, setGpuMode, type GpuMode, type GpuStatus } from "$lib/engine.svelte";
+import { endGpuTrial, gpuStatus, setGraphics, type GpuMode, type GpuStatus, type GraphicsOptions } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
 import { m } from "$lib/paraglide/messages";
 
 const TRIAL_SECONDS = 20;
 
-const drawsOnGpu = (s: GpuStatus) => (s.mode === "auto" ? s.auto_on : s.mode === "on");
-
-/** Linux only: whether WebKitGTK draws the window on the GPU, which takes effect at the next start. */
+/** Linux only: how WebKitGTK draws the window, which takes effect at the next start. */
 class GpuStore {
   status = $state<GpuStatus | null>(null);
-  needsRestart = $derived(!!this.status && !this.status.forced && drawsOnGpu(this.status) !== this.status.active);
+  needsRestart = $derived(!!this.status?.restart);
+  drawsOnGpu = $derived(!!this.status && (this.status.forced ? this.status.active : this.status.mode === "auto" ? this.status.auto_on : this.status.mode !== "off"));
 
   async init() {
     this.status = await gpuStatus().catch(() => null);
@@ -19,7 +18,11 @@ class GpuStore {
   }
 
   async set(mode: GpuMode) {
-    this.status = await setGpuMode(mode);
+    if (this.status) this.status = await setGraphics(mode, this.status.options);
+  }
+
+  async setOption(name: keyof GraphicsOptions, on: boolean) {
+    if (this.status) this.status = await setGraphics(this.status.mode, { ...this.status.options, [name]: on });
   }
 
   async restart() {
@@ -29,8 +32,8 @@ class GpuStore {
 
   private async confirmTrial() {
     const keep = await confirm.ask({
-      title: m.gpu_trial_title(),
-      message: m.gpu_trial_body(),
+      title: m.graphics_trial_title(),
+      message: m.graphics_trial_body(),
       ok: m.gpu_trial_keep(),
       cancel: m.gpu_trial_revert(),
       timeout: TRIAL_SECONDS,

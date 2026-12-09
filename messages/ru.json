@@ -49,8 +49,6 @@
   "settings_gpu_off": "Выкл.",
   "settings_gpu_restart": "Перезапустите приложение, чтобы применить.",
   "settings_gpu_forced": "В окружении задана переменная POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER, она важнее этой настройки.",
-  "gpu_trial_title": "Оставить отрисовку на GPU?",
-  "gpu_trial_body": "Окно теперь рисуется на GPU. Оставьте, если всё выглядит правильно.",
   "gpu_trial_keep": "Оставить",
   "gpu_trial_revert": "Вернуть",
   "gpu_trial_countdown": "Возврат через {seconds} с.",

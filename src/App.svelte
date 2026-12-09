@@ -3,7 +3,7 @@
   import TitleBar from "$lib/components/TitleBar.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
-  import DownloadToast from "$lib/components/DownloadToast.svelte";
+  import AppToast from "$lib/components/AppToast.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import ViewHost from "$lib/components/ViewHost.svelte";
   import PageHost from "$lib/components/PageHost.svelte";
@@ -154,7 +154,7 @@
     {#if chat.open && !chat.poppedOut && !appOptions.open && status?.state === "ready"}<ChatPanel />{/if}
   </div>
   <StatusBar {status} {paths} />
-  <DownloadToast />
+  <AppToast />
   <ConfirmModal />
   <CommandPalette />
   {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}

@@ -49,8 +49,6 @@
   "settings_gpu_off": "끄기",
   "settings_gpu_restart": "적용하려면 앱을 다시 시작하세요.",
   "settings_gpu_forced": "환경 변수 POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER가 설정되어 있어 이 설정보다 우선합니다.",
-  "gpu_trial_title": "GPU 그리기를 유지할까요?",
-  "gpu_trial_body": "이제 창을 GPU로 그립니다. 모두 정상으로 보이면 유지하세요.",
   "gpu_trial_keep": "유지",
   "gpu_trial_revert": "되돌리기",
   "gpu_trial_countdown": "{seconds}초 후 되돌립니다.",

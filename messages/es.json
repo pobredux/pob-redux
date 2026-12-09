@@ -49,8 +49,6 @@
   "settings_gpu_off": "Desactivado",
   "settings_gpu_restart": "Reinicia la aplicación para aplicarlo.",
   "settings_gpu_forced": "POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER está definida en el entorno y tiene prioridad.",
-  "gpu_trial_title": "¿Mantener el dibujo con la GPU?",
-  "gpu_trial_body": "La ventana se dibuja ahora con la GPU. Mantenlo si todo se ve bien.",
   "gpu_trial_keep": "Mantener",
   "gpu_trial_revert": "Volver atrás",
   "gpu_trial_countdown": "Volviendo atrás en {seconds} s.",

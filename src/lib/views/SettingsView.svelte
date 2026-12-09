@@ -368,26 +368,59 @@
                 <span class="hint">{m.settings_gpu_hint()}</span>
                 {#if gpu.status.forced}
                   <span class="hint warn">{m.settings_gpu_forced()}</span>
-                {:else if gpu.needsRestart}
-                  <span class="hint warn">{m.settings_gpu_restart()}</span>
                 {/if}
               </span>
-              <div class="gpuctl">
-                {#if gpu.needsRestart}<button class="btn sm" onclick={() => gpu.restart()}>{m.update_restart()}</button>{/if}
-                <select
-                  class="select"
-                  value={gpu.status.mode}
-                  disabled={gpu.status.forced}
-                  aria-label={m.settings_gpu()}
-                  onchange={(e) => gpu.set((e.target as HTMLSelectElement).value as GpuMode)}
-                >
-                  <option value="auto">{gpu.status.auto_on ? m.settings_gpu_auto_on() : m.settings_gpu_auto_off()}</option>
-                  <option value="on">{m.settings_gpu_on()}</option>
-                  <option value="off">{m.settings_gpu_off()}</option>
-                </select>
-              </div>
+              <select
+                class="select"
+                value={gpu.status.mode}
+                disabled={gpu.status.forced}
+                aria-label={m.settings_gpu()}
+                onchange={(e) => gpu.set((e.target as HTMLSelectElement).value as GpuMode)}
+              >
+                <option value="auto">{gpu.status.auto_on ? m.settings_gpu_auto_on() : m.settings_gpu_auto_off()}</option>
+                <option value="on">{m.settings_gpu_on()}</option>
+                <option value="shm">{m.settings_gpu_shm()}</option>
+                <option value="off">{m.settings_gpu_off()}</option>
+              </select>
             </div>
+            <label class="opt">
+              <span>
+                {m.settings_gfx_cpu_paint()}
+                <span class="hint">{m.settings_gfx_cpu_paint_hint()}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={gpu.status.options.cpu_paint}
+                disabled={!gpu.drawsOnGpu}
+                onchange={(e) => gpu.setOption("cpu_paint", (e.target as HTMLInputElement).checked)}
+              />
+            </label>
+            <label class="opt">
+              <span>
+                {m.settings_gfx_timer()}
+                <span class="hint">{m.settings_gfx_timer_hint()}</span>
+              </span>
+              <input class="switch" type="checkbox" role="switch" checked={gpu.status.options.timer} onchange={(e) => gpu.setOption("timer", (e.target as HTMLInputElement).checked)} />
+            </label>
+            {#if gpu.status.wayland || gpu.status.options.x11}
+              <label class="opt">
+                <span>
+                  {m.settings_gfx_x11()}
+                  <span class="hint">{m.settings_gfx_x11_hint()}</span>
+                </span>
+                <input class="switch" type="checkbox" role="switch" checked={gpu.status.options.x11} onchange={(e) => gpu.setOption("x11", (e.target as HTMLInputElement).checked)} />
+              </label>
+            {/if}
+            {#if gpu.needsRestart}
+              <div class="opt">
+                <span class="hint warn">{m.settings_gpu_restart()}</span>
+                <button class="btn sm" onclick={() => gpu.restart()}>{m.update_restart()}</button>
+              </div>
+            {/if}
           </div>
+          <p class="note">{m.settings_gfx_note()}</p>
         {/if}
         <h2 class="label ghead">{m.settings_links_trade()}</h2>
         <div class="rows">
@@ -1497,11 +1530,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-  }
-  .gpuctl {
-    display: flex;
-    align-items: center;
-    gap: 8px;
   }
   .ctrast .range {
     width: 150px;

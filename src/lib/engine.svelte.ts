@@ -274,14 +274,23 @@ export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Prom
   return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
-export type GpuMode = "auto" | "on" | "off";
+export type GpuMode = "auto" | "on" | "shm" | "off";
+
+export interface GraphicsOptions {
+  cpu_paint: boolean;
+  timer: boolean;
+  x11: boolean;
+}
 
 export interface GpuStatus {
   mode: GpuMode;
+  options: GraphicsOptions;
   auto_on: boolean;
   active: boolean;
   forced: boolean;
   trial: boolean;
+  restart: boolean;
+  wayland: boolean;
 }
 
 /** Null outside Linux, where the webview always draws on the GPU. */
@@ -293,8 +302,8 @@ export function graphicsInfo(): Promise<[string, string][]> {
   return invoke<[string, string][]>("graphics_info");
 }
 
-export function setGpuMode(mode: GpuMode): Promise<GpuStatus> {
-  return invoke<GpuStatus>("set_gpu_mode", { mode });
+export function setGraphics(mode: GpuMode, options: GraphicsOptions): Promise<GpuStatus> {
+  return invoke<GpuStatus>("set_graphics", { mode, options });
 }
 
 export function endGpuTrial(keep: boolean): Promise<GpuStatus> {

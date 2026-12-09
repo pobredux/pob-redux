@@ -1416,7 +1416,7 @@ pub fn run() {
             app_paths,
             set_builds_dir,
             gpu::gpu_status,
-            gpu::set_gpu_mode,
+            gpu::set_graphics,
             gpu::end_gpu_trial,
             update_method,
             take_open_link,

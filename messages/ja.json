@@ -49,8 +49,6 @@
   "settings_gpu_off": "オフ",
   "settings_gpu_restart": "反映するにはアプリを再起動してください。",
   "settings_gpu_forced": "環境変数 POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER が設定されているため、そちらが優先されます。",
-  "gpu_trial_title": "GPU描画を維持しますか？",
-  "gpu_trial_body": "ウィンドウはGPUで描画されています。表示に問題がなければ維持してください。",
   "gpu_trial_keep": "維持",
   "gpu_trial_revert": "元に戻す",
   "gpu_trial_countdown": "{seconds} 秒後に元に戻します。",
