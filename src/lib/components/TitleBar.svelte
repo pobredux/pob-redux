@@ -153,28 +153,48 @@
   };
 
   // A tab dragged out of the window and dropped opens in its own window there.
-  let pull: { id: string; pointer: number; tear: () => void } | null = null;
+  let pull: { id: string; pointer: number; tear: (() => void) | null; x: number; page: boolean; moved: boolean } | null = null;
   let pulling = $state<string | null>(null);
+  let sliding = $state<string | null>(null);
   let tore = false;
 
   const outside = (e: PointerEvent) => e.clientX < 0 || e.clientY < 0 || e.clientX > window.innerWidth || e.clientY > window.innerHeight;
 
-  function pullStart(e: PointerEvent, id: string, tear: (() => void) | null) {
+  function pullStart(e: PointerEvent, id: string, tear: (() => void) | null, page = false) {
     tore = false;
-    if (e.button !== 0 || !build.loaded || !tear) return;
-    pull = { id, pointer: e.pointerId, tear };
+    if (e.button !== 0 || !build.loaded || (!tear && !page)) return;
+    pull = { id, pointer: e.pointerId, tear, x: e.clientX, page, moved: false };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function pullMove(e: PointerEvent) {
-    if (pull?.pointer === e.pointerId) pulling = outside(e) ? pull.id : null;
+    if (pull?.pointer !== e.pointerId) return;
+    pulling = pull.tear && outside(e) ? pull.id : null;
+    if (pull.page && !pulling) slide(e, pull);
+  }
+
+  function slide(e: PointerEvent, p: NonNullable<typeof pull>) {
+    if (!p.moved && Math.abs(e.clientX - p.x) < 6) return;
+    p.moved = true;
+    sliding = p.id;
+    const row = [...(tabsEl?.querySelectorAll<HTMLElement>("[data-page]") ?? [])];
+    const at = row.findIndex((el) => el.dataset.page === p.id);
+    const centre = (el: HTMLElement) => el.getBoundingClientRect().left + el.offsetWidth / 2;
+    const centres = row.map(centre);
+    let to = at;
+    while (to + 1 < row.length && e.clientX > centres[to + 1]) to++;
+    while (to > 0 && e.clientX < centres[to - 1]) to--;
+    if (at >= 0 && to !== at) layout.moveTo(p.id, row[to].dataset.page!);
   }
 
   function pullEnd(e: PointerEvent) {
     const p = pull;
     pull = null;
     pulling = null;
-    if (p?.pointer !== e.pointerId || e.type === "pointercancel" || !outside(e)) return;
+    sliding = null;
+    if (p?.pointer !== e.pointerId) return;
+    if (p.moved) tore = true;
+    if (e.type === "pointercancel" || !p.tear || !outside(e)) return;
     tore = true;
     p.tear();
   }
@@ -409,6 +429,8 @@
             class:active={pageOpen(p.id)}
             class:torn={p.torn}
             class:pulling={pulling === p.id}
+            class:sliding={sliding === p.id}
+            data-page={p.id}
             aria-selected={pageOpen(p.id)}
             disabled={!build.loaded}
             onclick={() => {
@@ -419,7 +441,7 @@
               if (layout.editing) renaming = p.id;
             }}
             oncontextmenu={(e) => openPageMenu(e, p.id)}
-            onpointerdown={(e) => pullStart(e, p.id, pageTear(p.id))}
+            onpointerdown={(e) => pullStart(e, p.id, pageTear(p.id), true)}
             onpointermove={pullMove}
             onpointerup={pullEnd}
             onpointercancel={pullEnd}
@@ -728,6 +750,11 @@
   }
   .tab.pulling {
     opacity: 0.5;
+  }
+  .tab.sliding {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+    cursor: grabbing;
   }
   .out {
     display: inline-grid;

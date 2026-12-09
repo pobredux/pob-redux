@@ -4,7 +4,9 @@
   import ModuleHost from "$lib/components/ModuleHost.svelte";
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import { isTextField } from "$lib/keys";
-  import { viewOf, type ModuleId, type Page, type Path, type Stack, type Zone } from "$lib/layout";
+  import { moduleMinWidth, viewOf, type ModuleId, type Page, type Path, type Stack, type Zone } from "$lib/layout";
+  import { panDrag } from "$lib/pan-drag";
+  import { sideHint } from "$lib/side-hint";
   import { moduleRegistry } from "$lib/modules.svelte";
   import { layout } from "$lib/state/layout.svelte";
   import { pageDrag } from "$lib/state/page-drag.svelte";
@@ -129,8 +131,12 @@
       {/if}
     </div>
   {/if}
-  <div class="pbody" inert={layout.editing} onpointerdowncapture={claim} onfocusin={claim}>
-    {#if active}<ModuleHost id={active} />{/if}
+  <div class="pwrap side-hint">
+    <div class="pbody" inert={layout.editing} onpointerdowncapture={claim} onfocusin={claim} {@attach panDrag} {@attach sideHint}>
+      <div class="pfit" style:min-width="{active ? moduleMinWidth(active) : 0}px">
+        {#if active}<ModuleHost id={active} />{/if}
+      </div>
+    </div>
   </div>
 </section>
 
@@ -226,15 +232,29 @@
     outline: 2px solid var(--focus);
     outline-offset: -2px;
   }
+  .pwrap {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
   .pbody {
     flex: 1;
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .pfit {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     position: relative;
     container-type: inline-size;
-    overflow: hidden;
   }
   .editing .pbody {
     opacity: 0.5;

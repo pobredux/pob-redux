@@ -13,6 +13,14 @@
   const FRACTIONS = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4];
 
   let splitEl = $state<HTMLDivElement | null>(null);
+  let boxWidth = $state(0);
+  let boxHeight = $state(0);
+  const fit = $derived.by(() => {
+    if (isStack(node)) return 1;
+    const need = node.children.reduce((sum, child) => sum + minSize(child, node.split), 0);
+    const room = (node.split === "row" ? boxWidth : boxHeight) - (node.children.length - 1);
+    return room > 0 && need > room ? room / need : 1;
+  });
   let resizing = $state(-1);
   let snapped = $state(false);
 
@@ -22,7 +30,7 @@
     const row = split.split === "row";
     const cells = [...splitEl.children].filter((c) => c.classList.contains("cell")) as HTMLElement[];
     const px = cells.map((c) => (row ? c.getBoundingClientRect().width : c.getBoundingClientRect().height));
-    const mins = split.children.map((c) => minSize(c, split.split));
+    const mins = split.children.map((c) => minSize(c, split.split) * fit);
     const pair = px[at - 1] + px[at];
     const handle = e.currentTarget as HTMLElement;
     const centre = (el: Element) => {
@@ -37,7 +45,7 @@
     const from = row ? box.left : box.top;
     const length = row ? box.width : box.height;
     const host = splitEl.closest(".host") ?? document;
-    const lines = [...host.querySelectorAll<HTMLElement>(".divider.live")].filter((d) => d !== handle && d.getAttribute("aria-orientation") === handle.getAttribute("aria-orientation"));
+    const lines = [...host.querySelectorAll<HTMLElement>(".divider")].filter((d) => d !== handle && d.getAttribute("aria-orientation") === handle.getAttribute("aria-orientation"));
     const targets = [
       ...FRACTIONS.map((f) => ({ at: from + f * length, line: null as HTMLElement | null })),
       { at: origin + pair / 2 - px[at - 1], line: null },
@@ -98,30 +106,27 @@
   <PaneStack {page} {node} {path} />
 {:else}
   {@const split = node}
-  <div class="split" class:row={split.split === "row"} bind:this={splitEl}>
+  <div class="split" class:row={split.split === "row"} bind:this={splitEl} bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
     {#each split.children as child, i (i)}
       {#if i > 0}
-        {#if layout.editing}
-          <div
-            class="divider live"
-            class:on={resizing === i}
-            class:snap={resizing === i && snapped}
-            title={m.layout_resize_hint({ key: shortcutLabel("Mod") })}
-            role="slider"
-            tabindex="0"
-            aria-orientation={split.split === "row" ? "horizontal" : "vertical"}
-            aria-label={m.layout_resize()}
-            aria-valuenow={Math.round((split.sizes[i - 1] / (split.sizes[i - 1] + split.sizes[i])) * 100)}
-            aria-valuemin={10}
-            aria-valuemax={90}
-            onpointerdown={(e) => grab(e, split, i)}
-            onkeydown={(e) => nudge(e, split, i)}
-          ></div>
-        {:else}
-          <div class="divider" aria-hidden="true"></div>
-        {/if}
+        <div
+          class="divider"
+          class:edit={layout.editing}
+          class:on={resizing === i}
+          class:snap={resizing === i && snapped}
+          title={m.layout_resize_hint({ key: shortcutLabel("Mod") })}
+          role="slider"
+          tabindex="0"
+          aria-orientation={split.split === "row" ? "horizontal" : "vertical"}
+          aria-label={m.layout_resize()}
+          aria-valuenow={Math.round((split.sizes[i - 1] / (split.sizes[i - 1] + split.sizes[i])) * 100)}
+          aria-valuemin={10}
+          aria-valuemax={90}
+          onpointerdown={(e) => grab(e, split, i)}
+          onkeydown={(e) => nudge(e, split, i)}
+        ></div>
       {/if}
-      <div class="cell" style:flex-grow={split.sizes[i]} style:min-width={split.split === "row" ? `${minSize(child, "row")}px` : null} style:min-height={split.split === "column" ? `${minSize(child, "column")}px` : null}>
+      <div class="cell" style:flex-grow={split.sizes[i]} style:min-width={split.split === "row" ? `${Math.floor(minSize(child, "row") * fit)}px` : null} style:min-height={split.split === "column" ? `${Math.floor(minSize(child, "column") * fit)}px` : null}>
         <PaneNode {page} node={child} path={[...path, i]} />
       </div>
     {/each}
@@ -149,6 +154,7 @@
   .divider {
     flex: none;
     position: relative;
+    z-index: 1;
     background: var(--line-1);
   }
   .row > .divider {
@@ -157,30 +163,29 @@
   .split:not(.row) > .divider {
     height: 1px;
   }
-  .divider.live {
-    z-index: 1;
+  .divider.edit {
     background: var(--line-2);
   }
-  .divider.live::after {
+  .divider::after {
     content: "";
     position: absolute;
     inset: -4px 0;
   }
-  .row > .divider.live::after {
+  .row > .divider::after {
     inset: 0 -4px;
     cursor: col-resize;
   }
-  .split:not(.row) > .divider.live::after {
+  .split:not(.row) > .divider::after {
     cursor: row-resize;
   }
-  .divider.live:hover,
-  .divider.live.on,
-  .divider.live:focus-visible {
+  .divider:hover,
+  .divider.on,
+  .divider:focus-visible {
     background: var(--focus);
     outline: none;
   }
-  .divider.live.snap,
-  .divider.live:global(.snapmate) {
+  .divider.snap,
+  .divider:global(.snapmate) {
     background: var(--focus);
     box-shadow: 0 0 0 1px var(--focus);
   }

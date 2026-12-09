@@ -274,7 +274,7 @@ export function edgeModule(root: Node, id: ModuleId, zone: Exclude<Zone, "center
   if (isStack(rest) && !rest.stack.length) return fresh;
   const split = zone === "left" || zone === "right" ? "row" : "column";
   const before = zone === "left" || zone === "top";
-  const share = split === "row" ? 0.3 : 0.35;
+  const share = !isStack(rest) && rest.split === split ? 1 / (rest.children.length + 1) : 0.5;
   return normalize({ split, sizes: before ? [share, 1 - share] : [1 - share, share], children: before ? [fresh, rest] : [rest, fresh] });
 }
 

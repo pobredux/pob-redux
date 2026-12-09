@@ -67,8 +67,8 @@ Items, or single sections of a tab, such as the Overview gear panel next to one 
 changes a page. The sidebar stays on the left unless the page holds the whole sidebar. Each game keeps its own pages.
 
 - **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
-  shown pages and Ctrl+Tab cycles them. Right-click a page for **Add view** (opens the picker and puts
-  the choice along the page's right edge), **Rename**, **Move left**, **Move right**, **Hide page**,
+  shown pages and Ctrl+Tab cycles them. Drag a page along the title bar to reorder it. Right-click a page for **Add view** (opens the picker and puts
+  the choice along the page's right edge, with an equal share of the width), **Rename**, **Move left**, **Move right**, **Hide page**,
   **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Open in new
   window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
   Appearance > **Pages** turns each page on or off. While editing, double-click a page to rename it.
@@ -82,12 +82,17 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   an empty page. While editing, each group of views shows a strip of view tabs. Drag a view's tab
   onto the middle of another group to stack it there, or onto an edge to put it beside, above or
   below. The x on a view's tab removes it from the page, and + opens a picker: tabs on the left, then
-  **Whole tab** and that tab's sections on the right, with a search field for both. Drag the line
-  between two groups to resize them; arrow keys move a focused line. A dragged line snaps to
-  halves, thirds and the lines of other groups; holding Ctrl (Cmd on macOS) during the drag reverses
-  this, and Settings > Appearance > **Snap dividers** turns snapping off by default. A view or section appears at most
-  once on a page (the picker ticks the ones already there) but can be on several pages. Outside editing, a group with more than one view keeps its strip to
-  switch between them.
+  **Whole tab** and that tab's sections on the right, with a search field for both. A view or section
+  appears at most once on a page (the picker ticks the ones already there) but can be on several
+  pages. Outside editing, a group with more than one view keeps its strip to switch between them.
+- **Resizing**: drag the line between two groups to resize them, in or out of editing; arrow keys
+  move a focused line. A dragged line snaps to halves, thirds and the lines of other groups; holding
+  Ctrl (Cmd on macOS) during the drag reverses this, and Settings > Appearance > **Snap dividers**
+  turns snapping off by default.
+- **Narrow groups**: when a page holds more views than the window has room for, the groups shrink to
+  fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
+  is hidden that way. Hold the middle mouse button and drag to pan it, or hold Shift and turn the
+  wheel.
 - **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
   **Config sets** and **Custom Modifiers**; Optimize's Review, Gear, Skills and Tree columns; and the

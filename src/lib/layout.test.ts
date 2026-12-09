@@ -103,6 +103,14 @@ describe("edgeModule", () => {
     assert.ok(!("stack" in root) && root.split === "row");
     assert.deepEqual(root.children[0], start);
     assert.deepEqual(root.children[1], { stack: ["view.notes"], active: 0 });
+    assert.deepEqual(root.sizes, [0.5, 0.5]);
+  });
+
+  test("gives the new module an equal share of a split that runs the same way", () => {
+    const start: Node = { split: "row", sizes: [0.75, 0.25], children: [tree, { stack: ["view.items"], active: 0 }] };
+    const root = edgeModule(start, "view.notes", "right");
+    assert.ok(!("stack" in root) && root.children.length === 3);
+    assert.deepEqual(root.sizes.map((s) => Math.round(s * 1000) / 1000), [0.5, 0.167, 0.333]);
   });
 
   test("moves a module that is already on the page instead of copying it", () => {

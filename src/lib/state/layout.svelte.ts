@@ -328,6 +328,15 @@ class LayoutStore {
     this.commit({ ...this.data, pages });
   }
 
+  moveTo(id: string, onto: string) {
+    const pages = [...this.data.pages];
+    const from = pages.findIndex((p) => p.id === id);
+    const to = pages.findIndex((p) => p.id === onto);
+    if (from < 0 || to < 0 || from === to) return;
+    pages.splice(to, 0, pages.splice(from, 1)[0]);
+    this.commit({ ...this.data, pages });
+  }
+
   canReset(page: Page) {
     if (!page.preset) return false;
     const preset = presetPage(page.preset);

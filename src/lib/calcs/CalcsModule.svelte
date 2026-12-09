@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { scrollHint } from "$lib/scroll-hint";
+  import { sideHint } from "$lib/side-hint";
   import { build } from "$lib/state/build.svelte";
   import CalcBreakdownWindows from "$lib/components/CalcBreakdownWindows.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -25,12 +26,14 @@
     <div class="effects scroll-hint" {@attach scrollHint}><CalcEffects /></div>
   </div>
 {:else}
-  <div class="sec scroll-hint" {@attach scrollHint}>
-    {#if sec && sectionHasContent(sec)}
-      <CalcCardBody {sec} />
-    {:else if data.loaded}
-      <p class="empty">{m.layout_section_empty()}</p>
-    {/if}
+  <div class="secwrap side-hint">
+    <div class="sec scroll-hint" {@attach scrollHint} {@attach sideHint}>
+      {#if sec && sectionHasContent(sec)}
+        <CalcCardBody {sec} />
+      {:else if data.loaded}
+        <p class="empty">{m.layout_section_empty()}</p>
+      {/if}
+    </div>
   </div>
   <CalcBreakdownWindows bind:this={ui.breakdowns} revision={build.rev} onpinnedchange={(keys) => (ui.pinnedKeys = keys)} />
 {/if}
@@ -48,6 +51,13 @@
     min-height: 0;
     overflow-y: auto;
     padding: 10px 12px 0;
+  }
+  .secwrap {
+    --side-fade-bg: var(--bg-1);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
   .sec {
     flex: 1;
