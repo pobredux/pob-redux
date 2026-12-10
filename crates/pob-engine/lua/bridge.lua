@@ -10591,7 +10591,7 @@ do
 				if spec.treeVersion == latestTreeVersion then
 					current[title] = true
 				elseif listed then
-					found[#found + 1] = { name = label, listed = true, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
+					found[#found + 1] = { name = label, title = title, listed = true, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
 				elseif not seen[title] then
 					seen[title] = true
 					found[#found + 1] = { name = title, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
@@ -10640,6 +10640,10 @@ do
 		local exists = false
 		for _, n in ipairs(M.get_loadouts().loadouts) do
 			if n == name then exists = true break end
+		end
+		-- An older tree's loadout listed under PoB's "[3.29] Title" still answers to the bare title corpus stages recorded.
+		for _, lo in ipairs(shouldExist and not exists and oldTreeLoadouts() or {}) do
+			if lo.title == name then exists = true break end
 		end
 		if shouldExist and not exists then error("unknown loadout " .. name, 0) end
 		if not shouldExist and exists then error("a loadout named " .. name .. " already exists", 0) end
