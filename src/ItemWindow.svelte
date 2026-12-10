@@ -14,6 +14,8 @@
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
+  import { isMac } from "$lib/keys";
+  import { windowFrame } from "$lib/state/window-frame.svelte";
   import { m } from "$lib/paraglide/messages";
 
   const win = getCurrentWindow();
@@ -68,7 +70,7 @@
 </script>
 
 <div class="win">
-  <header class="bar" data-tauri-drag-region>
+  <header class="bar" class:lights={windowFrame.lights} data-tauri-drag-region>
     <LogoMark class="mark" />
     <span class="name" data-tauri-drag-region>{m.item_window_title()}</span>
     {#if build.info}<span class="build" data-tauri-drag-region>{build.info.name}</span>{/if}
@@ -76,12 +78,14 @@
     <button class="wc" title={m.item_window_dock_title()} aria-label={m.item_window_dock()} onclick={dock}>
       <Icon name="arrow-square-in" size={15} />
     </button>
-    <button class="wc" aria-label={m.titlebar_minimize()} onclick={() => win.minimize()}>
-      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1" /></svg>
-    </button>
-    <button class="wc close" aria-label={m.common_close()} onclick={() => invoke("item_window_close")}>
-      <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" stroke-width="1.1" /></svg>
-    </button>
+    {#if !isMac}
+      <button class="wc" aria-label={m.titlebar_minimize()} onclick={() => win.minimize()}>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5.5h10" stroke="currentColor" stroke-width="1" /></svg>
+      </button>
+      <button class="wc close" aria-label={m.common_close()} onclick={() => invoke("item_window_close")}>
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M0.5 0.5l9 9M9.5 0.5l-9 9" stroke="currentColor" stroke-width="1.1" /></svg>
+      </button>
+    {/if}
   </header>
   {#if ready && build.info && itemId != null}
     {#if missing}
@@ -127,6 +131,9 @@
     border-bottom: 1px solid var(--line-0);
     -webkit-app-region: drag;
     user-select: none;
+  }
+  .bar.lights {
+    padding-left: 78px;
   }
   .bar :global(.mark) {
     align-self: center;

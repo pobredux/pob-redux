@@ -3,7 +3,7 @@
 
 use std::borrow::Cow;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use rmcp::model::{
@@ -155,6 +155,7 @@ pub struct McpState {
     token: Mutex<Option<String>>,
     error: Mutex<Option<String>>,
     calls: Arc<AtomicU64>,
+    confirm: AtomicBool,
 }
 
 impl McpState {
@@ -165,6 +166,7 @@ impl McpState {
             token: Mutex::new(None),
             error: Mutex::new(None),
             calls: Arc::new(AtomicU64::new(0)),
+            confirm: AtomicBool::new(true),
         }
     }
 
@@ -301,6 +303,11 @@ pub async fn start_with_handle(app: &AppHandle, port: u16) -> Result<McpStatus, 
 }
 
 #[tauri::command]
+pub fn mcp_set_confirm(state: State<'_, AppState>, confirm: bool) {
+    state.mcp.confirm.store(confirm, Ordering::Relaxed);
+}
+
+#[tauri::command]
 pub fn mcp_stop(app: AppHandle, state: State<'_, AppState>) -> McpStatus {
     state.mcp.stop();
     *state.mcp.error.lock().unwrap() = None;
@@ -426,7 +433,7 @@ impl ServerHandler for PobMcp {
         let def = defs(self.ctx.game()).into_iter().find(|d| d.name == name);
 
         if let Some(def) = def.as_ref().filter(|d| d.destructive) {
-            if supports_confirm(&context) {
+            if supports_confirm(&context) && self.ctx.app.state::<AppState>().mcp.confirm.load(Ordering::Relaxed) {
                 match request.input_responses.as_ref().and_then(|r| r.get(CONFIRM_KEY)) {
                     None => return Ok(CallToolResponse::InputRequired(confirm_request(def))),
                     Some(answer) if !confirmed(answer) => {

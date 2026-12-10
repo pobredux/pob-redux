@@ -112,6 +112,17 @@ export function listBuilds(): Promise<BuildEntry[]> {
   return invoke<BuildEntry[]>("list_builds");
 }
 
+export interface BuildDetail {
+  main_skill?: string;
+  skills: string[];
+  uniques: string[];
+  notables: string[];
+}
+
+export function indexBuilds(): Promise<Record<string, BuildDetail>> {
+  return invoke<Record<string, BuildDetail>>("index_builds");
+}
+
 /** Sets the current game's builds folder, or restores the default with null. Returns the folder now in use. */
 export function setBuildsDir(dir: string | null): Promise<string> {
   return invoke<string>("set_builds_dir", { dir });
@@ -274,6 +285,42 @@ export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Prom
   return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
+export type GpuMode = "auto" | "on" | "shm" | "off";
+
+export interface GraphicsOptions {
+  cpu_paint: boolean;
+  timer: boolean;
+  x11: boolean;
+}
+
+export interface GpuStatus {
+  mode: GpuMode;
+  options: GraphicsOptions;
+  auto_on: boolean;
+  active: boolean;
+  forced: boolean;
+  trial: boolean;
+  restart: boolean;
+  wayland: boolean;
+}
+
+/** Null outside Linux, where the webview always draws on the GPU. */
+export function gpuStatus(): Promise<GpuStatus | null> {
+  return invoke<GpuStatus | null>("gpu_status");
+}
+
+export function graphicsInfo(): Promise<[string, string][]> {
+  return invoke<[string, string][]>("graphics_info");
+}
+
+export function setGraphics(mode: GpuMode, options: GraphicsOptions): Promise<GpuStatus> {
+  return invoke<GpuStatus>("set_graphics", { mode, options });
+}
+
+export function endGpuTrial(keep: boolean): Promise<GpuStatus> {
+  return invoke<GpuStatus>("end_gpu_trial", { keep });
+}
+
 /** Opens an http(s) link in the user's browser. */
 export function openUrl(url: string): Promise<void> {
   return invoke<void>("open_link", { url });
@@ -296,6 +343,7 @@ export interface GameCharacter {
   league?: string;
   level: number;
   current?: boolean;
+  deleted?: boolean;
 }
 
 export interface GggAccount {
@@ -680,6 +728,10 @@ export function renameBuild(path: string, newName: string): Promise<string> {
   return invoke<string>("rename_build", { path, newName });
 }
 
+export function duplicateBuild(path: string, newName: string): Promise<string> {
+  return invoke<string>("duplicate_build", { path, newName });
+}
+
 export function moveBuild(path: string, folder: string): Promise<string> {
   return invoke<string>("move_build", { path, folder });
 }
@@ -766,6 +818,7 @@ export interface BuildInfo {
   treeVersion: string;
   rev: number;
   unsaved: boolean;
+  findingsRev: number;
   title: string;
   points: Points;
   targetVersion: string;
@@ -784,9 +837,11 @@ export interface SidebarRow {
   actor: "player" | "minion" | null;
 }
 
+export type BreakdownLink = { row: number; col: string; itemId?: number; slot?: string | null; nodeId?: number };
+
 export type BreakdownSection =
   | { type: "text"; size: number; lines: string[] }
-  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[] }
+  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[]; links?: BreakdownLink[] }
   | { type: "radius"; radius: number };
 
 export interface CalcCell {
@@ -815,6 +870,7 @@ export interface CalcSubSection {
 export interface CalcSection {
   index: number;
   id: string;
+  label: string | null;
   group: number | null;
   colour: string | null;
   enabled: boolean;
@@ -1277,10 +1333,12 @@ export interface BuildSummary {
 }
 
 export interface SanityFinding {
+  id: string;
   severity: "high" | "medium" | "low";
   area: string;
   message: string;
   fix: string | null;
+  ignored: boolean;
 }
 
 export interface SanityCheck {
@@ -1288,6 +1346,7 @@ export interface SanityCheck {
   high: number;
   medium: number;
   low: number;
+  ignored: number;
 }
 
 export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
@@ -2052,6 +2111,16 @@ export interface TimelessResult {
   desired: { id: string; name: string; order: number }[];
 }
 
+export interface TimelessSetup {
+  jewelType: number | null;
+  conqueror: number | null;
+  socket: number | null;
+  socketFilter: boolean;
+  socketFilterDistance: number;
+  socketAllocate: boolean;
+  wanted: TimelessWant[];
+}
+
 export interface CompareBuild {
   index: number;
   label: string;
@@ -2546,6 +2615,11 @@ export const engine = {
   timelessSearchResult: (limit?: number) => call<TimelessResult>("timeless_search_result", { limit }),
   timelessTradeUrl: (p: { jewelType: number; seeds: number[]; conqueror?: number; devotion?: number[]; league?: string; realm?: string; status?: string }) =>
     call<{ url: string; seeds: number; jewelType: number }>("timeless_trade_url", p),
+  timelessSetup: () => call<TimelessSetup>("timeless_setup"),
+  timelessSetupSave: (p: Omit<TimelessSetup, "jewelType" | "conqueror" | "socket"> & { jewelType: number; conqueror: number; socket: number }) =>
+    call<{ changed: boolean }>("timeless_setup_save", p),
+  timelessAddSeed: (p: { jewelType: number; conqueror: number; seed: number; weight: number; socket: number; equip: boolean; itemId?: number }) =>
+    call<{ itemId: number; name: string; added: boolean; socketed: boolean; allocated: boolean }>("timeless_add_seed", p),
   nodeTattoos: (node: number, legacy?: boolean) => call<NodeTattoos>("node_tattoos", { node, legacy }),
   setNodeTattoo: (node: number, p: { tattoo?: string; remove?: boolean; legacy?: boolean }) => call<NodeTattoos>("set_node_tattoo", { node, ...p }),
   itemCrucible: (itemId: number) => call<ItemCrucible>("item_crucible", { itemId }),
@@ -2575,6 +2649,8 @@ export const engine = {
   // Deterministic build tools (no assistant needed)
   buildSummary: () => call<BuildSummary>("build_summary"),
   sanityCheck: () => call<SanityCheck>("sanity_check"),
+  ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
+  restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),

@@ -28,7 +28,8 @@ export function artPath(map: ArtMap, item: ArtItem, supportGem = false): string 
     : item.baseName;
   const unique = item.rarity === "UNIQUE" || item.rarity === "RELIC";
   const candidates: [Record<string, string>, string | null | undefined][] = [];
-  if (unique) candidates.push([map.uniques, item.name], [map.uniques, item.name?.replace(/^Foulborn\s+/, "")]);
+  // A timeless seed added from the search is titled "<name> <seed>; <weight>; <socket>", as PoB titles it.
+  if (unique) candidates.push([map.uniques, item.name], [map.uniques, item.name?.replace(/^Foulborn\s+/, "")], [map.uniques, item.name?.replace(/\s+\d+;.*$/, "")]);
   candidates.push([map.bases, baseName], [map.bases, baseName?.replace(/\s+\([^)]*\)$/, "")]);
   for (const [table, name] of candidates) {
     const path = lookup(table, name);

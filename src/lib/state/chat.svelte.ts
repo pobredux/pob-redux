@@ -34,6 +34,8 @@ import { writeTextFile } from "$lib/engine.svelte";
 import { stripPobText } from "$lib/pobtext";
 import { build, type ViewId } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
+import { layout } from "$lib/state/layout.svelte";
+import { parseId, viewOf, visible, type ModuleId } from "$lib/layout";
 
 const TAB_NAMES: Record<ViewId, string> = {
   import: "Builds",
@@ -49,6 +51,23 @@ const TAB_NAMES: Record<ViewId, string> = {
   compare: "Compare",
 };
 import { gems } from "$lib/state/gems.svelte";
+
+function moduleName(id: ModuleId) {
+  const view = viewOf(id);
+  const { owner, section } = parseId(id);
+  if (owner === "view") return view ? TAB_NAMES[view] : section;
+  return view ? `${TAB_NAMES[view]} section ${section}` : `sidebar card ${section}`;
+}
+
+function openPlace() {
+  const settings = appOptions.open ? ", with Settings open" : "";
+  const page = layout.on && build.view !== "import" ? layout.page : null;
+  if (!page) return `Open tab: ${TAB_NAMES[build.view]}${settings}`;
+  const name = layout.title(page);
+  if (layout.fallback) return `Open tab: ${TAB_NAMES[layout.fallback]}, shown in place of the custom page "${name}"${settings}`;
+  const views = visible(page.root).map(moduleName);
+  return `Open page: "${name}" (custom layout, showing ${views.join(", ") || "no views"}; focused: ${TAB_NAMES[build.view]})${settings}`;
+}
 
 const KEY = "pob-redux:chat";
 const WINDOW_KEY = "pob-redux:assistant-window";
@@ -1172,7 +1191,7 @@ class ChatStore {
   private async context(): Promise<string> {
     if (IS_ASSISTANT_WINDOW) await build.mirror().catch(() => {});
     // The popped-out window cannot see which tab the main window shows.
-    const tab = IS_ASSISTANT_WINDOW ? "" : `Open tab: ${TAB_NAMES[build.view]}${appOptions.open ? ", with Settings open" : ""}`;
+    const tab = IS_ASSISTANT_WINDOW ? "" : openPlace();
     if (!build.loaded) return ["No build is open. Ask the user to load one, or use the tools to inspect once it is.", tab].filter(Boolean).join("\n");
     const info = build.info;
     const rows = (build.sidebar?.rows ?? [])

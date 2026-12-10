@@ -3,9 +3,10 @@
   import TitleBar from "$lib/components/TitleBar.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
-  import DownloadToast from "$lib/components/DownloadToast.svelte";
+  import AppToast from "$lib/components/AppToast.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import ViewHost from "$lib/components/ViewHost.svelte";
+  import PageHost from "$lib/components/PageHost.svelte";
   import SettingsView from "$lib/views/SettingsView.svelte";
   import ConfirmModal from "$lib/components/ConfirmModal.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
@@ -19,13 +20,17 @@
   import { prefetchArt } from "$lib/item-art";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { dialogLayer } from "$lib/state/dialog-layer.svelte";
+  import { layout } from "$lib/state/layout.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
+  import { gpu } from "$lib/state/gpu.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { overlays } from "$lib/state/overlays.svelte";
-  import { followOtherWindows, tabs } from "$lib/state/tabs.svelte";
+  import { followOtherWindows, sidebarWindow, tabs } from "$lib/state/tabs.svelte";
+  import { modules, SIDEBAR_PANEL } from "$lib/layout";
   import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
 
@@ -54,12 +59,30 @@
   $effect(() => {
     if (!app.ready || restored) return;
     restored = true;
-    untrack(() => tabs.restore());
+    untrack(() => {
+      if (layout.on) tabs.dockAll();
+      else tabs.restore();
+      sidebarWindow.restore();
+    });
   });
+
+  const pageHasSidebar = $derived(
+    layout.on && !appOptions.open && build.view !== "import" && !layout.fallback && !!layout.page && modules(layout.page.root).includes(SIDEBAR_PANEL),
+  );
 
   $effect(() => {
     const onBuilds = build.view === "import";
     untrack(() => ui.setSidebarAutoCollapsed(onBuilds));
+  });
+
+  $effect(() => {
+    const g = game.current;
+    untrack(() => void layout.load(g));
+  });
+
+  $effect(() => {
+    const view = build.view;
+    untrack(() => layout.follow(view));
   });
 
   onMount(() => {
@@ -80,8 +103,10 @@
     itemWindow.init();
     overlays.init();
     tabs.init();
+    layout.init();
     const following = followOtherWindows();
     void app.boot();
+    void gpu.init();
     void handsfree.init();
     return () => {
       window.removeEventListener("keydown", onKey);
@@ -95,7 +120,7 @@
   <TitleBar />
   <UpdateBanner />
   <div class="body">
-    {#if !ui.sidebarCollapsed}<Sidebar />{/if}
+    {#if !ui.sidebarCollapsed && !sidebarWindow.open && !pageHasSidebar}<Sidebar />{/if}
     <main class="view">
       {#if appOptions.open}
         <SettingsView />
@@ -119,14 +144,17 @@
             </div>
           </div>
         </div>
+      {:else if layout.on && build.view !== "import"}
+        <PageHost page={layout.page} fallback={layout.fallback} />
       {:else}
         <ViewHost view={build.view} {paths} />
       {/if}
+      <div class="dialogs" {@attach dialogLayer.attach}></div>
     </main>
     {#if chat.open && !chat.poppedOut && !appOptions.open && status?.state === "ready"}<ChatPanel />{/if}
   </div>
   <StatusBar {status} {paths} />
-  <DownloadToast />
+  <AppToast />
   <ConfirmModal />
   <CommandPalette />
   {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}
@@ -172,6 +200,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
+    container-type: inline-size;
+  }
+  .dialogs {
+    display: contents;
   }
   .center {
     flex: 1;

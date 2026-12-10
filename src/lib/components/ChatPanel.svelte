@@ -1,6 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
-  import { shortcutKey } from "$lib/keys";
+  import { osKeys, shortcutKey } from "$lib/keys";
   import { onMount, tick } from "svelte";
   import { chat, DEFAULT_WIDTH, experimentDelta, lookupSite, MAX_WIDTH, MIN_WIDTH, type ToolTurn } from "$lib/state/chat.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -368,7 +368,7 @@
           <button class="icon" onclick={() => chat.popOut()} disabled={chat.busy} title={m.chat_pop_out_title()} aria-label={m.chat_pop_out()}>
             <Icon name="arrow-square-out" size={17} />
           </button>
-          <button class="icon close" onclick={() => chat.toggle()} title={m.chat_hide_title()} aria-label={m.chat_hide()}>
+          <button class="icon close" onclick={() => chat.toggle()} title={osKeys(m.chat_hide_title())} aria-label={m.chat_hide()}>
             <Icon name="x-square" size={17} />
           </button>
         {/if}

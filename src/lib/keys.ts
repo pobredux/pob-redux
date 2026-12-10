@@ -36,10 +36,21 @@ export function isTextField(target: EventTarget | null): boolean {
 export function keycaps(shortcut: string): string[] {
   return shortcut.split("+").map((k) => {
     if (k === "Mod") return isMac ? "⌘" : "Ctrl";
+    if (k === "Ctrl") return isMac ? "⌃" : "Ctrl";
     if (k === "Shift") return isMac ? "⇧" : "Shift";
     if (k === "Alt") return isMac ? "⌥" : "Alt";
     return k;
   });
+}
+
+export function shortcutLabel(shortcut: string): string {
+  return keycaps(shortcut).join(isMac ? "" : "+");
+}
+
+/** A translated text with its Ctrl shortcuts written for this platform: ⌘ on macOS. */
+export function osKeys(text: string): string {
+  if (!isMac) return text;
+  return text.replace(/\b(?:Ctrl|Strg)\+(Shift\+)?(Alt\+)?/g, (_, shift, alt) => `⌘${shift ? "⇧" : ""}${alt ? "⌥" : ""}`);
 }
 
 const ACCEL_CODE: Record<string, string> = {

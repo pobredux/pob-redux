@@ -159,6 +159,114 @@ pub fn write_report(app: &AppHandle, path: &str, facts: &[(&str, String)], secre
     std::fs::write(path, redact(&out, secrets)).map_err(|e| format!("{path}: {e}"))
 }
 
+#[cfg(target_os = "linux")]
+fn read_trimmed(path: impl AsRef<Path>) -> Option<String> {
+    std::fs::read_to_string(path).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
+}
+
+#[cfg(target_os = "linux")]
+fn keyed(text: &str, key: &str, sep: char) -> Option<String> {
+    text.lines()
+        .filter_map(|l| l.split_once(sep))
+        .find(|(k, _)| k.trim() == key)
+        .map(|(_, v)| v.trim().trim_matches('"').to_string())
+}
+
+#[cfg(target_os = "linux")]
+fn graphics_cards() -> String {
+    let mut cards: Vec<String> = std::fs::read_dir("/sys/class/drm")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| {
+            let name = e.file_name().to_string_lossy().to_string();
+            name.strip_prefix("card").is_some_and(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()))
+        })
+        .map(|e| {
+            let dev = e.path().join("device");
+            let id = |f: &str| read_trimmed(dev.join(f)).map(|v| v.trim_start_matches("0x").to_string()).unwrap_or_else(|| "?".into());
+            let driver = std::fs::read_link(dev.join("driver"))
+                .ok()
+                .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
+                .unwrap_or_else(|| "?".into());
+            let ids = format!("{}:{}", id("vendor"), id("device"));
+            if ids == "?:?" { driver } else { format!("{driver} {ids}") }
+        })
+        .collect();
+    cards.sort();
+    cards.dedup();
+    if let Some(version) = read_trimmed("/sys/module/nvidia/version") {
+        cards.push(format!("NVIDIA driver {version}"));
+    }
+    if cards.is_empty() {
+        "unknown".into()
+    } else {
+        cards.join(", ")
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn linux_facts(facts: &mut Vec<(&'static str, String)>) {
+    let env = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    let unknown = || String::from("unknown");
+    let package = if env("APPIMAGE").is_some() {
+        "AppImage"
+    } else if env("FLATPAK_ID").is_some() {
+        "Flatpak"
+    } else {
+        "system package"
+    };
+    let os = std::fs::read_to_string("/etc/os-release").ok().and_then(|t| keyed(&t, "PRETTY_NAME", '='));
+    let cpu = std::fs::read_to_string("/proc/cpuinfo").ok().and_then(|t| keyed(&t, "model name", ':'));
+    let memory = std::fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|t| keyed(&t, "MemTotal", ':'))
+        .and_then(|v| v.split_whitespace().next().and_then(|kb| kb.parse::<f64>().ok()))
+        .map(|kb| format!("{:.1} GB", kb / 1_048_576.0));
+    let session = format!("{} {}", env("XDG_SESSION_TYPE").unwrap_or_else(unknown), env("XDG_CURRENT_DESKTOP").unwrap_or_default());
+    facts.push(("Distribution", os.unwrap_or_else(unknown)));
+    facts.push(("Kernel", read_trimmed("/proc/sys/kernel/osrelease").unwrap_or_else(unknown)));
+    facts.push(("Package", package.into()));
+    facts.push(("Session", session.trim().to_string()));
+    facts.push(("Processor", cpu.unwrap_or_else(unknown)));
+    facts.push(("Memory", memory.unwrap_or_else(unknown)));
+    facts.push(("Graphics cards", graphics_cards()));
+}
+
+pub fn graphics_facts(app: &AppHandle) -> Vec<(&'static str, String)> {
+    let engine = if cfg!(windows) {
+        "WebView2"
+    } else if cfg!(target_os = "macos") {
+        "WKWebView"
+    } else {
+        "WebKitGTK"
+    };
+    let facts = vec![
+        ("Webview", format!("{engine} {}", tauri::webview_version().unwrap_or_else(|_| "unknown".into()))),
+        ("Processor threads", std::thread::available_parallelism().map(|n| n.to_string()).unwrap_or_else(|_| "unknown".into())),
+    ];
+    #[cfg(target_os = "linux")]
+    let facts = {
+        let mut facts = facts;
+        linux_facts(&mut facts);
+        facts.extend(crate::gpu::facts(app));
+        facts
+    };
+    #[cfg(not(target_os = "linux"))]
+    let _ = app;
+    facts
+}
+
+#[tauri::command]
+pub fn graphics_info(app: AppHandle) -> Vec<(&'static str, String)> {
+    let mut facts = vec![
+        ("Version", app.package_info().version.to_string()),
+        ("System", format!("{} {}", std::env::consts::OS, std::env::consts::ARCH)),
+    ];
+    facts.extend(graphics_facts(&app));
+    facts
+}
+
 #[cfg(test)]
 mod tests {
     use super::redact;

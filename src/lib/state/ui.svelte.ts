@@ -41,6 +41,10 @@ class UiStore {
   treeAscCentre = $state(true);
   treeGpu = $state(true);
   tabIcons = $state(false);
+  customLayout = $state(false);
+  snapDividers = $state(true);
+  /** Tabs left out of the tab bar when custom layout is off. */
+  hiddenTabs = $state<string[]>([]);
   squirePreview = $state(false);
   mercenaryPreview = $state(false);
   startEmpty = $state(false);
@@ -95,6 +99,9 @@ class UiStore {
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
+      if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
+      if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
+      if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.filter((v: unknown): v is string => typeof v === "string");
       if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
       if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
@@ -151,6 +158,27 @@ class UiStore {
 
   setTabIcons(always: boolean) {
     this.tabIcons = always;
+    this.save();
+  }
+
+  setCustomLayout(on: boolean) {
+    this.customLayout = on;
+    this.save();
+  }
+
+  setSnapDividers(on: boolean) {
+    this.snapDividers = on;
+    this.save();
+  }
+
+  setTabHidden(id: string, hidden: boolean) {
+    const rest = this.hiddenTabs.filter((t) => t !== id);
+    this.hiddenTabs = hidden ? [...rest, id] : rest;
+    this.save();
+  }
+
+  showAllTabs() {
+    this.hiddenTabs = [];
     this.save();
   }
 
@@ -282,6 +310,9 @@ class UiStore {
           treeAscCentre: this.treeAscCentre,
           treeGpu: this.treeGpu,
           tabIcons: this.tabIcons,
+          customLayout: this.customLayout,
+          snapDividers: this.snapDividers,
+          hiddenTabs: this.hiddenTabs,
           squirePreview: this.squirePreview,
           mercenaryPreview: this.mercenaryPreview,
           startEmpty: this.startEmpty,

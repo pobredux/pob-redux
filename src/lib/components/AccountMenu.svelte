@@ -3,33 +3,23 @@
   import { build } from "$lib/state/build.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import Spinner from "$lib/components/Spinner.svelte";
   import { m } from "$lib/paraglide/messages";
 
   let open = $state(false);
   let root = $state<HTMLDivElement | null>(null);
 
   const expiring = $derived(ggg.account !== null && ggg.daysLeft <= 1);
+  const handle = $derived.by(() => {
+    const name = ggg.account?.name ?? "";
+    const at = name.lastIndexOf("#");
+    return at > 0 ? { base: name.slice(0, at), tag: name.slice(at) } : { base: name, tag: "" };
+  });
 
   onMount(() => void ggg.sync());
-
-  async function signIn() {
-    open = true;
-    try {
-      if (await ggg.signIn()) open = false;
-    } catch (e) {
-      build.error = String(e);
-    }
-  }
 
   async function signOut() {
     open = false;
     await ggg.signOut().catch((e) => (build.error = String(e)));
-  }
-
-  function toggle() {
-    if (!ggg.account && !ggg.signingIn) void signIn();
-    else open = !open;
   }
 
   function outside(e: PointerEvent) {
@@ -39,50 +29,38 @@
 
 <svelte:window onpointerdown={outside} onkeydown={(e) => open && e.key === "Escape" && (open = false)} />
 
-<div class="account" bind:this={root}>
-  <button
-    class="trigger"
-    class:out={!ggg.account}
-    class:on={open}
-    aria-haspopup="dialog"
-    aria-expanded={open}
-    title={ggg.account ? m.ggg_account_title() : m.import_ggg_sign_in()}
-    onclick={toggle}
-  >
-    {#if ggg.signingIn}<Spinner size={11} />{:else}<span class="icon" class:warn={expiring}><Icon name="user" size={12} /></span>{/if}
-    <span class="label">{ggg.account?.name ?? m.titlebar_sign_in()}</span>
-  </button>
-  {#if open}
-    <div class="pop" role="dialog" aria-label={m.ggg_account_title()}>
-      <span class="dim small">{m.ggg_account_title()}</span>
-      {#if ggg.account}
-        <span class="aname">{ggg.account.name}</span>
-        {#if expiring}
-          <span class="small" style:color="var(--warn)">{m.ggg_reauth_soon()}</span>
-        {:else}
-          <span class="dim small">{m.ggg_reauth_days({ count: ggg.daysLeft })}</span>
-        {/if}
-        <div class="row">
-          <button class="btn sm" onclick={signOut}>{m.import_ggg_sign_out()}</button>
+{#if ggg.account}
+  <div class="account" bind:this={root}>
+    <button
+      class="trigger"
+      class:on={open}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-label={m.ggg_account_title()}
+      title={`${m.ggg_account_title()}\n${ggg.account.name}${expiring ? `\n${m.ggg_reauth_soon()}` : ""}`}
+      onclick={() => (open = !open)}
+    >
+      <Icon name="user" size={15} />
+      {#if expiring}<span class="dot"></span>{/if}
+    </button>
+    {#if open}
+      <div class="pop" role="dialog" aria-label={m.ggg_account_title()} data-tauri-drag-region="false">
+        <div class="who">
+          <span class="mono" aria-hidden="true"><Icon name="user" size={18} /></span>
+          <span class="aname">{handle.base}{#if handle.tag}<span class="tag num">{handle.tag}</span>{/if}</span>
+          <span class="service">{m.ggg_account_title()}</span>
+          <span class="renew" class:warn={expiring}>
+            <Icon name="clock" size={12} />
+            {expiring ? m.ggg_reauth_soon() : m.ggg_reauth_days({ count: ggg.daysLeft })}
+          </span>
         </div>
-      {:else if ggg.signingIn}
-        <span class="small">{m.import_ggg_waiting()}</span>
-        <div class="row">
-          {#if ggg.link}
-            <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>
-              {ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}
-            </button>
-          {/if}
-          <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
+        <div class="foot">
+          <button class="item" onclick={signOut}><Icon name="sign-out" size={14} />{m.import_ggg_sign_out()}</button>
         </div>
-      {:else}
-        <div class="row">
-          <button class="btn sm primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
-        </div>
-      {/if}
-    </div>
-  {/if}
-</div>
+      </div>
+    {/if}
+  </div>
+{/if}
 
 <style>
   .account {
@@ -91,67 +69,117 @@
     align-items: center;
   }
   .trigger {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 24px;
-    max-width: 160px;
-    padding: 0 8px;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-1);
-    background: var(--bg-1);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
     color: var(--fg-2);
-    font: inherit;
-    font-size: var(--fs-xs);
-    white-space: nowrap;
-  }
-  .trigger.out {
-    border-color: var(--line-2);
-    color: var(--fg-0);
+    cursor: var(--cursor-pointer, pointer);
+    transition: background-color 120ms ease, color 120ms ease;
   }
   .trigger:hover,
   .trigger.on {
     background: var(--bg-hover);
     color: var(--fg-0);
   }
-  .icon {
-    display: grid;
-    flex: none;
-  }
-  .icon.warn {
-    color: var(--warn);
-  }
-  .label {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .dot {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warn);
   }
   .pop {
     position: absolute;
     top: calc(100% + 6px);
     right: 0;
     z-index: 40;
-    width: 240px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    width: max-content;
+    min-width: 220px;
+    max-width: 300px;
     border: 1px solid var(--line-2);
     border-radius: var(--r-2);
     background: var(--bg-2);
     box-shadow: var(--shadow-pop);
   }
-  .small {
-    font-size: var(--fs-xs);
+  .who {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 16px 16px 12px;
+    text-align: center;
+  }
+  .mono {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    background: var(--bg-3);
+    color: var(--fg-1);
   }
   .aname {
-    color: var(--c-author);
+    color: var(--fg-0);
+    font-size: var(--fs-md);
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
-  .row {
+  .tag {
+    margin-left: 1px;
+    color: var(--fg-3);
+    font-weight: 400;
+  }
+  .service {
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
+  }
+  .renew {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
-    margin-top: 6px;
+    margin-top: 10px;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+  }
+  .renew.warn {
+    color: var(--warn);
+  }
+  .foot {
+    padding: 4px;
+    border-top: 1px solid var(--line-1);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-1);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .item:hover {
+    background: var(--bg-hover);
+    color: var(--fg-0);
+  }
+  .item:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
 </style>

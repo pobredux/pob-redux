@@ -1,3 +1,4 @@
+import { osKeys } from "$lib/keys";
 import { m } from "$lib/paraglide/messages";
 import * as english from "$lib/paraglide/messages/en.js";
 import { labelSlug, slotLabelKey, withoutColon } from "$lib/pob-label-slug";
@@ -93,7 +94,7 @@ function pobSentence(line: string): string | null {
   const tip = TIP_RE.exec(text);
   if (tip) {
     const on = tip[2] === "enable";
-    const out = tip[1] ? (on ? m.tt_tip_diff_on_items() : m.tt_tip_diff_off_items()) : on ? m.tt_tip_diff_on() : m.tt_tip_diff_off();
+    const out = osKeys(tip[1] ? (on ? m.tt_tip_diff_on_items() : m.tt_tip_diff_off_items()) : on ? m.tt_tip_diff_on() : m.tt_tip_diff_off());
     return codes + out + reset;
   }
   const head = HEADS[text.trim()];

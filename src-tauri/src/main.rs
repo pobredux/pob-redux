@@ -66,14 +66,7 @@ fn main() {
     #[cfg(target_os = "linux")]
     {
         preload_host_wayland();
-        // WebKitGTK's DMA-BUF path paints a black window from the AppImage's bundled WebKit and on NVIDIA's driver.
-        let dmabuf_breaks = std::env::var_os("APPIMAGE").is_some() || std::path::Path::new("/sys/module/nvidia").exists();
-        if dmabuf_breaks
-            && std::env::var_os("POB_REDUX_GPU").is_none()
-            && std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none()
-        {
-            std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-        }
+        pob_redux_lib::prepare_gpu();
     }
     pob_redux_lib::run()
 }

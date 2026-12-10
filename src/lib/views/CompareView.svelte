@@ -39,10 +39,11 @@
   let active = $state(0);
   const memoryScope = buildScope();
   let pane = $state<Pane>(recall<Pane>("compare:pane", memoryScope) ?? "summary");
-  let onlyDiff = $state(recall<boolean>("compare:onlyDiff", memoryScope) ?? true);
+  const ONLY_DIFF_KEY = "pob-redux:compare-only-diff";
+  let onlyDiff = $state(localStorage.getItem(ONLY_DIFF_KEY) !== "false");
+  $effect(() => localStorage.setItem(ONLY_DIFF_KEY, String(onlyDiff)));
   onDestroy(() => {
     remember("compare:pane", memoryScope, pane);
-    remember("compare:onlyDiff", memoryScope, onlyDiff);
   });
   let busy = $state(false);
   let note = $state("");

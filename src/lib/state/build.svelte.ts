@@ -141,27 +141,35 @@ class BuildStore {
     return !!this.blankAt && this.info?.generation === this.blankAt.generation && this.info.rev === this.blankAt.rev;
   }
 
-  private async autosave(saved?: SavedBuildFile) {
+  private async autosave(saved?: SavedBuildFile): Promise<boolean> {
     const info = this.info;
     if (!info || this.busy > 0) {
       this.scheduleAutosave();
-      return;
+      return !info;
     }
-    if (saved && (info.generation !== saved.generation || info.rev !== saved.rev || info.file !== saved.path)) return;
-    if (!saved && this.blankAt && info.generation === this.blankAt.generation && info.rev === this.blankAt.rev) return;
+    if (saved && (info.generation !== saved.generation || info.rev !== saved.rev || info.file !== saved.path)) return false;
+    if (!saved && this.blankAt && info.generation === this.blankAt.generation && info.rev === this.blankAt.rev) return true;
     const key = autosaveKey();
     try {
       const { xml, fileModified, unsaved } = saved?.snapshot ?? await engine.saveBuildXml();
-      if (info !== this.info || key !== autosaveKey() || this.busy > 0) return;
+      if (info !== this.info || key !== autosaveKey() || this.busy > 0) return false;
       const snapshot: Snapshot = { xml, name: info.name, file: info.file ?? null, fileModified, unsaved };
       const last = this.lastAutosave;
-      if (!saved && last && (Object.keys(snapshot) as (keyof Snapshot)[]).every((k) => last[k] === snapshot[k])) return;
+      if (!saved && last && (Object.keys(snapshot) as (keyof Snapshot)[]).every((k) => last[k] === snapshot[k])) return true;
       localStorage.setItem(key, JSON.stringify({ ...snapshot, at: Date.now() }));
       this.lastAutosave = snapshot;
       if (saved) clearTimeout(this.autosaveTimer);
+      return true;
     } catch {
       // engine busy or storage full; the next change retries
+      return false;
     }
+  }
+
+  /** Store the open build's snapshot now; false if it could not be stored. */
+  flushAutosave(): Promise<boolean> {
+    clearTimeout(this.autosaveTimer);
+    return this.autosave();
   }
 
   /**

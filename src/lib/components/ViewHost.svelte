@@ -12,32 +12,43 @@
   import ImportView from "$lib/views/ImportView.svelte";
   import type { AppPaths } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
+  import { provideModuleScope } from "$lib/state/module-scope.svelte";
 
   let { view, paths = null }: { view: ViewId; paths?: AppPaths | null } = $props();
+
+  const scope = provideModuleScope();
 </script>
 
-{#if view === "overview"}
-  <OverviewView />
-{:else if view === "tree"}
-  <TreeView />
-{:else if view === "skills"}
-  <SkillsView />
-{:else if view === "items"}
-  {#key build.info?.generation}
-    <ItemsView />
-  {/key}
-{:else if view === "calcs"}
-  <CalcsView />
-{:else if view === "config"}
-  <ConfigView />
-{:else if view === "notes"}
-  <NotesView />
-{:else if view === "party"}
-  <PartyView />
-{:else if view === "optimise"}
-  <OptimiseView />
-{:else if view === "compare"}
-  <CompareView />
-{:else}
-  <ImportView {paths} />
-{/if}
+<div class="module" {@attach scope.attach}>
+  {#if view === "overview"}
+    <OverviewView />
+  {:else if view === "tree"}
+    <TreeView />
+  {:else if view === "skills"}
+    <SkillsView />
+  {:else if view === "items"}
+    {#key build.info?.generation}
+      <ItemsView />
+    {/key}
+  {:else if view === "calcs"}
+    <CalcsView />
+  {:else if view === "config"}
+    <ConfigView />
+  {:else if view === "notes"}
+    <NotesView />
+  {:else if view === "party"}
+    <PartyView />
+  {:else if view === "optimise"}
+    <OptimiseView />
+  {:else if view === "compare"}
+    <CompareView />
+  {:else}
+    <ImportView {paths} />
+  {/if}
+</div>
+
+<style>
+  .module {
+    display: contents;
+  }
+</style>

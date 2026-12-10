@@ -531,7 +531,7 @@
   }
   @container panes (max-width: 720px) {
     .panes {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .list {
       border-right: 0;
@@ -563,9 +563,10 @@
   }
   .acts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    flex: none;
+    max-width: 100%;
   }
   .cmdrow {
     display: flex;
@@ -610,6 +611,7 @@
   }
   .mrow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 6px 12px;

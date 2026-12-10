@@ -2,8 +2,10 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
+  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
@@ -21,12 +23,15 @@
   import { stripPobText } from "$lib/pobtext";
   import { treeBlockedText } from "$lib/engine-text";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
+  import TreeSpeedReport from "$lib/components/TreeSpeedReport.svelte";
+  import { treeSpeed } from "$lib/state/tree-speed.svelte";
+  import { SPEED_STEPS, runSpeedTest, speedReport, webglRenderer, type SpeedResult, type SpeedRig } from "$lib/tree/speed";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import { classColours } from "$lib/class-colours";
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
-  import { modKey, shortcutKey } from "$lib/keys";
+  import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
   import { m } from "$lib/paraglide/messages";
   import { recipeArt } from "$lib/item-art";
@@ -880,7 +885,16 @@
     return left;
   }
 
+  let probe: { ms: number; frames: number } | null = null;
   function frame() {
+    if (!probe) return paint();
+    const t0 = performance.now();
+    paint();
+    probe.ms += performance.now() - t0;
+    probe.frames++;
+  }
+
+  function paint() {
     raf = 0;
     if (!dirty || !canvas || !model) return;
     dirty = false;
@@ -2122,15 +2136,17 @@
 
   function onWheel(e: WheelEvent) {
     e.preventDefault();
+    if (speedStep) return;
     if (e.altKey && game.isPoe2) {
       if (e.deltaY) setWeaponSet(Math.max(0, Math.min(2, wsMode + (e.deltaY < 0 ? 1 : -1))) as WeaponSetMode);
       return;
     }
     const rect = canvas!.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
+    zoomAround(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * 0.0015));
+  }
+
+  function zoomAround(sx: number, sy: number, factor: number) {
     const [wx, wy] = toWorld(sx, sy);
-    const factor = Math.exp(-e.deltaY * 0.0015);
     scale = snapScale(Math.min(1.2, Math.max(0.012, scale * factor)));
     cx = wx - (sx - w / 2) / scale;
     cy = wy - (sy - h / 2) / scale;
@@ -2146,6 +2162,7 @@
   }
 
   function onPointerDown(e: PointerEvent) {
+    if (speedStep) return;
     attrMenu = null;
     masteryMenu = null;
     tattooMenu = null;
@@ -2260,6 +2277,7 @@
   }
 
   function onPointerMove(e: PointerEvent) {
+    if (speedStep) return;
     if (drag) {
       const dx = e.clientX - drag.sx;
       const dy = e.clientY - drag.sy;
@@ -2275,15 +2293,17 @@
       }
       return;
     }
-    overCanvas = true;
     const rect = canvas!.getBoundingClientRect();
-    const sx = e.clientX - rect.left;
-    const sy = e.clientY - rect.top;
+    hoverAt(e.clientX - rect.left, e.clientY - rect.top);
+    if (index && altHeld) holdTip();
+  }
+
+  function hoverAt(sx: number, sy: number) {
+    overCanvas = true;
     mouse = { x: sx, y: sy };
     if (!index) return;
     const [wx, wy] = toWorld(sx, sy);
     setHover(index.nearest(wx, wy));
-    if (altHeld) holdTip();
   }
 
   async function extendTrace(n: TNode) {
@@ -2319,7 +2339,7 @@
   }
 
   async function onPointerUp(e: PointerEvent) {
-    if (!drag) return;
+    if (!drag || speedStep) return;
     const wasClick = !drag.moved;
     const button = drag.button;
     drag = null;
@@ -2379,6 +2399,10 @@
   }
 
   function onLeave() {
+    if (!speedStep) clearHover();
+  }
+
+  function clearHover() {
     overCanvas = false;
     setHover(null);
   }
@@ -2389,7 +2413,14 @@
     invalidate();
   }
 
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
+    if (speedStep) {
+      if (e.key === "Escape") speedAbort?.abort();
+      return;
+    }
     if (ascOpen) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
@@ -2410,6 +2441,83 @@
     else return;
     e.preventDefault();
   }
+
+  let speedStep = $state(0);
+  let speedDone = $state<{ result: SpeedResult; report: string; gpu: boolean } | null>(null);
+  let speedAbort: AbortController | null = null;
+  let speedBefore: { cx: number; cy: number; scale: number } | null = null;
+
+  function endSpeed() {
+    if (!speedBefore) return;
+    ({ cx, cy, scale } = speedBefore);
+    speedBefore = null;
+    probe = null;
+    drag = null;
+    zoomAt = null;
+    speedStep = 0;
+    clearHover();
+    invalidate();
+  }
+
+  async function runSpeed() {
+    if (speedStep || !model || !canvas) return;
+    const M = model;
+    let base = { cx, cy, scale };
+    const rig: SpeedRig = {
+      size: () => ({ w, h, dpr, scale: base.scale }),
+      home() {
+        drag = null;
+        zoomAt = null;
+        focusClass();
+        base = { cx, cy, scale };
+      },
+      panTo(dx, dy) {
+        // A moving drag is what puts tile work on its short budget and holds the jewel rings still.
+        drag ??= { sx: 0, sy: 0, cx0: base.cx, cy0: base.cy, moved: true, button: 0 };
+        cx = base.cx - dx / scale;
+        cy = base.cy - dy / scale;
+        invalidate();
+      },
+      zoomTo: (sx, sy, target) => zoomAround(sx, sy, target / scale),
+      step: zoomBy,
+      hoverAt,
+      leave: clearHover,
+      settled: () => !raf && !dirty && !zooming,
+      drawn: () => ({ ms: probe?.ms ?? 0, frames: probe?.frames ?? 0 }),
+    };
+    const abort = new AbortController();
+    speedAbort = abort;
+    speedBefore = base;
+    speedDone = null;
+    probe = { ms: 0, frames: 0 };
+    clearFocus();
+    speedStep = 1;
+    try {
+      const [result, info] = await Promise.all([runSpeedTest(rig, abort.signal, (step) => (speedStep = step)), graphicsInfo().catch(() => [] as [string, string][])]);
+      const drawing = glActive ? "GPU (WebGL2)" : ui.treeGpu ? "tiles (WebGL2 unavailable)" : "tiles (GPU setting off)";
+      const facts: [string, string][] = [
+        ...info,
+        ["Game", game.current],
+        ["Tree", `${M.version}, ${M.nodes.size} nodes`],
+        ["Tree drawing", drawing],
+        ["WebGL renderer", webglRenderer()],
+        ["Canvas", `${canvas.width} x ${canvas.height}, scale ${dpr}`],
+      ];
+      speedDone = { result, report: speedReport(result, facts), gpu: glActive };
+    } catch (e) {
+      if (!abort.signal.aborted) console.warn("tree speed test failed", e);
+    } finally {
+      speedAbort = null;
+      endSpeed();
+    }
+  }
+
+  $effect(() => {
+    if (!treeSpeed.pending || !model || !w || !scope.owns()) return;
+    untrack(() => {
+      if (treeSpeed.claim()) void runSpeed();
+    });
+  });
 
   async function exportUrl() {
     const r = await build.run(() => engine.exportTreeUrl(), { sync: false });
@@ -2640,6 +2748,8 @@
     window.addEventListener("keyup", onAlt);
     window.addEventListener("blur", onBlur);
     return () => {
+      speedAbort?.abort();
+      endSpeed();
       if (model && !resumeCamera) remember("tree:camera", buildScope(), { version: loadedVersion, spec: activeSpec?.index, cx, cy, scale } satisfies TreeCamera);
       ro.disconnect();
       window.removeEventListener("keydown", onKey);
@@ -2745,14 +2855,14 @@
       <button class="btn sm ghost" onclick={currentAsc ? focusAscendancy : openAscPicker} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
-      <button class="btn sm ghost icon" onclick={() => build.undo()} title={m.tree_undo_title()} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
-      <button class="btn sm ghost icon" onclick={() => build.redo()} title={m.tree_redo_title()} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={() => build.undo()} title={osKeys(m.tree_undo_title())} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={() => build.redo()} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
       <MoreMenu label={m.tree_link_menu()} icon="link" items={linkMenu} />
       {#if game.isPoe1}
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       {/if}
       <span class="vr"></span>
-      <button class="btn sm ghost" class:on={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={m.tree_stat_diff_title()}>
+      <button class="btn sm ghost" class:on={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
       <button class="btn sm" class:on={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
@@ -2818,7 +2928,13 @@
       <div class="wsbadge" class:set2={wsMode === 2}>{m.tree_weapon_set_badge({ set: wsMode === 1 ? "I" : "II" })}</div>
     {/if}
 
-    {#if powerOn && powerBusy}
+    {#if speedStep}
+      <div class="scanning" role="status">
+        <span>{m.tree_speed_running()}</span>
+        <span class="num">{speedStep}/{SPEED_STEPS}</span>
+        <div class="scan-track"><div class="scan-fill" style:width="{(speedStep / SPEED_STEPS) * 100}%"></div></div>
+      </div>
+    {:else if powerOn && powerBusy}
       <div class="scanning" role="status">
         <span>{m.tree_scoring_nodes()}</span>
         <span class="num">{powerProgress}%</span>
@@ -2944,23 +3060,29 @@
       </div>
     {/if}
 
-    {#if timelessOpen}
-      <TimelessSearch onclose={() => (timelessOpen = false)} />
-    {/if}
+    <DialogPortal>
+      {#if timelessOpen}
+        <TimelessSearch onclose={() => (timelessOpen = false)} />
+      {/if}
 
-    {#if classConfirm}
-      <div class="modal">
-        <div class="panel dialog">
-          <div class="label">{m.tree_class_change()}</div>
-          <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
-          <div class="actions">
-            <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
-            <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
-            <button class="btn ghost" onclick={() => (classConfirm = null)}>{m.common_cancel()}</button>
+      {#if speedDone}
+        <TreeSpeedReport result={speedDone.result} report={speedDone.report} gpu={speedDone.gpu} onclose={() => (speedDone = null)} />
+      {/if}
+
+      {#if classConfirm}
+        <div class="modal">
+          <div class="panel dialog">
+            <div class="label">{m.tree_class_change()}</div>
+            <p>{m.tree_class_change_body({ ascendancy: gameLocale.className(classConfirm.ascendClassName ?? classConfirm.className), className: gameLocale.className(classConfirm.className) })}</p>
+            <div class="actions">
+              <button class="btn" onclick={() => confirmClass("connect")}>{m.tree_connect_path()}</button>
+              <button class="btn primary" onclick={() => confirmClass("reset")}>{m.tree_reset_and_switch()}</button>
+              <button class="btn ghost" onclick={() => (classConfirm = null)}>{m.common_cancel()}</button>
+            </div>
           </div>
         </div>
-      </div>
-    {/if}
+      {/if}
+    </DialogPortal>
   
     {#if hover && !attrMenu && !masteryMenu}
       {@const ov = overrides[String(hover.id)]}

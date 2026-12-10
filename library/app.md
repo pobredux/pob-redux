@@ -3,30 +3,38 @@
 How the app the user is in works: where each feature is, what the buttons are called, and the
 shortcuts. Read this for any question about the app itself. PoB Redux runs Path of Building's
 calculations, but its layout, menus and buttons differ from the original Path of Building, so never
-describe the original's interface as this app's. Each message says which tab is open.
+describe the original's interface as this app's. Each message says which tab or page is open.
 
 Labels below are the English ones. The user may run the app in another language. "Ctrl" is Cmd on
 macOS.
 
 ## Window layout
 
-- **Title bar**, left to right: the sidebar toggle (Ctrl+B), the **Game** dropdown (POE1 or POE2;
-  switching restarts the engine and asks first if the build has unsaved changes), the tabs,
-  **Search** (Ctrl+K), the Path of Exile account button, the **Settings** gear (Ctrl+,), and the
-  window buttons. The account button reads **Sign in** until you sign in with Path of Exile
-  (finishes in the browser; the button's menu offers **Copy link** and **Cancel** meanwhile), then
-  shows the account name. Clicking it then shows how many days are left before you must sign in
-  again, and **Sign out**.
+- **Title bar**, left to right: the PoB Redux logo and name (clicking it also opens the Builds
+  page; a narrow window hides the name first), the sidebar toggle (Ctrl+B) at the sidebar's edge,
+  **Builds** (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
+  while that page is open, and a narrow window shows only the icon), the tabs, **Search** (Ctrl+K; only its magnifier
+  icon when the window is narrow), the Path of Exile account button, the **Settings** gear
+  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
+  account button appears only once you are signed in with Path of Exile; signing in happens where
+  it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
+  dot when sign-in expires within a day. Clicking it shows the account name, how many days are
+  left before you must sign in again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
-  build** (also in Search; asks first if there are unsaved changes, then opens the Builds tab with
+  build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
-  order" restores them. Hover a stat for its breakdown; click to pin the breakdown. The sidebar
-  collapses automatically on the Builds tab and restores on other tabs unless it was already
-  collapsed.
+  order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
+  stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
+  breakdown after a short pause. The sidebar
+  collapses automatically on the Builds page and restores on the tabs unless it was already
+  collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
+  or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
+  window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
+  puts it back, and it reopens on the next start if it was open.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
@@ -34,11 +42,16 @@ macOS.
 
 ## Tabs
 
-All tabs exist in both games. Everything except Builds is disabled until a build is open.
-Ctrl+1 to Ctrl+9 open Builds, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
-Overview and Compare have no shortcut. Ctrl+Tab cycles tabs.
+All tabs exist in both games. They are disabled until a build is open. Builds is a page, not a
+tab: open it with **Builds** before the tabs, Ctrl+O or Search.
+Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
+Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
 
-Any tab except Builds can move to its own window: drag it out of the title bar and drop it, or
+Right-click a tab for **Hide tab**, and **Show hidden tabs** to bring them all back; Settings >
+Appearance > **Tabs** turns each one on or off. A hidden tab still opens from links, Search and its
+Ctrl shortcut, shows in the bar while it is open, and is skipped by Ctrl+Tab.
+
+Any tab can move to its own window: drag it out of the title bar and drop it, or
 right-click it and choose **Open in new window**. The window shows only that tab, without the
 sidebar, and stays in step with every other window. Its tab in the main window shows a small arrow;
 clicking it brings the window forward, and right-click offers **Show window** and **Dock in the main
@@ -46,12 +59,69 @@ window**. The window's dock button (or closing it) puts the tab back. Torn-off w
 they were on the next start. In a torn-off window Ctrl+S saves and Ctrl+Z and Ctrl+Y undo and redo
 the tree.
 
+### Custom layout
+
+Settings > Appearance > **Custom layout**, or right-click a tab and choose **Use custom layout**,
+replaces the tabs with pages. A page shows one or more views side by side, such as Tree next to
+Items, or single sections of a tab, such as the Overview gear panel next to one Calcs section. It starts with one page per tab, each holding that tab's view, so nothing moves until the user
+changes a page. The sidebar stays on the left unless the page holds the whole sidebar. Each game keeps its own pages.
+
+- **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
+  shown pages and Ctrl+Tab cycles them. Drag a page along the title bar to reorder it. Right-click a page for **Add view** (opens the picker and puts
+  the choice along the page's right edge, with an equal share of the width), **Rename**, **Move left**, **Move right**, **Hide page**,
+  **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Open in new
+  window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
+  Appearance > **Pages** turns each page on or off. While editing, double-click a page to rename it.
+- **Right-click menu**: right-click a group of views (its strip of view tabs, any empty part of it,
+  or anywhere in it while editing) for **Add view here…** (stacks it in the group), **Add view to
+  the right…**, **Add view below…**, **Remove <view> from the page** and **Arrange this page** or
+  **Done arranging**. This works outside editing too. Views with their own right-click, such as the
+  tree canvas, keep it, and selected or editable text keeps the normal menu. On an empty page,
+  right-click for **Add view**.
+- **Editing**: the pencil after the pages starts editing. **Done** ends it, and **+** (New page) adds
+  an empty page. While editing, each group of views shows a strip of view tabs. Drag a view's tab
+  onto the middle of another group to stack it there, or onto an edge to put it beside, above or
+  below. The x on a view's tab removes it from the page, and + opens a picker: tabs on the left, then
+  **Whole tab** and that tab's sections on the right, with a search field for both. A view or section
+  appears at most once on a page (the picker ticks the ones already there) but can be on several
+  pages. Outside editing, a group with more than one view keeps its strip to switch between them.
+- **Resizing**: drag the line between two groups to resize them, in or out of editing; arrow keys
+  move a focused line. A dragged line snaps to halves, thirds and the lines of other groups; holding
+  Ctrl (Cmd on macOS) during the drag reverses this, and Settings > Appearance > **Snap dividers**
+  turns snapping off by default.
+- **Narrow groups**: when a page holds more views than the window has room for, the groups shrink to
+  fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
+  is hidden that way, and a thin scrollbar along its bottom can be dragged. Hold the middle mouse
+  button and drag to pan it, or hold Shift and turn the wheel.
+- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
+  Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
+  **Config sets** and **Custom Modifiers**; Optimize's Review, Gear, Skills and Tree columns; and the
+  sidebar's stat cards (Minion, Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc,
+  Full DPS, Warnings, Not counted), plus **Whole sidebar** (build name, loadout, main skill and every
+  card). A page that holds the whole sidebar hides the left one. A section shows the same data as its tab, and changes made in it
+  (a config option, the Calcs skill) apply to the build. Hovering a stat in a sidebar card opens its
+  breakdown beside the group, and a click pins it. A section with nothing for the open build says so.
+- **Views not on the page**: when something opens a view that the page does not hold (Search, the
+  assistant, a link), another page that holds it opens. If no page holds it, the page area shows that
+  view alone with **Back**, which returns to the page.
+- **Windows**: a whole page can move to its own window: drag its tab out of the title bar, or choose
+  **Open in new window**. That window has its own pencil and **Done**. The last page in the main
+  window cannot move out. Single tabs do not tear off while the custom layout is on; turning it on
+  docks them.
+- **Reset pages** (Settings > Appearance, next to the switch) returns every page to the default tabs
+  and removes added pages.
+
 ### Builds
 
 - Header: **My builds** and **Community** switch the page between your own files and builds other
-  players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
-  (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
+  players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
+  passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
   (Class, Ascendancy, Level, then **Start**).
+- **PoE 1** and **PoE 2** at the top of the left column, in both views, switch the game. Switching
+  restarts the engine, stays on the Builds page and lists that game's builds, characters and
+  community builds. Each game keeps its own open build: the other game's last build reopens, and
+  switching back reopens this one with any unsaved changes. Search also has "Switch to Path of
+  Exile 1" (or 2).
 - The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
   double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
@@ -110,14 +180,24 @@ the tree.
   delete when empty; right-click for the same plus show in folder); the icons in its heading are new folder, show in folder (its tooltip shows
   the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
   **All .build files**, the game's own planner files, with show in folder, choose folder and
-  reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
-- Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
-  build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
-  to folder and delete. A folder lists its subfolders first, with a build count: click one to
+  reset icons. "Filter": class, ascendancy and main skill dropdowns, which list only what the
+  builds here use, and an x that clears them.
+- Search: every word typed must match. A word matches the build name, its folder, class,
+  ascendancy or main skill, a skill gem in the build, a unique it wears (including socketed unique
+  jewels) or an allocated notable or keystone. A number matches the level exactly. When a word
+  matched something the row does not show, the row names it ("Unique Headhunter").
+- Middle: the builds in the chosen entry, with **Clear filters**. The columns are Build, Main
+  skill, Level, Folder (in All builds and Recently opened), Opened (when this app last opened the
+  file) and Modified; click a column heading to sort by it, and again to reverse it. The app
+  remembers the sort. Narrow windows hide Opened, then Folder, then Main skill. Click a
+  build to see it on the right; double-click or Enter opens it. The **⋯** button at the end of a
+  row opens the same menu as a right-click. A folder lists its subfolders first, with a build count: click one to
   expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
   Expanded folders are remembered. While a filter is on, only folders with matches show, already
   expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
-  Right-click a build for Open build, Show in folder, Rename, Move to folder and Delete.
+  Right-click a build for Open build, Show in folder, Rename, Move to folder, Duplicate (makes
+  "name copy" in the same folder and asks for a new name) and Delete. Right-click a Build Planner
+  file for Open as a new build, Show in folder, Rename and Set author.
   Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
   folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
   unsaved changes, with **Restore**, until another build is edited. Build
@@ -128,12 +208,13 @@ the tree.
   the open build" with checkboxes for the passive tree and jewels and for items and skills, then
   **Update**.
 - Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
-  file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
+  file, **Open build**, **Rename**, **Move to folder**, **Duplicate**, **Show in folder** and **Delete**. A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
   **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
-  to the game's Build Planner. **Show** under "Current build" returns to it.
+  to the game's Build Planner. **Show** under "Current build" returns to it. With no build open and
+  none selected, the pane shows only "Select a build to see its details."
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
@@ -147,15 +228,18 @@ the tree.
 
 The top section shows the ascendancy's art behind the character name, the level and class line
 (click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
-headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
-chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
+headline DPS and effective HP. Under them, four short lists: speed, crit chance, crit multiplier and hit
+chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance;
+armour, evasion, life regen, energy shield regen and mana regen (armour, evasion and ES regen only when above 0).
 Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
 shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
 The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
-health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
+health lists problems with an "Open <tab>" link to the tab that fixes them. Hover a problem for **Ignore**
+to hide it for this build; it is saved in the build file and shows again if it gets worse. Ignored
+problems collect under "<n> ignored" at the bottom of the panel, where **Show again** brings one back. Click a panel's header to collapse or expand it; the
 app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
 "Reset layout" restores the panel order.
 
@@ -170,7 +254,14 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
-  passives, **Search**, then copy or trade the best seeds).
+  passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
+  the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
+  more, Shift-click for a run; **Clear selection** drops the picks. **Trade** searches the picked
+  seeds, or the top 10 when none are picked, and picks them; pressed again it reads **Trade next**
+  and searches the same number of seeds that follow. **Add** on a result row, or a double-click on it, adds
+  that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
+  socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
+  that jewel back in the socket, so you can switch between seeds on the tree.
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
@@ -184,6 +275,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   center".
 - The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
   GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
+- If the tree feels slow: Settings, Build and tree, **Tree speed test**, **Run** (or "Test tree
+  speed" in the command palette). A build must be open. The tree pans, zooms and hovers by itself
+  for about 15 seconds (Esc stops it), then a dialog shows frames per second for each and **Copy
+  report**, which copies the numbers with the system and graphics details for a bug report.
 
 ### Skills
 
@@ -241,7 +336,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 Every calculation PoB makes, in collapsible cards grouped under Offence, Defence and Other, with
 search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). Hover a value for its
-breakdown; click to pin it.
+breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
+an item or passive name in the source column for its tooltip; click it to open the item on Items
+or the passive on the tree.
 
 ### Config
 
@@ -267,7 +364,8 @@ items), with its value.
 
 ### Optimize
 
-- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
+- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts. **Ignore**
+  works here as in Overview's Build health, and the counts leave ignored findings out.
 - The right pane is split into **Gear**, **Skills** and **Tree** tabs.
 - **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
 - **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.
@@ -286,14 +384,24 @@ jewel socket row shows where that socket sits on your tree.
 ## Settings (Ctrl+,)
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
-  starts empty, and the Builds tab still offers the last build under Unsaved session), and **Links
+  starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
+  (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic turns
+  it off on NVIDIA's driver and in the AppImage, where the window can stay black, and "On, copied
+  frames" is the one to try there; "Paint pages on the CPU"; "Fixed 60 fps frame timing"; and, on a
+  Wayland desktop, "Run through XWayland"; these are things to try one at a time when the app or the
+  tree is slow, with the tree speed test to compare; a change applies after a restart, and the group
+  offers **Restart**, as does a toast at the bottom right once you leave that page; the next start
+  asks "Keep these graphics settings?" and switches back by itself after 20 seconds without an
+  answer, so a black window recovers), and **Links
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
   the app").
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
   Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
-  Ctrl+0 resets it), and "Always show tabs as icons".
+  Ctrl+0 resets it), "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
+  the custom layout is on), and **Custom layout** (pages of views side by side, with **Reset pages**,
+  then **Snap dividers** while it is on; see Custom layout under Tabs).
 - **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
   passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
   (thousands and decimal separators), and **Defaults** (default gem quality, default level for new
@@ -315,7 +423,8 @@ jewel socket row shows where that socket sits on your tree.
   and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
   (the base URL, usually ending in /v1) before it lists models.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
-  for connecting a client.
+  for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
+  the open build or delete part of it ask first; a client may still ask on its own.
 - **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
@@ -370,4 +479,5 @@ voice is downloaded, or a speech server address is set.
 
 - Dropping a build file onto the window does nothing. Open files with **Open file…**, or open an
   .xml with PoB Redux from the file manager.
-- There is no GPU setting. On Linux, `POB_REDUX_GPU=1` turns WebKit's DMA-BUF renderer back on.
+- On Windows and macOS the window always draws on the GPU; only Linux has the GPU setting.
+  `POB_REDUX_GPU=1` or `WEBKIT_DISABLE_DMABUF_RENDERER` in the environment overrides it.

@@ -14,7 +14,7 @@ export interface GameStatus {
 
 export const GAMES: Game[] = ["poe1", "poe2"];
 export const GAME_LABEL: Record<Game, string> = { poe1: "Path of Exile 1", poe2: "Path of Exile 2" };
-export const GAME_SHORT: Record<Game, string> = { poe1: "POE1", poe2: "POE2" };
+export const GAME_SHORT: Record<Game, string> = { poe1: "PoE 1", poe2: "PoE 2" };
 
 /**
  * Which game the session is on. Each game runs its own Path of Building in
@@ -49,9 +49,8 @@ class GameStore {
       if (this.firstRun) this.apply(await invoke<GameStatus>("set_game", { game: g }));
       return true;
     }
-    // On the first run nothing the user did is at stake: the app booted PoE2
-    // and reopened its last snapshot on its own.
-    if (build.info?.unsaved && !this.firstRun) {
+    // Each game keeps its own snapshot, which reopens on switching back; on the first run nothing the user did is at stake.
+    if (build.info?.unsaved && !this.firstRun && !(await build.flushAutosave())) {
       const ok = await confirm.ask({
         title: m.game_switch_title(),
         message: m.game_switch_message({ game: GAME_LABEL[g] }),
@@ -60,12 +59,13 @@ class GameStore {
       });
       if (!ok) return false;
     }
+    const stay = build.view === "import";
     this.switching = true;
     this.error = null;
     try {
       this.apply(await invoke<GameStatus>("set_game", { game: g }));
       build.reset();
-      await app.boot();
+      await app.boot(stay);
       // Torn-off tabs reload for the other game once its engine is up.
       void emit("game:changed").catch(() => {});
       return true;
