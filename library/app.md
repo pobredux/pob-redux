@@ -480,7 +480,8 @@ while it listens the box shows a live waveform, a timer and **Cancel** (Esc). Wi
 "Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
 is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
-voice is downloaded, or a speech server address is set.
+voice is downloaded, or a speech server address is set. If reading aloud fails, the reason shows under the
+conversation until it is closed or the next answer is read.
 
 ## Trade
 

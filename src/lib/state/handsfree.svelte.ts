@@ -127,6 +127,7 @@ class HandsFree {
   error = $state<string | null>(null);
   setup = $state<SetupEvent[]>([]);
   speaking = $state(false);
+  readError = $state<string | null>(null);
   switching = $state(false);
   private started = false;
 
@@ -278,12 +279,14 @@ class HandsFree {
     const text = speakable(markdown, !server);
     if (!text || !this.canSpeak) return;
     this.error = null;
+    this.readError = null;
     this.speaking = true;
     try {
       if (server) await invoke("tts_speak_server", { text, server: this.server });
       else await invoke("tts_speak", { text, voice: this.voiceId });
     } catch (e) {
       this.error = String(e);
+      this.readError = String(e);
     } finally {
       this.speaking = false;
     }

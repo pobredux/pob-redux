@@ -430,13 +430,19 @@ fn speech_request(model: &str, input: &str, reference: Option<&str>, reference_t
     body
 }
 
+fn server_error(body: &[u8]) -> String {
+    let v: serde_json::Value = serde_json::from_slice(body).unwrap_or_default();
+    let text = v["error"]["message"].as_str().or(v["error"].as_str()).or(v["detail"].as_str()).or(v["message"].as_str());
+    let text = text.map(str::to_string).unwrap_or_else(|| String::from_utf8_lossy(body).into_owned());
+    text.trim().chars().take(300).collect()
+}
+
 async fn fetch_speech(client: &reqwest::Client, url: &str, body: &serde_json::Value) -> Result<(Vec<f32>, u32), String> {
     let res = client.post(url).json(body).send().await.map_err(|e| format!("The speech server could not be reached: {e}"))?;
     let status = res.status();
     let bytes = res.bytes().await.map_err(|e| format!("The speech server stopped answering: {e}"))?;
     if !status.is_success() {
-        let detail: String = String::from_utf8_lossy(&bytes).chars().take(300).collect();
-        return Err(format!("The speech server returned {status}: {detail}"));
+        return Err(format!("The speech server returned {status}: {}", server_error(&bytes)));
     }
     wav_samples(&bytes)
 }
@@ -561,6 +567,14 @@ mod tests {
         assert_eq!(clone["ref_audio"], "data:audio/wav;base64,UklGRg==");
         assert_eq!(clone["reference_audio"], "UklGRg==");
         assert_eq!(clone["ref_text"], "Bir iki.");
+    }
+
+    #[test]
+    fn server_errors_read_plainly() {
+        let llama = br#"{"error":{"message":"unknown model: \"openbmb/VoxCPM2\", expected \"voxcpm\"","type":"invalid_request_error"}}"#;
+        assert_eq!(server_error(llama), r#"unknown model: "openbmb/VoxCPM2", expected "voxcpm""#);
+        assert_eq!(server_error(br#"{"detail":"Not Found"}"#), "Not Found");
+        assert_eq!(server_error(b"Bad Gateway\n"), "Bad Gateway");
     }
 
     #[test]

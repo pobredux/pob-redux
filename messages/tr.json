@@ -1788,6 +1788,7 @@
   "chat_open_provider_settings": "Asistanı ayarla",
   "chat_edit_resend": "Düzenleyip yeniden gönderin. Sonraki yanıtlar silinir.",
   "chat_copy_reply": "Bu yanıtı kopyala",
+  "chat_read_aloud_failed": "Yanıt sesli okunamadı: {error}",
   "chat_copy_failed": "Kopyalanamadı: {error}",
   "chat_builtin_tools": "Yerleşik araçlar ({count})",
   "chat_tool_read": "okur",
