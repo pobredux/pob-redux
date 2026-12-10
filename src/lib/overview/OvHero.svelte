@@ -251,9 +251,9 @@
       </div>
     </div>
     {#if draft}
-      <button class="btn sm done" onclick={finishEdit}><Icon name="check" size={12} />{m.ov_stats_done()}</button>
+      <button class="btn sm corner" onclick={finishEdit}><Icon name="check" size={12} />{m.ov_stats_done()}</button>
     {:else}
-      <button class="edit" title={m.ov_stats_edit()} aria-label={m.ov_stats_edit()} onclick={startEdit}><Icon name="sliders-horizontal" size={14} /></button>
+      <button class="btn sm corner" onclick={startEdit}><Icon name="sliders-horizontal" size={12} />{m.ov_stats_edit()}</button>
     {/if}
   </div>
   {#if ascOpen}<CharacterDialog mode="ascendancy" onclose={() => (ascOpen = false)} />{/if}
@@ -383,33 +383,10 @@
   .skilllink:hover {
     border-color: color-mix(in oklab, var(--c-gem) 60%, transparent);
   }
-  .edit,
-  .done {
+  .corner {
     position: absolute;
     top: 12px;
     right: 14px;
-  }
-  .edit {
-    appearance: none;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid transparent;
-    border-radius: var(--r-2);
-    background: none;
-    color: var(--fg-2);
-    cursor: var(--cursor-pointer, pointer);
-  }
-  .edit:hover {
-    background: var(--bg-hover);
-    color: var(--fg-0);
-  }
-  .done {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
   }
   .kv.ledger.editing {
     position: relative;

@@ -253,8 +253,8 @@ headline DPS and effective HP. Under them, four short lists: speed, crit chance,
 chance; life, energy shield, mana, spirit (PoE2), and Rage (current / maximum), Darkness or Runic Ward when the build has them;
 fire, cold, lightning and chaos resistance; armour, evasion, life regen, energy shield regen and mana regen (armour,
 evasion and ES regen only when above 0). When the main skill is a minion skill, the headline DPS falls back to the
-minion's DPS and the first list shows the minion's speed, crit and hit chance. The sliders button at the top right
-(**Choose stats**) edits the four lists: remove a stat with its x, drag it by its name to reorder or move it to another
+minion's DPS and the first list shows the minion's speed, crit and hit chance. **Choose stats** at the top right
+edits the four lists: remove a stat with its x, drag it by its name to reorder or move it to another
 list (Alt+arrow keys with the name focused), **Add stat** picks from PoB's sidebar stats that this build has (at most six
 per list), **Reset** returns a list to the default, and **Done** ends editing. A picked stat shows even at 0. The choice
 is saved in the build file and travels with its share code; PoB itself drops it if the build is saved there.
