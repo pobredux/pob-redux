@@ -86,6 +86,7 @@
   $effect(() => {
     void chat.turns;
     void chat.busy;
+    void handsfree.readError;
     if (stuck && scroller) scroller.scrollTop = scroller.scrollHeight;
   });
 
