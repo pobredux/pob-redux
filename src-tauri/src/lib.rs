@@ -1534,6 +1534,7 @@ pub fn run() {
             ai::ai_base_set,
             ai::ai_models,
             ai::ai_warm_model,
+            ai::ai_unload_model,
             ai::ai_chat_stream,
             agent::agent_open,
             agent::agent_send,

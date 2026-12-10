@@ -388,6 +388,9 @@ class ChatStore {
   warmNote = $state("");
   warmDetail = $state("");
   private warmSeq = 0;
+  /** The Ollama model the last warm-up loaded, kept by Ollama for 30 minutes. */
+  private warmed: { provider: string; model: string } | null = null;
+  private warmAbort: AbortController | null = null;
   private warming: Promise<void> | null = null;
   private lastRequestAt = 0;
 
@@ -501,6 +504,9 @@ class ChatStore {
     const seq = ++this.warmSeq;
     this.warm = "loading";
     this.warmNote = m.chat_warm_loading({ model: this.model });
+    const abort = new AbortController();
+    this.warmAbort = abort;
+    this.warmed = { provider: this.provider, model: this.model };
     try {
       const ms = await invoke<number>("ai_warm_model", { provider: this.provider, model: this.model });
       if (seq !== this.warmSeq) return;
@@ -516,6 +522,7 @@ class ChatStore {
         maxOutputTokens: 1,
         instructions: { role: "system", content: instructions },
         messages: [{ role: "user", content: "Ready?" }],
+        abortSignal: abort.signal,
       });
       for await (const _ of result.fullStream) {
         // drain
@@ -532,6 +539,17 @@ class ChatStore {
       this.lastErrorDetail = describeError(e);
       console.error("assistant warm-up failed", e);
     }
+  }
+
+  /** A warmed Ollama model stays loaded for 30 minutes, so unload it when the assistant moves on. */
+  private releaseWarm() {
+    const w = this.warmed;
+    if (!w || (w.provider === this.provider && w.model === this.model)) return;
+    this.warmed = null;
+    this.warmSeq++;
+    this.warmAbort?.abort();
+    this.warmAbort = null;
+    invoke("ai_unload_model", { provider: w.provider, model: w.model }).catch(() => {});
   }
 
   /**
@@ -926,6 +944,7 @@ class ChatStore {
     this.model = id;
     this.persist();
     this.configureAgent();
+    this.releaseWarm();
     void this.warmUp();
   }
 
@@ -1045,6 +1064,7 @@ class ChatStore {
     this.provider = id;
     this.persist();
     await this.refreshModels();
+    this.releaseWarm();
     void this.warmUp();
   }
 

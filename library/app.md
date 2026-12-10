@@ -452,7 +452,8 @@ jewel socket row shows where that socket sits on your tree.
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
   Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says
-  to unset it and restart the app.
+  to unset it and restart the app. Ollama on this computer loads the chosen model ahead of the first
+  question and keeps it for 30 minutes; picking another provider or model lets it go again.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
   the open build or delete part of it ask first; a client may still ask on its own.
