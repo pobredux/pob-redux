@@ -410,7 +410,18 @@ fn effort_capable(id: &str) -> bool {
 /// Returns the load time in milliseconds.
 #[tauri::command]
 pub async fn ai_warm_model(app: AppHandle, provider: String, model: String) -> Result<u64, String> {
-    let p = find(&provider)?;
+    ollama_keep(&app, &provider, &model, serde_json::json!("30m")).await
+}
+
+#[tauri::command]
+pub async fn ai_unload_model(app: AppHandle, provider: String, model: String) -> Result<(), String> {
+    ollama_keep(&app, &provider, &model, serde_json::json!(0)).await.map(|_| ())
+}
+
+/// Ollama's `/api/generate` with no prompt loads `model` for `keep_alive`; 0 unloads it.
+async fn ollama_keep(app: &AppHandle, provider: &str, model: &str, keep_alive: serde_json::Value) -> Result<u64, String> {
+    let app = app.clone();
+    let p = find(provider)?;
     // The native API lives beside the OpenAI-compatible one, without /v1.
     let base = require_base(&app, p)?;
     let root = base.trim_end_matches('/').trim_end_matches("/v1").to_string();
@@ -422,7 +433,7 @@ pub async fn ai_warm_model(app: AppHandle, provider: String, model: String) -> R
     let req = client
         .post(format!("{root}/api/generate"))
         .header("content-type", "application/json")
-        .body(serde_json::json!({ "model": model, "keep_alive": "30m" }).to_string());
+        .body(serde_json::json!({ "model": model, "keep_alive": keep_alive }).to_string());
     let res = with_key(&app, p, req)
         .send()
         .await
