@@ -277,8 +277,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
   ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
-  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**
-  (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  level box with **auto**; points used; the search box (Enter jumps); three view icons: centre on the
+  class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
+  **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
   nodes menu (u cycles it): **All nodes**, **Fade unallocated** or **Hide unallocated**. It hides or fades
   the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
@@ -328,9 +329,11 @@ the gem table, with each gem's icon. For Raise Spectre (and Companion in PoE2) t
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder
-("Add a gem…") has a **DPS** button that scores each support for the selected skill. It lists the
-supports that can apply to the group's skill first, then active gems (for meta gems and gem swaps),
-then supports that cannot apply; an empty group lists active gems first. A group granted by an item
+("Add a gem…") lists every gem that matches, with a **Valid only** toggle (on by default) that hides
+supports that cannot apply to the group's skill, and a **DPS** button that scores each support for
+the selected skill. The toolbar's support filters (support type, legacy gems) also apply to it. It
+lists the supports that can apply to the group's skill first, then active gems (for meta gems and
+gem swaps), then supports that cannot apply; an empty group lists active gems first. A group granted by an item
 or a passive lists supports only. The search matches names and tags ("support", "fire") and takes
 PoB's tag filters: `:support:fire` keeps gems with both tags, `:-aura` drops a tag, and `:active`,
 `:int`, `:str`, `:dex`, `:aoe` are short forms. In PoE1 a row

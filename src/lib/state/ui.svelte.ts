@@ -43,6 +43,7 @@ class UiStore {
   treeAscCentre = $state(true);
   treeGpu = $state(true);
   treeUnalloc = $state<TreeUnalloc>("show");
+  gemValidOnly = $state(true);
   tabIcons = $state(false);
   customLayout = $state(false);
   snapDividers = $state(true);
@@ -102,6 +103,7 @@ class UiStore {
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
       if ((TREE_UNALLOC as readonly string[]).includes(saved.treeUnalloc)) this.treeUnalloc = saved.treeUnalloc;
+      if (typeof saved.gemValidOnly === "boolean") this.gemValidOnly = saved.gemValidOnly;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
@@ -152,6 +154,11 @@ class UiStore {
 
   setTreeUnalloc(mode: TreeUnalloc) {
     this.treeUnalloc = mode;
+    this.save();
+  }
+
+  setGemValidOnly(on: boolean) {
+    this.gemValidOnly = on;
     this.save();
   }
 
@@ -319,6 +326,7 @@ class UiStore {
           treeAscCentre: this.treeAscCentre,
           treeGpu: this.treeGpu,
           treeUnalloc: this.treeUnalloc,
+          gemValidOnly: this.gemValidOnly,
           tabIcons: this.tabIcons,
           customLayout: this.customLayout,
           snapDividers: this.snapDividers,

@@ -4110,6 +4110,22 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+-- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
+function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
+	local ge = gemData.grantedEffect
+	if ge.legacy and not tab.showLegacyGems then return false end
+	local show = tab.showSupportGemTypes or "ALL"
+	if legacyOnly or not ge.support or show == "ALL" then return true end
+	local special
+	if IS_POE2 then
+		special = ge.isLineage == true
+	else
+		special = (ge.legacy and ge.plusVersionOf) or (gemData.tagString or ""):match("Exceptional") ~= nil
+	end
+	if show == "NORMAL" then return not special end
+	return special and true or false
+end
+
 gemUtil.tagAliases = { active = "grants_active_skill", int = "intelligence", str = "strength", dex = "dexterity", aoe = "area" }
 
 --- PoB's gem search syntax: "name:tag:-tag", where a tag filter keeps (or with "-" drops) gems carrying that tag.
@@ -4626,17 +4642,19 @@ M.gem_search = function(p)
 			offered = ge and gemData.mercenary and (not ge.support or isValueInArray(mercSupports, gemData.grantedEffectId) ~= nil)
 		else
 			offered = ge and not ge.hidden and (ge.support or not (ge.fromItem or ge.fromTree or granted))
+				and gemUtil.passesTypeFilter(gemData, build.skillsTab, p.imbued and not IS_POE2)
 		end
 		if offered then
 			local match = gemUtil.queryMatches(gemData, term, filters)
 			local support = ge.support == true
-			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData)) then
+			local valid = true
+			if match and support and activeSkill then
+				local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
+				valid = (ok and s) and true or false
+			end
+			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData))
+				and (valid or not p.validOnly) then
 				total = total + 1
-				local valid = true
-				if support and activeSkill then
-					local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
-					valid = (ok and s) and true or false
-				end
 				local row = {
 					gemId = gemId,
 					name = gemData.name or gemId,

@@ -2917,10 +2917,10 @@
         {#if !search}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
-      <button class="btn sm ghost" onclick={focusClass} title={m.tree_class_title()}>{m.tree_class()}</button>
-      <button class="btn sm ghost" onclick={currentAsc ? focusAscendancy : openAscPicker} title={currentAsc ? m.tree_ascendancy_title() : m.tree_ascendancy_none()}>{m.tree_ascendancy()}</button>
-      <span class="vr"></span>
+      <button class="btn sm ghost icon" onclick={focusClass} title={m.tree_class_title()} aria-label={m.tree_center_class()}><Icon name="crosshair-simple" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={focusAscendancy} disabled={!currentAsc} title={currentAsc ? m.tree_ascendancy_title() : m.tree_center_asc_none()} aria-label={m.tree_center_asc()}><Icon name="crown-simple" size={14} /></button>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
+      <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={() => build.undo()} title={osKeys(m.tree_undo_title())} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
       <button class="btn sm ghost icon" onclick={() => build.redo()} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
       <MoreMenu label={m.tree_link_menu()} icon="link" items={linkMenu} />
