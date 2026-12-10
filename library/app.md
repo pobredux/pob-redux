@@ -440,7 +440,8 @@ jewel socket row shows where that socket sits on your tree.
   English voice with a voice picker, or **Speech server**, a text-to-speech server the user runs,
   such as VoxCPM2 with vLLM-Omni or llama.cpp-omni, for answers in other languages. A speech server
   has an address and model name, an optional voice sample WAV with its transcript so every answer
-  uses one voice, and a test button. With a speech server, answers are sent to that address).
+  uses one voice, and a test button. With a speech server, answers are sent to that address.
+  **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch).
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
   show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,

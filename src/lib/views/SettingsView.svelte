@@ -168,6 +168,9 @@
   const languageName = (tag: string) => languageNames?.of(tag);
   let wakeSetupOpen = $state(false);
 
+  const SPEEDS = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
+  const speedLabel = (s: number) => (s === 1 ? m.tts_speed_normal() : `${new Intl.NumberFormat(locale.current).format(s)}×`);
+
   async function pickReference() {
     const path = await openDialog({ multiple: false, directory: false, filters: [{ name: "WAV", extensions: ["wav"] }] });
     if (typeof path === "string") handsfree.setServer({ reference: path });
@@ -770,6 +773,17 @@
             <select class="select voicepick" value={handsfree.engine} aria-label={m.tts_engine()} onchange={(e) => handsfree.setEngine((e.target as HTMLSelectElement).value as "phonon" | "server")}>
               <option value="phonon">{m.tts_engine_phonon()}</option>
               <option value="server">{m.tts_engine_server()}</option>
+            </select>
+          </div>
+          <div class="opt">
+            <span>
+              {m.tts_speed()}
+              <span class="hint">{m.tts_speed_hint()}</span>
+            </span>
+            <select class="select voicepick" value={String(handsfree.speed)} aria-label={m.tts_speed()} onchange={(e) => handsfree.setSpeed(Number((e.target as HTMLSelectElement).value))}>
+              {#each SPEEDS as s (s)}
+                <option value={String(s)}>{speedLabel(s)}</option>
+              {/each}
             </select>
           </div>
           {#if handsfree.engine === "server"}

@@ -19,6 +19,8 @@ use sha2::{Digest, Sha256};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
+use crate::stretch::Stretcher;
+
 const MODEL_BASE: &str = "https://huggingface.co/gradium/phonon-31m-en/resolve/8f7a37c94a4c58b04c8287300c53f11d2e208eae";
 const VOICE_BASE: &str = "https://huggingface.co/gradium/phonon-voices/resolve/0ee17205f254b5abc43b266c8a0f215565c352f7";
 
@@ -260,7 +262,7 @@ fn open_output(queue: Queue) -> Result<(cpal::Stream, u32), String> {
     Ok((stream, rate))
 }
 
-fn speak(app: &AppHandle, text: &str, voice: &str, id: u64) -> Result<(), String> {
+fn speak(app: &AppHandle, text: &str, voice: &str, speed: f32, id: u64) -> Result<(), String> {
     let synth = synth(app)?;
     let queue: Queue = Arc::new(Mutex::new(VecDeque::new()));
     let (_stream, out_rate) = open_output(queue.clone())?;
@@ -268,6 +270,7 @@ fn speak(app: &AppHandle, text: &str, voice: &str, id: u64) -> Result<(), String
     let stream = synth.stream_with(text, &opts).map_err(|e| format!("Speech failed: {e}"))?;
     let in_rate = stream.sample_rate() as usize;
     let mut resampler = Fft::<f32>::new(in_rate, out_rate as usize, 1024, 1, FixedSync::Input).map_err(|e| e.to_string())?;
+    let mut stretch = Stretcher::new(in_rate as u32, speed);
     let live = || CURRENT.load(Ordering::SeqCst) == id;
     let mut pending: Vec<f32> = Vec::new();
     let mut push = |pending: &mut Vec<f32>, flush: bool| {
@@ -289,9 +292,10 @@ fn speak(app: &AppHandle, text: &str, voice: &str, id: u64) -> Result<(), String
         if !live() {
             break;
         }
-        pending.extend(chunk.map_err(|e| format!("Speech failed: {e}"))?);
+        pending.extend(stretch.push(&chunk.map_err(|e| format!("Speech failed: {e}"))?));
         push(&mut pending, false);
     }
+    pending.extend(stretch.flush());
     push(&mut pending, true);
     while live() && !queue.lock().unwrap().is_empty() {
         std::thread::sleep(Duration::from_millis(30));
@@ -302,10 +306,11 @@ fn speak(app: &AppHandle, text: &str, voice: &str, id: u64) -> Result<(), String
 }
 
 #[tauri::command]
-pub async fn tts_speak(app: AppHandle, text: String, voice: String) -> Result<(), String> {
+pub async fn tts_speak(app: AppHandle, text: String, voice: String, speed: Option<f32>) -> Result<(), String> {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
     SPEAKING.store(true, Ordering::SeqCst);
-    let result = tauri::async_runtime::spawn_blocking(move || speak(&app, &text, &voice, id)).await.map_err(|e| e.to_string());
+    let speed = speed.unwrap_or(1.0);
+    let result = tauri::async_runtime::spawn_blocking(move || speak(&app, &text, &voice, speed, id)).await.map_err(|e| e.to_string());
     if CURRENT.load(Ordering::SeqCst) == id {
         tokio::time::sleep(Duration::from_millis(300)).await;
         SPEAKING.store(false, Ordering::SeqCst);
@@ -447,7 +452,7 @@ async fn fetch_speech(client: &reqwest::Client, url: &str, body: &serde_json::Va
     wav_samples(&bytes)
 }
 
-fn speak_server(text: &str, server: &SpeechServer, id: u64) -> Result<(), String> {
+fn speak_server(text: &str, server: &SpeechServer, speed: f32, id: u64) -> Result<(), String> {
     use base64::Engine;
     let live = || CURRENT.load(Ordering::SeqCst) == id;
     let url = server.url.trim();
@@ -491,6 +496,9 @@ fn speak_server(text: &str, server: &SpeechServer, id: u64) -> Result<(), String
         if !live() {
             break;
         }
+        let mut stretch = Stretcher::new(in_rate, speed);
+        let mut samples = stretch.push(&samples);
+        samples.extend(stretch.flush());
         let in_rate = in_rate as usize;
         if resampler.as_ref().is_none_or(|(r, _)| *r != in_rate) {
             resampler = Some((in_rate, Fft::<f32>::new(in_rate, out_rate as usize, 1024, 1, FixedSync::Input).map_err(|e| e.to_string())?));
@@ -516,10 +524,11 @@ fn speak_server(text: &str, server: &SpeechServer, id: u64) -> Result<(), String
 }
 
 #[tauri::command]
-pub async fn tts_speak_server(text: String, server: SpeechServer) -> Result<(), String> {
+pub async fn tts_speak_server(text: String, server: SpeechServer, speed: Option<f32>) -> Result<(), String> {
     let id = CURRENT.fetch_add(1, Ordering::SeqCst) + 1;
     SPEAKING.store(true, Ordering::SeqCst);
-    let result = tauri::async_runtime::spawn_blocking(move || speak_server(&text, &server, id)).await.map_err(|e| e.to_string());
+    let speed = speed.unwrap_or(1.0);
+    let result = tauri::async_runtime::spawn_blocking(move || speak_server(&text, &server, speed, id)).await.map_err(|e| e.to_string());
     if CURRENT.load(Ordering::SeqCst) == id {
         tokio::time::sleep(Duration::from_millis(300)).await;
         SPEAKING.store(false, Ordering::SeqCst);

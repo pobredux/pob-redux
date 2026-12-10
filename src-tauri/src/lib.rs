@@ -32,6 +32,7 @@ mod layout;
 mod overlay_window;
 mod tab_window;
 mod threads;
+mod stretch;
 mod tts;
 mod voice;
 mod wake;
