@@ -344,6 +344,8 @@ pub struct AgentStatus {
     /// None when the CLI could not say.
     pub signed_in: Option<bool>,
     pub account: Option<String>,
+    /// Signed in with an API key, so use is billed as API credit instead of the user's plan.
+    pub api_key: bool,
     pub error: Option<String>,
     /// False for a switched-off CLI the app has not started.
     pub checked: bool,
