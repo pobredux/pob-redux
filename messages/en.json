@@ -872,6 +872,7 @@
   "notes_edit_title": "Edit the notes as text, with the colour codes shown",
   "notes_placeholder": "Notes are saved with the build.",
   "notes_empty": "No notes. Choose Edit to add some.",
+  "notes_syntax": "# Heading  - List  | Table |  **Bold**  [Link](https://…)",
 
   "calcs_player": "Player",
   "calcs_minion": "Minion",
@@ -2672,7 +2673,7 @@
   "import_planner_check_unknown": "PoB does not know {names}, so they are left out.",
   "import_planner_check_old_tree": "{names} use an older passive tree. Some passives may not match the game.",
   "import_planner_notes": "Use the build's notes as the description",
-  "import_planner_notes_hint": "PoB colour codes are removed.",
+  "import_planner_notes_hint": "Colour codes and markdown are removed.",
   "import_planner_trashed": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

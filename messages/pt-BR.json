@@ -604,6 +604,7 @@
   "notes_edit_title": "Editar as notas como texto, com os códigos de cor à mostra",
   "notes_placeholder": "As notas são salvas junto com a build.",
   "notes_empty": "Sem notas. Escolha Editar para adicionar.",
+  "notes_syntax": "# Título  - Lista  | Tabela |  **Negrito**  [Link](https://…)",
 
   "calcs_player": "Jogador",
   "calcs_minion": "Lacaio",

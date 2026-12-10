@@ -500,6 +500,7 @@
   "notes_edit_title": "以文本方式编辑备注，并显示颜色代码",
   "notes_placeholder": "备注会随构筑一起保存。",
   "notes_empty": "没有备注。选择编辑来添加。",
+  "notes_syntax": "# 标题  - 列表  | 表格 |  **粗体**  [链接](https://…)",
 
   "calcs_player": "玩家",
   "calcs_minion": "召唤物",

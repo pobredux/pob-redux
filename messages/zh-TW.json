@@ -500,6 +500,7 @@
   "notes_edit_title": "以文字方式編輯備註，並顯示顏色程式碼",
   "notes_placeholder": "備註會隨構築一起儲存。",
   "notes_empty": "沒有備註。選擇編輯來新增。",
+  "notes_syntax": "# 標題  - 清單  | 表格 |  **粗體**  [連結](https://…)",
 
   "calcs_player": "玩家",
   "calcs_minion": "召喚物",

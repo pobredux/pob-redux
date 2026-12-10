@@ -604,6 +604,7 @@
   "notes_edit_title": "Modifier les notes sous forme de texte, avec les codes de couleur visibles",
   "notes_placeholder": "Les notes sont enregistrées avec le build.",
   "notes_empty": "Aucune note. Choisissez Modifier pour en ajouter.",
+  "notes_syntax": "# Titre  - Liste  | Tableau |  **Gras**  [Lien](https://…)",
 
   "calcs_player": "Joueur",
   "calcs_minion": "Sbire",

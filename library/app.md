@@ -231,7 +231,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   a weapon's basic attack only when it has supports; anointed notables and notables a jewel grants
   are passives, sockets a jewel adds are not. Jewels and attribute choices go into the game's hover
   text. **Use the build's notes as the
-  description** and **Update the game's file when I save this build** are checkboxes; with the
+  description** (colour codes and markdown removed, tables as "a | b" lines, links as "text (url)")
+  and **Update the game's file when I save this build** are checkboxes; with the
   second on, each save writes the files again and moves files for removed rows to the Recycle
   Bin. **Stop updating** ends that. **Show** under "Current build" returns to it. With no build open and
   none selected, the pane shows only "Select a build to see its details."
@@ -376,6 +377,11 @@ browser and **Add mod group**.
 ### Notes
 
 Free text for the build, with colour buttons and an **Edit** toggle. Notes save with the build.
+The view shows basic markdown: `#` headings, `-`, `*` or `1.` list items (indent two spaces to
+nest), tables with a `|---|` row under the header, `**bold**`, `` `code` ``, code fences, `---`
+lines and `[text](https://…)` links. Every line break stays. Links, image links included, open in
+the browser; images are not shown in the notes. While editing, the toolbar shows the syntax. PoB
+colour codes still work and carry into the markdown.
 
 ### Party
 

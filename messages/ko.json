@@ -604,6 +604,7 @@
   "notes_edit_title": "색상 코드를 표시한 채로 메모를 텍스트로 편집합니다",
   "notes_placeholder": "메모는 빌드와 함께 저장됩니다.",
   "notes_empty": "메모가 없습니다. '편집'을 선택해 추가하세요.",
+  "notes_syntax": "# 제목  - 목록  | 표 |  **굵게**  [링크](https://…)",
 
   "calcs_player": "플레이어",
   "calcs_minion": "수하",

@@ -9884,6 +9884,63 @@ function plannerUtil.plain(s)
 	return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("\r", ""):gsub("[{}]", ""))
 end
 
+function plannerUtil.cells(line)
+	local cells = {}
+	for cell in (line:match("^%s*(.-)%s*$"):gsub("^|", ""):gsub("|$", "") .. "|"):gmatch("([^|]*)|") do
+		cells[#cells + 1] = cell:match("^%s*(.-)%s*$")
+	end
+	return cells
+end
+
+-- Notes are written in markdown; the game shows the description as typed.
+function plannerUtil.description(s)
+	local lines = {}
+	for line in (plannerUtil.plain(s) .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+	local function inline(line)
+		line = line:gsub("!?%[([^%]\n]*)%]%((https?://[^%s%)]+)%)", function(label, url)
+			return label ~= "" and label .. " (" .. url .. ")" or url
+		end)
+		line = line:gsub("%*%*([^%*%s].-)%*%*", function(inner)
+			return inner:find("[^%*%s]$") and inner or nil
+		end)
+		return (line:gsub("`([^`]+)`", "%1"))
+	end
+	local function separator(line)
+		return line and line:find("|", 1, true) and line:find("-", 1, true) and not line:find("[^%s|:%-]")
+	end
+	local out, code = {}, false
+	local i = 1
+	while i <= #lines do
+		local line = lines[i]
+		if line:match("^%s*```") then
+			code = not code
+		elseif code then
+			out[#out + 1] = line
+		else
+			local hashes, title = line:match("^(#+)%s+(.-)%s*$")
+			local width = line:find("|", 1, true) and separator(lines[i + 1]) and #plannerUtil.cells(line)
+			if hashes and #hashes <= 6 then
+				out[#out + 1] = inline((title:gsub("%s+#+$", "")))
+			elseif width and width == #plannerUtil.cells(lines[i + 1]) then
+				out[#out + 1] = inline(table.concat(plannerUtil.cells(line), " | "))
+				i = i + 2
+				while lines[i] and lines[i]:find("|", 1, true) and lines[i]:match("%S") do
+					out[#out + 1] = inline(table.concat(plannerUtil.cells(lines[i]), " | "))
+					i = i + 1
+				end
+				i = i - 1
+			elseif line:match("^[%s%*%-_]*$") then
+				out[#out + 1] = line
+			else
+				local indent, rest = line:match("^(%s*)[%*%+]%s+(.*)$")
+				out[#out + 1] = inline(rest and indent .. "- " .. rest or line)
+			end
+		end
+		i = i + 1
+	end
+	return table.concat(out, "\n")
+end
+
 function plannerUtil.itemText(item, withUniqueName)
 	local unique = item.rarity == "UNIQUE" or item.rarity == "RELIC"
 	if unique and not withUniqueName then return item.baseName end
@@ -10204,7 +10261,7 @@ M.export_game_build = function(p)
 		return snap
 	end
 	local description = text(p.description)
-	if not description and p.notes then description = text(plannerUtil.plain(M.get_notes().text)) end
+	if not description and p.notes then description = text(plannerUtil.description(M.get_notes().text)) end
 	local function file(name, snap)
 		return {
 			name = name,

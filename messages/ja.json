@@ -604,6 +604,7 @@
   "notes_edit_title": "カラーコードを表示したまま、メモをテキストとして編集します",
   "notes_placeholder": "メモはビルドと一緒に保存されます。",
   "notes_empty": "メモはありません。「編集」を選ぶと追加できます。",
+  "notes_syntax": "# 見出し  - リスト  | 表 |  **太字**  [リンク](https://…)",
 
   "calcs_player": "プレイヤー",
   "calcs_minion": "ミニオン",

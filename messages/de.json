@@ -604,6 +604,7 @@
   "notes_edit_title": "Die Notizen als Text bearbeiten, mit sichtbaren Farbcodes",
   "notes_placeholder": "Notizen werden mit dem Build gespeichert.",
   "notes_empty": "Keine Notizen. Wählen Sie Bearbeiten, um welche anzulegen.",
+  "notes_syntax": "# Überschrift  - Liste  | Tabelle |  **Fett**  [Link](https://…)",
 
   "calcs_player": "Spieler",
   "calcs_minion": "Kreatur",
