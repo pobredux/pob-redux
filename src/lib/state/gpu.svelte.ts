@@ -14,7 +14,7 @@ class GpuStore {
 
   async init() {
     this.status = await gpuStatus().catch(() => null);
-    if (this.status?.trial) await this.confirmTrial();
+    if (this.status?.trial) await this.confirmTrial(this.status.auto_trial);
   }
 
   async set(mode: GpuMode) {
@@ -30,10 +30,10 @@ class GpuStore {
     await relaunch();
   }
 
-  private async confirmTrial() {
+  private async confirmTrial(auto: boolean) {
     const keep = await confirm.ask({
-      title: m.graphics_trial_title(),
-      message: m.graphics_trial_body(),
+      title: auto ? m.graphics_auto_trial_title() : m.graphics_trial_title(),
+      message: auto ? m.graphics_auto_trial_body() : m.graphics_trial_body(),
       ok: m.gpu_trial_keep(),
       cancel: m.gpu_trial_revert(),
       timeout: TRIAL_SECONDS,

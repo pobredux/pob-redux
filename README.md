@@ -120,10 +120,13 @@ On macOS 15 or later, open System Settings → Privacy & Security and click **Op
 
 ### The window is black on Linux
 
-The AppImage, and any install on NVIDIA's own driver, start with WebKit's DMA-BUF renderer turned off,
-because it showed a black window there. Other installs draw with the GPU. If your window is black,
-start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1`, and without `POB_REDUX_GPU=1`. If the window is
-still black, [open an issue](../../issues) with your distribution and graphics card.
+The app draws with the GPU. On NVIDIA's own driver it sets `WEBKIT_FORCE_DMABUF_RENDERER=1`, plus
+`__NV_DISABLE_EXPLICIT_SYNC=1` on Wayland with WebKitGTK older than 2.54.2, or
+`WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` on X11. The AppImage on AMD and Intel starts with WebKit's DMA-BUF
+renderer turned off, because it showed a black window there. The first start that moves your machine
+onto the GPU asks whether to keep it. If your window is black, start the app with
+`WEBKIT_DISABLE_DMABUF_RENDERER=1`, and without `POB_REDUX_GPU=1`. If the window is still black,
+[open an issue](../../issues) with your distribution and graphics card.
 
 Drawing without the GPU is slower, and images can look blurry for a moment. Settings → General →
 **Draw the window on the GPU** turns the GPU renderer on or off and applies after a restart. After you

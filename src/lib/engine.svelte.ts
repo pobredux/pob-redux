@@ -335,6 +335,7 @@ export interface GpuStatus {
   active: boolean;
   forced: boolean;
   trial: boolean;
+  auto_trial: boolean;
   restart: boolean;
   wayland: boolean;
 }

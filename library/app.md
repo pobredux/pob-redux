@@ -432,14 +432,16 @@ jewel socket row shows where that socket sits on your tree.
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
   starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
-  (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic turns
-  it off on NVIDIA's driver and in the AppImage, where the window can stay black, and "On, copied
-  frames" is the one to try there; "Paint pages on the CPU"; "Fixed 60 fps frame timing"; and, on a
+  (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic keeps
+  it on and adjusts it for NVIDIA's driver ("On, copied frames" outside Wayland), and turns it off only in
+  the AppImage on AMD and Intel, where the window can stay black; "Paint pages on the CPU"; "Fixed 60 fps frame timing"; and, on a
   Wayland desktop, "Run through XWayland"; these are things to try one at a time when the app or the
   tree is slow, with the tree speed test to compare; a change applies after a restart, and the group
   offers **Restart**, as does a toast at the bottom right once you leave that page; the next start
   asks "Keep these graphics settings?" and switches back by itself after 20 seconds without an
-  answer, so a black window recovers), and **Links
+  answer, so a black window recovers; on a machine where an older version kept the window off the GPU,
+  the first start with Automatic asks "Keep drawing on the GPU?" the same way, and switching back sets
+  Off), and **Links
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
