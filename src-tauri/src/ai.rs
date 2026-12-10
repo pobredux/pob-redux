@@ -47,6 +47,11 @@ pub const PROVIDERS: &[Provider] = &[
         default_base: Some("http://localhost:11434/v1"),
     },
     Provider {
+        id: "llamacpp-local",
+        label: "llama.cpp (Local)",
+        default_base: Some("http://localhost:8080/v1"),
+    },
+    Provider {
         id: "openai-compatible",
         label: "OpenAI-compatible",
         default_base: None,
@@ -581,6 +586,7 @@ mod tests {
     #[test]
     fn only_known_providers_resolve() {
         assert!(find("ollama-local").is_ok());
+        assert!(find("llamacpp-local").is_ok());
         assert!(find("openai-compatible").is_ok());
         assert!(find("anthropic").is_err());
         assert!(find("evil.example.com").is_err());

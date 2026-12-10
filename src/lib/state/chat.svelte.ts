@@ -484,7 +484,7 @@ class ChatStore {
   }
 
   get needsWarm() {
-    return this.current?.id === "ollama-local";
+    return this.current?.id === "ollama-local" || this.current?.id === "llamacpp-local";
   }
 
   /** Load the local model and prime its prompt cache with the real prompt and tools. */
@@ -508,7 +508,7 @@ class ChatStore {
     this.warmAbort = abort;
     this.warmed = { provider: this.provider, model: this.model };
     try {
-      const ms = await invoke<number>("ai_warm_model", { provider: this.provider, model: this.model });
+      const ms = this.provider === "ollama-local" ? await invoke<number>("ai_warm_model", { provider: this.provider, model: this.model }) : 0;
       if (seq !== this.warmSeq) return;
       this.warm = "priming";
       this.warmNote = m.chat_warm_priming();
@@ -549,7 +549,7 @@ class ChatStore {
     this.warmSeq++;
     this.warmAbort?.abort();
     this.warmAbort = null;
-    invoke("ai_unload_model", { provider: w.provider, model: w.model }).catch(() => {});
+    if (w.provider === "ollama-local") invoke("ai_unload_model", { provider: w.provider, model: w.model }).catch(() => {});
   }
 
   /**

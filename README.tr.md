@@ -93,7 +93,7 @@ Açık build hakkındaki soruları yanıtlayan ve build'i değiştirebilen iste�
 oyunda da çalışır; Path of Exile 1 desteği yenidir ve beta olarak işaretlidir. Durum çubuğundaki sohbet
 simgesinden veya Ctrl+L ile açılır. Bilgisayarınızdaki, kendi hesabınızla oturum açtığınız bir kodlama
 ajanı üzerinden çalışır: Claude Code, Codex, GitHub Copilot, Cursor, Grok, Kimi Code, OpenCode veya
-Google Antigravity CLI. Ollama ile çalıştırdığınız bir modeli ya da LiteLLM, llama-swap veya LM Studio
+Google Antigravity CLI. Ollama veya llama.cpp ile çalıştırdığınız bir modeli ya da LiteLLM, llama-swap veya LM Studio
 gibi OpenAI uyumlu herhangi bir sunucuyu da isteğe bağlı API anahtarıyla kullanabilir.
 
 Ajanın kendi komutuyla bir kez oturum açın (örneğin `claude auth login`, `codex login` veya

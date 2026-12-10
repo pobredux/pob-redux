@@ -445,16 +445,18 @@ jewel socket row shows where that socket sits on your tree.
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
   show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
-  Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
-  as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
-  provider has an on/off switch; the app never starts a provider that is off and shows it as Off. Ollama
-  and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
+  Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
+  llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a
+  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change".
+  Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
+  Ollama, llama.cpp and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
   (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
   Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says
   to unset it and restart the app. Ollama on this computer loads the chosen model ahead of the first
-  question and keeps it for 30 minutes; picking another provider or model lets it go again.
+  question and keeps it for 30 minutes; picking another provider or model lets it go again. llama.cpp
+  reads the prompt ahead of the first question too; the server keeps its own models loaded.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
   the open build or delete part of it ask first; a client may still ask on its own.
