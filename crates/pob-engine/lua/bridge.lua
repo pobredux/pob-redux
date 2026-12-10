@@ -10010,24 +10010,66 @@ end
 -- A loadout exists where set titles match exactly or share a {linkId} tag.
 -- ---------------------------------------------------------------------------
 
-M.get_loadouts = function()
-	ensureBuild()
-	build:SyncLoadouts(true)
-	local names = array({})
-	for _, entry in ipairs(build.controls.buildLoadouts.list) do
-		if type(entry) == "string" and not entry:match("^%^7%^7") and entry ~= "No Loadouts" then
-			names[#names + 1] = entry
-		end
-	end
-	-- SyncLoadouts selects the dropdown entry whose sets are all active, so a
-	-- freshly loaded build reports its loadout before anything is picked.
-	local ctl = build.controls and build.controls.buildLoadouts
-	local sel = ctl and ctl.list and ctl.list[ctl.selIndex or 0]
-	local name = type(sel) == "string" and not sel:match("^%^7%^7") and sel ~= "No Loadouts" and sel or nil
-	return { loadouts = names, active = name or null }
-end
-
 do
+	-- PoB's dropdown lists a spec on an older tree as "[3.29] Title", which never matches its sets' titles.
+	local function oldTreeLoadouts()
+		local function byTitle(order, sets)
+			local ids = {}
+			for _, id in ipairs(order) do
+				local title = sets[id].title or "Default"
+				if not ids[title] then ids[title] = id end
+			end
+			return ids, #order == 1 and order[1] or nil
+		end
+		local items, oneItem = byTitle(build.itemsTab.itemSetOrderList, build.itemsTab.itemSets)
+		local skills, oneSkill = byTitle(build.skillsTab.skillSetOrderList, build.skillsTab.skillSets)
+		local configs, oneConfig = byTitle(build.configTab.configSetOrderList, build.configTab.configSets)
+		local current, seen, found = {}, {}, {}
+		for specId, spec in ipairs(build.treeTab.specList) do
+			local title = spec.title or "Default"
+			local itemSetId, skillSetId, configSetId = oneItem or items[title], oneSkill or skills[title], oneConfig or configs[title]
+			if not title:match("%{[%w,]+%}") and itemSetId and skillSetId and configSetId then
+				if spec.treeVersion == latestTreeVersion then
+					current[title] = true
+				elseif not seen[title] then
+					seen[title] = true
+					found[#found + 1] = { name = title, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
+				end
+			end
+		end
+		local list = {}
+		for _, lo in ipairs(found) do
+			if not current[lo.name] then list[#list + 1] = lo end
+		end
+		return list
+	end
+
+	M.get_loadouts = function()
+		ensureBuild()
+		build:SyncLoadouts(true)
+		local names = array({})
+		for _, entry in ipairs(build.controls.buildLoadouts.list) do
+			if type(entry) == "string" and not entry:match("^%^7%^7") and entry ~= "No Loadouts" then
+				names[#names + 1] = entry
+			end
+		end
+		local older = oldTreeLoadouts()
+		for _, lo in ipairs(older) do names[#names + 1] = lo.name end
+		-- SyncLoadouts selects the dropdown entry whose sets are all active, so a
+		-- freshly loaded build reports its loadout before anything is picked.
+		local ctl = build.controls and build.controls.buildLoadouts
+		local sel = ctl and ctl.list and ctl.list[ctl.selIndex or 0]
+		local name = type(sel) == "string" and not sel:match("^%^7%^7") and sel ~= "No Loadouts" and sel or nil
+		for _, lo in ipairs(name and {} or older) do
+			if lo.specId == build.treeTab.activeSpec and lo.itemSetId == build.itemsTab.activeItemSetId
+				and lo.skillSetId == build.skillsTab.activeSkillSetId and lo.configSetId == build.configTab.activeConfigSetId then
+				name = lo.name
+				break
+			end
+		end
+		return { loadouts = names, active = name or null }
+	end
+
 	-- PoB's GetLoadoutByName matches any name while a build has a single set of one kind.
 	local function loadoutName(p, key, shouldExist)
 		local name = p and p[key]
