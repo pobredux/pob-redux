@@ -530,6 +530,14 @@
             </div>
           </div>
         {/if}
+        {#if handsfree.readError}
+          <div class="failed">
+            <div class="terr">{m.chat_read_aloud_failed({ error: handsfree.readError })}</div>
+            <div class="failacts">
+              <button class="btn sm ghost" onclick={() => (handsfree.readError = null)}>{m.common_close()}</button>
+            </div>
+          </div>
+        {/if}
         {#if !chat.turns.length && !chat.busy}
           <div class="dim empty">
             <div class="egs">

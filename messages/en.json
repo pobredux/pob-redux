@@ -1755,6 +1755,7 @@
   "chat_open_provider_settings": "Set up the assistant",
   "chat_edit_resend": "Edit and send again. Replies after it are discarded.",
   "chat_copy_reply": "Copy this reply",
+  "chat_read_aloud_failed": "Could not read the answer aloud: {error}",
   "chat_copy_failed": "Could not copy: {error}",
   "chat_builtin_tools": "Built-in tools ({count})",
   "chat_tool_read": "read",
