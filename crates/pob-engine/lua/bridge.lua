@@ -741,6 +741,7 @@ local function openBuild(path, name, xml)
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	itemUtil.squireState()
 	M._health.state()
+	M._overview.state()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	if changed then
@@ -979,8 +980,13 @@ M.get_stats = function(p)
 	if p and p.fields then
 		local unknown = {}
 		for _, key in ipairs(p.fields) do
-			local real = resolveStatKey(output, key)
-			if real then
+			local minionKey = type(key) == "string" and key:match("^Minion%.(.+)$")
+			local source = output
+			if minionKey then source = output.Minion end
+			local real = type(source) == "table" and resolveStatKey(source, minionKey or key)
+			if minionKey then
+				stats[key] = real and isScalar(source[real]) and source[real] or null
+			elseif real then
 				stats[key] = isScalar(output[real]) and output[real] or null
 				if real ~= key then stats[real] = stats[key] end
 			else
@@ -1016,6 +1022,111 @@ M.list_stat_keys = function()
 	end
 	table.sort(keys)
 	return { keys = keys }
+end
+
+-- PoB ignores the <OverviewStats> section and drops it when it saves the build.
+M._overview = { COLUMNS = { "offence", "resources", "resists", "defences" }, MAX = 6 }
+
+function M._overview.clean(list)
+	local out, seen = {}, {}
+	for _, key in ipairs(type(list) == "table" and list or {}) do
+		if type(key) == "string" and (key:match("^[%w_]+$") or key:match("^Minion%.[%w_]+$")) then
+			if not seen[key] and #out < M._overview.MAX then
+				seen[key] = true
+				out[#out + 1] = key
+			end
+		end
+	end
+	return out
+end
+
+function M._overview.state()
+	local state = build.__reduxOverview
+	if not state then
+		state = {}
+		for _, node in ipairs(build.xmlSectionList or {}) do
+			if type(node) == "table" and node.elem == "OverviewStats" then
+				for _, child in ipairs(node) do
+					local a = type(child) == "table" and child.elem == "Column" and child.attrib
+					if a and type(a.id) == "string" then
+						local keys = {}
+						for key in tostring(a.stats or ""):gmatch("[^,]+") do keys[#keys + 1] = key end
+						state[a.id] = M._overview.clean(keys)
+					end
+				end
+			end
+		end
+		build.__reduxOverview = state
+	end
+	if build.savers then
+		build.savers.OverviewStats = next(state) and {
+			Save = function(_, xml)
+				for _, id in ipairs(M._overview.COLUMNS) do
+					if state[id] then xml[#xml + 1] = { elem = "Column", attrib = { id = id, stats = table.concat(state[id], ",") } } end
+				end
+			end,
+		} or nil
+	end
+	return state
+end
+
+function M._overview.columns()
+	local state = M._overview.state()
+	local out = {}
+	for _, id in ipairs(M._overview.COLUMNS) do out[id] = state[id] and strArray(state[id]) or null end
+	return out
+end
+
+M.get_overview_stats = function(p)
+	ensureBuild()
+	local fields, seen = {}, {}
+	local function add(key)
+		if type(key) == "string" and not seen[key] then
+			seen[key] = true
+			fields[#fields + 1] = key
+		end
+	end
+	for _, key in ipairs(p and p.fields or {}) do add(key) end
+	for _, list in pairs(M._overview.state()) do
+		for _, key in ipairs(list) do add(key) end
+	end
+	return { columns = M._overview.columns(), stats = M.get_stats({ fields = fields }).stats, minion = build.calcsTab.mainOutput.Minion ~= nil }
+end
+
+M.set_overview_stats = function(p)
+	ensureBuild()
+	local columns = p and p.columns
+	if type(columns) ~= "table" then error("columns required", 0) end
+	local state = M._overview.state()
+	for _, id in ipairs(M._overview.COLUMNS) do
+		local list = columns[id]
+		if list == "default" then
+			state[id] = nil
+		elseif type(list) == "table" then
+			state[id] = M._overview.clean(list)
+		end
+	end
+	M._overview.state()
+	build.modFlag = true
+	frame()
+	return { columns = M._overview.columns() }
+end
+
+M.overview_stat_catalog = function()
+	ensureBuild()
+	local out, seen = array({}), {}
+	local function add(list, prefix)
+		for _, e in ipairs(list or {}) do
+			local key = e.stat and not e.childStat and not e.hideStat and type(e.label) == "string" and prefix .. e.stat
+			if key and not seen[key] then
+				seen[key] = true
+				out[#out + 1] = { key = key, label = e.label, fmt = e.fmt or "d", pc = e.pc == true, mod = e.mod == true, minion = prefix ~= "" }
+			end
+		end
+	end
+	add(build.displayStats, "")
+	add(build.minionDisplayStats, "Minion.")
+	return { stats = out }
 end
 
 -- The sidebar exactly as PoB renders it: rows carry PoB colour escapes

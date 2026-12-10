@@ -1376,6 +1376,17 @@ export interface SanityFinding {
   ignored: boolean;
 }
 
+export type OverviewColumnId = "offence" | "resources" | "resists" | "defences";
+export type OverviewColumns = Record<OverviewColumnId, string[] | null>;
+export interface OverviewStatEntry {
+  key: string;
+  label: string;
+  fmt: string;
+  pc: boolean;
+  mod: boolean;
+  minion: boolean;
+}
+
 export interface SanityCheck {
   findings: SanityFinding[];
   high: number;
@@ -2411,6 +2422,10 @@ export const engine = {
     call<{ sections: BreakdownSection[]; rev: number }>("calc_cell_breakdown", ref),
   configVisibility: () => call<{ visibility: Record<string, boolean>; rev: number }>("config_visibility"),
   getStats: (fields?: string[]) => call<{ stats: Record<string, number | string | boolean>; rev: number }>("get_stats", fields ? { fields } : undefined),
+  getOverviewStats: (fields: string[]) =>
+    call<{ columns: OverviewColumns; stats: Record<string, number | string | boolean | null>; minion: boolean }>("get_overview_stats", { fields }),
+  setOverviewStats: (columns: Partial<Record<OverviewColumnId, string[] | "default">>) => call<{ columns: OverviewColumns }>("set_overview_stats", { columns }),
+  overviewStatCatalog: () => call<{ stats: OverviewStatEntry[] }>("overview_stat_catalog"),
   setLevel: (level: number) => call<BuildInfo>("set_level", { level }),
   setLevelAuto: (auto: boolean) => call<BuildInfo>("set_level_auto", { auto }),
   listClasses: () => call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes"),
