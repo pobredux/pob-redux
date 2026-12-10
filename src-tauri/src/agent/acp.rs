@@ -518,7 +518,7 @@ impl Proc {
                     let out = match out {
                         Ok(v) => v,
                         Err(_) if stopping.is_some() => return Ok(Outcome::Stopped),
-                        Err(e) if e.contains("free tier can only be used") => return Err(OPENCODE_FREE.into()),
+                        Err(e) if e.contains("free tier can only be used") || e.contains("Free usage limit reached") => return Err(OPENCODE_FREE.into()),
                         Err(e) if e.contains("provider authentication required") => {
                             return Err(if self.model.as_deref().is_some_and(|m| m.starts_with("opencode/")) {
                                 OPENCODE_FREE.into()
