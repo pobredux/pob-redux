@@ -983,10 +983,7 @@
     <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
     {#if statDiff !== null}
       <span class="vr"></span>
-      <label class="chk small" title={osKeys(m.items_stat_diff_title())}>
-        <input type="checkbox" checked={statDiff} onchange={(e) => setStatDiff((e.target as HTMLInputElement).checked)} />
-        {m.items_stat_diff()}
-      </label>
+      <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
     {/if}
   </div>
 
@@ -1635,8 +1632,10 @@
   .tabs2 {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 2px;
     min-width: 0;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    overflow: hidden;
   }
   .panel-head.dbhead {
     height: auto;
@@ -1644,7 +1643,6 @@
     padding-block: 4px;
   }
   .t2 {
-    position: relative;
     appearance: none;
     border: 0;
     background: none;
@@ -1654,8 +1652,7 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: var(--cursor-pointer, pointer);
-    padding: 3px 8px;
-    border-radius: 5px;
+    padding: 2px 10px;
     transition: background-color 120ms ease, color 120ms ease;
   }
   .t2:hover {
@@ -1665,17 +1662,6 @@
   .t2.on {
     color: var(--fg-0);
     background: var(--bg-active);
-  }
-  .t2.on::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: -3px;
-    width: 14px;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--focus);
   }
   .dbbar {
     display: flex;

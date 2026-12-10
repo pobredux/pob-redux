@@ -2899,7 +2899,7 @@
           />
         </label>
         <button
-          class="btn sm ghost lvlauto"
+          class="btn sm lvlauto"
           class:on={build.info.levelAuto}
           aria-pressed={build.info.levelAuto}
           title={build.info.levelAuto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
@@ -2928,10 +2928,10 @@
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       {/if}
       <span class="vr"></span>
-      <button class="btn sm ghost" class:on={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
+      <button class="btn sm" class:on={ui.treeStatDiff} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
-      <button class="btn sm" class:on={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
+      <button class="btn sm" class:on={powerOn} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
         {m.tree_power()}
       </button>
       <select class="select sm unalloc" value={ui.treeUnalloc} onchange={(e) => ui.setTreeUnalloc((e.target as HTMLSelectElement).value as TreeUnalloc)} title={m.tree_unalloc_title()} aria-label={m.tree_unalloc_title()}>
@@ -2953,7 +2953,7 @@
           <option value={10}>≤ 10</option>
           <option value={15}>≤ 15</option>
         </select>
-        <button class="btn sm ghost" class:on={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
+        <button class="btn sm" class:on={showReport} aria-pressed={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
         {#if powerBusy}
           <span class="dim num small">{m.tree_power_scoring()}{powerProgress ? ` ${powerProgress}%` : ""}</span>
         {:else if powerNote}
@@ -3038,7 +3038,7 @@
             <button role="radio" aria-checked={reportSort === "point"} class:on={reportSort === "point"} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
             <button role="radio" aria-checked={reportSort === "node"} class:on={reportSort === "node"} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
           </div>
-          <button class="btn sm ghost" class:on={reportAnoints} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
+          <button class="btn sm" class:on={reportAnoints} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
         </div>
         <div class="report-cols label">
           {#if power?.stat}
@@ -3431,10 +3431,6 @@
   }
   .ascpts {
     margin-left: 8px;
-  }
-  .lvlauto.on {
-    color: var(--ok);
-    background: transparent;
   }
   .seg .num.over,
   .pts .over {

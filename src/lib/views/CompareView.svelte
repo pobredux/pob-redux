@@ -241,10 +241,7 @@
             <button class:on={pane === id} onclick={() => (pane = id as Pane)}>{label}</button>
           {/each}
         </span>
-        <label class="chk small" title={m.compare_only_diff_title()}>
-          <input type="checkbox" bind:checked={onlyDiff} />
-          {m.compare_only_diff()}
-        </label>
+        <button class="btn sm" class:on={onlyDiff} aria-pressed={onlyDiff} title={m.compare_only_diff_title()} onclick={() => (onlyDiff = !onlyDiff)}>{m.compare_only_diff()}</button>
         {#if note}<span class="dim small">{note}</span>{/if}
       </div>
     {/if}

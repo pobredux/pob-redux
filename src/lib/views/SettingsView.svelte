@@ -525,7 +525,7 @@
               <span class="hint">{m.settings_contrast_hint()}</span>
             </span>
             <div class="ctrast">
-              <button class="btn sm ghost" class:on={ui.contrastAuto} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
+              <button class="btn sm" class:on={ui.contrastAuto} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
               <input
                 class="range"
                 type="range"

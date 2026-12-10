@@ -297,8 +297,9 @@
           <span class="dim xs">{m.sidebar_level()}</span>
           <input class="input num lvl" type="number" min="1" max="100" bind:value={level} disabled={auto || busy} />
           <button
-            class="btn sm ghost auto"
+            class="btn sm auto"
             class:on={auto}
+            aria-pressed={auto}
             type="button"
             disabled={busy}
             title={auto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
@@ -688,12 +689,6 @@
   .auto {
     font-family: var(--font-ui);
     font-size: var(--fs-xs);
-    border: 1px solid var(--line-1);
-  }
-  .auto.on {
-    color: var(--ok);
-    border-color: var(--ok);
-    background: transparent;
   }
   .act {
     min-width: 84px;
