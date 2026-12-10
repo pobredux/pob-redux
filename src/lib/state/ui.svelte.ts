@@ -9,6 +9,8 @@ const LAYOUT_MIN_W = 1100;
 const LAYOUT_MIN_H = 680;
 
 export type Dock = "top" | "bottom";
+export const TREE_UNALLOC = ["show", "fade", "hide"] as const;
+export type TreeUnalloc = (typeof TREE_UNALLOC)[number];
 /** Something the command palette asked a view to show; the view clears it once shown. */
 export type Jump =
   | { view: "tree"; node: number; name: string }
@@ -40,6 +42,7 @@ class UiStore {
   treeStatDiff = $state(true);
   treeAscCentre = $state(true);
   treeGpu = $state(true);
+  treeUnalloc = $state<TreeUnalloc>("show");
   tabIcons = $state(false);
   customLayout = $state(false);
   snapDividers = $state(true);
@@ -98,6 +101,7 @@ class UiStore {
       if (typeof saved.treeStatDiff === "boolean") this.treeStatDiff = saved.treeStatDiff;
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
+      if ((TREE_UNALLOC as readonly string[]).includes(saved.treeUnalloc)) this.treeUnalloc = saved.treeUnalloc;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
@@ -143,6 +147,11 @@ class UiStore {
 
   setTreeStatDiff(show: boolean) {
     this.treeStatDiff = show;
+    this.save();
+  }
+
+  setTreeUnalloc(mode: TreeUnalloc) {
+    this.treeUnalloc = mode;
     this.save();
   }
 
@@ -309,6 +318,7 @@ class UiStore {
           treeStatDiff: this.treeStatDiff,
           treeAscCentre: this.treeAscCentre,
           treeGpu: this.treeGpu,
+          treeUnalloc: this.treeUnalloc,
           tabIcons: this.tabIcons,
           customLayout: this.customLayout,
           snapDividers: this.snapDividers,

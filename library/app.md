@@ -279,7 +279,11 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
   level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**
   (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
-  **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
+  **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
+  nodes menu (u cycles it): **All nodes**, **Fade unallocated** or **Hide unallocated**. It hides or fades
+  the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
+  tooltip and cannot be clicked; switch to Fade to plan new nodes. **Power** shows every node while it
+  is on. The choice is saved for all builds.
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
   the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
@@ -296,7 +300,8 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   its tooltip in place, then hover an underlined word to read the game's definition; definitions
   link further. Click a word to pin its definition; pinned ones stay after Alt is released, drag
   by their title, and close with their X or Esc. Only the current tree version of each game has them.
-- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc closes
+- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, u shows, fades or hides
+  unallocated nodes, / searches, Esc closes
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
 - The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
   center".

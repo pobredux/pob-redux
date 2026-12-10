@@ -249,6 +249,7 @@
     { label: m.hk_ref_tree_fit(), keys: ["F"] },
     { label: m.hk_ref_tree_focus(), keys: ["H", "A"] },
     { label: m.hk_ref_tree_power(), keys: ["P", "R"] },
+    { label: m.hk_ref_tree_unalloc(), keys: ["U"] },
     { label: m.hk_ref_tree_path(), keys: ["Shift"] },
     { label: m.hk_ref_tree_hold_tip(), keys: ["Alt"] },
   ]);
