@@ -123,6 +123,7 @@ class HandsFree {
   state = $state<"off" | "listening" | "capturing" | "paused" | "setup" | "stopped" | "error">("off");
   profile = $state<number | null>(null);
   tts = $state<TtsStatus | null>(null);
+  speed = $state(1);
   progress = $state<number | null>(null);
   error = $state<string | null>(null);
   setup = $state<SetupEvent[]>([]);
@@ -148,6 +149,7 @@ class HandsFree {
       this.wake = saved.wake === true;
       this.speak = saved.speak === true;
       if (typeof saved.voice === "string") this.voiceId = saved.voice;
+      if (typeof saved.speed === "number" && saved.speed >= 0.5 && saved.speed <= 2) this.speed = saved.speed;
       if (saved.engine === "server") this.engine = "server";
       if (saved.server && typeof saved.server === "object") this.server = { ...DEFAULT_SPEECH_SERVER, ...saved.server };
     } catch {}
@@ -181,7 +183,7 @@ class HandsFree {
 
   private persist() {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ wake: this.wake, speak: this.speak, voice: this.voiceId, engine: this.engine, server: this.server }));
+      localStorage.setItem(KEY, JSON.stringify({ wake: this.wake, speak: this.speak, voice: this.voiceId, engine: this.engine, server: this.server, speed: this.speed }));
     } catch {}
   }
 
@@ -225,6 +227,11 @@ class HandsFree {
     if (this.speaking) this.stopSpeaking();
     this.error = null;
     this.engine = engine;
+    this.persist();
+  }
+
+  setSpeed(speed: number) {
+    this.speed = speed;
     this.persist();
   }
 
@@ -282,8 +289,9 @@ class HandsFree {
     this.readError = null;
     this.speaking = true;
     try {
-      if (server) await invoke("tts_speak_server", { text, server: this.server });
-      else await invoke("tts_speak", { text, voice: this.voiceId });
+      const speed = this.speed;
+      if (server) await invoke("tts_speak_server", { text, server: this.server, speed });
+      else await invoke("tts_speak", { text, voice: this.voiceId, speed });
     } catch (e) {
       this.error = String(e);
       this.readError = String(e);
