@@ -97,7 +97,7 @@ impl Cli {
             Cli::Cursor => ("irm 'https://cursor.com/install?win32=true' | iex", "curl https://cursor.com/install -fsS | bash"),
             Cli::Grok => ("irm https://x.ai/cli/install.ps1 | iex", "curl -fsSL https://x.ai/cli/install.sh | bash"),
             Cli::Kimi => ("irm https://code.kimi.com/kimi-code/install.ps1 | iex", "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash"),
-            Cli::OpenCode => ("npm install -g opencode-ai", "curl -fsSL https://opencode.ai/install | bash"),
+            Cli::OpenCode => ("npm install -g @opencode/cli", "curl -fsSL https://opencode.ai/v2/install | bash"),
             Cli::Antigravity => ("irm https://antigravity.google/cli/install.ps1 | iex", "curl -fsSL https://antigravity.google/cli/install.sh | bash"),
         };
         Some(if cfg!(windows) { windows } else { unix })
