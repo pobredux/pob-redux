@@ -20,6 +20,8 @@ jobs:
     env:
       # Secrets cannot appear in `if:`; pull requests from forks get none.
       HAS_CORPUS: ${{ secrets.CORPUS_DEPLOY_KEY != '' }}
+      # Debug info is most of target/, which the Rust cache restores and saves on every run.
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@v7
 
@@ -79,10 +81,12 @@ jobs:
           # Pull requests restore the cache but must not overwrite main's.
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
+      # Pinned to a commit because later steps in this job get the corpus deploy key.
       - name: Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev
+        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # v1.6.3
+        with:
+          packages: libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev
+          version: 1
 
       - run: bun install --frozen-lockfile
 
