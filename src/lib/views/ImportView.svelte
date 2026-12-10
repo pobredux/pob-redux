@@ -35,6 +35,10 @@
     type ShareSite,
     type AppPaths,
     type PlannerMode,
+    type PlannerRow,
+    type PlannerSetRef,
+    type PlannerVariants,
+    type GameBuildImportResult,
     type BuildEntry,
     type BuildDetail,
     type GameBuildList,
@@ -47,7 +51,7 @@
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
-  import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
+  import { planner, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
   import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
@@ -833,15 +837,24 @@
   }
 
   async function importGameBuildJson(json: string, name: string) {
+    await runGameImport(() => engine.importGameBuild(json, name));
+  }
+
+  async function importGameBuildsJson(files: { json: string; name: string }[], name?: string) {
+    await runGameImport(() => engine.importGameBuilds(files, name));
+  }
+
+  async function runGameImport(load: () => Promise<GameBuildImportResult>) {
     if (!(await build.confirmReplace())) return;
     try {
-      const r = await build.run(() => engine.importGameBuild(json, name));
+      const r = await build.run(load);
       if (r) {
         const issues = [...r.warnings, ...r.missingPassives.map((p) => m.import_gb_unknown_passive({ name: p })), ...r.missingSkills.map((s) => m.import_gb_unknown_gem({ name: s }))];
         const gear = r.gearItems > 0 ? m.import_gb_gear({ count: r.gearItems }) : r.gearHints > 0 ? "" : m.import_gb_no_gear();
         const hints = r.gearHints > 0 ? m.import_gb_hints({ count: r.gearHints }) : "";
         const passives = r.allocated < r.requested ? m.import_gb_passives_partial({ allocated: r.allocated, requested: r.requested }) : m.import_gb_passives({ count: r.allocated });
-        build.say(m.import_gb_summary({ passives, groups: r.skillGroups, gear, hints, issues: issues.length ? m.import_gb_issues({ count: issues.length }) : "" }));
+        const summary = m.import_gb_summary({ passives, groups: r.skillGroups, gear, hints, issues: issues.length ? m.import_gb_issues({ count: issues.length }) : "" });
+        build.say(r.loadouts > 1 ? m.import_gb_loadouts({ count: r.loadouts, summary }) : summary);
         build.view = "overview";
       } else if (build.error) {
         say(m.import_failed({ error: build.error }));
@@ -849,6 +862,35 @@
     } catch (e) {
       build.error = String(e);
       say(m.import_failed({ error: String(e) }));
+    }
+  }
+
+  let combine = $state<{ author: string; files: GameBuild[]; picked: string[] } | null>(null);
+  let combineBusy = $state(false);
+
+  function startCombine(author: string, files: GameBuild[]) {
+    const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    combine = { author, files: sorted, picked: sorted.map((f) => f.path) };
+  }
+
+  function togglePick(path: string, on: boolean) {
+    if (combine) combine.picked = on ? [...combine.picked, path] : combine.picked.filter((p) => p !== path);
+  }
+
+  async function runCombine() {
+    if (!combine || build.busy > 0) return;
+    const picked = combine.files.filter((f) => combine!.picked.includes(f.path));
+    if (!picked.length) return;
+    combineBusy = true;
+    try {
+      const files = await Promise.all(picked.map(async (f) => ({ name: f.name, json: await readTextFile(f.path) })));
+      combine = null;
+      await importGameBuildsJson(files);
+    } catch (e) {
+      build.error = String(e);
+      say(m.import_failed({ error: String(e) }));
+    } finally {
+      combineBusy = false;
     }
   }
 
@@ -882,46 +924,128 @@
   }
 
   let plannerOpen = $state(false);
-  let plannerLoadouts = $state(0);
   let plannerMode = $state<PlannerMode>("current");
   let plannerAuto = $state(true);
+  let plannerNotes = $state(true);
   let plannerBusy = $state(false);
+  let plannerSets = $state<PlannerVariants | null>(null);
+  let plannerRows = $state<PlannerRow[]>([]);
   const plannerLink = $derived(planner.linkFor(build.info?.file));
+  const plannerSplit = $derived(
+    !!plannerSets && (plannerSets.rows.length > 1 || plannerSets.trees.length > 1 || plannerSets.itemSets.length > 1 || plannerSets.skillSets.length > 1),
+  );
   const plannerModes = $derived<[PlannerMode, string, string][]>([
     ["current", m.import_planner_mode_current(), m.import_planner_mode_current_hint()],
     ["each", m.import_planner_mode_each(), m.import_planner_mode_each_hint()],
     ["levelling", m.import_planner_mode_levelling(), m.import_planner_mode_levelling_hint()],
   ]);
+  const rowKey = (rows: PlannerRow[]) => JSON.stringify(rows.map((r) => [r.name.trim(), r.tree.id, r.items.id, r.skills.id]));
+  const plannerCustom = $derived(!!plannerSets && rowKey(plannerRows) !== rowKey(plannerSets.rows));
+  const plannerChecks = $derived.by(() => {
+    const sets = plannerSets;
+    if (!sets) return [];
+    const used = plannerMode === "current" ? [{ tree: sets.open.tree, skills: sets.open.skills }] : plannerRows.map((r) => ({ tree: r.tree.id, skills: r.skills.id }));
+    const unknown = new Set<string>();
+    const old = new Set<string>();
+    for (const u of used) {
+      const skills = sets.skillSets.find((s) => s.id === u.skills);
+      skills?.unknownGems?.forEach((g) => unknown.add(g));
+      const tree = sets.trees.find((s) => s.id === u.tree);
+      if (tree?.version) old.add(`${tree.title} (${tree.version})`);
+    }
+    const out: string[] = [];
+    if (unknown.size) out.push(m.import_planner_check_unknown({ names: [...unknown].join(", ") }));
+    if (old.size) out.push(m.import_planner_check_old_tree({ names: [...old].join(", ") }));
+    return out;
+  });
+
+  function findSet(list: PlannerSetRef[], ref: PlannerSetRef): PlannerSetRef | null {
+    const byId = list.find((s) => s.id === ref.id);
+    if (byId && byId.title === ref.title) return byId;
+    return list.find((s) => s.title === ref.title) ?? byId ?? null;
+  }
+
+  function storedRows(sets: PlannerVariants, rows: PlannerRow[]): PlannerRow[] {
+    const out: PlannerRow[] = [];
+    for (const r of rows) {
+      const tree = findSet(sets.trees, r.tree);
+      const items = findSet(sets.itemSets, r.items);
+      const skills = findSet(sets.skillSets, r.skills);
+      if (tree && items && skills) out.push({ name: r.name, tree: { id: tree.id, title: tree.title }, items: { id: items.id, title: items.title }, skills: { id: skills.id, title: skills.title } });
+    }
+    return out;
+  }
+
+  function pickSet(i: number, kind: "tree" | "items" | "skills", id: number) {
+    if (!plannerSets) return;
+    const list = kind === "tree" ? plannerSets.trees : kind === "items" ? plannerSets.itemSets : plannerSets.skillSets;
+    const s = list.find((x) => x.id === id);
+    if (s) plannerRows[i][kind] = { id: s.id, title: s.title };
+  }
+
+  function addPlannerRow() {
+    const last = plannerRows[plannerRows.length - 1] ?? plannerSets?.rows[0];
+    if (last) plannerRows.push({ name: "", tree: { ...last.tree }, items: { ...last.items }, skills: { ...last.skills } });
+  }
+
+  function setLabel(s: { title: string; version?: string }) {
+    return s.version ? `${s.title} (${s.version})` : s.title;
+  }
 
   async function saveGameBuild() {
     commitAuthor();
-    const state = await engine.getLoadouts().catch(() => null);
-    plannerLoadouts = state?.loadouts.length ?? 0;
-    plannerMode = plannerLoadouts > 1 ? (plannerLink?.mode ?? "current") : "current";
-    plannerAuto = !!build.info?.file;
+    plannerSets = await engine.plannerVariants().catch(() => null);
+    const link = plannerLink;
+    const stored = plannerSets && link?.rows?.length ? storedRows(plannerSets, link.rows) : [];
+    plannerRows = stored.length ? stored : $state.snapshot(plannerSets?.rows ?? []);
+    plannerMode = plannerSplit ? (link?.mode ?? "current") : "current";
+    plannerAuto = !!build.info?.file && (link ? planner.isAuto(link) : true);
+    plannerNotes = link?.notes ?? true;
     plannerOpen = true;
+  }
+
+  function stopPlannerUpdates() {
+    const file = build.info?.file;
+    if (!file || !plannerLink) return;
+    planner.setLink(file, { ...plannerLink, auto: false });
+    plannerAuto = false;
   }
 
   async function runPlannerExport() {
     plannerBusy = true;
     try {
       const dir = gameBuilds?.dir ?? "";
+      const before = plannerLink;
       let target: string | null;
       if (plannerMode === "each") {
-        const picked = await open({ directory: true, defaultPath: dir || undefined, title: m.import_planner_folder_title() });
+        const start = before?.mode === "each" ? before.target : dir;
+        const picked = await open({ directory: true, defaultPath: start || undefined, title: m.import_planner_folder_title() });
         target = typeof picked === "string" ? picked : null;
       } else {
         const name = (build.info?.name ?? "build").replace(/[\\/:*?"<>|]/g, "");
-        target = await save({ defaultPath: `${dir}/${name}.build`, filters: [{ name: "Game Build Planner", extensions: ["build"] }] });
+        const start = before && before.mode !== "each" ? before.target : `${dir}/${name}.build`;
+        target = await save({ defaultPath: start, filters: [{ name: "Game Build Planner", extensions: ["build"] }] });
         if (target && !/\.build$/i.test(target)) target += ".build";
       }
       if (!target) return;
-      const { paths, files } = await planner.write(plannerMode, target);
+      const link: PlannerLink = {
+        mode: plannerMode,
+        target,
+        rows: plannerMode !== "current" && plannerCustom ? $state.snapshot(plannerRows) : null,
+        notes: plannerNotes,
+        auto: plannerAuto,
+        written: before?.written,
+      };
+      const w = await planner.write(link);
       const file = build.info?.file;
-      if (file) planner.setLink(file, plannerAuto ? { mode: plannerMode, target } : null);
+      if (file) planner.setLink(file, { ...link, written: w.paths });
+      const files = w.result.files;
       const f = files[0];
       say(files.length > 1 ? m.import_saved_build_files({ count: files.length }) : m.import_saved_build_file({ passives: f.passives, skills: f.skills, gear: f.gear }));
-      build.say(m.import_saved_path({ path: paths.length > 1 ? target : paths[0] }));
+      const notes = [m.import_saved_path({ path: w.paths.length > 1 ? target : w.paths[0] })];
+      if (w.trashed) notes.push(m.import_planner_trashed({ count: w.trashed }));
+      if (w.result.droppedRows.length) notes.push(m.import_planner_dropped({ names: w.result.droppedRows.join(", ") }));
+      build.say(notes.join(" "));
       plannerOpen = false;
       refresh();
     } catch (e) {
@@ -1004,6 +1128,17 @@
     } catch (e) {
       build.error = String(e);
       say(m.import_save_failed({ error: String(e) }));
+    } finally {
+      mobaBusy = false;
+    }
+  }
+
+  async function mobaOpenAll() {
+    if (!moba) return;
+    mobaBusy = true;
+    try {
+      await importGameBuildsJson(moba.variants.map((v) => ({ name: v.name, json: v.json })));
+      if (!build.error) moba = null;
     } finally {
       mobaBusy = false;
     }
@@ -1892,6 +2027,11 @@
                     editAuthor = group;
                   }}><Icon name="user" size={13} /></button
                 >
+                {#if items.length > 1}
+                  <button class="ibtn" title={m.import_open_as_one_title()} aria-label={m.import_open_as_one_title()} onclick={() => startCombine(group, items)}
+                    ><Icon name="squares-four" size={13} /></button
+                  >
+                {/if}
               </div>
             {/if}
             {#if !gbCollapsed.has(group)}
@@ -2250,13 +2390,13 @@
 
   {#if plannerOpen}
     <div class="overlay" role="presentation" onclick={() => !plannerBusy && (plannerOpen = false)} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
-      <div class="modal" role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
+      <div class="modal" class:rows={plannerSplit && plannerMode !== "current"} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
         <div class="mhead">
           <span class="label">{m.import_planner_dialog()}</span>
           <button class="btn sm ghost" onclick={() => (plannerOpen = false)} disabled={plannerBusy}>{m.common_close()}</button>
         </div>
         <div class="mbody scroll-hint" {@attach scrollHint}>
-          {#if plannerLoadouts > 1}
+          {#if plannerSplit}
             {#each plannerModes as [id, title, hint] (id)}
               <label class="mrow pmode">
                 <input type="radio" name="planner-mode" value={id} bind:group={plannerMode} disabled={plannerBusy} />
@@ -2264,6 +2404,51 @@
               </label>
             {/each}
           {/if}
+          {#if plannerSplit && plannerMode !== "current" && plannerSets}
+            {@const sets = plannerSets}
+            <div class="prows" role="group" aria-label={plannerMode === "each" ? m.import_planner_rows_files() : m.import_planner_rows_stages()}>
+              <div class="prow phead">
+                <span>{plannerMode === "each" ? m.import_planner_col_file() : m.import_planner_col_stage()}</span>
+                <span>{m.import_planner_col_tree()}</span>
+                <span>{m.import_planner_col_items()}</span>
+                <span>{m.import_planner_col_skills()}</span>
+                <span></span>
+              </div>
+              {#each plannerRows as row, i (i)}
+                <div class="prow">
+                  <input class="input" bind:value={row.name} placeholder={row.tree.title} aria-label={m.import_planner_col_file()} disabled={plannerBusy} />
+                  <select class="select" value={row.tree.id} aria-label={m.import_planner_col_tree()} disabled={plannerBusy} onchange={(e) => pickSet(i, "tree", Number(e.currentTarget.value))}>
+                    {#each sets.trees as s (s.id)}<option value={s.id}>{setLabel(s)}</option>{/each}
+                  </select>
+                  <select class="select" value={row.items.id} aria-label={m.import_planner_col_items()} disabled={plannerBusy} onchange={(e) => pickSet(i, "items", Number(e.currentTarget.value))}>
+                    {#each sets.itemSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                  </select>
+                  <select class="select" value={row.skills.id} aria-label={m.import_planner_col_skills()} disabled={plannerBusy} onchange={(e) => pickSet(i, "skills", Number(e.currentTarget.value))}>
+                    {#each sets.skillSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                  </select>
+                  <button class="ibtn" title={m.import_planner_remove_row()} aria-label={m.import_planner_remove_row()} onclick={() => plannerRows.splice(i, 1)} disabled={plannerBusy || plannerRows.length < 2}><Icon name="x" size={12} /></button>
+                </div>
+              {/each}
+              <div class="pacts">
+                <button class="btn sm ghost" onclick={addPlannerRow} disabled={plannerBusy}><Icon name="plus" size={12} />{m.import_planner_add_row()}</button>
+                {#if plannerCustom}
+                  <button class="btn sm ghost" onclick={() => plannerSets && (plannerRows = $state.snapshot(plannerSets.rows))} disabled={plannerBusy}><Icon name="arrow-counter-clockwise" size={12} />{m.import_planner_reset_rows()}</button>
+                {/if}
+              </div>
+            </div>
+          {/if}
+          {#if plannerChecks.length}
+            <div class="mrow pchecks">
+              {#each plannerChecks as line (line)}<p class="small">{line}</p>{/each}
+            </div>
+          {/if}
+          <label class="mrow pmode">
+            <input type="checkbox" bind:checked={plannerNotes} disabled={plannerBusy} />
+            <span class="mtext">
+              <span class="mtitle">{m.import_planner_notes()}</span>
+              <span class="dim small">{m.import_planner_notes_hint()}</span>
+            </span>
+          </label>
           <label class="mrow pmode">
             <input type="checkbox" bind:checked={plannerAuto} disabled={plannerBusy || !build.info?.file} />
             <span class="mtext">
@@ -2272,9 +2457,9 @@
             </span>
           </label>
           <div class="mrow">
-            <span class="mtext dim small">{plannerLink ? m.import_planner_linked({ target: plannerLink.target }) : ""}</span>
-            {#if plannerLink && build.info?.file}
-              <button class="btn sm ghost" onclick={() => build.info?.file && planner.setLink(build.info.file, null)} disabled={plannerBusy}>{m.import_planner_stop()}</button>
+            <span class="mtext dim small">{planner.isAuto(plannerLink) && plannerLink ? m.import_planner_linked({ target: plannerLink.target }) : ""}</span>
+            {#if planner.isAuto(plannerLink) && build.info?.file}
+              <button class="btn sm ghost" onclick={stopPlannerUpdates} disabled={plannerBusy}>{m.import_planner_stop()}</button>
             {/if}
             <button class="btn primary sm" onclick={runPlannerExport} disabled={plannerBusy}>{m.import_planner_save()}</button>
           </div>
@@ -2310,6 +2495,9 @@
                   {#if !moba.pobCode}{m.import_moba_planner_warning()}{/if}
                 </div>
               </div>
+              {#if moba.variants.length > 1}
+                <button class="btn sm" onclick={mobaOpenAll} disabled={mobaBusy || build.busy > 0}>{m.import_open_as_one()}</button>
+              {/if}
               <button class="btn sm" class:primary={!moba.pobCode} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
             </div>
             <div class="mvariants">
@@ -2322,6 +2510,34 @@
               {/each}
             </div>
           {/if}
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  {#if combine}
+    {@const c = combine}
+    <div class="overlay" role="presentation" onclick={() => !combineBusy && (combine = null)} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
+      <div class="modal" role="dialog" aria-label={m.import_open_as_one_title()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
+        <div class="mhead">
+          <span class="label">{m.import_open_as_one_title()}</span>
+          <span class="dim small mtrunc">{c.author}</span>
+          <button class="btn sm ghost" onclick={() => (combine = null)} disabled={combineBusy}>{m.common_close()}</button>
+        </div>
+        <div class="mbody scroll-hint" {@attach scrollHint}>
+          <p class="mrow dim small">{m.import_open_as_one_hint()}</p>
+          <div class="mvariants">
+            {#each c.files as f (f.path)}
+              <label class="mvar pick">
+                <input type="checkbox" checked={c.picked.includes(f.path)} disabled={combineBusy} onchange={(e) => togglePick(f.path, e.currentTarget.checked)} />
+                <span class="mvname" title={f.name}>{f.name}</span>
+              </label>
+            {/each}
+          </div>
+          <div class="mrow">
+            <span class="mtext"></span>
+            <button class="btn primary sm" onclick={runCombine} disabled={combineBusy || build.busy > 0 || c.picked.length < 1}>{m.import_open_as_one_count({ count: c.picked.length })}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -3406,5 +3622,45 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .modal.rows {
+    width: 760px;
+  }
+  .prows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 12px 10px;
+    border-top: 1px solid var(--line-0);
+  }
+  .prow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) 22px;
+    gap: 6px;
+    align-items: center;
+  }
+  .phead {
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .pacts {
+    display: flex;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .pacts .btn {
+    gap: 4px;
+  }
+  .pchecks {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    color: var(--warn);
+  }
+  .pchecks p {
+    margin: 0;
+  }
+  .mvar.pick {
+    cursor: var(--cursor-pointer, pointer);
   }
 </style>

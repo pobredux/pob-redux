@@ -144,7 +144,7 @@ export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
 
-/** current: the open loadout; each: one file per loadout; levelling: one file with level ranges. */
+/** current: what is open; each: one file per row; levelling: one file, a level range per row. */
 export type PlannerMode = "current" | "each" | "levelling";
 
 export interface GameBuildExport {
@@ -153,6 +153,41 @@ export interface GameBuildExport {
   passives: number;
   skills: number;
   gear: number;
+}
+
+export interface GameBuildExportResult {
+  files: GameBuildExport[];
+  unknownGems: string[];
+  droppedRows: string[];
+}
+
+export interface PlannerSetRef {
+  id: number;
+  title: string;
+}
+
+export interface PlannerRow {
+  name: string;
+  tree: PlannerSetRef;
+  items: PlannerSetRef;
+  skills: PlannerSetRef;
+}
+
+export interface PlannerSet extends PlannerSetRef {
+  version?: string;
+  unknownGems?: string[];
+}
+
+export interface PlannerVariants {
+  trees: PlannerSet[];
+  itemSets: PlannerSet[];
+  skillSets: PlannerSet[];
+  rows: PlannerRow[];
+  open: { tree: number; items: number; skills: number };
+}
+
+export function trashPlannerFiles(dir: string, paths: string[]): Promise<number> {
+  return invoke<number>("trash_planner_files", { dir, paths });
 }
 
 export function writeTextFile(path: string, contents: string): Promise<void> {
@@ -1945,6 +1980,7 @@ export interface GameBuildImportResult {
   gearItems: number;
   gearHints: number;
   warnings: string[];
+  loadouts: number;
 }
 
 export interface AnointInfo {
@@ -2581,8 +2617,10 @@ export const engine = {
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
   rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
-  exportGameBuild: (p?: { mode?: PlannerMode; author?: string; link?: string; description?: string }) =>
-    call<{ files: GameBuildExport[] }>("export_game_build", p ?? {}),
+  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
+    call<GameBuildExportResult>("export_game_build", p ?? {}),
+  plannerVariants: () => call<PlannerVariants>("planner_variants"),
+  importGameBuilds: (files: { json: string; name: string }[], name?: string) => call<GameBuildImportResult>("import_game_builds", { files, name }),
   getParty: () => call<PartyState>("get_party"),
   setPartyText: (kind: PartyKind, text: string) => call<PartyState>("set_party_text", { kind, text }),
   partyImport: (p: { code?: string; xml?: string; append?: boolean; only?: string }) => call<PartyState>("party_import", p),

@@ -2639,13 +2639,45 @@
   "import_saved_build_files": "Saved {count} .build files",
   "import_planner_dialog": "Save to the game's Build Planner",
   "import_planner_mode_current": "This loadout",
-  "import_planner_mode_current_hint": "Only the loadout that is open now.",
-  "import_planner_mode_each": "One file per loadout",
-  "import_planner_mode_each_hint": "Each loadout shows up as its own build in the game.",
+  "import_planner_mode_current_hint": "Only what is open now.",
+  "import_planner_mode_each": "One file per row",
+  "import_planner_mode_each_hint": "Each row below shows up as its own build in the game.",
   "import_planner_mode_levelling": "One levelling file",
-  "import_planner_mode_levelling_hint": "The loadouts become level ranges, set by the level each loadout's passive points need.",
+  "import_planner_mode_levelling_hint": "Each row below becomes a level range, in this order. Its passive points set the level.",
+  "import_planner_rows_files": "Files",
+  "import_planner_rows_stages": "Level ranges",
+  "import_planner_col_file": "Name",
+  "import_planner_col_stage": "Stage",
+  "import_planner_col_tree": "Passive tree",
+  "import_planner_col_items": "Item set",
+  "import_planner_col_skills": "Skill set",
+  "import_planner_add_row": "Add row",
+  "import_planner_remove_row": "Remove this row",
+  "import_planner_reset_rows": "Reset rows",
+  "import_planner_check_unknown": "PoB does not know {names}, so they are left out.",
+  "import_planner_check_old_tree": "{names} use an older passive tree. Some passives may not match the game.",
+  "import_planner_notes": "Use the build's notes as the description",
+  "import_planner_notes_hint": "PoB colour codes are removed.",
+  "import_planner_trashed": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Moved {count} old .build file to the Recycle Bin.", "countPlural=*": "Moved {count} old .build files to the Recycle Bin." }
+    }
+  ],
+  "import_planner_updated_trashed": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Saved, and updated the game's .build files. Moved {count} old file to the Recycle Bin.",
+        "countPlural=*": "Saved, and updated the game's .build files. Moved {count} old files to the Recycle Bin."
+      }
+    }
+  ],
+  "import_planner_dropped": "Left out rows whose sets no longer exist: {names}.",
   "import_planner_auto": "Update the game's file when I save this build",
-  "import_planner_auto_hint": "Each save of the PoB build rewrites the .build file the same way.",
+  "import_planner_auto_hint": "Each save of the PoB build writes the .build files again. Files for rows you remove go to the Recycle Bin.",
   "import_planner_auto_unsaved": "Save the PoB build first to turn this on.",
   "import_planner_linked": "Saving this build also updates {target}",
   "import_planner_stop": "Stop updating",
@@ -2692,7 +2724,13 @@
   "import_gb_summary": "{passives}, {groups} skill groups{gear}{hints}{issues}",
   "import_gb_passives": "{count} passives",
   "import_gb_passives_partial": "{allocated} of {requested} passives",
-  "import_gb_gear": ", {count} items",
+  "import_gb_gear": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": ", {count} item", "countPlural=*": ", {count} items" }
+    }
+  ],
   "import_gb_no_gear": ", no gear in this file",
   "import_gb_hints": ", {count} gear hints in Notes",
   "import_gb_issues": [
@@ -2704,6 +2742,17 @@
   ],
   "import_gb_unknown_passive": "unknown passive: {name}",
   "import_gb_unknown_gem": "unknown gem: {name}",
+  "import_gb_loadouts": "{count} loadouts, the last one open. {summary}",
+  "import_open_as_one": "Open all as one build",
+  "import_open_as_one_title": "Open as one build",
+  "import_open_as_one_hint": "Each file becomes a loadout in one new build, in this order. The files stay unchanged.",
+  "import_open_as_one_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Open {count} file", "countPlural=*": "Open {count} files as one build" }
+    }
+  ],
 
   "app_safe_mode": "Safe mode: the last build was not reopened",
   "app_recover_title": "Reopen the last build?",

@@ -1037,6 +1037,23 @@ fn read_text_file(path: String) -> Result<String, String> {
     read_text_lossy(&path)
 }
 
+// The webview names the paths, so only .build files directly in `dir` may be recycled.
+#[tauri::command]
+fn trash_planner_files(dir: String, paths: Vec<String>) -> Result<usize, String> {
+    let Ok(dir) = std::fs::canonicalize(&dir) else { return Ok(0) };
+    let doomed: Vec<PathBuf> = paths
+        .iter()
+        .filter_map(|p| std::fs::canonicalize(p).ok())
+        .filter(|p| p.is_file() && p.parent() == Some(dir.as_path()))
+        .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("build")))
+        .collect();
+    if doomed.is_empty() {
+        return Ok(0);
+    }
+    trash::delete_all(&doomed).map_err(|e| e.to_string())?;
+    Ok(doomed.len())
+}
+
 #[tauri::command]
 fn write_text_file(path: String, contents: String) -> Result<(), String> {
     if let Some(parent) = Path::new(&path).parent() {
@@ -1477,6 +1494,7 @@ pub fn run() {
             list_game_builds,
             read_text_file,
             write_text_file,
+            trash_planner_files,
             fetch_build_code,
             mobalytics_resolve,
             maxroll_resolve,

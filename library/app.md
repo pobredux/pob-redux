@@ -165,7 +165,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
   **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
-  which one; a Mobalytics build offers its PoB code and its Build Planner files.
+  which one; a Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
@@ -201,7 +202,14 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
   folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
   unsaved changes, with **Restore**, until another build is edited. Build
-  Planner files are grouped by author; the person icon on a group sets the author on all of them.
+  Planner files are grouped by author; the person icon on a group sets the author on all of them,
+  and the squares icon (groups of two or more) opens **Open as one build**: tick the files, and
+  each becomes a loadout of one new build, in name order. A shared name part ("Act 1 - Titan",
+  "Endgame - Titan") becomes the build name and the rest the loadout names. Opening a single
+  levelling file (entries with level ranges) makes one loadout per level range ("Level 14-100"),
+  with the last one open. A single passive that cannot connect to the tree becomes the amulet's
+  anoint when the file has an amulet. Bind Spectre opens as PoB's spectre gem, and a gem tier PoB
+  has no data for yet as the tier below; the import warnings say so.
   A league under "Characters" lists its characters (class art, name, ascendancy, level); click
   one to see it on the right, double-click or Enter imports it as a new build.
 - Right: a selected character shows **Import as a new build** and, when a build is open, "Update
@@ -213,7 +221,19 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   author**. With no build selected, or the open build selected, it shows the current build:
   **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
-  to the game's Build Planner. **Show** under "Current build" returns to it. With no build open and
+  to the game's Build Planner. Its dialog offers, when the build has more than one tree, item set
+  or skill set, **This loadout**, **One file per row** or **One levelling file** (each row a level
+  range, in order). The rows pair a passive tree, item set and skill set by name: PoB's loadouts
+  first, else matching titles, then the same position. Edit a row's name or sets, **Add row**, the x
+  to remove one, and **Reset rows**. A warning line lists gems PoB does not know and trees on an
+  older version. The file follows poe.ninja's: a meta gem is written as the skill, with the skills
+  it holds as its supports; skills granted by items, ascendancy nodes and Spear Throw are included,
+  a weapon's basic attack only when it has supports; anointed notables and notables a jewel grants
+  are passives, sockets a jewel adds are not. Jewels and attribute choices go into the game's hover
+  text. **Use the build's notes as the
+  description** and **Update the game's file when I save this build** are checkboxes; with the
+  second on, each save writes the files again and moves files for removed rows to the Recycle
+  Bin. **Stop updating** ends that. **Show** under "Current build" returns to it. With no build open and
   none selected, the pane shows only "Select a build to see its details."
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
