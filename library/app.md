@@ -458,7 +458,8 @@ jewel socket row shows where that socket sits on your tree.
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
   aloud** (**Read answers aloud** and a **Speech engine**: **Phonon (English)**, a downloadable
   English voice with a voice picker; **VoxCPM2 (30 languages)**, Turkish included, downloaded with
-  one click (llama.cpp's server and the model, about 3.6 GB) and run on this computer: the app starts
+  one click (llama.cpp's server and the model, about 3.6 GB, with the size formatted for the interface
+  language) and run on this computer: the app starts
   it when an answer is read and stops it after 5 idle minutes, and it takes about 8 GB of graphics
   memory while running; or **Speech server**, a text-to-speech server the user runs, such as VoxCPM2
   with vLLM-Omni or llama.cpp-omni. VoxCPM2 and a speech server take an optional voice sample WAV so

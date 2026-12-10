@@ -821,7 +821,7 @@
                     ? m.tts_voxcpm_ready()
                     : handsfree.vox && !handsfree.vox.supported
                       ? m.tts_voxcpm_unsupported()
-                      : m.tts_voxcpm_missing({ size: `${((handsfree.vox?.bytes ?? 0) / 1e9).toFixed(1)} GB` })}
+                      : m.tts_voxcpm_missing({ size: m.voice_size_gb({ size: new Intl.NumberFormat(locale.current, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format((handsfree.vox?.bytes ?? 0) / 1e9) }) })}
                 </span>
               </span>
               <div class="row">

@@ -184,6 +184,7 @@
   "voice_model_download": "Not downloaded yet: {size}.",
   "voice_model_downloaded": "Downloaded.",
   "voice_size": "{size} MB",
+  "voice_size_gb": "{size} GB",
   "voice_english_only": "English only",
   "voice_any_language": "any language",
   "voice_downloaded": "downloaded",

@@ -268,7 +268,7 @@ async fn ensure(dir: &Path, state: &VoxState) -> Result<Endpoint, String> {
         .arg("-mm")
         .arg(dir.join(MODEL[1].name))
         .args(["--host", "127.0.0.1", "--port", &port.to_string(), "-np", "1", "-c", "2048", "--no-webui"])
-        .args(["--api-key", &endpoint.api_key])
+        .env("LLAMA_API_KEY", &endpoint.api_key)
         .current_dir(bin.parent().unwrap_or(&dir))
         .stdin(Stdio::null())
         .stdout(out)

@@ -176,6 +176,7 @@
   "voice_model_download": "Henüz indirilmedi: {size}.",
   "voice_model_downloaded": "İndirildi.",
   "voice_size": "{size} MB",
+  "voice_size_gb": "{size} GB",
   "voice_english_only": "Yalnızca İngilizce",
   "voice_any_language": "herhangi bir dil",
   "voice_downloaded": "indirildi",
