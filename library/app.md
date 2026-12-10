@@ -448,7 +448,11 @@ jewel socket row shows where that socket sits on your tree.
   as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
   provider has an on/off switch; the app never starts a provider that is off and shows it as Off. Ollama
   and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
-  (the base URL, usually ending in /v1) before it lists models.
+  (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
+  API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
+  ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
+  Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says
+  to unset it and restart the app.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
   the open build or delete part of it ask first; a client may still ask on its own.
