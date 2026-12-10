@@ -2072,6 +2072,27 @@ function nodeUtil.powerKey(node)
 	return key
 end
 
+--- Must calculate as PowerBuilder does: PoE2's reads only the Full DPS roll-up, or skips EHP unless the stat needs it.
+function nodeUtil.powerCalc(calcsTab, powerStat)
+	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
+	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	if not IS_POE2 then
+		return function(override) return calcFunc(override, useFullDPS) end, calcBase
+	end
+	if useFullDPS and calcBase.FullDPS then
+		local fast = { fullDPSOnly = true }
+		return function(override) return calcFunc(override, true, fast) end, calcBase
+	end
+	local skipEHP = not (powerStat and powerStat.requiresEHP)
+	return function(override) return calcFunc(override, useFullDPS, nil, skipEHP) end, calcBase
+end
+
+--- PoE2's PowerBuilder scores a whole path only for the nodes its power report lists.
+function nodeUtil.reportsPath(node)
+	if IS_POE2 then return build.treeTab:IsPowerReportNode(node) end
+	return not node.ascendancyName
+end
+
 -- PassiveTreeView's rule for keystones and jewel sockets: the reason a click is refused, or nil.
 local function weaponSetBlock(node, mode)
 	if not IS_POE2 or not (node.type == "Keystone" or node.type == "Socket" or node.containJewelSocket) then return nil end
@@ -2478,6 +2499,10 @@ end
 local powerProgress = 0
 local powerStarted = 0
 
+function nodeUtil.powerDone(calcsTab)
+	return calcsTab.powerBuilder == nil and calcsTab.pathPowerQueue == nil
+end
+
 -- Chunked node-power build for a responsive UI: start, then step until done,
 -- then result. Each step resumes CalcsTab's PowerBuilder coroutine (which
 -- yields roughly every 100 ms of work) until the time budget is spent.
@@ -2489,11 +2514,16 @@ M.tree_power_start = function(p)
 	calcsTab.powerStat = findPowerStat(p.stat)
 	calcsTab.nodePowerMaxDepth = tonumber(p.maxDepth)
 	calcsTab.powerBuildFlag = true
+	-- PoE2's PowerBuilder queues whole-path scores and runs them only while the report wants them
+	calcsTab.pathPowerWanted = true
 	powerProgress = 0
 	powerStarted = GetTime()
-	build.powerBuilderProgressCallback = function(percent) powerProgress = percent or 0 end
+	build.powerBuilderProgressCallback = function(percent, paths)
+		percent = percent or 0
+		powerProgress = IS_POE2 and (paths and 50 + percent / 2 or percent / 2) or percent
+	end
 	calcsTab:BuildPower()
-	return { done = calcsTab.powerBuilder == nil, progress = powerProgress }
+	return { done = nodeUtil.powerDone(calcsTab), progress = powerProgress }
 end
 
 M.tree_power_step = function(p)
@@ -2501,10 +2531,10 @@ M.tree_power_step = function(p)
 	local calcsTab = build.calcsTab
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
-	while calcsTab.powerBuilder and GetTime() - t0 < budget do
+	while not nodeUtil.powerDone(calcsTab) and GetTime() - t0 < budget do
 		calcsTab:BuildPower()
 	end
-	return { done = calcsTab.powerBuilder == nil, progress = powerProgress }
+	return { done = nodeUtil.powerDone(calcsTab), progress = powerProgress }
 end
 
 local function powerResult()
@@ -2653,8 +2683,7 @@ end
 local function scoreNodes(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
-	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
-	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
 	local deferPaths = p.phase == "single"
 	local cache = {}
 	local out = array({})
@@ -2663,7 +2692,7 @@ local function scoreNodes(p)
 			r.wantPath = true
 			return nil
 		end
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode), useFullDPS), calcBase)
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode)), calcBase)
 	end
 	for i, id in ipairs(p.ids or {}) do
 		local node = build.spec.nodes[id]
@@ -2674,7 +2703,7 @@ local function scoreNodes(p)
 				-- PoE1 PowerBuilder: only one effect can be taken, so the mastery scores as its best one, floored at 0.
 				for _, effectNode in ipairs(nodeUtil.masteryEffectNodes(node)) do
 					if not cache[effectNode.modKey] then
-						cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } }, useFullDPS)
+						cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } })
 					end
 					local output = cache[effectNode.modKey]
 					if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
@@ -2703,15 +2732,16 @@ local function scoreNodes(p)
 				end
 				local key = nodeUtil.powerKey(node)
 				if not cache[key] then
-					cache[key] = calcFunc({ addNodes = { [node] = true } }, useFullDPS)
+					cache[key] = calcFunc({ addNodes = { [node] = true } })
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
 					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
 					if node.path and not node.ascendancyName then
 						r.rank = true
-						r.p = r.s
-						if dist > 1 then
+						if dist <= 1 then
+							r.p = r.s
+						elseif not IS_POE2 or (r.s > 0 and nodeUtil.reportsPath(node)) then
 							r.p = pathStat(r, i, node)
 						end
 					end
@@ -2723,12 +2753,12 @@ local function scoreNodes(p)
 			else
 				local key = nodeUtil.powerKey(node) .. "_remove"
 				if not cache[key] then
-					cache[key] = calcFunc({ removeNodes = { [node] = true } }, useFullDPS)
+					cache[key] = calcFunc({ removeNodes = { [node] = true } })
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
 					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
-					if node.depends and not node.ascendancyName then
+					if node.depends and nodeUtil.reportsPath(node) then
 						r.p = r.s
 						if #node.depends > 1 then
 							r.p = pathStat(r, i, node)
@@ -2745,10 +2775,9 @@ end
 local function scorePaths(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
-	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
-	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
 	local function stat(change)
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change, useFullDPS), calcBase)
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change), calcBase)
 	end
 	local out = array({})
 	for i, id in ipairs(p.ids or {}) do
@@ -2831,6 +2860,7 @@ M.tree_power_apply = function(p)
 	calcsTab.powerBuilderInitialized = true
 	calcsTab.powerBuildFlag = false
 	calcsTab.powerBuilder = nil
+	calcsTab.pathPowerQueue = nil
 	return powerResult()
 end
 
