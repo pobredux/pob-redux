@@ -414,6 +414,18 @@ pub fn fit_personal(base: &Head, user_pos: &[Embedding], user_neg: &[Embedding],
 }
 
 #[cfg(test)]
+pub fn bank() -> Vec<(f32, Embedding)> {
+    floats(BANK)
+        .chunks_exact(DIM + 1)
+        .map(|row| {
+            let mut e = [0f32; DIM];
+            e.copy_from_slice(&row[1..]);
+            (row[0], e)
+        })
+        .collect()
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
