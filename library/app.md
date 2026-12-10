@@ -484,7 +484,9 @@ for changes; Supervised asks before each change. Every web lookup asks first. Af
 changed the build, a bar shows the stat changes with **Keep** and **Undo**. Enter sends,
 Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
-"Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
+"Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other
+speech, nothing is sent; a non-empty transcript with no wake token anywhere is learned as not the
+wake word when the profile has setup samples, so it wakes on it less often); the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
 is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
 voice or VoxCPM2 is downloaded, or a speech server address is set. If reading aloud fails, the reason shows under the

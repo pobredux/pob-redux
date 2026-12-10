@@ -1569,6 +1569,7 @@ pub fn run() {
             wake::wake_setup_save,
             wake::wake_profile_reset,
             wake::wake_transcribe,
+            wake::wake_reject,
             tts::tts_status,
             tts::tts_install,
             tts::tts_voice_install,

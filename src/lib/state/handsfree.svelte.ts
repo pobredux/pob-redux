@@ -5,6 +5,9 @@ import { voice, vocabulary } from "$lib/state/voice.svelte";
 import { IS_ASSISTANT_WINDOW, IS_MAIN_WINDOW } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
 import { locale } from "$lib/state/locale.svelte";
+import { shouldLearnWake, splitWake } from "./wake-text";
+
+export { splitWake } from "./wake-text";
 
 const KEY = "pob-redux:handsfree";
 
@@ -84,23 +87,6 @@ export function speakable(md: string, respell = true): string {
     t = end > 200 ? cut.slice(0, end + 1) : `${cut}…`;
   }
   return t;
-}
-
-const WAKE = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox)\b[\s,.!?:-]*/iu;
-// Whisper may spell "Redux" phonetically when it transcribes another language ("Ridaks", "Redüks").
-// These also match English words such as "Redis", so only non-English interfaces use them.
-const WAKE_PHONETIC = /^\s*(?:[\p{L}']+[\s,.!]+)?(?:re?\s?ducks?|re?dux|dux|riddick'?s?|redox|r[eiı]\s?d[aeiıuü]k?[sx])\b[\s,.!?:-]*/iu;
-
-/** The capture starts 1.5 s before the trigger, so a real call is transcribed with the wake phrase first. */
-export function splitWake(text: string, phonetic = false): { heard: boolean; question: string } {
-  const wake = phonetic ? WAKE_PHONETIC : WAKE;
-  let rest = text.trim();
-  let heard = false;
-  while (wake.test(rest)) {
-    heard = true;
-    rest = rest.replace(wake, "").trim();
-  }
-  return { heard, question: rest.charAt(0).toUpperCase() + rest.slice(1) };
 }
 
 function chime() {
@@ -385,11 +371,14 @@ class HandsFree {
     voice.phase = "transcribing";
     voice.level = 0;
     try {
-      const { heard, question: text } = splitWake(await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` }), !locale.current.toLowerCase().startsWith("en"));
+      const transcript = await invoke<string>("wake_transcribe", { model: voice.model, language: voice.speech, prompt: `Hey Redux. ${vocabulary()}` });
+      const phonetic = !locale.current.toLowerCase().startsWith("en");
+      const { heard, question: text } = splitWake(transcript, phonetic);
       voice.phase = "idle";
       voice.wake = false;
       if (!heard) {
         voice.error = m.wake_not_heard();
+        if (shouldLearnWake(transcript, phonetic)) void invoke("wake_reject").catch(() => {});
         return;
       }
       if (!text) {
