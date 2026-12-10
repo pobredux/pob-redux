@@ -20,7 +20,14 @@ interface TtsStatus {
   voices: TtsVoice[];
 }
 
-export type TtsEngine = "phonon" | "server";
+export type TtsEngine = "phonon" | "voxcpm" | "server";
+
+interface VoxStatus {
+  files: boolean;
+  supported: boolean;
+  installed: boolean;
+  bytes: number;
+}
 
 export interface SpeechServer {
   url: string;
@@ -124,6 +131,8 @@ class HandsFree {
   profile = $state<number | null>(null);
   tts = $state<TtsStatus | null>(null);
   speed = $state(1);
+  vox = $state<VoxStatus | null>(null);
+  voxProgress = $state<number | null>(null);
   progress = $state<number | null>(null);
   error = $state<string | null>(null);
   setup = $state<SetupEvent[]>([]);
@@ -150,7 +159,7 @@ class HandsFree {
       this.speak = saved.speak === true;
       if (typeof saved.voice === "string") this.voiceId = saved.voice;
       if (typeof saved.speed === "number" && saved.speed >= 0.5 && saved.speed <= 2) this.speed = saved.speed;
-      if (saved.engine === "server") this.engine = "server";
+      if (saved.engine === "server" || saved.engine === "voxcpm") this.engine = saved.engine;
       if (saved.server && typeof saved.server === "object") this.server = { ...DEFAULT_SPEECH_SERVER, ...saved.server };
     } catch {}
     await listen<string>("wake:state", (e) => (this.state = e.payload as HandsFree["state"]));
@@ -170,15 +179,17 @@ class HandsFree {
   }
 
   async refresh() {
-    const [wake, tts] = await Promise.all([
+    const [wake, tts, vox] = await Promise.all([
       invoke<WakeStatus>("wake_status").catch(() => null),
       invoke<TtsStatus>("tts_status").catch(() => null),
+      invoke<VoxStatus>("voxcpm_status").catch(() => null),
     ]);
     if (wake) {
       this.profile = wake.profile;
       if (!wake.running && this.state !== "error") this.state = "off";
     }
     this.tts = tts;
+    this.vox = vox;
   }
 
   private persist() {
@@ -218,9 +229,10 @@ class HandsFree {
     this.persist();
   }
 
-  /** True when answers can be read aloud: Phonon is downloaded, or a speech server address is set. */
+  /** True when answers can be read aloud: Phonon or VoxCPM2 is downloaded, or a speech server address is set. */
   get canSpeak() {
-    return this.engine === "server" ? /^https?:\/\/\S+$/.test(this.server.url.trim()) : !!this.tts?.installed;
+    if (this.engine === "server") return /^https?:\/\/\S+$/.test(this.server.url.trim());
+    return this.engine === "voxcpm" ? !!this.vox?.installed : !!this.tts?.installed;
   }
 
   setEngine(engine: TtsEngine) {
@@ -275,6 +287,31 @@ class HandsFree {
     }
   }
 
+  async installVox() {
+    this.error = null;
+    this.voxProgress = 0;
+    const channel = new Channel<{ done: number; total: number }>();
+    channel.onmessage = (p) => (this.voxProgress = Math.floor((p.done * 100) / p.total));
+    try {
+      await invoke("voxcpm_install", { onProgress: channel });
+    } catch (e) {
+      this.error = String(e);
+    } finally {
+      this.voxProgress = null;
+      await this.refresh();
+    }
+  }
+
+  async cancelVox() {
+    await invoke("voxcpm_cancel").catch((e) => (this.error = String(e)));
+  }
+
+  async removeVox() {
+    this.error = null;
+    await invoke("voxcpm_remove").catch((e) => (this.error = String(e)));
+    await this.refresh();
+  }
+
   async removeTts() {
     this.error = null;
     await invoke("tts_remove").catch((e) => (this.error = String(e)));
@@ -282,15 +319,16 @@ class HandsFree {
   }
 
   async say(markdown: string) {
-    const server = this.engine === "server";
-    const text = speakable(markdown, !server);
+    const engine = this.engine;
+    const text = speakable(markdown, engine === "phonon");
     if (!text || !this.canSpeak) return;
     this.error = null;
     this.readError = null;
     this.speaking = true;
     try {
       const speed = this.speed;
-      if (server) await invoke("tts_speak_server", { text, server: this.server, speed });
+      if (engine === "server") await invoke("tts_speak_server", { text, server: this.server, speed });
+      else if (engine === "voxcpm") await invoke("voxcpm_speak", { text, reference: this.server.reference || null, sample: m.tts_voxcpm_sample(), speed });
       else await invoke("tts_speak", { text, voice: this.voiceId, speed });
     } catch (e) {
       this.error = String(e);

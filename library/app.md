@@ -437,11 +437,15 @@ jewel socket row shows where that socket sits on your tree.
   and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
   aloud** (**Read answers aloud** and a **Speech engine**: **Phonon (English)**, a downloadable
-  English voice with a voice picker, or **Speech server**, a text-to-speech server the user runs,
-  such as VoxCPM2 with vLLM-Omni or llama.cpp-omni, for answers in other languages. A speech server
-  has an address and model name, an optional voice sample WAV with its transcript so every answer
-  uses one voice, and a test button. With a speech server, answers are sent to that address.
-  **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch).
+  English voice with a voice picker; **VoxCPM2 (30 languages)**, Turkish included, downloaded with
+  one click (llama.cpp's server and the model, about 3.6 GB) and run on this computer: the app starts
+  it when an answer is read and stops it after 5 idle minutes, and it takes about 8 GB of graphics
+  memory while running; or **Speech server**, a text-to-speech server the user runs, such as VoxCPM2
+  with vLLM-Omni or llama.cpp-omni. VoxCPM2 and a speech server take an optional voice sample WAV so
+  every answer uses that voice (without one, VoxCPM2 uses a voice made once from a description); a
+  speech server also has an address, a model name and the sample's transcript, and answers are sent
+  to that address. Each engine has a test button).
+  **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch.
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
   show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
@@ -483,7 +487,7 @@ while it listens the box shows a live waveform, a timer and **Cancel** (Esc). Wi
 "Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
 is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
-voice is downloaded, or a speech server address is set. If reading aloud fails, the reason shows under the
+voice or VoxCPM2 is downloaded, or a speech server address is set. If reading aloud fails, the reason shows under the
 conversation until it is closed or the next answer is read.
 
 ## Trade

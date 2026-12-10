@@ -10,7 +10,7 @@ mod claude;
 mod codex;
 mod rpc;
 mod terminal;
-mod which;
+pub(crate) mod which;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -26,7 +26,6 @@ use tokio::sync::{oneshot, watch};
 
 use crate::tools::{defs, dispatch, JsonObject, ToolContext, ToolError};
 use which::Launch;
-#[cfg(target_os = "linux")]
 pub(crate) use which::restore_host_env;
 
 /// Characters of one tool result the model sees; the panel still gets all of it.

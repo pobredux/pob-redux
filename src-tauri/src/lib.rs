@@ -34,6 +34,7 @@ mod tab_window;
 mod threads;
 mod stretch;
 mod tts;
+mod voxcpm;
 mod voice;
 mod wake;
 mod web;
@@ -1441,6 +1442,7 @@ pub fn run() {
             app.manage(voice::VoiceState::new());
             app.manage(wake::WakeState::default());
             app.manage(tts::TtsState::default());
+            app.manage(voxcpm::VoxState::default());
             app.manage(ggg::GggState::default());
             app.manage(community::CommunityState::default());
             // POB_REDUX_MCP=<port> brings the MCP server up at launch (scripts, tests)
@@ -1574,6 +1576,11 @@ pub fn run() {
             tts::tts_speak,
             tts::tts_stop,
             tts::tts_speak_server,
+            voxcpm::voxcpm_status,
+            voxcpm::voxcpm_install,
+            voxcpm::voxcpm_cancel,
+            voxcpm::voxcpm_remove,
+            voxcpm::voxcpm_speak,
             trade::trade_window_open,
             assistant::assistant_window_open,
             assistant::assistant_window_close,
@@ -1626,6 +1633,7 @@ pub fn run() {
             }
             if let tauri::RunEvent::Exit = event {
                 app.state::<agent::AgentState>().shutdown();
+                voxcpm::shutdown(app);
                 if let Some(marker) = session_marker(app) {
                     let _ = std::fs::remove_file(marker);
                 }
