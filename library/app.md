@@ -296,7 +296,12 @@ the gem table, with each gem's icon. For Raise Spectre (and Companion in PoE2) t
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder
-("Add a gem…") has a **DPS** button that scores each support for the selected skill. In PoE1 a row
+("Add a gem…") has a **DPS** button that scores each support for the selected skill. It lists the
+supports that can apply to the group's skill first, then active gems (for meta gems and gem swaps),
+then supports that cannot apply; an empty group lists active gems first. A group granted by an item
+or a passive lists supports only. The search matches names and tags ("support", "fire") and takes
+PoB's tag filters: `:support:fire` keeps gems with both tags, `:-aura` drops a tag, and `:active`,
+`:int`, `:str`, `:dex`, `:aoe` are short forms. In PoE1 a row
 under the label sets **Socketed in** (the item the group's gems sit in, so they get its "socketed
 gems" modifiers), shows that item's sockets with an **Optimise sockets** button that recolours them
 to fit the gems, and picks the item's **Imbued support** (one per item; set Socketed in first).
@@ -338,7 +343,9 @@ Every calculation PoB makes, in collapsible cards grouped under Offence, Defence
 search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). Hover a value for its
 breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
 an item or passive name in the source column for its tooltip; click it to open the item on Items
-or the passive on the tree.
+or the passive on the tree. A table wider than its card, such as Skill Hit Damage with its damage
+type columns, scrolls sideways with its row names kept in place: drag the thin bar under it, or
+hold Shift and turn the wheel.
 
 ### Config
 

@@ -145,10 +145,11 @@
       if (pickerBusy) return;
       pickerBusy = true;
       pickerScoring = dps;
-      const localFilter = !!loc && q.trim().length > 0;
+      const term = q.split(":")[0];
+      const localFilter = !!loc && term.trim().length > 0;
       // pre-score across the worker pool so the DPS-sorted search finds a warm cache
       (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? "" : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
+        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
         .then((r) => {
           if (stamp !== pickerStamp) return;
           if (!localFilter) {
@@ -158,8 +159,8 @@
           pickerRows = r.gems
             .filter(
               (row) =>
-                gameLocale.matches(row.name, loc.gem(row.name), q) ||
-                gameLocale.matches(row.tags, loc.gemTagList(row.tags), q),
+                gameLocale.matches(row.name, loc.gem(row.name), term) ||
+                gameLocale.matches(row.tags, loc.gemTagList(row.tags), term),
             )
             .slice(0, 60);
         })

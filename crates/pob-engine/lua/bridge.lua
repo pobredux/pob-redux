@@ -3999,6 +3999,70 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+gemUtil.tagAliases = { active = "grants_active_skill", int = "intelligence", str = "strength", dex = "dexterity", aoe = "area" }
+
+--- PoB's gem search syntax: "name:tag:-tag", where a tag filter keeps (or with "-" drops) gems carrying that tag.
+function gemUtil.parseQuery(query)
+	local parts = {}
+	for part in (query:lower() .. ":"):gmatch("(.-):") do parts[#parts + 1] = part end
+	local filters = {}
+	for i = 2, #parts do
+		local tag = parts[i]:gsub("%s+", "")
+		local negate = tag:sub(1, 1) == "-"
+		if negate then tag = tag:sub(2) end
+		if tag ~= "" then filters[#filters + 1] = { tag = gemUtil.tagAliases[tag] or tag, negate = negate } end
+	end
+	return parts[1]:match("^%s*(.-)%s*$"), filters
+end
+
+function gemUtil.queryMatches(gemData, term, filters)
+	local tags = gemData.tags or {}
+	for _, f in ipairs(filters) do
+		if (tags[f.tag] == true) == f.negate then return false end
+	end
+	return term == ""
+		or gemData.name:lower():find(term, 1, true) ~= nil
+		or (gemData.tagString or ""):lower():find(term, 1, true) ~= nil
+		or tags[gemUtil.tagAliases[term] or term] == true
+end
+
+-- PoB adopts an imported group as the granted one only when the levels match, and an item grants its own level.
+function gemUtil.mergeGranted()
+	build.buildFlag = true
+	frame()
+	local list, used, kept = build.skillsTab.socketGroupList, {}, {}
+	local mainGroup = list[build.mainSocketGroup]
+	for _, group in ipairs(list) do
+		local first = group.gemList[1]
+		local ge = first and first.gemData and first.gemData.grantedEffect
+		local target
+		if not group.source and ge and (ge.fromItem or ge.fromTree) then
+			for _, t in ipairs(list) do
+				if not used[t] and t.source and t.source ~= "Default Attack" and #t.gemList == 1 and t.gemList[1].skillId == first.skillId then
+					target = t
+					break
+				end
+			end
+		end
+		if target then
+			used[target] = true
+			for j = 2, #group.gemList do target.gemList[#target.gemList + 1] = group.gemList[j] end
+			build.skillsTab:ProcessSocketGroup(target)
+			if mainGroup == group then mainGroup = target end
+		else
+			kept[#kept + 1] = group
+		end
+	end
+	if #kept < #list then
+		for i = #list, 1, -1 do list[i] = nil end
+		for i, group in ipairs(kept) do
+			list[i] = group
+			if group == mainGroup then build.mainSocketGroup = i end
+		end
+		build.buildFlag = true
+	end
+end
+
 function gemUtil.imbuedFor(group)
 	if IS_POE2 or group.source then return null end
 	local tab = build.skillsTab
@@ -4434,13 +4498,14 @@ M.gem_search = function(p)
 	ensureBuild()
 	p = p or {}
 	local limit = tonumber(p.limit) or 100
-	local q = (p.query or ""):lower()
+	local term, filters = gemUtil.parseQuery(p.query or "")
 	local groupIndex = tonumber(p.groupIndex)
 	local group = groupIndex and build.skillsTab.socketGroupList[groupIndex]
 	local activeSkill = group and group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local gemColor = { [1] = colorCodes.STRENGTH, [2] = colorCodes.DEXTERITY, [3] = colorCodes.INTELLIGENCE }
 	local dpsCache = (p.sortByDps and group) and gemUtil.gemDpsFor(group, groupIndex) or nil
 	local mercSupports = group and group.mercenary and (activeSkill and activeSkill.activeEffect.grantedEffect.mercenarySupports or {})
+	local granted = group and group.source ~= nil
 	local out = array({})
 	local total = 0
 	for gemId, gemData in pairs(data.gems) do
@@ -4449,12 +4514,10 @@ M.gem_search = function(p)
 		if mercSupports then
 			offered = ge and gemData.mercenary and (not ge.support or isValueInArray(mercSupports, gemData.grantedEffectId) ~= nil)
 		else
-			offered = ge and not ge.hidden
+			offered = ge and not ge.hidden and (ge.support or not (ge.fromItem or ge.fromTree or granted))
 		end
 		if offered then
-			local match = q == ""
-				or gemData.name:lower():find(q, 1, true) ~= nil
-				or (gemData.tagString or ""):lower():find(q, 1, true) ~= nil
+			local match = gemUtil.queryMatches(gemData, term, filters)
 			local support = ge.support == true
 			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData)) then
 				total = total + 1
@@ -4484,14 +4547,19 @@ M.gem_search = function(p)
 			end
 		end
 	end
+	local function rank(row)
+		if not activeSkill then return row.support and 2 or 1 end
+		if row.support then return row.valid and 1 or 3 end
+		return 2
+	end
 	table.sort(out, function(a, b)
-		if a.valid ~= b.valid then return a.valid end
+		local ra, rb = rank(a), rank(b)
+		if ra ~= rb then return ra < rb end
 		if dpsCache then
 			local da, db = a.dpsDiff, b.dpsDiff
 			if (da ~= nil) ~= (db ~= nil) then return da ~= nil end
 			if da and db and da ~= db then return da > db end
 		end
-		if a.support ~= b.support then return b.support end
 		return a.name < b.name
 	end)
 	while #out > limit do table.remove(out) end
@@ -8956,6 +9024,7 @@ function cmpUtil.importCharacterParts(character, tree, gear)
 			options.charImportItemsIgnoreWeaponSwap.state = gear.ignoreWeaponSwap
 		end
 		importTab:ImportItemsAndSkills(copyTable(character), gear.deleteEquipment, gear.deleteSkills, gear.ignoreWeaponSwap)
+		if IS_POE2 then gemUtil.mergeGranted() end
 	end
 end
 
