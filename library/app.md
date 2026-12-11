@@ -317,7 +317,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   option's name or stats. Clicking one opens a menu of its options with their stats, and the node is
   allocated with the option picked. Right-click an allocated one to choose another option; its tooltip
   says so.
-  A choose-one node on the path to another node takes its first option.
+  A choose-one node on the path to another node takes its first option. Nodes that belong to one option
+  (the Master at Arms Warband notables after Lessons in War) show only when that option is picked;
+  before a pick, blank placeholder nodes stand in for them.
 - Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
   (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
   to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The

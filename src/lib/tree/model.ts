@@ -630,6 +630,16 @@ export function withAscendancyOnHub(base: TreeModel, name: string | null): TreeM
   return { ...base, nodes, edges, bounds, ascOnHub: true };
 }
 
+export function withHiddenNodes(base: TreeModel, ids: readonly number[]): TreeModel {
+  if (!ids.length) return base;
+  const hide = new Set(ids.filter((id) => base.nodes.has(id)));
+  if (!hide.size) return base;
+  const nodes = new Map(base.nodes);
+  for (const id of hide) nodes.set(id, { ...base.nodes.get(id)!, hidden: true });
+  const edges = base.edges.filter((e) => !hide.has(e.a) && !hide.has(e.b));
+  return { ...base, nodes, edges };
+}
+
 /**
  * The tree plus PoE1's cluster jewel subgraphs, which PoB generates from the
  * socketed jewels and positions itself. Straight connectors stand in for

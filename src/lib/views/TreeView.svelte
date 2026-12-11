@@ -9,7 +9,7 @@
   import { ui, TREE_UNALLOC, type TreeUnalloc } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
-  import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
+  import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, withHiddenNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
@@ -2730,16 +2730,19 @@
     const dyn = build.tree?.dynamicNodes ?? [];
     const dynGroups = build.tree?.dynamicGroups ?? [];
     const onHub = ui.treeAscCentre;
-    const key = `${onHub}:${currentAsc}|` + dyn.map((d) => `${d.id}:${d.x.toFixed(1)}:${d.y.toFixed(1)}:${d.links.join(",")}`).join("|");
+    const variantHidden = build.tree?.variantHidden ?? [];
+    const key =
+      `${onHub}:${currentAsc}:${variantHidden.join(",")}|` + dyn.map((d) => `${d.id}:${d.x.toFixed(1)}:${d.y.toFixed(1)}:${d.links.join(",")}`).join("|");
     if (key === modelKey && model) return;
     modelKey = key;
-    const withDyn = withDynamicNodes(baseModel, dyn, dynGroups);
+    const withDyn = withHiddenNodes(withDynamicNodes(baseModel, dyn, dynGroups), variantHidden);
     model = onHub ? withAscendancyOnHub(withDyn, currentAsc) : withDyn;
     index = new NodeIndex(model.nodes.values());
     invalidate();
   }
   $effect(() => {
     void build.tree?.dynamicNodes;
+    void build.tree?.variantHidden;
     void currentAsc;
     void ui.treeAscCentre;
     deriveModel();

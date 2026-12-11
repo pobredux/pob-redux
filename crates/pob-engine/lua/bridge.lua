@@ -1904,10 +1904,12 @@ M.get_tree_state = function()
 		}
 	end
 	local unsupported = {}
+	local variantHidden = array({})
 	for id, node in pairs(spec.nodes) do
 		local tnode = spec.tree.nodes[id]
 		local nc = M._nc.nodeLines(node)
 		if #nc > 0 then unsupported[tostring(id)] = strArray(nc) end
+		if nodeUtil.variantHidden(spec, node) then variantHidden[#variantHidden + 1] = id end
 		if node.alloc then
 			alloc[#alloc + 1] = id
 			local set = weaponSetNodes[node.allocMode or 0]
@@ -1930,6 +1932,7 @@ M.get_tree_state = function()
 		end
 	end
 	table.sort(alloc)
+	table.sort(variantHidden)
 	table.sort(weaponSetNodes[1])
 	table.sort(weaponSetNodes[2])
 	local sockets = array({})
@@ -2072,6 +2075,7 @@ M.get_tree_state = function()
 		pointsAvailableMax = math.max(0, level - 1) + questHigh + extraHigh,
 		ascendancyPointsAvailable = 8,
 		overrides = overrides,
+		variantHidden = variantHidden,
 		sockets = sockets,
 		dynamicNodes = dynamic,
 		dynamicGroups = dynamicGroups,
@@ -2170,6 +2174,10 @@ function nodeUtil.variantOptions(node)
 	end
 	local chosen = spec.hashOverrides and spec.hashOverrides[node.id]
 	return out, opt(chosen and chosen.variantEffectId)
+end
+
+function nodeUtil.variantHidden(spec, node)
+	return node.variantRequirement ~= nil and spec.IsNodeVariantVisible ~= nil and not spec:IsNodeVariantVisible(node)
 end
 
 function nodeUtil.findVariant(node, choice)
@@ -2818,6 +2826,7 @@ M.tree_power_partition = function(p)
 					end
 				end
 			end
+			if not hidden and nodeUtil.variantHidden(build.spec, node) then hidden = true end
 			if not hidden then
 				local dist = node.pathDist or 1000
 				-- PoE1 PowerBuilder scores an open mastery at its plain path distance.
