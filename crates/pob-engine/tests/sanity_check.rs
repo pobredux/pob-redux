@@ -490,7 +490,7 @@ fn poe2_act1_level14_legality_gates_and_sanity_checks() {
     );
     assert!(
         engine
-            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Ice Shot", "strict": true }))
+            .call("add_gem", &json!({ "groupIndex": gi, "nameSpec": "Rain of Arrows", "strict": true }))
             .is_err(),
         "Tier 9 skill (req lv31) must be rejected at lv14 in strict mode"
     );
