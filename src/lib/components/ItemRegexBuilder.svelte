@@ -2,6 +2,7 @@
   import { onMount, type Snippet } from "svelte";
   import { readText } from "@tauri-apps/plugin-clipboard-manager";
   import { scrollHint } from "$lib/scroll-hint";
+  import { wheelX } from "$lib/wheel-x";
   import { engine, type CraftBase, type ItemRegexEquippedMod, type ItemRegexFamily, type ItemRegexPool } from "$lib/engine.svelte";
   import { compileItemRegex, explainItemRegexTest, extractLineSpan, familyNumericBounds, type MagicModPick, type RareModPick } from "$lib/regex";
   import { copyText, regexes, type RegexDraft } from "$lib/state/regex.svelte";
@@ -481,25 +482,19 @@
         <button class="btn sm ghost" type="button" onclick={() => (naming = null)}>{m.common_cancel()}</button>
       </form>
     {/if}
-    {#if compiled?.warnings.length}
-      <div class="warns">
-        {#each compiled.warnings as w}
-          <span class="warn-txt">{w}</span>
-        {/each}
-      </div>
-    {/if}
-    {#if compiled?.fragments.length}
-      <div class="chips">
-        {#each compiled.fragments as f (f.familyId + ":" + f.action)}
-          <span class="chip" class:excl={f.action === "exclude"} title={f.fragment}>
-            <span class="chip-sign">{f.action === "exclude" ? "!" : "+"}</span>
-            {#if f.source !== "Explicit"}<span class="chip-src">{f.source}</span>{/if}
-            <span class="chip-lbl">{f.label}</span>
-            <button class="chip-x" aria-label={m.common_remove()} onclick={() => removeChip(f.familyId)}>✕</button>
-          </span>
-        {/each}
-      </div>
-    {/if}
+    <div class="chips" {@attach wheelX}>
+      {#each compiled?.warnings ?? [] as w}
+        <span class="warn-txt">{w}</span>
+      {/each}
+      {#each compiled?.fragments ?? [] as f (f.familyId + ":" + f.action)}
+        <span class="chip" class:excl={f.action === "exclude"} title={f.fragment}>
+          <span class="chip-sign">{f.action === "exclude" ? "!" : "+"}</span>
+          {#if f.source !== "Explicit"}<span class="chip-src">{f.source}</span>{/if}
+          <span class="chip-lbl">{f.label}</span>
+          <button class="chip-x" aria-label={m.common_remove()} onclick={() => removeChip(f.familyId)}>✕</button>
+        </span>
+      {/each}
+    </div>
   </div>
 
   {#if testerOpen}
@@ -895,23 +890,22 @@
     color: var(--bad);
     font-weight: 600;
   }
-  .warns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
   .warn-txt {
+    flex-shrink: 0;
     font-size: var(--fs-xs);
     color: var(--bad);
+    white-space: nowrap;
   }
   .chips {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 5px;
-    max-height: 54px;
-    overflow-y: auto;
+    height: 22px;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
   .chip {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     gap: 4px;
