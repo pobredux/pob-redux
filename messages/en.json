@@ -1470,7 +1470,7 @@
   "skills_dps": "DPS",
   "skills_dps_title": "Score every valid support by its DPS impact and sort by it (first run takes a moment)",
   "skills_valid_only": "Valid only",
-  "skills_valid_only_title": "Hide supports that cannot support this group's active skill",
+  "skills_valid_only_title": "Hide gems that cannot apply to this group's skill",
   "skills_scoring": "Scoring gems against this group…",
   "skills_cannot_support": "Cannot support this group's active skill",
   "skills_kind_support": "support",

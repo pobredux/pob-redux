@@ -358,8 +358,10 @@ in the library. The gem adder
 supports that cannot apply to the group's skill, and a **DPS** button that scores each support for
 the selected skill. The toolbar's support filters (support type, legacy gems) also apply to it. It
 lists the supports that can apply to the group's skill first, then active gems (for meta gems and
-gem swaps), then supports that cannot apply; an empty group lists active gems first. A group granted by an item
-or a passive lists supports only. The search matches names and tags ("support", "fire") and takes
+gem swaps), then supports that cannot apply; an empty group lists active gems first. In a group with a
+meta skill, the skills it can hold sort with the supports, and "Valid only" hides the rest. A group
+granted by an item or a passive lists supports only, unless its skill is a meta skill such as the
+Martial Artist's Hollow Form, which also lists the skills it can hold. The search matches names and tags ("support", "fire") and takes
 PoB's tag filters: `:support:fire` keeps gems with both tags, `:-aura` drops a tag, and `:active`,
 `:int`, `:str`, `:dex`, `:aoe` are short forms. In PoE1 a row
 under the label sets **Socketed in** (the item the group's gems sit in, so they get its "socketed

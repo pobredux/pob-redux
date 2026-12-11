@@ -4200,6 +4200,33 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+-- A meta skill holds the other skills of its group through the hidden support it adds (CalcSetup's additionalGrantedEffects).
+function gemUtil.metaSupports(group)
+	local out = {}
+	for _, gem in ipairs(group and group.gemList or {}) do
+		local gd = gem.gemData or (gem.skillId and data.skills[gem.skillId] and data.gems[data.gemForSkill[data.skills[gem.skillId]]])
+		local ge = gd and gd.grantedEffect
+		if ge and ge.skillTypes and ge.skillTypes[SkillType.Meta] then
+			for _, extra in ipairs(gd.additionalGrantedEffects or {}) do
+				if extra.support then out[#out + 1] = extra end
+			end
+		end
+	end
+	return out
+end
+
+function gemUtil.metaHolds(supports, ge)
+	if ge.cannotBeSupported then return false end
+	local types = ge.skillTypes or {}
+	for _, s in ipairs(supports) do
+		if not (s.excludeSkillTypes[1] and calcLib.doesTypeExpressionMatch(s.excludeSkillTypes, types))
+			and (not s.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(s.requireSkillTypes, types, not s.ignoreMinionTypes and ge.minionSkillTypes or nil)) then
+			return true
+		end
+	end
+	return false
+end
+
 -- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
 function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
 	local ge = gemData.grantedEffect
@@ -4723,6 +4750,8 @@ M.gem_search = function(p)
 	local dpsCache = (p.sortByDps and group) and gemUtil.gemDpsFor(group, groupIndex) or nil
 	local mercSupports = group and group.mercenary and (activeSkill and activeSkill.activeEffect.grantedEffect.mercenarySupports or {})
 	local granted = group and group.source ~= nil
+	local metaSupports = gemUtil.metaSupports(group)
+	local holdsSkills = #metaSupports > 0
 	local out = array({})
 	local total = 0
 	for gemId, gemData in pairs(data.gems) do
@@ -4731,7 +4760,7 @@ M.gem_search = function(p)
 		if mercSupports then
 			offered = ge and gemData.mercenary and (not ge.support or isValueInArray(mercSupports, gemData.grantedEffectId) ~= nil)
 		else
-			offered = ge and not ge.hidden and (ge.support or not (ge.fromItem or ge.fromTree or granted))
+			offered = ge and not ge.hidden and (ge.support or not (ge.fromItem or ge.fromTree or (granted and not holdsSkills)))
 				and gemUtil.passesTypeFilter(gemData, build.skillsTab, p.imbued and not IS_POE2)
 		end
 		if offered then
@@ -4741,6 +4770,8 @@ M.gem_search = function(p)
 			if match and support and activeSkill then
 				local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
 				valid = (ok and s) and true or false
+			elseif match and not support and holdsSkills then
+				valid = gemUtil.metaHolds(metaSupports, ge)
 			end
 			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData))
 				and (valid or not p.validOnly) then
@@ -4768,7 +4799,7 @@ M.gem_search = function(p)
 	end
 	local function rank(row)
 		if not activeSkill then return row.support and 2 or 1 end
-		if row.support then return row.valid and 1 or 3 end
+		if row.support or holdsSkills then return row.valid and 1 or 3 end
 		return 2
 	end
 	table.sort(out, function(a, b)
