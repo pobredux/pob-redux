@@ -94,7 +94,7 @@
   "settings_diag_last_call": "Son motor çağrısı",
   "settings_diag_rev": "Build revizyonu",
   "settings_language": "Dil",
-  "settings_language_hint": "Sistem seçeneği işletim sisteminizin dilini kullanır. Path of Exile'ın Türkçe sürümü olmadığı için eşya, taş ve pasif adları İngilizce kalır.",
+  "settings_language_hint": "Sistem seçeneği işletim sisteminizin dilini kullanır. Path of Exile 2 oyun verileri, mevcut olduğu yerlerde resmî Türkçe metinlerle gösterilir. Henüz çevrilmemiş metinler ve Path of Exile 1 oyun verileri İngilizce kalır.",
   "settings_language_system": "Sistem ({language})",
   "settings_theme": "Tema",
   "theme_system": "Sistem",
