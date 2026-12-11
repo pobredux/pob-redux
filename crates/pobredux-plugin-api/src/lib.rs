@@ -18,6 +18,8 @@ pub enum Dir {
     Config,
     /// The plugin's own folder for files it keeps, such as saved work, created on first use.
     Data,
+    /// Files the plugin can download again, created on first use and deleted when it is switched off.
+    Cache,
     Documents,
     Home,
 }

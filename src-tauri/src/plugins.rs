@@ -144,6 +144,9 @@ pub(crate) fn plugins_set_enabled(app: AppHandle, id: String, enabled: bool) -> 
         if let Some(store) = store_dir(&app, &id) {
             let _ = std::fs::remove_dir_all(store);
         }
+        if let Ok(cache) = app.path().app_cache_dir() {
+            let _ = std::fs::remove_dir_all(cache.join("plugins").join(&id).join("cache"));
+        }
     }
     let _ = app.emit("plugins:changed", ());
     Ok(())
@@ -340,12 +343,16 @@ impl api::Host for PluginHost {
         let (path, own) = match dir {
             api::Dir::Config => (paths.app_config_dir(), true),
             api::Dir::Data => (paths.app_data_dir(), true),
+            api::Dir::Cache => (paths.app_cache_dir(), true),
             api::Dir::Documents => (paths.document_dir(), false),
             api::Dir::Home => (paths.home_dir(), false),
         };
         let mut path = path.map_err(|e| e.to_string())?;
         if own {
             path = path.join("plugins").join(self.id);
+            if dir == api::Dir::Cache {
+                path = path.join("cache");
+            }
             std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
         }
         Ok(path)
