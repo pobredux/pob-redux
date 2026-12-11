@@ -504,7 +504,9 @@
   /** The number shown on a chain row: the credited gain, or a mark that the build failed. */
   function measuredTag(mm: ChainMeasured): { text: string; tone: "good" | "bad" | "" } {
     if (mm.gain_credited != null) return { text: m.graph_measured_tag({ gain: times(mm.gain_credited) }), tone: mm.gain_credited >= 1.1 ? "good" : mm.gain_credited <= 0.9 ? "bad" : "" };
-    return mm.built && mm.dps > 0 ? { text: m.graph_measured_tag_built(), tone: "" } : { text: m.graph_measured_tag_failed(), tone: "bad" };
+    if (!mm.built) return { text: m.graph_measured_tag_failed(), tone: "bad" };
+    // built, but PoB gave the main skill no DPS (a buff, a trigger or a skill PoB does not model yet): not a failure
+    return mm.dps > 0 ? { text: m.graph_measured_tag_built(), tone: "" } : { text: m.graph_measured_tag_no_dps(), tone: "" };
   }
   function ladderLines(l: ChainLadder): string[] {
     if (!l.known || l.share == null) return [m.graph_ladder_absent()];
