@@ -10,6 +10,7 @@
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { treeSpeed } from "$lib/state/tree-speed.svelte";
+  import type { ToolTab } from "$lib/state/tools.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
   import { stripPobText } from "$lib/pobtext";
@@ -155,12 +156,22 @@
       ["config", m.view_config(), "6"],
       ["notes", m.view_notes(), "7"],
       ["party", m.view_party(), "8"],
-      ["optimise", m.view_optimise(), "9"],
+      ["tools", m.view_tools(), "9"],
       ["compare", m.view_compare(), ""],
     ];
-    return all
+    const list: Entry[] = all
       .filter(([id]) => build.loaded || id === "import")
       .map(([id, label, key]) => ({ id: `view-${id}`, group: g, label, keys: key ? `Mod+${key}` : undefined, run: () => goTo(id) }));
+    if (!build.loaded) return list;
+    const tool = (tool: ToolTab, label: string, keywords: string): Entry => ({
+      id: `tool-${tool}`,
+      group: g,
+      label,
+      detail: m.view_tools(),
+      keywords,
+      run: () => goTo("tools", { view: "tools", tool }),
+    });
+    return [...list, tool("optimise", m.view_optimise(), "optimise optimizer gear skills tree"), tool("regex", m.tools_regex(), "regex search stash filter")];
   });
 
   const content = $derived.by((): Entry[] => {

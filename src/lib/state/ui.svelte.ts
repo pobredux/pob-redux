@@ -2,6 +2,8 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
+import { renamedView } from "$lib/layout";
+import type { ToolTab } from "$lib/state/tools.svelte";
 
 const KEY = "pob-redux:ui";
 /** Must match the window's minimum size in tauri.conf.json. */
@@ -17,7 +19,8 @@ export type Jump =
   | { view: "items"; item: number }
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
-  | { view: "calcs"; label: string };
+  | { view: "calcs"; label: string }
+  | { view: "tools"; tool: ToolTab; regex?: string };
 export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium", "ezomyr", "harvest", "wildwood", "kingsmarch"] as const;
 export type Theme = (typeof THEMES)[number];
 export const SCALE_MIN = 0.75;
@@ -107,7 +110,7 @@ class UiStore {
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
-      if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.filter((v: unknown): v is string => typeof v === "string");
+      if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.map(renamedView).filter((v: unknown): v is string => typeof v === "string");
       if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
       if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;

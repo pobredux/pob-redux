@@ -82,6 +82,11 @@ describe("parseLayout", () => {
     assert.deepEqual(parseLayout(text).pages[0].root, { stack: ["overview.gear", "calcs.HitDamage", "optimise.review", "sidebar.resistances"], active: 0 });
   });
 
+  test("moves the old Optimize tab into Tools", () => {
+    const text = JSON.stringify({ pages: [{ id: "optimise", preset: "optimise", root: { stack: ["view.optimise", "optimise.gear"] } }] });
+    assert.deepEqual(parseLayout(text).pages, [{ id: "optimise", preset: "tools", root: { stack: ["view.tools", "optimise.gear"], active: 0 } }]);
+  });
+
   test("keeps the whole sidebar as a module", () => {
     const text = JSON.stringify({ pages: [{ id: "side", root: { stack: ["sidebar.panel", "view.tree"] } }] });
     assert.deepEqual(modules(parseLayout(text).pages[0].root), ["sidebar.panel", "view.tree"]);

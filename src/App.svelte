@@ -13,6 +13,8 @@
   import { tooltip } from "$lib/state/tooltip.svelte";
   import ChatPanel from "$lib/components/ChatPanel.svelte";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
+  import RegexDialogHost from "$lib/components/RegexDialogHost.svelte";
+  import { regexes } from "$lib/state/regex.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import UpdateBanner from "$lib/components/UpdateBanner.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
@@ -105,6 +107,7 @@
     tabs.init();
     layout.init();
     const following = followOtherWindows();
+    const regexOpen = regexes.listen();
     void app.boot();
     void gpu.init();
     void handsfree.init();
@@ -112,6 +115,7 @@
       window.removeEventListener("keydown", onKey);
       offTooltips();
       void following.then((off) => off());
+      void regexOpen.then((off) => off());
     };
   });
 </script>
@@ -157,6 +161,7 @@
   <AppToast />
   <ConfirmModal />
   <CommandPalette />
+  <RegexDialogHost />
   {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}
   <Tooltip />
   {#if game.firstRun}

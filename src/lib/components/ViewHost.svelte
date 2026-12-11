@@ -7,7 +7,7 @@
   import ConfigView from "$lib/views/ConfigView.svelte";
   import NotesView from "$lib/views/NotesView.svelte";
   import PartyView from "$lib/views/PartyView.svelte";
-  import OptimiseView from "$lib/views/OptimiseView.svelte";
+  import ToolsView from "$lib/views/ToolsView.svelte";
   import CompareView from "$lib/views/CompareView.svelte";
   import ImportView from "$lib/views/ImportView.svelte";
   import type { AppPaths } from "$lib/engine.svelte";
@@ -38,8 +38,8 @@
     <NotesView />
   {:else if view === "party"}
     <PartyView />
-  {:else if view === "optimise"}
-    <OptimiseView />
+  {:else if view === "tools"}
+    <ToolsView />
   {:else if view === "compare"}
     <CompareView />
   {:else}

@@ -35,6 +35,7 @@ import { stripPobText } from "$lib/pobtext";
 import { build, type ViewId } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { layout } from "$lib/state/layout.svelte";
+import { tools } from "$lib/state/tools.svelte";
 import { parseId, viewOf, visible, type ModuleId } from "$lib/layout";
 
 const TAB_NAMES: Record<ViewId, string> = {
@@ -47,7 +48,7 @@ const TAB_NAMES: Record<ViewId, string> = {
   config: "Config",
   notes: "Notes",
   party: "Party",
-  optimise: "Optimize",
+  tools: "Tools",
   compare: "Compare",
 };
 import { gems } from "$lib/state/gems.svelte";
@@ -62,7 +63,7 @@ function moduleName(id: ModuleId) {
 function openPlace() {
   const settings = appOptions.open ? ", with Settings open" : "";
   const page = layout.on && build.view !== "import" ? layout.page : null;
-  if (!page) return `Open tab: ${TAB_NAMES[build.view]}${settings}`;
+  if (!page) return `Open tab: ${TAB_NAMES[build.view]}${build.view === "tools" ? ` (${tools.tab === "regex" ? "Item regex" : "Optimize"})` : ""}${settings}`;
   const name = layout.title(page);
   if (layout.fallback) return `Open tab: ${TAB_NAMES[layout.fallback]}, shown in place of the custom page "${name}"${settings}`;
   const views = visible(page.root).map(moduleName);

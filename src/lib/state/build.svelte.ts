@@ -42,7 +42,7 @@ export function readSnapshot(): StoredSnapshot | null {
   }
 }
 
-export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "optimise" | "compare" | "import";
+export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "tools" | "compare" | "import";
 
 /**
  * The one live build. Mutations go through the engine and then re-pull the

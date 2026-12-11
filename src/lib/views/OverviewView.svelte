@@ -20,6 +20,8 @@
   import OvHealth from "$lib/overview/OvHealth.svelte";
   import OvDefences from "$lib/overview/OvDefences.svelte";
   import OvPassives from "$lib/overview/OvPassives.svelte";
+  import OvRegex from "$lib/overview/OvRegex.svelte";
+  import { regexes } from "$lib/state/regex.svelte";
 
   const SHOWN = 9;
   const ui = provideOverviewUi();
@@ -38,7 +40,10 @@
       sum: info ? `${info.points.used}/${info.points.max}, ${info.points.ascUsed}/${info.points.ascMax} ${m.tree_points_asc()}` : "",
       num: true,
     },
+    regex: { title: m.ov_regex(), sum: m.ov_regex_sum({ count: regexes.list.length }) },
   });
+
+  const hidden = $derived<PanelId[]>(regexes.list.length ? [] : ["regex"]);
 
   let pageEl = $state<HTMLDivElement>();
   const colEls = $state<Partial<Record<Column, HTMLDivElement>>>({});
@@ -54,7 +59,7 @@
         { column: "right", el: colEls.right },
       ],
       scroller: () => pageEl,
-      move: (column, index) => overviewLayout.move(id, column, index),
+      move: (column, index) => overviewLayout.move(id, column, index, hidden),
       onstart: () => (dragging = id),
       onend: (end) => {
         dragging = null;
@@ -68,7 +73,7 @@
   async function nudge(e: KeyboardEvent, id: PanelId) {
     if (!e.altKey || !e.key.startsWith("Arrow")) return;
     e.preventDefault();
-    if (!overviewLayout.nudge(id, e.key)) return;
+    if (!overviewLayout.nudge(id, e.key, hidden)) return;
     overviewLayout.save();
     await tick();
     pageEl?.querySelector<HTMLElement>(`[data-sort="${id}"] .cardhead`)?.focus();
@@ -89,7 +94,7 @@
   </div>
 
   {#snippet panels(column: Column)}
-    {#each overviewLayout.columns[column] as id (id)}
+    {#each overviewLayout.columns[column].filter((p) => !hidden.includes(p)) as id (id)}
       {@const open = overviewLayout.isOpen(id)}
       {@const kind = overlayKind(id)}
       <section class="panel" class:dragging={dragging === id} data-sort={id} animate:flip={{ duration: dragging === id ? 0 : 200 }}>
@@ -147,12 +152,12 @@
         </CardHead>
         {#if open}
           <div class="pb">
-            {#if id === "gear"}<OvGear />{:else if id === "skills"}<OvSkills limit={SHOWN} />{:else if id === "health"}<OvHealth />{:else if id === "defences"}<OvDefences />{:else}<OvPassives />{/if}
+            {#if id === "gear"}<OvGear />{:else if id === "skills"}<OvSkills limit={SHOWN} />{:else if id === "health"}<OvHealth />{:else if id === "defences"}<OvDefences />{:else if id === "regex"}<OvRegex />{:else}<OvPassives />{/if}
           </div>
         {/if}
       </section>
     {/each}
-    {#if !overviewLayout.columns[column].length}<div class="slot-empty">{m.ov_drop_here()}</div>{/if}
+    {#if !overviewLayout.columns[column].some((p) => !hidden.includes(p))}<div class="slot-empty">{m.ov_drop_here()}</div>{/if}
   {/snippet}
 
   <OverviewPopups {ui} />

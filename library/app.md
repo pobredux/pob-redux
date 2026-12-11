@@ -44,7 +44,7 @@ macOS.
 
 All tabs exist in both games. They are disabled until a build is open. Builds is a page, not a
 tab: open it with **Builds** before the tabs, Ctrl+O or Search.
-Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
+Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Tools.
 Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
 
 Right-click a tab for **Hide tab**, and **Show hidden tabs** to bring them all back; Settings >
@@ -95,7 +95,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   button and drag to pan it, or hold Shift and turn the wheel.
 - **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
-  **Config sets** and **Custom Modifiers**; Optimize's Review, Gear, Skills and Tree columns; and the
+  **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Item regex**, and Optimize's Review,
+  Gear, Skills and Tree columns; Overview's **Saved regex** panel; and the
   sidebar's stat cards (Minion, Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc,
   Full DPS, Warnings, Not counted), plus **Whole sidebar** (build name, loadout, main skill and every
   card). A page that holds the whole sidebar hides the left one. A section shows the same data as its tab, and changes made in it
@@ -260,9 +261,12 @@ edits the four lists: remove a stat with its x, drag it by its name to reorder o
 list (Alt+arrow keys with the name focused), **Add stat** picks from PoB's sidebar stats that this build has (at most six
 per list), **Reset** returns a list to the default, and **Done** ends editing. A picked stat shows even at 0. The choice
 is saved in the build file and travels with its share code; PoB itself drops it if the build is saved there.
-Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
-shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
+Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences, Passives and
+Saved regex. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above
+the weapons; right-click an equipped item for **Create regex…**, which opens the same dialog as on Items. Saved regex
+appears once a regex is saved in Tools: each row has **Copy**, and clicking its name opens it in Tools to edit.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
+Right-click an item in the Gear overlay for **Create regex…**; the dialog opens in the main window.
 The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
@@ -362,7 +366,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
-  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2), Mercenary
+  the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
+  Item regex and on Overview. Sub-tabs Squire (PoE2), Mercenary
   (PoE1) and Wickerman appear only when the build uses them. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (**Give it its own set** when it still wears the
   character's), equips its gear from items the character does not wear (uniques only in slots a
@@ -418,7 +423,19 @@ that effect. This is where an aurabot checks aura effect on allies. Click an aur
 to see where it comes from: each increased and more source (supports such as Generosity, passives,
 items), with its value.
 
-### Optimize
+### Tools
+
+Two sub-tabs: **Optimize** and **Item regex**. The tab remembers the last one used, and Search has an
+entry for each.
+
+**Item regex** builds the same in-game search regex as Items' **Create regex…** for any item type and
+base, without an item in a slot. The list on the left holds saved regexes, kept for every build and
+separately for each game: click one to edit it (rename it in the field above the builder), **Copy**
+puts its regex on the clipboard, and the bin deletes it after a confirmation. **New regex** starts a
+blank one, and **Save** names it and adds it to the list. Saved regexes also show on Overview's **Saved
+regex** panel.
+
+**Optimize**:
 
 - **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts. **Ignore**
   works here as in Overview's Build health, and the counts leave ignored findings out.

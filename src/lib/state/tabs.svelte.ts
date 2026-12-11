@@ -7,6 +7,7 @@ import { appOptions } from "$lib/state/options.svelte";
 import { ui, type Jump } from "$lib/state/ui.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
+import { renamedView } from "$lib/layout";
 import { m } from "$lib/paraglide/messages";
 
 const TORN_KEY = "pob-redux:torn-tabs";
@@ -27,7 +28,7 @@ export function tabList(): Tab[] {
     { id: "config", label: m.view_config(), key: "6", icon: "sliders-horizontal" },
     { id: "notes", label: m.view_notes(), key: "7", icon: "note-pencil" },
     { id: "party", label: m.view_party(), key: "8", icon: "users-three" },
-    { id: "optimise", label: m.view_optimise(), key: "9", icon: "chart-line-up" },
+    { id: "tools", label: m.view_tools(), key: "9", icon: "wrench" },
     { id: "compare", label: m.view_compare(), key: "", icon: "scales" },
   ];
 }
@@ -68,7 +69,9 @@ class TabsStore {
   constructor() {
     try {
       const saved = JSON.parse(localStorage.getItem(TORN_KEY) ?? "[]");
-      if (Array.isArray(saved)) this.torn = saved.filter((v): v is ViewId => typeof v === "string" && tearable(v as ViewId));
+      if (Array.isArray(saved)) this.torn = saved.map(renamedView).filter((v): v is ViewId => typeof v === "string" && tearable(v as ViewId));
+      const old = localStorage.getItem(boundsKey("optimise"));
+      if (old && !localStorage.getItem(boundsKey("tools"))) localStorage.setItem(boundsKey("tools"), old);
     } catch {}
   }
 

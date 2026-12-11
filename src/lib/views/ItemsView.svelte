@@ -46,7 +46,7 @@
   import SocketViewer from "$lib/components/SocketViewer.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
-  import ItemRegexDialog from "$lib/components/ItemRegexDialog.svelte";
+  import { regexes } from "$lib/state/regex.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -517,11 +517,10 @@
   }
 
   let slotMenu = $state<{ x: number; y: number; slot: string; unique?: number; rare?: number } | null>(null);
-  let regexTarget = $state<{ slot: string; slotTitle: string; itemId: number | null } | null>(null);
   function openRegex(slot: string) {
     const entry = characterSlots.find((s) => s.slot === slot);
     const equippedId = entry && entry.itemId !== 0 && items.some((it) => it.id === entry.itemId) ? entry.itemId : null;
-    regexTarget = { slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId };
+    regexes.openDialog({ slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId });
   }
   function openSlotMenu(e: MouseEvent, slot: string) {
     hideTip();
@@ -1353,15 +1352,6 @@
 
   {#if buySimilarFor != null}
     <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
-  {/if}
-
-  {#if regexTarget}
-    <ItemRegexDialog
-      slot={regexTarget.slot}
-      slotTitle={regexTarget.slotTitle}
-      itemId={regexTarget.itemId}
-      onclose={() => (regexTarget = null)}
-    />
   {/if}
 
   {#if socketView}
