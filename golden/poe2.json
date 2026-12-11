@@ -1,5 +1,5 @@
 {
-"pob": {"commit":"9a094f80853e72e5ca4a71530363dd5ea478dcb0","game":"poe2","patches":["0001-Fix-Fist-of-War-Ancestral-Empowerment-and-Ancestral-.patch","0003-Fix-the-Trader-scoring-every-Megalomaniac-as-no-change.patch","0004-Parse-the-1.0-Surpassing-chance-to-Pierce-wording.patch","0005-Export-the-PoE2-1.0-game-data-upstream-PR-2725.patch","0006-Add-the-remaining-PoE2-1.0-gems-trap-tools-and-1.0-d.patch"],"version":"0.25.0"},
+"pob": {"commit":"d6633d6424df8b22258f37c9746130f0bc0a9ed8","game":"poe2","patches":["0001-Fix-Fist-of-War-Ancestral-Empowerment-and-Ancestral-.patch","0003-Fix-the-Trader-scoring-every-Megalomaniac-as-no-change.patch","0004-Parse-the-1.0-Surpassing-chance-to-Pierce-wording.patch","0006-Add-the-remaining-PoE2-1.0-gems-trap-tools-and-1.0-d.patch"],"version":"0.25.0"},
 "corpus": "aaf8bd5d466cc41ad0a7d2ce60f629abb1c20042",
 "stats": "curated",
 "builds": {
