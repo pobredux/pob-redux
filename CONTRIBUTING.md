@@ -66,8 +66,48 @@ pob-redux/
   crates/pob-sync/     copies a PathOfBuilding-PoE2 checkout into src-tauri/resources/pob
   src-tauri/           Tauri app: engine thread, commands, `pob://` asset protocol, MCP server
   src/                 Svelte frontend
+  plugins/             optional features, off until switched on (see Write a plugin)
+  crates/pobredux-plugin-api/  what a plugin's Rust half may use from the app
   pob-sync.toml        upstream checkout path and pinned commit
 ```
+
+## Write a plugin
+
+A plugin is an optional feature in `plugins/<id>/`. It ships with the app and stays off until the user
+switches it on in Settings > Plugins. `plugins/atlas/`, the atlas tree planner, uses every part below.
+
+```
+plugins/<id>/
+  src/index.ts             definePlugin({ id, name, description, author, games, views, data })
+  src/*.svelte, *.ts       app imports go through $lib/plugin-api only
+  messages/<locale>.json   keys start with the id, dashes as underscores
+  data.json                files to download when the plugin is switched on (optional)
+  scripts/                 how the plugin makes those files (optional)
+  native/                  Rust crate pobredux-plugin-<id> (optional)
+```
+
+- The id is the folder name: lowercase letters, digits and dashes.
+- `author` and `games` (`["poe1"]`, `["poe2"]` or both) are required; Settings shows them.
+- Add `./plugins/<id>/messages/{locale}.json` to `pathPattern` in `project.inlang/settings.json`.
+- A view with `needsBuild: false` opens without a build, and the build sidebar collapses while it is open.
+
+**Data.** Large files such as game data and art stay out of the repository and the installer. The
+plugin's script writes each one to `target/plugin-data/<id>/store/<sha256>.<ext>` and lists it in
+`data.json` under its game. A maintainer uploads the files to the download server. When the user
+switches the plugin on, the app downloads the open game's files and checks every hash; switching it
+off deletes them. `pluginHost(id).file(path)` and `.json(path)` read them, and dev builds read
+`target/plugin-data` directly.
+
+**Rust.** `native/` depends on `crates/pobredux-plugin-api` and on nothing else from the app. Implement
+`Plugin`: `command` answers `pluginHost(id).invoke(...)`, `tools` adds MCP tools, and `guide` adds a
+section to the assistant's guide to the app. `Host::dir(Dir::Data)` is the plugin's own folder for
+files it keeps. `Dir::Cache` is for files it can download again; the app deletes it when the plugin is
+switched off. Register the crate in the workspace members in `Cargo.toml`, the dependencies in
+`src-tauri/Cargo.toml` and `PLUGINS` in `src-tauri/src/plugins.rs`.
+
+**Checks.** `bun run check:plugins` checks the id, imports, message keys, `data.json` and the Rust
+wiring. Also run `bun run check`, `bun test plugins` and, with a native half,
+`cargo test -p pobredux-plugin-<id>`.
 
 ## Translate the interface
 

@@ -7,6 +7,7 @@
   import ContextMenu from "./ContextMenu.svelte";
   import type { MenuItem } from "./MoreMenu.svelte";
   import WorkingTimer from "./WorkingTimer.svelte";
+  import { osKeys } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
 
   let {
@@ -219,7 +220,7 @@
       class="icon"
       class:on={full}
       aria-expanded={full}
-      title={`${full ? m.threads_collapse() : m.threads_expand()}. ${m.threads_menu_title()}`}
+      title={`${full ? m.threads_collapse() : m.threads_expand()}. ${osKeys(m.threads_menu_title())}`}
       aria-label={full ? m.threads_collapse() : m.threads_expand()}
       onclick={ontoggle}
     >
@@ -227,7 +228,7 @@
     </button>
     {#if full}
       <span class="label">{m.threads_title()}</span>
-      <button class="icon fresh" disabled={chat.busy} title={chat.busy ? m.threads_busy() : m.threads_new_title()} aria-label={m.threads_new()} onclick={startNew}>
+      <button class="icon fresh" disabled={chat.busy} title={chat.busy ? m.threads_busy() : osKeys(m.threads_new_title())} aria-label={m.threads_new()} onclick={startNew}>
         <Icon name="plus-square" size={17} />
       </button>
     {/if}
@@ -261,7 +262,7 @@
       {/if}
     </div>
   {:else}
-    <button class="tile add" class:open={fresh} disabled={chat.busy} title={chat.busy ? m.threads_busy() : m.threads_new_title()} aria-label={m.threads_new()} onclick={startNew}>
+    <button class="tile add" class:open={fresh} disabled={chat.busy} title={chat.busy ? m.threads_busy() : osKeys(m.threads_new_title())} aria-label={m.threads_new()} onclick={startNew}>
       {@render mark(null)}
     </button>
     <div class="tiles scroll-hint" {@attach scrollHint} role="list" aria-label={m.threads_title()}>

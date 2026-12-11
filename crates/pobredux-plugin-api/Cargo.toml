@@ -1,0 +1,12 @@
+[package]
+name = "pobredux-plugin-api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "What a PoB Redux plugin's native half may use from the app, and what it gives back."
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

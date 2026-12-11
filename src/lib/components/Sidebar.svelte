@@ -6,18 +6,22 @@
   import { statsOrder } from "$lib/state/saved-order.svelte";
   import CardHead from "./CardHead.svelte";
   import PobText from "./PobText.svelte";
-  import BreakdownPanel from "./BreakdownPanel.svelte";
-  import Icon from "./Icon.svelte";
   import MoreMenu, { type MenuItem } from "./MoreMenu.svelte";
   import SkillSwitcher from "./SkillSwitcher.svelte";
-  import { engine, type BreakdownSection } from "$lib/engine.svelte";
+  import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
-  import { statLabelText } from "$lib/pob-labels";
   import { parsePobText, stripPobText } from "$lib/pobtext";
+  import { osKeys } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
-  import { pobWarningText } from "$lib/engine-text";
+  import { SidebarBreakdown } from "$lib/sidebar/breakdown.svelte";
+  import SidebarCardBody from "$lib/sidebar/SidebarCardBody.svelte";
+  import SidebarBreakdownPop from "$lib/sidebar/SidebarBreakdownPop.svelte";
+  import { sidebarWindow } from "$lib/state/tabs.svelte";
+  import { IS_MAIN_WINDOW } from "$lib/window";
+
+  let { pane = false }: { pane?: boolean } = $props();
 
   const COLLAPSED_KEY = "pob-redux:stats-collapsed";
   let collapsed = $state<Set<string>>(new Set());
@@ -55,60 +59,8 @@
     }));
   }
 
-  // breakdown popup for hovered/pinned stat rows
-  let bd = $state<{ sections: BreakdownSection[]; row: number; title: string; y: number; pinned: boolean; ready: boolean } | null>(null);
-  let bdPop = $state<HTMLElement>();
-  let bdTimer = 0;
-  const bdCache = new Map<string, BreakdownSection[]>();
-
-  async function placeBreakdown(row: number, clientY: number) {
-    await tick();
-    if (!bd || bd.row !== row || !bdPop) return;
-    const height = bdPop.getBoundingClientRect().height;
-    const y = Math.max(40, Math.min(clientY - 40, window.innerHeight - height - 12));
-    bd = { ...bd, y, ready: true };
-  }
-
-  function rowBreakdown(clientY: number, rowIndex: number, title: string, pin: boolean) {
-    clearTimeout(bdTimer);
-    if (pin && bd?.pinned && bd.row === rowIndex) {
-      bd = null;
-      return;
-    }
-    const y = Math.max(40, clientY - 40);
-    const key = `${rowIndex}:${build.rev}`;
-    const apply = (sections: BreakdownSection[]) => {
-      bd = { sections, row: rowIndex, title, y, pinned: pin || (bd?.pinned && bd.row === rowIndex) || false, ready: false };
-      void placeBreakdown(rowIndex, clientY);
-    };
-    const cached = bdCache.get(key);
-    if (cached) {
-      apply(cached);
-      return;
-    }
-    bdTimer = window.setTimeout(async () => {
-      try {
-        const r = await engine.sidebarBreakdown(rowIndex);
-        bdCache.set(key, r.sections);
-        apply(r.sections);
-      } catch {
-        /* row changed under us */
-      }
-    }, pin ? 0 : 140);
-  }
-
-  const rowTitle = (lhs: string | null) => statLabelText(lhs).replace(/:\s*$/, "") || m.sidebar_breakdown();
-
-  function rowLeave() {
-    clearTimeout(bdTimer);
-    if (bd && !bd.pinned) bd = null;
-  }
-
-  $effect(() => {
-    build.rev;
-    bdCache.clear();
-    bd = null;
-  });
+  let asideEl = $state<HTMLElement>();
+  const bd = new SidebarBreakdown(() => asideEl);
 
   const info = $derived(build.info);
   const side = $derived(build.sidebar);
@@ -147,6 +99,7 @@
       : []),
     { label: m.sidebar_rename_build(), separator: loadouts.loadouts.length > 0, onclick: () => (nameEdit = info?.name ?? "") },
     { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
+    ...(IS_MAIN_WINDOW && !pane ? [{ label: m.sidebar_window_open(), separator: true, onclick: () => void sidebarWindow.detach() }] : []),
   ]);
 
   // Click the build name to rename it; Enter or blur commits, Escape cancels.
@@ -202,7 +155,7 @@
       move: (_column, index) => statsOrder.move(key, cards.map((c) => c.key), index),
       onstart: () => {
         sorting = key;
-        rowLeave();
+        bd.leave();
       },
       onend: () => {
         sorting = null;
@@ -220,18 +173,9 @@
     await tick();
     statsEl?.querySelector<HTMLElement>(`[data-sort="${key}"] > .cardhead`)?.focus();
   }
-
-  // PoB emits "label:" / "value" pairs plus header rows (only lhs) and spacer
-  // rows (no text). Header detection: lhs without a trailing colon.
-  function kind(r: { lhs: string | null; rhs: string | null; h: number; align: string | null }) {
-    if (!r.lhs && !r.rhs) return "space";
-    if (r.align === "CENTER_X") return "center";
-    if (r.lhs && !r.rhs) return "head";
-    return "row";
-  }
 </script>
 
-<aside class="sidebar">
+<aside class="sidebar" class:pane bind:this={asideEl}>
   {#if info}
     <section class="head">
       <div class="namerow">
@@ -254,7 +198,7 @@
             title={(info.file ? `${info.file}\n` : m.sidebar_not_saved()) + m.sidebar_rename_title()}
           >
             <span class="bn">{info.name}</span>
-            {#if info.unsaved}<span class="unsaved" title={m.sidebar_unsaved()}>●</span>{/if}
+            {#if info.unsaved}<span class="unsaved" title={osKeys(m.sidebar_unsaved())}>●</span>{/if}
           </button>
         {/if}
         <MoreMenu label={m.sidebar_build_menu()} align="end" items={buildMenu} />
@@ -297,32 +241,12 @@
     <div class="stats scroll-hint" {@attach scrollHint} class:busy={build.busy > 0} class:sorting={sorting !== null} bind:this={statsEl}>
       {#if side}
         {#each infoSections as sec (sec.key)}
-          <section class="scard"><div class="cardbody">{@render statRows(sec)}</div></section>
+          <section class="scard"><SidebarCardBody kind="stats" {sec} {bd} /></section>
         {/each}
         {#each cards as card (card.key)}
           <section class="scard" class:warncard={card.kind === "warnings"} class:dragging={sorting === card.key} data-sort={card.key} animate:flip={{ duration: sorting === card.key ? 0 : 200 }}>
             {@render cardHead(card.label, card.open, card.toggle, cardSum(card), card.key, card.title)}
-            {#if card.open}
-              {#if card.sec}
-                <div class="cardbody">{@render statRows(card.sec)}</div>
-              {:else if card.kind === "warnings"}
-                <div class="cardbody warnings">
-                  {#each side.warnings as w}
-                    <div class="warn">{pobWarningText(w)}</div>
-                  {/each}
-                </div>
-              {:else if side.notCounted}
-                {@const nc = side.notCounted}
-                <div class="cardbody notcounted">
-                  {#each [...nc.items.map((x) => ({ key: x.slot, head: x.slot, sub: stripPobText(x.name), lines: x.lines })), ...nc.nodes.map((x) => ({ key: String(x.id), head: x.name ?? "", sub: "", lines: x.lines }))] as src (src.key)}
-                    <div class="ncsrc">
-                      <div class="nchead">{src.head}{#if src.sub}<span class="dim">{`, ${src.sub}`}</span>{/if}</div>
-                      {#each src.lines as l}<div class="ncline">{l}</div>{/each}
-                    </div>
-                  {/each}
-                </div>
-              {/if}
-            {/if}
+            {#if card.open}<SidebarCardBody kind={card.kind} sec={card.sec} {bd} />{/if}
           </section>
         {/each}
         {#if statsOrder.changed}<button class="reset" onclick={() => statsOrder.reset()}>{m.common_reset_order()}</button>{/if}
@@ -351,49 +275,7 @@
     </CardHead>
   {/snippet}
 
-  {#snippet statRows(sec: SidebarSection)}
-    {#each sec.items as { row: r, index: rowIndex } (rowIndex)}
-      {@const k = kind(r)}
-      {#if k === "space"}
-        <div class="space"></div>
-      {:else if k === "head"}
-        <div class="shead"><PobText text={r.lhs} /></div>
-      {:else if k === "center"}
-        <div class="scenter"><PobText text={r.lhs} defaultColor="var(--fg-2)" /></div>
-      {:else}
-        {@const pinned = bd?.pinned && bd.row === rowIndex + 1}
-        <div
-          class="srow"
-          class:hasbd={r.hasBreakdown}
-          aria-pressed={pinned}
-          role="button"
-          tabindex={r.hasBreakdown ? 0 : -1}
-          onmouseenter={(e) => r.hasBreakdown && rowBreakdown(e.clientY, rowIndex + 1, rowTitle(r.lhs), false)}
-          onmouseleave={rowLeave}
-          onclick={(e) => r.hasBreakdown && rowBreakdown(e.clientY, rowIndex + 1, rowTitle(r.lhs), true)}
-          onkeydown={(e) => e.key === "Enter" && r.hasBreakdown && rowBreakdown(200, rowIndex + 1, rowTitle(r.lhs), true)}
-        >
-          <span class="k"><PobText text={statLabelText(r.lhs).replace(/:\s*$/, "")} defaultColor="var(--fg-1)" /></span>
-          <span class="svalue">
-            <span class="v num"><PobText text={r.rhs} /></span>
-            {#if pinned}<span class="pinmark" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={11} /></span>{/if}
-          </span>
-        </div>
-      {/if}
-    {/each}
-  {/snippet}
-
-  {#if bd}
-    <div bind:this={bdPop} class="bdpop" class:ready={bd.ready} style:top={`${bd.y}px`}>
-      <div class="bdhead">
-        <span class="label"><PobText text={bd.title} /></span>
-        {#if bd.pinned}<span class="bdpin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}
-      </div>
-      <div class="bdscroll scroll-hint" {@attach scrollHint}>
-        <BreakdownPanel sections={bd.sections} />
-      </div>
-    </div>
-  {/if}
+  <SidebarBreakdownPop {bd} />
 </aside>
 
 <style>
@@ -404,6 +286,12 @@
     background: var(--bg-1);
     border-right: 1px solid var(--line-0);
     min-height: 0;
+  }
+  .sidebar.pane {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    border-right: 0;
   }
   .head {
     padding: 10px 12px 8px;
@@ -496,7 +384,7 @@
   .sorting {
     cursor: grabbing;
   }
-  .sorting .cardbody {
+  .sorting :global(.cardbody) {
     pointer-events: none;
   }
   .reset {
@@ -522,134 +410,8 @@
   .warncard :global(.cardname) {
     color: var(--warn);
   }
-  .cardbody {
-    padding: 5px 10px 6px 14px;
-  }
   .stats.busy {
     opacity: 0.6;
-  }
-  .space {
-    height: 7px;
-  }
-  .shead {
-    padding: 8px 0 3px;
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--fg-2);
-  }
-  .scenter {
-    text-align: center;
-    font-size: var(--fs-xs);
-    padding: 1px 0;
-  }
-  .srow {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 10px;
-    padding: 1px 0;
-    font-size: var(--fs-sm);
-    line-height: 17px;
-    border-radius: 2px;
-  }
-  .srow .k {
-    color: var(--fg-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .srow .v {
-    white-space: nowrap;
-    color: var(--fg-0);
-  }
-  .svalue {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .pinmark,
-  .bdpin {
-    display: grid;
-    place-items: center;
-    color: var(--focus);
-  }
-  .srow.hasbd {
-    cursor: var(--cursor-arrow, default);
-  }
-  .srow.hasbd:hover {
-    background: var(--bg-2);
-    margin: 0 -6px;
-    padding: 1px 6px;
-  }
-  .bdpop {
-    position: fixed;
-    left: calc(var(--sidebar-w) + 8px);
-    width: min(720px, calc(100vw - var(--sidebar-w) - 24px));
-    max-height: 60vh;
-    display: flex;
-    flex-direction: column;
-    background: color-mix(in srgb, var(--bg-1) 96%, transparent);
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-2);
-    box-shadow: var(--shadow-tooltip);
-    backdrop-filter: blur(8px);
-    z-index: 20;
-    pointer-events: none;
-    visibility: hidden;
-  }
-  .bdpop.ready {
-    visibility: visible;
-  }
-  .bdhead {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--line-0);
-    border-radius: var(--r-2) var(--r-2) 0 0;
-    background: var(--bg-3);
-    color: var(--fg-0);
-    font-weight: 700;
-  }
-  .bdscroll {
-    padding: 10px 12px;
-    overflow-y: auto;
-  }
-  .warnings {
-    display: flex;
-    flex-direction: column;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .warn {
-    padding: 6px 0;
-    font-size: var(--fs-sm);
-    color: var(--warn);
-    line-height: 1.35;
-  }
-  .warn + .warn {
-    border-top: 1px solid var(--line-1);
-  }
-  .notcounted {
-    display: flex;
-    flex-direction: column;
-    padding-top: 0;
-    padding-bottom: 0;
-  }
-  .ncsrc {
-    padding: 6px 0;
-    font-size: var(--fs-xs);
-    line-height: 1.35;
-  }
-  .ncsrc + .ncsrc {
-    border-top: 1px solid var(--line-1);
-  }
-  .nchead {
-    color: var(--fg-1);
-  }
-  .ncline {
-    color: var(--bad);
   }
   .empty {
     flex: 1;

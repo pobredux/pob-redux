@@ -112,6 +112,17 @@ export function listBuilds(): Promise<BuildEntry[]> {
   return invoke<BuildEntry[]>("list_builds");
 }
 
+export interface BuildDetail {
+  main_skill?: string;
+  skills: string[];
+  uniques: string[];
+  notables: string[];
+}
+
+export function indexBuilds(): Promise<Record<string, BuildDetail>> {
+  return invoke<Record<string, BuildDetail>>("index_builds");
+}
+
 /** Sets the current game's builds folder, or restores the default with null. Returns the folder now in use. */
 export function setBuildsDir(dir: string | null): Promise<string> {
   return invoke<string>("set_builds_dir", { dir });
@@ -133,7 +144,7 @@ export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
 
-/** current: the open loadout; each: one file per loadout; levelling: one file with level ranges. */
+/** current: what is open; each: one file per row; levelling: one file, a level range per row. */
 export type PlannerMode = "current" | "each" | "levelling";
 
 export interface GameBuildExport {
@@ -142,6 +153,41 @@ export interface GameBuildExport {
   passives: number;
   skills: number;
   gear: number;
+}
+
+export interface GameBuildExportResult {
+  files: GameBuildExport[];
+  unknownGems: string[];
+  droppedRows: string[];
+}
+
+export interface PlannerSetRef {
+  id: number;
+  title: string;
+}
+
+export interface PlannerRow {
+  name: string;
+  tree: PlannerSetRef;
+  items: PlannerSetRef;
+  skills: PlannerSetRef;
+}
+
+export interface PlannerSet extends PlannerSetRef {
+  version?: string;
+  unknownGems?: string[];
+}
+
+export interface PlannerVariants {
+  trees: PlannerSet[];
+  itemSets: PlannerSet[];
+  skillSets: PlannerSet[];
+  rows: PlannerRow[];
+  open: { tree: number; items: number; skills: number };
+}
+
+export function trashPlannerFiles(dir: string, paths: string[]): Promise<number> {
+  return invoke<number>("trash_planner_files", { dir, paths });
 }
 
 export function writeTextFile(path: string, contents: string): Promise<void> {
@@ -274,6 +320,43 @@ export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Prom
   return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
+export type GpuMode = "auto" | "on" | "shm" | "off";
+
+export interface GraphicsOptions {
+  cpu_paint: boolean;
+  timer: boolean;
+  x11: boolean;
+}
+
+export interface GpuStatus {
+  mode: GpuMode;
+  options: GraphicsOptions;
+  auto_on: boolean;
+  active: boolean;
+  forced: boolean;
+  trial: boolean;
+  auto_trial: boolean;
+  restart: boolean;
+  wayland: boolean;
+}
+
+/** Null outside Linux, where the webview always draws on the GPU. */
+export function gpuStatus(): Promise<GpuStatus | null> {
+  return invoke<GpuStatus | null>("gpu_status");
+}
+
+export function graphicsInfo(): Promise<[string, string][]> {
+  return invoke<[string, string][]>("graphics_info");
+}
+
+export function setGraphics(mode: GpuMode, options: GraphicsOptions): Promise<GpuStatus> {
+  return invoke<GpuStatus>("set_graphics", { mode, options });
+}
+
+export function endGpuTrial(keep: boolean): Promise<GpuStatus> {
+  return invoke<GpuStatus>("end_gpu_trial", { keep });
+}
+
 /** Opens an http(s) link in the user's browser. */
 export function openUrl(url: string): Promise<void> {
   return invoke<void>("open_link", { url });
@@ -296,6 +379,7 @@ export interface GameCharacter {
   league?: string;
   level: number;
   current?: boolean;
+  deleted?: boolean;
 }
 
 export interface GggAccount {
@@ -680,6 +764,10 @@ export function renameBuild(path: string, newName: string): Promise<string> {
   return invoke<string>("rename_build", { path, newName });
 }
 
+export function duplicateBuild(path: string, newName: string): Promise<string> {
+  return invoke<string>("duplicate_build", { path, newName });
+}
+
 export function moveBuild(path: string, folder: string): Promise<string> {
   return invoke<string>("move_build", { path, folder });
 }
@@ -766,6 +854,7 @@ export interface BuildInfo {
   treeVersion: string;
   rev: number;
   unsaved: boolean;
+  findingsRev: number;
   title: string;
   points: Points;
   targetVersion: string;
@@ -784,9 +873,11 @@ export interface SidebarRow {
   actor: "player" | "minion" | null;
 }
 
+export type BreakdownLink = { row: number; col: string; itemId?: number; slot?: string | null; nodeId?: number };
+
 export type BreakdownSection =
   | { type: "text"; size: number; lines: string[] }
-  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[] }
+  | { type: "table"; label: string | null; footer: string | null; cols: { label: string; key: string; right: boolean }[]; rows: Record<string, string>[]; links?: BreakdownLink[] }
   | { type: "radius"; radius: number };
 
 export interface CalcCell {
@@ -815,6 +906,7 @@ export interface CalcSubSection {
 export interface CalcSection {
   index: number;
   id: string;
+  label: string | null;
   group: number | null;
   colour: string | null;
   enabled: boolean;
@@ -1277,10 +1369,23 @@ export interface BuildSummary {
 }
 
 export interface SanityFinding {
+  id: string;
   severity: "high" | "medium" | "low";
   area: string;
   message: string;
   fix: string | null;
+  ignored: boolean;
+}
+
+export type OverviewColumnId = "offence" | "resources" | "resists" | "defences";
+export type OverviewColumns = Record<OverviewColumnId, string[] | null>;
+export interface OverviewStatEntry {
+  key: string;
+  label: string;
+  fmt: string;
+  pc: boolean;
+  mod: boolean;
+  minion: boolean;
 }
 
 export interface SanityCheck {
@@ -1288,6 +1393,7 @@ export interface SanityCheck {
   high: number;
   medium: number;
   low: number;
+  ignored: number;
 }
 
 export type GearDpsStat = "CombinedDPS" | "FullDPS" | "AverageDamage" | "TotalDot";
@@ -1886,6 +1992,7 @@ export interface GameBuildImportResult {
   gearItems: number;
   gearHints: number;
   warnings: string[];
+  loadouts: number;
 }
 
 export interface AnointInfo {
@@ -2050,6 +2157,16 @@ export interface TimelessResult {
   jewelName: string;
   socket: number;
   desired: { id: string; name: string; order: number }[];
+}
+
+export interface TimelessSetup {
+  jewelType: number | null;
+  conqueror: number | null;
+  socket: number | null;
+  socketFilter: boolean;
+  socketFilterDistance: number;
+  socketAllocate: boolean;
+  wanted: TimelessWant[];
 }
 
 export interface CompareBuild {
@@ -2279,6 +2396,7 @@ export const engine = {
       pobVersion: string;
       treeVersions: string[];
       latestTreeVersion: string;
+      previewTreeVersions?: string[];
       userPath: string;
       buildPath: string;
     }>("version"),
@@ -2306,9 +2424,14 @@ export const engine = {
     call<{ sections: BreakdownSection[]; rev: number }>("calc_cell_breakdown", ref),
   configVisibility: () => call<{ visibility: Record<string, boolean>; rev: number }>("config_visibility"),
   getStats: (fields?: string[]) => call<{ stats: Record<string, number | string | boolean>; rev: number }>("get_stats", fields ? { fields } : undefined),
+  getOverviewStats: (fields: string[]) =>
+    call<{ columns: OverviewColumns; stats: Record<string, number | string | boolean | null>; minion: boolean }>("get_overview_stats", { fields }),
+  setOverviewStats: (columns: Partial<Record<OverviewColumnId, string[] | "default">>) => call<{ columns: OverviewColumns }>("set_overview_stats", { columns }),
+  overviewStatCatalog: () => call<{ stats: OverviewStatEntry[] }>("overview_stat_catalog"),
   setLevel: (level: number) => call<BuildInfo>("set_level", { level }),
   setLevelAuto: (auto: boolean) => call<BuildInfo>("set_level_auto", { auto }),
-  listClasses: () => call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes"),
+  listClasses: (version?: string) =>
+    call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes", version ? { version } : undefined),
   selectClass: (classId?: number, ascendClassId?: number, secondaryAscendClassId?: number) =>
     call<BuildInfo>("select_class", { classId, ascendClassId, secondaryAscendClassId }),
   getTreeState: () => call<TreeState>("get_tree_state"),
@@ -2330,7 +2453,7 @@ export const engine = {
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
   specAlloc: (index: number) =>
     call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
-  allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0) => call<TreeState>("alloc_trace", { ids, weaponSet }),
+  allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0, attribute?: number) => call<TreeState>("alloc_trace", { ids, weaponSet, attribute }),
   socketNodes: (id: number, radiusIndex: number) =>
     call<{ id: number; radiusIndex: number | null; nodes: number[] }>("socket_nodes", { id, radiusIndex }),
   powerStats: () => call<{ stats: PowerStat[] }>("power_stats"),
@@ -2361,7 +2484,7 @@ export const engine = {
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
-  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
+  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),
@@ -2512,8 +2635,10 @@ export const engine = {
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
   rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
-  exportGameBuild: (p?: { mode?: PlannerMode; author?: string; link?: string; description?: string }) =>
-    call<{ files: GameBuildExport[] }>("export_game_build", p ?? {}),
+  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
+    call<GameBuildExportResult>("export_game_build", p ?? {}),
+  plannerVariants: () => call<PlannerVariants>("planner_variants"),
+  importGameBuilds: (files: { json: string; name: string }[], name?: string) => call<GameBuildImportResult>("import_game_builds", { files, name }),
   getParty: () => call<PartyState>("get_party"),
   setPartyText: (kind: PartyKind, text: string) => call<PartyState>("set_party_text", { kind, text }),
   partyImport: (p: { code?: string; xml?: string; append?: boolean; only?: string }) => call<PartyState>("party_import", p),
@@ -2546,6 +2671,11 @@ export const engine = {
   timelessSearchResult: (limit?: number) => call<TimelessResult>("timeless_search_result", { limit }),
   timelessTradeUrl: (p: { jewelType: number; seeds: number[]; conqueror?: number; devotion?: number[]; league?: string; realm?: string; status?: string }) =>
     call<{ url: string; seeds: number; jewelType: number }>("timeless_trade_url", p),
+  timelessSetup: () => call<TimelessSetup>("timeless_setup"),
+  timelessSetupSave: (p: Omit<TimelessSetup, "jewelType" | "conqueror" | "socket"> & { jewelType: number; conqueror: number; socket: number }) =>
+    call<{ changed: boolean }>("timeless_setup_save", p),
+  timelessAddSeed: (p: { jewelType: number; conqueror: number; seed: number; weight: number; socket: number; equip: boolean; itemId?: number }) =>
+    call<{ itemId: number; name: string; added: boolean; socketed: boolean; allocated: boolean }>("timeless_add_seed", p),
   nodeTattoos: (node: number, legacy?: boolean) => call<NodeTattoos>("node_tattoos", { node, legacy }),
   setNodeTattoo: (node: number, p: { tattoo?: string; remove?: boolean; legacy?: boolean }) => call<NodeTattoos>("set_node_tattoo", { node, ...p }),
   itemCrucible: (itemId: number) => call<ItemCrucible>("item_crucible", { itemId }),
@@ -2575,6 +2705,8 @@ export const engine = {
   // Deterministic build tools (no assistant needed)
   buildSummary: () => call<BuildSummary>("build_summary"),
   sanityCheck: () => call<SanityCheck>("sanity_check"),
+  ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
+  restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),
   gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
   gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),

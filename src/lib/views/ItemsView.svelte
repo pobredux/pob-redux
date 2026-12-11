@@ -21,13 +21,15 @@
     type Tooltip,
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
-  import { modKey, shortcutKey } from "$lib/keys";
+  import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import Kbd from "$lib/components/Kbd.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
@@ -44,7 +46,7 @@
   import SocketViewer from "$lib/components/SocketViewer.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
-  import ItemRegexDialog from "$lib/components/ItemRegexDialog.svelte";
+  import { regexes } from "$lib/state/regex.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -515,11 +517,10 @@
   }
 
   let slotMenu = $state<{ x: number; y: number; slot: string; unique?: number; rare?: number } | null>(null);
-  let regexTarget = $state<{ slot: string; slotTitle: string; itemId: number | null } | null>(null);
   function openRegex(slot: string) {
     const entry = characterSlots.find((s) => s.slot === slot);
     const equippedId = entry && entry.itemId !== 0 && items.some((it) => it.id === entry.itemId) ? entry.itemId : null;
-    regexTarget = { slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId };
+    regexes.openDialog({ slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId });
   }
   function openSlotMenu(e: MouseEvent, slot: string) {
     hideTip();
@@ -689,7 +690,10 @@
     } catch {}
   }
   let dbSearchEl = $state<HTMLInputElement>();
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
     if (e.defaultPrevented) return;
     if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
       e.preventDefault();
@@ -706,7 +710,7 @@
       if (!e.repeat) void pasteItem();
       return;
     }
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "d" && statDiff !== null) {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "d" && statDiff !== null) {
       e.preventDefault();
       void setStatDiff(!statDiff);
     }
@@ -974,14 +978,11 @@
     <span class="vr"></span>
     <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
     <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
-    <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={m.items_paste_hint()}>{m.items_paste()}</button>
+    <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={osKeys(m.items_paste_hint())}>{m.items_paste()}</button>
     <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
     {#if statDiff !== null}
       <span class="vr"></span>
-      <label class="chk small" title={m.items_stat_diff_title()}>
-        <input type="checkbox" checked={statDiff} onchange={(e) => setStatDiff((e.target as HTMLInputElement).checked)} />
-        {m.items_stat_diff()}
-      </label>
+      <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
     {/if}
   </div>
 
@@ -1263,101 +1264,94 @@
     </section>
   </div>
 
-  {#if craftOpen}
-    <div class="modal">
-      <div class="panel dialog craftdlg">
-        <div class="label">{m.items_craft_title()}</div>
-        {#if craftSlot}
-          <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
-        {/if}
-        <div class="crow">
-          <span class="clabel">{m.items_rarity()}</span>
-          <select class="select" bind:value={craftRarity}>
-            <option value="NORMAL">{m.items_rarity_normal()}</option>
-            <option value="MAGIC">{m.items_rarity_magic()}</option>
-            {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
-            <option value="UNIQUE">{m.items_rarity_unique()}</option>
-          </select>
-        </div>
-        {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
-          <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
-        {/if}
-        <div class="crow">
-          <span class="clabel">{m.items_type()}</span>
-          <SearchSelect
-            value={craftType}
-            options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
-            label={m.items_type()}
-            onchange={(t) => {
-              craftType = t;
-              craftBase = craftData?.bases[t]?.[0]?.name ?? "";
-            }}
-          />
-        </div>
-        <div class="crow">
-          <span class="clabel">{m.items_base()}</span>
-          <SearchSelect
-            value={craftBase}
-            options={(craftData?.bases[craftType] ?? []).map((b) => ({
-              value: b.name,
-              label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
-              search: b.name,
-            }))}
-            label={m.items_base()}
-            onchange={(b) => (craftBase = b)}
-            onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
-          />
-        </div>
-        <div class="crow">
-          <span class="clabel"></span>
-          <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
-        </div>
-        <div class="actions">
-          <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
-          <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
-        </div>
-      </div>
-    </div>
-  {/if}
-
-  {#if editOpen}
-    <div class="modal">
-      <div class="panel dialog">
-        <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
-        <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
-        {#if editError}<div class="err small">{editError}</div>{/if}
-        <div class="actions">
-          {#if editItemId != null}
-            <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
+  <DialogPortal>
+    {#if craftOpen}
+      <div class="modal">
+        <div class="panel dialog craftdlg">
+          <div class="label">{m.items_craft_title()}</div>
+          {#if craftSlot}
+            <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
           {/if}
-          <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
-            {editItemId != null ? m.common_save() : m.items_preview_action()}
-          </button>
-          <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
+          <div class="crow">
+            <span class="clabel">{m.items_rarity()}</span>
+            <select class="select" bind:value={craftRarity}>
+              <option value="NORMAL">{m.items_rarity_normal()}</option>
+              <option value="MAGIC">{m.items_rarity_magic()}</option>
+              {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
+              <option value="UNIQUE">{m.items_rarity_unique()}</option>
+            </select>
+          </div>
+          {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
+            <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
+          {/if}
+          <div class="crow">
+            <span class="clabel">{m.items_type()}</span>
+            <SearchSelect
+              value={craftType}
+              options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
+              label={m.items_type()}
+              onchange={(t) => {
+                craftType = t;
+                craftBase = craftData?.bases[t]?.[0]?.name ?? "";
+              }}
+            />
+          </div>
+          <div class="crow">
+            <span class="clabel">{m.items_base()}</span>
+            <SearchSelect
+              value={craftBase}
+              options={(craftData?.bases[craftType] ?? []).map((b) => ({
+                value: b.name,
+                label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+                search: b.name,
+              }))}
+              label={m.items_base()}
+              onchange={(b) => (craftBase = b)}
+              onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
+            />
+          </div>
+          <div class="crow">
+            <span class="clabel"></span>
+            <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
+          </div>
+          <div class="actions">
+            <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
+            <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
+          </div>
         </div>
       </div>
-    </div>
-  {/if}
+    {/if}
+
+    {#if editOpen}
+      <div class="modal">
+        <div class="panel dialog">
+          <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
+          <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
+          {#if editError}<div class="err small">{editError}</div>{/if}
+          <div class="actions">
+            {#if editItemId != null}
+              <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
+            {/if}
+            <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
+              {editItemId != null ? m.common_save() : m.items_preview_action()}
+            </button>
+            <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
+          </div>
+        </div>
+      </div>
+    {/if}
+
+    {#if traderOpen}
+      <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
+    {/if}
+  </DialogPortal>
 
   {#if slotMenu}
     <ContextMenu x={slotMenu.x} y={slotMenu.y} label={m.items_slot_menu()} items={slotMenuItems} onclose={() => (slotMenu = null)} />
   {/if}
 
-  {#if traderOpen}
-    <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
-  {/if}
-
   {#if buySimilarFor != null}
     <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
-  {/if}
-
-  {#if regexTarget}
-    <ItemRegexDialog
-      slot={regexTarget.slot}
-      slotTitle={regexTarget.slotTitle}
-      itemId={regexTarget.itemId}
-      onclose={() => (regexTarget = null)}
-    />
   {/if}
 
   {#if socketView}
@@ -1628,8 +1622,10 @@
   .tabs2 {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 2px;
     min-width: 0;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    overflow: hidden;
   }
   .panel-head.dbhead {
     height: auto;
@@ -1637,7 +1633,6 @@
     padding-block: 4px;
   }
   .t2 {
-    position: relative;
     appearance: none;
     border: 0;
     background: none;
@@ -1647,8 +1642,7 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: var(--cursor-pointer, pointer);
-    padding: 3px 8px;
-    border-radius: 5px;
+    padding: 2px 10px;
     transition: background-color 120ms ease, color 120ms ease;
   }
   .t2:hover {
@@ -1658,17 +1652,6 @@
   .t2.on {
     color: var(--fg-0);
     background: var(--bg-active);
-  }
-  .t2.on::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: -3px;
-    width: 14px;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--focus);
   }
   .dbbar {
     display: flex;

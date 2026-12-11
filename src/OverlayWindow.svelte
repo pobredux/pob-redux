@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { emitTo, listen } from "@tauri-apps/api/event";
   import { getCurrentWindow } from "@tauri-apps/api/window";
-  import { engine, status as engineStatus, type BuildSummary, type ItemInfo, type SlotInfo, type Tooltip as ItemTip } from "$lib/engine.svelte";
+  import { engine, status as engineStatus, type Tooltip as ItemTip } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { overlays, rememberOverlayBounds } from "$lib/state/overlays.svelte";
@@ -11,13 +11,14 @@
   import type { Jump } from "$lib/state/ui.svelte";
   import { OVERLAY_KIND, type OverlayKind } from "$lib/window";
   import { scrollHint } from "$lib/scroll-hint";
-  import { stripPobText } from "$lib/pobtext";
-  import { gemArtNames, skillArtUrls } from "$lib/item-art";
+  import { overviewData as data } from "$lib/overview/data.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
   import SkillSummaryList from "$lib/components/SkillSummaryList.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import { regexes, regexTarget } from "$lib/state/regex.svelte";
   import { m } from "$lib/paraglide/messages";
 
   const kind: OverlayKind = OVERLAY_KIND ?? "gear";
@@ -25,12 +26,7 @@
   const nativeOpacity = typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent);
 
   let ready = $state(false);
-  let slots = $state<SlotInfo[]>([]);
-  let useSecondWeaponSet = $state(false);
-  let items = $state<ItemInfo[]>([]);
-  let summary = $state<BuildSummary | null>(null);
-  let loadedKey = "";
-  let loadSeq = 0;
+  const summary = $derived(data.summary);
 
   const cfg = $derived(overlays.configs[kind]);
   const hotkey = $derived(overlays.hotkey);
@@ -45,81 +41,11 @@
     if (cfg.clickThrough) hideTip();
   });
 
-  $effect(() => {
-    const key = `${build.info?.generation}:${build.rev}`;
-    if (!ready || !build.loaded || key === loadedKey) return;
-    loadedKey = key;
-    const seq = ++loadSeq;
-    if (kind === "gear") {
-      Promise.all([engine.listSlots(), engine.getItems()])
-        .then(([l, i]) => {
-          if (seq !== loadSeq) return;
-          slots = l.slots;
-          useSecondWeaponSet = l.useSecondWeaponSet;
-          items = i.items;
-        })
-        .catch(() => {});
-    } else {
-      engine
-        .buildSummary()
-        .then((s) => {
-          if (seq === loadSeq) summary = s;
-        })
-        .catch(() => {});
-    }
-  });
-
-  async function swapWeaponSet(set: 1 | 2) {
-    const prevSet = useSecondWeaponSet;
-    const prevSlots = slots;
-    useSecondWeaponSet = set === 2;
-    slots = slots.map((s) => (s.weaponSet === 1 || s.weaponSet === 2 ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s));
-    const res = await build.run(async () => {
-      const r = await engine.setWeaponSet(set);
-      slots = r.slots;
-      useSecondWeaponSet = r.useSecondWeaponSet;
-      return r;
-    });
-    if (!res) {
-      useSecondWeaponSet = prevSet;
-      slots = prevSlots;
-    }
+  if (kind === "gear") data.use("gear");
+  else {
+    data.use("summary");
+    data.useArt(null);
   }
-
-  const ORDER: Record<string, number> = { active: 0, trigger: 1, meta: 2, persistent: 3, granted: 4 };
-  const skillRows = $derived(
-    (summary?.skills ?? [])
-      .filter((r) => r.enabled)
-      .slice()
-      .sort((a, b) => Number(b.main) - Number(a.main) || ORDER[a.press] - ORDER[b.press] || a.group - b.group),
-  );
-
-  const artNames = (group: number, skill: string | null | undefined) =>
-    [
-      skill && stripPobText(skill),
-      ...(build.skills?.socketGroups.find((g) => g.index === group)?.gems.filter((x) => !x.support).map((x) => x.nameSpec ?? x.name) ?? []),
-    ].filter((x): x is string => !!x);
-
-  let art = $state<Record<string, string>>({});
-
-  $effect(() => {
-    if (kind !== "skills") return;
-    const current = game.current;
-    const supportNames = skillRows.flatMap((r) =>
-      (build.skills?.socketGroups.find((g) => g.index === r.group)?.gems ?? [])
-        .filter((x) => x.support && x.enabled !== false)
-        .flatMap((x) => gemArtNames(current, x)),
-    );
-    const names = [...skillRows.flatMap((r) => artNames(r.group, r.skill)), ...supportNames];
-    if (!names.length) return;
-    let live = true;
-    skillArtUrls(current, [...new Set(names)])
-      .then((urls) => live && (art = urls))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  });
 
   type Anchor = { left: number; right: number; top: number; bottom: number };
   let tip = $state<{ tt: ItemTip; x: number; y: number; anchor: Anchor | null } | null>(null);
@@ -146,6 +72,16 @@
     tipRequest++;
     clearTimeout(tipTimer);
     tip = null;
+  }
+
+  let menu = $state<{ x: number; y: number; slot: string } | null>(null);
+
+  function openMenu(e: MouseEvent, slot: string) {
+    if (cfg.clickThrough) return;
+    hideTip();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const fromKeyboard = e.clientX === 0 && e.clientY === 0;
+    menu = { x: fromKeyboard ? r.left + 8 : e.clientX, y: fromKeyboard ? r.bottom : e.clientY, slot };
   }
 
   function jumpTo(view: ViewId, jump: Jump) {
@@ -259,17 +195,18 @@
       <div class="dim small pad">{m.boot_engine()}</div>
     {:else if kind === "gear"}
       <EquipmentGrid
-        {slots}
-        {items}
+        slots={data.slots}
+        items={data.items}
         game={game.current}
         groups={build.skills?.socketGroups ?? []}
         selectedItem={null}
         legend={false}
         framed
-        weaponSet={useSecondWeaponSet ? 2 : 1}
+        weaponSet={data.useSecondWeaponSet ? 2 : 1}
         weaponSetDisabled={build.busy > 0 || cfg.clickThrough}
-        onweaponset={swapWeaponSet}
+        onweaponset={(set) => data.swapWeaponSet(set)}
         onselect={(id) => jumpTo("items", { view: "items", item: id })}
+        onslotmenu={openMenu}
         onitemhover={(e, id) => showTip(e, () => engine.itemTooltip({ itemId: id, statDifferences: false }))}
         ongemhover={(e, g, i) => showTip(e, () => engine.gemTooltip(g, i))}
         onleave={hideTip}
@@ -277,9 +214,9 @@
     {:else}
       <div class="skills-wrap">
         <SkillSummaryList
-          rows={skillRows}
+          rows={data.skillRows}
           groups={build.skills?.socketGroups ?? []}
-          {art}
+          art={data.art}
           game={game.current}
           spirit={summary ? { used: summary.spirit - summary.spiritUnreserved, total: summary.spirit, unreserved: summary.spiritUnreserved } : null}
           compact
@@ -304,6 +241,16 @@
       width={420}
       topMargin={30}
       compact
+    />
+  {/if}
+  {#if menu}
+    {@const slot = menu.slot}
+    <ContextMenu
+      x={menu.x}
+      y={menu.y}
+      label={m.items_slot_menu()}
+      items={[{ label: m.items_create_regex(), onclick: () => regexes.openDialog(regexTarget(slot, data.slots)) }]}
+      onclose={() => (menu = null)}
     />
   {/if}
   <Tooltip />

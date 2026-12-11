@@ -253,7 +253,17 @@ fn main() -> Result<()> {
         if !tree_root.join(version).join("tree.json").is_file() {
             generated += write_tree_json(&tree_root.join(version).join("tree.lua"), &dest, rel_dir.join("tree.json"), &mut stats, &mut wanted)?;
         }
+        if is_preview(&tree_root.join(version)) {
+            for entry in fs::read_dir(tree_root.join(version).join("web")).into_iter().flatten().flatten() {
+                if entry.path().is_file() {
+                    let rel = rel_dir.join("web").join(entry.file_name());
+                    copy_one(&entry.path(), &dest.join(&rel), &mut stats)?;
+                    wanted.insert(rel);
+                }
+            }
+        }
     }
+    let previews: Vec<&String> = trees.iter().filter(|v| is_preview(&tree_root.join(v))).collect();
     // PoE1's PassiveTree.lua requires TreeData/legion/tree-legion.lua for every tree.
     for entry in fs::read_dir(tree_root.join("legion")).into_iter().flatten().flatten() {
         let name = entry.file_name().to_string_lossy().to_string();
@@ -264,7 +274,11 @@ fn main() -> Result<()> {
         }
     }
     let versions_rel = Path::new("TreeData").join("versions.lua");
-    let versions_lua = format!("return {{ {} }}\n", trees.iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "));
+    let mut entries: Vec<String> = trees.iter().map(|v| format!("\"{v}\"")).collect();
+    if !previews.is_empty() {
+        entries.push(format!("preview = {{ {} }}", previews.iter().map(|v| format!("[\"{v}\"] = true")).collect::<Vec<_>>().join(", ")));
+    }
+    let versions_lua = format!("return {{ {} }}\n", entries.join(", "));
     if fs::read_to_string(dest.join(&versions_rel)).ok().as_deref() != Some(versions_lua.as_str()) {
         fs::create_dir_all(dest.join("TreeData"))?;
         fs::write(dest.join(&versions_rel), &versions_lua)?;
@@ -562,12 +576,20 @@ fn version_key(name: &str) -> Option<(u32, u32, bool)> {
     Some((major, minor, parts.next().is_some()))
 }
 
-/// Variant trees ("3_29_ruthless") are not the live game's tree.
+/// A tree converted from GGG's web export before the patch ships; the next patch's real export replaces it.
+fn is_preview(dir: &Path) -> bool {
+    dir.join("preview.json").is_file()
+}
+
+/// Variant trees ("3_29_ruthless") and previews are not the live game's tree.
 fn latest_tree_version(root: &Path) -> Option<(String, PathBuf)> {
     let mut best: Option<((u32, u32), String, PathBuf)> = None;
     for e in fs::read_dir(root).ok()?.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
         let Some((major, minor, false)) = version_key(&name) else { continue };
+        if is_preview(&e.path()) {
+            continue;
+        }
         if best.as_ref().map(|(k, _, _)| (major, minor) > *k).unwrap_or(true) {
             best = Some(((major, minor), name, e.path()));
         }

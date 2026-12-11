@@ -9,6 +9,7 @@ node_modules
 .env.*
 !.env.example
 vite.config.*.timestamp-*
+/project.inlang/cache/
 
 # Tauri
 /src-tauri/gen/schemas

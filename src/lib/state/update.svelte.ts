@@ -7,8 +7,8 @@ const KEY = "pob-redux:update";
 const DOWNLOAD_URL = "https://pobredux.com/#download";
 
 export type UpdatePhase = "idle" | "checking" | "available" | "downloading" | "ready" | "error";
-/** `self`: the app installs the update. `aur`: pacman does. `package`: a .deb or .rpm the user downloads. */
-export type UpdateMethod = "self" | "aur" | "package";
+/** `self`: the app installs the update. `aur`: pacman does. `nix`: Nix does. `package`: a .deb or .rpm the user downloads. */
+export type UpdateMethod = "self" | "aur" | "nix" | "package";
 
 /**
  * App auto-update. Checks once shortly after boot, then only when asked.

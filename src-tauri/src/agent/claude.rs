@@ -97,10 +97,19 @@ pub(crate) async fn auth(launch: &Launch, status: &mut AgentStatus) {
     let Ok(v) = serde_json::from_str::<Value>(out.trim()) else {
         return;
     };
+    read_auth(&v, status);
+}
+
+fn read_auth(v: &Value, status: &mut AgentStatus) {
     status.signed_in = v["loggedIn"].as_bool();
+    status.api_key = false;
     status.account = match (v["subscriptionType"].as_str(), v["authMethod"].as_str()) {
         (Some(plan), _) if !plan.is_empty() => Some(format!("Claude {}{}", plan[..1].to_uppercase(), &plan[1..])),
-        (_, Some(method)) if method.contains("key") => Some("API key".into()),
+        // Claude Code bills an ANTHROPIC_API_KEY in its environment even when signed in with a plan.
+        (_, Some(method)) if method.contains("key") => {
+            status.api_key = true;
+            Some(if v["apiKeySource"] == "ANTHROPIC_API_KEY" { "ANTHROPIC_API_KEY" } else { "API key" }.into())
+        }
         (_, Some(method)) => Some(method.to_string()),
         _ => None,
     };
@@ -363,7 +372,10 @@ impl Proc {
 fn explain(kind: &str, text: &str) -> String {
     match kind {
         "authentication_failed" => "Claude Code is not signed in. Run `claude auth login` in a terminal, then check again in the assistant's provider settings.".into(),
-        "billing_error" => format!("Claude Code reported a billing problem: {text}"),
+        "billing_error" => format!(
+            "Claude Code reported a billing problem: {}. If Claude Code is signed in with an API key, or ANTHROPIC_API_KEY is set, it uses API credit instead of your Claude plan; sign in with your plan in the assistant's provider settings, or unset ANTHROPIC_API_KEY and restart PoB Redux.",
+            text.trim_end_matches('.')
+        ),
         "rate_limit" => format!("Your Claude plan's usage limit is reached. {text}"),
         _ if !text.is_empty() => format!("Claude Code: {text}"),
         _ => format!("Claude Code failed ({kind})."),
@@ -385,6 +397,21 @@ fn limit_notice(info: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn console_login_is_an_api_key() {
+        use super::{read_auth, AgentStatus};
+        use serde_json::json;
+        let mut s = AgentStatus::default();
+        let console = json!({ "loggedIn": true, "authMethod": "api_key", "apiProvider": "firstParty", "apiKeySource": "/login managed key" });
+        read_auth(&console, &mut s);
+        assert_eq!((s.signed_in, s.account.as_deref(), s.api_key), (Some(true), Some("API key"), true));
+        let plan = json!({ "loggedIn": true, "authMethod": "claude.ai", "subscriptionType": "max" });
+        read_auth(&plan, &mut s);
+        assert_eq!((s.account.as_deref(), s.api_key), (Some("Claude Max"), false));
+        let env = json!({ "loggedIn": true, "authMethod": "api_key", "apiProvider": "firstParty", "apiKeySource": "ANTHROPIC_API_KEY" });
+        read_auth(&env, &mut s);
+        assert_eq!((s.account.as_deref(), s.api_key), (Some("ANTHROPIC_API_KEY"), true));
+    }
     #[test]
     fn older_cli_hides_newer_models() {
         let ids = |v| super::models(v).into_iter().map(|m| m.id).collect::<Vec<_>>();

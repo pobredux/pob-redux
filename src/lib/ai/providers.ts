@@ -11,6 +11,8 @@ export interface AgentStatus {
   /** null when the CLI could not say. */
   signed_in: boolean | null;
   account: string | null;
+  /** Signed in with an API key, so use is billed as API credit instead of the user's plan. */
+  api_key: boolean;
   error: string | null;
   /** false for a switched-off CLI the app has not started. */
   checked: boolean;

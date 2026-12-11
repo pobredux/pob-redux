@@ -1,4 +1,5 @@
 import { m } from "$lib/paraglide/messages";
+import type { CoreView } from "$lib/view-registry";
 import {
   engine,
   poolPresync,
@@ -42,7 +43,7 @@ export function readSnapshot(): StoredSnapshot | null {
   }
 }
 
-export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "optimise" | "compare" | "import";
+export type ViewId = CoreView | "import" | (string & {});
 
 /**
  * The one live build. Mutations go through the engine and then re-pull the
@@ -57,10 +58,11 @@ class BuildStore {
   skills = $state<Skills | null>(null);
   specs = $state<SpecInfo[]>([]);
   classes = $state<ClassInfo[]>([]);
+  private classesTree: string | null = null;
   /** PoE1's alternate ascendancies; empty on PoE2. */
   secondaryAscendancies = $state<{ id: number; name: string }[]>([]);
   /** Engine metadata (PoB version, tree versions); fetched once. */
-  meta = $state<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string } | null>(null);
+  meta = $state<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string; previewTreeVersions: string[] } | null>(null);
   view = $state<ViewId>("overview");
   busy = $state(0);
   error = $state<string | null>(null);
@@ -141,27 +143,35 @@ class BuildStore {
     return !!this.blankAt && this.info?.generation === this.blankAt.generation && this.info.rev === this.blankAt.rev;
   }
 
-  private async autosave(saved?: SavedBuildFile) {
+  private async autosave(saved?: SavedBuildFile): Promise<boolean> {
     const info = this.info;
     if (!info || this.busy > 0) {
       this.scheduleAutosave();
-      return;
+      return !info;
     }
-    if (saved && (info.generation !== saved.generation || info.rev !== saved.rev || info.file !== saved.path)) return;
-    if (!saved && this.blankAt && info.generation === this.blankAt.generation && info.rev === this.blankAt.rev) return;
+    if (saved && (info.generation !== saved.generation || info.rev !== saved.rev || info.file !== saved.path)) return false;
+    if (!saved && this.blankAt && info.generation === this.blankAt.generation && info.rev === this.blankAt.rev) return true;
     const key = autosaveKey();
     try {
       const { xml, fileModified, unsaved } = saved?.snapshot ?? await engine.saveBuildXml();
-      if (info !== this.info || key !== autosaveKey() || this.busy > 0) return;
+      if (info !== this.info || key !== autosaveKey() || this.busy > 0) return false;
       const snapshot: Snapshot = { xml, name: info.name, file: info.file ?? null, fileModified, unsaved };
       const last = this.lastAutosave;
-      if (!saved && last && (Object.keys(snapshot) as (keyof Snapshot)[]).every((k) => last[k] === snapshot[k])) return;
+      if (!saved && last && (Object.keys(snapshot) as (keyof Snapshot)[]).every((k) => last[k] === snapshot[k])) return true;
       localStorage.setItem(key, JSON.stringify({ ...snapshot, at: Date.now() }));
       this.lastAutosave = snapshot;
       if (saved) clearTimeout(this.autosaveTimer);
+      return true;
     } catch {
       // engine busy or storage full; the next change retries
+      return false;
     }
+  }
+
+  /** Store the open build's snapshot now; false if it could not be stored. */
+  flushAutosave(): Promise<boolean> {
+    clearTimeout(this.autosaveTimer);
+    return this.autosave();
   }
 
   /**
@@ -249,14 +259,15 @@ class BuildStore {
     this.specs = specs.specs;
     this.rev = info.rev;
     if (IS_MAIN_WINDOW) this.schedulePresync();
-    if (this.classes.length === 0) {
+    if (this.classes.length === 0 || this.classesTree !== tree.treeVersion) {
       const list = await engine.listClasses();
       this.classes = list.classes;
       this.secondaryAscendancies = list.secondaryAscendancies ?? [];
+      this.classesTree = tree.treeVersion;
     }
     if (!this.meta) {
       const v = await engine.version();
-      this.meta = { pobVersion: v.pobVersion, treeVersions: v.treeVersions, latestTreeVersion: v.latestTreeVersion };
+      this.meta = { pobVersion: v.pobVersion, treeVersions: v.treeVersions, latestTreeVersion: v.latestTreeVersion, previewTreeVersions: v.previewTreeVersions ?? [] };
     }
   }
 
@@ -330,6 +341,7 @@ class BuildStore {
     this.skills = null;
     this.specs = [];
     this.classes = [];
+    this.classesTree = null;
     this.secondaryAscendancies = [];
     this.meta = null;
     this.error = null;
@@ -467,8 +479,12 @@ class BuildStore {
   importTreeUrl(url: string) {
     return this.run(() => engine.importTreeUrl(url));
   }
-  convertTree(all = false) {
-    return this.run(() => engine.convertTree({ all }));
+  convertTree(all = false, version?: string, replace = false) {
+    return this.run(() => engine.convertTree({ all, version, replace }));
+  }
+
+  classesOf(version: string) {
+    return engine.listClasses(version).then((r) => r.classes);
   }
 
   undo() {

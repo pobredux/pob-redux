@@ -2,13 +2,15 @@
   import { fade } from "svelte/transition";
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { gameData } from "$lib/state/game-data.svelte";
+  import { gpu } from "$lib/state/gpu.svelte";
+  import { appOptions } from "$lib/state/options.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { m } from "$lib/paraglide/messages";
 
   void treeArt.init();
   void gameData.init();
 
-  type Toast = { key: string; kind: "downloading" | "failed" | "done"; title: string; done?: number; total?: number; detail?: string };
+  type Toast = { key: string; kind: "downloading" | "failed" | "done" | "restart"; title: string; done?: number; total?: number; detail?: string };
 
   const toast = $derived.by((): Toast | null => {
     const art = treeArt.status;
@@ -17,6 +19,8 @@
     if (art?.state === "failed") return { key: "art-failed", kind: "failed", title: m.download_tree_art_failed(), detail: m.download_tree_art_failed_detail() };
     if (data?.state === "downloading") return { key: "data", kind: "downloading", title: m.download_game_data(), done: data.done, total: data.total };
     if (data?.state === "failed") return { key: "data-failed", kind: "failed", title: m.download_game_data_failed(), detail: m.download_game_data_failed_detail() };
+    if (gpu.needsRestart && gpu.status && !(appOptions.open && appOptions.section === "general"))
+      return { key: `restart-${gpu.status.mode}-${JSON.stringify(gpu.status.options)}`, kind: "restart", title: m.graphics_restart_toast() };
     if (gameData.justDone) return { key: "data-done", kind: "done", title: m.download_game_data_done() };
     if (treeArt.justDone) return { key: "art-done", kind: "done", title: m.download_tree_art_done() };
     return null;
@@ -51,6 +55,10 @@
             treeArt.retry();
           }}>{m.download_retry()}</button
         >
+      </div>
+    {:else if toast.kind === "restart"}
+      <div class="actions">
+        <button class="btn sm" onclick={() => gpu.restart()}>{m.update_restart()}</button>
       </div>
     {/if}
   </div>

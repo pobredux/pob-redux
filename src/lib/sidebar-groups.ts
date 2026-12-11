@@ -71,6 +71,13 @@ const KEYS: Record<StatGroup, string[]> = {
   fulldps: ["FullDPS", "FullDotDPS", "SkillDPS"],
 };
 
+export function sidebarCardTitle(key: string): string {
+  if (key === "minion") return m.sidebar_minion();
+  if (key === "warnings") return m.sidebar_warnings();
+  if (key === "notcounted") return m.sidebar_not_counted();
+  return LABEL[key as StatGroup]?.() ?? key;
+}
+
 const GROUP_OF = new Map<string, StatGroup>();
 for (const g of ORDER) for (const k of KEYS[g]) GROUP_OF.set(k, g);
 

@@ -28,10 +28,12 @@ export const ALLOWED = new Set([
   "get_items",
   "list_items",
   "get_skills",
+  "list_skill_sets",
   "skill_info",
   "get_config",
   "list_config_options",
   "get_notes",
+  "get_loadouts",
   // Gems and gear cannot be chosen without looking them up first. add_gem's own
   // description points at list_gems, and equipping a real unique needs the
   // database rather than invented item text.
@@ -80,6 +82,10 @@ export const ALLOWED = new Set([
   "optimise_build",
   "meta_search_status",
   "meta_search_results",
+  // The Graph view's chains for the assistant: the list reads, the build
+  // checkpoints before it opens a result.
+  "graph_chains",
+  "chain_build",
   "set_gem_levels",
   "unequip_item",
   "set_flask_active",

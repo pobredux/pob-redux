@@ -3,30 +3,38 @@
 How the app the user is in works: where each feature is, what the buttons are called, and the
 shortcuts. Read this for any question about the app itself. PoB Redux runs Path of Building's
 calculations, but its layout, menus and buttons differ from the original Path of Building, so never
-describe the original's interface as this app's. Each message says which tab is open.
+describe the original's interface as this app's. Each message says which tab or page is open.
 
 Labels below are the English ones. The user may run the app in another language. "Ctrl" is Cmd on
 macOS.
 
 ## Window layout
 
-- **Title bar**, left to right: the sidebar toggle (Ctrl+B), the **Game** dropdown (POE1 or POE2;
-  switching restarts the engine and asks first if the build has unsaved changes), the tabs,
-  **Search** (Ctrl+K), the Path of Exile account button, the **Settings** gear (Ctrl+,), and the
-  window buttons. The account button reads **Sign in** until you sign in with Path of Exile
-  (finishes in the browser; the button's menu offers **Copy link** and **Cancel** meanwhile), then
-  shows the account name. Clicking it then shows how many days are left before you must sign in
-  again, and **Sign out**.
+- **Title bar**, left to right: the PoB Redux logo and name (clicking it also opens the Builds
+  page; a narrow window hides the name first), the sidebar toggle (Ctrl+B) at the sidebar's edge,
+  **Builds** (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
+  while that page is open, and a narrow window shows only the icon), the tabs, **Search** (Ctrl+K; only its magnifier
+  icon when the window is narrow), the Path of Exile account button, the **Settings** gear
+  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
+  account button appears only once you are signed in with Path of Exile; signing in happens where
+  it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
+  dot when sign-in expires within a day. Clicking it shows the account name, how many days are
+  left before you must sign in again, and **Sign out**.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
-  build** (also in Search; asks first if there are unsaved changes, then opens the Builds tab with
+  build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
-  order" restores them. Hover a stat for its breakdown; click to pin the breakdown. The sidebar
-  collapses automatically on the Builds tab and restores on other tabs unless it was already
-  collapsed.
+  order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
+  stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
+  breakdown after a short pause. The sidebar
+  collapses automatically on the Builds page and on tabs that do not use the build, such as Atlas,
+  and restores on the other tabs unless it was already collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
+  or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
+  window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
+  puts it back, and it reopens on the next start if it was open.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
@@ -34,11 +42,18 @@ macOS.
 
 ## Tabs
 
-All tabs exist in both games. Everything except Builds is disabled until a build is open.
-Ctrl+1 to Ctrl+9 open Builds, Tree, Skills, Items, Calcs, Config, Notes, Party and Optimize.
-Overview and Compare have no shortcut. Ctrl+Tab cycles tabs.
+All tabs exist in both games. They are disabled until a build is open. Builds is a page, not a
+tab: open it with **Builds** before the tabs, Ctrl+O or Search.
+Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Tools.
+Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
+Mouse buttons 4 and 5, or Alt+Left and Alt+Right (Cmd+[ and Cmd+] on macOS), go back and forward
+through the tabs, pages, Builds and Settings visited before. A tab in its own window is skipped.
 
-Any tab except Builds can move to its own window: drag it out of the title bar and drop it, or
+Right-click a tab for **Hide tab**, and **Show hidden tabs** to bring them all back; Settings >
+Appearance > **Tabs** turns each one on or off. A hidden tab still opens from links, Search and its
+Ctrl shortcut, shows in the bar while it is open, and is skipped by Ctrl+Tab.
+
+Any tab can move to its own window: drag it out of the title bar and drop it, or
 right-click it and choose **Open in new window**. The window shows only that tab, without the
 sidebar, and stays in step with every other window. Its tab in the main window shows a small arrow;
 clicking it brings the window forward, and right-click offers **Show window** and **Dock in the main
@@ -46,12 +61,72 @@ window**. The window's dock button (or closing it) puts the tab back. Torn-off w
 they were on the next start. In a torn-off window Ctrl+S saves and Ctrl+Z and Ctrl+Y undo and redo
 the tree.
 
+### Custom layout
+
+Settings > Appearance > **Custom layout**, or right-click a tab and choose **Use custom layout**,
+replaces the tabs with pages. A page shows one or more views side by side, such as Tree next to
+Items, or single sections of a tab, such as the Overview gear panel next to one Calcs section. It starts with one page per tab, each holding that tab's view, so nothing moves until the user
+changes a page. The sidebar stays on the left unless the page holds the whole sidebar. Each game keeps its own pages.
+
+- **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
+  shown pages and Ctrl+Tab cycles them. Drag a page along the title bar to reorder it. Right-click a page for **Add view** (opens the picker and puts
+  the choice along the page's right edge, with an equal share of the width), **Rename**, **Move left**, **Move right**, **Hide page**,
+  **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Open in new
+  window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
+  Appearance > **Pages** turns each page on or off. While editing, double-click a page to rename it.
+- **Right-click menu**: right-click a group of views (its strip of view tabs, any empty part of it,
+  or anywhere in it while editing) for **Add view here…** (stacks it in the group), **Add view to
+  the right…**, **Add view below…**, **Remove <view> from the page** and **Arrange this page** or
+  **Done arranging**. This works outside editing too. Views with their own right-click, such as the
+  tree canvas, keep it, and selected or editable text keeps the normal menu. On an empty page,
+  right-click for **Add view**.
+- **Editing**: the pencil after the pages starts editing. **Done** ends it, and **+** (New page) adds
+  an empty page. While editing, each group of views shows a strip of view tabs. Drag a view's tab
+  onto the middle of another group to stack it there, or onto an edge to put it beside, above or
+  below. The x on a view's tab removes it from the page, and + opens a picker: tabs on the left, then
+  **Whole tab** and that tab's sections on the right, with a search field for both. A view or section
+  appears at most once on a page (the picker ticks the ones already there) but can be on several
+  pages. Outside editing, a group with more than one view keeps its strip to switch between them.
+- **Resizing**: drag the line between two groups to resize them, in or out of editing; arrow keys
+  move a focused line. A dragged line snaps to halves, thirds and the lines of other groups; holding
+  Ctrl (Cmd on macOS) during the drag reverses this, and Settings > Appearance > **Snap dividers**
+  turns snapping off by default.
+- **Narrow groups**: when a page holds more views than the window has room for, the groups shrink to
+  fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
+  is hidden that way, and a thin scrollbar along its bottom can be dragged. Hold the middle mouse
+  button and drag to pan it, or hold Shift and turn the wheel.
+- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
+  Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
+  **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Item regex**, and Optimize's Review,
+  Gear, Skills and Tree columns; Overview's **Saved regex** panel; and the
+  sidebar's stat cards (Minion, Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc,
+  Full DPS, Warnings, Not counted), plus **Whole sidebar** (build name, loadout, main skill and every
+  card). A page that holds the whole sidebar hides the left one. A section shows the same data as its tab, and changes made in it
+  (a config option, the Calcs skill) apply to the build. Hovering a stat in a sidebar card opens its
+  breakdown beside the group, and a click pins it. A section with nothing for the open build says so.
+- **Views not on the page**: when something opens a view that the page does not hold (Search, the
+  assistant, a link), another page that holds it opens. If no page holds it, the page area shows that
+  view alone with **Back**, which returns to the page.
+- **Windows**: a whole page can move to its own window: drag its tab out of the title bar, or choose
+  **Open in new window**. That window has its own pencil and **Done**. The last page in the main
+  window cannot move out. Single tabs do not tear off while the custom layout is on; turning it on
+  docks them.
+- **Reset pages** (Settings > Appearance, next to the switch) returns every page to the default tabs
+  and removes added pages.
+
 ### Builds
 
 - Header: **My builds** and **Community** switch the page between your own files and builds other
-  players shared. The app remembers the choice. With **My builds**: the search box "Filter builds…"
-  (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
-  (Class, Ascendancy, Level, then **Start**).
+  players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
+  passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
+  (Class, Ascendancy, Level, then **Start**). In PoE2, while a preview tree is out, the class row also
+  shows the classes only that tree has (Duelist and Shadow for 1.0), tagged "1.0 preview"; picking one starts
+  the build on the preview tree.
+- **PoE 1** and **PoE 2** at the top of the left column, in both views, switch the game. Switching
+  restarts the engine, stays on the Builds page and lists that game's builds, characters and
+  community builds. Each game keeps its own open build: the other game's last build reopens, and
+  switching back reopens this one with any unsaved changes. Search also has "Switch to Path of
+  Exile 1" (or 2).
 - The left column is resizable in both views: drag its right edge (or focus it and use the arrow keys);
   double-click the edge to reset the width. The app remembers it.
 - **Community** shows the open game's shared builds from api.pobredux.com. Browsing needs no
@@ -95,7 +170,8 @@ the tree.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
   **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
-  which one; a Mobalytics build offers its PoB code and its Build Planner files.
+  which one; a Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
@@ -110,30 +186,61 @@ the tree.
   delete when empty; right-click for the same plus show in folder); the icons in its heading are new folder, show in folder (its tooltip shows
   the path), choose another folder and, after a change, reset. PoE2 only, "Build planners":
   **All .build files**, the game's own planner files, with show in folder, choose folder and
-  reset icons. "Filter": class and ascendancy dropdowns, and an x that clears them.
-- Middle: the builds in the chosen entry, with the sort dropdown and **Clear filters**. Click a
-  build to see it on the right; double-click or Enter opens it. Hovering a row shows rename, move
-  to folder and delete. A folder lists its subfolders first, with a build count: click one to
+  reset icons. "Filter": class, ascendancy and main skill dropdowns, which list only what the
+  builds here use, and an x that clears them.
+- Search: every word typed must match. A word matches the build name, its folder, class,
+  ascendancy or main skill, a skill gem in the build, a unique it wears (including socketed unique
+  jewels) or an allocated notable or keystone. A number matches the level exactly. When a word
+  matched something the row does not show, the row names it ("Unique Headhunter").
+- Middle: the builds in the chosen entry, with **Clear filters**. The columns are Build, Main
+  skill, Level, Folder (in All builds and Recently opened), Opened (when this app last opened the
+  file) and Modified; click a column heading to sort by it, and again to reverse it. The app
+  remembers the sort. Narrow windows hide Opened, then Folder, then Main skill. Click a
+  build to see it on the right; double-click or Enter opens it. The **⋯** button at the end of a
+  row opens the same menu as a right-click. A folder lists its subfolders first, with a build count: click one to
   expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
   Expanded folders are remembered. While a filter is on, only folders with matches show, already
   expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
-  Right-click a build for Open build, Show in folder, Rename, Move to folder and Delete.
+  Right-click a build for Open build, Show in folder, Rename, Move to folder, Duplicate (makes
+  "name copy" in the same folder and asks for a new name) and Delete. Right-click a Build Planner
+  file for Open as a new build, Show in folder, Rename and Set author.
   Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
   folder, after a confirm). "Unsaved session" offers the last session's build, or a build closed with
   unsaved changes, with **Restore**, until another build is edited. Build
-  Planner files are grouped by author; the person icon on a group sets the author on all of them.
+  Planner files are grouped by author; the person icon on a group sets the author on all of them,
+  and the squares icon (groups of two or more) opens **Open as one build**: tick the files, and
+  each becomes a loadout of one new build, in name order. A shared name part ("Act 1 - Titan",
+  "Endgame - Titan") becomes the build name and the rest the loadout names. Opening a single
+  levelling file (entries with level ranges) makes one loadout per level range ("Level 14-100"),
+  with the last one open. A single passive that cannot connect to the tree becomes the amulet's
+  anoint when the file has an amulet. Bind Spectre opens as PoB's spectre gem, and a gem tier PoB
+  has no data for yet as the tier below; the import warnings say so.
   A league under "Characters" lists its characters (class art, name, ascendancy, level); click
   one to see it on the right, double-click or Enter imports it as a new build.
 - Right: a selected character shows **Import as a new build** and, when a build is open, "Update
   the open build" with checkboxes for the passive tree and jewels and for items and skills, then
   **Update**.
 - Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
-  file, **Open build**, **Rename**, **Move to folder**, **Show in folder** and **Delete**. A Build
+  file, **Open build**, **Rename**, **Move to folder**, **Duplicate**, **Show in folder** and **Delete**. A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
   **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads
   to the chosen site and copies the address), **XML…**, and in PoE2 **.build file…**, which saves
-  to the game's Build Planner. **Show** under "Current build" returns to it.
+  to the game's Build Planner. Its dialog offers, when the build has more than one tree, item set
+  or skill set, **This loadout**, **One file per row** or **One levelling file** (each row a level
+  range, in order). The rows pair a passive tree, item set and skill set by name: PoB's loadouts
+  first, else matching titles, then the same position. Edit a row's name or sets, **Add row**, the x
+  to remove one, and **Reset rows**. A warning line lists gems PoB does not know and trees on an
+  older version. The file follows poe.ninja's: a meta gem is written as the skill, with the skills
+  it holds as its supports; skills granted by items, ascendancy nodes and Spear Throw are included,
+  a weapon's basic attack only when it has supports; anointed notables and notables a jewel grants
+  are passives, sockets a jewel adds are not. Jewels and attribute choices go into the game's hover
+  text. **Use the build's notes as the
+  description** (colour codes and markdown removed, tables as "a | b" lines, links as "text (url)")
+  and **Update the game's file when I save this build** are checkboxes; with the
+  second on, each save writes the files again and moves files for removed rows to the Recycle
+  Bin. **Stop updating** ends that. **Show** under "Current build" returns to it. With no build open and
+  none selected, the pane shows only "Select a build to see its details."
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
@@ -147,15 +254,27 @@ the tree.
 
 The top section shows the ascendancy's art behind the character name, the level and class line
 (click it to change ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
-headline DPS and effective HP. Under them, three short lists: speed, crit chance, crit multiplier and hit
-chance; life, energy shield, mana and spirit (PoE2); fire, cold, lightning and chaos resistance.
-Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences and Passives. Gear
-shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above the weapons.
+headline DPS and effective HP. Under them, four short lists: speed, crit chance, crit multiplier and hit
+chance; life, energy shield, mana, spirit (PoE2), and Rage (current / maximum), Darkness or Runic Ward when the build has them;
+fire, cold, lightning and chaos resistance; armour, evasion, life regen, energy shield regen and mana regen (armour,
+evasion and ES regen only when above 0). When the main skill is a minion skill, the headline DPS falls back to the
+minion's DPS and the first list shows the minion's speed, crit and hit chance. **Choose stats** at the top right
+edits the four lists: remove a stat with its x, drag it by its name to reorder or move it to another
+list (Alt+arrow keys with the name focused), **Add stat** picks from PoB's sidebar stats that this build has (at most six
+per list), **Reset** returns a list to the default, and **Done** ends editing. A picked stat shows even at 0. The choice
+is saved in the build file and travels with its share code; PoB itself drops it if the build is saved there.
+Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences, Passives and
+Saved regex. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above
+the weapons; right-click an equipped item for **Create regex…**, which opens the same dialog as on Items. Saved regex
+appears once a regex is saved in Tools: each row has **Copy**, and clicking its name opens it in Tools to edit.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
+Right-click an item in the Gear overlay for **Create regex…**; the dialog opens in the main window.
 The panel stays visible on Overview while popped out, and each overlay supports always-on-top pinning, an opacity slider, and click-through locking (toggled globally with Ctrl+Shift+O by default, or Cmd+Shift+O on macOS; configurable along with show/hide overlay hotkeys under **Settings -> Hotkeys**). The Defences
 header shows the largest hit you survive (the smallest per-element maximum hit); the panel lists
 each element's largest survivable hit, then evasion, armour, block, regen and movement speed. Build
-health lists problems with an "Open <tab>" link to the tab that fixes them. Click a panel's header to collapse or expand it; the
+health lists problems with an "Open <tab>" link to the tab that fixes them. Hover a problem for **Ignore**
+to hide it for this build; it is saved in the build file and shows again if it gets worse. Ignored
+problems collect under "<n> ignored" at the bottom of the panel, where **Show again** brings one back. Click a panel's header to collapse or expand it; the
 app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
 "Reset layout" restores the panel order.
 
@@ -166,24 +285,52 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
   ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
-  level box with **auto**; points used; the search box (Enter jumps); **Class**, **Ascendancy**
-  (with no ascendancy picked it opens the ascendancy dialog), **Fit**, **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
-  **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r).
+  level box with **auto**; points used; the search box (Enter jumps); three view icons: centre on the
+  class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
+  **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
+  nodes menu (u cycles it): **All nodes**, **Fade unallocated** or **Hide unallocated**. It hides or fades
+  the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
+  tooltip and cannot be clicked; switch to Fade to plan new nodes. **Power** shows every node while it
+  is on. The choice is saved for all builds.
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
-  passives, **Search**, then copy or trade the best seeds).
+  passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
+  the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
+  more, Shift-click for a run; **Clear selection** drops the picks. **Trade** searches the picked
+  seeds, or the top 10 when none are picked, and picks them; pressed again it reads **Trade next**
+  and searches the same number of seeds that follow. **Add** on a result row, or a double-click on it, adds
+  that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
+  socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
+  that jewel back in the socket, so you can switch between seeds on the tree.
+- Tree versions: a tree on an older version shows a banner with **Convert this tree** (and **Convert all** when the
+  build has several trees); converting keeps the old tree as a separate entry in the tree dropdown. In
+  PoE2, when the next patch's tree is out as a preview, a tree on the current version shows a banner with
+  **Try it on a copy**: it adds a copy on the preview version and switches to it, and the original tree
+  stays in the dropdown. Passives whose path changed in the preview are dropped from the copy. The X
+  hides the offer for that preview. A preview tree shows a banner saying nodes may change at launch and
+  that choose-one nodes are not counted yet.
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
+- Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
+  (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
+  to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The
+  attribute menu takes the same keys. Change them under **Settings -> Hotkeys**.
 - Keywords: underlined words in a node tooltip are the game's keywords. Hold Alt over a node to keep
   its tooltip in place, then hover an underlined word to read the game's definition; definitions
   link further. Click a word to pin its definition; pinned ones stay after Alt is released, drag
   by their title, and close with their X or Esc. Only the current tree version of each game has them.
-- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, / searches, Esc closes
+- Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, u shows, fades or hides
+  unallocated nodes, / searches, Esc closes
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
 - The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
   center".
 - The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
   GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
+- If the tree feels slow: Settings, Build and tree, **Tree speed test**, **Run** (or "Test tree
+  speed" in the command palette). A build must be open. The tree pans, zooms and hovers by itself
+  for about 15 seconds (Esc stops it), then a dialog shows frames per second for each and **Copy
+  report**, which copies the numbers with the system and graphics details for a bug report.
 
 ### Skills
 
@@ -201,7 +348,14 @@ the gem table, with each gem's icon. For Raise Spectre (and Companion in PoE2) t
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder
-("Add a gem…") has a **DPS** button that scores each support for the selected skill. In PoE1 a row
+("Add a gem…") lists every gem that matches, with a **Valid only** toggle (on by default) that hides
+supports that cannot apply to the group's skill, and a **DPS** button that scores each support for
+the selected skill. The toolbar's support filters (support type, legacy gems) also apply to it. It
+lists the supports that can apply to the group's skill first, then active gems (for meta gems and
+gem swaps), then supports that cannot apply; an empty group lists active gems first. A group granted by an item
+or a passive lists supports only. The search matches names and tags ("support", "fire") and takes
+PoB's tag filters: `:support:fire` keeps gems with both tags, `:-aura` drops a tag, and `:active`,
+`:int`, `:str`, `:dex`, `:aoe` are short forms. In PoE1 a row
 under the label sets **Socketed in** (the item the group's gems sit in, so they get its "socketed
 gems" modifiers), shows that item's sockets with an **Optimise sockets** button that recolours them
 to fit the gems, and picks the item's **Imbued support** (one per item; set Socketed in first).
@@ -218,7 +372,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
-  the equipped item, and a live paste-item tester. Sub-tabs Squire (PoE2), Mercenary
+  the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
+  Item regex and on Overview. Sub-tabs Squire (PoE2), Mercenary
   (PoE1) and Wickerman appear only when the build uses them. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (**Give it its own set** when it still wears the
   character's), equips its gear from items the character does not wear (uniques only in slots a
@@ -241,7 +396,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 Every calculation PoB makes, in collapsible cards grouped under Offence, Defence and Other, with
 search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). Hover a value for its
-breakdown; click to pin it.
+breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
+an item or passive name in the source column for its tooltip; click it to open the item on Items
+or the passive on the tree. A table wider than its card, such as Skill Hit Damage with its damage
+type columns, scrolls sideways with its row names kept in place: drag the thin bar under it, or
+hold Shift and turn the wheel.
 
 ### Config
 
@@ -252,6 +411,11 @@ browser and **Add mod group**.
 ### Notes
 
 Free text for the build, with colour buttons and an **Edit** toggle. Notes save with the build.
+The view shows basic markdown: `#` headings, `-`, `*` or `1.` list items (indent two spaces to
+nest), tables with a `|---|` row under the header, `**bold**`, `` `code` ``, code fences, `---`
+lines and `[text](https://…)` links. Every line break stays. Links, image links included, open in
+the browser; images are not shown in the notes. While editing, the toolbar shows the syntax. PoB
+colour codes still work and carry into the markdown.
 
 ### Party
 
@@ -265,9 +429,22 @@ that effect. This is where an aurabot checks aura effect on allies. Click an aur
 to see where it comes from: each increased and more source (supports such as Generosity, passives,
 items), with its value.
 
-### Optimize
+### Tools
 
-- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts.
+Two sub-tabs: **Optimize** and **Item regex**. The tab remembers the last one used, and Search has an
+entry for each.
+
+**Item regex** builds the same in-game search regex as Items' **Create regex…** for any item type and
+base, without an item in a slot. The list on the left holds saved regexes, kept for every build and
+separately for each game: click one to edit it (rename it in the field above the builder), **Copy**
+puts its regex on the clipboard, and the bin deletes it after a confirmation. **New regex** starts a
+blank one, and **Save** names it and adds it to the list. Saved regexes also show on Overview's **Saved
+regex** panel.
+
+**Optimize**:
+
+- **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts. **Ignore**
+  works here as in Overview's Build health, and the counts leave ignored findings out.
 - The right pane is split into **Gear**, **Skills** and **Tree** tabs.
 - **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
 - **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.
@@ -283,17 +460,40 @@ Tree, Items, Skills and Config panes with **Only differences**. The Tree pane ca
 into this build; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
 jewel socket row shows where that socket sits on your tree.
 
+### Atlas
+
+Added by the Atlas planner plugin (Settings > Plugins); it opens without a build and plans the
+atlas passive tree of the open game. Click a passive to take the path to it, and click a taken one
+to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pick one on the
+tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
+**New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), Fit
+(F), Undo and Redo (Ctrl+Z, Ctrl+Y), **Reset**, and the share code menu (**Copy share code**,
+**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE2 the side panel
+has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
+
 ## Settings (Ctrl+,)
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
-  starts empty, and the Builds tab still offers the last build under Unsaved session), and **Links
+  starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
+  (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic keeps
+  it on and adjusts it for NVIDIA's driver ("On, copied frames" outside Wayland), and turns it off only in
+  the AppImage on AMD and Intel, where the window can stay black; "Paint pages on the CPU"; "Fixed 60 fps frame timing"; and, on a
+  Wayland desktop, "Run through XWayland"; these are things to try one at a time when the app or the
+  tree is slow, with the tree speed test to compare; a change applies after a restart, and the group
+  offers **Restart**, as does a toast at the bottom right once you leave that page; the next start
+  asks "Keep these graphics settings?" and switches back by itself after 20 seconds without an
+  answer, so a black window recovers; on a machine where an older version kept the window off the GPU,
+  the first start with Automatic asks "Keep drawing on the GPU?" the same way, and switching back sets
+  Off), and **Links
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
   the app").
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
   Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
-  Ctrl+0 resets it), and "Always show tabs as icons".
+  Ctrl+0 resets it), "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
+  the custom layout is on), and **Custom layout** (pages of views side by side, with **Reset pages**,
+  then **Snap dividers** while it is on; see Custom layout under Tabs).
 - **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
   passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
   (thousands and decimal separators), and **Defaults** (default gem quality, default level for new
@@ -302,20 +502,39 @@ jewel socket row shows where that socket sits on your tree.
   and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read
   aloud** (**Read answers aloud** and a **Speech engine**: **Phonon (English)**, a downloadable
-  English voice with a voice picker, or **Speech server**, a text-to-speech server the user runs,
-  such as VoxCPM2 with vLLM-Omni or llama.cpp-omni, for answers in other languages. A speech server
-  has an address and model name, an optional voice sample WAV with its transcript so every answer
-  uses one voice, and a test button. With a speech server, answers are sent to that address).
+  English voice with a voice picker; **VoxCPM2 (30 languages)**, Turkish included, downloaded with
+  one click (llama.cpp's server and the model, about 3.6 GB, with the size formatted for the interface
+  language) and run on this computer: the app starts
+  it when an answer is read and stops it after 5 idle minutes, and it takes about 8 GB of graphics
+  memory while running; or **Speech server**, a text-to-speech server the user runs, such as VoxCPM2
+  with vLLM-Omni or llama.cpp-omni. VoxCPM2 and a speech server take an optional voice sample WAV so
+  every answer uses that voice (without one, VoxCPM2 uses a voice made once from a description); a
+  speech server also has an address, a model name and the sample's transcript, and answers are sent
+  to that address. Each engine has a test button).
+  **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch.
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
-  show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
+  show/hide Skills overlay), the passive tree attribute keys (two single keys each for Strength,
+  Dexterity and Intelligence; keys the tree already uses are refused), and view a reference of in-app
+  keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
-  Kimi Code, OpenCode, Antigravity, Ollama on this computer, or OpenAI-compatible for a server such
-  as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change". Each
-  provider has an on/off switch; the app never starts a provider that is off and shows it as Off. Ollama
-  and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
-  (the base URL, usually ending in /v1) before it lists models.
+  Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
+  llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a
+  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change".
+  Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
+  Ollama, llama.cpp and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
+  (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
+  API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
+  ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
+  Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says
+  to unset it and restart the app. Ollama on this computer loads the chosen model ahead of the first
+  question and keeps it for 30 minutes; picking another provider or model lets it go again. llama.cpp
+  reads the prompt ahead of the first question too; the server keeps its own models loaded.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
-  for connecting a client.
+  for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
+  the open build or delete part of it ask first; a client may still ask on its own.
+- **Plugins**: optional features, each off until switched on. Switching one on downloads its files
+  for the open game and adds its tabs, such as Atlas for the Atlas planner; switching it off removes
+  those files and tabs but keeps the plans or other work it saved.
 - **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
@@ -336,10 +555,13 @@ for changes; Supervised asks before each change. Every web lookup asks first. Af
 changed the build, a bar shows the stat changes with **Keep** and **Undo**. Enter sends,
 Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
-"Hey Redux" and a question sends it hands-free, even with the game focused; the status bar shows an
+"Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other
+speech, nothing is sent; a non-empty transcript with no wake token anywhere is learned as not the
+wake word when the profile has setup samples, so it wakes on it less often); the status bar shows an
 ear while it listens. Spoken questions get a short answer, read aloud when **Read answers aloud**
 is on, and each reply has a read-aloud button once the chosen speech engine is ready: the Phonon
-voice is downloaded, or a speech server address is set.
+voice or VoxCPM2 is downloaded, or a speech server address is set. If reading aloud fails, the reason shows under the
+conversation until it is closed or the next answer is read.
 
 ## Trade
 
@@ -370,4 +592,5 @@ voice is downloaded, or a speech server address is set.
 
 - Dropping a build file onto the window does nothing. Open files with **Open file…**, or open an
   .xml with PoB Redux from the file manager.
-- There is no GPU setting. On Linux, `POB_REDUX_GPU=1` turns WebKit's DMA-BUF renderer back on.
+- On Windows and macOS the window always draws on the GPU; only Linux has the GPU setting.
+  `POB_REDUX_GPU=1` or `WEBKIT_DISABLE_DMABUF_RENDERER` in the environment overrides it.

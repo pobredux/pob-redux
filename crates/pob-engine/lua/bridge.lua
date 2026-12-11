@@ -191,7 +191,7 @@ local GAME = (tostring(APP_NAME or ""):find("PoE2", 1, true) or tostring(liveTar
 local IS_POE2 = GAME == "poe2"
 
 -- Tables, not locals: the main chunk is at LuaJIT's 200-local limit.
-local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil = {}, {}, {}, {}, {}, {}, {}, {}
+local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil, plannerUtil = {}, {}, {}, {}, {}, {}, {}, {}, {}
 
 -- CalcSetup's addExtraSupports sets fromItem on the shared data.skills support, so it leaks into
 -- every later build; PoB resets its caches through wipeGlobalCache, so restore the shipped flags there.
@@ -683,6 +683,13 @@ M.version = function()
 		pobBranch = opt(launch.versionBranch),
 		treeVersions = strArray(treeVersionList),
 		latestTreeVersion = latestTreeVersion,
+		previewTreeVersions = (function()
+			local list = array({})
+			for _, v in ipairs(treeVersionList) do
+				if treeVersions[v].preview then list[#list + 1] = v end
+			end
+			return list
+		end)(),
 		liveTargetVersion = liveTargetVersion,
 		userPath = main.userPath,
 		buildPath = main.buildPath,
@@ -740,6 +747,8 @@ local function openBuild(path, name, xml)
 	end
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	itemUtil.squireState()
+	M._health.state()
+	M._overview.state()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	if changed then
@@ -939,6 +948,7 @@ M.get_build = function()
 		rev = build.outputRevision,
 		generation = main.__reduxBuildGeneration,
 		unsaved = build.unsaved == true,
+		findingsRev = M._health.rev,
 		title = __window_title,
 		targetVersion = build.targetVersion,
 		characterLinked = type(build.importTab.lastCharacterHash) == "string" and build.importTab.lastCharacterHash ~= "",
@@ -977,8 +987,13 @@ M.get_stats = function(p)
 	if p and p.fields then
 		local unknown = {}
 		for _, key in ipairs(p.fields) do
-			local real = resolveStatKey(output, key)
-			if real then
+			local minionKey = type(key) == "string" and key:match("^Minion%.(.+)$")
+			local source = output
+			if minionKey then source = output.Minion end
+			local real = type(source) == "table" and resolveStatKey(source, minionKey or key)
+			if minionKey then
+				stats[key] = real and isScalar(source[real]) and source[real] or null
+			elseif real then
 				stats[key] = isScalar(output[real]) and output[real] or null
 				if real ~= key then stats[real] = stats[key] end
 			else
@@ -1016,6 +1031,111 @@ M.list_stat_keys = function()
 	return { keys = keys }
 end
 
+-- PoB ignores the <OverviewStats> section and drops it when it saves the build.
+M._overview = { COLUMNS = { "offence", "resources", "resists", "defences" }, MAX = 6 }
+
+function M._overview.clean(list)
+	local out, seen = {}, {}
+	for _, key in ipairs(type(list) == "table" and list or {}) do
+		if type(key) == "string" and (key:match("^[%w_]+$") or key:match("^Minion%.[%w_]+$")) then
+			if not seen[key] and #out < M._overview.MAX then
+				seen[key] = true
+				out[#out + 1] = key
+			end
+		end
+	end
+	return out
+end
+
+function M._overview.state()
+	local state = build.__reduxOverview
+	if not state then
+		state = {}
+		for _, node in ipairs(build.xmlSectionList or {}) do
+			if type(node) == "table" and node.elem == "OverviewStats" then
+				for _, child in ipairs(node) do
+					local a = type(child) == "table" and child.elem == "Column" and child.attrib
+					if a and type(a.id) == "string" then
+						local keys = {}
+						for key in tostring(a.stats or ""):gmatch("[^,]+") do keys[#keys + 1] = key end
+						state[a.id] = M._overview.clean(keys)
+					end
+				end
+			end
+		end
+		build.__reduxOverview = state
+	end
+	if build.savers then
+		build.savers.OverviewStats = next(state) and {
+			Save = function(_, xml)
+				for _, id in ipairs(M._overview.COLUMNS) do
+					if state[id] then xml[#xml + 1] = { elem = "Column", attrib = { id = id, stats = table.concat(state[id], ",") } } end
+				end
+			end,
+		} or nil
+	end
+	return state
+end
+
+function M._overview.columns()
+	local state = M._overview.state()
+	local out = {}
+	for _, id in ipairs(M._overview.COLUMNS) do out[id] = state[id] and strArray(state[id]) or null end
+	return out
+end
+
+M.get_overview_stats = function(p)
+	ensureBuild()
+	local fields, seen = {}, {}
+	local function add(key)
+		if type(key) == "string" and not seen[key] then
+			seen[key] = true
+			fields[#fields + 1] = key
+		end
+	end
+	for _, key in ipairs(p and p.fields or {}) do add(key) end
+	for _, list in pairs(M._overview.state()) do
+		for _, key in ipairs(list) do add(key) end
+	end
+	return { columns = M._overview.columns(), stats = M.get_stats({ fields = fields }).stats, minion = build.calcsTab.mainOutput.Minion ~= nil }
+end
+
+M.set_overview_stats = function(p)
+	ensureBuild()
+	local columns = p and p.columns
+	if type(columns) ~= "table" then error("columns required", 0) end
+	local state = M._overview.state()
+	for _, id in ipairs(M._overview.COLUMNS) do
+		local list = columns[id]
+		if list == "default" then
+			state[id] = nil
+		elseif type(list) == "table" then
+			state[id] = M._overview.clean(list)
+		end
+	end
+	M._overview.state()
+	build.modFlag = true
+	frame()
+	return { columns = M._overview.columns() }
+end
+
+M.overview_stat_catalog = function()
+	ensureBuild()
+	local out, seen = array({}), {}
+	local function add(list, prefix)
+		for _, e in ipairs(list or {}) do
+			local key = e.stat and not e.childStat and not e.hideStat and type(e.label) == "string" and prefix .. e.stat
+			if key and not seen[key] then
+				seen[key] = true
+				out[#out + 1] = { key = key, label = e.label, fmt = e.fmt or "d", pc = e.pc == true, mod = e.mod == true, minion = prefix ~= "" }
+			end
+		end
+	end
+	add(build.displayStats, "")
+	add(build.minionDisplayStats, "Minion.")
+	return { stats = out }
+end
+
 -- The sidebar exactly as PoB renders it: rows carry PoB colour escapes
 -- (^7, ^xRRGGBB) which the UI parses. `h` is PoB's row height (6 = spacer).
 -- Rows with `hasBreakdown` accept `sidebar_breakdown { rowIndex }`.
@@ -1046,6 +1166,38 @@ M.build_warnings = function()
 	local env = build.calcsTab.mainEnv
 	local main = env and env.player and env.player.mainSkill
 	return { warnings = strArray(lines), mainSkillDisabled = main and main.disableReason and plain(main.disableReason) or null }
+end
+
+-- Ignored health findings live in an <IgnoredFindings> section PoB ignores and drops on save.
+M._health = { RANK = { low = 1, medium = 2, high = 3 }, rev = 0 }
+
+function M._health.saver(state)
+	return {
+		Save = function(_, xml)
+			local ids = {}
+			for id in pairs(state) do ids[#ids + 1] = id end
+			table.sort(ids)
+			for _, id in ipairs(ids) do xml[#xml + 1] = { elem = "Finding", attrib = { id = id, severity = state[id] } } end
+		end,
+	}
+end
+
+function M._health.state()
+	local state = build.__reduxIgnored
+	if not state then
+		state = {}
+		for _, node in ipairs(build.xmlSectionList or {}) do
+			if type(node) == "table" and node.elem == "IgnoredFindings" then
+				for _, child in ipairs(node) do
+					local a = type(child) == "table" and child.elem == "Finding" and child.attrib
+					if a and type(a.id) == "string" and M._health.RANK[a.severity] then state[a.id] = a.severity end
+				end
+			end
+		end
+		build.__reduxIgnored = state
+	end
+	if build.savers then build.savers.IgnoredFindings = next(state) and M._health.saver(state) or nil end
+	return state
 end
 
 -- Lines PoB parsed only partly or not at all; its calcs skip them (Item:BuildModList, PassiveTree:ProcessStats).
@@ -1108,6 +1260,26 @@ end
 -- Serialise the typed sections a CalcBreakdownControl built (TEXT lines,
 -- TABLE with preformatted coloured cells, RADIUS marker).
 local function breakdownSections(ctl)
+	local itemsTab = build.itemsTab
+	-- PoB keeps a row's item and node in hover closures; these are the ids behind them.
+	local function rowLink(r, index)
+		local node = r.sourceNameNode
+		if type(node) == "table" and node.id then
+			return { row = index, col = "sourceName", nodeId = node.id }
+		end
+		local mod = type(r.mod) == "table" and r.mod or nil
+		local itemId = r.sourceNameTooltip and mod and type(mod.source) == "string" and tonumber(mod.source:match("^Item:(%d+):"))
+		if itemId and itemsTab.items[itemId] then
+			local slot = mod.sourceSlot
+			local socket = slot == "Jewel" and mod.sourceSlotNum and itemsTab.sockets[mod.sourceSlotNum]
+			if socket then slot = socket.slotName end
+			return { row = index, col = "sourceName", itemId = itemId, slot = opt(itemsTab.slots[slot] and slot) }
+		end
+		local item = r.sourceLabelTooltip and type(r.item) == "table" and r.item
+		if item and item.id and itemsTab.items[item.id] then
+			return { row = index, col = "sourceLabel", itemId = item.id, slot = opt(itemsTab.slots[r.source] and r.source) }
+		end
+	end
 	local sections = array({})
 	for _, s in ipairs(ctl.sectionList or {}) do
 		if s.type == "TEXT" then
@@ -1118,15 +1290,17 @@ local function breakdownSections(ctl)
 				cols[#cols + 1] = { label = c.label or "", key = c.key, right = c.right == true }
 			end
 			local rows = array({})
-			for _, r in ipairs(s.rowList) do
+			local links = array({})
+			for i, r in ipairs(s.rowList) do
 				local rr = {}
 				for _, c in ipairs(s.colList) do
 					local v = r[c.key]
 					if isScalar(v) then rr[c.key] = tostring(v) end
 				end
 				rows[#rows + 1] = rr
+				links[#links + 1] = rowLink(r, i - 1)
 			end
-			sections[#sections + 1] = { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows }
+			sections[#sections + 1] = { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows, links = links }
 		elseif s.type == "RADIUS" then
 			sections[#sections + 1] = { type = "radius", radius = s.radius }
 		end
@@ -1408,6 +1582,7 @@ M.calc_sections = function(p)
 			local secOut = {
 				index = sIndex,
 				id = section.id,
+				label = opt(section.subSection[1] and section.subSection[1].label),
 				group = opt(section.group),
 				colour = hex,
 				enabled = enabled and true or false,
@@ -1566,10 +1741,13 @@ end
 -- Class / ascendancy
 -- ---------------------------------------------------------------------------
 
-M.list_classes = function()
+M.list_classes = function(p)
 	ensureBuild()
+	local version = p and p.version
+	if version and not treeVersions[version] then error("unknown tree version " .. tostring(version), 0) end
+	local tree = version and main:LoadTree(version) or build.spec.tree
 	local classes = array({})
-	for classId, classData in pairs(build.spec.tree.classes) do
+	for classId, classData in pairs(tree.classes) do
 		local ascendancies = array({})
 		for ascendId, ascendData in pairs(classData.classes or {}) do
 			if ascendId ~= 0 then
@@ -1582,7 +1760,7 @@ M.list_classes = function()
 	end
 	table.sort(classes, function(a, b) return a.id < b.id end)
 	local secondary = array({})
-	for id, data in pairs(build.spec.tree.alternate_ascendancies or {}) do
+	for id, data in pairs(tree.alternate_ascendancies or {}) do
 		if id ~= 0 and data.name then secondary[#secondary + 1] = { id = id, name = data.name } end
 	end
 	table.sort(secondary, function(a, b) return a.id < b.id end)
@@ -2015,6 +2193,27 @@ function nodeUtil.powerKey(node)
 	return key
 end
 
+--- Must calculate as PowerBuilder does: PoE2's reads only the Full DPS roll-up, or skips EHP unless the stat needs it.
+function nodeUtil.powerCalc(calcsTab, powerStat)
+	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
+	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	if not IS_POE2 then
+		return function(override) return calcFunc(override, useFullDPS) end, calcBase
+	end
+	if useFullDPS and calcBase.FullDPS then
+		local fast = { fullDPSOnly = true }
+		return function(override) return calcFunc(override, true, fast) end, calcBase
+	end
+	local skipEHP = not (powerStat and powerStat.requiresEHP)
+	return function(override) return calcFunc(override, useFullDPS, nil, skipEHP) end, calcBase
+end
+
+--- PoE2's PowerBuilder scores a whole path only for the nodes its power report lists.
+function nodeUtil.reportsPath(node)
+	if IS_POE2 then return build.treeTab:IsPowerReportNode(node) end
+	return not node.ascendancyName
+end
+
 -- PassiveTreeView's rule for keystones and jewel sockets: the reason a click is refused, or nil.
 local function weaponSetBlock(node, mode)
 	if not IS_POE2 or not (node.type == "Keystone" or node.type == "Socket" or node.containJewelSocket) then return nil end
@@ -2070,6 +2269,9 @@ M.alloc_trace = function(p)
 	local mode = weaponSetParam(p)
 	local blocked = weaponSetBlock(target, mode)
 	if blocked then error(blocked, 0) end
+	local attr = tonumber(p.attribute)
+	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
+	if attr then spec.attributeIndex = attr end
 	withAllocMode(mode, spec.AllocNode, spec, target, nodes)
 	spec:AddUndoState()
 	refresh()
@@ -2226,6 +2428,7 @@ end
 local function treeClick(p, node)
 	local spec = build.spec
 	local attr = tonumber(p.attribute)
+	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
 
 	-- A PoE1 mastery is allocated with one of its effects; PoB opens a picker.
 	if not IS_POE2 and node.type == "Mastery" and node.masteryEffects and not node.alloc then
@@ -2305,11 +2508,12 @@ local function treeClick(p, node)
 
 	local target = spec.nodes[node.id]
 	if target and target.path then
+		-- PoB gives attribute nodes along the path the held attribute too.
+		if attr then spec.attributeIndex = attr end
 		if target.isAttribute then
 			if not attr then
 				return { needsAttribute = true, id = target.id }
 			end
-			spec.attributeIndex = attr
 			spec:SwitchAttributeNode(target.id, attr)
 			target = spec.nodes[node.id]
 		end
@@ -2421,6 +2625,10 @@ end
 local powerProgress = 0
 local powerStarted = 0
 
+function nodeUtil.powerDone(calcsTab)
+	return calcsTab.powerBuilder == nil and calcsTab.pathPowerQueue == nil
+end
+
 -- Chunked node-power build for a responsive UI: start, then step until done,
 -- then result. Each step resumes CalcsTab's PowerBuilder coroutine (which
 -- yields roughly every 100 ms of work) until the time budget is spent.
@@ -2432,11 +2640,16 @@ M.tree_power_start = function(p)
 	calcsTab.powerStat = findPowerStat(p.stat)
 	calcsTab.nodePowerMaxDepth = tonumber(p.maxDepth)
 	calcsTab.powerBuildFlag = true
+	-- PoE2's PowerBuilder queues whole-path scores and runs them only while the report wants them
+	calcsTab.pathPowerWanted = true
 	powerProgress = 0
 	powerStarted = GetTime()
-	build.powerBuilderProgressCallback = function(percent) powerProgress = percent or 0 end
+	build.powerBuilderProgressCallback = function(percent, paths)
+		percent = percent or 0
+		powerProgress = IS_POE2 and (paths and 50 + percent / 2 or percent / 2) or percent
+	end
 	calcsTab:BuildPower()
-	return { done = calcsTab.powerBuilder == nil, progress = powerProgress }
+	return { done = nodeUtil.powerDone(calcsTab), progress = powerProgress }
 end
 
 M.tree_power_step = function(p)
@@ -2444,10 +2657,10 @@ M.tree_power_step = function(p)
 	local calcsTab = build.calcsTab
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
-	while calcsTab.powerBuilder and GetTime() - t0 < budget do
+	while not nodeUtil.powerDone(calcsTab) and GetTime() - t0 < budget do
 		calcsTab:BuildPower()
 	end
-	return { done = calcsTab.powerBuilder == nil, progress = powerProgress }
+	return { done = nodeUtil.powerDone(calcsTab), progress = powerProgress }
 end
 
 local function powerResult()
@@ -2596,8 +2809,7 @@ end
 local function scoreNodes(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
-	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
-	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
 	local deferPaths = p.phase == "single"
 	local cache = {}
 	local out = array({})
@@ -2606,7 +2818,7 @@ local function scoreNodes(p)
 			r.wantPath = true
 			return nil
 		end
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode), useFullDPS), calcBase)
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode)), calcBase)
 	end
 	for i, id in ipairs(p.ids or {}) do
 		local node = build.spec.nodes[id]
@@ -2617,7 +2829,7 @@ local function scoreNodes(p)
 				-- PoE1 PowerBuilder: only one effect can be taken, so the mastery scores as its best one, floored at 0.
 				for _, effectNode in ipairs(nodeUtil.masteryEffectNodes(node)) do
 					if not cache[effectNode.modKey] then
-						cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } }, useFullDPS)
+						cache[effectNode.modKey] = calcFunc({ addNodes = { [effectNode] = true } })
 					end
 					local output = cache[effectNode.modKey]
 					if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
@@ -2646,15 +2858,16 @@ local function scoreNodes(p)
 				end
 				local key = nodeUtil.powerKey(node)
 				if not cache[key] then
-					cache[key] = calcFunc({ addNodes = { [node] = true } }, useFullDPS)
+					cache[key] = calcFunc({ addNodes = { [node] = true } })
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
 					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
 					if node.path and not node.ascendancyName then
 						r.rank = true
-						r.p = r.s
-						if dist > 1 then
+						if dist <= 1 then
+							r.p = r.s
+						elseif not IS_POE2 or (r.s > 0 and nodeUtil.reportsPath(node)) then
 							r.p = pathStat(r, i, node)
 						end
 					end
@@ -2666,12 +2879,12 @@ local function scoreNodes(p)
 			else
 				local key = nodeUtil.powerKey(node) .. "_remove"
 				if not cache[key] then
-					cache[key] = calcFunc({ removeNodes = { [node] = true } }, useFullDPS)
+					cache[key] = calcFunc({ removeNodes = { [node] = true } })
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
 					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
-					if node.depends and not node.ascendancyName then
+					if node.depends and nodeUtil.reportsPath(node) then
 						r.p = r.s
 						if #node.depends > 1 then
 							r.p = pathStat(r, i, node)
@@ -2688,10 +2901,9 @@ end
 local function scorePaths(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
-	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
-	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
+	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
 	local function stat(change)
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change, useFullDPS), calcBase)
+		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change), calcBase)
 	end
 	local out = array({})
 	for i, id in ipairs(p.ids or {}) do
@@ -2774,6 +2986,7 @@ M.tree_power_apply = function(p)
 	calcsTab.powerBuilderInitialized = true
 	calcsTab.powerBuildFlag = false
 	calcsTab.powerBuilder = nil
+	calcsTab.pathPowerQueue = nil
 	return powerResult()
 end
 
@@ -3224,6 +3437,19 @@ end
 itemUtil.PICK_FIELDS = { "variant", "variantAlt", "variantAlt2", "variantAlt3", "variantAlt4", "variantAlt5" }
 itemUtil.PICK_FLAGS = { true, "hasAltVariant", "hasAltVariant2", "hasAltVariant3", "hasAltVariant4", "hasAltVariant5" }
 
+-- PoE2's PoB numbers the active weapon set (1 to 3); PoE1's keeps a flag for set II.
+function itemUtil.weaponSet(itemSet)
+	return itemSet.weaponSet or (itemSet.useSecondWeaponSet and 2 or 1)
+end
+
+function itemUtil.setWeaponSet(itemSet, set)
+	if itemSet.weaponSet ~= nil then
+		itemSet.weaponSet = set
+	else
+		itemSet.useSecondWeaponSet = set == 2
+	end
+end
+
 function itemUtil.variantPickCount(item)
 	if not item.variantList then return 0 end
 	local n = 0
@@ -3324,7 +3550,7 @@ M.list_slots = function()
 	return {
 		slots = slots,
 		activeItemSet = build.itemsTab.activeItemSetId,
-		useSecondWeaponSet = build.itemsTab.activeItemSet.useSecondWeaponSet == true,
+		useSecondWeaponSet = itemUtil.weaponSet(build.itemsTab.activeItemSet) == 2,
 	}
 end
 
@@ -3912,6 +4138,86 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+-- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
+function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
+	local ge = gemData.grantedEffect
+	if ge.legacy and not tab.showLegacyGems then return false end
+	local show = tab.showSupportGemTypes or "ALL"
+	if legacyOnly or not ge.support or show == "ALL" then return true end
+	local special
+	if IS_POE2 then
+		special = ge.isLineage == true
+	else
+		special = (ge.legacy and ge.plusVersionOf) or (gemData.tagString or ""):match("Exceptional") ~= nil
+	end
+	if show == "NORMAL" then return not special end
+	return special and true or false
+end
+
+gemUtil.tagAliases = { active = "grants_active_skill", int = "intelligence", str = "strength", dex = "dexterity", aoe = "area" }
+
+--- PoB's gem search syntax: "name:tag:-tag", where a tag filter keeps (or with "-" drops) gems carrying that tag.
+function gemUtil.parseQuery(query)
+	local parts = {}
+	for part in (query:lower() .. ":"):gmatch("(.-):") do parts[#parts + 1] = part end
+	local filters = {}
+	for i = 2, #parts do
+		local tag = parts[i]:gsub("%s+", "")
+		local negate = tag:sub(1, 1) == "-"
+		if negate then tag = tag:sub(2) end
+		if tag ~= "" then filters[#filters + 1] = { tag = gemUtil.tagAliases[tag] or tag, negate = negate } end
+	end
+	return parts[1]:match("^%s*(.-)%s*$"), filters
+end
+
+function gemUtil.queryMatches(gemData, term, filters)
+	local tags = gemData.tags or {}
+	for _, f in ipairs(filters) do
+		if (tags[f.tag] == true) == f.negate then return false end
+	end
+	return term == ""
+		or gemData.name:lower():find(term, 1, true) ~= nil
+		or (gemData.tagString or ""):lower():find(term, 1, true) ~= nil
+		or tags[gemUtil.tagAliases[term] or term] == true
+end
+
+-- PoB adopts an imported group as the granted one only when the levels match, and an item grants its own level.
+function gemUtil.mergeGranted()
+	build.buildFlag = true
+	frame()
+	local list, used, kept = build.skillsTab.socketGroupList, {}, {}
+	local mainGroup = list[build.mainSocketGroup]
+	for _, group in ipairs(list) do
+		local first = group.gemList[1]
+		local ge = first and first.gemData and first.gemData.grantedEffect
+		local target
+		if not group.source and ge and (ge.fromItem or ge.fromTree) then
+			for _, t in ipairs(list) do
+				if not used[t] and t.source and t.source ~= "Default Attack" and #t.gemList == 1 and t.gemList[1].skillId == first.skillId then
+					target = t
+					break
+				end
+			end
+		end
+		if target then
+			used[target] = true
+			for j = 2, #group.gemList do target.gemList[#target.gemList + 1] = group.gemList[j] end
+			build.skillsTab:ProcessSocketGroup(target)
+			if mainGroup == group then mainGroup = target end
+		else
+			kept[#kept + 1] = group
+		end
+	end
+	if #kept < #list then
+		for i = #list, 1, -1 do list[i] = nil end
+		for i, group in ipairs(kept) do
+			list[i] = group
+			if group == mainGroup then build.mainSocketGroup = i end
+		end
+		build.buildFlag = true
+	end
+end
+
 function gemUtil.imbuedFor(group)
 	if IS_POE2 or group.source then return null end
 	local tab = build.skillsTab
@@ -4060,6 +4366,18 @@ M.get_skills = function()
 			end
 		end
 	end
+	local sets = M.list_skill_sets()
+	return {
+		socketGroups = groups,
+		mainSocketGroup = opt(build.mainSocketGroup),
+		skillSets = sets.skillSets,
+		activeSkillSet = sets.activeSkillSet,
+		socketSlots = gemUtil.socketSlots(),
+	}
+end
+
+M.list_skill_sets = function()
+	ensureBuild()
 	local sets = array({})
 	for _, id in ipairs(build.skillsTab.skillSetOrderList) do
 		local set = build.skillsTab.skillSets[id]
@@ -4067,13 +4385,7 @@ M.get_skills = function()
 			sets[#sets + 1] = { id = id, title = set.title or "Default", active = (id == build.skillsTab.activeSkillSetId) }
 		end
 	end
-	return {
-		socketGroups = groups,
-		mainSocketGroup = opt(build.mainSocketGroup),
-		skillSets = sets,
-		activeSkillSet = opt(build.skillsTab.activeSkillSetId),
-		socketSlots = gemUtil.socketSlots(),
-	}
+	return { skillSets = sets, activeSkillSet = opt(build.skillsTab.activeSkillSetId) }
 end
 
 -- Selectors for the chosen skill of a group (part, stat set, stages, minion…).
@@ -4341,13 +4653,14 @@ M.gem_search = function(p)
 	ensureBuild()
 	p = p or {}
 	local limit = tonumber(p.limit) or 100
-	local q = (p.query or ""):lower()
+	local term, filters = gemUtil.parseQuery(p.query or "")
 	local groupIndex = tonumber(p.groupIndex)
 	local group = groupIndex and build.skillsTab.socketGroupList[groupIndex]
 	local activeSkill = group and group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local gemColor = { [1] = colorCodes.STRENGTH, [2] = colorCodes.DEXTERITY, [3] = colorCodes.INTELLIGENCE }
 	local dpsCache = (p.sortByDps and group) and gemUtil.gemDpsFor(group, groupIndex) or nil
 	local mercSupports = group and group.mercenary and (activeSkill and activeSkill.activeEffect.grantedEffect.mercenarySupports or {})
+	local granted = group and group.source ~= nil
 	local out = array({})
 	local total = 0
 	for gemId, gemData in pairs(data.gems) do
@@ -4356,20 +4669,20 @@ M.gem_search = function(p)
 		if mercSupports then
 			offered = ge and gemData.mercenary and (not ge.support or isValueInArray(mercSupports, gemData.grantedEffectId) ~= nil)
 		else
-			offered = ge and not ge.hidden
+			offered = ge and not ge.hidden and (ge.support or not (ge.fromItem or ge.fromTree or granted))
+				and gemUtil.passesTypeFilter(gemData, build.skillsTab, p.imbued and not IS_POE2)
 		end
 		if offered then
-			local match = q == ""
-				or gemData.name:lower():find(q, 1, true) ~= nil
-				or (gemData.tagString or ""):lower():find(q, 1, true) ~= nil
+			local match = gemUtil.queryMatches(gemData, term, filters)
 			local support = ge.support == true
-			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData)) then
+			local valid = true
+			if match and support and activeSkill then
+				local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
+				valid = (ok and s) and true or false
+			end
+			if match and (p.onlySupports == nil or support == p.onlySupports) and (not p.imbued or gemUtil.imbuable(gemData))
+				and (valid or not p.validOnly) then
 				total = total + 1
-				local valid = true
-				if support and activeSkill then
-					local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
-					valid = (ok and s) and true or false
-				end
 				local row = {
 					gemId = gemId,
 					name = gemData.name or gemId,
@@ -4391,14 +4704,19 @@ M.gem_search = function(p)
 			end
 		end
 	end
+	local function rank(row)
+		if not activeSkill then return row.support and 2 or 1 end
+		if row.support then return row.valid and 1 or 3 end
+		return 2
+	end
 	table.sort(out, function(a, b)
-		if a.valid ~= b.valid then return a.valid end
+		local ra, rb = rank(a), rank(b)
+		if ra ~= rb then return ra < rb end
 		if dpsCache then
 			local da, db = a.dpsDiff, b.dpsDiff
 			if (da ~= nil) ~= (db ~= nil) then return da ~= nil end
 			if da and db and da ~= db then return da > db end
 		end
-		if a.support ~= b.support then return b.support end
 		return a.name < b.name
 	end)
 	while #out > limit do table.remove(out) end
@@ -5922,7 +6240,7 @@ M.item_preview = function(p)
 	local tab = build.itemsTab
 	-- Jewel/socket availability is normally updated by the legacy draw path.
 	M.list_slots()
-	local weaponSet = build.calcsTab.mainEnv.weaponSet or (tab.activeItemSet.useSecondWeaponSet and 2 or 1)
+	local weaponSet = build.calcsTab.mainEnv.weaponSet or itemUtil.weaponSet(tab.activeItemSet)
 	for _, slot in ipairs(tab.orderedSlots) do
 		if not slot.inactive and (not slot.weaponSet or slot.weaponSet == weaponSet)
 			and (slot.weaponSet or slot.shown()) and tab:IsItemValidForSlot(item, slot.slotName) then
@@ -8863,6 +9181,7 @@ function cmpUtil.importCharacterParts(character, tree, gear)
 			options.charImportItemsIgnoreWeaponSwap.state = gear.ignoreWeaponSwap
 		end
 		importTab:ImportItemsAndSkills(copyTable(character), gear.deleteEquipment, gear.deleteSkills, gear.ignoreWeaponSwap)
+		if IS_POE2 then gemUtil.mergeGranted() end
 	end
 end
 
@@ -9008,7 +9327,7 @@ M.merge_build = function(p)
 		end
 		for name, theirSlot in pairs(entry.itemsTab.slots) do
 			local theirs = not theirSlot.nodeId and theirSlot.selItemId ~= 0 and entry.itemsTab.items[theirSlot.selItemId]
-			if theirs and itemsTab.slots[name] and not (p.ignoreWeaponSwap and name:find("Swap")) then
+			if theirs and itemsTab.slots[name] and not (p.ignoreWeaponSwap and (name:find("Swap") or name:find("Set 3"))) then
 				local mine = cmpUtil.copyItem(theirs)
 				if mine then itemsTab.slots[name]:SetSelItemId(mine.id) end
 			end
@@ -9060,66 +9379,110 @@ end
 -- class start.
 -- ---------------------------------------------------------------------------
 
-M.import_game_build = function(p)
-	if not p or type(p.json) ~= "string" then error("params.json is required", 0) end
+function plannerUtil.parse(json, label)
+	if type(json) ~= "string" then error("params.json is required", 0) end
+	local where = label and (label .. ": ") or ""
 	-- strip a UTF-8 BOM; GGG writes plain UTF-8, other tools may not
-	local jsonText = p.json:gsub("^\239\187\191", "")
-	local dat, _, jsonErr = dkjson.decode(jsonText)
+	local dat, _, jsonErr = dkjson.decode((json:gsub("^\239\187\191", "")))
 	if dat == nil then
-		error("not a valid .build file: " .. tostring(jsonErr or "JSON parse failed"), 0)
+		error(where .. "not a valid .build file: " .. tostring(jsonErr or "JSON parse failed"), 0)
 	end
 	if type(dat) ~= "table" or dat[1] ~= nil then
-		error("not a valid .build file: the top level must be a single Build object", 0)
+		error(where .. "not a valid .build file: the top level must be a single Build object", 0)
 	end
 	if dat.name ~= nil and type(dat.name) ~= "string" then
-		error('not a valid .build file: "name" must be a string', 0)
+		error(where .. 'not a valid .build file: "name" must be a string', 0)
 	end
 	-- The schema allows array entries to be plain id strings or objects with
 	-- an `id`; validate both and collect precise problems instead of failing
 	-- silently.
 	local problems = {}
-	local function checkArray(field)
+	for _, field in ipairs({ "passives", "skills", "inventory_slots" }) do
 		local v = dat[field]
 		if v ~= nil and (type(v) ~= "table" or (next(v) ~= nil and v[1] == nil)) then
 			problems[#problems + 1] = '"' .. field .. '" must be an array'
 			dat[field] = nil
 		end
 	end
-	checkArray("passives")
-	checkArray("skills")
-	checkArray("inventory_slots")
+	return dat, problems
+end
+
+-- level_interval: [lo, hi] or a single level (taken as "from here on").
+function plannerUtil.interval(entry)
+	local li = type(entry) == "table" and entry.level_interval
+	if type(li) == "number" then return li, 100 end
+	if type(li) == "table" and tonumber(li[1]) then return tonumber(li[1]), tonumber(li[2]) or 100 end
+	return 0, 100
+end
+
+-- Progression files list early-only entries; one import keeps what is active at the highest level reached.
+function plannerUtil.finalLevel(dat)
+	local level = 0
+	for _, field in ipairs({ "passives", "skills" }) do
+		for _, v in ipairs(dat[field] or {}) do
+			if type(v) == "table" then
+				local _, hi = plannerUtil.interval(v)
+				if hi > level then level = hi end
+			end
+		end
+	end
+	return level == 0 and 100 or level
+end
+
+function plannerUtil.stages(dat)
+	local entries = {}
+	for _, field in ipairs({ "passives", "skills", "inventory_slots" }) do
+		for _, v in ipairs(dat[field] or {}) do
+			entries[#entries + 1] = v
+			if field == "skills" and type(v) == "table" and type(v.support_skills) == "table" then
+				for _, sup in ipairs(v.support_skills) do entries[#entries + 1] = sup end
+			end
+		end
+	end
+	local cuts, any = { [1] = true }, false
+	for _, e in ipairs(entries) do
+		if type(e) == "table" and e.level_interval ~= nil then
+			any = true
+			local lo, hi = plannerUtil.interval(e)
+			if lo > 1 and lo <= 100 then cuts[math.floor(lo)] = true end
+			if hi >= 1 and hi < 100 then cuts[math.floor(hi) + 1] = true end
+		end
+	end
+	if not any then return {} end
+	local levels = {}
+	for level in pairs(cuts) do levels[#levels + 1] = level end
+	table.sort(levels)
+	local stages = {}
+	for i, lo in ipairs(levels) do
+		local hi = (levels[i + 1] or 101) - 1
+		local active = {}
+		for k, e in ipairs(entries) do
+			local elo, ehi = plannerUtil.interval(e)
+			if elo <= lo and lo <= ehi then active[#active + 1] = k end
+		end
+		local sig = table.concat(active, ",")
+		local last = stages[#stages]
+		if last and last.sig == sig then
+			last.hi = hi
+		elseif #active > 0 then
+			stages[#stages + 1] = { lo = lo, hi = hi, sig = sig }
+		end
+	end
+	for _, s in ipairs(stages) do s.name = s.lo == s.hi and ("Level " .. s.lo) or ("Level " .. s.lo .. "-" .. s.hi) end
+	return stages
+end
+
+function plannerUtil.apply(dat, level, problems)
+	local function activeAtTarget(entry)
+		local lo, hi = plannerUtil.interval(entry)
+		return lo <= level and level <= hi
+	end
 	local function entryId(v, where)
 		if type(v) == "string" then return v, {} end
 		if type(v) == "table" and type(v.id) == "string" then return v.id, v end
 		problems[#problems + 1] = where .. ': expected an id string or an object with an "id" string'
 		return nil
 	end
-	-- level_interval: [lo, hi] or a single level (taken as "from here on").
-	-- Progression files list early-only entries; the import takes the final
-	-- state, i.e. everything active at the highest level any entry reaches.
-	local function interval(entry)
-		local li = entry.level_interval
-		if type(li) == "number" then return li, 100 end
-		if type(li) == "table" and tonumber(li[1]) then return tonumber(li[1]), tonumber(li[2]) or 100 end
-		return 0, 100
-	end
-	local targetLevel = 0
-	for _, field in ipairs({ "passives", "skills" }) do
-		for _, v in ipairs(dat[field] or {}) do
-			if type(v) == "table" then
-				local _, hi = interval(v)
-				if hi > targetLevel then targetLevel = hi end
-			end
-		end
-	end
-	if targetLevel == 0 then targetLevel = 100 end
-	local function activeAtTarget(entry)
-		local lo, hi = interval(entry)
-		return lo <= targetLevel and targetLevel <= hi
-	end
-	-- finish the unique-DB parse up front; gear import reads it
-	while itemUtil.stepItemDb() do end
-	M.new_build({ name = (p.name and p.name ~= "" and p.name) or dat.name or "Imported build" })
 	local spec = build.spec
 	local byString = {}
 	for id, node in pairs(spec.tree.nodes) do
@@ -9259,19 +9622,13 @@ M.import_game_build = function(p)
 	spec:AddUndoState()
 	-- PoB prunes nodes it cannot connect to the class start; report rather
 	-- than pretend they were allocated
-	local allocatedCount, prunedNames = 0, {}
+	local allocatedCount, prunedIds = 0, {}
 	for _, nid in ipairs(hashList) do
 		if spec.allocNodes[nid] then
 			allocatedCount = allocatedCount + 1
-		elseif #prunedNames < 5 then
-			prunedNames[#prunedNames + 1] = (spec.nodes[nid] and spec.nodes[nid].dn) or tostring(nid)
+		else
+			prunedIds[#prunedIds + 1] = nid
 		end
-	end
-	local pruned = #hashList - allocatedCount
-	if pruned > 0 then
-		problems[#problems + 1] = string.format(
-			"%d of %d passives could not be connected to the tree from the %s start and were dropped by PoB (%s%s). An anoint or a jewel such as Megalomaniac may grant them; add that item to get them back.",
-			pruned, #hashList, className(classId), table.concat(prunedNames, ", "), pruned > #prunedNames and ", …" or "")
 	end
 	-- the format carries no character level; gem levels below follow the estimate
 	if allocatedCount > 0 then
@@ -9282,8 +9639,7 @@ M.import_game_build = function(p)
 	-- ids; PoB keys some gems (notably supports) under internal ids with the
 	-- game's id in `gameId`, so resolve through both.
 	local gameIdIndex
-	local function findGem(gid)
-		gid = tostring(gid or "")
+	local function lookup(gid)
 		if data.gems[gid] then return gid end
 		if not gameIdIndex then
 			gameIdIndex = {}
@@ -9297,6 +9653,29 @@ M.import_game_build = function(p)
 			if gameIdIndex[alt] then return gameIdIndex[alt] end
 		end
 	end
+	local stoodIn = {}
+	local function findGem(gid)
+		gid = tostring(gid or "")
+		local key = lookup(gid)
+		if key then return key end
+		local alias = plannerUtil.gemAliases[(gid:gsub("/Gem/", "/Gems/"))]
+		if alias then return lookup(alias) end
+		local stem, tier = gid:match("^(.-)(Three)$")
+		if not stem then stem, tier = gid:match("^(.-)(Two)$") end
+		-- PoB's data lags new gem tiers; poe.ninja's PoB export puts the lower tier in their place too
+		for _, lower in ipairs(tier == "Three" and { stem .. "Two", stem } or tier == "Two" and { stem } or {}) do
+			key = lookup(lower)
+			if key then
+				if not stoodIn[gid] then
+					stoodIn[gid] = true
+					local name = data.gems[key].name
+					problems[#problems + 1] = string.format("PoB has no data for %s yet, so %s stands in for it",
+						name:gsub(" I+$", "") .. (tier == "Three" and " III" or " II"), name)
+				end
+				return key
+			end
+		end
+	end
 	local addedGroups, missingSkills = 0, {}
 	-- planners often list a gem twice (socketed setup plus a bare mention);
 	-- a bare repeat of an active already imported is dropped
@@ -9306,8 +9685,7 @@ M.import_game_build = function(p)
 		if skId and not activeAtTarget(skEntry) then skId = nil end
 		local gid = skId and findGem(skId)
 		local supports = type(skEntry and skEntry.support_skills) == "table" and skEntry.support_skills or {}
-		if gid and seenActive[gid] and #supports == 0 then gid = nil end
-		if gid then
+		if gid and not (seenActive[gid] and #supports == 0) then
 			seenActive[gid] = true
 			local group = { label = "", enabled = true, gemList = {} }
 			local function addGem(id)
@@ -9329,43 +9707,21 @@ M.import_game_build = function(p)
 			if skEntry.support_skills ~= nil and type(skEntry.support_skills) ~= "table" then
 				problems[#problems + 1] = "skills[" .. i .. ']: "support_skills" must be an array'
 			end
-			for j, sup in ipairs(type(skEntry.support_skills) == "table" and skEntry.support_skills or {}) do
-				local supId = entryId(sup, "skills[" .. i .. "].support_skills[" .. j .. "]")
-				local sgid = supId and findGem(supId)
-				if sgid then addGem(sgid) elseif supId then missingSkills[#missingSkills + 1] = supId end
+			for j, sup in ipairs(supports) do
+				local supId, supEntry = entryId(sup, "skills[" .. i .. "].support_skills[" .. j .. "]")
+				local sgid = supId and activeAtTarget(supEntry) and findGem(supId)
+				if sgid then addGem(sgid) elseif supId and activeAtTarget(supEntry) then missingSkills[#missingSkills + 1] = supId end
 			end
 			table.insert(build.skillsTab.socketGroupList, group)
 			build.skillsTab:ProcessSocketGroup(group)
 			addedGroups = addedGroups + 1
-		elseif skId then
+		elseif skId and not gid then
 			missingSkills[#missingSkills + 1] = skId
 		end
 	end
 	if addedGroups > 0 then
 		build.mainSocketGroup = 1
 		build.skillsTab:AddUndoState()
-	end
-	-- the format has no "main skill"; pick the socket group PoB rates highest
-	-- for damage (auras, buffs and item-granted groups never win by accident)
-	local function pickMainSkill()
-		local candidates = {}
-		for i, group in ipairs(build.skillsTab.socketGroupList) do
-			if group.enabled and not group.source then candidates[#candidates + 1] = i end
-		end
-		if #candidates <= 1 then
-			build.mainSocketGroup = candidates[1] or build.mainSocketGroup
-			return
-		end
-		local best, bestDps = candidates[1], -1
-		for _, i in ipairs(candidates) do
-			build.mainSocketGroup = i
-			build.buildFlag = true
-			frame()
-			local o = build.calcsTab.mainOutput
-			local dps = o and (o.CombinedDPS or o.TotalDPS or 0) or 0
-			if dps > bestDps then bestDps, best = dps, i end
-		end
-		build.mainSocketGroup = best
 	end
 	-- gear: the format carries text hints, but they usually name a base plus
 	-- numbered mod lines (and unique_name for uniques) — enough to build real
@@ -9403,7 +9759,7 @@ M.import_game_build = function(p)
 	for i, slot in ipairs(type(dat.inventory_slots) == "table" and dat.inventory_slots or {}) do
 		if type(slot) ~= "table" then
 			problems[#problems + 1] = "inventory_slots[" .. i .. "]: expected an object"
-		else
+		elseif activeAtTarget(slot) then
 			local iid = tostring(slot.inventory_id or "")
 			local sx = tonumber(slot.slot_x) or 0
 			local slotName = invMapIn[iid]
@@ -9416,7 +9772,8 @@ M.import_game_build = function(p)
 			-- is something PoB's item parser can take.
 			local lines = {}
 			for line in (text .. "\n"):gmatch("(.-)\n") do
-				line = line:gsub("<[^<>]*>{", ""):gsub("}", ""):gsub("\r", "")
+				-- older PoB Redux exports wrote <b>name</b>
+				line = line:gsub("<[^<>]*>{", ""):gsub("}", ""):gsub("</?%a+>", ""):gsub("\r", "")
 				line = line:match("^%s*(.-)%s*$")
 				if line ~= "" and not line:find("#", 1, true) and not line:match("^%-+$") and not line:match(":$") then
 					lines[#lines + 1] = line
@@ -9463,52 +9820,497 @@ M.import_game_build = function(p)
 		build.itemsTab:PopulateSlots()
 		build.itemsTab:AddUndoState()
 	end
+	if addedGroups > 0 then gemUtil.mergeGranted() end
+	if #prunedIds > 0 then
+		local amuletSlot = build.itemsTab.slots.Amulet
+		local amulet = amuletSlot and build.itemsTab.items[amuletSlot.selItemId]
+		local anointable = {}
+		for _, nid in ipairs(prunedIds) do
+			if spec.tree.nodes[nid] and spec.tree.nodes[nid].recipe then anointable[#anointable + 1] = nid end
+		end
+		-- poe.ninja lists the amulet's anoint as a passive; a lone one that cannot connect goes back on the amulet
+		if amulet and #anointable == 1 and #(build.itemsTab:getAnoint(amulet) or {}) == 0 then
+			M.set_item_anoint({ itemId = amulet.id, nodeId = anointable[1] })
+			problems[#problems + 1] = "Anointed the amulet with " .. spec.tree.nodes[anointable[1]].dn .. ", which the file lists as a passive"
+		else
+			build.buildFlag = true
+			frame()
+		end
+		-- an anoint or a jewel in the imported gear grants these passives
+		local granted = build.calcsTab.mainEnv and build.calcsTab.mainEnv.grantedPassives or {}
+		local names, pruned = {}, 0
+		for _, nid in ipairs(prunedIds) do
+			if granted[nid] then
+				allocatedCount = allocatedCount + 1
+			else
+				pruned = pruned + 1
+				if #names < 5 then names[#names + 1] = (spec.nodes[nid] and spec.nodes[nid].dn) or tostring(nid) end
+			end
+		end
+		if pruned > 0 then
+			problems[#problems + 1] = string.format(
+				"%d of %d passives could not be connected to the tree from the %s start and were dropped by PoB (%s%s). An anoint or a jewel such as Megalomaniac may grant them; add that item to get them back.",
+				pruned, #hashList, className(classId), table.concat(names, ", "), pruned > #names and ", …" or "")
+		end
+	end
+	-- the format has no "main skill"; pick the socket group PoB rates highest
+	-- for damage (auras, buffs and item-granted groups never win by accident)
+	if addedGroups > 0 then
+		local candidates = {}
+		for i, group in ipairs(build.skillsTab.socketGroupList) do
+			if group.enabled and not group.source then candidates[#candidates + 1] = i end
+		end
+		if #candidates <= 1 then
+			build.mainSocketGroup = candidates[1] or build.mainSocketGroup
+		else
+			local best, bestDps = candidates[1], -1
+			for _, i in ipairs(candidates) do
+				build.mainSocketGroup = i
+				build.buildFlag = true
+				frame()
+				local o = build.calcsTab.mainOutput
+				local dps = o and (o.CombinedDPS or o.TotalDPS or 0) or 0
+				if dps > bestDps then bestDps, best = dps, i end
+			end
+			build.mainSocketGroup = best
+		end
+	end
+	return {
+		allocated = allocatedCount,
+		requested = #hashList,
+		missing = missing,
+		missingSkills = missingSkills,
+		groups = addedGroups,
+		gear = gearAdded,
+		hints = gearHints,
+	}
+end
+
+function plannerUtil.importAll(parts, buildName)
+	-- finish the unique-DB parse up front; gear import reads it
+	while itemUtil.stepItemDb() do end
+	M.new_build({ name = buildName })
+	local multi = #parts > 1
+	local issues, missing, missingSkills, hints, seen = {}, {}, {}, {}, {}
+	local function once(list, key, value)
+		if seen[key] then return end
+		seen[key] = true
+		list[#list + 1] = value
+	end
+	local used, last = {}, nil
+	for i, part in ipairs(parts) do
+		local name = (part.name:gsub("[{}]", ""))
+		if multi then
+			local n = 2
+			local base = name
+			while used[name] do
+				name, n = base .. " " .. n, n + 1
+			end
+			used[name] = true
+			if i == 1 then
+				build.spec.title = name
+				build.itemsTab.itemSets[build.itemsTab.activeItemSetId].title = name
+				build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].title = name
+				build.configTab.configSets[build.configTab.activeConfigSetId].title = name
+				build:SyncLoadouts()
+			else
+				build:NewLoadout(name)
+			end
+		end
+		local problems = {}
+		for _, s in ipairs(part.problems or {}) do problems[#problems + 1] = s end
+		last = plannerUtil.apply(part.dat, part.level, problems)
+		for _, s in ipairs(problems) do
+			local line = multi and (name .. ": " .. s) or s
+			once(issues, "i|" .. line, line)
+		end
+		for _, s in ipairs(last.missing) do once(missing, "p|" .. s, s) end
+		for _, s in ipairs(last.missingSkills) do once(missingSkills, "g|" .. s, s) end
+		for _, h in ipairs(last.hints) do once(hints, "h|" .. h.id .. "|" .. (h.unique or "") .. "|" .. h.text, h) end
+	end
+	local dat = parts[1].dat
 	local notes = {}
 	if dat.author then notes[#notes + 1] = "Author: " .. tostring(dat.author) end
 	if dat.link then notes[#notes + 1] = "Link: " .. tostring(dat.link) end
 	if dat.description then notes[#notes + 1] = tostring(dat.description) end
-	if #gearHints > 0 then
+	if #hints > 0 then
 		notes[#notes + 1] = ""
 		notes[#notes + 1] = "== Gear hints that could not be turned into items =="
-		for _, hint in ipairs(gearHints) do
+		for _, hint in ipairs(hints) do
 			notes[#notes + 1] = ""
 			notes[#notes + 1] = "[" .. hint.id .. "]"
 			if hint.unique then notes[#notes + 1] = hint.unique end
 			notes[#notes + 1] = hint.text
 		end
 	end
-	local issues = {}
-	for _, s in ipairs(problems) do issues[#issues + 1] = s end
-	for _, s in ipairs(missing) do issues[#issues + 1] = "Unknown passive: " .. s end
-	for _, s in ipairs(missingSkills) do issues[#issues + 1] = "Unknown gem: " .. s end
-	if #issues > 0 then
+	local all = {}
+	for _, s in ipairs(issues) do all[#all + 1] = s end
+	for _, s in ipairs(missing) do all[#all + 1] = "Unknown passive: " .. s end
+	for _, s in ipairs(missingSkills) do all[#all + 1] = "Unknown gem: " .. s end
+	if #all > 0 then
 		notes[#notes + 1] = ""
 		notes[#notes + 1] = "== Import issues =="
-		for _, s in ipairs(issues) do notes[#notes + 1] = "- " .. s end
+		for _, s in ipairs(all) do notes[#notes + 1] = "- " .. s end
 	end
 	if #notes > 0 then M.set_notes({ text = table.concat(notes, "\n") }) end
-	if addedGroups > 0 then pickMainSkill() end
 	calcsSelection.startOnMainSkill()
 	refresh()
 	return {
 		info = M.get_build(),
-		allocated = allocatedCount,
-		requested = #hashList,
+		allocated = last.allocated,
+		requested = last.requested,
 		missingPassives = strArray(missing),
-		skillGroups = addedGroups,
+		skillGroups = last.groups,
 		missingSkills = strArray(missingSkills),
-		gearItems = gearAdded,
-		gearHints = #gearHints,
-		warnings = strArray(problems),
+		gearItems = last.gear,
+		gearHints = #hints,
+		warnings = strArray(issues),
+		loadouts = #parts,
 	}
 end
 
--- Export the build as Build Planner *.build JSON. mode "current" writes the
--- active loadout, "each" one file per loadout, and "levelling" one file whose
--- entries carry level ranges from each loadout's passive points. Files the
--- game writes carry the ascendancy as its internal id ("Warrior1"); the
--- importer accepts either, so write what the game does.
--- params: { mode, author, link, description } (all optional)
+-- params: { json, name, stages }; stages = false keeps a levelling file as one loadout
+M.import_game_build = function(p)
+	if not p or type(p.json) ~= "string" then error("params.json is required", 0) end
+	local dat, problems = plannerUtil.parse(p.json)
+	local name = (p.name and p.name ~= "" and p.name) or dat.name or "Imported build"
+	local stages = p.stages ~= false and plannerUtil.stages(dat) or {}
+	if #stages < 2 then
+		return plannerUtil.importAll({ { dat = dat, problems = problems, name = name, level = plannerUtil.finalLevel(dat) } }, name)
+	end
+	local parts = {}
+	for i, s in ipairs(stages) do
+		parts[i] = { dat = dat, problems = i == 1 and problems or {}, name = s.name, level = s.lo }
+	end
+	return plannerUtil.importAll(parts, name)
+end
+
+-- params: { files = [{ json, name }], name }
+M.import_game_builds = function(p)
+	local files = type(p) == "table" and p.files
+	if type(files) ~= "table" or #files == 0 then error("params.files is required", 0) end
+	local parts = {}
+	for i, f in ipairs(files) do
+		local label = type(f.name) == "string" and f.name:match("%S") and f.name or ("file " .. i)
+		local dat, problems = plannerUtil.parse(f.json, label)
+		parts[i] = { dat = dat, problems = problems, name = type(dat.name) == "string" and dat.name:match("%S") and dat.name or label, level = plannerUtil.finalLevel(dat) }
+	end
+	local prefix = parts[1].name
+	for _, part in ipairs(parts) do
+		while prefix ~= "" and part.name:sub(1, #prefix) ~= prefix do prefix = prefix:sub(1, -2) end
+	end
+	local shared = #parts > 1 and prefix:match("^(.-%S)%s*[%-:|]%s*$")
+	if shared then
+		for _, part in ipairs(parts) do
+			local rest = part.name:sub(#prefix + 1):match("^%s*(.-)%s*$")
+			if rest ~= "" then part.name = rest end
+		end
+	elseif #parts > 1 then
+		-- "Act 1 - Titan Warr" and "Endgame - Titan Warrior": guide sites cut names at 40 characters
+		local heads, longest = {}, ""
+		for i, part in ipairs(parts) do
+			local head, tail = part.name:match("^(.-%S)%s+%-%s+(%S.*)$")
+			if not head then
+				heads = nil
+				break
+			end
+			heads[i] = { head = head, tail = tail }
+			if #tail > #longest then longest = tail end
+		end
+		for _, h in ipairs(heads or {}) do
+			if longest:sub(1, #h.tail) ~= h.tail then
+				heads = nil
+				break
+			end
+		end
+		if heads then
+			shared = longest
+			for i, part in ipairs(parts) do part.name = heads[i].head end
+		end
+	end
+	local name = (type(p.name) == "string" and p.name:match("%S") and p.name) or shared or parts[1].name
+	return plannerUtil.importAll(parts, name)
+end
+
+-- Build Planner text markup is <tag>{text}; a brace inside the text would end it early.
+function plannerUtil.markup(tag, s)
+	return "<" .. tag .. ">{" .. (tostring(s):gsub("[{}]", "")) .. "}"
+end
+
+function plannerUtil.plain(s)
+	return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("\r", ""):gsub("[{}]", ""))
+end
+
+function plannerUtil.cells(line)
+	local cells = {}
+	for cell in (line:match("^%s*(.-)%s*$"):gsub("^|", ""):gsub("|$", "") .. "|"):gmatch("([^|]*)|") do
+		cells[#cells + 1] = cell:match("^%s*(.-)%s*$")
+	end
+	return cells
+end
+
+-- Notes are written in markdown; the game shows the description as typed.
+function plannerUtil.description(s)
+	local lines = {}
+	for line in (plannerUtil.plain(s) .. "\n"):gmatch("(.-)\n") do lines[#lines + 1] = line end
+	local function inline(line)
+		line = line:gsub("!?%[([^%]\n]*)%]%((https?://[^%s%)]+)%)", function(label, url)
+			return label ~= "" and label .. " (" .. url .. ")" or url
+		end)
+		line = line:gsub("%*%*([^%*%s].-)%*%*", function(inner)
+			return inner:find("[^%*%s]$") and inner or nil
+		end)
+		return (line:gsub("`([^`]+)`", "%1"))
+	end
+	local function separator(line)
+		return line and line:find("|", 1, true) and line:find("-", 1, true) and not line:find("[^%s|:%-]")
+	end
+	local out, code = {}, false
+	local i = 1
+	while i <= #lines do
+		local line = lines[i]
+		if line:match("^%s*```") then
+			code = not code
+		elseif code then
+			out[#out + 1] = line
+		else
+			local hashes, title = line:match("^(#+)%s+(.-)%s*$")
+			local width = line:find("|", 1, true) and separator(lines[i + 1]) and #plannerUtil.cells(line)
+			if hashes and #hashes <= 6 then
+				out[#out + 1] = inline((title:gsub("%s+#+$", "")))
+			elseif width and width == #plannerUtil.cells(lines[i + 1]) then
+				out[#out + 1] = inline(table.concat(plannerUtil.cells(line), " | "))
+				i = i + 2
+				while lines[i] and lines[i]:find("|", 1, true) and lines[i]:match("%S") do
+					out[#out + 1] = inline(table.concat(plannerUtil.cells(lines[i]), " | "))
+					i = i + 1
+				end
+				i = i - 1
+			elseif line:match("^[%s%*%-_]*$") then
+				out[#out + 1] = line
+			else
+				local indent, rest = line:match("^(%s*)[%*%+]%s+(.*)$")
+				out[#out + 1] = inline(rest and indent .. "- " .. rest or line)
+			end
+		end
+		i = i + 1
+	end
+	return table.concat(out, "\n")
+end
+
+function plannerUtil.itemText(item, withUniqueName)
+	local unique = item.rarity == "UNIQUE" or item.rarity == "RELIC"
+	if unique and not withUniqueName then return item.baseName end
+	local lines = unique and { plannerUtil.markup("b", item.title or item.name), item.baseName } or { plannerUtil.markup("b", item.baseName or item.name) }
+	for _, modLine in ipairs(item.explicitModLines or {}) do
+		local line = not modLine.disabled and itemLib.formatModLine(modLine, false, true)
+		if line then lines[#lines + 1] = plannerUtil.plain(line) end
+	end
+	return table.concat(lines, "\n")
+end
+
+-- The game's SkillGems row for a bound spectre names Bind Spectre as its BaseSkillGem.
+plannerUtil.gemAliases = {
+	["Metadata/Items/Gems/SkillGemBindSpectre"] = "Metadata/Items/Gems/SkillGemSummonSpectre",
+}
+
+function plannerUtil.basicAttack(id)
+	if not plannerUtil.basicAttacks then
+		plannerUtil.basicAttacks = {}
+		for _, offHand in pairs(data.characterMeleeSkills or {}) do
+			for _, defaults in pairs(offHand) do
+				if defaults[1] then plannerUtil.basicAttacks[defaults[1].gameId] = true end
+			end
+		end
+	end
+	return plannerUtil.basicAttacks[id]
+end
+
+-- GGG's docs list no meta gems, but Mobalytics and poe.ninja write one as the skill and what it holds as supports.
+function plannerUtil.group(group)
+	local g = { skills = {}, unknown = {} }
+	local source = group.source
+	if not group.enabled or source and not (source:match("^Tree:") or source:match("^Item:") or source == "Default Attack") then return g end
+	local gems, meta = {}, nil
+	for _, gem in ipairs(group.gemList or {}) do
+		local gd = gem.gemData
+		if gem.enabled then
+			if not gd then
+				if gem.nameSpec and gem.nameSpec ~= "" then g.unknown[#g.unknown + 1] = gem.nameSpec end
+			else
+				local support = gd.gemType == "Support" or (gd.grantedEffect and gd.grantedEffect.support)
+				gems[#gems + 1] = { id = gd.gameId or gd.id, support = support }
+				if not meta and not support and gd.tags and gd.tags.meta then meta = gems[#gems] end
+			end
+		end
+	end
+	local function skill(main, withActives)
+		local supports = {}
+		for _, s in ipairs(gems) do
+			if s ~= main and (s.support or withActives) then supports[#supports + 1] = s.id end
+		end
+		local default = source == "Default Attack"
+		-- both producers list granted skills bare but leave out a weapon's unsupported basic attack
+		if #supports == 0 and default and plannerUtil.basicAttack(main.id) then return end
+		g.skills[#g.skills + 1] = { id = main.id, supports = supports, granted = source ~= nil }
+		-- poe.ninja keeps the weapon's own bare Spear Throw beside each supported setup of it
+		if #supports > 0 and default and not plannerUtil.basicAttack(main.id) then g.skills[#g.skills + 1] = { id = main.id, supports = {}, granted = true } end
+	end
+	if meta then
+		skill(meta, true)
+	else
+		for _, a in ipairs(gems) do
+			if not a.support then skill(a, false) end
+		end
+	end
+	return g
+end
+
+function plannerUtil.bare(title)
+	return ((title or "Default"):gsub("%s*{[%w,]+}", ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+function plannerUtil.sets()
+	local trees, items, skills = {}, {}, {}
+	for id, spec in ipairs(build.treeTab.specList) do
+		local old = spec.treeVersion ~= latestTreeVersion and treeVersions[spec.treeVersion]
+		trees[#trees + 1] = { id = id, title = spec.title or "Default", version = old and old.display or nil }
+	end
+	for _, id in ipairs(build.itemsTab.itemSetOrderList) do
+		items[#items + 1] = { id = id, title = build.itemsTab.itemSets[id].title or "Default" }
+	end
+	for _, id in ipairs(build.skillsTab.skillSetOrderList) do
+		skills[#skills + 1] = { id = id, title = build.skillsTab.skillSets[id].title or "Default" }
+	end
+	return trees, items, skills
+end
+
+-- The title wins over a stale id, so deleting a set does not shift stored rows.
+function plannerUtil.resolve(list, ref)
+	if type(ref) ~= "table" then return nil end
+	local id, title = tonumber(ref.id), type(ref.title) == "string" and ref.title or nil
+	local hit
+	for _, s in ipairs(list) do
+		if s.id == id then
+			hit = s
+			break
+		end
+	end
+	if hit and (not title or hit.title == title) then return hit end
+	if title then
+		for _, s in ipairs(list) do
+			if s.title == title then return s end
+		end
+	end
+	return hit
+end
+
+function plannerUtil.closest(title, list)
+	if #list == 1 then return list[1] end
+	local want = plannerUtil.bare(title):lower()
+	for _, s in ipairs(list) do
+		if plannerUtil.bare(s.title):lower() == want then return s end
+	end
+	local function words(t)
+		local w = {}
+		for word in plannerUtil.bare(t):lower():gsub("levell", "level"):gmatch("%w+") do w[word] = true end
+		return w
+	end
+	local wanted, best, bestScore, tie = words(title), nil, 0, false
+	for _, s in ipairs(list) do
+		local score = 0
+		for word in pairs(words(s.title)) do
+			if wanted[word] then score = score + 1 end
+		end
+		if score > bestScore then
+			best, bestScore, tie = s, score, false
+		elseif score > 0 and score == bestScore then
+			tie = true
+		end
+	end
+	return not tie and best or nil
+end
+
+function plannerUtil.suggest(trees, items, skills)
+	local function byId(list, id)
+		for _, s in ipairs(list) do
+			if s.id == id then return s end
+		end
+	end
+	local function ref(s) return { id = s.id, title = s.title } end
+	local openTree = byId(trees, build.treeTab.activeSpec) or trees[1]
+	local openItems = byId(items, build.itemsTab.activeItemSetId) or items[1]
+	local openSkills = byId(skills, build.skillsTab.activeSkillSetId) or skills[1]
+	local rows = {}
+	local function add(name, t, i, s)
+		rows[#rows + 1] = { name = plannerUtil.bare(name), tree = ref(t), items = ref(i), skills = ref(s) }
+	end
+	for _, name in ipairs(M.get_loadouts().loadouts) do
+		local lo = build:GetLoadoutByName(name)
+		local t = lo and lo.specId and byId(trees, lo.specId) or plannerUtil.closest(name, trees)
+		if t then
+			local label = t.version and "[" .. t.version .. "] "
+			add(label and name:sub(1, #label) == label and name:sub(#label + 1) or name, t,
+				lo and lo.itemSetId and byId(items, lo.itemSetId) or plannerUtil.closest(name, items) or openItems,
+				lo and lo.skillSetId and byId(skills, lo.skillSetId) or plannerUtil.closest(name, skills) or openSkills)
+		end
+	end
+	if #rows >= 2 then return rows end
+	rows = {}
+	local current = {}
+	for _, t in ipairs(trees) do
+		if not t.version then current[#current + 1] = t end
+	end
+	local kinds = {
+		{ key = "tree", list = #current > 0 and current or trees, open = openTree },
+		{ key = "skills", list = skills, open = openSkills },
+		{ key = "items", list = items, open = openItems },
+	}
+	local driver = kinds[1]
+	for _, k in ipairs(kinds) do
+		if #k.list > #driver.list then driver = k end
+	end
+	if #driver.list < 2 then
+		add(openTree.title, openTree, openItems, openSkills)
+		return rows
+	end
+	for i, d in ipairs(driver.list) do
+		local picked = {}
+		for _, k in ipairs(kinds) do
+			picked[k.key] = k == driver and d or plannerUtil.closest(d.title, k.list) or (#k.list == #driver.list and k.list[i]) or k.open
+		end
+		add(d.title, picked.tree, picked.items, picked.skills)
+	end
+	return rows
+end
+
+M.planner_variants = function()
+	ensureBuild()
+	local trees, items, skills = plannerUtil.sets()
+	for _, s in ipairs(skills) do
+		local unknown, seen = {}, {}
+		for _, group in ipairs(build.skillsTab.skillSets[s.id].socketGroupList or {}) do
+			for _, n in ipairs(plannerUtil.group(group).unknown) do
+				if not seen[n] then seen[n] = true unknown[#unknown + 1] = n end
+			end
+		end
+		s.unknownGems = strArray(unknown)
+	end
+	local function out(list)
+		local a = array({})
+		for i, v in ipairs(list) do a[i] = v end
+		return a
+	end
+	return {
+		trees = out(trees),
+		itemSets = out(items),
+		skillSets = out(skills),
+		rows = out(plannerUtil.suggest(trees, items, skills)),
+		open = { tree = build.treeTab.activeSpec, items = build.itemsTab.activeItemSetId, skills = build.skillsTab.activeSkillSetId },
+	}
+end
+
+-- params: { mode = "current" | "each" | "levelling", rows, author, link, description, notes } (all optional)
 M.export_game_build = function(p)
 	ensureBuild()
 	p = p or {}
@@ -9532,21 +10334,38 @@ M.export_game_build = function(p)
 		["Ring 1"] = "Ring1",
 		["Ring 2"] = "Ring2",
 	}
+	local unknownGems = {}
+	local skillKeys = setmetatable({}, { __mode = "k" })
 	local function snapshot()
 		local spec = build.spec
 		local snap = { passives = {}, skills = {}, gear = {} }
 		local asc = spec.curAscendClass
 		if (spec.curAscendClassId or 0) > 0 and asc and asc.name ~= "None" then
+			-- the game's own files carry the internal id ("Warrior1")
 			snap.ascendancy = asc.internalId or asc.name
 		end
-		for id, node in pairs(spec.allocNodes) do
+		-- trees before 0_4 carry no PassiveSkills ids; a node keeps its hash across versions
+		local current = spec.treeVersion ~= latestTreeVersion and main:LoadTree(latestTreeVersion).nodes
+		-- poe.ninja lists anointed and jewel-granted notables, but not sockets a jewel such as Voices adds
+		local granted = build.calcsTab.mainEnv and build.calcsTab.mainEnv.grantedPassives or {}
+		local nodes = {}
+		for id, node in pairs(spec.allocNodes) do nodes[id] = node end
+		for id in pairs(granted) do nodes[id] = nodes[id] or spec.tree.nodes[id] end
+		for id, node in pairs(nodes) do
 			-- a chosen attribute replaces the allocated node; the tree node keeps the game's id
 			local base = spec.tree.nodes[id] or node
-			if base.stringId and node.type ~= "ClassStart" and node.type ~= "AscendClassStart" then
-				local entry = { id = base.stringId }
+			local stringId = base.stringId or (current and current[id] and current[id].stringId)
+			local addedSocket = stringId and granted[id] and base.type == "Socket" and not stringId:match("^DeliriumAnoint")
+			if stringId and node.type ~= "ClassStart" and not addedSocket then
+				local entry = { id = stringId }
 				if node.allocMode and node.allocMode > 0 then entry.weapon_set = node.allocMode end
+				local hover = {}
 				local chosen = spec.hashOverrides and spec.hashOverrides[id]
-				if chosen and chosen.isAttribute and chosen.dn then entry.additional_text = "<b>" .. chosen.dn .. "</b>" end
+				if chosen and chosen.isAttribute and chosen.dn then hover[#hover + 1] = plannerUtil.markup("b", chosen.dn) end
+				local jewelId = spec.jewels and spec.jewels[id]
+				local jewel = jewelId and jewelId ~= 0 and build.itemsTab.items[jewelId]
+				if jewel then hover[#hover + 1] = plannerUtil.itemText(jewel, true) end
+				if #hover > 0 then entry.additional_text = table.concat(hover, "\n") end
 				snap.passives[#snap.passives + 1] = entry
 			end
 		end
@@ -9554,22 +10373,26 @@ M.export_game_build = function(p)
 			if a.id ~= b.id then return a.id < b.id end
 			return (a.weapon_set or 0) < (b.weapon_set or 0)
 		end)
-		for _, group in ipairs(build.skillsTab.socketGroupList) do
-			if group.enabled and not group.source then
-				local actives, supports = {}, {}
-				for _, gem in ipairs(group.gemList) do
-					local gd = gem.gemData
-					local gid = gd and (gd.gameId or gd.id)
-					-- the Build Planner does not support meta gems
-					if gem.enabled and gid and not (gd.tags and gd.tags.meta) then
-						local support = gd.gemType == "Support" or (gd.grantedEffect and gd.grantedEffect.support)
-						local list = support and supports or actives
-						list[#list + 1] = { id = gid }
+		local occurrences, groups, socketed = {}, {}, {}
+		for i, group in ipairs(build.skillsTab.socketGroupList) do
+			groups[i] = plannerUtil.group(group)
+			for _, s in ipairs(groups[i].skills) do
+				if not s.granted then socketed[s.id] = true end
+			end
+		end
+		for _, g in ipairs(groups) do
+			for _, n in ipairs(g.unknown) do unknownGems[n] = true end
+			for _, s in ipairs(g.skills) do
+				-- poe.ninja lists a skill an item grants only once when it is also socketed as a gem
+				if not (s.granted and #s.supports == 0 and socketed[s.id]) then
+					local entry = { id = s.id }
+					occurrences[s.id] = (occurrences[s.id] or 0) + 1
+					skillKeys[entry] = s.id .. "#" .. occurrences[s.id]
+					if #s.supports > 0 then
+						entry.support_skills = {}
+						for i, id in ipairs(s.supports) do entry.support_skills[i] = { id = id } end
 					end
-				end
-				for _, a in ipairs(actives) do
-					if #supports > 0 then a.support_skills = supports end
-					snap.skills[#snap.skills + 1] = a
+					snap.skills[#snap.skills + 1] = entry
 				end
 			end
 		end
@@ -9580,18 +10403,8 @@ M.export_game_build = function(p)
 			if flask then invId, sx = "Flask1", tonumber(flask) - 1 end
 			if charm then invId, sx = "Charm1", tonumber(charm) - 1 end
 			if item and invId and not slot.nodeId then
-				local entry = { inventory_id = invId, slot_x = sx, slot_y = 0 }
-				if item.rarity == "UNIQUE" or item.rarity == "RELIC" then
-					entry.unique_name = item.title or item.name
-					entry.additional_text = item.baseName
-				else
-					local lines = { "<b>" .. (item.baseName or item.name) .. "</b>" }
-					for _, modLine in ipairs(item.explicitModLines or {}) do
-						local line = not modLine.disabled and itemLib.formatModLine(modLine, false, true)
-						if line then lines[#lines + 1] = (line:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")) end
-					end
-					entry.additional_text = table.concat(lines, "\n")
-				end
+				local entry = { inventory_id = invId, slot_x = sx, slot_y = 0, additional_text = plannerUtil.itemText(item) }
+				if item.rarity == "UNIQUE" or item.rarity == "RELIC" then entry.unique_name = item.title or item.name end
 				snap.gear[#snap.gear + 1] = entry
 			end
 		end
@@ -9604,30 +10417,56 @@ M.export_game_build = function(p)
 		snap.extra = build.calcsTab.mainOutput and build.calcsTab.mainOutput.ExtraPoints or 0
 		return snap
 	end
+	local description = text(p.description)
+	if not description and p.notes then description = text(plannerUtil.description(M.get_notes().text)) end
 	local function file(name, snap)
 		return {
 			name = name,
 			author = text(p.author),
 			link = text(p.link),
-			description = text(p.description),
+			description = description,
 			ascendancy = snap.ascendancy,
 			passives = snap.passives,
 			skills = snap.skills,
 			inventory_slots = snap.gear,
 		}
 	end
-	local function result(files)
+	local function sorted(set)
+		local list = {}
+		for k in pairs(set) do list[#list + 1] = k end
+		table.sort(list)
+		return strArray(list)
+	end
+	local function result(files, dropped)
 		local out = array({})
 		for _, f in ipairs(files) do
 			out[#out + 1] = { name = f.name, json = dkjson.encode(f), passives = #f.passives, skills = #f.skills, gear = #f.inventory_slots }
 		end
-		return { files = out }
+		return { files = out, unknownGems = sorted(unknownGems), droppedRows = strArray(dropped) }
 	end
 	local buildName = build.buildName or "PoB Redux build"
-	local names = mode ~= "current" and M.get_loadouts().loadouts or {}
-	if #names < 2 then return result({ file(buildName, snapshot()) }) end
+	if mode == "current" then return result({ file(buildName, snapshot()) }, {}) end
 
-	-- Visit each loadout, then put back the exact sets and unsaved state the user had.
+	local trees, items, skills = plannerUtil.sets()
+	local wanted = type(p.rows) == "table" and p.rows or plannerUtil.suggest(trees, items, skills)
+	local rows, dropped, used = {}, {}, {}
+	for _, r in ipairs(wanted) do
+		local t, i, s = plannerUtil.resolve(trees, r.tree), plannerUtil.resolve(items, r.items), plannerUtil.resolve(skills, r.skills)
+		local name = text(r.name) or (t and plannerUtil.bare(t.title)) or "Default"
+		if t and i and s then
+			local unique, n = name, 2
+			while used[unique] do
+				unique, n = name .. " " .. n, n + 1
+			end
+			used[unique] = true
+			rows[#rows + 1] = { name = unique, specId = t.id, itemSetId = i.id, skillSetId = s.id }
+		else
+			dropped[#dropped + 1] = name
+		end
+	end
+	if #rows == 0 then return result({ file(buildName, snapshot()) }, dropped) end
+
+	-- Visit each row, then put back the exact sets and unsaved state the user had.
 	local tabs = { build, build.notesTab, build.partyTab, build.configTab, build.treeTab, build.skillsTab, build.itemsTab, build.calcsTab }
 	local flags, specFlag = {}, build.spec.modFlag
 	for i, tab in ipairs(tabs) do flags[i] = tab.modFlag end
@@ -9640,15 +10479,12 @@ M.export_game_build = function(p)
 	local originalSpec = build.spec
 	local stages = {}
 	local ok, err = pcall(function()
-		for _, name in ipairs(names) do
-			local loadout = build:GetLoadoutByName(name)
-			if loadout and loadout.specId then
-				build:SetActiveLoadout(loadout)
-				refresh()
-				local snap = snapshot()
-				snap.name = name:gsub("%s*{[%w,]+}", "")
-				stages[#stages + 1] = snap
-			end
+		for _, r in ipairs(rows) do
+			build:SetActiveLoadout({ specId = r.specId, itemSetId = r.itemSetId, skillSetId = r.skillSetId, configSetId = build.configTab.activeConfigSetId })
+			refresh()
+			local snap = snapshot()
+			snap.name = r.name
+			stages[#stages + 1] = snap
 		end
 	end)
 	if build.treeTab.activeSpec ~= was.spec then build.treeTab:SetActiveSpec(was.spec, true) end
@@ -9661,17 +10497,15 @@ M.export_game_build = function(p)
 	originalSpec.modFlag = specFlag
 	frame()
 	if not ok then error(err, 0) end
-	if #stages < 2 then return result({ file(buildName, snapshot()) }) end
+	if #stages == 1 then return result({ file(buildName, stages[1]) }, dropped) end
 
 	if mode == "each" then
 		local files = {}
 		for _, s in ipairs(stages) do files[#files + 1] = file(buildName .. " - " .. s.name, s) end
-		return result(files)
+		return result(files, dropped)
 	end
 
-	-- Levelling: the loadouts in their PoB order, each a stage from the level its
-	-- passive points need (buildMode:EstimatePlayerProgress arithmetic), kept
-	-- above the stage before, since endgame loadouts often spend the same points.
+	-- each stage stays above the one before, since endgame rows often spend the same points
 	for i, s in ipairs(stages) do
 		local act, level = 0, 1
 		repeat
@@ -9705,7 +10539,7 @@ M.export_game_build = function(p)
 					while j < last and at[j + 1] do j = j + 1 end
 					local e = copyTable(at[j])
 					e.level_interval = { span(i, j) }
-					if finish then finish(e, i, j) end
+					if finish then finish(e, i, j, k) end
 					out[#out + 1] = e
 					i = j + 1
 				else
@@ -9719,32 +10553,31 @@ M.export_game_build = function(p)
 	return result({ file(buildName, {
 		ascendancy = final.ascendancy,
 		passives = merge(function(s) return s.passives end, function(e) return e.id .. "|" .. (e.weapon_set or 0) end, 1, #stages),
-		skills = merge(function(s) return s.skills end, function(e) return e.id end, 1, #stages, function(e, i, j)
+		skills = merge(function(s) return s.skills end, function(e) return skillKeys[e] end, 1, #stages, function(e, i, j, key)
 			e.support_skills = nil
 			local supports = merge(function(s)
 				for _, skill in ipairs(s.skills) do
-					if skill.id == e.id then return skill.support_skills or {} end
+					if skillKeys[skill] == key then return skill.support_skills or {} end
 				end
 				return {}
 			end, function(sup) return sup.id end, i, j)
 			if #supports > 0 then e.support_skills = supports end
 		end),
 		gear = merge(function(s) return s.gear end, function(e) return e.inventory_id .. "|" .. e.slot_x .. "|" .. (e.unique_name or e.additional_text or "") end, 1, #stages),
-	}) })
+	}) }, dropped)
 end
 
 -- Weapon set I/II, including PoB's main-skill hand-off to a group socketed in
 -- the newly active set.
 M.set_weapon_set = function(p)
 	ensureBuild()
-	local wantSecond = tonumber(p and p.set) == 2
 	local itemsTab = build.itemsTab
-	if itemsTab.activeItemSet.useSecondWeaponSet == wantSecond then
+	local from, to = itemUtil.weaponSet(itemsTab.activeItemSet), tonumber(p and p.set) == 2 and 2 or 1
+	if from == to then
 		return M.list_slots()
 	end
-	itemsTab.activeItemSet.useSecondWeaponSet = wantSecond
+	itemUtil.setWeaponSet(itemsTab.activeItemSet, to)
 	itemsTab:AddUndoState()
-	local from, to = wantSecond and 1 or 2, wantSecond and 2 or 1
 	local mainSocketGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
 	if mainSocketGroup and mainSocketGroup.slot and itemsTab.slots[mainSocketGroup.slot] and itemsTab.slots[mainSocketGroup.slot].weaponSet == from then
 		for index, socketGroup in ipairs(build.skillsTab.socketGroupList) do
@@ -9947,70 +10780,130 @@ end
 -- A loadout exists where set titles match exactly or share a {linkId} tag.
 -- ---------------------------------------------------------------------------
 
-M.get_loadouts = function()
-	ensureBuild()
-	build:SyncLoadouts(true)
-	local names = array({})
-	for _, entry in ipairs(build.controls.buildLoadouts.list) do
-		if type(entry) == "string" and not entry:match("^%^7%^7") and entry ~= "No Loadouts" then
-			names[#names + 1] = entry
+do
+	-- PoB's dropdown lists a spec on an older tree as "[3.29] Title", which never matches its sets' titles.
+	local function oldTreeLoadouts()
+		local function byTitle(order, sets)
+			local ids = {}
+			for _, id in ipairs(order) do
+				local title = sets[id].title or "Default"
+				if not ids[title] then ids[title] = id end
+			end
+			return ids, #order == 1 and order[1] or nil
 		end
+		local items, oneItem = byTitle(build.itemsTab.itemSetOrderList, build.itemsTab.itemSets)
+		local skills, oneSkill = byTitle(build.skillsTab.skillSetOrderList, build.skillsTab.skillSets)
+		local configs, oneConfig = byTitle(build.configTab.configSetOrderList, build.configTab.configSets)
+		local current, seen, found = {}, {}, {}
+		for specId, spec in ipairs(build.treeTab.specList) do
+			local title = spec.title or "Default"
+			local itemSetId, skillSetId, configSetId = oneItem or items[title], oneSkill or skills[title], oneConfig or configs[title]
+			if not title:match("%{[%w,]+%}") and itemSetId and skillSetId and configSetId then
+				local label = spec.treeVersion ~= latestTreeVersion and "[" .. treeVersions[spec.treeVersion].display .. "] " .. title
+				local listed = label and (oneItem or items[label]) and (oneSkill or skills[label]) and (oneConfig or configs[label])
+				if spec.treeVersion == latestTreeVersion then
+					current[title] = true
+				elseif listed then
+					found[#found + 1] = { name = label, title = title, listed = true, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
+				elseif not seen[title] then
+					seen[title] = true
+					found[#found + 1] = { name = title, specId = specId, itemSetId = itemSetId, skillSetId = skillSetId, configSetId = configSetId }
+				end
+			end
+		end
+		local list = {}
+		for _, lo in ipairs(found) do
+			if lo.listed or not current[lo.name] then list[#list + 1] = lo end
+		end
+		return list
 	end
-	-- SyncLoadouts selects the dropdown entry whose sets are all active, so a
-	-- freshly loaded build reports its loadout before anything is picked.
-	local ctl = build.controls and build.controls.buildLoadouts
-	local sel = ctl and ctl.list and ctl.list[ctl.selIndex or 0]
-	local name = type(sel) == "string" and not sel:match("^%^7%^7") and sel ~= "No Loadouts" and sel or nil
-	return { loadouts = names, active = name or null }
-end
 
-M.select_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	local loadout = build:GetLoadoutByName(p.name)
-	if not loadout then error("unknown loadout " .. tostring(p.name), 0) end
-	build:SetActiveLoadout(loadout)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.new_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	build:NewLoadout(p.name)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.copy_loadout = function(p)
-	ensureBuild()
-	if not p or not p.source or not p.name then error("params.source and params.name are required", 0) end
-	build:CopyLoadout(p.source, p.name)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.rename_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name or not p.newName then error("params.name and params.newName are required", 0) end
-	build:RenameLoadout(p.name, p.newName)
-	build:SyncLoadouts(true)
-	refresh()
-	return M.get_loadouts()
-end
-
-M.delete_loadout = function(p)
-	ensureBuild()
-	if not p or not p.name then error("params.name is required", 0) end
-	local state = M.get_loadouts()
-	local nextName
-	for _, n in ipairs(state.loadouts) do
-		if n ~= p.name then nextName = n break end
+	M.get_loadouts = function()
+		ensureBuild()
+		build:SyncLoadouts(true)
+		local names = array({})
+		for _, entry in ipairs(build.controls.buildLoadouts.list) do
+			if type(entry) == "string" and not entry:match("^%^7%^7") and entry ~= "No Loadouts" then
+				names[#names + 1] = entry
+			end
+		end
+		local older = oldTreeLoadouts()
+		for _, lo in ipairs(older) do
+			if not lo.listed then names[#names + 1] = lo.name end
+		end
+		-- SyncLoadouts selects the dropdown entry whose sets are all active, so a
+		-- freshly loaded build reports its loadout before anything is picked.
+		local ctl = build.controls and build.controls.buildLoadouts
+		local sel = ctl and ctl.list and ctl.list[ctl.selIndex or 0]
+		local name = type(sel) == "string" and not sel:match("^%^7%^7") and sel ~= "No Loadouts" and sel or nil
+		for _, lo in ipairs(name and {} or older) do
+			if lo.specId == build.treeTab.activeSpec and lo.itemSetId == build.itemsTab.activeItemSetId
+				and lo.skillSetId == build.skillsTab.activeSkillSetId and lo.configSetId == build.configTab.activeConfigSetId then
+				name = lo.name
+				break
+			end
+		end
+		return { loadouts = names, active = name or null }
 	end
-	if not nextName then error("cannot delete the only loadout", 0) end
-	build:DeleteLoadout(p.name, nextName)
-	refresh()
-	return M.get_loadouts()
+
+	-- PoB's GetLoadoutByName matches any name while a build has a single set of one kind.
+	local function loadoutName(p, key, shouldExist)
+		local name = p and p[key]
+		if type(name) ~= "string" or name:match("^%s*$") then error("params." .. key .. " is required", 0) end
+		local exists = false
+		for _, n in ipairs(M.get_loadouts().loadouts) do
+			if n == name then exists = true break end
+		end
+		-- An older tree's loadout listed under PoB's "[3.29] Title" still answers to the bare title corpus stages recorded.
+		for _, lo in ipairs(shouldExist and not exists and oldTreeLoadouts() or {}) do
+			if lo.title == name then exists = true break end
+		end
+		if shouldExist and not exists then error("unknown loadout " .. name, 0) end
+		if not shouldExist and exists then error("a loadout named " .. name .. " already exists", 0) end
+		return name
+	end
+
+	M.select_loadout = function(p)
+		ensureBuild()
+		build:SetActiveLoadout(build:GetLoadoutByName(loadoutName(p, "name", true)))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.new_loadout = function(p)
+		ensureBuild()
+		build:NewLoadout(loadoutName(p, "name", false))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.copy_loadout = function(p)
+		ensureBuild()
+		build:CopyLoadout(loadoutName(p, "source", true), loadoutName(p, "name", false))
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.rename_loadout = function(p)
+		ensureBuild()
+		build:RenameLoadout(loadoutName(p, "name", true), loadoutName(p, "newName", false))
+		build:SyncLoadouts(true)
+		refresh()
+		return M.get_loadouts()
+	end
+
+	M.delete_loadout = function(p)
+		ensureBuild()
+		local name = loadoutName(p, "name", true)
+		local nextName
+		for _, n in ipairs(M.get_loadouts().loadouts) do
+			if n ~= name then nextName = n break end
+		end
+		if not nextName then error("cannot delete the only loadout", 0) end
+		build:DeleteLoadout(name, nextName)
+		refresh()
+		return M.get_loadouts()
+	end
 end
 
 -- ---------------------------------------------------------------------------
@@ -10551,12 +11444,16 @@ function timelessUtil.currentLeague()
 	return timelessUtil.league or "Standard"
 end
 
-function timelessUtil.itemText(jewelType, conqueror, seed)
-	local line = timelessUtil.TIMELESS_ITEM_LINES[jewelType]
+function timelessUtil.seedLine(jewelType, conqueror, seed)
 	local name = timelessUtil.TIMELESS_CONQUERORS[jewelType][math.max(conqueror, 2)]:match("^(%S+)")
+	return timelessUtil.TIMELESS_ITEM_LINES[jewelType][1]:format(seed, name)
+end
+
+function timelessUtil.itemText(jewelType, conqueror, seed)
 	return table.concat({
 		"Rarity: Unique", timelessUtil.timelessType(jewelType).label, "Timeless Jewel", "Limited to: 1 Historic",
-		"Radius: Large", "Implicits: 0", line[1]:format(seed, name), "Passives in radius are Conquered by the " .. line[2], "Historic",
+		"Radius: Large", "Implicits: 0", timelessUtil.seedLine(jewelType, conqueror, seed),
+		"Passives in radius are Conquered by the " .. timelessUtil.TIMELESS_ITEM_LINES[jewelType][2], "Historic",
 	}, "\n")
 end
 
@@ -11069,6 +11966,119 @@ M.timeless_trade_url = function(p)
 		.. league:gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
 		.. "/?q=" .. dkjson.encode(search):gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
 	return { url = url, seeds = #(p.seeds or {}), jewelType = jewelType }
+end
+
+-- PoB saves the search setup in the build as <TimelessData>; searchList rows read "id, weight, weight2, minimum".
+M.timeless_setup = function()
+	ensureBuild()
+	timelessUtil.timelessTree()
+	local td = build.timelessData
+	local jewelType = td.jewelType and td.jewelType.id
+	local supported = false
+	for _, t in ipairs(timelessUtil.TIMELESS_TYPES) do
+		if t.id == jewelType then supported = true end
+	end
+	local wanted = array({})
+	for line in tostring(supported and td.searchList or ""):gmatch("[^\r\n]+") do
+		local cols = {}
+		for v in line:gmatch("[^,%s]+") do cols[#cols + 1] = v end
+		if cols[1] then
+			local weight2, min = tonumber(cols[3]), cols[4] == "required" and 0.001 or tonumber(cols[4])
+			wanted[#wanted + 1] = {
+				id = cols[1],
+				weight = tonumber(cols[2]) or 1,
+				weight2 = opt(weight2 and weight2 ~= 0 and weight2 or nil),
+				minWeight = opt(min and min > 0 and min or nil),
+			}
+		end
+	end
+	return {
+		jewelType = opt(supported and jewelType or nil),
+		conqueror = opt(supported and td.conquerorType and td.conquerorType.id or nil),
+		socket = opt(td.jewelSocket and td.jewelSocket.id),
+		socketFilter = td.socketFilter and true or false,
+		socketFilterDistance = tonumber(td.socketFilterDistance) or 0,
+		socketAllocate = td.socketAllocate and true or false,
+		wanted = wanted,
+	}
+end
+
+M.timeless_setup_save = function(p)
+	ensureBuild()
+	timelessUtil.timelessTree()
+	local td, changed = build.timelessData, false
+	local function setId(key, value)
+		value = tonumber(value)
+		if value and (type(td[key]) ~= "table" or td[key].id ~= value) then
+			td[key] = { id = value }
+			changed = true
+		end
+	end
+	local function set(key, value)
+		if td[key] ~= value then
+			td[key] = value
+			changed = true
+		end
+	end
+	local rows = {}
+	for _, w in ipairs(p and p.wanted or {}) do
+		rows[#rows + 1] = table.concat({ tostring(w.id), tostring(tonumber(w.weight) or 1), tostring(tonumber(w.weight2) or 0), tostring(tonumber(w.minWeight) or 0) }, ", ")
+	end
+	setId("jewelType", p.jewelType)
+	setId("conquerorType", p.conqueror)
+	setId("jewelSocket", p.socket)
+	set("socketFilter", p.socketFilter and true or nil)
+	set("socketFilterDistance", tonumber(p.socketFilterDistance) or 0)
+	set("socketAllocate", p.socketAllocate and true or nil)
+	set("searchList", table.concat(rows, "\n"))
+	if changed then build.modFlag = true end
+	return { changed = changed }
+end
+
+-- TimelessJewelListControl:OnSelClick: the title carries "[seed; weight; socket]" so the copies stay apart in the item list.
+M.timeless_add_seed = function(p)
+	ensureBuild()
+	local tree = timelessUtil.timelessTree()
+	local jewelType = tonumber(p and p.jewelType) or 0
+	local label = timelessUtil.timelessType(jewelType).label
+	local seed = tonumber(p.seed)
+	if not seed then error("params.seed is required", 0) end
+	local socketId = tonumber(p.socket)
+	local keystone = "Unknown"
+	for _, s in ipairs(socketId and timelessUtil.timelessSockets(tree) or {}) do
+		if s.id == socketId then keystone = s.keystone end
+	end
+	local itemsTab = build.itemsTab
+	local item = itemsTab.items[tonumber(p.itemId) or -1]
+	if not item then
+		local line = timelessUtil.seedLine(jewelType, tonumber(p.conqueror) or 1, seed)
+		for _, existing in pairs(itemsTab.items) do
+			for _, mod in ipairs(existing.explicitModLines or {}) do
+				if mod.line == line then item = existing end
+			end
+		end
+	end
+	local added = not item
+	if added then
+		local weight = math.floor((tonumber(p.weight) or 0) * 100 + 0.5) / 100
+		local text = timelessUtil.itemText(jewelType, tonumber(p.conqueror) or 1, seed)
+			:gsub("\n" .. label .. "\n", string.format("\n%s [%d; %s; %s]\n", label, seed, tostring(weight), keystone), 1)
+		item = new("Item"):Item(text)
+		itemsTab:AddItem(item, true)
+	end
+	local socket = socketId and itemsTab.sockets[socketId]
+	local allocated = socketId ~= nil and build.spec.allocNodes[socketId] ~= nil
+	local socketed = false
+	if p.equip and socket and allocated and itemsTab:IsItemValidForSlot(item, socket.slotName) then
+		itemUtil.fillSlot(socket, item.id)
+		socketed = true
+	end
+	if added or socketed then
+		itemsTab:PopulateSlots()
+		itemsTab:AddUndoState()
+		refresh()
+	end
+	return { itemId = item.id, name = item.name, added = added, socketed = socketed, allocated = allocated }
 end
 
 -- Mirrors replaceHelperFunc, which PassiveSpec keeps local to BuildAllDependsAndPaths.
@@ -15082,8 +16092,8 @@ M.sanity_check = function()
 	local s = M.build_summary()
 	local keys = keystone.profile()
 	local findings = array({})
-	local function add(severity, area, message, fix)
-		findings[#findings + 1] = { severity = severity, area = area, message = message, fix = opt(fix) }
+	local function add(id, severity, area, message, fix)
+		findings[#findings + 1] = { id = id, severity = severity, area = area, message = message, fix = opt(fix) }
 	end
 
 	local input = build.configTab and build.configTab.input or {}
@@ -15132,10 +16142,10 @@ M.sanity_check = function()
 		local msg = anyLowerCap
 			and string.format("below cap: %s", table.concat(uncapped, ", "))
 			or string.format("below the 75%% cap: %s", table.concat(uncapped, ", "))
-		add(sev, "resistances", msg, fix)
+		add("res.elemental", sev, "resistances", msg, fix)
 	end
 	if #dotOnlyLow > 0 then
-		add("low", "resistances",
+		add("res.dot", "low", "resistances",
 			string.format("hits converted, but negative resistance still applies to damage over time: %s", table.concat(dotOnlyLow, ", ")),
 			"Hit damage is fully shifted away from these elements, so only matching ground effects or DoTs still use this resistance.")
 	end
@@ -15145,13 +16155,13 @@ M.sanity_check = function()
 		if (keys.eleToChaos or 0) >= 25 then
 			local cap = ci and ci.target or 75
 			if s.chaosResist < cap then
-				add(s.chaosResist < 50 and "high" or "medium", "resistances",
+				add("res.chaos-taken", s.chaosResist < 50 and "high" or "medium", "resistances",
 					string.format("chaos resistance is %.0f%% (%.0f%% of elemental damage is taken as chaos)", s.chaosResist, keys.eleToChaos),
 					"Elemental damage shifted to chaos uses chaos resistance instead of elemental resistance. Cap chaos resistance first.")
 			end
 		elseif ci and ci.dotOnly then
 			if s.chaosResist < 0 then
-				add("low", "resistances",
+				add("res.chaos-dot", "low", "resistances",
 					string.format("chaos hits are converted, but chaos resistance is %.0f%% against chaos DoT (%.0f%%)", s.chaosResist, ci.dotKeep),
 					"Chaos hits are fully shifted away, so only chaos damage over time still uses chaos resistance.")
 			end
@@ -15161,36 +16171,36 @@ M.sanity_check = function()
 				or (keys.chaosNotBypassEs
 					and "Chaos damage is blocked by energy shield on this build, but negative chaos resistance still multiplies hits against your pool."
 					or "Chaos damage bypasses energy shield and hits life directly.")
-			add("low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist), fix)
+			add("res.chaos", "low", "resistances", string.format("chaos resistance is %.0f%%", s.chaosResist), fix)
 		end
 	end
 
 	-- Live characters hold one point more than PoB's quest data allows.
 	if s.passivePointsSpent > s.pointsAvailableMax + 1 then
-		add("high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
+		add("points.over", "high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
 			"Either the level is unset or the tree is over budget. Call set_level if the level is wrong.")
 	elseif s.passivePointsSpent < s.pointsAvailableMin then
-		add("low", "passive points", string.format("%d of %d available passive points spent", s.passivePointsSpent, s.pointsAvailableMin),
+		add("points.unspent", "low", "passive points", string.format("%d of %d available passive points spent", s.passivePointsSpent, s.pointsAvailableMin),
 			"Unspent points.")
 	end
 	local ascended = s.ascendancyName ~= null and s.ascendancyName ~= "None"
 	local expectedAsc = gemUtil.expectedAscendancy(s.characterLevel)
 	if expectedAsc == 0 then
 		if ascended or s.ascendancyPointsUsed > 0 then
-			add("high", "ascendancy",
+			add("asc.early", "high", "ascendancy",
 				string.format("ascendancy (%s, %d point(s)) is not obtainable at level %d", tostring(s.ascendancyName ~= null and s.ascendancyName or "chosen"), s.ascendancyPointsUsed, s.characterLevel),
 				IS_POE2 and "The first Trial of the Sekhemas unlocks in Act 2 around level 22. Clear the ascendancy or raise the character level."
 					or "The Normal Labyrinth unlocks in Act 3 around level 33. Clear the ascendancy or raise the character level.")
 		end
 	elseif expectedAsc > 0 then
 		if not ascended then
-			add("medium", "ascendancy", "no ascendancy chosen",
+			add("asc.none", "medium", "ascendancy", "no ascendancy chosen",
 				"Ascendancies carry 8 points of build-defining bonuses and are usually the reason to pick a class.")
 		elseif s.ascendancyPointsUsed > expectedAsc then
-			add("high", "ascendancy", string.format("%d ascendancy points allocated, but level %d expects at most %d", s.ascendancyPointsUsed, s.characterLevel, expectedAsc),
+			add("asc.over", "high", "ascendancy", string.format("%d ascendancy points allocated, but level %d expects at most %d", s.ascendancyPointsUsed, s.characterLevel, expectedAsc),
 				"Lower ascendancy points to match the trials/labyrinths available at this level, or raise character level.")
 		elseif s.ascendancyPointsUsed < expectedAsc then
-			add("medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
+			add("asc.under", "medium", "ascendancy", string.format("%d of %d expected ascendancy points allocated (level %d)", s.ascendancyPointsUsed, expectedAsc, s.characterLevel))
 		end
 	end
 
@@ -15218,7 +16228,7 @@ M.sanity_check = function()
 	if IS_POE2 and s.mainSkill ~= null and mainDealsDamage then
 		local target = s.characterLevel >= 65 and 4 or (s.characterLevel >= 45 and 3 or (s.characterLevel >= 25 and 2 or 0))
 		if target > 0 and mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
-			add(target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
+			add("supports.main", target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
 				string.format("main skill %s has %d support(s) (expected %d+ at level %d)", tostring(s.mainSkill), mainEffectiveSupports, target, s.characterLevel),
 				"Published builds scale supports with Jeweller's Orbs through the campaign and run 4-5 in endgame. Call list_valid_supports for the legal options.")
 		end
@@ -15235,20 +16245,20 @@ M.sanity_check = function()
 		local maxLinks = maxEquippableLinkSockets(keys)
 		local target = math.min(s.characterLevel >= 85 and 5 or 4, maxLinks - 1)
 		if mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
-			add(mainEffectiveSupports < 3 and "high" or "medium", "supports",
+			add("supports.main", mainEffectiveSupports < 3 and "high" or "medium", "supports",
 				string.format("main skill %s has %d effective support(s)", tostring(s.mainSkill), mainEffectiveSupports),
 				"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
 		end
 	end
 	for _, d in ipairs(s.deadSupports) do
-		add(d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
+		add("supports.dead:" .. tostring(d.gem) .. ":" .. tostring(d.group), d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
 			"Replace it with a support from list_valid_supports for that group.")
 	end
 	if IS_POE2 and s.characterLevel < 25 then
 		local baseSockets = s.limits and s.limits.baseSupportSockets or 2
 		for _, k in ipairs(s.skills) do
 			if k.enabled and k.grantedBy == null and (k.supports or 0) > baseSockets then
-				add("medium", "supports",
+				add("supports.early:" .. tostring(k.skill), "medium", "supports",
 					string.format("%s has %d supports at level %d (base sockets: %d; Lesser Jeweller's Orbs drop around Act 3 / level 25+)", tostring(k.skill), k.supports, s.characterLevel, baseSockets),
 					"Trim to 2 supports per skill for Act 1–2, or note that extra sockets require traded Jeweller's Orbs.")
 			end
@@ -15259,7 +16269,7 @@ M.sanity_check = function()
 	if hasMainCostWarning then
 		local pool = o.ManaCostWarning and "mana" or (o.LifeCostWarning and "life" or "energy shield")
 		local fix = "PoB counts the skill as unusable. Drop or swap a reservation, move a reservation to another pool, add reservation efficiency, or enable any reduced-cost flask or Inspiration charges on Config."
-		add("high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool), fix)
+		add("cost.main", "high", "reservation", string.format("the main skill costs more %s than is left unreserved", pool), fix)
 	end
 
 	local pobWarnings = M.build_warnings()
@@ -15269,15 +16279,15 @@ M.sanity_check = function()
 		local isDupMainCost = hasMainCostWarning and lower:find("you do not have enough ", 1, true)
 			and s.mainSkill ~= null and line:find(tostring(s.mainSkill), 1, true) and not line:find(",", 1, true)
 		if not line:find("passive points allocated", 1, true) and not lower:find("requirement", 1, true) and not isDupMainCost then
-			add(line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
+			add("pob:" .. (line:gsub("%d+", "#")), line:find("available", 1, true) and "low" or "high", "pob warning", line, "Path of Building shows this warning in its sidebar. Fix it before judging the numbers.")
 		end
 	end
 	if pobWarnings.mainSkillDisabled ~= null then
-		add("high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
+		add("main.disabled", "high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
 			"Equip what the skill needs, or choose another main skill with set_main_skill.")
 	end
 	if s.activeSkills > (IS_POE2 and 6 or 10) then
-		add("low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
+		add("buttons", "low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
 			IS_POE2 and "Most builds settle at 4-5. Extra power is usually better spent on a persistent buff, trigger or meta gem."
 				or "Nine in ten builds in our PoE1 corpus press 10 skills or fewer. Extra power is usually better spent on an aura, a trigger setup or a guard skill.")
 	end
@@ -15298,37 +16308,37 @@ M.sanity_check = function()
 				local fix = (keys.chaosImmune or keys.noLifeRecoveryOutsideLeech)
 					and "Utility flasks (resistance, armour, evasion or quicksilver) cover most gaps. Flasks with 'used when' enchants need no keypress."
 					or "A life flask, a resistance or armour utility flask and a quicksilver flask cover most gaps. Flasks with 'used when' enchants need no keypress."
-				add(emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of %d flask slots empty", emptyFlasks, usableFlasks), fix)
+				add("flasks.empty", emptyFlasks >= 3 and "medium" or "low", "flasks", string.format("%d of %d flask slots empty", emptyFlasks, usableFlasks), fix)
 			end
 		end
 		local major = (input.pantheonMajorGod and input.pantheonMajorGod ~= "None") and input.pantheonMajorGod or build.pantheonMajorGod
 		local minor = (input.pantheonMinorGod and input.pantheonMinorGod ~= "None") and input.pantheonMinorGod or build.pantheonMinorGod
 		if s.characterLevel >= 60 and (major == nil or major == "None") and (minor == nil or minor == "None") then
-			add("low", "pantheon", "no pantheon gods chosen",
+			add("pantheon", "low", "pantheon", "no pantheon gods chosen",
 				"Pantheon powers are free defences unlocked in the campaign; set them on the Config tab so the calculation includes them.")
 		end
 	end
 
 	if IS_POE2 then
 		if s.spiritUnreserved < 0 then
-			add("high", "spirit",
+			add("spirit.over", "high", "spirit",
 				string.format("spirit is over-reserved by %d (%d reserved of %d)", -s.spiritUnreserved, s.spiritReserved, s.spirit),
 				"Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
 		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond then
 			-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.
-			add(s.spiritReserved == 0 and "medium" or "low", "spirit",
+			add("spirit.unused", s.spiritReserved == 0 and "medium" or "low", "spirit",
 				string.format("%d of %d spirit unreserved", s.spiritUnreserved, s.spirit),
 				"Spirit is only useful when spent. A herald reserves 30; meta gems reserve more.")
 		end
 		if s.characterLevel >= 15 and s.charmLimit > 0 and s.emptyCharms > 0 and not keys.emptyCharmScaling then
-			add("medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
+			add("charms.empty", "medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
 				"Charms trigger automatically and are the cheapest answer to a specific ailment. Unique charms add a large rider on top.")
 		end
 		if s.charmsEquipped > s.charmLimit then
 			local fix = keys.charmLimitOverrideZero
 				and "Oasis sets your charm limit to 0, so equipped charms do nothing."
 				or "The extra charms do nothing. Charm slots are a belt property; a Heavy Belt base can carry up to 3."
-			add("low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
+			add("charms.over", "low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
 		end
 	end
 
@@ -15338,20 +16348,20 @@ M.sanity_check = function()
 	local wardPool = IS_POE2 and (o.RunicWard or 0) or (o.Ward or 0)
 	if s.characterLevel >= 30 and lifePool < 500 and esPool < 500 and momPool < 500 and wardPool < 500 then
 		if keys.chaosImmune then
-			add("high", "survivability", string.format("energy shield %.0f at level %d (Chaos Inoculation)", s.energyShield, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("energy shield %.0f at level %d (Chaos Inoculation)", s.energyShield, s.characterLevel),
 				"Chaos Inoculation sets maximum life to 1, so energy shield is your entire hit pool.")
 		elseif not IS_POE2 and keys.esProtectsMana and keys.manaFirst == 0 and s.energyShield >= 500 then
-			add("high", "survivability", string.format("life %.0f at level %d (Eldritch Battery moves energy shield to mana)", s.life, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("life %.0f at level %d (Eldritch Battery moves energy shield to mana)", s.life, s.characterLevel),
 				"Without Mind Over Matter, energy shield under Eldritch Battery does not protect life against hits.")
 		else
-			add("high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
+			add("pool.low", "high", "survivability", string.format("life %.0f and energy shield %.0f at level %d", s.life, s.energyShield, s.characterLevel),
 				"Defensive pools are very low for this level.")
 		end
 	end
 
 	if not IS_POE2 and env and env.skillsUsed and (env.skillsUsed["Righteous Fire"] or env.skillsUsed["Righteous Fire of Arcane Devotion"]) then
 		if keys.chaosImmune then
-			add("high", "survivability", "Righteous Fire cannot run with Chaos Inoculation",
+			add("rf.ci", "high", "survivability", "Righteous Fire cannot run with Chaos Inoculation",
 				"Righteous Fire shuts off at 1 life. Drop Chaos Inoculation or swap Righteous Fire.")
 		elseif (o.FireBuildDegen or 0) > 0 and not keys.noLifeRecoveryOutsideLeech and not keys.dissolution and not keys.agnostic then
 			local net
@@ -15363,7 +16373,7 @@ M.sanity_check = function()
 				net = o.NetLifeRegen or 0
 			end
 			if net < -1 then
-				add(net < -100 and "high" or "medium", "survivability",
+				add("rf.degen", net < -100 and "high" or "medium", "survivability",
 					string.format("Righteous Fire outburns recovery (net %.0f/s)", net),
 					"Raise maximum fire resistance, add life or energy shield regeneration, or enable active recovery buffs on the Config tab.")
 			end
@@ -15395,14 +16405,14 @@ M.sanity_check = function()
 		end
 		if not mainTeleport then
 			if untickedQuicksilver then
-				add("low", "movement", string.format("movement speed is %+.0f%% (Quicksilver Flask not active in PoB)", (s.movementSpeedMod - 1) * 100),
+				add("movement", "low", "movement", string.format("movement speed is %+.0f%% (Quicksilver Flask not active in PoB)", (s.movementSpeedMod - 1) * 100),
 					"Toggle your Quicksilver Flask active on the Items tab to include its movement speed, or add movement speed on boots.")
 			elseif kaomsRoots or hasTravel then
-				add("low", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+				add("movement", "low", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
 					kaomsRoots and "Kaom's Roots carries no movement speed by design; rely on travel skills or a Quicksilver Flask."
 						or "Your travel skill covers movement, though boots movement speed still speeds up dodging and Shield Charge.")
 			else
-				add("medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
+				add("movement", "medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
 					IS_POE2 and "57 of 63 published builds carry movement speed on boots, usually 20-35%. It shortens the campaign and is a primary avoidance layer."
 						or "317 of 327 ladder characters in our PoE1 corpus have at least +15% and 302 at least +30%, counting their flasks as active as PoB does. It shortens the campaign and is a primary avoidance layer.")
 			end
@@ -15415,7 +16425,7 @@ M.sanity_check = function()
 		local r = s.requirements[attr]
 		if r and r.from ~= null then bindingSources[tostring(r.from)] = true end
 		if r and not r.met then
-			add("high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
+			add("req." .. attr, "high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
 				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
 		end
 	end
@@ -15432,14 +16442,14 @@ M.sanity_check = function()
 			else
 				what = string.format("%s %s %d (group %d)", tostring(ov.kind), tostring(ov.name), ov.gemLevel or 0, ov.group or 0)
 			end
-			add("high", "requirements",
+			add("req.level:" .. tostring(ov.kind) .. ":" .. tostring(ov.name), "high", "requirements",
 				string.format("character level %d needed, the build is level %d (from %s)", ov.need, s.characterLevel, what),
 				"Replace with an item or gem obtainable at this level (list_gems, list_valid_supports, list_bases), run set_gem_levels, or call set_level if planned for a higher level.")
 		end
 	else
 		local lr = s.requirements.level
 		if lr and not lr.met then
-			add("high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
+			add("req.level", "high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
 				"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
 		end
 	end
@@ -15462,7 +16472,7 @@ M.sanity_check = function()
 		end
 	end
 	if #deadLines > 0 then
-		add("low", "gear", string.format("%d affix(es) spent on reduced attribute requirements: %s", #deadLines, table.concat(deadLines, "; ")),
+		add("gear.reduced-req", "low", "gear", string.format("%d affix(es) spent on reduced attribute requirements: %s", #deadLines, table.concat(deadLines, "; ")),
 			"Usually a dead affix: the same suffix slot could carry resistance, life or an attribute, which meets the requirement and adds something. Keep it only when the item is otherwise the best available and nothing else would meet the requirement.")
 	end
 
@@ -15479,7 +16489,7 @@ M.sanity_check = function()
 		end
 	end
 	if #gemErrors > 0 then
-		add("high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
+		add("gems.errors", "high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
 			"PoB sets these for a gem name it does not recognise, or a support where an active skill is needed. Fix the name, or replace the gem.")
 	end
 
@@ -15488,9 +16498,36 @@ M.sanity_check = function()
 		if order[a.severity] ~= order[b.severity] then return order[a.severity] < order[b.severity] end
 		return a.area < b.area
 	end)
-	local counts = { high = 0, medium = 0, low = 0 }
-	for _, f in ipairs(findings) do counts[f.severity] = counts[f.severity] + 1 end
-	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low }
+	local ignoredAt = M._health.state()
+	local counts, ignored = { high = 0, medium = 0, low = 0 }, 0
+	for _, f in ipairs(findings) do
+		local at = ignoredAt[f.id]
+		f.ignored = at ~= nil and M._health.RANK[at] >= M._health.RANK[f.severity]
+		if f.ignored then ignored = ignored + 1 else counts[f.severity] = counts[f.severity] + 1 end
+	end
+	return { findings = findings, high = counts.high, medium = counts.medium, low = counts.low, ignored = ignored }
+end
+
+function M._health.set(p, severity)
+	ensureBuild()
+	local id = p and p.id
+	if type(id) ~= "string" or id == "" then error("finding id required", 0) end
+	M._health.state()[id] = severity
+	M._health.state()
+	M._health.rev = M._health.rev + 1
+	build.modFlag = true
+	frame()
+	return M.sanity_check()
+end
+
+M.ignore_finding = function(p)
+	local severity = p and p.severity
+	if not M._health.RANK[severity] then error("severity must be high, medium or low", 0) end
+	return M._health.set(p, severity)
+end
+
+M.restore_finding = function(p)
+	return M._health.set(p, nil)
 end
 
 M.stage_limits = function(p)

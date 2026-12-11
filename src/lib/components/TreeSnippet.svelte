@@ -97,7 +97,7 @@
           reach = r.ow * (M.poe1 ? 1.33 : 1);
         } else if (reach <= 0) continue;
         if (!near(n.x, n.y, reach)) continue;
-        ctx.globalAlpha = o?.effect || lit(n.id) ? 1 : 0.15;
+        ctx.globalAlpha = (o?.effect && o.effect !== n.effect) || lit(n.id) ? 1 : 0.15;
         A.draw(ctx, effect, tx(n.x), ty(n.y), reach * k, reach * k);
       }
       ctx.globalAlpha = 1;

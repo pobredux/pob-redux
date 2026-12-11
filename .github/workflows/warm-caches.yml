@@ -1,0 +1,97 @@
+name: warm caches
+
+# A tag cannot restore caches another tag saved, so this saves the release builds' caches on main for the next tag.
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  push:
+    branches: [main]
+    paths: [Cargo.lock]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-caches
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read pinned PoB commits
+        id: pin
+        shell: bash
+        run: |
+          pin() { awk -v s="[$1]" '$0 == s {f=1; next} /^\[/ {f=0} f && /^commit/' pob-sync.toml | cut -d'"' -f2; }
+          echo "commit=$(pin poe2)" >> "$GITHUB_OUTPUT"
+          echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache vendored Path of Building
+        id: pob
+        uses: actions/cache@v6
+        with:
+          path: |
+            src-tauri/resources/pob
+            src-tauri/resources/pob1
+            src-tauri/resources/pob1-data
+          key: pob-${{ runner.os }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.commit1 }}-${{ hashFiles('crates/pob-sync/**/*.rs', 'crates/pob-sync/Cargo.toml', 'pob-sync.toml', 'patches/**', 'trees/**') }}
+
+      - name: Checkout PathOfBuilding-PoE2
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding-PoE2
+          ref: ${{ steps.pin.outputs.commit }}
+          path: upstream/PathOfBuilding-PoE2
+
+      - name: Checkout PathOfBuilding (PoE1)
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding
+          ref: ${{ steps.pin.outputs.commit1 }}
+          path: upstream/PathOfBuilding
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Cache bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+      - uses: dtolnay/rust-toolchain@stable
+      # Inputs must match release.yml and windows.yml, or the cache key differs.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          shared-key: pob-redux-${{ runner.arch }}
+          env-vars: ${{ runner.os == 'Windows' && 'ImageVersion' || '' }}
+          cache-on-failure: true
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev
+
+      - run: bun install --frozen-lockfile
+
+      - name: Vendor Path of Building
+        if: steps.pob.outputs.cache-hit != 'true'
+        run: |
+          cargo run -p pob-sync -- --source upstream/PathOfBuilding-PoE2
+          cargo run -p pob-sync -- --game poe1 --source upstream/PathOfBuilding
+
+      # Only bundling needs the updater signing key, and bundles add nothing to the cache.
+      - name: Build the app
+        run: bun run tauri build --no-bundle

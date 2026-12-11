@@ -38,6 +38,8 @@
     if (!a.installed) return { text: m.assistant_status_missing(), tone: "bad" };
     if (a.error) return { text: m.assistant_status_broken(), tone: "bad" };
     if (a.signed_in === false) return { text: m.assistant_status_signed_out(), tone: "warn" };
+    if (a.signed_in && a.account === "ANTHROPIC_API_KEY") return { text: m.assistant_status_api_key_env(), tone: "warn" };
+    if (a.signed_in && a.api_key) return { text: m.assistant_status_api_key(), tone: "warn" };
     if (a.signed_in) return { text: a.account ? m.assistant_status_signed_in({ account: a.account }) : m.assistant_status_signed_in_plain(), tone: "ok" };
     return { text: m.assistant_status_installed(), tone: "ok" };
   }
@@ -232,7 +234,7 @@
               </span>
               <div class="acts">
                 {#if p.login}
-                  <button class={["btn", "sm", { ghost: p.agent.signed_in !== false }]} onclick={() => terminal(p, "login")}>{p.agent.signed_in ? m.assistant_sign_in_again() : m.assistant_sign_in()}</button>
+                  <button class={["btn", "sm", { ghost: p.agent.signed_in !== false && !p.agent.api_key }]} onclick={() => terminal(p, "login")}>{p.agent.api_key ? m.assistant_sign_in_plan() : p.agent.signed_in ? m.assistant_sign_in_again() : m.assistant_sign_in()}</button>
                 {/if}
               </div>
             </div>
@@ -531,7 +533,7 @@
   }
   @container panes (max-width: 720px) {
     .panes {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .list {
       border-right: 0;
@@ -563,9 +565,10 @@
   }
   .acts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    flex: none;
+    max-width: 100%;
   }
   .cmdrow {
     display: flex;
@@ -610,6 +613,7 @@
   }
   .mrow {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 6px 12px;

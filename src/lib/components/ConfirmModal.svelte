@@ -9,6 +9,18 @@
   $effect(() => {
     if (c) cancelEl?.focus();
   });
+
+  let left = $state(0);
+  $effect(() => {
+    if (!c?.timeout) return;
+    const asked = c;
+    left = asked.timeout!;
+    const timer = setInterval(() => {
+      left -= 1;
+      if (left <= 0 && confirm.current === asked) confirm.answer(false);
+    }, 1000);
+    return () => clearInterval(timer);
+  });
 </script>
 
 {#if c}
@@ -25,7 +37,10 @@
       }}
     >
       <div class="mhead"><span class="label">{c.title}</span></div>
-      <div class="body">{c.message}</div>
+      <div class="body">
+        {c.message}
+        {#if c.timeout && c.countdown}<p class="count num">{c.countdown(left)}</p>{/if}
+      </div>
       <div class="foot">
         <button class="btn sm ghost" bind:this={cancelEl} onclick={() => confirm.answer(false)}>{c.cancel ?? m.common_cancel()}</button>
         <button class="btn sm primary" onclick={() => confirm.answer(true)}>{c.ok ?? m.confirm_ok()}</button>
@@ -61,6 +76,10 @@
     font-size: var(--fs-sm);
     color: var(--fg-1);
     line-height: 1.45;
+  }
+  .count {
+    margin: 8px 0 0;
+    color: var(--fg-2);
   }
   .foot {
     display: flex;

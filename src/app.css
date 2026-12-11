@@ -677,6 +677,56 @@ html:lang(ko) .dim {
   scrollbar-width: none;
 }
 
+/* more-left and more-right come from the sideHint attachment in src/lib/side-hint.ts. */
+.side-hint {
+  position: relative;
+}
+.side-hint::before,
+.side-hint::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+.side-hint::before {
+  left: 0;
+  background: linear-gradient(to left, transparent, var(--side-fade-bg, var(--bg-0)) 85%);
+}
+.side-hint::after {
+  right: 0;
+  background: linear-gradient(to right, transparent, var(--side-fade-bg, var(--bg-0)) 85%);
+}
+.side-hint.more-left::before,
+.side-hint.more-right::after {
+  opacity: 1;
+}
+
+/* Chromium ignores ::-webkit-scrollbar while scrollbar-width is set, so the global none is undone here. */
+.hscroll {
+  scrollbar-width: auto;
+}
+.hscroll::-webkit-scrollbar {
+  width: 0;
+  height: 10px;
+}
+.hscroll::-webkit-scrollbar-track,
+.hscroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.hscroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: padding-box var(--line-2);
+}
+.hscroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fg-3);
+}
+
 /* --scroll-more and --scroll-fade-bg come from the scrollHint attachment in src/lib/scroll-hint.ts. */
 .scroll-hint::after {
   content: "";

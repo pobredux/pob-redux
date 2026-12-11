@@ -6,6 +6,7 @@ import { mcp } from "$lib/state/mcp.svelte";
 import { chat } from "$lib/state/chat.svelte";
 import { appUpdate } from "$lib/state/update.svelte";
 import { game, type Game } from "$lib/state/game.svelte";
+import { plugins } from "$lib/state/plugins.svelte";
 import { links } from "$lib/state/links.svelte";
 import { ui } from "$lib/state/ui.svelte";
 import { SHARED_ITEMS_KEY } from "$lib/shared-items";
@@ -31,11 +32,12 @@ class AppStore {
     this.paths = await appPaths().catch(() => this.paths);
   }
 
-  async boot() {
+  async boot(stay = false) {
     clearTimeout(this.timer);
     this.status = null;
     this.ready = false;
     await game.init().catch(() => {});
+    await plugins.init().catch(() => {});
     const st = await new Promise<EngineStatus>((resolve) => {
       const poll = async () => {
         let s: EngineStatus;
@@ -98,7 +100,7 @@ class AppStore {
     this.welcome = opened
       ? null
       : { firstRun: game.firstRun || !!this.welcome?.firstRun, generation: build.info?.generation };
-    build.view = ((first && this.paths?.initial_view) as typeof build.view) || (opened ? "overview" : "import");
+    build.view = stay ? "import" : ((first && this.paths?.initial_view) as typeof build.view) || (opened ? "overview" : "import");
     this.ready = true;
     if (first) {
       if (this.paths?.chat_allow) chat.allowWrites = true;

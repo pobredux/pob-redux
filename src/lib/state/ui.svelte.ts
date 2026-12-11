@@ -2,6 +2,9 @@ import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
+import { renamedView } from "$lib/layout";
+import type { ToolTab } from "$lib/state/tools.svelte";
+import { defaultAttrKeys, parseAttrKeys, withAttrKey, type Attribute, type AttrKeys } from "$lib/tree/attr-keys";
 
 const KEY = "pob-redux:ui";
 /** Must match the window's minimum size in tauri.conf.json. */
@@ -9,13 +12,16 @@ const LAYOUT_MIN_W = 1100;
 const LAYOUT_MIN_H = 680;
 
 export type Dock = "top" | "bottom";
+export const TREE_UNALLOC = ["show", "fade", "hide"] as const;
+export type TreeUnalloc = (typeof TREE_UNALLOC)[number];
 /** Something the command palette asked a view to show; the view clears it once shown. */
 export type Jump =
   | { view: "tree"; node: number; name: string }
   | { view: "items"; item: number }
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
-  | { view: "calcs"; label: string };
+  | { view: "calcs"; label: string }
+  | { view: "tools"; tool: ToolTab; regex?: string };
 export const THEMES = ["system", "dark", "light", "wraeclast", "abyss", "breach", "ritual", "delirium", "ezomyr", "harvest", "wildwood", "kingsmarch"] as const;
 export type Theme = (typeof THEMES)[number];
 export const SCALE_MIN = 0.75;
@@ -40,7 +46,14 @@ class UiStore {
   treeStatDiff = $state(true);
   treeAscCentre = $state(true);
   treeGpu = $state(true);
+  treeUnalloc = $state<TreeUnalloc>("show");
+  treeAttrKeys = $state<AttrKeys>(defaultAttrKeys());
+  gemValidOnly = $state(true);
   tabIcons = $state(false);
+  customLayout = $state(false);
+  snapDividers = $state(true);
+  /** Tabs left out of the tab bar when custom layout is off. */
+  hiddenTabs = $state<string[]>([]);
   squirePreview = $state(false);
   mercenaryPreview = $state(false);
   startEmpty = $state(false);
@@ -94,7 +107,13 @@ class UiStore {
       if (typeof saved.treeStatDiff === "boolean") this.treeStatDiff = saved.treeStatDiff;
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
+      if ((TREE_UNALLOC as readonly string[]).includes(saved.treeUnalloc)) this.treeUnalloc = saved.treeUnalloc;
+      this.treeAttrKeys = parseAttrKeys(saved.treeAttrKeys) ?? defaultAttrKeys();
+      if (typeof saved.gemValidOnly === "boolean") this.gemValidOnly = saved.gemValidOnly;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
+      if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
+      if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
+      if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.map(renamedView).filter((v: unknown): v is string => typeof v === "string");
       if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
       if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
@@ -139,6 +158,26 @@ class UiStore {
     this.save();
   }
 
+  setTreeUnalloc(mode: TreeUnalloc) {
+    this.treeUnalloc = mode;
+    this.save();
+  }
+
+  setTreeAttrKey(attr: Attribute, slot: 0 | 1, key: string | null) {
+    this.treeAttrKeys = withAttrKey(this.treeAttrKeys, attr, slot, key);
+    this.save();
+  }
+
+  resetTreeAttrKeys() {
+    this.treeAttrKeys = defaultAttrKeys();
+    this.save();
+  }
+
+  setGemValidOnly(on: boolean) {
+    this.gemValidOnly = on;
+    this.save();
+  }
+
   setTreeAscCentre(centre: boolean) {
     this.treeAscCentre = centre;
     this.save();
@@ -151,6 +190,27 @@ class UiStore {
 
   setTabIcons(always: boolean) {
     this.tabIcons = always;
+    this.save();
+  }
+
+  setCustomLayout(on: boolean) {
+    this.customLayout = on;
+    this.save();
+  }
+
+  setSnapDividers(on: boolean) {
+    this.snapDividers = on;
+    this.save();
+  }
+
+  setTabHidden(id: string, hidden: boolean) {
+    const rest = this.hiddenTabs.filter((t) => t !== id);
+    this.hiddenTabs = hidden ? [...rest, id] : rest;
+    this.save();
+  }
+
+  showAllTabs() {
+    this.hiddenTabs = [];
     this.save();
   }
 
@@ -281,7 +341,13 @@ class UiStore {
           treeStatDiff: this.treeStatDiff,
           treeAscCentre: this.treeAscCentre,
           treeGpu: this.treeGpu,
+          treeUnalloc: this.treeUnalloc,
+          treeAttrKeys: this.treeAttrKeys,
+          gemValidOnly: this.gemValidOnly,
           tabIcons: this.tabIcons,
+          customLayout: this.customLayout,
+          snapDividers: this.snapDividers,
+          hiddenTabs: this.hiddenTabs,
           squirePreview: this.squirePreview,
           mercenaryPreview: this.mercenaryPreview,
           startEmpty: this.startEmpty,

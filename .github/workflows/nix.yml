@@ -1,0 +1,147 @@
+name: nix
+
+# Runs on publish, not on the tag: a draft release's .deb URLs do not resolve.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Published release tag to package, e.g. v0.8.21"
+        required: true
+      dry_run:
+        description: "Build and test the flake without pushing the nix branch"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Flake
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          ver="${TAG#v}"
+          if [[ ! "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::unexpected tag '$TAG'"
+            exit 1
+          fi
+          mkdir flake
+          cp packaging/nix/flake.nix packaging/nix/package.nix packaging/nix/README.md flake/
+          debs='{}'
+          for pair in x86_64-linux:amd64 aarch64-linux:arm64; do
+            system="${pair%%:*}"
+            arch="${pair#*:}"
+            url="https://github.com/$GITHUB_REPOSITORY/releases/download/v$ver/PoB.Redux_${ver}_${arch}.deb"
+            hash=$(nix store prefetch-file --json "$url" | jq -r .hash)
+            debs=$(jq -c --arg s "$system" --arg u "$url" --arg h "$hash" '. + {($s): {url: $u, hash: $h}}' <<< "$debs")
+          done
+          jq -n --arg v "$ver" --argjson d "$debs" '{version: $v, debs: $d}' > flake/release.json
+          cat flake/release.json
+          nix flake lock "path:$PWD/flake"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: flake
+          path: flake/
+          include-hidden-files: true
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            system: x86_64-linux
+          - os: ubuntu-24.04-arm
+            system: aarch64-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: flake
+          path: flake
+
+      - name: Build
+        run: nix build "path:$PWD/flake#packages.${{ matrix.system }}.default" -L
+
+      - name: Smoke test
+        run: |
+          nix shell --inputs-from "path:$PWD/flake" nixpkgs#xvfb-run nixpkgs#xdotool nixpkgs#imagemagick --command \
+            xvfb-run -a -s "-screen 0 1600x1000x24" bash scripts/smoke-appimage.sh result/bin/pob-redux smoke-${{ matrix.system }}.png
+
+      - name: Upload the smoke screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-${{ matrix.system }}
+          path: |
+            smoke-${{ matrix.system }}.png
+            smoke-app.log
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: flake
+          path: flake
+
+      - name: Push the nix branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          ver=$(jq -r .version flake/release.json)
+          if git ls-remote --exit-code --heads origin nix >/dev/null; then
+            git fetch origin nix
+            git switch -c nix origin/nix
+          else
+            git switch --orphan nix
+          fi
+          git rm -rq --ignore-unmatch .
+          git clean -fdq -e flake
+          cp -a flake/. .
+          rm -rf flake
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The nix branch already has pob-redux $ver"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "pob-redux $ver"
+          git push origin nix

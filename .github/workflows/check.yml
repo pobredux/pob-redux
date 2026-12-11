@@ -20,6 +20,8 @@ jobs:
     env:
       # Secrets cannot appear in `if:`; pull requests from forks get none.
       HAS_CORPUS: ${{ secrets.CORPUS_DEPLOY_KEY != '' }}
+      # Debug info is most of target/, which the Rust cache restores and saves on every run.
+      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - uses: actions/checkout@v7
 

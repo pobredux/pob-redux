@@ -420,7 +420,9 @@ end
 local function registerAddedTrees()
 	local added = { }
 	local listFunc = loadfile("TreeData/versions.lua")
-	for _, name in ipairs(listFunc and listFunc() or { }) do
+	local list = listFunc and listFunc() or { }
+	local previews = list.preview or { }
+	for _, name in ipairs(list) do
 		local major, minor, variant = name:match("^(%d+)_(%d+)(.*)$")
 		if major and not treeVersions[name] then
 			table.insert(added, { name = name, major = tonumber(major), minor = tonumber(minor), variant = variant })
@@ -450,7 +452,20 @@ local function registerAddedTrees()
 		treeVersions[tree.name] = entry
 		table.insert(treeVersionList, tree.name)
 	end
-	latestTreeVersion = treeVersionList[#treeVersionList]
+	-- A tree stays a preview while trees/<game>/<version>/preview.json exists, even once upstream lists it.
+	for name in pairs(previews) do
+		local entry = treeVersions[name]
+		if entry and not entry.preview then
+			entry.preview = true
+			entry.display = entry.display .. " (preview)"
+		end
+	end
+	for i = #treeVersionList, 1, -1 do
+		if not treeVersions[treeVersionList[i]].preview then
+			latestTreeVersion = treeVersionList[i]
+			break
+		end
+	end
 end
 
 function LoadModule(name, ...)
@@ -546,13 +561,13 @@ function __pob_boot()
 	local frameFuncs = launch.main.onFrameFuncs
 	local loadItems = frameFuncs.LoadItems
 	frameFuncs.LoadItems = nil
+	-- Nothing is drawn headless, yet the tree viewer would lay out every node on each refresh.
+	if not common.classes.PassiveTreeView then
+		LoadModule("Classes/PassiveTreeView")
+	end
+	common.classes.PassiveTreeView.Draw = function() end
 	runCallback("OnFrame")
 	frameFuncs.LoadItems = loadItems
-	-- Nothing is drawn headless, yet the tree viewer would lay out every node on each refresh.
-	local treeView = common.classes.PassiveTreeView
-	if treeView then
-		treeView.Draw = function() end
-	end
 	if launch.promptMsg then
 		error("PoB startup failed: " .. tostring(launch.promptMsg), 0)
 	end

@@ -22,6 +22,7 @@
   import { game, GAME_LABEL } from "$lib/state/game.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
   import CardHead from "$lib/components/CardHead.svelte";
+  import GameSwitch from "$lib/components/GameSwitch.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
   import { scrollHint } from "$lib/scroll-hint";
@@ -683,6 +684,7 @@
 </div>
 
 <nav class="rail scroll-hint" aria-label={m.builds_community()} {@attach scrollHint}>
+  <div class="rsec"><GameSwitch /></div>
   <section class="rsec" aria-label={m.builds_community()}>
     <div class="rhead"><span class="label">{m.builds_community()}</span></div>
     <button class="nav" class:on={community.view === "browse"} aria-current={community.view === "browse" ? "true" : undefined} onclick={() => pickView("browse")}>

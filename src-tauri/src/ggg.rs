@@ -449,12 +449,22 @@ fn realm_path(game: Game, realm: &str) -> Result<&'static str, String> {
     }
 }
 
+fn live_characters(characters: Vec<Value>) -> Vec<Value> {
+    characters.into_iter().filter(|c| c.get("deleted").and_then(Value::as_bool) != Some(true)).collect()
+}
+
 async fn characters(app: &AppHandle, state: &GggState, game: Game, realm: &str) -> Result<Vec<Value>, String> {
     let realm = realm_path(game, realm)?;
     let mut reply = api_get(app, state, &format!("list{realm}"), &format!("/character{realm}")).await?;
     match reply.get_mut("characters").map(Value::take) {
-        Some(Value::Array(characters)) if characters.is_empty() => Err("That account has no characters to import.".into()),
-        Some(Value::Array(characters)) => Ok(characters),
+        Some(Value::Array(characters)) => {
+            let characters = live_characters(characters);
+            if characters.is_empty() {
+                Err("That account has no characters to import.".into())
+            } else {
+                Ok(characters)
+            }
+        }
         _ => Err("pathofexile.com sent a character list this app could not read".into()),
     }
 }
@@ -562,6 +572,17 @@ mod tests {
 
     fn headers(pairs: &[(&'static str, &'static str)]) -> HeaderMap {
         pairs.iter().map(|(k, v)| (reqwest::header::HeaderName::from_static(k), reqwest::header::HeaderValue::from_static(v))).collect()
+    }
+
+    #[test]
+    fn deleted_characters_are_dropped() {
+        let list = vec![
+            serde_json::json!({ "name": "Foo", "league": "Standard", "deleted": true }),
+            serde_json::json!({ "name": "Foo", "league": "Standard", "current": true }),
+            serde_json::json!({ "name": "Bar", "league": "Standard" }),
+        ];
+        let names: Vec<_> = live_characters(list).iter().map(|c| c["name"].as_str().unwrap().to_string()).collect();
+        assert_eq!(names, ["Foo", "Bar"]);
     }
 
     #[test]

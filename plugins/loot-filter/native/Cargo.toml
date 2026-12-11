@@ -1,0 +1,17 @@
+[package]
+name = "pobredux-plugin-loot-filter"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Customise and save pinned NeverSink filters for Path of Exile 2."
+
+[dependencies]
+pobredux-plugin-api = { path = "../../../crates/pobredux-plugin-api" }
+serde.workspace = true
+serde_json.workspace = true
+regex = "1"
+sha2 = "0.11"
+
+[lints]
+workspace = true

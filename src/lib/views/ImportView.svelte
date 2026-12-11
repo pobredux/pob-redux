@@ -8,9 +8,11 @@
   import {
     engine,
     listBuilds,
+    indexBuilds,
     setBuildsDir,
     listBuildFolders,
     renameBuild,
+    duplicateBuild,
     moveBuild,
     deleteBuild,
     createBuildFolder,
@@ -33,7 +35,12 @@
     type ShareSite,
     type AppPaths,
     type PlannerMode,
+    type PlannerRow,
+    type PlannerSetRef,
+    type PlannerVariants,
+    type GameBuildImportResult,
     type BuildEntry,
+    type BuildDetail,
     type GameBuildList,
     type MobalyticsBuild,
     type MobalyticsVariant,
@@ -44,8 +51,8 @@
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
-  import { planner, AUTHOR_KEY } from "$lib/state/planner.svelte";
-  import { game, GAME_LABEL, type Game } from "$lib/state/game.svelte";
+  import { planner, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
+  import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -53,6 +60,7 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
+  import GameSwitch from "$lib/components/GameSwitch.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
@@ -70,6 +78,7 @@
 
   let code = $state("");
   let builds = $state<BuildEntry[]>([]);
+  let details = $state.raw<Record<string, BuildDetail>>({});
   let folders = $state<string[]>([]);
   let filter = $state("");
   let filterEl = $state<HTMLInputElement>();
@@ -144,7 +153,38 @@
     railWidth = RAIL_WIDTH;
     saveRail();
   }
-  let sort = $state<"modified" | "name" | "level" | "class">("modified");
+  type SortKey = "name" | "skill" | "level" | "folder" | "opened" | "modified";
+  type SortRow = Record<SortKey, string | number | null> & { name: string; modified: number };
+  const SORT_KEY = "pob-redux:builds-sort";
+  const SORT_DESC: Record<SortKey, boolean> = { name: false, skill: false, level: true, folder: false, opened: true, modified: true };
+  let sort = $state<{ key: SortKey; desc: boolean }>({ key: "modified", desc: true });
+  try {
+    const saved = JSON.parse(localStorage.getItem(SORT_KEY) ?? "null");
+    if (saved && saved.key in SORT_DESC) sort = { key: saved.key, desc: !!saved.desc };
+  } catch {}
+  function sortBy(key: SortKey) {
+    sort = { key, desc: sort.key === key ? !sort.desc : SORT_DESC[key] };
+    try {
+      localStorage.setItem(SORT_KEY, JSON.stringify(sort));
+    } catch {}
+  }
+  function ordered<T>(rows: T[], of: (row: T) => SortRow): T[] {
+    const { key, desc } = sort;
+    return rows
+      .map((row) => ({ row, v: of(row) }))
+      .sort((x, y) => {
+        const a = x.v[key];
+        const b = y.v[key];
+        if (a === null || b === null) {
+          if (a !== b) return a === null ? 1 : -1;
+        } else {
+          const c = typeof a === "string" ? a.localeCompare(String(b), undefined, { sensitivity: "base" }) : a - Number(b);
+          if (c) return desc ? -c : c;
+        }
+        return x.v.name.localeCompare(y.v.name) || y.v.modified - x.v.modified;
+      })
+      .map((x) => x.row);
+  }
   let flash = $state<string | null>(null);
   let fetching = $state(false);
 
@@ -195,17 +235,40 @@
 
   // recent builds (paths, most recent first)
   const RECENT_KEY = "pob-redux:recent";
+  const OPENED_KEY = "pob-redux:opened";
+  const OPENED_MAX = 500;
   let recent = $state<string[]>([]);
+  let openedAt = $state.raw<Record<string, number>>({});
   try {
     recent = JSON.parse(localStorage.getItem(RECENT_KEY) ?? "[]");
   } catch {
     recent = [];
   }
-  function noteRecent(path: string) {
-    recent = [path, ...recent.filter((p) => p !== path)].slice(0, 8);
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPENED_KEY) ?? "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) openedAt = saved;
+  } catch {}
+  function saveRecent() {
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+      localStorage.setItem(OPENED_KEY, JSON.stringify(openedAt));
     } catch {}
+  }
+  function noteRecent(path: string) {
+    recent = [path, ...recent.filter((p) => p !== path)].slice(0, 8);
+    const newest = Object.entries({ ...openedAt, [path]: Date.now() }).sort((a, b) => b[1] - a[1]);
+    openedAt = Object.fromEntries(newest.slice(0, OPENED_MAX));
+    saveRecent();
+  }
+  function repathRecent(moved: Map<string, string>) {
+    recent = recent.map((p) => moved.get(p) ?? p);
+    openedAt = Object.fromEntries(Object.entries(openedAt).map(([p, t]) => [moved.get(p) ?? p, t]));
+    saveRecent();
+  }
+  function forgetRecent(path: string) {
+    recent = recent.filter((p) => p !== path);
+    openedAt = Object.fromEntries(Object.entries(openedAt).filter(([p]) => p !== path));
+    saveRecent();
   }
 
   let autosave = $derived.by(() => {
@@ -233,7 +296,6 @@
   const artVersion = $derived(build.tree?.treeVersion ?? build.meta?.latestTreeVersion ?? null);
 
   const welcome = $derived(app.welcome && build.info?.generation === app.welcome.generation ? app.welcome : null);
-  const otherGame = $derived<Game>(game.isPoe2 ? "poe1" : "poe2");
 
   const classColour = $derived(classColours(build.classes));
   const buildColour = (cls: string | null | undefined, asc: string | null | undefined) =>
@@ -268,8 +330,34 @@
 
   let classFilter = $state("");
   let ascFilter = $state("");
-  const classOptions = $derived(build.classes.map((c) => c.name));
-  const ascOptions = $derived((classFilter ? build.classes.filter((c) => c.name === classFilter) : build.classes).flatMap((c) => c.ascendancies.map((a) => a.name)));
+  let skillFilter = $state("");
+  const skillOf = (b: BuildEntry) => details[b.path]?.main_skill ?? null;
+  const present = $derived.by(() => {
+    const cls = new Set<string>();
+    const asc = new Set<string>();
+    const skill = new Set<string>();
+    const add = (w: Who) => {
+      if (w.cls) cls.add(w.cls);
+      if (w.asc) asc.add(w.asc);
+    };
+    for (const b of builds) {
+      add(whoOf(b.class_name, b.ascend_class_name));
+      const main = skillOf(b);
+      if (main) skill.add(main);
+    }
+    for (const gb of gameBuilds?.builds ?? []) add(whoOf(null, gb.ascendancy));
+    for (const c of shownList?.rows ?? []) add(charWho(c));
+    return { cls, asc, skill };
+  });
+  const classOptions = $derived(build.classes.map((c) => c.name).filter((n) => present.cls.has(n) || n === classFilter));
+  const ascOptions = $derived(
+    (classFilter ? build.classes.filter((c) => c.name === classFilter) : build.classes)
+      .flatMap((c) => c.ascendancies.map((a) => a.name))
+      .filter((n) => present.asc.has(n) || n === ascFilter),
+  );
+  const skillOptions = $derived(
+    [...new Set([...present.skill, ...(skillFilter ? [skillFilter] : [])])].sort((a, b) => gameLocale.gem(a).localeCompare(gameLocale.gem(b))),
+  );
   function pickClass(name: string) {
     classFilter = name;
     if (ascFilter && ascendByKey.get(ascFilter)?.cls !== name) ascFilter = "";
@@ -279,27 +367,75 @@
     if (name) classFilter = ascendByKey.get(name)?.cls ?? classFilter;
   }
   const classOk = (w: Who) => (!classFilter || w.cls === classFilter) && (!ascFilter || w.asc === ascFilter);
-  const query = $derived(filter.trim().toLowerCase());
-  const filtering = $derived(!!(query || classFilter || ascFilter));
-  function clearFilters() {
-    filter = "";
+  const tokens = $derived(filter.toLowerCase().split(/\s+/).filter(Boolean));
+  const filtering = $derived(!!(tokens.length || classFilter || ascFilter || skillFilter));
+  function clearDropdowns() {
     classFilter = "";
     ascFilter = "";
+    skillFilter = "";
   }
+  function clearFilters() {
+    filter = "";
+    clearDropdowns();
+  }
+  const whoText = (w: Who) => [w.cls, w.asc, w.cls && gameLocale.className(w.cls), w.asc && gameLocale.className(w.asc)].filter(Boolean).join(" ");
+  const textHas = (text: string, level: number | null) => tokens.every((t) => text.includes(t) || (level !== null && String(level) === t));
+
+  type Hay = { shown: string; level: number | null; skills: string[]; uniques: string[]; notables: string[] };
+  const hays = $derived.by(() => {
+    const lower = (list: string[] | undefined) => (list ?? []).map((n) => n.toLowerCase());
+    const map = new Map<string, Hay>();
+    for (const b of builds) {
+      const d = details[b.path];
+      const main = d?.main_skill;
+      map.set(b.path, {
+        shown: `${b.folder}/${b.name} ${whoText(whoOf(b.class_name, b.ascend_class_name))} ${main ? `${main} ${gameLocale.gem(main)}` : ""}`.toLowerCase(),
+        level: b.level,
+        skills: lower(d?.skills.flatMap((n) => [n, gameLocale.gem(n)])),
+        uniques: lower(d?.uniques),
+        notables: lower(d?.notables),
+      });
+    }
+    return map;
+  });
+  type Hit = { kind: "skill" | "unique" | "notable"; name: string };
+  const HIT_LABEL: Record<Hit["kind"], () => string> = { skill: m.builds_hit_skill, unique: m.builds_hit_unique, notable: m.builds_hit_notable };
+  function deepHit(b: BuildEntry, h: Hay, t: string): Hit | null {
+    const d = details[b.path];
+    if (!d) return null;
+    const skill = h.skills.findIndex((n) => n.includes(t));
+    if (skill >= 0) return { kind: "skill", name: gameLocale.gem(d.skills[skill >> 1]) };
+    const unique = h.uniques.findIndex((n) => n.includes(t));
+    if (unique >= 0) return { kind: "unique", name: d.uniques[unique] };
+    const notable = h.notables.findIndex((n) => n.includes(t));
+    return notable >= 0 ? { kind: "notable", name: d.notables[notable] } : null;
+  }
+  const shownHas = (h: Hay, t: string) => h.shown.includes(t) || (h.level !== null && String(h.level) === t);
   function entryMatches(b: BuildEntry) {
-    const w = whoOf(b.class_name, b.ascend_class_name);
-    return classOk(w) && (!query || `${b.folder}/${b.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+    if (!classOk(whoOf(b.class_name, b.ascend_class_name)) || (skillFilter && skillOf(b) !== skillFilter)) return false;
+    const h = hays.get(b.path);
+    return !tokens.length || (!!h && tokens.every((t) => shownHas(h, t) || deepHit(b, h, t)));
+  }
+  function hitNote(b: BuildEntry): Hit | null {
+    const h = hays.get(b.path);
+    if (!h) return null;
+    const phrase = tokens.length > 1 && !h.shown.includes(tokens.join(" ")) ? deepHit(b, h, tokens.join(" ")) : null;
+    if (phrase) return phrase;
+    for (const t of tokens) {
+      if (!shownHas(h, t)) return deepHit(b, h, t);
+    }
+    return null;
   }
 
-  const visible = $derived.by(() => {
-    const cmp: Record<typeof sort, (a: BuildEntry, b: BuildEntry) => number> = {
-      modified: (a, b) => b.modified - a.modified,
-      name: (a, b) => a.name.localeCompare(b.name),
-      level: (a, b) => (b.level ?? 0) - (a.level ?? 0),
-      class: (a, b) => (a.class_name ?? "").localeCompare(b.class_name ?? "") || a.name.localeCompare(b.name),
-    };
-    return builds.filter(entryMatches).sort(cmp[sort]);
+  const buildSortRow = (b: BuildEntry): SortRow => ({
+    name: b.name,
+    skill: skillOf(b) && gameLocale.gem(skillOf(b)),
+    level: b.level,
+    folder: b.folder,
+    opened: openedAt[b.path] ?? null,
+    modified: b.modified,
   });
+  const visible = $derived(ordered(builds.filter(entryMatches), buildSortRow));
   const recentEntries = $derived(recent.map((p) => builds.find((b) => b.path === p)).filter((b): b is BuildEntry => !!b));
   const recentShown = $derived(recentEntries.filter(entryMatches));
   const folderList = $derived(["", ...[...folders].sort((a, b) => a.localeCompare(b))]);
@@ -308,6 +444,8 @@
     activeSource === "recent" ? recentShown : activeSource.startsWith("dir:") ? visible.filter((b) => b.folder === activeSource.slice(4)) : visible,
   );
   const showFolderCol = $derived(activeSource === "all" || activeSource === "recent");
+  const sortable = $derived(activeSource === "all" || activeSource.startsWith("dir:"));
+  const anyOpened = $derived(builds.some((b) => openedAt[b.path]));
   const rootName = $derived(paths?.builds_dir.split(/[\\/]/).filter(Boolean).pop() || m.import_top_level_group());
   const folderLabel = (f: string) => (f === "" ? rootName : f);
   const folderName = (f: string) => (f === "" ? rootName : f.slice(f.lastIndexOf("/") + 1));
@@ -364,7 +502,7 @@
   const plannerShown = $derived(
     (gameBuilds?.builds ?? []).filter((gb) => {
       const w = whoOf(null, gb.ascendancy);
-      return classOk(w) && (!query || `${gb.name} ${gb.author ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+      return classOk(w) && textHas(`${gb.name} ${gb.author ?? ""} ${whoText(w)}`.toLowerCase(), null);
     }),
   );
   const gameBuildGroups = $derived.by(() => {
@@ -393,19 +531,11 @@
   const allItems = $derived.by(() => {
     const items: Item[] = [
       ...visible.map((b) => ({ kind: "pob" as const, path: b.path, b })),
-      ...plannerShown.map((gb) => ({ kind: "planner" as const, path: gb.path, gb })),
+      ...(skillFilter ? [] : plannerShown).map((gb) => ({ kind: "planner" as const, path: gb.path, gb })),
     ];
-    const name = (i: Item) => (i.kind === "pob" ? i.b.name : i.gb.name);
-    const modified = (i: Item) => (i.kind === "pob" ? i.b.modified : i.gb.modified);
-    const level = (i: Item) => (i.kind === "pob" ? (i.b.level ?? 0) : 0);
-    const cls = (i: Item) => (i.kind === "pob" ? (i.b.class_name ?? "") : (whoOf(null, i.gb.ascendancy).cls ?? ""));
-    const cmp: Record<typeof sort, (a: Item, b: Item) => number> = {
-      modified: (a, b) => modified(b) - modified(a),
-      name: (a, b) => name(a).localeCompare(name(b)),
-      level: (a, b) => level(b) - level(a),
-      class: (a, b) => cls(a).localeCompare(cls(b)) || name(a).localeCompare(name(b)),
-    };
-    return items.sort(cmp[sort]);
+    return ordered(items, (i) =>
+      i.kind === "pob" ? buildSortRow(i.b) : { name: i.gb.name, skill: null, level: null, folder: null, opened: null, modified: i.gb.modified },
+    );
   });
   const sourceCount = $derived.by(() =>
     activeSource === "planner" ? plannerShown.length : activeSource === "all" ? allItems.length : charSource !== null ? leagueCharacters.length : listed.length,
@@ -443,7 +573,7 @@
   const selPlanner = $derived(selected ? (gameBuilds?.builds.find((g) => g.path === selected) ?? null) : null);
   const selCharacter = $derived.by(() => (selected?.startsWith("char:") ? (shownList?.rows.find((c) => `char:${c.key}` === selected) ?? null) : null));
   const panel = $derived(
-    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info ? "open" : "empty",
+    selCharacter ? "character" : selPlanner ? "planner" : selEntry && selEntry.path !== build.info?.file ? "file" : build.loaded && build.info && !build.blank ? "open" : "empty",
   );
 
   function startAct(b: BuildEntry, act: NonNullable<typeof panelAct>) {
@@ -533,10 +663,7 @@
         const now = builds.find((x) => x.folder === next + b.folder.slice(folder.length) && x.name === b.name);
         if (now) moved.set(b.path, now.path);
       }
-      recent = recent.map((p) => moved.get(p) ?? p);
-      try {
-        localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
-      } catch {}
+      repathRecent(moved);
       if (source.startsWith("dir:") && inFolder(source.slice(4), folder)) pickSource(`dir:${next}${source.slice(4 + folder.length)}`);
       if (selected && moved.has(selected)) selected = moved.get(selected)!;
       const open = build.info?.file;
@@ -572,9 +699,15 @@
     if (ok) await commitDeleteFolder(f);
   }
 
-  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry };
+  type CtxTarget = { kind: "folder"; path: string; where: "nav" | "list" } | { kind: "build"; b: BuildEntry } | { kind: "planner"; gb: GameBuild };
   let ctx = $state<({ x: number; y: number } & CtxTarget) | null>(null);
+  const ctxPath = (t: CtxTarget) => (t.kind === "build" ? t.b.path : t.kind === "planner" ? t.gb.path : null);
 
+  function showCtx(x: number, y: number, target: CtxTarget) {
+    const path = ctxPath(target);
+    if (path) select(path);
+    ctx = { x, y, ...target };
+  }
   function openCtx(e: MouseEvent, target: CtxTarget) {
     e.preventDefault();
     let { clientX: x, clientY: y } = e;
@@ -584,8 +717,17 @@
       x = r.left + 24;
       y = r.bottom;
     }
-    if (target.kind === "build") select(target.b.path);
-    ctx = { x, y, ...target };
+    showCtx(x, y, target);
+  }
+  // The menu closes itself on the press, so the click that follows must not open it again.
+  let moreHeld = false;
+  function holdMore(target: CtxTarget) {
+    moreHeld = !!ctx && ctxPath(ctx) === ctxPath(target);
+  }
+  function openMore(e: MouseEvent, target: CtxTarget) {
+    if (moreHeld) return;
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    showCtx(r.left, r.bottom + 2, target);
   }
 
   const ctxItems = $derived.by((): MenuItem[] => {
@@ -598,7 +740,17 @@
         { label: m.import_show_folder(), onclick: () => reveal(b.path) },
         { label: m.common_rename(), separator: true, onclick: () => startAct(b, "rename") },
         { label: m.import_move_title(), onclick: () => startAct(b, "move") },
-        { label: m.common_delete(), danger: true, onclick: () => startAct(b, "delete") },
+        { label: m.builds_duplicate(), onclick: () => void duplicate(b) },
+        { label: m.common_delete(), danger: true, separator: true, onclick: () => startAct(b, "delete") },
+      ];
+    }
+    if (c.kind === "planner") {
+      const gb = c.gb;
+      return [
+        { label: m.builds_open_planner(), disabled: build.busy > 0, onclick: () => void importGameBuildFile(gb.path, gb.name) },
+        { label: m.import_show_folder(), onclick: () => reveal(gb.path) },
+        { label: m.common_rename(), separator: true, title: m.import_gb_rename_title(), onclick: () => startGbEdit(gb, "name") },
+        { label: m.import_gb_author_title(), onclick: () => startGbEdit(gb, "author") },
       ];
     }
     const f = c.path;
@@ -628,8 +780,13 @@
     }
   }
 
+  let indexRun = 0;
   async function refresh() {
     builds = await listBuilds().catch(() => []);
+    const run = ++indexRun;
+    indexBuilds()
+      .then((d) => run === indexRun && (details = d))
+      .catch(() => {});
     folders = await listBuildFolders().catch(() => []);
     // The game's Build Planner is a PoE2 feature.
     gameBuilds = game.isPoe2 ? await listGameBuilds(plannerDir || undefined).catch(() => null) : null;
@@ -680,15 +837,24 @@
   }
 
   async function importGameBuildJson(json: string, name: string) {
+    await runGameImport(() => engine.importGameBuild(json, name));
+  }
+
+  async function importGameBuildsJson(files: { json: string; name: string }[], name?: string) {
+    await runGameImport(() => engine.importGameBuilds(files, name));
+  }
+
+  async function runGameImport(load: () => Promise<GameBuildImportResult>) {
     if (!(await build.confirmReplace())) return;
     try {
-      const r = await build.run(() => engine.importGameBuild(json, name));
+      const r = await build.run(load);
       if (r) {
         const issues = [...r.warnings, ...r.missingPassives.map((p) => m.import_gb_unknown_passive({ name: p })), ...r.missingSkills.map((s) => m.import_gb_unknown_gem({ name: s }))];
         const gear = r.gearItems > 0 ? m.import_gb_gear({ count: r.gearItems }) : r.gearHints > 0 ? "" : m.import_gb_no_gear();
         const hints = r.gearHints > 0 ? m.import_gb_hints({ count: r.gearHints }) : "";
         const passives = r.allocated < r.requested ? m.import_gb_passives_partial({ allocated: r.allocated, requested: r.requested }) : m.import_gb_passives({ count: r.allocated });
-        build.say(m.import_gb_summary({ passives, groups: r.skillGroups, gear, hints, issues: issues.length ? m.import_gb_issues({ count: issues.length }) : "" }));
+        const summary = m.import_gb_summary({ passives, groups: r.skillGroups, gear, hints, issues: issues.length ? m.import_gb_issues({ count: issues.length }) : "" });
+        build.say(r.loadouts > 1 ? m.import_gb_loadouts({ count: r.loadouts, summary }) : summary);
         build.view = "overview";
       } else if (build.error) {
         say(m.import_failed({ error: build.error }));
@@ -696,6 +862,35 @@
     } catch (e) {
       build.error = String(e);
       say(m.import_failed({ error: String(e) }));
+    }
+  }
+
+  let combine = $state<{ author: string; files: GameBuild[]; picked: string[] } | null>(null);
+  let combineBusy = $state(false);
+
+  function startCombine(author: string, files: GameBuild[]) {
+    const sorted = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+    combine = { author, files: sorted, picked: sorted.map((f) => f.path) };
+  }
+
+  function togglePick(path: string, on: boolean) {
+    if (combine) combine.picked = on ? [...combine.picked, path] : combine.picked.filter((p) => p !== path);
+  }
+
+  async function runCombine() {
+    if (!combine || build.busy > 0) return;
+    const picked = combine.files.filter((f) => combine!.picked.includes(f.path));
+    if (!picked.length) return;
+    combineBusy = true;
+    try {
+      const files = await Promise.all(picked.map(async (f) => ({ name: f.name, json: await readTextFile(f.path) })));
+      combine = null;
+      await importGameBuildsJson(files);
+    } catch (e) {
+      build.error = String(e);
+      say(m.import_failed({ error: String(e) }));
+    } finally {
+      combineBusy = false;
     }
   }
 
@@ -729,46 +924,128 @@
   }
 
   let plannerOpen = $state(false);
-  let plannerLoadouts = $state(0);
   let plannerMode = $state<PlannerMode>("current");
   let plannerAuto = $state(true);
+  let plannerNotes = $state(true);
   let plannerBusy = $state(false);
+  let plannerSets = $state<PlannerVariants | null>(null);
+  let plannerRows = $state<PlannerRow[]>([]);
   const plannerLink = $derived(planner.linkFor(build.info?.file));
+  const plannerSplit = $derived(
+    !!plannerSets && (plannerSets.rows.length > 1 || plannerSets.trees.length > 1 || plannerSets.itemSets.length > 1 || plannerSets.skillSets.length > 1),
+  );
   const plannerModes = $derived<[PlannerMode, string, string][]>([
     ["current", m.import_planner_mode_current(), m.import_planner_mode_current_hint()],
     ["each", m.import_planner_mode_each(), m.import_planner_mode_each_hint()],
     ["levelling", m.import_planner_mode_levelling(), m.import_planner_mode_levelling_hint()],
   ]);
+  const rowKey = (rows: PlannerRow[]) => JSON.stringify(rows.map((r) => [r.name.trim(), r.tree.id, r.items.id, r.skills.id]));
+  const plannerCustom = $derived(!!plannerSets && rowKey(plannerRows) !== rowKey(plannerSets.rows));
+  const plannerChecks = $derived.by(() => {
+    const sets = plannerSets;
+    if (!sets) return [];
+    const used = plannerMode === "current" ? [{ tree: sets.open.tree, skills: sets.open.skills }] : plannerRows.map((r) => ({ tree: r.tree.id, skills: r.skills.id }));
+    const unknown = new Set<string>();
+    const old = new Set<string>();
+    for (const u of used) {
+      const skills = sets.skillSets.find((s) => s.id === u.skills);
+      skills?.unknownGems?.forEach((g) => unknown.add(g));
+      const tree = sets.trees.find((s) => s.id === u.tree);
+      if (tree?.version) old.add(`${tree.title} (${tree.version})`);
+    }
+    const out: string[] = [];
+    if (unknown.size) out.push(m.import_planner_check_unknown({ names: [...unknown].join(", ") }));
+    if (old.size) out.push(m.import_planner_check_old_tree({ names: [...old].join(", ") }));
+    return out;
+  });
+
+  function findSet(list: PlannerSetRef[], ref: PlannerSetRef): PlannerSetRef | null {
+    const byId = list.find((s) => s.id === ref.id);
+    if (byId && byId.title === ref.title) return byId;
+    return list.find((s) => s.title === ref.title) ?? byId ?? null;
+  }
+
+  function storedRows(sets: PlannerVariants, rows: PlannerRow[]): PlannerRow[] {
+    const out: PlannerRow[] = [];
+    for (const r of rows) {
+      const tree = findSet(sets.trees, r.tree);
+      const items = findSet(sets.itemSets, r.items);
+      const skills = findSet(sets.skillSets, r.skills);
+      if (tree && items && skills) out.push({ name: r.name, tree: { id: tree.id, title: tree.title }, items: { id: items.id, title: items.title }, skills: { id: skills.id, title: skills.title } });
+    }
+    return out;
+  }
+
+  function pickSet(i: number, kind: "tree" | "items" | "skills", id: number) {
+    if (!plannerSets) return;
+    const list = kind === "tree" ? plannerSets.trees : kind === "items" ? plannerSets.itemSets : plannerSets.skillSets;
+    const s = list.find((x) => x.id === id);
+    if (s) plannerRows[i][kind] = { id: s.id, title: s.title };
+  }
+
+  function addPlannerRow() {
+    const last = plannerRows[plannerRows.length - 1] ?? plannerSets?.rows[0];
+    if (last) plannerRows.push({ name: "", tree: { ...last.tree }, items: { ...last.items }, skills: { ...last.skills } });
+  }
+
+  function setLabel(s: { title: string; version?: string }) {
+    return s.version ? `${s.title} (${s.version})` : s.title;
+  }
 
   async function saveGameBuild() {
     commitAuthor();
-    const state = await engine.getLoadouts().catch(() => null);
-    plannerLoadouts = state?.loadouts.length ?? 0;
-    plannerMode = plannerLoadouts > 1 ? (plannerLink?.mode ?? "current") : "current";
-    plannerAuto = !!build.info?.file;
+    plannerSets = await engine.plannerVariants().catch(() => null);
+    const link = plannerLink;
+    const stored = plannerSets && link?.rows?.length ? storedRows(plannerSets, link.rows) : [];
+    plannerRows = stored.length ? stored : $state.snapshot(plannerSets?.rows ?? []);
+    plannerMode = plannerSplit ? (link?.mode ?? "current") : "current";
+    plannerAuto = !!build.info?.file && (link ? planner.isAuto(link) : true);
+    plannerNotes = link?.notes ?? true;
     plannerOpen = true;
+  }
+
+  function stopPlannerUpdates() {
+    const file = build.info?.file;
+    if (!file || !plannerLink) return;
+    planner.setLink(file, { ...plannerLink, auto: false });
+    plannerAuto = false;
   }
 
   async function runPlannerExport() {
     plannerBusy = true;
     try {
       const dir = gameBuilds?.dir ?? "";
+      const before = plannerLink;
       let target: string | null;
       if (plannerMode === "each") {
-        const picked = await open({ directory: true, defaultPath: dir || undefined, title: m.import_planner_folder_title() });
+        const start = before?.mode === "each" ? before.target : dir;
+        const picked = await open({ directory: true, defaultPath: start || undefined, title: m.import_planner_folder_title() });
         target = typeof picked === "string" ? picked : null;
       } else {
         const name = (build.info?.name ?? "build").replace(/[\\/:*?"<>|]/g, "");
-        target = await save({ defaultPath: `${dir}/${name}.build`, filters: [{ name: "Game Build Planner", extensions: ["build"] }] });
+        const start = before && before.mode !== "each" ? before.target : `${dir}/${name}.build`;
+        target = await save({ defaultPath: start, filters: [{ name: "Game Build Planner", extensions: ["build"] }] });
         if (target && !/\.build$/i.test(target)) target += ".build";
       }
       if (!target) return;
-      const { paths, files } = await planner.write(plannerMode, target);
+      const link: PlannerLink = {
+        mode: plannerMode,
+        target,
+        rows: plannerMode !== "current" && plannerCustom ? $state.snapshot(plannerRows) : null,
+        notes: plannerNotes,
+        auto: plannerAuto,
+        written: before?.written,
+      };
+      const w = await planner.write(link);
       const file = build.info?.file;
-      if (file) planner.setLink(file, plannerAuto ? { mode: plannerMode, target } : null);
+      if (file) planner.setLink(file, { ...link, written: w.paths });
+      const files = w.result.files;
       const f = files[0];
       say(files.length > 1 ? m.import_saved_build_files({ count: files.length }) : m.import_saved_build_file({ passives: f.passives, skills: f.skills, gear: f.gear }));
-      build.say(m.import_saved_path({ path: paths.length > 1 ? target : paths[0] }));
+      const notes = [m.import_saved_path({ path: w.paths.length > 1 ? target : w.paths[0] })];
+      if (w.trashed) notes.push(m.import_planner_trashed({ count: w.trashed }));
+      if (w.result.droppedRows.length) notes.push(m.import_planner_dropped({ names: w.result.droppedRows.join(", ") }));
+      build.say(notes.join(" "));
       plannerOpen = false;
       refresh();
     } catch (e) {
@@ -856,6 +1133,17 @@
     }
   }
 
+  async function mobaOpenAll() {
+    if (!moba) return;
+    mobaBusy = true;
+    try {
+      await importGameBuildsJson(moba.variants.map((v) => ({ name: v.name, json: v.json })));
+      if (!build.error) moba = null;
+    } finally {
+      mobaBusy = false;
+    }
+  }
+
   const CHAR_KEY = "pob-redux:character-import";
   let charRealm = $state("pc");
   let charBusy = $state<string | null>(null);
@@ -885,7 +1173,7 @@
   }
   function charMatches(c: CharRow) {
     const w = charWho(c);
-    return classOk(w) && (!query || `${c.name} ${w.cls ?? ""} ${w.asc ?? ""}`.toLowerCase().includes(query));
+    return classOk(w) && textHas(`${c.name} ${whoText(w)}`.toLowerCase(), c.level);
   }
   const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
   const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
@@ -1127,7 +1415,7 @@
     try {
       const np = await renameBuild(b.path, name);
       say(m.import_renamed_to({ name }));
-      recent = recent.map((p) => (p === b.path ? np : p));
+      repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
       if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
@@ -1142,10 +1430,21 @@
     try {
       const np = await moveBuild(b.path, folder);
       say(m.import_moved_to({ folder: folder || m.import_top_level_name() }));
-      recent = recent.map((p) => (p === b.path ? np : p));
+      repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
       if (build.info?.file === b.path) await build.loadFile(np, false);
       refresh();
+    } catch (e) {
+      build.error = String(e);
+    }
+  }
+
+  async function duplicate(b: BuildEntry) {
+    try {
+      const path = await duplicateBuild(b.path, m.builds_copy_name({ name: b.name }));
+      await refresh();
+      const copy = builds.find((x) => x.path === path);
+      if (copy) startAct(copy, "rename");
     } catch (e) {
       build.error = String(e);
     }
@@ -1155,7 +1454,7 @@
     panelAct = null;
     try {
       await deleteBuild(b.path);
-      recent = recent.filter((p) => p !== b.path);
+      forgetRecent(b.path);
       if (selected === b.path) selected = null;
       say(m.import_deleted({ name: b.name }));
       refresh();
@@ -1220,6 +1519,7 @@
       title={m.builds_open_hint()}
       onclick={() => select(gb.path)}
       ondblclick={() => importGameBuildFile(gb.path, gb.name)}
+      oncontextmenu={(e) => openCtx(e, { kind: "planner", gb })}
       onkeydown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
@@ -1232,13 +1532,15 @@
         <span class="nname"><span class="ntrunc">{gb.name}</span></span>
         {#if w.asc}{@render whoLine(w, undefined)}{/if}
       </span>
+      {#if inAll}
+        <span class="cskill"></span>
+        <span class="clevel"></span>
+        <span class="cfolder dim">{m.builds_planner_location()}</span>
+        <span class="date copened"></span>
+      {/if}
+      <span class="date num dim">{fmtDate(gb.modified)}</span>
     </button>
-    {#if inAll}<span class="cfolder dim">{m.builds_planner_location()}</span>{/if}
-    <span class="date num dim">{fmtDate(gb.modified)}</span>
-    <span class="acts">
-      <button class="ibtn" title={m.import_gb_rename_title()} aria-label={m.common_rename()} onclick={() => startGbEdit(gb, "name")}><Icon name="pencil" size={13} /></button>
-      <button class="ibtn" title={m.import_gb_author_title()} aria-label={m.import_gb_author_title()} onclick={() => startGbEdit(gb, "author")}><Icon name="user" size={13} /></button>
-    </span>
+    {@render moreButton({ kind: "planner", gb })}
   </div>
 {/snippet}
 
@@ -1310,8 +1612,39 @@
   </div>
 {/snippet}
 
+{#snippet moreButton(target: CtxTarget)}
+  <button
+    class="ibtn more"
+    class:on={!!ctx && ctxPath(ctx) === ctxPath(target)}
+    aria-haspopup="menu"
+    title={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
+    aria-label={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
+    onpointerdown={() => holdMore(target)}
+    onclick={(e) => openMore(e, target)}><Icon name="dots-three" size={15} /></button
+  >
+{/snippet}
+
+{#snippet sortHead(key: SortKey, label: string, cls: string)}
+  {#if sortable}
+    <button
+      class="th {cls}"
+      class:on={sort.key === key}
+      title={m.builds_sort_by({ column: label })}
+      aria-label={sort.key === key ? `${label}, ${sort.desc ? m.builds_sorted_desc() : m.builds_sorted_asc()}` : m.builds_sort_by({ column: label })}
+      onclick={() => sortBy(key)}
+    >
+      <span class="thlabel">{label}</span>{#if sort.key === key}<Icon name={sort.desc ? "arrow-down" : "arrow-up"} size={10} />{/if}
+    </button>
+  {:else}
+    <span class="th {cls}"><span class="thlabel">{label}</span></span>
+  {/if}
+{/snippet}
+
 {#snippet buildRow(b: BuildEntry, depth = 0)}
   {@const w = whoOf(b.class_name, b.ascend_class_name)}
+  {@const main = skillOf(b)}
+  {@const hit = tokens.length ? hitNote(b) : null}
+  {@const opened = openedAt[b.path]}
   <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
     <button
       class="name"
@@ -1330,16 +1663,18 @@
       {@render art(w.cls, w.asc, 24)}
       <span class="ntext">
         <span class="nname"><span class="ntrunc">{b.name}</span>{#if build.info?.file === b.path}<span class="openmark">{m.builds_open_mark()}</span>{/if}</span>
-        {@render whoLine(w, b.level)}
+        <span class="subline">
+          {@render whoLine(w, undefined)}
+          {#if hit}<span class="hit"><span class="dim">{HIT_LABEL[hit.kind]()}</span> {hit.name}</span>{/if}
+        </span>
       </span>
+      <span class="cskill">{main ? gameLocale.gem(main) : ""}</span>
+      <span class="clevel num">{b.level ?? ""}</span>
+      {#if showFolderCol}<span class="cfolder dim">{folderLabel(b.folder)}</span>{/if}
+      <span class="date copened num dim">{opened ? fmtDate(opened / 1000) : ""}</span>
+      <span class="date num dim">{fmtDate(b.modified)}</span>
     </button>
-    {#if showFolderCol}<span class="cfolder dim" title={folderLabel(b.folder)}>{folderLabel(b.folder)}</span>{/if}
-    <span class="date num dim">{fmtDate(b.modified)}</span>
-    <span class="acts">
-      <button class="ibtn" title={m.common_rename()} aria-label={m.common_rename()} onclick={() => startAct(b, "rename")}><Icon name="pencil" size={13} /></button>
-      <button class="ibtn" title={m.import_move_title()} aria-label={m.import_move_title()} onclick={() => startAct(b, "move")}><Icon name="folder" size={13} /></button>
-      <button class="ibtn" title={m.common_delete()} aria-label={m.common_delete()} onclick={() => startAct(b, "delete")}><Icon name="trash" size={13} /></button>
-    </span>
+    {@render moreButton({ kind: "build", b })}
   </div>
 {/snippet}
 
@@ -1383,7 +1718,7 @@
     <div class="hcell hmain">
       <span class="hinted search">
         <span class="sicon"><Icon name="magnifying-glass" size={13} /></span>
-        <input class="input" placeholder={m.import_filter()} aria-label={m.import_filter()} bind:value={filter} bind:this={filterEl} />
+        <input class="input" placeholder={m.builds_search()} aria-label={m.builds_search_label()} bind:value={filter} bind:this={filterEl} />
         {#if !filter}<Kbd keys="Mod+F" hint />{/if}
       </span>
     </div>
@@ -1419,6 +1754,7 @@
 
   <div class="body">
     <nav class="rail scroll-hint" aria-label={m.builds_library()} {@attach scrollHint}>
+      <div class="rsec"><GameSwitch /></div>
       <section class="rsec" aria-label={m.builds_library()}>
         <div class="rhead"><span class="label">{m.builds_library()}</span></div>
         {@render navItem("all", m.builds_all(), allItems.length)}
@@ -1580,9 +1916,9 @@
       <section class="rsec" aria-label={m.builds_filter()}>
         <div class="rhead">
           <span class="label">{m.builds_filter()}</span>
-          {#if classFilter || ascFilter}
+          {#if classFilter || ascFilter || skillFilter}
             <span class="ricons">
-              <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={() => pickClass("")}><Icon name="x" size={12} /></button>
+              <button class="ibtn" title={m.builds_clear_filters()} aria-label={m.builds_clear_filters()} onclick={clearDropdowns}><Icon name="x" size={12} /></button>
             </span>
           {/if}
         </div>
@@ -1594,10 +1930,14 @@
           <option value="">{m.builds_any_ascendancy()}</option>
           {#each ascOptions as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
         </select>
+        <select class="select" bind:value={skillFilter} aria-label={m.builds_any_skill()}>
+          <option value="">{m.builds_any_skill()}</option>
+          {#each skillOptions as s (s)}<option value={s}>{gameLocale.gem(s)}</option>{/each}
+        </select>
       </section>
     </nav>
 
-    <section class="main" aria-label={sourceTitle}>
+    <section class="main" class:unopened={!anyOpened} aria-label={sourceTitle}>
       <div class="mbar">
         {#if crumbs.length > 1}
           <nav class="crumbs" aria-label={m.builds_folder_path()}>
@@ -1615,15 +1955,6 @@
         {/if}
         <span class="num count">{sourceCount}</span>
         {#if filtering}<button class="btn sm ghost" onclick={clearFilters}>{m.builds_clear_filters()}</button>{/if}
-        <span class="grow"></span>
-        {#if activeSource !== "planner" && activeSource !== "recent" && charSource === null}
-          <select class="select" bind:value={sort} title={m.import_sort()} aria-label={m.import_sort()}>
-            <option value="modified">{m.import_sort_recent()}</option>
-            <option value="name">{m.import_sort_name()}</option>
-            <option value="level">{m.import_sort_level()}</option>
-            <option value="class">{m.import_sort_class()}</option>
-          </select>
-        {/if}
       </div>
       <div class="list scroll-hint" {@attach scrollHint} {@attach keepScroll("builds", false)}>
         {#if welcome}
@@ -1641,11 +1972,6 @@
             <div class="wfoot">
               <button class="btn sm" onclick={() => newBuild()} disabled={build.busy > 0}>
                 {m.welcome_start_new()}
-              </button>
-              <span class="vr"></span>
-              <span>{m.welcome_building_for({ game: GAME_LABEL[game.current] })}</span>
-              <button class="btn sm ghost" onclick={() => game.choose(otherGame)} disabled={game.switching || build.busy > 0}>
-                {m.welcome_switch({ game: GAME_LABEL[otherGame] })}
               </button>
             </div>
           </div>
@@ -1701,6 +2027,11 @@
                     editAuthor = group;
                   }}><Icon name="user" size={13} /></button
                 >
+                {#if items.length > 1}
+                  <button class="ibtn" title={m.import_open_as_one_title()} aria-label={m.import_open_as_one_title()} onclick={() => startCombine(group, items)}
+                    ><Icon name="squares-four" size={13} /></button
+                  >
+                {/if}
               </div>
             {/if}
             {#if !gbCollapsed.has(group)}
@@ -1739,9 +2070,13 @@
           <p class="charnote">{m.import_char_others()}</p>
         {:else}
           <div class="thead label">
-            <span class="tname">{m.builds_col_build()}</span>
-            {#if showFolderCol}<span class="cfolder">{m.builds_col_folder()}</span>{/if}
-            <span class="date">{m.builds_col_modified()}</span>
+            {@render sortHead("name", m.builds_col_build(), "tname")}
+            {@render sortHead("skill", m.builds_col_skill(), "cskill")}
+            {@render sortHead("level", m.builds_col_level(), "clevel")}
+            {#if showFolderCol}{@render sortHead("folder", m.builds_col_folder(), "cfolder")}{/if}
+            {@render sortHead("opened", m.builds_col_opened(), "date copened")}
+            {@render sortHead("modified", m.builds_col_modified(), "date")}
+            <span class="morepad"></span>
           </div>
           {#if activeSource === "all"}
             {#each allItems as it (it.path)}
@@ -1904,6 +2239,7 @@
           <div class="dacts">
             <button class="btn sm" onclick={() => startAct(b, "rename")}>{m.common_rename()}</button>
             <button class="btn sm" onclick={() => startAct(b, "move")}>{m.import_move_title()}</button>
+            <button class="btn sm" onclick={() => duplicate(b)}>{m.builds_duplicate()}</button>
             <button class="btn sm" onclick={() => reveal(b.path)}>{m.import_show_folder()}</button>
             <button class="btn sm danger" onclick={() => startAct(b, "delete")}>{m.common_delete()}</button>
           </div>
@@ -1980,9 +2316,7 @@
               {#if build.info.unsaved}<span class="unsaved">{m.import_unsaved()}</span>{/if}
             </span>
           </div>
-          {#if !build.blank}
-            <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
-          {/if}
+          <button class="btn sm ghost" onclick={() => app.closeBuild()} disabled={build.busy > 0}>{m.import_close_build()}</button>
         </div>
         {#if openStats}{@render statGrid(openStats)}{/if}
         {#if characterSync.done}
@@ -2042,7 +2376,7 @@
       {:else}
         <p class="dhint">{m.builds_select_hint()}</p>
       {/if}
-      {#if (panel === "file" || panel === "planner") && build.loaded && build.info}
+      {#if (panel === "file" || panel === "planner") && build.loaded && build.info && !build.blank}
         <div class="backopen">
           <span class="label">{m.import_current()}</span>
           <span class="grow trunc">{build.info.name}</span>
@@ -2056,13 +2390,13 @@
 
   {#if plannerOpen}
     <div class="overlay" role="presentation" onclick={() => !plannerBusy && (plannerOpen = false)} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
-      <div class="modal" role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
+      <div class="modal" class:rows={plannerSplit && plannerMode !== "current"} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
         <div class="mhead">
           <span class="label">{m.import_planner_dialog()}</span>
           <button class="btn sm ghost" onclick={() => (plannerOpen = false)} disabled={plannerBusy}>{m.common_close()}</button>
         </div>
         <div class="mbody scroll-hint" {@attach scrollHint}>
-          {#if plannerLoadouts > 1}
+          {#if plannerSplit}
             {#each plannerModes as [id, title, hint] (id)}
               <label class="mrow pmode">
                 <input type="radio" name="planner-mode" value={id} bind:group={plannerMode} disabled={plannerBusy} />
@@ -2070,6 +2404,51 @@
               </label>
             {/each}
           {/if}
+          {#if plannerSplit && plannerMode !== "current" && plannerSets}
+            {@const sets = plannerSets}
+            <div class="prows" role="group" aria-label={plannerMode === "each" ? m.import_planner_rows_files() : m.import_planner_rows_stages()}>
+              <div class="prow phead">
+                <span>{plannerMode === "each" ? m.import_planner_col_file() : m.import_planner_col_stage()}</span>
+                <span>{m.import_planner_col_tree()}</span>
+                <span>{m.import_planner_col_items()}</span>
+                <span>{m.import_planner_col_skills()}</span>
+                <span></span>
+              </div>
+              {#each plannerRows as row, i (i)}
+                <div class="prow">
+                  <input class="input" bind:value={row.name} placeholder={row.tree.title} aria-label={m.import_planner_col_file()} disabled={plannerBusy} />
+                  <select class="select" value={row.tree.id} aria-label={m.import_planner_col_tree()} disabled={plannerBusy} onchange={(e) => pickSet(i, "tree", Number(e.currentTarget.value))}>
+                    {#each sets.trees as s (s.id)}<option value={s.id}>{setLabel(s)}</option>{/each}
+                  </select>
+                  <select class="select" value={row.items.id} aria-label={m.import_planner_col_items()} disabled={plannerBusy} onchange={(e) => pickSet(i, "items", Number(e.currentTarget.value))}>
+                    {#each sets.itemSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                  </select>
+                  <select class="select" value={row.skills.id} aria-label={m.import_planner_col_skills()} disabled={plannerBusy} onchange={(e) => pickSet(i, "skills", Number(e.currentTarget.value))}>
+                    {#each sets.skillSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                  </select>
+                  <button class="ibtn" title={m.import_planner_remove_row()} aria-label={m.import_planner_remove_row()} onclick={() => plannerRows.splice(i, 1)} disabled={plannerBusy || plannerRows.length < 2}><Icon name="x" size={12} /></button>
+                </div>
+              {/each}
+              <div class="pacts">
+                <button class="btn sm ghost" onclick={addPlannerRow} disabled={plannerBusy}><Icon name="plus" size={12} />{m.import_planner_add_row()}</button>
+                {#if plannerCustom}
+                  <button class="btn sm ghost" onclick={() => plannerSets && (plannerRows = $state.snapshot(plannerSets.rows))} disabled={plannerBusy}><Icon name="arrow-counter-clockwise" size={12} />{m.import_planner_reset_rows()}</button>
+                {/if}
+              </div>
+            </div>
+          {/if}
+          {#if plannerChecks.length}
+            <div class="mrow pchecks">
+              {#each plannerChecks as line (line)}<p class="small">{line}</p>{/each}
+            </div>
+          {/if}
+          <label class="mrow pmode">
+            <input type="checkbox" bind:checked={plannerNotes} disabled={plannerBusy} />
+            <span class="mtext">
+              <span class="mtitle">{m.import_planner_notes()}</span>
+              <span class="dim small">{m.import_planner_notes_hint()}</span>
+            </span>
+          </label>
           <label class="mrow pmode">
             <input type="checkbox" bind:checked={plannerAuto} disabled={plannerBusy || !build.info?.file} />
             <span class="mtext">
@@ -2078,9 +2457,9 @@
             </span>
           </label>
           <div class="mrow">
-            <span class="mtext dim small">{plannerLink ? m.import_planner_linked({ target: plannerLink.target }) : ""}</span>
-            {#if plannerLink && build.info?.file}
-              <button class="btn sm ghost" onclick={() => build.info?.file && planner.setLink(build.info.file, null)} disabled={plannerBusy}>{m.import_planner_stop()}</button>
+            <span class="mtext dim small">{planner.isAuto(plannerLink) && plannerLink ? m.import_planner_linked({ target: plannerLink.target }) : ""}</span>
+            {#if planner.isAuto(plannerLink) && build.info?.file}
+              <button class="btn sm ghost" onclick={stopPlannerUpdates} disabled={plannerBusy}>{m.import_planner_stop()}</button>
             {/if}
             <button class="btn primary sm" onclick={runPlannerExport} disabled={plannerBusy}>{m.import_planner_save()}</button>
           </div>
@@ -2116,6 +2495,9 @@
                   {#if !moba.pobCode}{m.import_moba_planner_warning()}{/if}
                 </div>
               </div>
+              {#if moba.variants.length > 1}
+                <button class="btn sm" onclick={mobaOpenAll} disabled={mobaBusy || build.busy > 0}>{m.import_open_as_one()}</button>
+              {/if}
               <button class="btn sm" class:primary={!moba.pobCode} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
             </div>
             <div class="mvariants">
@@ -2128,6 +2510,34 @@
               {/each}
             </div>
           {/if}
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  {#if combine}
+    {@const c = combine}
+    <div class="overlay" role="presentation" onclick={() => !combineBusy && (combine = null)} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
+      <div class="modal" role="dialog" aria-label={m.import_open_as_one_title()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
+        <div class="mhead">
+          <span class="label">{m.import_open_as_one_title()}</span>
+          <span class="dim small mtrunc">{c.author}</span>
+          <button class="btn sm ghost" onclick={() => (combine = null)} disabled={combineBusy}>{m.common_close()}</button>
+        </div>
+        <div class="mbody scroll-hint" {@attach scrollHint}>
+          <p class="mrow dim small">{m.import_open_as_one_hint()}</p>
+          <div class="mvariants">
+            {#each c.files as f (f.path)}
+              <label class="mvar pick">
+                <input type="checkbox" checked={c.picked.includes(f.path)} disabled={combineBusy} onchange={(e) => togglePick(f.path, e.currentTarget.checked)} />
+                <span class="mvname" title={f.name}>{f.name}</span>
+              </label>
+            {/each}
+          </div>
+          <div class="mrow">
+            <span class="mtext"></span>
+            <button class="btn primary sm" onclick={runCombine} disabled={combineBusy || build.busy > 0 || c.picked.length < 1}>{m.import_open_as_one_count({ count: c.picked.length })}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2161,7 +2571,7 @@
   <ContextMenu
     x={ctx.x}
     y={ctx.y}
-    label={ctx.kind === "build" ? m.builds_build_menu() : m.builds_folder_menu()}
+    label={ctx.kind === "build" ? m.builds_build_menu() : ctx.kind === "planner" ? m.builds_planner_menu() : m.builds_folder_menu()}
     items={ctxItems}
     onclose={() => (ctx = null)}
   />
@@ -2466,8 +2876,21 @@
     min-height: 0;
     container-type: inline-size;
   }
+  .unopened .copened {
+    display: none;
+  }
+  @container (max-width: 900px) {
+    .list .copened {
+      display: none;
+    }
+  }
+  @container (max-width: 760px) {
+    .list .cfolder {
+      display: none;
+    }
+  }
   @container (max-width: 520px) {
-    .cfolder {
+    .list .cskill {
       display: none;
     }
   }
@@ -2509,15 +2932,61 @@
   }
   .thead .tname {
     flex: 1;
-  }
-  .cfolder {
-    flex: none;
-    width: 140px;
     min-width: 0;
-    font-size: var(--fs-xs);
+  }
+  .th {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+  }
+  button.th {
+    cursor: var(--cursor-pointer, pointer);
+  }
+  button.th:hover,
+  .th.on {
+    color: var(--fg-0);
+  }
+  .th.date,
+  .th.clevel {
+    justify-content: flex-end;
+  }
+  .thlabel {
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .morepad {
+    flex: none;
+    width: 24px;
+  }
+  .cskill,
+  .cfolder {
+    flex: none;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cskill {
+    width: 150px;
+  }
+  .cfolder {
+    width: 130px;
+    font-size: var(--fs-xs);
+  }
+  .clevel {
+    flex: none;
+    width: 48px;
+    text-align: right;
   }
   .date {
     flex: none;
@@ -2549,7 +3018,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 6px 12px 6px calc(12px + var(--depth, 0) * 22px);
+    padding: 6px 0 6px calc(12px + var(--depth, 0) * 22px);
     color: var(--fg-1);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
@@ -2603,7 +3072,20 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    flex: 1;
     min-width: 0;
+  }
+  .subline {
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+  }
+  .hit {
+    min-width: 0;
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nname {
     display: flex;
@@ -2637,30 +3119,14 @@
     flex: none;
     display: inline-block;
   }
-  .acts {
-    position: absolute;
-    top: 50%;
-    right: 6px;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    padding-left: 18px;
-    background: linear-gradient(to right, transparent, var(--bg-2) 14px);
+  .more {
     opacity: 0;
-    pointer-events: none;
   }
-  .row.sel .acts {
-    background: linear-gradient(to right, transparent, var(--bg-active) 14px);
-  }
-  .row:hover .acts,
-  .acts:focus-within {
+  .row:hover .more,
+  .row.sel .more,
+  .more:focus-visible,
+  .more.on {
     opacity: 1;
-    pointer-events: auto;
-  }
-  .row:hover .date,
-  .row:has(.acts:focus-within) .date {
-    visibility: hidden;
   }
   .empty {
     display: flex;
@@ -2784,12 +3250,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .vr {
-    width: 1px;
-    align-self: stretch;
-    margin: 2px 2px;
-    background: var(--line-1);
   }
   .srcwarn {
     display: flex;
@@ -3162,5 +3622,45 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .modal.rows {
+    width: 760px;
+  }
+  .prows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 12px 10px;
+    border-top: 1px solid var(--line-0);
+  }
+  .prow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) 22px;
+    gap: 6px;
+    align-items: center;
+  }
+  .phead {
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .pacts {
+    display: flex;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .pacts .btn {
+    gap: 4px;
+  }
+  .pchecks {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    color: var(--warn);
+  }
+  .pchecks p {
+    margin: 0;
+  }
+  .mvar.pick {
+    cursor: var(--cursor-pointer, pointer);
   }
 </style>

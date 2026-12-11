@@ -3,6 +3,9 @@ export interface ConfirmRequest {
   message: string;
   ok?: string;
   cancel?: string;
+  /** Seconds until the dialog answers "no" by itself. */
+  timeout?: number;
+  countdown?: (seconds: number) => string;
 }
 
 /**

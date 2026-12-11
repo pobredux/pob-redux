@@ -91,7 +91,7 @@ An optional chat panel that answers questions about the open build and can chang
 both games; Path of Exile 1 support is new and marked beta. Open it from the chat icon in the status bar or with Ctrl+L. It runs
 through a coding agent on your computer, signed in to your own plan: Claude Code, Codex, GitHub Copilot, Cursor,
 Grok, Kimi Code, OpenCode or the Google Antigravity CLI. It can also use a model
-you run with Ollama, or any OpenAI-compatible server such as LiteLLM, llama-swap or LM Studio, with an optional
+you run with Ollama or llama.cpp, or any OpenAI-compatible server such as LiteLLM, llama-swap or LM Studio, with an optional
 API key.
 
 Sign in once with the agent's own command (for example `claude auth login`, `codex login` or
@@ -120,13 +120,19 @@ On macOS 15 or later, open System Settings → Privacy & Security and click **Op
 
 ### The window is black on Linux
 
-The AppImage, and any install on NVIDIA's own driver, start with WebKit's DMA-BUF renderer turned off,
-because it showed a black window there. Other installs draw with the GPU. If your window is black,
-start the app with `WEBKIT_DISABLE_DMABUF_RENDERER=1`, and without `POB_REDUX_GPU=1`. If the window is
-still black, [open an issue](../../issues) with your distribution and graphics card.
+The app draws with the GPU. On NVIDIA's own driver it sets `WEBKIT_FORCE_DMABUF_RENDERER=1`, plus
+`__NV_DISABLE_EXPLICIT_SYNC=1` on Wayland with WebKitGTK older than 2.54.2, or
+`WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` on X11. The AppImage on AMD and Intel starts with WebKit's DMA-BUF
+renderer turned off, because it showed a black window there. The first start that moves your machine
+onto the GPU asks whether to keep it. If your window is black, start the app with
+`WEBKIT_DISABLE_DMABUF_RENDERER=1`, and without `POB_REDUX_GPU=1`. If the window is still black,
+[open an issue](../../issues) with your distribution and graphics card.
 
-`POB_REDUX_GPU=1` turns the GPU renderer back on where the app turned it off. Tree zooming is sharper
-with it, but it can show a black window.
+Drawing without the GPU is slower, and images can look blurry for a moment. Settings → General →
+**Draw the window on the GPU** turns the GPU renderer on or off and applies after a restart. After you
+turn it on, the app asks whether to keep it and switches back by itself after 20 seconds, so a black
+window recovers. `POB_REDUX_GPU=1` and `WEBKIT_DISABLE_DMABUF_RENDERER` in the environment override
+the setting.
 
 ### An API key will not save on Linux
 

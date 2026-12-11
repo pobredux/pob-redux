@@ -6,6 +6,7 @@
   import { handsfree } from "$lib/state/handsfree.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import { osKeys } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
 
   let { status, paths }: { status: EngineStatus | null; paths: AppPaths | null } = $props();
@@ -62,7 +63,7 @@
       if (appOptions.open && chat.open) appOptions.open = false;
       else chat.toggle();
     }}
-    title={m.status_assistant_title()}
+    title={osKeys(m.status_assistant_title())}
     aria-label={m.status_assistant()}
   >
     <Icon name="chat-text" size={15} />

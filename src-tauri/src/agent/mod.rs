@@ -10,7 +10,7 @@ mod claude;
 mod codex;
 mod rpc;
 mod terminal;
-mod which;
+pub(crate) mod which;
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -26,7 +26,6 @@ use tokio::sync::{oneshot, watch};
 
 use crate::tools::{defs, dispatch, JsonObject, ToolContext, ToolError};
 use which::Launch;
-#[cfg(target_os = "linux")]
 pub(crate) use which::restore_host_env;
 
 /// Characters of one tool result the model sees; the panel still gets all of it.
@@ -97,7 +96,7 @@ impl Cli {
             Cli::Cursor => ("irm 'https://cursor.com/install?win32=true' | iex", "curl https://cursor.com/install -fsS | bash"),
             Cli::Grok => ("irm https://x.ai/cli/install.ps1 | iex", "curl -fsSL https://x.ai/cli/install.sh | bash"),
             Cli::Kimi => ("irm https://code.kimi.com/kimi-code/install.ps1 | iex", "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash"),
-            Cli::OpenCode => ("npm install -g opencode-ai", "curl -fsSL https://opencode.ai/install | bash"),
+            Cli::OpenCode => ("npm install -g @opencode/cli", "curl -fsSL https://opencode.ai/v2/install | bash"),
             Cli::Antigravity => ("irm https://antigravity.google/cli/install.ps1 | iex", "curl -fsSL https://antigravity.google/cli/install.sh | bash"),
         };
         Some(if cfg!(windows) { windows } else { unix })
@@ -344,6 +343,8 @@ pub struct AgentStatus {
     /// None when the CLI could not say.
     pub signed_in: Option<bool>,
     pub account: Option<String>,
+    /// Signed in with an API key, so use is billed as API credit instead of the user's plan.
+    pub api_key: bool,
     pub error: Option<String>,
     /// False for a switched-off CLI the app has not started.
     pub checked: bool,

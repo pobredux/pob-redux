@@ -1129,7 +1129,7 @@
                 {m.trader_all_mods()}
               </label>
             {:else if !r.special}
-              <button class="btn sm ghost" class:on={r.filtersOpen || r.required.length + r.blocked.length > 0} onclick={() => toggleFilters(r)} title={m.trader_stats_title()}>
+              <button class="btn sm" class:on={r.filtersOpen || r.required.length + r.blocked.length > 0} aria-pressed={r.filtersOpen} onclick={() => toggleFilters(r)} title={m.trader_stats_title()}>
                 {m.trader_stats()}{#if r.required.length + r.blocked.length}<span class="num">{r.required.length + r.blocked.length}</span>{/if}
               </button>
             {/if}

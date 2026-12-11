@@ -104,6 +104,7 @@ export interface TClass {
 
 /** PoE1 group ring art; `mirrored` is PoB's half image drawn twice, top and flipped. */
 export interface TGroupArt {
+  group: number;
   x: number;
   y: number;
   bg: string;
@@ -525,9 +526,9 @@ export function parseTree(version: string, json: string): TreeModel {
     for (const [gi, s] of orbitsOf) {
       const g = groupsArr[gi];
       if (!g || skip.has(gi)) continue;
-      if (s.has(3)) groups.push({ x: g.x, y: g.y, bg: "PSGroupBackground3", mirrored: true });
-      else if (s.has(2)) groups.push({ x: g.x, y: g.y, bg: "PSGroupBackground2", mirrored: false });
-      else if (s.has(1)) groups.push({ x: g.x, y: g.y, bg: "PSGroupBackground1", mirrored: false });
+      if (s.has(3)) groups.push({ group: gi, x: g.x, y: g.y, bg: "PSGroupBackground3", mirrored: true });
+      else if (s.has(2)) groups.push({ group: gi, x: g.x, y: g.y, bg: "PSGroupBackground2", mirrored: false });
+      else if (s.has(1)) groups.push({ group: gi, x: g.x, y: g.y, bg: "PSGroupBackground1", mirrored: false });
     }
   }
 
@@ -637,9 +638,9 @@ export function withDynamicNodes(base: TreeModel, dyn: DynamicNode[], dynGroups:
   const groups = base.groups.slice();
   for (const g of dynGroups) {
     const s = new Set(g.orbits);
-    if (s.has(3)) groups.push({ x: g.x, y: g.y, bg: "GroupBackgroundLargeHalfAlt", mirrored: true });
-    else if (s.has(2)) groups.push({ x: g.x, y: g.y, bg: "GroupBackgroundMediumAlt", mirrored: false });
-    else if (s.has(1)) groups.push({ x: g.x, y: g.y, bg: "GroupBackgroundSmallAlt", mirrored: false });
+    if (s.has(3)) groups.push({ group: -1, x: g.x, y: g.y, bg: "GroupBackgroundLargeHalfAlt", mirrored: true });
+    else if (s.has(2)) groups.push({ group: -1, x: g.x, y: g.y, bg: "GroupBackgroundMediumAlt", mirrored: false });
+    else if (s.has(1)) groups.push({ group: -1, x: g.x, y: g.y, bg: "GroupBackgroundSmallAlt", mirrored: false });
   }
   const nodes = new Map(base.nodes);
   const edges = base.edges.slice();

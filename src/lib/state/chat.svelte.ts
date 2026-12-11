@@ -32,23 +32,31 @@ import {
 } from "$lib/ai/tools";
 import { writeTextFile } from "$lib/engine.svelte";
 import { stripPobText } from "$lib/pobtext";
-import { build, type ViewId } from "$lib/state/build.svelte";
+import { build } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
+import { layout } from "$lib/state/layout.svelte";
+import { tools } from "$lib/state/tools.svelte";
+import { parseId, viewOf, visible, type ModuleId } from "$lib/layout";
+import { viewName } from "$lib/view-registry";
 
-const TAB_NAMES: Record<ViewId, string> = {
-  import: "Builds",
-  overview: "Overview",
-  tree: "Tree",
-  skills: "Skills",
-  items: "Items",
-  calcs: "Calcs",
-  config: "Config",
-  notes: "Notes",
-  party: "Party",
-  optimise: "Optimize",
-  compare: "Compare",
-};
 import { gems } from "$lib/state/gems.svelte";
+
+function moduleName(id: ModuleId) {
+  const view = viewOf(id);
+  const { owner, section } = parseId(id);
+  if (owner === "view") return view ? viewName(view) : section;
+  return view ? `${viewName(view)} section ${section}` : `sidebar card ${section}`;
+}
+
+function openPlace() {
+  const settings = appOptions.open ? ", with Settings open" : "";
+  const page = layout.on && build.view !== "import" ? layout.page : null;
+  if (!page) return `Open tab: ${viewName(build.view)}${build.view === "tools" ? ` (${tools.tab === "regex" ? "Item regex" : "Optimize"})` : ""}${settings}`;
+  const name = layout.title(page);
+  if (layout.fallback) return `Open tab: ${viewName(layout.fallback)}, shown in place of the custom page "${name}"${settings}`;
+  const views = visible(page.root).map(moduleName);
+  return `Open page: "${name}" (custom layout, showing ${views.join(", ") || "no views"}; focused: ${viewName(build.view)})${settings}`;
+}
 
 const KEY = "pob-redux:chat";
 const WINDOW_KEY = "pob-redux:assistant-window";
@@ -369,6 +377,9 @@ class ChatStore {
   warmNote = $state("");
   warmDetail = $state("");
   private warmSeq = 0;
+  /** The Ollama model the last warm-up loaded, kept by Ollama for 30 minutes. */
+  private warmed: { provider: string; model: string } | null = null;
+  private warmAbort: AbortController | null = null;
   private warming: Promise<void> | null = null;
   private lastRequestAt = 0;
 
@@ -462,7 +473,7 @@ class ChatStore {
   }
 
   get needsWarm() {
-    return this.current?.id === "ollama-local";
+    return this.current?.id === "ollama-local" || this.current?.id === "llamacpp-local";
   }
 
   /** Load the local model and prime its prompt cache with the real prompt and tools. */
@@ -482,8 +493,11 @@ class ChatStore {
     const seq = ++this.warmSeq;
     this.warm = "loading";
     this.warmNote = m.chat_warm_loading({ model: this.model });
+    const abort = new AbortController();
+    this.warmAbort = abort;
+    this.warmed = { provider: this.provider, model: this.model };
     try {
-      const ms = await invoke<number>("ai_warm_model", { provider: this.provider, model: this.model });
+      const ms = this.provider === "ollama-local" ? await invoke<number>("ai_warm_model", { provider: this.provider, model: this.model }) : 0;
       if (seq !== this.warmSeq) return;
       this.warm = "priming";
       this.warmNote = m.chat_warm_priming();
@@ -497,6 +511,7 @@ class ChatStore {
         maxOutputTokens: 1,
         instructions: { role: "system", content: instructions },
         messages: [{ role: "user", content: "Ready?" }],
+        abortSignal: abort.signal,
       });
       for await (const _ of result.fullStream) {
         // drain
@@ -513,6 +528,17 @@ class ChatStore {
       this.lastErrorDetail = describeError(e);
       console.error("assistant warm-up failed", e);
     }
+  }
+
+  /** A warmed Ollama model stays loaded for 30 minutes, so unload it when the assistant moves on. */
+  private releaseWarm() {
+    const w = this.warmed;
+    if (!w || (w.provider === this.provider && w.model === this.model)) return;
+    this.warmed = null;
+    this.warmSeq++;
+    this.warmAbort?.abort();
+    this.warmAbort = null;
+    if (w.provider === "ollama-local") invoke("ai_unload_model", { provider: w.provider, model: w.model }).catch(() => {});
   }
 
   /**
@@ -907,6 +933,7 @@ class ChatStore {
     this.model = id;
     this.persist();
     this.configureAgent();
+    this.releaseWarm();
     void this.warmUp();
   }
 
@@ -1026,6 +1053,7 @@ class ChatStore {
     this.provider = id;
     this.persist();
     await this.refreshModels();
+    this.releaseWarm();
     void this.warmUp();
   }
 
@@ -1172,7 +1200,7 @@ class ChatStore {
   private async context(): Promise<string> {
     if (IS_ASSISTANT_WINDOW) await build.mirror().catch(() => {});
     // The popped-out window cannot see which tab the main window shows.
-    const tab = IS_ASSISTANT_WINDOW ? "" : `Open tab: ${TAB_NAMES[build.view]}${appOptions.open ? ", with Settings open" : ""}`;
+    const tab = IS_ASSISTANT_WINDOW ? "" : openPlace();
     if (!build.loaded) return ["No build is open. Ask the user to load one, or use the tools to inspect once it is.", tab].filter(Boolean).join("\n");
     const info = build.info;
     const rows = (build.sidebar?.rows ?? [])

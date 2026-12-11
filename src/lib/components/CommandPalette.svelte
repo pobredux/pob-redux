@@ -5,10 +5,13 @@
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
-  import { goTo as show } from "$lib/state/tabs.svelte";
+  import { goTo as show, tabList } from "$lib/state/tabs.svelte";
+  import { viewUsable } from "$lib/state/plugins.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
+  import { treeSpeed } from "$lib/state/tree-speed.svelte";
+  import type { ToolTab } from "$lib/state/tools.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
   import { loadTree } from "$lib/tree/load";
   import { stripPobText } from "$lib/pobtext";
@@ -135,6 +138,7 @@
         },
       },
     );
+    if (build.loaded) list.push({ id: "tree-speed", group: g, label: m.palette_tree_speed(), keywords: "performance fps benchmark slow lag", run: () => treeSpeed.request() });
     for (const other of GAMES) {
       if (other !== game.current) list.push({ id: `game-${other}`, group: g, label: m.palette_switch_game({ game: GAME_LABEL[other] }), run: () => game.choose(other) });
     }
@@ -143,22 +147,20 @@
 
   const views = $derived.by((): Entry[] => {
     const g = m.palette_group_goto();
-    const all: [ViewId, string, string][] = [
-      ["import", m.view_builds(), "1"],
-      ["overview", m.view_overview(), ""],
-      ["tree", m.view_tree(), "2"],
-      ["skills", m.view_skills(), "3"],
-      ["items", m.view_items(), "4"],
-      ["calcs", m.view_calcs(), "5"],
-      ["config", m.view_config(), "6"],
-      ["notes", m.view_notes(), "7"],
-      ["party", m.view_party(), "8"],
-      ["optimise", m.view_optimise(), "9"],
-      ["compare", m.view_compare(), ""],
-    ];
-    return all
-      .filter(([id]) => build.loaded || id === "import")
+    const all: [ViewId, string, string][] = [["import", m.view_builds(), "O"], ...tabList().map((t): [ViewId, string, string] => [t.id, t.label, t.key])];
+    const list: Entry[] = all
+      .filter(([id]) => viewUsable(id))
       .map(([id, label, key]) => ({ id: `view-${id}`, group: g, label, keys: key ? `Mod+${key}` : undefined, run: () => goTo(id) }));
+    if (!build.loaded) return list;
+    const tool = (tool: ToolTab, label: string, keywords: string): Entry => ({
+      id: `tool-${tool}`,
+      group: g,
+      label,
+      detail: m.view_tools(),
+      keywords,
+      run: () => goTo("tools", { view: "tools", tool }),
+    });
+    return [...list, tool("optimise", m.view_optimise(), "optimise optimizer gear skills tree"), tool("regex", m.tools_regex(), "regex search stash filter")];
   });
 
   const content = $derived.by((): Entry[] => {

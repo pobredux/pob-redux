@@ -4,10 +4,12 @@
 //! own engine; switching reboots the engine. The choices persist in the app's
 //! config directory.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
+
+use crate::gpu::{GpuMode, GpuTrial, GraphicsOptions};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -123,26 +125,41 @@ pub struct Settings {
     pub game: Option<Game>,
     #[serde(default)]
     pub builds_dirs: BuildsDirs,
+    #[serde(default, skip_serializing_if = "GpuMode::is_auto")]
+    pub gpu: GpuMode,
+    #[serde(default, skip_serializing_if = "GraphicsOptions::is_default")]
+    pub graphics: GraphicsOptions,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gpu_trial: Option<GpuTrial>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gpu_rule: Option<u32>,
 }
 
 fn settings_path(app: &tauri::AppHandle) -> Option<PathBuf> {
     app.path().app_config_dir().ok().map(|d| d.join("settings.json"))
 }
 
-pub fn load_settings(app: &tauri::AppHandle) -> Settings {
-    settings_path(app)
-        .and_then(|p| std::fs::read_to_string(p).ok())
+pub fn read_settings(path: &Path) -> Settings {
+    std::fs::read_to_string(path)
+        .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or_default()
 }
 
-pub fn save_settings(app: &tauri::AppHandle, settings: &Settings) -> Result<(), String> {
-    let path = settings_path(app).ok_or("no config directory")?;
+pub fn write_settings(path: &Path, settings: &Settings) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
     let text = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
-    std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))
+    std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+pub fn load_settings(app: &tauri::AppHandle) -> Settings {
+    settings_path(app).map(|p| read_settings(&p)).unwrap_or_default()
+}
+
+pub fn save_settings(app: &tauri::AppHandle, settings: &Settings) -> Result<(), String> {
+    write_settings(&settings_path(app).ok_or("no config directory")?, settings)
 }
 
 #[cfg(test)]

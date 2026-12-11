@@ -5,6 +5,8 @@
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type GrantSource, type SkillEntry, type SkillsOptions, type SocketGroup, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { moduleScope } from "$lib/state/module-scope.svelte";
+  import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { game } from "$lib/state/game.svelte";
   import PobText from "$lib/components/PobText.svelte";
@@ -16,7 +18,7 @@
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
   import { gemArtNames, groupArtNames, skillArtUrls } from "$lib/item-art";
-  import { isTextField, shortcutKey } from "$lib/keys";
+  import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { gemErrorText, grantedText } from "$lib/engine-text";
@@ -49,6 +51,7 @@
   let pickerDps = $state(false);
   let pickerScoring = $state(false);
   let pickerBusy = false;
+  let pickerRetry = $state(0);
   let pickerStamp = 0;
 
   // per-build gem defaults (persisted by PoB in the build file)
@@ -135,36 +138,40 @@
     const g = sel?.index;
     const open = pickerOpen;
     const dps = pickerDps;
+    const validOnly = ui.gemValidOnly;
     const loc = gameLocale.active;
     build.rev;
+    pickerRetry;
+    options?.showSupportGemTypes;
+    options?.showLegacyGems;
     untrack(() => {
       if (!open || g == null) return;
       const stamp = ++pickerStamp;
       if (pickerBusy) return;
       pickerBusy = true;
       pickerScoring = dps;
-      const localFilter = !!loc && q.trim().length > 0;
+      const term = q.split(":")[0];
+      const localFilter = !!loc && term.trim().length > 0;
       // pre-score across the worker pool so the DPS-sorted search finds a warm cache
       (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? "" : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
+        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
         .then((r) => {
           if (stamp !== pickerStamp) return;
           if (!localFilter) {
             pickerRows = r.gems;
             return;
           }
-          pickerRows = r.gems
-            .filter(
-              (row) =>
-                gameLocale.matches(row.name, loc.gem(row.name), q) ||
-                gameLocale.matches(row.tags, loc.gemTagList(row.tags), q),
-            )
-            .slice(0, 60);
+          pickerRows = r.gems.filter(
+            (row) =>
+              gameLocale.matches(row.name, loc.gem(row.name), term) ||
+              gameLocale.matches(row.tags, loc.gemTagList(row.tags), term),
+          );
         })
         .catch(() => {})
         .finally(() => {
           pickerBusy = false;
           pickerScoring = false;
+          if (stamp !== pickerStamp) pickerRetry++;
         });
     });
   });
@@ -248,12 +255,15 @@
   }
 
   let listEl = $state<HTMLElement | null>(null);
+  const scope = moduleScope();
+
   function onKey(e: KeyboardEvent) {
+    if (!scope.owns()) return;
     if (e.defaultPrevented || ui.paletteOpen || e.altKey || e.shiftKey) return;
     if (e.key === "Delete" && !e.ctrlKey && sel && !sel.source && listEl?.contains(document.activeElement)) {
       e.preventDefault();
       void removeGroup();
-    } else if (e.ctrlKey && shortcutKey(e).toLowerCase() === "n" && !isTextField(e.target)) {
+    } else if (modKey(e) && shortcutKey(e).toLowerCase() === "n" && !isTextField(e.target)) {
       e.preventDefault();
       void addGroup();
     }
@@ -419,7 +429,7 @@
     {/if}
     <MoreMenu label={m.set_menu()} items={setMenu} />
     <span class="vr"></span>
-    <button class="btn sm" onclick={addGroup} title={m.skills_new_group_title()}>{m.skills_new_group()}</button>
+    <button class="btn sm" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>{m.skills_new_group()}</button>
     <button class="btn sm ghost" disabled={!sel} onclick={copyGroup} title={m.skills_copy_group_title()}>{m.skills_copy_group()}</button>
     <button class="btn sm ghost" onclick={pasteGroup} title={m.skills_paste_group_title()}>{m.skills_paste_group()}</button>
     <span class="vr"></span>
@@ -519,7 +529,7 @@
       {#if groups.length === 0}
         <div class="dim pad">{m.skills_no_groups()}</div>
       {/if}
-      <button class="addgroup" onclick={addGroup} title={m.skills_new_group_title()}>
+      <button class="addgroup" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>
         <Icon name="plus" size={12} />
         {m.skills_new_group()}
       </button>
@@ -814,7 +824,8 @@
                 }}
               />
               {#if pickerOpen}
-                <button class="btn sm" class:on={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
+                <button class="btn sm" class:on={ui.gemValidOnly} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
+                <button class="btn sm" class:on={pickerDps} aria-pressed={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
                 <button class="btn sm ghost" onclick={() => (pickerOpen = false)}>{m.common_close()}</button>
               {/if}
             </div>
@@ -850,9 +861,11 @@
     <ContextMenu x={menu.x} y={menu.y} label={m.skills_menu()} items={menu.items} onclose={() => (menu = null)} />
   {/if}
 
-  {#if libraryKind}
-    <MinionLibrary kind={libraryKind} onclose={() => (libraryKind = null)} />
-  {/if}
+  <DialogPortal>
+    {#if libraryKind}
+      <MinionLibrary kind={libraryKind} onclose={() => (libraryKind = null)} />
+    {/if}
+  </DialogPortal>
 
   {#if tip}
     <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} x={tip.x} y={tip.y} width={tip.width} />
