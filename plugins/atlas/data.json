@@ -35,12 +35,12 @@
   },
   "poe2": {
     "poe2/atlas-background.webp": {
-      "hash": "854c3634e2a00f13b12adfc8a73827f212223cb373ae521bb025c7f89659e400",
-      "size": 664270
+      "hash": "eab7a98d0517a97cb81292016d3c524ac0cfdb2bbba88c6b2ca37ec911f6d9dc",
+      "size": 652074
     },
     "poe2/atlas.json": {
-      "hash": "abff4c4b91d707b24bcccaa1fcd2f5562c202b1982c22d403b7922e4d9e094b6",
-      "size": 236418
+      "hash": "e8855329d981be5a410820f4235709124f9992cfff1fe3ce1a9f477de73c5bf7",
+      "size": 138632
     },
     "poe2/background.webp": {
       "hash": "79806ca016820634a53f830a29f803f272bb47ce2a89aa88c7caeac5bb2983a5",
@@ -51,12 +51,12 @@
       "size": 128026
     },
     "poe2/skills-disabled.webp": {
-      "hash": "a4f8e605cd77d0253397716e7bba4ac6ec25159884fac172a07965b6194e6976",
-      "size": 129694
+      "hash": "4489f08df8d67954619f24b2f5bc263ef36446f8b0b0b0a8656eca9d6920f9d2",
+      "size": 165448
     },
     "poe2/skills.webp": {
-      "hash": "61d93fa60784804122d3d7732efc52d1e50867ecf74f7da62e4a5aa091e73070",
-      "size": 177352
+      "hash": "b51ef84f7f1f824f9a98539293cbf089cd6fbc0483dd948f4713f0d76e5c5bb2",
+      "size": 227920
     }
   }
 }
