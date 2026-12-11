@@ -468,6 +468,68 @@ local function registerAddedTrees()
 	end
 end
 
+-- PoE 2 1.0 renamed these bases and kept their ids; builds saved before, and PoB's own uniques, still name them the old way.
+local renamedBases = {
+	["Ancient Greatblade"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword10" },
+	["Arcane Dirk"] = { "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger12" },
+	["Arced Longsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword6" },
+	["Armoured Cap"] = { "Metadata/Items/Armours/Helmets/FourHelmetDex11" },
+	["Armoured Vest"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDex15" },
+	["Blessed Claymore"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword3" },
+	["Broad Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword4" },
+	["Devout Garb"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDexInt12" },
+	["Elegant Focus"] = { "Metadata/Items/Armours/Focii/FourFocus11" },
+	["Flanged Greatblade"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword11" },
+	["Grand Mitts"] = { "Metadata/Items/Armours/Gloves/FourGlovesStr8" },
+	["Iron Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword2" },
+	["Keen Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword9" },
+	["Kris Knife"] = { "Metadata/Items/Weapons/OneHandWeapons/Daggers/FourDagger10" },
+	["Magus Focus"] = { "Metadata/Items/Armours/Focii/FourFocus13" },
+	["Mail Coat"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDex14" },
+	["Obsidian Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword8" },
+	["Pious Sceptre"] = { "Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre12" },
+	["Plated Raiment"] = { "Metadata/Items/Armours/BodyArmours/FourBodyInt12" },
+	["Rippled Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword5" },
+	["Runeforged Armoured Cap"] = { "Metadata/Items/Armours/Helmets/FourHelmetDex11Verisium" },
+	["Runeforged Armoured Vest"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDex15Verisium" },
+	["Runeforged Devout Garb"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDexInt12Verisium" },
+	["Runeforged Grand Mitts"] = { "Metadata/Items/Armours/Gloves/FourGlovesStr8Verisium" },
+	["Runeforged Mail Coat"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDex14Verisium" },
+	["Runeforged Plated Raiment"] = { "Metadata/Items/Armours/BodyArmours/FourBodyInt12Verisium" },
+	["Runeforged Slayer Armour"] = { "Metadata/Items/Armours/BodyArmours/FourBodyStrDex13Verisium" },
+	["Runeforged Steeltoe Boots"] = { "Metadata/Items/Armours/Boots/FourBootsDex4Verisium" },
+	["Runeforged Torment Jacket"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDexInt11Verisium" },
+	["Runemastered Armoured Cap"] = { "Metadata/Items/Armours/Helmets/FourHelmetDex11VerisiumUnique1" },
+	["Runemastered Armoured Vest"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDex15VerisiumUnique1" },
+	["Runemastered Enlightened Robe"] = { "Metadata/Items/Armours/BodyArmours/FourBodyInt14VerisiumUnique1" },
+	["Runemastered Plated Raiment"] = { "Metadata/Items/Armours/BodyArmours/FourBodyInt12VerisiumUnique1" },
+	["Runemastered Steeltoe Boots"] = { "Metadata/Items/Armours/Boots/FourBootsDex4VerisiumUnique1" },
+	["Slayer Armour"] = { "Metadata/Items/Armours/BodyArmours/FourBodyStrDex13" },
+	["Spriggan Staff"] = { "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff4" },
+	["Steeltoe Boots"] = { "Metadata/Items/Armours/Boots/FourBootsDex4" },
+	["Stone Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword7" },
+	["Sword Spear"] = { "Metadata/Items/Weapons/OneHandWeapons/OneHandSpears/FourSpear11" },
+	["Torment Jacket"] = { "Metadata/Items/Armours/BodyArmours/FourBodyDexInt11" },
+	["Ultra Greatsword"] = { "Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/FourTwoHandSword13" },
+	["Vampiric Blade"] = { "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword3" },
+	["Wyrm Quarterstaff"] = { "Metadata/Items/Weapons/TwoHandWeapons/Staves/FourQuarterstaff13" },
+}
+local function addRenamedBases()
+	local byName = data.itemBasesByName
+	if not byName then return end
+	for name, ids in pairs(renamedBases) do
+		if not byName[name] then
+			local bases = {}
+			for _, id in ipairs(ids) do
+				bases[#bases + 1] = data.itemBases[id]
+			end
+			if bases[1] then
+				byName[name] = bases
+			end
+		end
+	end
+end
+
 function LoadModule(name, ...)
 	if not name:match("%.lua$") then
 		name = name .. ".lua"
@@ -482,6 +544,11 @@ function LoadModule(name, ...)
 	if name == "GameVersions.lua" then
 		func(...)
 		return registerAddedTrees()
+	end
+	if name == "Modules/Data.lua" then
+		local results = { func(...) }
+		addRenamedBases()
+		return unpack(results)
 	end
 	return func(...)
 end
