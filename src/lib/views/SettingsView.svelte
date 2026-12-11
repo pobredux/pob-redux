@@ -28,7 +28,7 @@
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import { osKeys, shortcutLabel } from "$lib/keys";
+  import { isMac, osKeys, shortcutLabel } from "$lib/keys";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
   import { layout } from "$lib/state/layout.svelte";
@@ -239,6 +239,8 @@
     { label: m.hk_ref_builds(), keys: ["Mod+O"] },
     { label: m.hk_ref_tabs(), keys: ["Mod+1–9"] },
     { label: m.hk_ref_cycle_tab(), keys: ["Ctrl+Tab", "Ctrl+Shift+Tab"] },
+    { label: m.hk_ref_history(), keys: isMac ? ["Mod+[", "Mod+]"] : ["Alt+←", "Alt+→"] },
+    { label: m.hk_ref_history_mouse(), keys: [m.hk_mouse_button({ n: 4 }), m.hk_mouse_button({ n: 5 })] },
     { label: m.hk_ref_zoom(), keys: ["Mod+=", "Mod+-", "Mod+0"] },
   ]);
 

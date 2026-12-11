@@ -46,6 +46,8 @@ All tabs exist in both games. They are disabled until a build is open. Builds is
 tab: open it with **Builds** before the tabs, Ctrl+O or Search.
 Ctrl+1 to Ctrl+9 open Overview, Tree, Skills, Items, Calcs, Config, Notes, Party and Tools.
 Compare has no shortcut. Ctrl+Tab cycles tabs (Control+Tab on macOS too).
+Mouse buttons 4 and 5, or Alt+Left and Alt+Right (Cmd+[ and Cmd+] on macOS), go back and forward
+through the tabs, pages, Builds and Settings visited before. A tab in its own window is skipped.
 
 Right-click a tab for **Hide tab**, and **Show hidden tabs** to bring them all back; Settings >
 Appearance > **Tabs** turns each one on or off. A hidden tab still opens from links, Search and its

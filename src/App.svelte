@@ -15,6 +15,7 @@
   import CommandPalette from "$lib/components/CommandPalette.svelte";
   import RegexDialogHost from "$lib/components/RegexDialogHost.svelte";
   import { regexes } from "$lib/state/regex.svelte";
+  import { navHistory } from "$lib/state/nav-history.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import UpdateBanner from "$lib/components/UpdateBanner.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
@@ -108,12 +109,14 @@
     layout.init();
     const following = followOtherWindows();
     const regexOpen = regexes.listen();
+    const offHistory = navHistory.init();
     void app.boot();
     void gpu.init();
     void handsfree.init();
     return () => {
       window.removeEventListener("keydown", onKey);
       offTooltips();
+      offHistory();
       void following.then((off) => off());
       void regexOpen.then((off) => off());
     };
