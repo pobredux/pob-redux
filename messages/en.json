@@ -2024,6 +2024,7 @@
   "tree_dexterity": "Dexterity",
   "tree_intelligence": "Intelligence",
   "tree_mastery_taken": "Taken by another mastery of this kind",
+  "tree_option_hint": "Right-click to choose another option",
   "tree_legacy_tattoos": "Legacy tattoos",
   "tree_reset_node": "Reset node",
   "tree_class_change": "Class change",

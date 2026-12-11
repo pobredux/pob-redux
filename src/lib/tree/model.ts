@@ -43,6 +43,8 @@ export interface TNode {
   flavour: string | null;
   switchable: boolean;
   isAttribute: boolean;
+  /** A 1.0 multiple-choice node: allocating it picks one of several options. */
+  isVariant: boolean;
   options: AttributeOption[] | null;
   overlay: NodeOverlay | null;
   effect: string | null;
@@ -148,6 +150,7 @@ interface RawNode {
   isJewelSocket?: boolean;
   isOnlyImage?: boolean;
   isAttribute?: boolean;
+  isMultipleChoiceVariant?: boolean;
   isAscendancyStart?: boolean;
   isSwitchable?: boolean;
   containJewelSocket?: boolean;
@@ -458,6 +461,7 @@ export function parseTree(version: string, json: string): TreeModel {
       flavour: rn.flavourText ?? null,
       switchable: rn.isSwitchable === true,
       isAttribute: rn.isAttribute === true,
+      isVariant: rn.isMultipleChoiceVariant === true,
       options,
       overlay,
       effect: rn.activeEffectImage ?? null,
@@ -668,6 +672,7 @@ export function withDynamicNodes(base: TreeModel, dyn: DynamicNode[], dynGroups:
       flavour: null,
       switchable: false,
       isAttribute: false,
+      isVariant: false,
       options: null,
       overlay,
       effect: null,

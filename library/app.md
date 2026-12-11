@@ -312,6 +312,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
+- Choose-one nodes (PoE2 1.0 ascendancy notables such as Lessons in War, Threads of Chaos or
+  Bannerlord): clicking one opens a menu of its options with their stats, and the node is allocated
+  with the option picked. Right-click an allocated one to choose another option; its tooltip says so.
+  A choose-one node on the path to another node takes its first option.
 - Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
   (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
   to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The

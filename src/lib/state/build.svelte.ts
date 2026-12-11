@@ -448,7 +448,7 @@ class BuildStore {
   }
 
   /** PoB's click semantics; the result may ask the UI for a follow-up. */
-  clickNode(id: number, opts?: { attribute?: number; confirm?: "reset" | "connect"; weaponSet?: WeaponSetMode }): Promise<TreeClickResult | undefined> {
+  clickNode(id: number, opts?: { attribute?: number; confirm?: "reset" | "connect"; weaponSet?: WeaponSetMode; option?: number }): Promise<TreeClickResult | undefined> {
     return this.run(() => engine.treeClick(id, opts));
   }
 
@@ -459,6 +459,10 @@ class BuildStore {
   /** PoE1: allocate a mastery with an effect, or change an allocated one's effect. */
   selectMastery(id: number, effect: number) {
     return this.run(() => engine.selectMastery(id, effect));
+  }
+
+  selectNodeOption(id: number, option: number) {
+    return this.run(() => engine.selectNodeOption(id, option));
   }
 
   selectSpec(index: number) {

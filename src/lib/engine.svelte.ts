@@ -1035,9 +1035,18 @@ export interface MasteryEffect {
   takenBy: number | null;
 }
 
+export interface NodeOption {
+  effect: number;
+  name: string | null;
+  stats: string[];
+}
+
 export interface TreeClickResult extends Partial<TreeState> {
   needsConfirm?: "class_change";
   needsAttribute?: boolean;
+  /** A 1.0 multiple-choice node needs one of its options picked before it can be allocated. */
+  needsOption?: boolean;
+  options?: NodeOption[];
   /** PoE1: the mastery needs an effect chosen before it can be allocated. */
   needsMastery?: boolean;
   name?: string | null;
@@ -1056,6 +1065,8 @@ export interface NodeInfo extends Record<string, unknown> {
   stats: string[];
   masteryEffects: MasteryEffect[];
   masterySelected: number | null;
+  options: NodeOption[];
+  optionSelected: number | null;
 }
 
 /** Where a tree click allocates: 0 is the main tree, 1 and 2 are the weapon sets. */
@@ -2440,10 +2451,11 @@ export const engine = {
   nodePath: (id: number) => call<{ id: number; path: number[]; cost: number; allocated: boolean }>("node_path", { id }),
   nodeInfo: (id: number) => call<NodeInfo>("node_info", { id }),
   selectMastery: (id: number, effect: number) => call<TreeState>("select_mastery", { id, effect }),
+  selectNodeOption: (id: number, option: number) => call<TreeState>("select_node_option", { id, option }),
   nodeHover: (id: number, weaponSet: WeaponSetMode = 0) => call<HoverInfo>("node_hover", { id, weaponSet }),
   nodeCompare: (id: number, opts?: { weaponSet?: WeaponSetMode; path?: number[] }) =>
     call<NodeCompare>("node_compare", { id, ...opts }),
-  treeClick: (id: number, opts?: { attribute?: number; confirm?: "reset" | "connect"; weaponSet?: WeaponSetMode }) =>
+  treeClick: (id: number, opts?: { attribute?: number; confirm?: "reset" | "connect"; weaponSet?: WeaponSetMode; option?: number }) =>
     call<TreeClickResult>("tree_click", { id, ...opts }),
   switchAttribute: (id: number, attribute: number) => call<TreeState>("switch_attribute", { id, attribute }),
   treeUndo: () => call<TreeState>("tree_undo"),
