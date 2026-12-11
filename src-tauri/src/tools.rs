@@ -474,7 +474,7 @@ fn defs_poe2_engine() -> Vec<ToolDef> {
             ),
         ).slow(),
         ro("list_power_stats", "Every stat tree_suggest can score.", none()),
-        ro("node_info", "Name, type, stats, mods, allocation state, and path cost of one node.", obj(json!({ "node_id": node_id() }), &["node_id"])),
+        ro("node_info", "Name, type, stats, mods, allocation state, and path cost of one node. A node with options (the 1.0 multiple-choice ascendancy nodes such as Lessons in War or Threads of Chaos) lists them in `options`, each with the `effect` id and `name` that alloc_node's `option` takes, and the chosen one in `optionSelected`.", obj(json!({ "node_id": node_id() }), &["node_id"])),
         ro("node_path_cost", "How many main tree points allocating a node would cost from the current tree, and the path PoB would take. `weaponSetPassivesMoved` counts weapon set passives on that path that would move into the main tree; they are in the path and the cost. Does not allocate.", obj(json!({ "node_id": node_id() }), &["node_id"])),
         ro(
             "path_plan",
@@ -515,8 +515,15 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ).idempotent(),
         rw(
             "alloc_node",
-            "Allocate a node and the shortest path to it, exactly as clicking it in the tree would, then recalculate. If that path runs through weapon set passives, allocating in the main tree moves them into the main tree too, which costs more main tree points than the path shows; the call then fails and gives the real cost unless `promote` is true.",
-            obj(json!({ "node_id": node_id(), "promote": prop("boolean", "Allocate even when that moves weapon set passives into the main tree") }), &["node_id"]),
+            "Allocate a node and the shortest path to it, exactly as clicking it in the tree would, then recalculate. If that path runs through weapon set passives, allocating in the main tree moves them into the main tree too, which costs more main tree points than the path shows; the call then fails and gives the real cost unless `promote` is true. A node with options (node_info's `options`) needs `option`; on an allocated one it changes the option. Such a node on the path to another takes its first option.",
+            obj(
+                json!({
+                    "node_id": node_id(),
+                    "promote": prop("boolean", "Allocate even when that moves weapon set passives into the main tree"),
+                    "option": prop("string", "For a node with options: the option's name or its effect id from node_info's options")
+                }),
+                &["node_id"],
+            ),
         ),
         rw("dealloc_node", "Deallocate a node and every node that depended on it for connectivity, then recalculate.", obj(json!({ "node_id": node_id() }), &["node_id"])),
         rw("tree_undo", "Undo the last tree change.", none()),
@@ -1064,6 +1071,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
                 props["effect"] = prop("integer", "Mastery effect id from node_info's masteryEffects");
                 if let Some(p) = props.as_object_mut() {
                     p.remove("promote");
+                    p.remove("option");
                 }
             }
             "set_gem_levels" => {
@@ -1766,6 +1774,10 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if arg_bool(args, "promote") == Some(true) {
                 params["promote"] = json!(true);
             }
+            if let Some(option) = args.get("option").filter(|v| v.is_string() || v.is_number()) {
+                params["option"] = option.clone();
+            }
+            params["requireOption"] = json!(true);
             refuse_over_budget(ctx, &ctx.call("alloc_cost", json!({ "id": params["id"] }))?)?;
             stats(tree_summary(ctx.call("alloc_node", params)?))
         }

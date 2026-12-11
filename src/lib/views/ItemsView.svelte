@@ -36,7 +36,7 @@
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
   import { stripPobText } from "$lib/pobtext";
-  import { slotLabel } from "$lib/pob-labels";
+  import { itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
   import ItemDetailHead from "$lib/components/ItemDetailHead.svelte";
   import ItemDetailPane from "$lib/components/ItemDetailPane.svelte";
@@ -1288,7 +1288,7 @@
             <span class="clabel">{m.items_type()}</span>
             <SearchSelect
               value={craftType}
-              options={(craftData?.types ?? []).map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
+              options={(craftData?.types ?? []).map((t) => ({ value: t, label: itemTypeLabel(t), search: t }))}
               label={m.items_type()}
               onchange={(t) => {
                 craftType = t;
@@ -1302,7 +1302,7 @@
               value={craftBase}
               options={(craftData?.bases[craftType] ?? []).map((b) => ({
                 value: b.name,
-                label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+                label: gameLocale.base(b.name),
                 search: b.name,
               }))}
               label={m.items_base()}

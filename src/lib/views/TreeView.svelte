@@ -2,7 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
+  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
@@ -195,6 +195,7 @@
   let heldAttr: 1 | 2 | 3 | null = null;
   const attrCap = (a: Attribute) => (ui.treeAttrKeys[a].find((k) => k) ?? "").toUpperCase();
   let masteryMenu = $state<{ id: number; name: string; x: number; y: number; effects: MasteryEffect[]; selected: number | null } | null>(null);
+  let optionMenu = $state<{ id: number; name: string; x: number; y: number; options: NodeOption[]; selected: number | null } | null>(null);
   // PoE1 tattoos replace a node's modifier; reached by right-clicking the node.
   let tattooMenu = $state<{ id: number; x: number; y: number; info: NodeTattoos } | null>(null);
   let tattooLegacy = $state(false);
@@ -2242,6 +2243,7 @@
     if (speedStep) return;
     attrMenu = null;
     masteryMenu = null;
+    optionMenu = null;
     tattooMenu = null;
     if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
     canvas!.setPointerCapture(e.pointerId);
@@ -2435,7 +2437,10 @@
     }
     if (button === 2 && !(n.isAttribute && attribute)) {
       if (n.isAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
-      else if (n.kind === "mastery" && allocated.has(n.id)) {
+      else if (n.isVariant && allocated.has(n.id)) {
+        const info = await engine.nodeInfo(n.id).catch(() => null);
+        if (info?.options.length) optionMenu = { id: n.id, name: n.name, x: mouse.x, y: mouse.y, options: info.options, selected: info.optionSelected };
+      } else if (n.kind === "mastery" && allocated.has(n.id)) {
         // PoB: right-click an allocated mastery to change its effect
         const info = await engine.nodeInfo(n.id).catch(() => null);
         if (info) masteryMenu = { id: n.id, name: n.name, x: mouse.x, y: mouse.y, effects: info.masteryEffects, selected: info.masterySelected };
@@ -2451,6 +2456,7 @@
     if (r?.blocked) build.say(treeBlockedText(r.blocked));
     else if (r?.needsAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
     else if (r?.needsMastery) masteryMenu = { id: n.id, name: r.name ?? n.name, x: mouse.x, y: mouse.y, effects: r.effects ?? [], selected: r.selected ?? null };
+    else if (r?.needsOption) optionMenu = { id: n.id, name: r.name ?? n.name, x: mouse.x, y: mouse.y, options: r.options ?? [], selected: r.selected ?? null };
     else if (r?.needsConfirm === "class_change") classConfirm = { id: n.id, className: r.className ?? "?", ascendClassName: r.ascendClassName ?? null };
   }
 
@@ -2459,6 +2465,14 @@
     const id = masteryMenu.id;
     masteryMenu = null;
     await build.selectMastery(id, effect);
+  }
+
+  async function pickOption(option: number) {
+    if (!optionMenu) return;
+    const id = optionMenu.id;
+    optionMenu = null;
+    if (allocated.has(id)) await build.selectNodeOption(id, option);
+    else await build.clickNode(id, { option, weaponSet: wsMode });
   }
 
   async function pickAttribute(attr: number) {
@@ -2700,6 +2714,7 @@
       if (
         n.name.toLowerCase().includes(q) ||
         n.stats.some((t) => t.toLowerCase().includes(q)) ||
+        (n.isVariant && n.options?.some((o) => o.name.toLowerCase().includes(q) || o.stats.some((t) => t.toLowerCase().includes(q)))) ||
         (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
       ) {
         s.add(n.id);
@@ -3139,6 +3154,19 @@
       </div>
     {/if}
 
+    {#if optionMenu}
+      <div class="menu mastery" style:left={`${Math.min(optionMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(optionMenu.y, h - 56 * (optionMenu.options.length + 1)))}px`}>
+        <div class="label">{gameLocale.passive(optionMenu.name)}</div>
+        {#each optionMenu.options as o (o.effect)}
+          <button class="mi effect" class:on={o.effect === optionMenu.selected} onclick={() => pickOption(o.effect)}>
+            {#if o.name}<span class="optname">{gameLocale.passive(o.name)}</span>{/if}
+            {#each o.stats as s}<span>{gameLocale.statLine(s)}</span>{/each}
+          </button>
+        {/each}
+        <button class="mi dim" onclick={() => (optionMenu = null)}>{m.common_cancel()}</button>
+      </div>
+    {/if}
+
     {#if tattooMenu}
       <div class="menu mastery" style:left={`${Math.min(tattooMenu.x, w - 380)}px`} style:top={`${Math.min(tattooMenu.y, Math.max(h - 320, 10))}px`}>
         <div class="label">
@@ -3197,7 +3225,7 @@
       {/if}
     </DialogPortal>
   
-    {#if hover && !attrMenu && !masteryMenu}
+    {#if hover && !attrMenu && !masteryMenu && !optionMenu}
       {@const ov = overrides[String(hover.id)]}
       {@const socketed = hover.kind === "socket" ? sockets.get(hover.id) : undefined}
       {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
@@ -3234,6 +3262,8 @@
             <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" })}</span>
           {:else if !allocated.has(node.id) && hoverCost != null}
             <span>{m.tree_point_cost({ count: hoverCost })}</span>
+          {:else if node.isVariant}
+            <span>{m.tree_option_hint()}</span>
           {:else}
             <span></span>
           {/if}
@@ -3745,6 +3775,9 @@
   }
   .tatname {
     color: var(--fg-0);
+  }
+  .optname {
+    font-weight: 600;
   }
   .mi.chk {
     display: flex;

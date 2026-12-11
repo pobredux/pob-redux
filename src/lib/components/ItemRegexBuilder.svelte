@@ -9,6 +9,7 @@
   import SearchSelect from "./SearchSelect.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { itemTypeLabel } from "$lib/pob-labels";
 
   let {
     slot = null,
@@ -562,7 +563,7 @@
           <span class="flbl">{m.items_type()}</span>
           <SearchSelect
             value={draft.type}
-            options={craftData.types.map((t) => ({ value: t, label: gameLocale.itemClass(t), search: t }))}
+            options={craftData.types.map((t) => ({ value: t, label: itemTypeLabel(t), search: t }))}
             label={m.items_type()}
             onchange={handleTypeChange}
           />
@@ -573,7 +574,7 @@
             value={draft.base}
             options={(craftData.bases[draft.type] ?? []).map((b) => ({
               value: b.name,
-              label: b.subType ? `${gameLocale.base(b.name)} (${b.subType})` : gameLocale.base(b.name),
+              label: gameLocale.base(b.name),
               search: b.name,
             }))}
             label={m.items_base()}

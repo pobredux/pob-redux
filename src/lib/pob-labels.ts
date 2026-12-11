@@ -67,6 +67,10 @@ export function slotLabel(english: string): string {
   return english;
 }
 
+const ITEM_TYPE_NAMES: Record<string, string> = { "Staff: Warstaff": "Quarterstaff" };
+
+export const itemTypeLabel = (pobType: string) => gameLocale.itemClass(ITEM_TYPE_NAMES[pobType] ?? pobType);
+
 const TIP_RE = /^Tip: Press Ctrl\+D( in the Items tab)? to (enable|disable) the display of stat differences\.$/;
 const SLOT_HEAD_RE = /^(Removing this item from|Equipping this item in) (.+?) will give you:([\s\S]*)$/;
 const COMPARE_COLORS = new Set(["^x33FF77", "^xDD0022"]);

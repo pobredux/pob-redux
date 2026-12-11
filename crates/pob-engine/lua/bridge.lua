@@ -2159,6 +2159,33 @@ function nodeUtil.masteryEffectNodes(node)
 	return list
 end
 
+-- PoB keeps the chosen option of a multiple-choice node in hashOverrides, as variantEffectId.
+function nodeUtil.variantOptions(node)
+	local spec = build.spec
+	local tnode = spec.tree.nodes[node.id]
+	local out = array({})
+	if not (tnode and tnode.isMultipleChoiceVariant) then return out, null end
+	for _, option in ipairs(tnode.options or {}) do
+		out[#out + 1] = { effect = option.effectId, name = opt(option.dn or option.name), stats = strArray(option.sd or {}) }
+	end
+	local chosen = spec.hashOverrides and spec.hashOverrides[node.id]
+	return out, opt(chosen and chosen.variantEffectId)
+end
+
+function nodeUtil.findVariant(node, choice)
+	local options = nodeUtil.variantOptions(node)
+	local tnode = build.spec.tree.nodes[node.id]
+	local label = tnode and tnode.dn or node.dn or node.id
+	if #options == 0 then error(string.format("%s has no options to choose", label), 0) end
+	local want = tonumber(choice)
+	local names = {}
+	for _, o in ipairs(options) do
+		if (want and o.effect == want) or (not want and type(choice) == "string" and o.name ~= null and o.name:lower() == choice:lower()) then return o.effect end
+		names[#names + 1] = string.format("%d (%s)", o.effect, o.name ~= null and o.name or "?")
+	end
+	error(string.format("%s has no option %s; pass option as one of %s", label, tostring(choice), table.concat(names, ", ")), 0)
+end
+
 -- Node i of a score_nodes call takes the main engine's path when one is supplied: shortest paths can tie.
 function nodeUtil.powerPathChange(p, i, node, effectNode)
 	local fallback = (effectNode or not node.alloc) and node.path or node.depends
@@ -2517,6 +2544,14 @@ local function treeClick(p, node)
 			spec:SwitchAttributeNode(target.id, attr)
 			target = spec.nodes[node.id]
 		end
+		if target.isMultipleChoiceVariant then
+			if p.option == nil then
+				local options, selected = nodeUtil.variantOptions(target)
+				return { needsOption = true, id = target.id, name = opt(target.dn), options = options, selected = selected }
+			end
+			spec:SwitchVariantNode(target.id, nodeUtil.findVariant(target, p.option))
+			target = spec.nodes[node.id]
+		end
 		spec:AllocNode(target)
 	end
 	spec:AddUndoState()
@@ -2556,6 +2591,24 @@ M.select_mastery = function(p)
 	spec.tree:ProcessStats(node)
 	spec.masterySelections[node.id] = effect.id
 	if not node.alloc then spec:AllocNode(node) end
+	spec:AddUndoState()
+	refresh()
+	return M.get_tree_state()
+end
+
+-- Choose the option of a multiple-choice node, allocating it when it is not yet; mirrors TreeTab:ModifyVariantPopup.
+M.select_node_option = function(p)
+	ensureBuild()
+	local node = requireNode(p)
+	local spec = build.spec
+	local effect = nodeUtil.findVariant(node, p.option)
+	if not node.alloc and not node.path then error(string.format("%s has no path from the allocated tree", node.dn or node.id), 0) end
+	spec:SwitchVariantNode(node.id, effect)
+	if node.alloc then
+		spec:BuildAllDependsAndPaths()
+	else
+		spec:AllocNode(spec.nodes[node.id])
+	end
 	spec:AddUndoState()
 	refresh()
 	return M.get_tree_state()
@@ -3015,6 +3068,7 @@ M.node_info = function(p)
 	info.icon = opt(node.icon)
 	info.masteryEffects = masteryOptions(node)
 	info.masterySelected = opt(build.spec.masterySelections and build.spec.masterySelections[node.id])
+	info.options, info.optionSelected = nodeUtil.variantOptions(node)
 	return info
 end
 
@@ -3280,6 +3334,14 @@ M.alloc_node = function(p)
 				if o.takenBy == null then options[#options + 1] = string.format("%d (%s)", o.effect, table.concat(o.stats, " / ")) end
 			end
 			error(string.format("mastery %d needs an effect: pass effect as one of %s", node.id, table.concat(options, "; ")), 0)
+		end
+	end
+	if node.isMultipleChoiceVariant then
+		if p.option ~= nil then return M.select_node_option(p) end
+		if p.requireOption and not node.alloc then
+			local names = {}
+			for _, o in ipairs((nodeUtil.variantOptions(node))) do names[#names + 1] = string.format("%d (%s)", o.effect, o.name ~= null and o.name or "?") end
+			error(string.format("%s needs an option: pass option as one of %s", node.dn or node.id, table.concat(names, ", ")), 0)
 		end
 	end
 	if not node.alloc and not p.promote then
