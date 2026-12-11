@@ -1,0 +1,62 @@
+{
+  "poe1": {
+    "poe1/atlas-background-2.webp": {
+      "hash": "b43fa6e204e27ec930fd491c6fce1edc312bd491ef03bc72e98cd1ea08ee7171",
+      "size": 295210
+    },
+    "poe1/atlas-frame-4.webp": {
+      "hash": "5b7deefdcdf27a39a2ec3d42d32e49a08020708b511a65721a4cda0557fc3411",
+      "size": 83458
+    },
+    "poe1/atlas-group-background-4.webp": {
+      "hash": "f681afb5487aa982e7399c59062913c8f096bed91d50c99f86ca7159eaeb169d",
+      "size": 647318
+    },
+    "poe1/atlas-mastery-4.webp": {
+      "hash": "09fd0f8ed03a842347f25890152efd142f03c26c3aa12b319aefc231c56f7061",
+      "size": 80932
+    },
+    "poe1/atlas-skills-4.webp": {
+      "hash": "3cc781c25e65c7aef63db717e70bba78fa52eb5b58437bac00b2ff99e87882c0",
+      "size": 206414
+    },
+    "poe1/atlas-skills-disabled-4.webp": {
+      "hash": "27e05c0b320795ba193c79dbc5fe1c8f46e896cae74f67012da5dd677f4577f3",
+      "size": 148690
+    },
+    "poe1/atlas.json": {
+      "hash": "efba6f0b79e77222c09167a88885e47878a3f15d7beecf2fc68cc528f9fb9cde",
+      "size": 430128
+    },
+    "poe1/background-4.png": {
+      "hash": "e072134f8f8596f774386d05600cf497684d46bc29c03f7227c900ee6f349033",
+      "size": 14735
+    }
+  },
+  "poe2": {
+    "poe2/atlas-background.webp": {
+      "hash": "eab7a98d0517a97cb81292016d3c524ac0cfdb2bbba88c6b2ca37ec911f6d9dc",
+      "size": 652074
+    },
+    "poe2/atlas.json": {
+      "hash": "e8855329d981be5a410820f4235709124f9992cfff1fe3ce1a9f477de73c5bf7",
+      "size": 138632
+    },
+    "poe2/background.webp": {
+      "hash": "79806ca016820634a53f830a29f803f272bb47ce2a89aa88c7caeac5bb2983a5",
+      "size": 218
+    },
+    "poe2/frame.webp": {
+      "hash": "ffdefddae2ba8a4ece9c2ecefb205c926d9029d24574591696611b7fad8d9542",
+      "size": 128026
+    },
+    "poe2/skills-disabled.webp": {
+      "hash": "4489f08df8d67954619f24b2f5bc263ef36446f8b0b0b0a8656eca9d6920f9d2",
+      "size": 165448
+    },
+    "poe2/skills.webp": {
+      "hash": "b51ef84f7f1f824f9a98539293cbf089cd6fbc0483dd948f4713f0d76e5c5bb2",
+      "size": 227920
+    }
+  }
+}

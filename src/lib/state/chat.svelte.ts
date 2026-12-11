@@ -32,43 +32,30 @@ import {
 } from "$lib/ai/tools";
 import { writeTextFile } from "$lib/engine.svelte";
 import { stripPobText } from "$lib/pobtext";
-import { build, type ViewId } from "$lib/state/build.svelte";
+import { build } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { tools } from "$lib/state/tools.svelte";
 import { parseId, viewOf, visible, type ModuleId } from "$lib/layout";
+import { viewName } from "$lib/view-registry";
 
-const TAB_NAMES: Record<ViewId, string> = {
-  import: "Builds",
-  overview: "Overview",
-  tree: "Tree",
-  skills: "Skills",
-  items: "Items",
-  calcs: "Calcs",
-  config: "Config",
-  notes: "Notes",
-  party: "Party",
-  tools: "Tools",
-  compare: "Compare",
-  graph: "Graph",
-};
 import { gems } from "$lib/state/gems.svelte";
 
 function moduleName(id: ModuleId) {
   const view = viewOf(id);
   const { owner, section } = parseId(id);
-  if (owner === "view") return view ? TAB_NAMES[view] : section;
-  return view ? `${TAB_NAMES[view]} section ${section}` : `sidebar card ${section}`;
+  if (owner === "view") return view ? viewName(view) : section;
+  return view ? `${viewName(view)} section ${section}` : `sidebar card ${section}`;
 }
 
 function openPlace() {
   const settings = appOptions.open ? ", with Settings open" : "";
   const page = layout.on && build.view !== "import" ? layout.page : null;
-  if (!page) return `Open tab: ${TAB_NAMES[build.view]}${build.view === "tools" ? ` (${tools.tab === "regex" ? "Item regex" : "Optimize"})` : ""}${settings}`;
+  if (!page) return `Open tab: ${viewName(build.view)}${build.view === "tools" ? ` (${tools.tab === "regex" ? "Item regex" : "Optimize"})` : ""}${settings}`;
   const name = layout.title(page);
-  if (layout.fallback) return `Open tab: ${TAB_NAMES[layout.fallback]}, shown in place of the custom page "${name}"${settings}`;
+  if (layout.fallback) return `Open tab: ${viewName(layout.fallback)}, shown in place of the custom page "${name}"${settings}`;
   const views = visible(page.root).map(moduleName);
-  return `Open page: "${name}" (custom layout, showing ${views.join(", ") || "no views"}; focused: ${TAB_NAMES[build.view]})${settings}`;
+  return `Open page: "${name}" (custom layout, showing ${views.join(", ") || "no views"}; focused: ${viewName(build.view)})${settings}`;
 }
 
 const KEY = "pob-redux:chat";

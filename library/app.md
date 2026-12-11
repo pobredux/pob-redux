@@ -30,8 +30,8 @@ macOS.
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
   breakdown after a short pause. The sidebar
-  collapses automatically on the Builds page and restores on the tabs unless it was already
-  collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
+  collapses automatically on the Builds page and on tabs that do not use the build, such as Atlas,
+  and restores on the other tabs unless it was already collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
   or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
   window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
   puts it back, and it reopens on the next start if it was open.
@@ -312,6 +312,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
+- Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
+  (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
+  to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The
+  attribute menu takes the same keys. Change them under **Settings -> Hotkeys**.
 - Keywords: underlined words in a node tooltip are the game's keywords. Hold Alt over a node to keep
   its tooltip in place, then hover an underlined word to read the game's definition; definitions
   link further. Click a word to pin its definition; pinned ones stay after Alt is released, drag
@@ -456,6 +460,17 @@ Tree, Items, Skills and Config panes with **Only differences**. The Tree pane ca
 into this build; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
 jewel socket row shows where that socket sits on your tree.
 
+### Atlas
+
+Added by the Atlas planner plugin (Settings > Plugins); it opens without a build and plans the
+atlas passive tree of the open game. Click a passive to take the path to it, and click a taken one
+to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pick one on the
+tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
+**New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), Fit
+(F), Undo and Redo (Ctrl+Z, Ctrl+Y), **Reset**, and the share code menu (**Copy share code**,
+**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE2 the side panel
+has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
+
 ## Settings (Ctrl+,)
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
@@ -498,7 +513,9 @@ jewel socket row shows where that socket sits on your tree.
   to that address. Each engine has a test button).
   **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch.
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
-  show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
+  show/hide Skills overlay), the passive tree attribute keys (two single keys each for Strength,
+  Dexterity and Intelligence; keys the tree already uses are refused), and view a reference of in-app
+  keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
   llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a
@@ -515,6 +532,9 @@ jewel socket row shows where that socket sits on your tree.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
   the open build or delete part of it ask first; a client may still ask on its own.
+- **Plugins**: optional features, each off until switched on. Switching one on downloads its files
+  for the open game and adds its tabs, such as Atlas for the Atlas planner; switching it off removes
+  those files and tabs but keeps the plans or other work it saved.
 - **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,

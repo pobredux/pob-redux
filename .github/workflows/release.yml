@@ -140,6 +140,11 @@ jobs:
       - name: Check the downloadable files are on R2
         run: bun scripts/downloads.ts check
 
+      # appimagetool writes this into the AppImage's desktop file as X-AppImage-Version, which AppImage managers such as Gear Lever read.
+      - name: Set the AppImage version
+        if: runner.os == 'Linux'
+        run: echo "LINUXDEPLOY_OUTPUT_VERSION=$(bun -e 'console.log(require("./src-tauri/tauri.conf.json").version)')" >> "$GITHUB_ENV"
+
       # Builds, signs the updater artifacts with the minisign key and uploads them with latest.json to the draft.
       - uses: tauri-apps/tauri-action@v1
         env:

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 11 Dec 2026 00:57:14 -0800
+Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
+
+---
+ src/Modules/ModParser.lua | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 86555eccb..f4158105d 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -906,6 +906,7 @@ local modNameList = {
+ 	["to chain an additional time from terrain"] = "TerrainChainChance",
+ 	["to apply lightning exposure on hit"] = "LightningExposureChance",
+ 	["to pierce an enemy"] = "PierceChance",
++	["surpassing chance to pierce a target"] = "PierceChance",
+ 	["to chain an additional time"] = "ChainChance",
+ 	["penalty to accuracy rating at range"] = "AccuracyPenalty",
+ 	["when you reload a crossbow to be immediate"] = "InstantReloadChance",
+-- 
+2.56.1.windows.1
+

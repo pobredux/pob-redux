@@ -5,6 +5,7 @@ import { build, type ViewId } from "$lib/state/build.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { goTo, tabs } from "$lib/state/tabs.svelte";
+import { viewUsable } from "$lib/state/plugins.svelte";
 import { tools, type ToolTab } from "$lib/state/tools.svelte";
 
 type Place =
@@ -24,14 +25,14 @@ function here(): Place {
   return { kind: "view", view: build.view, tool: build.view === "tools" ? tools.tab : null };
 }
 
+const BUILDS: Place = { kind: "builds" };
 const same = (a: Place, b: Place) => JSON.stringify(a) === JSON.stringify(b);
 const modalOpen = () => !!document.querySelector('[aria-modal="true"]');
 
 function reachable(place: Place): boolean {
   if (place.kind === "settings" || place.kind === "builds") return true;
-  if (!build.loaded) return false;
-  if (place.kind === "page") return layout.on && !!layout.find(place.id) && !layout.isTorn(place.id);
-  return !layout.on && !tabs.isTorn(place.view);
+  if (place.kind === "view") return viewUsable(place.view) && !layout.on && !tabs.isTorn(place.view);
+  return build.loaded && layout.on && layout.shown().some((p) => p.id === place.id);
 }
 
 function restore(place: Place) {
@@ -57,13 +58,26 @@ function keyStep(e: KeyboardEvent): -1 | 1 | 0 {
 class NavHistory {
   private places: Place[] = [];
   private at = -1;
+  private generation: number | null | undefined;
+  private restartPending = false;
 
   init() {
     const stop = $effect.root(() => {
       $effect(() => {
         if (!app.ready) return;
         const place = here();
-        untrack(() => this.visit(place));
+        const generation = build.info?.generation ?? null;
+        const idle = build.busy === 0;
+        untrack(() => {
+          this.visit(place);
+          if (this.generation !== undefined && generation !== this.generation) this.restartPending = true;
+          this.generation = generation;
+          // A load switches the view just after the engine goes idle, so the restart waits for that.
+          if (this.restartPending && idle) {
+            this.restartPending = false;
+            setTimeout(() => this.restart());
+          }
+        });
       });
     });
     let pressedOverModal = false;
@@ -102,10 +116,18 @@ class NavHistory {
     this.at = this.places.length - 1;
   }
 
+  /** A different build is open: Back leads to Builds and no further. */
+  private restart() {
+    const place = here();
+    this.places = same(place, BUILDS) ? [BUILDS] : [BUILDS, place];
+    this.at = this.places.length - 1;
+  }
+
   step(dir: -1 | 1) {
     if (modalOpen()) return;
+    const current = here();
     for (let i = this.at + dir; i >= 0 && i < this.places.length; i += dir) {
-      if (!reachable(this.places[i])) continue;
+      if (!reachable(this.places[i]) || same(this.places[i], current)) continue;
       this.at = i;
       restore(this.places[i]);
       return;

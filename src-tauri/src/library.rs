@@ -4,11 +4,7 @@
 
 use crate::game::Game;
 
-pub(crate) struct Topic {
-    pub(crate) slug: &'static str,
-    pub(crate) covers: &'static str,
-    pub(crate) text: &'static str,
-}
+pub(crate) use pobredux_plugin_api::Topic;
 
 macro_rules! topic {
     ($slug:literal, $covers:literal, $file:literal) => {
@@ -58,19 +54,31 @@ pub(crate) const TOPICS_POE1: &[Topic] = &[
     topic!("evaluating-changes", "Guard rails for judging a change: requirements are a maximum not a sum, flat vs increased vs more damage, the sheet vs the build, reservation, dead stats, a checklist", "poe1/16-evaluating-changes.md"),
 ];
 
-pub(crate) fn topics(game: Game) -> &'static [Topic] {
-    match game {
+pub(crate) fn topics(game: Game) -> Vec<&'static Topic> {
+    let own = match game {
         Game::Poe1 => TOPICS_POE1,
         Game::Poe2 => TOPICS,
-    }
+    };
+    own.iter().chain(crate::plugins::topics(game)).collect()
 }
 
 pub(crate) fn find(game: Game, slug: &str) -> Option<&'static Topic> {
     let want = slug.trim().to_ascii_lowercase();
     let all = topics(game);
     all.iter()
+        .copied()
         .find(|t| t.slug == want)
-        .or_else(|| all.iter().find(|t| t.slug.contains(&want) || t.covers.to_ascii_lowercase().contains(&want)))
+        .or_else(|| all.iter().copied().find(|t| t.slug.contains(&want) || t.covers.to_ascii_lowercase().contains(&want)))
+}
+
+/// The app guide gains a section for each plugin that is on.
+pub(crate) fn text(game: Game, topic: &Topic) -> String {
+    if topic.slug != "app" {
+        return topic.text.to_string();
+    }
+    std::iter::once(topic.text).chain(crate::plugins::guides(game)).collect::<Vec<_>>().join("
+
+")
 }
 
 /// One line per topic, for the tool description and the no-argument call.

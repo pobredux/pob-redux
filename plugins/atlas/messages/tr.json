@@ -1,0 +1,97 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "Atlas planlayıcı",
+  "atlas_description": "Atlas pasif ağacınızı planlayın: PoE1'de 150 puan, PoE2'de kilometre taşlarıyla bir zaman çizelgesi. Planlar kodla paylaşılır.",
+  "atlas_view": "Atlas",
+  "atlas_canvas_label": "Atlas pasif ağacı",
+  "atlas_loading": "Atlas ağacı yükleniyor",
+  "atlas_load_failed": "Atlas ağacı yüklenemedi: {error}",
+  "atlas_save_failed": "Plan kaydedilemedi: {error}",
+  "atlas_untitled": "Adsız plan",
+  "atlas_points": "{used}/{total} puan",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} pasif",
+        "countPlural=*": "{count} pasif"
+      }
+    }
+  ],
+  "atlas_plans": "Kayıtlı planlar",
+  "atlas_new": "Yeni plan",
+  "atlas_share": "Paylaşım kodunu kopyala",
+  "atlas_copied": "Paylaşım kodu kopyalandı",
+  "atlas_open_code": "Paylaşım kodu aç",
+  "atlas_code_placeholder": "Bir Atlas paylaşım kodu yapıştırın…",
+  "atlas_open": "Aç",
+  "atlas_cancel": "İptal",
+  "atlas_code_bad": "Bu bir Atlas paylaşım kodu değil.",
+  "atlas_code_version": "Bu kod PoB Redux'ın daha yeni bir sürümünden geliyor.",
+  "atlas_code_game": "Bu kod {game} için. Açmak için oyunu değiştirin.",
+  "atlas_code_patch": "{patch} yamasındaki bazı pasifler bu ağaçta yok ve dışarıda bırakıldı.",
+  "atlas_more": "Plan işlemleri",
+  "atlas_delete": "Planı sil",
+  "atlas_delete_confirm": "{title} silinsin mi? Bu işlem geri alınamaz.",
+  "atlas_search": "Pasif ara… (Enter ile git)",
+  "atlas_matches": "{count} sonuç",
+  "atlas_timeline": "Zaman çizelgesi",
+  "atlas_step": "Adım {at}/{total}",
+  "atlas_step_back": "Bir adım geri",
+  "atlas_step_forward": "Bir adım ileri",
+  "atlas_milestone_add": "Bu adıma kilometre taşı ekle",
+  "atlas_milestone_default": "Kilometre taşı",
+  "atlas_milestone_label": "Kilometre taşı adı",
+  "atlas_milestone_remove": "Kilometre taşını kaldır",
+  "atlas_choices": "Seçimler",
+  "atlas_effects": "Etkiler",
+  "atlas_empty": "Bir pasife tıklayarak onu ve ona giden yoldaki pasifleri alın.",
+  "atlas_notes": "Notlar",
+  "atlas_kind_normal": "Pasif",
+  "atlas_kind_notable": "Önemli pasif",
+  "atlas_kind_keystone": "Kilit taşı",
+  "atlas_kind_wormhole": "Solucan deliği",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} puan harcamak için tıklayın",
+        "countPlural=*": "{count} puan harcamak için tıklayın"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "Yeterli puan kalmadı",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} puanı iade etmek için tıklayın",
+        "countPlural=*": "{count} puanı iade etmek için tıklayın"
+      }
+    }
+  ],
+  "atlas_tip_step": "Adım {at}",
+  "atlas_tip_choose": "Bir seçenek seçmek için {key} tuşunu basılı tutun",
+  "atlas_patch": "Yama {patch}",
+  "atlas_reset": "Sıfırla",
+  "atlas_reset_title": "Tüm pasifleri iade et",
+  "atlas_link": "Paylaşım kodu"
+}

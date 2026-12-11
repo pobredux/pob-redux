@@ -1,0 +1,94 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "アトラスプランナー",
+  "atlas_description": "アトラスパッシブツリーを計画します。PoE1 は 150 ポイント、PoE2 はマイルストーン付きのタイムラインで計画します。プランはコードで共有できます。",
+  "atlas_view": "アトラス",
+  "atlas_canvas_label": "アトラスパッシブツリー",
+  "atlas_loading": "アトラスパッシブツリーを読み込み中",
+  "atlas_load_failed": "アトラスパッシブツリーを読み込めませんでした: {error}",
+  "atlas_save_failed": "プランを保存できませんでした: {error}",
+  "atlas_untitled": "無題のプラン",
+  "atlas_points": "{used} / {total} ポイント",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "パッシブ {count} 個"
+      }
+    }
+  ],
+  "atlas_plans": "保存済みプラン",
+  "atlas_new": "新規プラン",
+  "atlas_share": "共有コードをコピー",
+  "atlas_copied": "共有コードをコピーしました",
+  "atlas_open_code": "共有コードを開く",
+  "atlas_code_placeholder": "アトラスの共有コードを貼り付け…",
+  "atlas_open": "開く",
+  "atlas_cancel": "キャンセル",
+  "atlas_code_bad": "アトラスの共有コードではありません。",
+  "atlas_code_version": "このコードは新しいバージョンの PoB Redux で作成されています。",
+  "atlas_code_game": "このコードは {game} 用です。開くにはゲームを切り替えてください。",
+  "atlas_code_patch": "パッチ {patch} の一部のパッシブはこのツリーに存在しないため、除外しました。",
+  "atlas_more": "プランの操作",
+  "atlas_delete": "プランを削除",
+  "atlas_delete_confirm": "{title} を削除しますか？この操作は取り消せません。",
+  "atlas_search": "パッシブを検索…（Enterで移動）",
+  "atlas_matches": "{count} 件",
+  "atlas_timeline": "タイムライン",
+  "atlas_step": "ステップ {at} / {total}",
+  "atlas_step_back": "1 ステップ戻る",
+  "atlas_step_forward": "1 ステップ進む",
+  "atlas_milestone_add": "このステップにマイルストーンを追加",
+  "atlas_milestone_default": "マイルストーン",
+  "atlas_milestone_label": "マイルストーン名",
+  "atlas_milestone_remove": "マイルストーンを削除",
+  "atlas_choices": "選択",
+  "atlas_effects": "効果",
+  "atlas_empty": "パッシブをクリックすると、そのパッシブと経路上のパッシブを割り当てます。",
+  "atlas_notes": "メモ",
+  "atlas_kind_normal": "パッシブ",
+  "atlas_kind_notable": "ノータブル",
+  "atlas_kind_keystone": "キーストーン",
+  "atlas_kind_wormhole": "ワームホール",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "クリックして {count} ポイントを使用"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "ポイントが足りません",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "クリックして {count} ポイントを払い戻し"
+      }
+    }
+  ],
+  "atlas_tip_step": "ステップ {at}",
+  "atlas_tip_choose": "{key} を押したままオプションを選択",
+  "atlas_patch": "パッチ {patch}",
+  "atlas_reset": "リセット",
+  "atlas_reset_title": "すべてのパッシブを払い戻し",
+  "atlas_link": "共有コード"
+}

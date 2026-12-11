@@ -34,6 +34,7 @@
   import { overlays } from "$lib/state/overlays.svelte";
   import { followOtherWindows, sidebarWindow, tabs } from "$lib/state/tabs.svelte";
   import { modules, SIDEBAR_PANEL } from "$lib/layout";
+  import { viewDef } from "$lib/view-registry";
   import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
 
@@ -74,8 +75,8 @@
   );
 
   $effect(() => {
-    const onBuilds = build.view === "import";
-    untrack(() => ui.setSidebarAutoCollapsed(onBuilds));
+    const noBuild = build.view === "import" || viewDef(build.view)?.needsBuild === false;
+    untrack(() => ui.setSidebarAutoCollapsed(noBuild));
   });
 
   $effect(() => {

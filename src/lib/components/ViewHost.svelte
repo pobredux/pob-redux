@@ -14,8 +14,18 @@
   import type { AppPaths } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { provideModuleScope } from "$lib/state/module-scope.svelte";
+  import PluginData from "$lib/components/PluginData.svelte";
+  import { plugins, viewShown } from "$lib/state/plugins.svelte";
+  import { viewDef } from "$lib/view-registry";
 
   let { view, paths = null }: { view: ViewId; paths?: AppPaths | null } = $props();
+
+  const plugin = $derived(viewDef(view)?.component ?? null);
+  const owner = $derived(viewDef(view)?.plugin ?? null);
+
+  $effect(() => {
+    if (owner && viewShown(view)) void plugins.ensure(owner);
+  });
 
   const scope = provideModuleScope();
 </script>
@@ -45,6 +55,18 @@
     <CompareView />
   {:else if view === "graph"}
     <GraphView />
+  {:else if plugin}
+    {#if viewShown(view)}
+      {#if owner && !plugins.ready(owner)}
+        <PluginData id={owner} />
+      {:else}
+        {#await plugin() then mod}
+          <mod.default />
+        {:catch error}
+          <p class="dim">{String(error)}</p>
+        {/await}
+      {/if}
+    {/if}
   {:else}
     <ImportView {paths} />
   {/if}

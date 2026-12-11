@@ -1,0 +1,97 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "Atlas planner",
+  "atlas_description": "Plan your atlas passive tree: 150 points in PoE1, a timeline with milestones in PoE2. Plans share as codes.",
+  "atlas_view": "Atlas",
+  "atlas_canvas_label": "Atlas passive tree",
+  "atlas_loading": "Loading the atlas tree",
+  "atlas_load_failed": "The atlas tree could not be loaded: {error}",
+  "atlas_save_failed": "The plan could not be saved: {error}",
+  "atlas_untitled": "Untitled plan",
+  "atlas_points": "{used} of {total} points",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passive",
+        "countPlural=*": "{count} passives"
+      }
+    }
+  ],
+  "atlas_plans": "Saved plans",
+  "atlas_new": "New plan",
+  "atlas_share": "Copy share code",
+  "atlas_copied": "Share code copied",
+  "atlas_open_code": "Open a share code",
+  "atlas_code_placeholder": "Paste an atlas share code…",
+  "atlas_open": "Open",
+  "atlas_cancel": "Cancel",
+  "atlas_code_bad": "This is not an atlas share code.",
+  "atlas_code_version": "This code comes from a newer version of PoB Redux.",
+  "atlas_code_game": "This code is for {game}. Switch game to open it.",
+  "atlas_code_patch": "Some passives from patch {patch} are not in this tree and were left out.",
+  "atlas_more": "Plan actions",
+  "atlas_delete": "Delete plan",
+  "atlas_delete_confirm": "Delete {title}? This cannot be undone.",
+  "atlas_search": "Search passives… (Enter jumps)",
+  "atlas_matches": "{count} found",
+  "atlas_timeline": "Timeline",
+  "atlas_step": "Step {at} of {total}",
+  "atlas_step_back": "Step back",
+  "atlas_step_forward": "Step forward",
+  "atlas_milestone_add": "Add milestone at this step",
+  "atlas_milestone_default": "Milestone",
+  "atlas_milestone_label": "Milestone name",
+  "atlas_milestone_remove": "Remove milestone",
+  "atlas_choices": "Choices",
+  "atlas_effects": "Effects",
+  "atlas_empty": "Click a passive to take it and the passives on the way to it.",
+  "atlas_notes": "Notes",
+  "atlas_kind_normal": "Passive",
+  "atlas_kind_notable": "Notable",
+  "atlas_kind_keystone": "Keystone",
+  "atlas_kind_wormhole": "Wormhole",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Click to take {count} point",
+        "countPlural=*": "Click to take {count} points"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "Not enough points left",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Click to refund {count} point",
+        "countPlural=*": "Click to refund {count} points"
+      }
+    }
+  ],
+  "atlas_tip_step": "Step {at}",
+  "atlas_tip_choose": "Hold {key} to choose an option",
+  "atlas_patch": "Patch {patch}",
+  "atlas_reset": "Reset",
+  "atlas_reset_title": "Refund every passive",
+  "atlas_link": "Share code"
+}

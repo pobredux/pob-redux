@@ -449,28 +449,21 @@ local function registerAddedTrees()
 				break
 			end
 		end
-		if previews[tree.name] then
+		treeVersions[tree.name] = entry
+		table.insert(treeVersionList, tree.name)
+	end
+	-- A tree stays a preview while trees/<game>/<version>/preview.json exists, even once upstream lists it.
+	for name in pairs(previews) do
+		local entry = treeVersions[name]
+		if entry and not entry.preview then
 			entry.preview = true
 			entry.display = entry.display .. " (preview)"
 		end
-		treeVersions[tree.name] = entry
-		table.insert(treeVersionList, tree.name)
 	end
 	for i = #treeVersionList, 1, -1 do
 		if not treeVersions[treeVersionList[i]].preview then
 			latestTreeVersion = treeVersionList[i]
 			break
-		end
-	end
-end
-
--- PoE2's data predates Duelist (3) and Shadow (4), so a preview tree with them crashes CalcSetup; PoE1 already has both ids.
-local function fillUnarmedWeaponData()
-	local unarmed = data and data.unarmedWeaponData
-	if not (unarmed and unarmed[0]) then return end
-	for id, max in pairs({ [3] = 6, [4] = 5 }) do
-		if not unarmed[id] then
-			unarmed[id] = { type = "None", AttackRate = unarmed[0].AttackRate, CritChance = unarmed[0].CritChance, PhysicalMin = 2, PhysicalMax = max }
 		end
 	end
 end
@@ -489,11 +482,6 @@ function LoadModule(name, ...)
 	if name == "GameVersions.lua" then
 		func(...)
 		return registerAddedTrees()
-	end
-	if name == "Modules/Data.lua" then
-		local out = { func(...) }
-		fillUnarmedWeaponData()
-		return unpack(out)
 	end
 	return func(...)
 end
@@ -573,13 +561,13 @@ function __pob_boot()
 	local frameFuncs = launch.main.onFrameFuncs
 	local loadItems = frameFuncs.LoadItems
 	frameFuncs.LoadItems = nil
+	-- Nothing is drawn headless, yet the tree viewer would lay out every node on each refresh.
+	if not common.classes.PassiveTreeView then
+		LoadModule("Classes/PassiveTreeView")
+	end
+	common.classes.PassiveTreeView.Draw = function() end
 	runCallback("OnFrame")
 	frameFuncs.LoadItems = loadItems
-	-- Nothing is drawn headless, yet the tree viewer would lay out every node on each refresh.
-	local treeView = common.classes.PassiveTreeView
-	if treeView then
-		treeView.Draw = function() end
-	end
 	if launch.promptMsg then
 		error("PoB startup failed: " .. tostring(launch.promptMsg), 0)
 	end

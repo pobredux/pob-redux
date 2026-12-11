@@ -14,6 +14,8 @@
   import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
+  import { plugins } from "$lib/state/plugins.svelte";
+  import { pluginList } from "$lib/view-registry";
   import { locale, LOCALES, LOCALE_LABEL, type LocalePreference } from "$lib/state/locale.svelte";
   import { decider } from "$lib/state/decide.svelte";
   import { appSpeech, voice, type VoiceModel } from "$lib/state/voice.svelte";
@@ -29,6 +31,7 @@
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { isMac, osKeys, shortcutLabel } from "$lib/keys";
+  import { ATTRIBUTES, DEFAULT_ATTR_KEYS, TREE_KEYS, attrKeyToken, type Attribute } from "$lib/tree/attr-keys";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
   import { layout } from "$lib/state/layout.svelte";
@@ -38,12 +41,13 @@
   type Tone = "ok" | "warn" | "off" | undefined;
 
   const gpuSupported = TreeGL.supported();
+  const installed = pluginList();
 
   type BarItem = { id: string; label: string; shown: boolean; locked: boolean };
   const barItems = $derived.by<BarItem[]>(() => {
     if (layout.on) {
-      return layout.data.pages
-        .filter((p) => !layout.isTorn(p.id))
+      return layout
+        .docked()
         .map((p) => ({ id: p.id, label: layout.title(p), shown: !p.hidden, locked: !p.hidden && !layout.canHide(p.id) }));
     }
     const tabs = tabList();
@@ -225,7 +229,8 @@
     { id: "hotkeys", label: m.settings_hotkeys() },
     { id: "assistant", label: m.settings_assistant(), tone: assistantTone, gap: true },
     { id: "mcp", label: m.settings_mcp(), tone: mcpTone },
-    { id: "experimental", label: m.settings_experimental(), tone: decideTone, gap: true },
+    { id: "plugins", label: m.settings_plugins(), gap: true },
+    { id: "experimental", label: m.settings_experimental(), tone: decideTone },
     { id: "about", label: m.settings_about() },
   ]);
 
@@ -255,6 +260,15 @@
     { label: m.hk_ref_tree_path(), keys: ["Shift"] },
     { label: m.hk_ref_tree_hold_tip(), keys: ["Alt"] },
   ]);
+
+  const SLOTS = [0, 1] as const;
+  const attrLabel: Record<Attribute, () => string> = { str: m.tree_strength, dex: m.tree_dexterity, int: m.tree_intelligence };
+  const attrKeysChanged = $derived(ATTRIBUTES.some((a) => ui.treeAttrKeys[a].some((k, i) => k !== DEFAULT_ATTR_KEYS[a][i])));
+  function captureTreeKey(e: KeyboardEvent): string | { error: string } {
+    const key = attrKeyToken(e);
+    if (!key) return { error: m.hotkey_single_key() };
+    return TREE_KEYS.has(key) ? { error: m.hotkey_tree_taken() } : key;
+  }
 
   const viewShortcuts = $derived<{ label: string; keys: string[] }[]>([
     { label: m.hk_ref_calcs_filter(), keys: ["Mod+F"] },
@@ -989,6 +1003,36 @@
             </div>
           </div>
         {/if}
+      {:else if active === "plugins"}
+        {@render head(m.settings_plugins(), m.settings_plugins_desc())}
+        {#if installed.length}
+          <div class="rows">
+            {#each installed as p (p.id)}
+              {@const data = plugins.on(p.id) ? plugins.data(p.id) : null}
+              <label class="opt">
+                <span>
+                  {p.name()}
+                  <span class="hint">{p.description()}</span>
+                  <span class="hint">{p.games.length > 1 ? m.plugin_meta_both({ author: p.author }) : m.plugin_meta_one({ author: p.author, game: p.games[0] === "poe1" ? "PoE1" : "PoE2" })}</span>
+                  {#if data?.state === "downloading"}
+                    <span class="hint num">{m.plugin_data_downloading({ done: (data.done / 1048576).toFixed(1), total: (data.total / 1048576).toFixed(1) })}</span>
+                  {:else if data?.state === "failed"}
+                    <span class="hint">{m.plugin_data_failed({ error: data.error ?? "" })}</span>
+                  {/if}
+                </span>
+                <input
+                  class="switch"
+                  type="checkbox"
+                  role="switch"
+                  checked={plugins.on(p.id)}
+                  onchange={(e) => void plugins.set(p.id, (e.target as HTMLInputElement).checked).catch((err) => (build.error = String(err)))}
+                />
+              </label>
+            {/each}
+          </div>
+        {:else}
+          <div class="rows"><div class="opt"><span class="hint">{m.settings_plugins_none()}</span></div></div>
+        {/if}
       {:else if active === "experimental"}
         {@render head(m.settings_experimental(), m.settings_experimental_desc(), decideState, decideTone)}
         <div class="rows master" class:live={decider.enabled}>
@@ -1186,6 +1230,33 @@
           </div>
         </div>
         <p class="note">{m.settings_hk_record_hint()}</p>
+        <div class="ghead-row">
+          <h2 class="label ghead">{m.settings_hk_attributes()}</h2>
+          {#if attrKeysChanged}
+            <button type="button" class="btn sm ghost" onclick={() => ui.resetTreeAttrKeys()}>{m.hotkey_reset_all()}</button>
+          {/if}
+        </div>
+        <div class="rows">
+          {#each ATTRIBUTES as a (a)}
+            <div class="opt">
+              <span>{attrLabel[a]()}</span>
+              <span class="hkpair">
+                {#each SLOTS as slot (slot)}
+                  {#if slot === 1}<span class="hksep">/</span>{/if}
+                  <HotkeyInput
+                    label={slot === 0 ? attrLabel[a]() : m.settings_hk_second_key({ name: attrLabel[a]() })}
+                    value={ui.treeAttrKeys[a][slot]}
+                    onchange={(v) => ui.setTreeAttrKey(a, slot, v)}
+                    capture={captureTreeKey}
+                    format={(v) => v.toUpperCase()}
+                    compact
+                  />
+                {/each}
+              </span>
+            </div>
+          {/each}
+        </div>
+        <p class="note">{m.settings_hk_attributes_hint()}</p>
         <div class="cols bcols">
           <div>
             <h2 class="label ghead">{m.settings_hk_group_general()}</h2>
@@ -1488,6 +1559,12 @@
   .ghead {
     margin: 22px 2px 8px;
   }
+  .hkpair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
   .ghead-row {
     display: flex;
     align-items: center;
@@ -1497,6 +1574,9 @@
   }
   .ghead-row .ghead {
     margin: 0;
+  }
+  .note + .ghead-row {
+    margin-top: 22px;
   }
   .hkref .opt {
     min-height: 36px;

@@ -9,20 +9,26 @@
     defaultValue = null,
     label,
     onchange,
+    capture = (e: KeyboardEvent) => recordAccelerator(e) ?? { error: m.hotkey_needs_mod() },
+    format = acceleratorToKbd,
+    compact = false,
   }: {
     value: string | null;
     defaultValue?: string | null;
     label: string;
     onchange: (next: string | null) => void;
+    capture?: (e: KeyboardEvent) => string | { error: string } | null;
+    format?: (value: string) => string;
+    compact?: boolean;
   } = $props();
 
   let recording = $state(false);
-  let needsMod = $state(false);
+  let problem = $state<string | null>(null);
   let buttonEl = $state<HTMLButtonElement | null>(null);
 
   function stop() {
     recording = false;
-    needsMod = false;
+    problem = null;
   }
 
   $effect(() => {
@@ -43,12 +49,13 @@
       if (e.key === "Control" || e.key === "Shift" || e.key === "Alt" || e.key === "Meta" || e.key === "OS") {
         return;
       }
-      const accel = recordAccelerator(e);
-      if (accel) {
-        onchange(accel);
+      const got = capture(e);
+      if (got === null) return;
+      if (typeof got === "string") {
+        onchange(got);
         stop();
       } else {
-        needsMod = true;
+        problem = got.error;
       }
     };
     const onDown = (e: PointerEvent) => {
@@ -63,7 +70,7 @@
   });
 </script>
 
-<div class="hk">
+<div class="hk" class:compact>
   <button
     type="button"
     class="rec"
@@ -73,23 +80,23 @@
     aria-pressed={recording}
     onclick={() => {
       recording = !recording;
-      needsMod = false;
+      problem = null;
     }}
   >
     {#if recording}
-      <span class="prompt">{needsMod ? m.hotkey_needs_mod() : m.hotkey_press()}</span>
+      <span class="prompt">{problem ?? m.hotkey_press()}</span>
     {:else if value}
-      <Kbd keys={acceleratorToKbd(value)} />
+      <Kbd keys={format(value)} />
     {:else}
       <span class="unset">{m.hotkey_unset()}</span>
     {/if}
   </button>
-  {#if value}
+  {#if value && !compact}
     <button type="button" class="act" title={m.hotkey_clear()} aria-label={m.hotkey_clear()} onclick={() => { stop(); onchange(null); }}>
       <Icon name="x" size={12} />
     </button>
   {/if}
-  {#if value !== defaultValue}
+  {#if value !== defaultValue && !compact}
     <button type="button" class="act" title={m.hotkey_reset_one()} aria-label={m.hotkey_reset_one()} onclick={() => { stop(); onchange(defaultValue); }}>
       <Icon name="arrow-counter-clockwise" size={12} />
     </button>
@@ -102,6 +109,10 @@
     align-items: center;
     gap: 4px;
     flex: none;
+    min-width: calc(118px + 2 * (4px + 24px));
+  }
+  .hk.compact {
+    min-width: 0;
   }
   .rec {
     appearance: none;
@@ -118,6 +129,10 @@
     font: inherit;
     font-size: var(--fs-xs);
     cursor: var(--cursor-pointer, pointer);
+  }
+  .compact .rec {
+    min-width: 36px;
+    padding: 0 8px;
   }
   .rec:hover {
     border-color: var(--line-2);

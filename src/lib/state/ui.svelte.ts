@@ -4,6 +4,7 @@ import type { WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
 import { renamedView } from "$lib/layout";
 import type { ToolTab } from "$lib/state/tools.svelte";
+import { defaultAttrKeys, parseAttrKeys, withAttrKey, type Attribute, type AttrKeys } from "$lib/tree/attr-keys";
 
 const KEY = "pob-redux:ui";
 /** Must match the window's minimum size in tauri.conf.json. */
@@ -46,6 +47,7 @@ class UiStore {
   treeAscCentre = $state(true);
   treeGpu = $state(true);
   treeUnalloc = $state<TreeUnalloc>("show");
+  treeAttrKeys = $state<AttrKeys>(defaultAttrKeys());
   gemValidOnly = $state(true);
   tabIcons = $state(false);
   customLayout = $state(false);
@@ -106,6 +108,7 @@ class UiStore {
       if (typeof saved.treeAscCentre === "boolean") this.treeAscCentre = saved.treeAscCentre;
       if (typeof saved.treeGpu === "boolean") this.treeGpu = saved.treeGpu;
       if ((TREE_UNALLOC as readonly string[]).includes(saved.treeUnalloc)) this.treeUnalloc = saved.treeUnalloc;
+      this.treeAttrKeys = parseAttrKeys(saved.treeAttrKeys) ?? defaultAttrKeys();
       if (typeof saved.gemValidOnly === "boolean") this.gemValidOnly = saved.gemValidOnly;
       if (typeof saved.tabIcons === "boolean") this.tabIcons = saved.tabIcons;
       if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
@@ -157,6 +160,16 @@ class UiStore {
 
   setTreeUnalloc(mode: TreeUnalloc) {
     this.treeUnalloc = mode;
+    this.save();
+  }
+
+  setTreeAttrKey(attr: Attribute, slot: 0 | 1, key: string | null) {
+    this.treeAttrKeys = withAttrKey(this.treeAttrKeys, attr, slot, key);
+    this.save();
+  }
+
+  resetTreeAttrKeys() {
+    this.treeAttrKeys = defaultAttrKeys();
     this.save();
   }
 
@@ -329,6 +342,7 @@ class UiStore {
           treeAscCentre: this.treeAscCentre,
           treeGpu: this.treeGpu,
           treeUnalloc: this.treeUnalloc,
+          treeAttrKeys: this.treeAttrKeys,
           gemValidOnly: this.gemValidOnly,
           tabIcons: this.tabIcons,
           customLayout: this.customLayout,

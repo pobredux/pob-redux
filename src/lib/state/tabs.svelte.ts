@@ -8,7 +8,8 @@ import { ui, type Jump } from "$lib/state/ui.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
 import { renamedView } from "$lib/layout";
-import { m } from "$lib/paraglide/messages";
+import { viewDefs } from "$lib/view-registry";
+import { viewShown } from "$lib/state/plugins.svelte";
 
 const TORN_KEY = "pob-redux:torn-tabs";
 const SIDEBAR_KEY = "pob-redux:sidebar-window";
@@ -17,25 +18,15 @@ const boundsKey = (key: string) => `pob-redux:tab-window:${key}`;
 
 export type Tab = { id: ViewId; label: string; key: string; icon: IconName };
 
-/** Call inside `$derived`, so the labels follow a language change. */
+/** The tabs the open game shows. Call inside `$derived`, so the labels follow a language change. */
 export function tabList(): Tab[] {
-  return [
-    { id: "overview", label: m.view_overview(), key: "1", icon: "squares-four" },
-    { id: "tree", label: m.view_tree(), key: "2", icon: "graph" },
-    { id: "skills", label: m.view_skills(), key: "3", icon: "diamonds-four" },
-    { id: "items", label: m.view_items(), key: "4", icon: "sword" },
-    { id: "calcs", label: m.view_calcs(), key: "5", icon: "calculator" },
-    { id: "config", label: m.view_config(), key: "6", icon: "sliders-horizontal" },
-    { id: "notes", label: m.view_notes(), key: "7", icon: "note-pencil" },
-    { id: "party", label: m.view_party(), key: "8", icon: "users-three" },
-    { id: "tools", label: m.view_tools(), key: "9", icon: "wrench" },
-    { id: "compare", label: m.view_compare(), key: "", icon: "scales" },
-    { id: "graph", label: m.view_graph(), key: "", icon: "share-network" },
-  ];
+  return viewDefs()
+    .filter((v) => viewShown(v.id))
+    .map((v) => ({ id: v.id, label: v.label(), key: v.key, icon: v.icon }));
 }
 
 export function tearable(view: ViewId) {
-  return view !== "import" && view !== "graph"; // the graph keeps its file and scores in the main window
+  return view !== "import";
 }
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -107,7 +98,7 @@ class TabsStore {
 
   /** Reopens the windows that were open when the app last closed. */
   restore() {
-    for (const view of this.torn) {
+    for (const view of this.torn.filter(viewShown)) {
       void invoke("tab_window_open", { view, bounds: savedBounds(view) }).catch(() => this.closed(view));
     }
     if (this.isTorn(build.view)) build.view = this.firstDocked();
@@ -195,7 +186,7 @@ export const sidebarWindow = new SidebarWindowStore();
 export function goTo(view: ViewId, jump: Jump | null = null) {
   if (TAB_PAGE) {
     const page = layout.page;
-    if (page && view !== "import" && view !== "graph" && layout.fits(view, jump)(page)) {
+    if (page && view !== "import" && layout.fits(view, jump)(page)) {
       ui.jump = jump;
       build.view = view;
       layout.reveal(page, view);
@@ -219,7 +210,7 @@ export function goTo(view: ViewId, jump: Jump | null = null) {
     void invoke("main_window_focus");
     return;
   }
-  if (IS_MAIN_WINDOW && layout.on && view !== "import" && view !== "graph") {
+  if (IS_MAIN_WINDOW && layout.on && view !== "import") {
     if (layout.routeToWindow(view, jump)) return;
   } else if (IS_MAIN_WINDOW && tabs.isTorn(view)) {
     if (jump) void emitTo(`tab-${view}`, "tab:jump", jump);

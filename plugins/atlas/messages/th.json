@@ -1,0 +1,94 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "ตัววางแผนแอตลาส",
+  "atlas_description": "วางแผนตารางแอตลาส: PoE1 มี 150 แต้ม ส่วน PoE2 ใช้ไทม์ไลน์พร้อมหมุดหมาย แชร์แผนได้ด้วยรหัส",
+  "atlas_view": "แอตลาส",
+  "atlas_canvas_label": "ตารางแอตลาส",
+  "atlas_loading": "กำลังโหลดตารางแอตลาส",
+  "atlas_load_failed": "โหลดตารางแอตลาสไม่สำเร็จ: {error}",
+  "atlas_save_failed": "บันทึกแผนไม่สำเร็จ: {error}",
+  "atlas_untitled": "แผนไม่มีชื่อ",
+  "atlas_points": "{used} จาก {total} แต้ม",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} พาสซีฟ"
+      }
+    }
+  ],
+  "atlas_plans": "แผนการที่บันทึกไว้",
+  "atlas_new": "แผนใหม่",
+  "atlas_share": "คัดลอกรหัสแชร์",
+  "atlas_copied": "คัดลอกรหัสแชร์แล้ว",
+  "atlas_open_code": "เปิดรหัสแชร์",
+  "atlas_code_placeholder": "วางรหัสแชร์แอตลาส…",
+  "atlas_open": "เปิด",
+  "atlas_cancel": "ยกเลิก",
+  "atlas_code_bad": "นี่ไม่ใช่รหัสแชร์แอตลาส",
+  "atlas_code_version": "รหัสนี้มาจาก PoB Redux รุ่นที่ใหม่กว่า",
+  "atlas_code_game": "รหัสนี้ใช้กับ {game} สลับเกมเพื่อเปิด",
+  "atlas_code_patch": "พาสซีฟบางส่วนจากแพตช์ {patch} ไม่มีในตารางนี้ จึงถูกตัดออก",
+  "atlas_more": "ตัวเลือกแผน",
+  "atlas_delete": "ลบแผน",
+  "atlas_delete_confirm": "ลบ {title} หรือไม่ การดำเนินการนี้ย้อนกลับไม่ได้",
+  "atlas_search": "ค้นหาพาสซีฟ… (กด Enter เพื่อเลื่อนไปหา)",
+  "atlas_matches": "พบ {count}",
+  "atlas_timeline": "ไทม์ไลน์",
+  "atlas_step": "ขั้นที่ {at} จาก {total}",
+  "atlas_step_back": "ถอยหนึ่งขั้น",
+  "atlas_step_forward": "เดินหน้าหนึ่งขั้น",
+  "atlas_milestone_add": "เพิ่มหมุดหมายที่ขั้นนี้",
+  "atlas_milestone_default": "หมุดหมาย",
+  "atlas_milestone_label": "ชื่อหมุดหมาย",
+  "atlas_milestone_remove": "ลบหมุดหมาย",
+  "atlas_choices": "ตัวเลือก",
+  "atlas_effects": "เอฟเฟกต์",
+  "atlas_empty": "คลิกพาสซีฟเพื่อเลือกพาสซีฟนั้นและพาสซีฟตามเส้นทางไปถึง",
+  "atlas_notes": "บันทึกย่อ",
+  "atlas_kind_normal": "พาสซีฟ",
+  "atlas_kind_notable": "โนเทเบิล",
+  "atlas_kind_keystone": "คีย์สโตน",
+  "atlas_kind_wormhole": "เวิร์มโฮล",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "คลิกเพื่อใช้ {count} แต้ม"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "แต้มเหลือไม่พอ",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "คลิกเพื่อคืน {count} แต้ม"
+      }
+    }
+  ],
+  "atlas_tip_step": "ขั้นที่ {at}",
+  "atlas_tip_choose": "กด {key} ค้างไว้เพื่อเลือกตัวเลือก",
+  "atlas_patch": "แพตช์ {patch}",
+  "atlas_reset": "รีเซ็ต",
+  "atlas_reset_title": "คืนพาสซีฟทั้งหมด",
+  "atlas_link": "รหัสแชร์"
+}

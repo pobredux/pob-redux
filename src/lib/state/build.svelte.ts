@@ -1,4 +1,5 @@
 import { m } from "$lib/paraglide/messages";
+import type { CoreView } from "$lib/view-registry";
 import {
   engine,
   poolPresync,
@@ -42,10 +43,7 @@ export function readSnapshot(): StoredSnapshot | null {
   }
 }
 
-export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "tools" | "compare" | "graph" | "import";
-
-/** Views that work with no build open. */
-export const BUILDLESS_VIEWS: readonly ViewId[] = ["import", "graph"];
+export type ViewId = CoreView | "import" | (string & {});
 
 /**
  * The one live build. Mutations go through the engine and then re-pull the

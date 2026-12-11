@@ -42,6 +42,7 @@ pub(crate) fn defs() -> Vec<ToolDef> {
         idempotent: false,
         open_world: false,
         slow,
+        assistant: false,
     };
     let mut optimise = scoring_props();
     optimise.insert("budget".into(), prop("integer", "Evaluations (default 6000)"));

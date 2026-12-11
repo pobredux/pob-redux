@@ -26,7 +26,7 @@ pub struct Bounds {
 /// `at_cursor` puts a new window under the pointer, where a dragged-out tab was dropped.
 #[tauri::command]
 pub async fn tab_window_open(app: AppHandle, view: String, bounds: Option<Bounds>, at_cursor: Option<bool>) -> Result<(), String> {
-    if !VIEWS.contains(&view.as_str()) && !is_page(&view) && view != SIDEBAR {
+    if !VIEWS.contains(&view.as_str()) && !is_page(&view) && view != SIDEBAR && !crate::plugins::valid_id(&view) {
         return Err(format!("{view} cannot open in its own window"));
     }
     let (min, default) = if view == SIDEBAR { (SIDEBAR_MIN, SIDEBAR_DEFAULT) } else { (MIN, DEFAULT) };

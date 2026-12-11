@@ -1,0 +1,287 @@
+import type { AtlasFile, AtlasNode } from "./types";
+
+export interface Milestone {
+  at: number;
+  label: string;
+}
+
+export interface Plan {
+  steps: number[];
+  /** Node id -> the chosen effect's id. */
+  choices: Record<number, number>;
+  milestones: Milestone[];
+  title: string;
+  notes: string;
+}
+
+export const emptyPlan = (): Plan => ({ steps: [], choices: {}, milestones: [], title: "", notes: "" });
+
+export type Click = { mode: "take" | "blocked" | "refund"; ids: Set<number> };
+
+type Snapshot = Pick<Plan, "steps" | "choices" | "milestones"> & { cursor: number };
+
+const HISTORY = 200;
+
+export class Atlas {
+  readonly data: AtlasFile;
+  readonly byId: Map<number, AtlasNode>;
+  readonly roots: Set<number>;
+
+  constructor(data: AtlasFile) {
+    this.data = data;
+    this.byId = new Map(data.nodes.map((n) => [n.id, n]));
+    this.roots = new Set(data.roots);
+  }
+
+  pathable(id: number) {
+    const n = this.byId.get(id);
+    return !!n && n.kind !== "mastery" && n.kind !== "start";
+  }
+
+  /** The nodes to add, nearest the tree first, so that `target` connects to `taken`; null when nothing connects. */
+  path(target: number, taken: ReadonlySet<number>): number[] | null {
+    if (taken.has(target)) return [];
+    if (!this.pathable(target)) return null;
+    const prev = new Map<number, number | null>([[target, null]]);
+    const queue = [target];
+    for (let i = 0; i < queue.length; i++) {
+      const cur = queue[i];
+      for (const nb of this.byId.get(cur)!.links) {
+        if (taken.has(nb)) {
+          const out: number[] = [];
+          for (let c: number | null = cur; c !== null; c = prev.get(c) ?? null) out.push(c);
+          return out;
+        }
+        if (prev.has(nb) || !this.pathable(nb)) continue;
+        prev.set(nb, cur);
+        queue.push(nb);
+      }
+    }
+    return null;
+  }
+
+  /** `steps` reordered as little as possible so each one links to a start or an earlier step; unreachable ones are dropped. */
+  ordered(steps: readonly number[]): number[] {
+    const placed = new Set(this.roots);
+    const out: number[] = [];
+    let waiting: number[] = [];
+    const linked = (id: number) => this.byId.get(id)!.links.some((l) => placed.has(l));
+    const place = (id: number) => {
+      placed.add(id);
+      out.push(id);
+      for (let next = waiting.find(linked); next !== undefined; next = waiting.find(linked)) {
+        const w = next;
+        waiting = waiting.filter((x) => x !== w);
+        placed.add(w);
+        out.push(w);
+      }
+    };
+    for (const id of new Set(steps)) {
+      if (!this.pathable(id) || placed.has(id)) continue;
+      if (linked(id)) place(id);
+      else waiting.push(id);
+    }
+    return out;
+  }
+
+  /** The members of `allocated` still linked to a start through other members. */
+  connected(allocated: ReadonlySet<number>): Set<number> {
+    const keep = new Set<number>();
+    const queue = [...this.roots];
+    const seen = new Set(queue);
+    for (let i = 0; i < queue.length; i++) {
+      for (const nb of this.byId.get(queue[i])?.links ?? []) {
+        if (seen.has(nb) || !allocated.has(nb)) continue;
+        seen.add(nb);
+        keep.add(nb);
+        queue.push(nb);
+      }
+    }
+    return keep;
+  }
+}
+
+export class Planner {
+  readonly atlas: Atlas;
+  readonly points: number | null;
+  steps = $state<number[]>([]);
+  choices = $state<Record<number, number>>({});
+  milestones = $state<Milestone[]>([]);
+  title = $state("");
+  notes = $state("");
+  /** How many steps the tree shows as taken; the rest are drawn as still to come. */
+  cursor = $state(0);
+
+  readonly index = $derived(new Map(this.steps.map((id, i) => [id, i])));
+  readonly planned = $derived(new Set(this.steps));
+  readonly taken: Set<number>;
+  readonly inTree: Set<number>;
+
+  private past = $state.raw<Snapshot[]>([]);
+  private future = $state.raw<Snapshot[]>([]);
+  readonly canUndo = $derived(this.past.length > 0);
+  readonly canRedo = $derived(this.future.length > 0);
+
+  constructor(atlas: Atlas) {
+    this.atlas = atlas;
+    this.points = atlas.data.points;
+    this.taken = $derived(new Set([...atlas.roots, ...this.steps.slice(0, this.cursor)]));
+    this.inTree = $derived(new Set([...atlas.roots, ...this.steps]));
+  }
+
+  open(id: number) {
+    if (this.taken.has(id) || !this.atlas.pathable(id)) return false;
+    return this.atlas.byId.get(id)!.links.some((l) => this.taken.has(l));
+  }
+
+  click(id: number): Click | null {
+    if (!this.atlas.pathable(id)) return null;
+    if (this.taken.has(id)) return { mode: "refund", ids: this.refunds(id) };
+    const path = this.atlas.path(id, this.taken);
+    if (!path?.length) return null;
+    const fresh = path.filter((p) => !this.planned.has(p)).length;
+    const blocked = this.points !== null && this.steps.length + fresh > this.points;
+    return { mode: blocked ? "blocked" : "take", ids: new Set(path) };
+  }
+
+  refunds(id: number): Set<number> {
+    const rest = new Set(this.steps);
+    rest.delete(id);
+    const keep = this.atlas.connected(rest);
+    return new Set(this.steps.filter((s) => !keep.has(s)));
+  }
+
+  /** Takes the path to `id` at the cursor, or refunds `id` and everything that only it connected. */
+  toggle(id: number) {
+    const c = this.click(id);
+    if (!c || c.mode === "blocked") return;
+    this.record();
+    if (c.mode === "refund") this.remove(c.ids);
+    else this.insert([...c.ids]);
+  }
+
+  private insert(path: number[]) {
+    const add = new Set(path);
+    const head = this.steps.slice(0, this.cursor);
+    const tail = this.steps.slice(this.cursor);
+    const shift = (at: number) => (at <= this.cursor ? at : at + add.size - tail.slice(0, at - this.cursor).filter((s) => add.has(s)).length);
+    this.milestones = this.milestones.map((m) => ({ ...m, at: shift(m.at) }));
+    this.steps = [...head, ...path, ...tail.filter((s) => !add.has(s))];
+    this.cursor = head.length + path.length;
+  }
+
+  private remove(ids: ReadonlySet<number>) {
+    const before = (at: number) => this.steps.slice(0, at).filter((s) => ids.has(s)).length;
+    this.milestones = this.milestones.map((m) => ({ ...m, at: m.at - before(m.at) }));
+    this.cursor -= before(this.cursor);
+    this.steps = this.atlas.ordered(this.steps.filter((s) => !ids.has(s)));
+    this.choices = Object.fromEntries(Object.entries(this.choices).filter(([k]) => !ids.has(Number(k))));
+  }
+
+  choose(id: number, effect: number | null) {
+    if ((this.choices[id] ?? null) === effect) return;
+    this.record();
+    const next = { ...this.choices };
+    if (effect === null) delete next[id];
+    else next[id] = effect;
+    this.choices = next;
+  }
+
+  canPick(id: number) {
+    return this.planned.has(id) || this.click(id)?.mode === "take";
+  }
+
+  pick(id: number, effect: number) {
+    if (this.planned.has(id)) return this.choose(id, this.choices[id] === effect ? null : effect);
+    const c = this.click(id);
+    if (c?.mode !== "take") return;
+    this.record();
+    this.insert([...c.ids]);
+    this.choices = { ...this.choices, [id]: effect };
+  }
+
+  setCursor(k: number) {
+    this.cursor = Math.max(0, Math.min(this.steps.length, Math.round(k)));
+  }
+
+  addMilestone(label: string) {
+    this.record();
+    this.milestones = [...this.milestones, { at: this.cursor, label }].sort((a, b) => a.at - b.at);
+  }
+
+  renameMilestone(i: number, label: string) {
+    this.milestones = this.milestones.map((m, j) => (j === i ? { ...m, label } : m));
+  }
+
+  removeMilestone(i: number) {
+    this.record();
+    this.milestones = this.milestones.filter((_, j) => j !== i);
+  }
+
+  reset() {
+    if (!this.steps.length && !this.milestones.length) return;
+    this.record();
+    this.steps = [];
+    this.choices = {};
+    this.milestones = [];
+    this.cursor = 0;
+  }
+
+  undo() {
+    const prev = this.past.at(-1);
+    if (!prev) return;
+    this.future = [...this.future, this.snapshot()];
+    this.past = this.past.slice(0, -1);
+    this.restore(prev);
+  }
+
+  redo() {
+    const next = this.future.at(-1);
+    if (!next) return;
+    this.past = [...this.past, this.snapshot()];
+    this.future = this.future.slice(0, -1);
+    this.restore(next);
+  }
+
+  private snapshot(): Snapshot {
+    return { steps: [...this.steps], choices: { ...this.choices }, milestones: this.milestones.map((m) => ({ ...m })), cursor: this.cursor };
+  }
+
+  private restore(s: Snapshot) {
+    this.steps = s.steps;
+    this.choices = s.choices;
+    this.milestones = s.milestones;
+    this.cursor = s.cursor;
+  }
+
+  private record() {
+    this.past = [...this.past.slice(1 - HISTORY), this.snapshot()];
+    this.future = [];
+  }
+
+  plan(): Plan {
+    return {
+      steps: [...this.steps],
+      choices: { ...this.choices },
+      milestones: this.milestones.map((m) => ({ ...m })),
+      title: this.title,
+      notes: this.notes,
+    };
+  }
+
+  /** Loads a plan, keeping only nodes this tree still has and that still connect, in their order. */
+  load(p: Plan) {
+    this.steps = this.atlas.ordered(p.steps);
+    const n = this.steps.length;
+    const kept = new Set(this.steps);
+    this.choices = Object.fromEntries(
+      Object.entries(p.choices).filter(([k, v]) => kept.has(Number(k)) && this.atlas.byId.get(Number(k))?.choices?.some((c) => c.id === v)),
+    );
+    this.milestones = p.milestones.map((m) => ({ label: m.label, at: Math.max(0, Math.min(m.at, n)) })).sort((a, b) => a.at - b.at);
+    this.title = p.title;
+    this.notes = p.notes;
+    this.cursor = n;
+    this.past = [];
+    this.future = [];
+  }
+}

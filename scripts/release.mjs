@@ -95,15 +95,18 @@ bumpFile(CONF, "tauri.conf.json", /"version":\s*"[^"]+"/, `"version": "${next}"`
 // it cannot drift into the next table if the version is ever removed.
 bumpFile(CARGO, "Cargo.toml", /(\[workspace\.package\][^[]*?\nversion\s*=\s*")[^"]+(")/, `$1${next}$2`);
 
-// All three workspace crates in the lock. `\r?\n` because git may check this
+// Every workspace crate in the lock. `\r?\n` because git may check this
 // file out CRLF while cargo rewrites it LF, so which is on disk depends on who
 // touched it last.
+const members = [...(/\nmembers\s*=\s*\[([^\]]*)\]/.exec(readFileSync(CARGO, "utf8"))?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+const crates = members.map((dir) => /^name\s*=\s*"([^"]+)"/m.exec(readFileSync(join(root, dir, "Cargo.toml"), "utf8"))?.[1] ?? die(`${dir}/Cargo.toml has no name`));
+if (!crates.length) die("Cargo.toml: no workspace members found");
 bumpFile(
   LOCK,
   "Cargo.lock",
-  /(name = "pob-(?:engine|redux|sync)"\r?\nversion = ")[^"]+(")/,
+  new RegExp(`(name = "(?:${crates.join("|")})"\\r?\\nversion = ")[^"]+(")`),
   `$1${next}$2`,
-  3,
+  crates.length,
 );
 
 // ── Commit, tag, push ───────────────────────────────────────────────────────
