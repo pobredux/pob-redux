@@ -24,6 +24,7 @@
     "golden:poe1:accept": "cargo run -p pob-engine --bin pobctl -- --pob-root src-tauri/resources/pob1 golden corpus/poe1/index.json --out golden/poe1.json",
     "mcp": "bun scripts/mcp-call.ts",
     "check:tools": "bun scripts/check-tools.ts",
+    "check:plugins": "bun scripts/check-plugins.ts",
     "release:tag": "bun scripts/release.mjs",
     "i18n:labels": "bun scripts/pob-labels.ts",
     "check:labels": "bun scripts/pob-labels.ts --check",

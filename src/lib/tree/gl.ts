@@ -1,4 +1,9 @@
-import type { TreeModel, TEdge, TNode } from "./model";
+import type { Arc } from "./model";
+
+export interface EdgeModel {
+  nodes: ReadonlyMap<number, { x: number; y: number }>;
+  edges: readonly { a: number; b: number; arc: Arc | null }[];
+}
 
 export type RGBA = [number, number, number, number];
 
@@ -428,9 +433,9 @@ export class TreeGL {
     return gl !== null;
   }
 
-  /** Null where WebGL2 is missing or would run in software, which the canvas tiles beat. */
-  static create(canvas: HTMLCanvasElement, resolve: SheetResolver, onLost: () => void): TreeGL | null {
-    const gl = canvas.getContext("webgl2", CONTEXT);
+  /** Null where WebGL2 is missing or would run in software, which the canvas tiles beat, unless `software` accepts that. */
+  static create(canvas: HTMLCanvasElement, resolve: SheetResolver, onLost: () => void, software = false): TreeGL | null {
+    const gl = canvas.getContext("webgl2", software ? { ...CONTEXT, failIfMajorPerformanceCaveat: false } : CONTEXT);
     if (!gl) return null;
     try {
       const t = new TreeGL(gl, resolve);
@@ -471,7 +476,7 @@ export class TreeGL {
   }
 
   /** Connector geometry for every edge, once per model; the width is applied per pass in the shader. */
-  setModel(M: TreeModel) {
+  setModel(M: EdgeModel) {
     const gl = this.gl;
     const verts: number[] = [];
     this.edgeIdx = M.edges.map((e) => strokeEdge(edgePoints(e, M.nodes.get(e.a)!, M.nodes.get(e.b)!), verts));
@@ -742,7 +747,7 @@ export class TreeGL {
   }
 }
 
-function edgePoints(e: TEdge, a: TNode, b: TNode): number[] {
+function edgePoints(e: EdgeModel["edges"][number], a: { x: number; y: number }, b: { x: number; y: number }): number[] {
   if (!e.arc) return [a.x, a.y, b.x, b.y];
   const { cx, cy, r, a1, a2, ccw } = e.arc;
   let sweep = a2 - a1;

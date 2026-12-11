@@ -1,0 +1,103 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "Планировщик Атласа",
+  "atlas_description": "Планируйте древо Атласа: 150 очков в PoE1, шкала времени с этапами в PoE2. Планами можно делиться с помощью кодов.",
+  "atlas_view": "Атлас",
+  "atlas_canvas_label": "Древо пассивных умений Атласа",
+  "atlas_loading": "Загрузка древа Атласа",
+  "atlas_load_failed": "Не удалось загрузить древо Атласа: {error}",
+  "atlas_save_failed": "Не удалось сохранить план: {error}",
+  "atlas_untitled": "План без названия",
+  "atlas_points": "Очки: {used} из {total}",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} пассивное умение",
+        "countPlural=few": "{count} пассивных умения",
+        "countPlural=many": "{count} пассивных умений",
+        "countPlural=*": "{count} пассивных умения"
+      }
+    }
+  ],
+  "atlas_plans": "Сохранённые планы",
+  "atlas_new": "Новый план",
+  "atlas_share": "Скопировать код плана",
+  "atlas_copied": "Код плана скопирован",
+  "atlas_open_code": "Открыть код плана",
+  "atlas_code_placeholder": "Вставьте код плана Атласа…",
+  "atlas_open": "Открыть",
+  "atlas_cancel": "Отмена",
+  "atlas_code_bad": "Это не код плана Атласа.",
+  "atlas_code_version": "Этот код создан в более новой версии PoB Redux.",
+  "atlas_code_game": "Этот код для {game}. Смените игру, чтобы открыть его.",
+  "atlas_code_patch": "Некоторых пассивных умений из патча {patch} нет в этом древе. Они пропущены.",
+  "atlas_more": "Действия с планом",
+  "atlas_delete": "Удалить план",
+  "atlas_delete_confirm": "Удалить «{title}»? Это нельзя отменить.",
+  "atlas_search": "Поиск пассивных умений… (Enter — перейти)",
+  "atlas_matches": "Найдено: {count}",
+  "atlas_timeline": "Шкала времени",
+  "atlas_step": "Шаг {at} из {total}",
+  "atlas_step_back": "Шаг назад",
+  "atlas_step_forward": "Шаг вперёд",
+  "atlas_milestone_add": "Добавить этап на этом шаге",
+  "atlas_milestone_default": "Этап",
+  "atlas_milestone_label": "Название этапа",
+  "atlas_milestone_remove": "Удалить этап",
+  "atlas_choices": "Выбор",
+  "atlas_effects": "Эффекты",
+  "atlas_empty": "Нажмите на пассивное умение, чтобы взять его и все умения на пути к нему.",
+  "atlas_notes": "Заметки",
+  "atlas_kind_normal": "Пассивное умение",
+  "atlas_kind_notable": "Значимое умение",
+  "atlas_kind_keystone": "Ключевое умение",
+  "atlas_kind_wormhole": "Червоточина",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Нажмите, чтобы потратить {count} очко",
+        "countPlural=few": "Нажмите, чтобы потратить {count} очка",
+        "countPlural=many": "Нажмите, чтобы потратить {count} очков",
+        "countPlural=*": "Нажмите, чтобы потратить {count} очка"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "Недостаточно очков",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Нажмите, чтобы вернуть {count} очко",
+        "countPlural=few": "Нажмите, чтобы вернуть {count} очка",
+        "countPlural=many": "Нажмите, чтобы вернуть {count} очков",
+        "countPlural=*": "Нажмите, чтобы вернуть {count} очка"
+      }
+    }
+  ],
+  "atlas_tip_step": "Шаг {at}",
+  "atlas_tip_choose": "Удерживайте {key}, чтобы выбрать вариант",
+  "atlas_patch": "Патч {patch}",
+  "atlas_reset": "Сбросить",
+  "atlas_reset_title": "Вернуть все пассивные умения",
+  "atlas_link": "Код плана"
+}

@@ -9,6 +9,7 @@ mod game_locale;
 mod tree_art;
 mod mcp;
 mod tools;
+mod plugins;
 mod library;
 mod ai;
 mod agent;
@@ -1102,7 +1103,7 @@ fn ai_log_reveal(app: tauri::AppHandle) -> Result<String, String> {
 /// The system instructions for the chat panel: the same text the MCP server
 /// sends to external clients.
 #[tauri::command]
-fn ai_instructions(state: State<'_, AppState>) -> &'static str {
+fn ai_instructions(state: State<'_, AppState>) -> String {
     tools::instructions(state.game())
 }
 
@@ -1403,6 +1404,7 @@ pub fn run() {
     builder
         .register_asynchronous_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
+        .register_asynchronous_uri_scheme_protocol("pobplugin", plugins::serve)
         .setup(|app| {
             if let Some(main) = app.get_webview_window("main") {
                 webview_keys::disable_browser_keys(&main);
@@ -1433,6 +1435,7 @@ pub fn run() {
                 recovery_pending: std::sync::atomic::AtomicBool::new(session.unclean_exit),
                 session,
             });
+            plugins::init(app.handle());
             downloads::start(app.handle(), game, pob_root);
             watch_links(app.handle());
             spawn_pool_reaper(app.handle().clone());
@@ -1459,6 +1462,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             engine_call,
+            plugins::plugin_call,
+            plugins::plugins_enabled,
+            plugins::plugin_data_ensure,
+            plugins::plugins_set_enabled,
             engine_status,
             pool_status,
             pool_presync,

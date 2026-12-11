@@ -4071,6 +4071,8 @@ dependencies = [
  "mimalloc",
  "open",
  "pob-engine",
+ "pobredux-plugin-api",
+ "pobredux-plugin-atlas",
  "ptts",
  "regex",
  "reqwest",
@@ -4118,6 +4120,21 @@ dependencies = [
  "walkdir",
  "webp",
  "zstd",
+]
+
+[[package]]
+name = "pobredux-plugin-api"
+version = "0.9.7"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "pobredux-plugin-atlas"
+version = "0.9.7"
+dependencies = [
+ "pobredux-plugin-api",
+ "serde_json",
 ]
 
 [[package]]

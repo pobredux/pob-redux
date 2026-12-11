@@ -3,6 +3,8 @@ resolver = "2"
 members = [
     "crates/pob-engine",
     "crates/pob-sync",
+    "crates/pobredux-plugin-api",
+    "plugins/atlas/native",
     "src-tauri",
 ]
 

@@ -6,6 +6,7 @@ import { mcp } from "$lib/state/mcp.svelte";
 import { chat } from "$lib/state/chat.svelte";
 import { appUpdate } from "$lib/state/update.svelte";
 import { game, type Game } from "$lib/state/game.svelte";
+import { plugins } from "$lib/state/plugins.svelte";
 import { links } from "$lib/state/links.svelte";
 import { ui } from "$lib/state/ui.svelte";
 import { SHARED_ITEMS_KEY } from "$lib/shared-items";
@@ -36,6 +37,7 @@ class AppStore {
     this.status = null;
     this.ready = false;
     await game.init().catch(() => {});
+    await plugins.init().catch(() => {});
     const st = await new Promise<EngineStatus>((resolve) => {
       const poll = async () => {
         let s: EngineStatus;

@@ -12,6 +12,8 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import { goTo, sidebarWindow, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
   import { layout } from "$lib/state/layout.svelte";
+  import { viewShown, viewUsable } from "$lib/state/plugins.svelte";
+  import { viewDef } from "$lib/view-registry";
   import { confirm } from "$lib/state/confirm.svelte";
   import { isMac, isTextField, modKey, osKeys, shortcutKey, shortcutLabel } from "$lib/keys";
   import { wheelX } from "$lib/wheel-x";
@@ -216,9 +218,10 @@
     if (!layout.on) return null;
     let n = 0;
     return layout.data.pages.flatMap((p) => {
-      if (p.hidden && !pageOpen(p.id)) return [];
+      if ((p.hidden && !pageOpen(p.id)) || (p.preset && !viewShown(p.preset))) return [];
       const key = !p.hidden && n < 9 ? String(++n) : "";
-      return [{ id: p.id, label: layout.title(p), icon: tabs.find((t) => t.id === p.preset)?.icon ?? ("layout" as IconName), key, torn: layout.isTorn(p.id) }];
+      const usable = build.loaded || (!!p.preset && viewUsable(p.preset));
+      return [{ id: p.id, label: layout.title(p), icon: (p.preset && viewDef(p.preset)?.icon) || ("layout" as IconName), key, torn: layout.isTorn(p.id), usable }];
     });
   });
   const labels = $derived<{ id: string; label: string }[]>(pages ?? shownTabs);
@@ -269,7 +272,7 @@
         return;
       }
       if (e.ctrlKey && !e.metaKey && !e.altKey && key === "Tab") {
-        const open = tabs.filter((t) => build.loaded && !tabWindows.isTorn(t.id) && !ui.hiddenTabs.includes(t.id));
+        const open = tabs.filter((t) => viewUsable(t.id) && !tabWindows.isTorn(t.id) && !ui.hiddenTabs.includes(t.id));
         if (!open.length) return;
         const at = Math.max(0, open.findIndex((t) => t.id === build.view));
         openView(open[(at + (e.shiftKey ? -1 : 1) + open.length) % open.length].id);
@@ -299,10 +302,10 @@
         }
         const p = pages?.find((p) => p.key === key);
         const t = pages ? null : tabs.find((t) => t.key === key);
-        if (p && build.loaded) {
+        if (p?.usable) {
           layout.openPage(p.id);
           e.preventDefault();
-        } else if (t && build.loaded) {
+        } else if (t && viewUsable(t.id)) {
           openView(t.id);
           e.preventDefault();
         }
@@ -432,7 +435,7 @@
             class:sliding={sliding === p.id}
             data-page={p.id}
             aria-selected={pageOpen(p.id)}
-            disabled={!build.loaded}
+            disabled={!p.usable}
             onclick={() => {
               if (tore) tore = false;
               else layout.openPage(p.id);
@@ -462,7 +465,7 @@
           class:torn={tabWindows.isTorn(t.id)}
           class:pulling={pulling === t.id}
           aria-selected={build.view === t.id && !appOptions.open}
-          disabled={!build.loaded}
+          disabled={!viewUsable(t.id)}
           onclick={() => {
             if (tore) tore = false;
             else openView(t.id);

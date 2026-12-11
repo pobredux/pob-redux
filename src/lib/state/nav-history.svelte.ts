@@ -5,6 +5,7 @@ import { build, type ViewId } from "$lib/state/build.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { goTo, tabs } from "$lib/state/tabs.svelte";
+import { viewUsable } from "$lib/state/plugins.svelte";
 import { tools, type ToolTab } from "$lib/state/tools.svelte";
 
 type Place =
@@ -30,9 +31,8 @@ const modalOpen = () => !!document.querySelector('[aria-modal="true"]');
 
 function reachable(place: Place): boolean {
   if (place.kind === "settings" || place.kind === "builds") return true;
-  if (!build.loaded) return false;
-  if (place.kind === "page") return layout.on && layout.shown().some((p) => p.id === place.id);
-  return !layout.on && !tabs.isTorn(place.view);
+  if (place.kind === "view") return viewUsable(place.view) && !layout.on && !tabs.isTorn(place.view);
+  return build.loaded && layout.on && layout.shown().some((p) => p.id === place.id);
 }
 
 function restore(place: Place) {

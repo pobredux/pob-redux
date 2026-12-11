@@ -5,7 +5,8 @@
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
-  import { goTo as show } from "$lib/state/tabs.svelte";
+  import { goTo as show, tabList } from "$lib/state/tabs.svelte";
+  import { viewUsable } from "$lib/state/plugins.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
@@ -146,21 +147,9 @@
 
   const views = $derived.by((): Entry[] => {
     const g = m.palette_group_goto();
-    const all: [ViewId, string, string][] = [
-      ["import", m.view_builds(), "O"],
-      ["overview", m.view_overview(), "1"],
-      ["tree", m.view_tree(), "2"],
-      ["skills", m.view_skills(), "3"],
-      ["items", m.view_items(), "4"],
-      ["calcs", m.view_calcs(), "5"],
-      ["config", m.view_config(), "6"],
-      ["notes", m.view_notes(), "7"],
-      ["party", m.view_party(), "8"],
-      ["tools", m.view_tools(), "9"],
-      ["compare", m.view_compare(), ""],
-    ];
+    const all: [ViewId, string, string][] = [["import", m.view_builds(), "O"], ...tabList().map((t): [ViewId, string, string] => [t.id, t.label, t.key])];
     const list: Entry[] = all
-      .filter(([id]) => build.loaded || id === "import")
+      .filter(([id]) => viewUsable(id))
       .map(([id, label, key]) => ({ id: `view-${id}`, group: g, label, keys: key ? `Mod+${key}` : undefined, run: () => goTo(id) }));
     if (!build.loaded) return list;
     const tool = (tool: ToolTab, label: string, keywords: string): Entry => ({

@@ -94,11 +94,12 @@ trees, gear sets and skill sets with the list/select/create/copy/rename/delete _
 and whole loadouts (a tree, gear set, skill set and config set under one name) with the _loadout tools. Use \
 save_build or export_build to persist the result. The loaded build is usually the plan the user follows: when they ask what to use, wear or look for, answer with what the build lists (get_items for the slot: base, rarity, main mods; get_skills for gems), and advise only when asked to improve something. The user is watching the app while you work.";
 
-pub(crate) fn instructions(game: Game) -> &'static str {
-    match game {
+pub(crate) fn instructions(game: Game) -> String {
+    let base = match game {
         Game::Poe1 => INSTRUCTIONS_POE1,
         Game::Poe2 => INSTRUCTIONS,
-    }
+    };
+    std::iter::once(base).chain(crate::plugins::instructions(game)).collect::<Vec<_>>().join(" ")
 }
 
 const HEADLINE: &[&str] = &[
@@ -249,6 +250,9 @@ pub(crate) struct ToolDef {
     pub(crate) open_world: bool,
     /// Seconds rather than milliseconds: run as a task where the client allows it.
     pub(crate) slow: bool,
+    /// A plugin tool the chat panel may use; core tools are listed in `src/lib/ai/allowed.ts`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) assistant: bool,
 }
 
 impl ToolDef {
@@ -315,13 +319,14 @@ pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
         adapt_for_poe1(&mut all);
     }
     all.extend(crate::web::defs(game));
+    all.extend(crate::plugins::defs(game));
     all
 }
 
 fn defs_poe2() -> Vec<ToolDef> {
-    let ro = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: None, read_only: true, destructive: false, idempotent: false, open_world: false, slow: false };
-    let rw = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: Some(write_output()), read_only: false, destructive: false, idempotent: false, open_world: false, slow: false };
-    let del = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: Some(write_output()), read_only: false, destructive: true, idempotent: false, open_world: false, slow: false };
+    let ro = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: None, read_only: true, destructive: false, idempotent: false, open_world: false, slow: false, assistant: false };
+    let rw = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: Some(write_output()), read_only: false, destructive: false, idempotent: false, open_world: false, slow: false, assistant: false };
+    let del = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: Some(write_output()), read_only: false, destructive: true, idempotent: false, open_world: false, slow: false, assistant: false };
     let index = |what: &str| prop("integer", &format!("1-based index of the {what}"));
     let group_index = || prop("integer", "1-based socket group index (see get_skills)");
     let gem_index = || prop("integer", "1-based gem index within the group (see get_skills)");
@@ -865,6 +870,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: true,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "apply_cluster_jewel",
@@ -883,6 +889,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     let group = || json!({ "index": prop("integer", "1-based socket group index (see get_skills)"), "skill": prop("string", "Name of the group's active skill, instead of index") });
     let mut imbued_schema = group();
@@ -897,6 +904,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: true,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "optimise_sockets",
@@ -908,6 +916,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: true,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     let timeless_jewel = || json!({ "type": "string", "enum": ["Glorious Vanity", "Lethal Pride", "Brutal Restraint", "Militant Faith", "Elegant Hubris", "Heroic Tragedy"], "description": "Timeless jewel" });
     defs.push(ToolDef {
@@ -920,6 +929,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "search_timeless_seeds",
@@ -957,6 +967,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: true,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "get_mercenary",
@@ -968,6 +979,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "set_mercenary",
@@ -988,6 +1000,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "equip_mercenary_item",
@@ -1006,6 +1019,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: true,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     defs.push(ToolDef {
         name: "add_mercenary_gem",
@@ -1023,6 +1037,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         idempotent: false,
         open_world: false,
         slow: false,
+        assistant: false,
     });
     for d in defs.iter_mut() {
         if let Some((_, text)) = POE1_TEXT.iter().find(|(name, _)| *name == d.name) {
@@ -1255,6 +1270,13 @@ pub(crate) async fn dispatch(
     if let Some(out) = crate::web::run(game, &name, &args).await {
         ctx.calls.fetch_add(1, Ordering::Relaxed);
         return out.map(|v| (v, false));
+    }
+    if let Some(out) = crate::plugins::run(&ctx.app, game, &name, &args).await {
+        ctx.calls.fetch_add(1, Ordering::Relaxed);
+        if let Ok((_, true)) = out {
+            let _ = ctx.app.emit("mcp:changed", json!({ "tool": name }));
+        }
+        return out;
     }
     if name == "load_build" {
         let url = args
@@ -1586,7 +1608,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                     "topics": crate::library::topics(ctx.game()).iter().map(|t| json!({ "topic": t.slug, "covers": t.covers })).collect::<Vec<_>>()
                 })),
                 Some(t) => match crate::library::find(ctx.game(), &t) {
-                    Some(found) => read(json!({ "topic": found.slug, "text": found.text })),
+                    Some(found) => read(json!({ "topic": found.slug, "text": crate::library::text(ctx.game(), found) })),
                     None => Err(ToolError::Invalid(format!("no library topic matches {t:?}; topics: {}", crate::library::index(ctx.game())))),
                 },
             }

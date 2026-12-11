@@ -1,0 +1,94 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "아틀라스 플래너",
+  "atlas_description": "아틀라스 패시브 트리를 계획합니다. PoE1은 150포인트, PoE2는 마일스톤이 있는 타임라인을 사용합니다. 플랜은 코드로 공유합니다.",
+  "atlas_view": "아틀라스",
+  "atlas_canvas_label": "아틀라스 패시브 트리",
+  "atlas_loading": "아틀라스 트리를 불러오는 중",
+  "atlas_load_failed": "아틀라스 트리를 불러오지 못했습니다: {error}",
+  "atlas_save_failed": "플랜을 저장하지 못했습니다: {error}",
+  "atlas_untitled": "제목 없는 플랜",
+  "atlas_points": "{used}/{total} 포인트",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "패시브 {count}개"
+      }
+    }
+  ],
+  "atlas_plans": "저장된 플랜",
+  "atlas_new": "새 플랜",
+  "atlas_share": "공유 코드 복사",
+  "atlas_copied": "공유 코드 복사됨",
+  "atlas_open_code": "공유 코드 열기",
+  "atlas_code_placeholder": "아틀라스 공유 코드 붙여넣기…",
+  "atlas_open": "열기",
+  "atlas_cancel": "취소",
+  "atlas_code_bad": "아틀라스 공유 코드가 아닙니다.",
+  "atlas_code_version": "이 코드는 더 새로운 버전의 PoB Redux에서 만들어졌습니다.",
+  "atlas_code_game": "이 코드는 {game}용입니다. 열려면 게임을 전환하세요.",
+  "atlas_code_patch": "패치 {patch}의 일부 패시브가 이 트리에 없어서 제외했습니다.",
+  "atlas_more": "플랜 작업",
+  "atlas_delete": "플랜 삭제",
+  "atlas_delete_confirm": "{title}을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+  "atlas_search": "패시브 검색… (Enter로 이동)",
+  "atlas_matches": "{count}개 찾음",
+  "atlas_timeline": "타임라인",
+  "atlas_step": "{at}/{total}단계",
+  "atlas_step_back": "이전 단계",
+  "atlas_step_forward": "다음 단계",
+  "atlas_milestone_add": "이 단계에 마일스톤 추가",
+  "atlas_milestone_default": "마일스톤",
+  "atlas_milestone_label": "마일스톤 이름",
+  "atlas_milestone_remove": "마일스톤 제거",
+  "atlas_choices": "선택",
+  "atlas_effects": "효과",
+  "atlas_empty": "패시브를 클릭하면 그 패시브와 경로에 있는 패시브를 찍습니다.",
+  "atlas_notes": "메모",
+  "atlas_kind_normal": "패시브",
+  "atlas_kind_notable": "주요 패시브",
+  "atlas_kind_keystone": "핵심노드",
+  "atlas_kind_wormhole": "웜홀",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "클릭하여 {count}포인트 사용"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "남은 포인트가 부족합니다",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "클릭하여 {count}포인트 환급"
+      }
+    }
+  ],
+  "atlas_tip_step": "{at}단계",
+  "atlas_tip_choose": "{key} 키를 누른 채 옵션 선택",
+  "atlas_patch": "패치 {patch}",
+  "atlas_reset": "초기화",
+  "atlas_reset_title": "모든 패시브 환급",
+  "atlas_link": "공유 코드"
+}

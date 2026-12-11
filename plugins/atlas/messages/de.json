@@ -1,0 +1,97 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "Atlas-Planer",
+  "atlas_description": "Planen Sie Ihren Atlasbaum: 150 Punkte in PoE1, eine Zeitleiste mit Meilensteinen in PoE2. Pläne lassen sich als Code teilen.",
+  "atlas_view": "Atlas",
+  "atlas_canvas_label": "Atlasbaum",
+  "atlas_loading": "Atlasbaum wird geladen",
+  "atlas_load_failed": "Der Atlasbaum konnte nicht geladen werden: {error}",
+  "atlas_save_failed": "Der Plan konnte nicht gespeichert werden: {error}",
+  "atlas_untitled": "Unbenannter Plan",
+  "atlas_points": "{used} von {total} Punkten",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Passivpunkt",
+        "countPlural=*": "{count} Passivpunkte"
+      }
+    }
+  ],
+  "atlas_plans": "Gespeicherte Pläne",
+  "atlas_new": "Neuer Plan",
+  "atlas_share": "Freigabecode kopieren",
+  "atlas_copied": "Freigabecode kopiert",
+  "atlas_open_code": "Freigabecode öffnen",
+  "atlas_code_placeholder": "Atlas-Freigabecode einfügen…",
+  "atlas_open": "Öffnen",
+  "atlas_cancel": "Abbrechen",
+  "atlas_code_bad": "Das ist kein Atlas-Freigabecode.",
+  "atlas_code_version": "Dieser Code stammt aus einer neueren Version von PoB Redux.",
+  "atlas_code_game": "Dieser Code ist für {game}. Wechseln Sie das Spiel, um ihn zu öffnen.",
+  "atlas_code_patch": "Einige Passivpunkte aus Patch {patch} gibt es in diesem Baum nicht. Sie wurden weggelassen.",
+  "atlas_more": "Planaktionen",
+  "atlas_delete": "Plan löschen",
+  "atlas_delete_confirm": "{title} löschen? Dies kann nicht rückgängig gemacht werden.",
+  "atlas_search": "Passivpunkte suchen… (Enter springt)",
+  "atlas_matches": "{count} gefunden",
+  "atlas_timeline": "Zeitleiste",
+  "atlas_step": "Schritt {at} von {total}",
+  "atlas_step_back": "Schritt zurück",
+  "atlas_step_forward": "Schritt vor",
+  "atlas_milestone_add": "Meilenstein bei diesem Schritt hinzufügen",
+  "atlas_milestone_default": "Meilenstein",
+  "atlas_milestone_label": "Name des Meilensteins",
+  "atlas_milestone_remove": "Meilenstein entfernen",
+  "atlas_choices": "Auswahl",
+  "atlas_effects": "Effekte",
+  "atlas_empty": "Klicken Sie auf einen Passivpunkt, um ihn und die Passivpunkte auf dem Weg dorthin zuzuweisen.",
+  "atlas_notes": "Notizen",
+  "atlas_kind_normal": "Passivpunkt",
+  "atlas_kind_notable": "Bedeutender Passivpunkt",
+  "atlas_kind_keystone": "Schlüsselstein",
+  "atlas_kind_wormhole": "Wurmloch",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Klicken, um {count} Punkt zu vergeben",
+        "countPlural=*": "Klicken, um {count} Punkte zu vergeben"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "Nicht genug Punkte übrig",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Klicken, um {count} Punkt zurückzuerstatten",
+        "countPlural=*": "Klicken, um {count} Punkte zurückzuerstatten"
+      }
+    }
+  ],
+  "atlas_tip_step": "Schritt {at}",
+  "atlas_tip_choose": "{key} gedrückt halten, um eine Option zu wählen",
+  "atlas_patch": "Patch {patch}",
+  "atlas_reset": "Zurücksetzen",
+  "atlas_reset_title": "Alle Passivpunkte zurückerstatten",
+  "atlas_link": "Freigabecode"
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "异界天赋规划器",
+  "atlas_description": "规划异界天赋树：PoE1 有 150 点，PoE2 使用带里程碑的时间线。方案可用分享码分享。",
+  "atlas_view": "异界天赋",
+  "atlas_canvas_label": "异界天赋树",
+  "atlas_loading": "正在加载异界天赋树",
+  "atlas_load_failed": "无法加载异界天赋树：{error}",
+  "atlas_save_failed": "无法保存方案：{error}",
+  "atlas_untitled": "未命名方案",
+  "atlas_points": "{used} / {total} 点",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 个天赋"
+      }
+    }
+  ],
+  "atlas_plans": "已保存的方案",
+  "atlas_new": "新建方案",
+  "atlas_share": "复制分享码",
+  "atlas_copied": "分享码已复制",
+  "atlas_open_code": "打开分享码",
+  "atlas_code_placeholder": "粘贴异界天赋分享码…",
+  "atlas_open": "打开",
+  "atlas_cancel": "取消",
+  "atlas_code_bad": "这不是异界天赋分享码。",
+  "atlas_code_version": "此分享码来自更新版本的 PoB Redux。",
+  "atlas_code_game": "此分享码适用于 {game}。请切换游戏后打开。",
+  "atlas_code_patch": "版本 {patch} 中的部分天赋不在此天赋树中，已略去。",
+  "atlas_more": "方案操作",
+  "atlas_delete": "删除方案",
+  "atlas_delete_confirm": "删除 {title}？此操作无法撤销。",
+  "atlas_search": "搜索天赋…（Enter 跳转）",
+  "atlas_matches": "找到 {count} 个",
+  "atlas_timeline": "时间线",
+  "atlas_step": "第 {at} 步，共 {total} 步",
+  "atlas_step_back": "后退一步",
+  "atlas_step_forward": "前进一步",
+  "atlas_milestone_add": "在此步添加里程碑",
+  "atlas_milestone_default": "里程碑",
+  "atlas_milestone_label": "里程碑名称",
+  "atlas_milestone_remove": "移除里程碑",
+  "atlas_choices": "选择",
+  "atlas_effects": "效果",
+  "atlas_empty": "点击一个天赋，即可点亮它以及通往它的路径上的天赋。",
+  "atlas_notes": "备注",
+  "atlas_kind_normal": "天赋",
+  "atlas_kind_notable": "显著天赋",
+  "atlas_kind_keystone": "核心天赋",
+  "atlas_kind_wormhole": "虫洞",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "点击使用 {count} 点"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "剩余点数不足",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "点击返还 {count} 点"
+      }
+    }
+  ],
+  "atlas_tip_step": "第 {at} 步",
+  "atlas_tip_choose": "按住 {key} 选择选项",
+  "atlas_patch": "版本 {patch}",
+  "atlas_reset": "重置",
+  "atlas_reset_title": "返还全部天赋",
+  "atlas_link": "分享码"
+}

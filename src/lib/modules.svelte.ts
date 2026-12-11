@@ -1,7 +1,8 @@
 import { m } from "$lib/paraglide/messages";
-import { moduleOf, OPTIMISE_SECTIONS, OVERVIEW_SECTIONS, PAGE_VIEWS, parseId, SIDEBAR_PANEL, SIDEBAR_SECTIONS, TOOLS_SECTIONS, viewOf, type ModuleId, type Owner, type PageView } from "$lib/layout";
+import { moduleOf, OPTIMISE_SECTIONS, OVERVIEW_SECTIONS, parseId, SIDEBAR_PANEL, SIDEBAR_SECTIONS, TOOLS_SECTIONS, viewOf, type ModuleId, type Owner, type PageView } from "$lib/layout";
 import { sidebarCardTitle } from "$lib/sidebar-groups";
 import { tabList } from "$lib/state/tabs.svelte";
+import { viewDef } from "$lib/view-registry";
 import type { IconName } from "$lib/components/Icon.svelte";
 
 export type ModuleEntry = { id: ModuleId; title: string };
@@ -54,7 +55,7 @@ class ModuleRegistry {
 
   title(id: ModuleId): string {
     const { owner, section } = parseId(id);
-    if (owner === "view") return tabList().find((t) => t.id === section)?.label ?? section;
+    if (owner === "view") return viewDef(section)?.label() ?? section;
     if (id === SIDEBAR_PANEL) return m.layout_sidebar();
     return this.list(owner).find((e) => e.id === id)?.title ?? section;
   }
@@ -62,7 +63,7 @@ class ModuleRegistry {
   icon(id: ModuleId): IconName {
     if (parseId(id).owner === "sidebar") return "sidebar-simple";
     const view = viewOf(id);
-    return (view && tabList().find((t) => t.id === view)?.icon) || "layout";
+    return (view && viewDef(view)?.icon) || "layout";
   }
 
   fullTitle(id: ModuleId): string {
@@ -74,13 +75,12 @@ class ModuleRegistry {
   }
 
   groups(): ModuleGroup[] {
-    const tabs = tabList();
-    const out: ModuleGroup[] = PAGE_VIEWS.map((v) => {
-      const tab = tabs.find((t) => t.id === v);
+    const out: ModuleGroup[] = tabList().map((tab) => {
+      const v = tab.id;
       const owner = (["overview", "calcs", "config"] as const).find((o) => o === v);
       const sections =
         v === "tools" ? [...this.list("tools"), ...this.list("optimise").map((e) => ({ ...e, title: this.fullTitle(e.id) }))] : owner ? this.list(owner) : [];
-      return { key: v, label: tab?.label ?? v, icon: tab?.icon ?? "layout", whole: moduleOf(v), sections };
+      return { key: v, label: tab.label, icon: tab.icon, whole: moduleOf(v), sections };
     });
     out.push({ key: "sidebar", label: m.layout_sidebar(), icon: "sidebar-simple", whole: SIDEBAR_PANEL, sections: this.list("sidebar") });
     return out;

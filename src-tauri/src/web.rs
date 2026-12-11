@@ -38,6 +38,7 @@ pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
         idempotent: true,
         open_world: true,
         slow: false,
+        assistant: false,
     };
     let query = || {
         json!({

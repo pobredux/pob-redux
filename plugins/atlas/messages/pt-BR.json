@@ -1,0 +1,97 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "atlas_name": "Planejador do Atlas",
+  "atlas_description": "Planeje sua árvore do Atlas: 150 pontos no PoE1 e uma linha do tempo com marcos no PoE2. Os planos são compartilhados por código.",
+  "atlas_view": "Atlas",
+  "atlas_canvas_label": "Árvore do Atlas",
+  "atlas_loading": "Carregando a árvore do Atlas",
+  "atlas_load_failed": "Não foi possível carregar a árvore do Atlas: {error}",
+  "atlas_save_failed": "Não foi possível salvar o plano: {error}",
+  "atlas_untitled": "Plano sem título",
+  "atlas_points": "{used} de {total} pontos",
+  "atlas_passives": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passiva",
+        "countPlural=*": "{count} passivas"
+      }
+    }
+  ],
+  "atlas_plans": "Planos salvos",
+  "atlas_new": "Novo plano",
+  "atlas_share": "Copiar código de compartilhamento",
+  "atlas_copied": "Código de compartilhamento copiado",
+  "atlas_open_code": "Abrir um código de compartilhamento",
+  "atlas_code_placeholder": "Cole um código de compartilhamento do Atlas…",
+  "atlas_open": "Abrir",
+  "atlas_cancel": "Cancelar",
+  "atlas_code_bad": "Este não é um código de compartilhamento do Atlas.",
+  "atlas_code_version": "Este código vem de uma versão mais nova do PoB Redux.",
+  "atlas_code_game": "Este código é do {game}. Troque de jogo para abri-lo.",
+  "atlas_code_patch": "Algumas passivas do patch {patch} não estão nesta árvore e foram deixadas de fora.",
+  "atlas_more": "Ações do plano",
+  "atlas_delete": "Excluir plano",
+  "atlas_delete_confirm": "Excluir {title}? Esta ação não pode ser desfeita.",
+  "atlas_search": "Buscar passivas… (Enter navega)",
+  "atlas_matches": "Encontradas: {count}",
+  "atlas_timeline": "Linha do tempo",
+  "atlas_step": "Etapa {at} de {total}",
+  "atlas_step_back": "Etapa anterior",
+  "atlas_step_forward": "Próxima etapa",
+  "atlas_milestone_add": "Adicionar marco nesta etapa",
+  "atlas_milestone_default": "Marco",
+  "atlas_milestone_label": "Nome do marco",
+  "atlas_milestone_remove": "Remover marco",
+  "atlas_choices": "Escolhas",
+  "atlas_effects": "Efeitos",
+  "atlas_empty": "Clique em uma passiva para alocá-la junto com as passivas no caminho até ela.",
+  "atlas_notes": "Notas",
+  "atlas_kind_normal": "Passiva",
+  "atlas_kind_notable": "Notável",
+  "atlas_kind_keystone": "Pedra angular",
+  "atlas_kind_wormhole": "Buraco de minhoca",
+  "atlas_tip_take": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Clique para gastar {count} ponto",
+        "countPlural=*": "Clique para gastar {count} pontos"
+      }
+    }
+  ],
+  "atlas_tip_blocked": "Pontos insuficientes",
+  "atlas_tip_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Clique para reembolsar {count} ponto",
+        "countPlural=*": "Clique para reembolsar {count} pontos"
+      }
+    }
+  ],
+  "atlas_tip_step": "Etapa {at}",
+  "atlas_tip_choose": "Segure {key} para escolher uma opção",
+  "atlas_patch": "Patch {patch}",
+  "atlas_reset": "Redefinir",
+  "atlas_reset_title": "Reembolsar todas as passivas",
+  "atlas_link": "Código de compartilhamento"
+}

@@ -30,7 +30,9 @@ import {
 import { build, type ViewId } from "$lib/state/build.svelte";
 import { game } from "$lib/state/game.svelte";
 import { appOptions } from "$lib/state/options.svelte";
-import { savedBounds, tabList, tabs } from "$lib/state/tabs.svelte";
+import { savedBounds, tabs } from "$lib/state/tabs.svelte";
+import { viewShown } from "$lib/state/plugins.svelte";
+import { viewDef } from "$lib/view-registry";
 import { ui, type Jump } from "$lib/state/ui.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, WINDOW_LABEL } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
@@ -60,7 +62,7 @@ class LayoutStore {
   get page(): Page | null {
     if (TAB_PAGE) return this.find(TAB_PAGE);
     const current = this.find(this.pageId);
-    return current && !this.isTorn(current.id) ? current : (this.shown()[0] ?? this.docked()[0] ?? null);
+    return current && this.docked().includes(current) ? current : (this.shown()[0] ?? this.docked()[0] ?? null);
   }
 
   find(id: string) {
@@ -70,21 +72,22 @@ class LayoutStore {
   /** Call inside `$derived`, so preset names follow a language change. */
   title(page: Page) {
     if (page.title) return page.title;
-    const tab = page.preset && tabList().find((t) => t.id === page.preset);
-    return tab?.label ?? m.layout_page_untitled();
+    const def = page.preset ? viewDef(page.preset) : null;
+    return def?.label() ?? m.layout_page_untitled();
   }
 
   isTorn(id: string) {
     return this.data.torn.includes(id);
   }
 
+  /** Docked pages, leaving out a view page for the other game or a plugin that is off. */
   docked() {
-    return this.data.pages.filter((p) => !this.isTorn(p.id));
+    return this.data.pages.filter((p) => !this.isTorn(p.id) && (!p.preset || viewShown(p.preset)));
   }
 
   /** Docked pages the tab bar lists. */
   shown() {
-    return this.data.pages.filter((p) => !this.isTorn(p.id) && !p.hidden);
+    return this.docked().filter((p) => !p.hidden);
   }
 
   private othersShown(id: string) {

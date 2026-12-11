@@ -8,7 +8,8 @@ import { ui, type Jump } from "$lib/state/ui.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
 import { renamedView } from "$lib/layout";
-import { m } from "$lib/paraglide/messages";
+import { viewDefs } from "$lib/view-registry";
+import { viewShown } from "$lib/state/plugins.svelte";
 
 const TORN_KEY = "pob-redux:torn-tabs";
 const SIDEBAR_KEY = "pob-redux:sidebar-window";
@@ -17,20 +18,11 @@ const boundsKey = (key: string) => `pob-redux:tab-window:${key}`;
 
 export type Tab = { id: ViewId; label: string; key: string; icon: IconName };
 
-/** Call inside `$derived`, so the labels follow a language change. */
+/** The tabs the open game shows. Call inside `$derived`, so the labels follow a language change. */
 export function tabList(): Tab[] {
-  return [
-    { id: "overview", label: m.view_overview(), key: "1", icon: "squares-four" },
-    { id: "tree", label: m.view_tree(), key: "2", icon: "graph" },
-    { id: "skills", label: m.view_skills(), key: "3", icon: "diamonds-four" },
-    { id: "items", label: m.view_items(), key: "4", icon: "sword" },
-    { id: "calcs", label: m.view_calcs(), key: "5", icon: "calculator" },
-    { id: "config", label: m.view_config(), key: "6", icon: "sliders-horizontal" },
-    { id: "notes", label: m.view_notes(), key: "7", icon: "note-pencil" },
-    { id: "party", label: m.view_party(), key: "8", icon: "users-three" },
-    { id: "tools", label: m.view_tools(), key: "9", icon: "wrench" },
-    { id: "compare", label: m.view_compare(), key: "", icon: "scales" },
-  ];
+  return viewDefs()
+    .filter((v) => viewShown(v.id))
+    .map((v) => ({ id: v.id, label: v.label(), key: v.key, icon: v.icon }));
 }
 
 export function tearable(view: ViewId) {
@@ -106,7 +98,7 @@ class TabsStore {
 
   /** Reopens the windows that were open when the app last closed. */
   restore() {
-    for (const view of this.torn) {
+    for (const view of this.torn.filter(viewShown)) {
       void invoke("tab_window_open", { view, bounds: savedBounds(view) }).catch(() => this.closed(view));
     }
     if (this.isTorn(build.view)) build.view = this.firstDocked();

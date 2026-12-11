@@ -1,0 +1,14 @@
+[package]
+name = "pobredux-plugin-atlas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Saved plans for the Atlas planner plugin."
+
+[dependencies]
+pobredux-plugin-api = { path = "../../../crates/pobredux-plugin-api" }
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -20,7 +20,9 @@
   import { minSize, viewOf, visible } from "$lib/layout";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { overlays } from "$lib/state/overlays.svelte";
-  import { followOtherWindows, rememberBounds, tabList } from "$lib/state/tabs.svelte";
+  import { followOtherWindows, rememberBounds } from "$lib/state/tabs.svelte";
+  import { plugins, viewUsable } from "$lib/state/plugins.svelte";
+  import { viewDef } from "$lib/view-registry";
   import { tooltip } from "$lib/state/tooltip.svelte";
   import { isMac, isTextField, modKey, shortcutKey } from "$lib/keys";
   import { windowFrame } from "$lib/state/window-frame.svelte";
@@ -30,10 +32,10 @@
   const view = TAB_VIEW as ViewId;
   const torn = TAB_PAGE ? `page-${TAB_PAGE}` : TAB_SIDEBAR ? "sidebar" : view;
   const win = getCurrentWindow();
-  const tab = $derived(tabList().find((t) => t.id === view));
+  const tab = $derived(viewDef(view));
   const page = $derived(TAB_PAGE ? layout.page : null);
-  const heading = $derived(TAB_SIDEBAR ? m.layout_sidebar() : page ? layout.title(page) : (tab?.label ?? view));
-  const icon = $derived(TAB_SIDEBAR ? "sidebar-simple" : page ? (tabList().find((t) => t.id === page.preset)?.icon ?? "layout") : tab?.icon);
+  const heading = $derived(TAB_SIDEBAR ? m.layout_sidebar() : page ? layout.title(page) : (tab?.label() ?? view));
+  const icon = $derived(TAB_SIDEBAR ? "sidebar-simple" : page ? ((page.preset && viewDef(page.preset)?.icon) || "layout") : tab?.icon);
   let ready = $state(false);
   let loaded = $state(false);
 
@@ -115,6 +117,7 @@
       overlays.init();
       void rememberBounds();
       await game.init().catch(() => {});
+      await plugins.init().catch(() => {});
       if (TAB_PAGE) {
         layout.init();
         await layout.load(game.current);
@@ -172,7 +175,7 @@
     {/if}
   </header>
   <main class="view">
-    {#if ready && build.loaded}
+    {#if ready && (build.loaded || (TAB_VIEW && viewUsable(view)))}
       {#if TAB_PAGE}<PageHost {page} />{:else if TAB_SIDEBAR}<Sidebar pane />{:else}<ViewHost {view} />{/if}
     {:else}
       <div class="wait dim">{m.tab_window_loading()}</div>

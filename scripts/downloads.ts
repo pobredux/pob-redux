@@ -32,6 +32,18 @@ for (const game of ["poe1", "poe2"]) {
     files.set(`locales/${hash}.json.zst`, { source: `target/locales/${game}/${loc}.json.zst`, type: "application/zstd" });
   }
 }
+const TYPES: Record<string, string> = { json: "application/json", webp: "image/webp", png: "image/png" };
+for await (const manifest of new Bun.Glob("plugins/*/data.json").scan(".")) {
+  const id = manifest.split(/[\\/]/)[1]!;
+  const data = (await Bun.file(manifest).json()) as Record<string, Record<string, { hash: string }>>;
+  for (const list of Object.values(data)) {
+    for (const [rel, { hash }] of Object.entries(list)) {
+      const dot = rel.lastIndexOf(".");
+      const ext = dot < 0 ? "bin" : rel.slice(dot + 1);
+      files.set(`plugin/${hash}.${ext}`, { source: `target/plugin-data/${id}/store/${hash}.${ext}`, type: TYPES[ext] ?? "application/octet-stream" });
+    }
+  }
+}
 
 async function pool<T>(items: T[], work: (item: T) => Promise<void>, size = 16) {
   let next = 0;
@@ -67,7 +79,7 @@ if (mode === "check") {
     endpoint: `https://${env("R2_ACCOUNT_ID")}.r2.cloudflarestorage.com`,
   });
   const existing = new Set<string>();
-  for (const prefix of ["tree/", "data/", "locales/"]) {
+  for (const prefix of ["tree/", "data/", "locales/", "plugin/"]) {
     let continuationToken: string | undefined;
     do {
       const page = await s3.list({ prefix, continuationToken });

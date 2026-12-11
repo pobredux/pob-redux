@@ -7,6 +7,8 @@ export { ALLOWED, CORE };
 
 export interface ToolDef {
   name: string;
+  /** A plugin tool the chat panel may use; core tools are listed in ALLOWED. */
+  assistant?: boolean;
   description: string;
   schema: Record<string, unknown>;
   output_schema?: Record<string, unknown> | null;
@@ -40,7 +42,7 @@ export const FIND_TOOLS_DEF: ToolDef = {
 
 export async function loadToolDefs(): Promise<ToolDef[]> {
   const all = await invoke<ToolDef[]>("ai_tools");
-  return all.filter((d) => ALLOWED.has(d.name));
+  return all.filter((d) => ALLOWED.has(d.name) || d.assistant);
 }
 
 /**

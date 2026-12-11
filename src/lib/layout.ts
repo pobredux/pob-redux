@@ -1,4 +1,5 @@
 import type { ViewId } from "$lib/state/build.svelte";
+import { viewDef, viewDefs } from "$lib/view-registry";
 
 export type PageView = Exclude<ViewId, "import">;
 /** `view.<view>` for a whole view, or `<owner>.<section>` for one section of it. */
@@ -12,20 +13,8 @@ export type Layout = { version: 1; pages: Page[]; torn: string[] };
 export type Path = number[];
 export type Zone = "center" | "left" | "right" | "top" | "bottom";
 
-export const PAGE_VIEWS: PageView[] = ["overview", "tree", "skills", "items", "calcs", "config", "notes", "party", "tools", "compare"];
-
-const MIN_WIDTH: Record<PageView, number> = {
-  overview: 420,
-  tree: 360,
-  skills: 560,
-  items: 720,
-  calcs: 480,
-  config: 400,
-  notes: 320,
-  party: 480,
-  tools: 760,
-  compare: 560,
-};
+export const pageViews = (): PageView[] => viewDefs().map((v) => v.id);
+const isPageView = (id: string) => viewDef(id) !== null;
 const MIN_HEIGHT = 240;
 
 export const OVERVIEW_SECTIONS = ["hero", "gear", "skills", "health", "defences", "passives", "regex"] as const;
@@ -54,7 +43,7 @@ export function parseId(id: ModuleId): { owner: Owner | "view"; section: string 
 
 export function viewOf(id: ModuleId): PageView | null {
   const { owner, section } = parseId(id);
-  if (owner === "view") return (PAGE_VIEWS as string[]).includes(section) ? (section as PageView) : null;
+  if (owner === "view") return isPageView(section) ? section : null;
   return OWNER[owner] ?? null;
 }
 
@@ -63,7 +52,7 @@ export function isModule(x: unknown): x is ModuleId {
   const match = /^([a-z]+)\.([A-Za-z0-9_-]{1,48})$/.exec(x);
   if (!match) return false;
   const [, owner, section] = match;
-  if (owner === "view") return (PAGE_VIEWS as string[]).includes(section);
+  if (owner === "view") return isPageView(section);
   if (!(owner in OWNER)) return false;
   const fixed = FIXED[owner as Owner];
   return !fixed || fixed.includes(section);
@@ -71,7 +60,7 @@ export function isModule(x: unknown): x is ModuleId {
 
 export function moduleMinWidth(id: ModuleId) {
   const { owner, section } = parseId(id);
-  if (owner === "view") return MIN_WIDTH[section as PageView] ?? 320;
+  if (owner === "view") return viewDef(section)?.minWidth ?? 320;
   return MIN_BY_ID[id] ?? SECTION_MIN[owner] ?? 300;
 }
 
@@ -80,7 +69,7 @@ export function presetPage(view: PageView): Page {
 }
 
 export function defaultLayout(): Layout {
-  return { version: 1, pages: PAGE_VIEWS.map(presetPage), torn: [] };
+  return { version: 1, pages: pageViews().map(presetPage), torn: [] };
 }
 
 export function newPageId(pages: Page[]) {
@@ -164,7 +153,7 @@ export function parseLayout(text: string | null): Layout {
   for (const p of Array.isArray(r.pages) ? r.pages : []) {
     if (!p || typeof p !== "object") continue;
     const id = (p as Record<string, unknown>).id;
-    if (typeof id !== "string" || !/^[a-z0-9]{1,32}$/.test(id) || pages.some((q) => q.id === id)) continue;
+    if (typeof id !== "string" || !/^[a-z0-9-]{1,40}$/.test(id) || pages.some((q) => q.id === id)) continue;
     const root = parseNode((p as Record<string, unknown>).root, new Set());
     if (!root) continue;
     const title = (p as Record<string, unknown>).title;
@@ -172,7 +161,7 @@ export function parseLayout(text: string | null): Layout {
     pages.push({
       id,
       ...(typeof title === "string" && title.trim() ? { title: title.trim().slice(0, 40) } : {}),
-      ...(typeof preset === "string" && (PAGE_VIEWS as string[]).includes(preset) ? { preset: preset as PageView } : {}),
+      ...(typeof preset === "string" && isPageView(preset) ? { preset } : {}),
       ...((p as Record<string, unknown>).hidden === true ? { hidden: true as const } : {}),
       root: normalize(root),
     });
