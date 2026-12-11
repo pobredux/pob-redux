@@ -29,6 +29,7 @@
   import LocaleFlag from "$lib/components/LocaleFlag.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { isMac, osKeys, shortcutLabel } from "$lib/keys";
+  import { ATTRIBUTES, DEFAULT_ATTR_KEYS, TREE_KEYS, attrKeyToken, type Attribute } from "$lib/tree/attr-keys";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
   import { layout } from "$lib/state/layout.svelte";
@@ -255,6 +256,15 @@
     { label: m.hk_ref_tree_path(), keys: ["Shift"] },
     { label: m.hk_ref_tree_hold_tip(), keys: ["Alt"] },
   ]);
+
+  const SLOTS = [0, 1] as const;
+  const attrLabel: Record<Attribute, () => string> = { str: m.tree_strength, dex: m.tree_dexterity, int: m.tree_intelligence };
+  const attrKeysChanged = $derived(ATTRIBUTES.some((a) => ui.treeAttrKeys[a].some((k, i) => k !== DEFAULT_ATTR_KEYS[a][i])));
+  function captureTreeKey(e: KeyboardEvent): string | { error: string } {
+    const key = attrKeyToken(e);
+    if (!key) return { error: m.hotkey_single_key() };
+    return TREE_KEYS.has(key) ? { error: m.hotkey_tree_taken() } : key;
+  }
 
   const viewShortcuts = $derived<{ label: string; keys: string[] }[]>([
     { label: m.hk_ref_calcs_filter(), keys: ["Mod+F"] },
@@ -1186,6 +1196,33 @@
           </div>
         </div>
         <p class="note">{m.settings_hk_record_hint()}</p>
+        <div class="ghead-row">
+          <h2 class="label ghead">{m.settings_hk_attributes()}</h2>
+          {#if attrKeysChanged}
+            <button type="button" class="btn sm ghost" onclick={() => ui.resetTreeAttrKeys()}>{m.hotkey_reset_all()}</button>
+          {/if}
+        </div>
+        <div class="rows">
+          {#each ATTRIBUTES as a (a)}
+            <div class="opt">
+              <span>{attrLabel[a]()}</span>
+              <span class="hkpair">
+                {#each SLOTS as slot (slot)}
+                  {#if slot === 1}<span class="hksep">/</span>{/if}
+                  <HotkeyInput
+                    label={slot === 0 ? attrLabel[a]() : m.settings_hk_second_key({ name: attrLabel[a]() })}
+                    value={ui.treeAttrKeys[a][slot]}
+                    onchange={(v) => ui.setTreeAttrKey(a, slot, v)}
+                    capture={captureTreeKey}
+                    format={(v) => v.toUpperCase()}
+                    compact
+                  />
+                {/each}
+              </span>
+            </div>
+          {/each}
+        </div>
+        <p class="note">{m.settings_hk_attributes_hint()}</p>
         <div class="cols bcols">
           <div>
             <h2 class="label ghead">{m.settings_hk_group_general()}</h2>
@@ -1488,6 +1525,12 @@
   .ghead {
     margin: 22px 2px 8px;
   }
+  .hkpair {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+  }
   .ghead-row {
     display: flex;
     align-items: center;
@@ -1497,6 +1540,9 @@
   }
   .ghead-row .ghead {
     margin: 0;
+  }
+  .note + .ghead-row {
+    margin-top: 22px;
   }
   .hkref .opt {
     min-height: 36px;

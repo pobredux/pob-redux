@@ -2269,6 +2269,9 @@ M.alloc_trace = function(p)
 	local mode = weaponSetParam(p)
 	local blocked = weaponSetBlock(target, mode)
 	if blocked then error(blocked, 0) end
+	local attr = tonumber(p.attribute)
+	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
+	if attr then spec.attributeIndex = attr end
 	withAllocMode(mode, spec.AllocNode, spec, target, nodes)
 	spec:AddUndoState()
 	refresh()
@@ -2425,6 +2428,7 @@ end
 local function treeClick(p, node)
 	local spec = build.spec
 	local attr = tonumber(p.attribute)
+	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
 
 	-- A PoE1 mastery is allocated with one of its effects; PoB opens a picker.
 	if not IS_POE2 and node.type == "Mastery" and node.masteryEffects and not node.alloc then
@@ -2504,11 +2508,12 @@ local function treeClick(p, node)
 
 	local target = spec.nodes[node.id]
 	if target and target.path then
+		-- PoB gives attribute nodes along the path the held attribute too.
+		if attr then spec.attributeIndex = attr end
 		if target.isAttribute then
 			if not attr then
 				return { needsAttribute = true, id = target.id }
 			end
-			spec.attributeIndex = attr
 			spec:SwitchAttributeNode(target.id, attr)
 			target = spec.nodes[node.id]
 		end

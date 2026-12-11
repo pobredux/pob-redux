@@ -312,6 +312,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
+- Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
+  (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
+  to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The
+  attribute menu takes the same keys. Change them under **Settings -> Hotkeys**.
 - Keywords: underlined words in a node tooltip are the game's keywords. Hold Alt over a node to keep
   its tooltip in place, then hover an underlined word to read the game's definition; definitions
   link further. Click a word to pin its definition; pinned ones stay after Alt is released, drag
@@ -498,7 +502,9 @@ jewel socket row shows where that socket sits on your tree.
   to that address. Each engine has a test button).
   **Speaking speed** (0.85× to 1.75×) reads faster or slower with every engine, keeping the pitch.
 - **Hotkeys**: configure global overlay hotkeys (toggle click-through, show/hide Gear overlay, and
-  show/hide Skills overlay) and view a reference of in-app keyboard shortcuts.
+  show/hide Skills overlay), the passive tree attribute keys (two single keys each for Strength,
+  Dexterity and Intelligence; keys the tree already uses are refused), and view a reference of in-app
+  keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
   llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a

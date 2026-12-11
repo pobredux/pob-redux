@@ -31,7 +31,8 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
-  import { modKey, osKeys, shortcutKey } from "$lib/keys";
+  import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
+  import { attrKeyToken, attributeFor, type Attribute } from "$lib/tree/attr-keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
   import { m } from "$lib/paraglide/messages";
   import { recipeArt } from "$lib/item-art";
@@ -191,6 +192,8 @@
 
   // follow-ups requested by the engine's click handler
   let attrMenu = $state<{ id: number; x: number; y: number } | null>(null);
+  let heldAttr: 1 | 2 | 3 | null = null;
+  const attrCap = (a: Attribute) => (ui.treeAttrKeys[a].find((k) => k) ?? "").toUpperCase();
   let masteryMenu = $state<{ id: number; name: string; x: number; y: number; effects: MasteryEffect[]; selected: number | null } | null>(null);
   // PoE1 tattoos replace a node's modifier; reached by right-clicking the node.
   let tattooMenu = $state<{ id: number; x: number; y: number; info: NodeTattoos } | null>(null);
@@ -2422,14 +2425,15 @@
     else invalidate();
     if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
+    const attribute = heldAttr ?? undefined;
     if (button === 0 && shiftDown && trace.length) {
       const ids = trace;
       trace = [];
       hoverPath = new Set();
-      await build.run(() => engine.allocTrace(ids, wsMode));
+      await build.run(() => engine.allocTrace(ids, wsMode, attribute));
       return;
     }
-    if (button === 2) {
+    if (button === 2 && !(n.isAttribute && attribute)) {
       if (n.isAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
       else if (n.kind === "mastery" && allocated.has(n.id)) {
         // PoB: right-click an allocated mastery to change its effect
@@ -2440,10 +2444,10 @@
       }
       return;
     }
-    if (button !== 0) return;
+    if (button !== 0 && button !== 2) return;
     hoverPath = new Set();
     hoverDep = new Set();
-    const r = await build.clickNode(n.id, { weaponSet: wsMode });
+    const r = await build.clickNode(n.id, { weaponSet: wsMode, attribute });
     if (r?.blocked) build.say(treeBlockedText(r.blocked));
     else if (r?.needsAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
     else if (r?.needsMastery) masteryMenu = { id: n.id, name: r.name ?? n.name, x: mouse.x, y: mouse.y, effects: r.effects ?? [], selected: r.selected ?? null };
@@ -2498,6 +2502,12 @@
     if (ascOpen) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    const picked = attrMenu && attributeFor(ui.treeAttrKeys, attrKeyToken(e));
+    if (picked) {
+      e.preventDefault();
+      void pickAttribute(picked);
+      return;
+    }
     const key = shortcutKey(e);
     if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && focusNode !== null) clearFocus();
@@ -2816,13 +2826,22 @@
       if (altHeld) holdTip();
       else releaseTip();
     };
+    const onAttrKey = (e: KeyboardEvent) => {
+      if (isTextField(e.target)) return;
+      const attr = attributeFor(ui.treeAttrKeys, attrKeyToken(e));
+      if (e.type === "keydown") heldAttr = attr ?? heldAttr;
+      else if (attr === heldAttr) heldAttr = null;
+    };
     // Alt+Tab moves focus away before the keyup arrives.
     const onBlur = () => {
       altHeld = false;
+      heldAttr = null;
       releaseTip();
     };
     window.addEventListener("keydown", onAlt);
     window.addEventListener("keyup", onAlt);
+    window.addEventListener("keydown", onAttrKey);
+    window.addEventListener("keyup", onAttrKey);
     window.addEventListener("blur", onBlur);
     return () => {
       speedAbort?.abort();
@@ -2834,6 +2853,8 @@
       window.removeEventListener("keyup", onShift);
       window.removeEventListener("keydown", onAlt);
       window.removeEventListener("keyup", onAlt);
+      window.removeEventListener("keydown", onAttrKey);
+      window.removeEventListener("keyup", onAttrKey);
       window.removeEventListener("blur", onBlur);
       if (raf) cancelAnimationFrame(raf);
       if (spinTimer) clearTimeout(spinTimer);
@@ -3093,9 +3114,9 @@
     {#if attrMenu}
       <div class="menu" style:left={`${Math.min(attrMenu.x, w - 160)}px`} style:top={`${Math.min(attrMenu.y, h - 120)}px`}>
         <div class="label">{m.tree_attribute()}</div>
-        <button class="mi" onclick={() => pickAttribute(1)}><span style:color="var(--c-life)">{m.tree_strength()}</span> <kbd>S</kbd></button>
-        <button class="mi" onclick={() => pickAttribute(2)}><span style:color="var(--ok)">{m.tree_dexterity()}</span> <kbd>D</kbd></button>
-        <button class="mi" onclick={() => pickAttribute(3)}><span style:color="var(--c-mana)">{m.tree_intelligence()}</span> <kbd>I</kbd></button>
+        <button class="mi" onclick={() => pickAttribute(1)}><span style:color="var(--c-life)">{m.tree_strength()}</span> {#if attrCap("str")}<kbd>{attrCap("str")}</kbd>{/if}</button>
+        <button class="mi" onclick={() => pickAttribute(2)}><span style:color="var(--ok)">{m.tree_dexterity()}</span> {#if attrCap("dex")}<kbd>{attrCap("dex")}</kbd>{/if}</button>
+        <button class="mi" onclick={() => pickAttribute(3)}><span style:color="var(--c-mana)">{m.tree_intelligence()}</span> {#if attrCap("int")}<kbd>{attrCap("int")}</kbd>{/if}</button>
       </div>
     {/if}
   
