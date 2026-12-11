@@ -4073,6 +4073,7 @@ dependencies = [
  "pob-engine",
  "pobredux-plugin-api",
  "pobredux-plugin-atlas",
+ "pobredux-plugin-loot-filter",
  "ptts",
  "regex",
  "reqwest",
@@ -4135,6 +4136,17 @@ version = "0.9.8"
 dependencies = [
  "pobredux-plugin-api",
  "serde_json",
+]
+
+[[package]]
+name = "pobredux-plugin-loot-filter"
+version = "0.9.8"
+dependencies = [
+ "pobredux-plugin-api",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

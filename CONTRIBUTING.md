@@ -101,7 +101,8 @@ off deletes them. `pluginHost(id).file(path)` and `.json(path)` read them, and d
 **Rust.** `native/` depends on `crates/pobredux-plugin-api` and on nothing else from the app. Implement
 `Plugin`: `command` answers `pluginHost(id).invoke(...)`, `tools` adds MCP tools, and `guide` adds a
 section to the assistant's guide to the app. `Host::dir(Dir::Data)` is the plugin's own folder for
-files it keeps. Register the crate in the workspace members in `Cargo.toml`, the dependencies in
+files it keeps. `Dir::Cache` is for files it can download again; the app deletes it when the plugin is
+switched off. Register the crate in the workspace members in `Cargo.toml`, the dependencies in
 `src-tauri/Cargo.toml` and `PLUGINS` in `src-tauri/src/plugins.rs`.
 
 **Checks.** `bun run check:plugins` checks the id, imports, message keys, `data.json` and the Rust

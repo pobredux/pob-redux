@@ -22,6 +22,7 @@ tauri-build = { version = "2", features = [] }
 pob-engine = { path = "../crates/pob-engine", default-features = false }
 pobredux-plugin-api = { path = "../crates/pobredux-plugin-api" }
 pobredux-plugin-atlas = { path = "../plugins/atlas/native" }
+pobredux-plugin-loot-filter = { path = "../plugins/loot-filter/native" }
 mimalloc.workspace = true
 libmimalloc-sys = "0.1"
 tauri = { version = "2", features = [] }
