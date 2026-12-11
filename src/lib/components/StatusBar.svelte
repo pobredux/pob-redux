@@ -12,6 +12,7 @@
   let { status, paths }: { status: EngineStatus | null; paths: AppPaths | null } = $props();
 
   const DISCORD_URL = "https://discord.pobredux.com/";
+  const GITHUB_URL = "https://github.com/pobredux/pob-redux";
   let version = $state("");
   getVersion().then((v) => (version = v)).catch(() => {});
 
@@ -67,6 +68,15 @@
     aria-label={m.status_assistant()}
   >
     <Icon name="chat-text" size={15} />
+  </button>
+  <button
+    type="button"
+    class="seg iconbtn"
+    onclick={() => openUrl(GITHUB_URL).catch(() => {})}
+    title={m.status_github_title()}
+    aria-label={m.status_github()}
+  >
+    <Icon name="github-logo" size={15} />
   </button>
   <button
     class="seg iconbtn discord"

@@ -804,6 +804,8 @@
   "status_assistant_title": "Assistant panel (Ctrl+L)",
   "status_discord": "Discord",
   "status_discord_title": "PoB Redux Discord",
+  "status_github": "GitHub",
+  "status_github_title": "PoB Redux GitHub",
 
   "sidebar_build": "Build",
   "sidebar_rename_title": "Click to rename. The file is renamed with it.",
