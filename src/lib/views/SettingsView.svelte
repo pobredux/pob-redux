@@ -282,6 +282,16 @@
   });
   let scroller = $state<HTMLDivElement | null>(null);
 
+  function engineStateLabel(state: string | undefined): string {
+    switch (state) {
+      case "booting": return m.status_engine_booting();
+      case "ready": return m.status_engine_ready();
+      case "error": return m.status_engine_error();
+      case "stopped": return m.status_engine_stopped();
+      default: return state ?? "…";
+    }
+  }
+
   function go(id: string) {
     appOptions.section = id;
     scroller?.scrollTo({ top: 0 });
@@ -1326,7 +1336,7 @@
         <dl class="rows facts">
           <div class="opt">
             <dt>{m.settings_diag_engine()}</dt>
-            <dd>{app.status?.state ?? "…"}{#if app.status?.boot_ms != null}<span class="dim">{`, ${m.status_boot_ms({ ms: app.status.boot_ms })}`}</span>{/if}</dd>
+            <dd>{engineStateLabel(app.status?.state)}{#if app.status?.boot_ms != null}<span class="dim">{`, ${m.status_boot_ms({ ms: app.status.boot_ms })}`}</span>{/if}</dd>
           </div>
           {#if pool && pool.size > 0}
             <div class="opt" title={m.status_workers_title()}>

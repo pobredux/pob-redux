@@ -17,6 +17,16 @@
 
   const engineIssue = $derived(status != null && status.state !== "ready");
   const stateColor = $derived(status?.state === "error" ? "var(--bad)" : "var(--warn)");
+
+  function engineStateLabel(state: string | undefined): string {
+    switch (state) {
+      case "booting": return m.status_engine_booting();
+      case "ready": return m.status_engine_ready();
+      case "error": return m.status_engine_error();
+      case "stopped": return m.status_engine_stopped();
+      default: return state ?? "…";
+    }
+  }
 </script>
 
 <footer class="statusbar">
@@ -42,7 +52,7 @@
   {#if engineIssue}
     <div class="seg">
       <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting"}></span>
-      <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
+      <span>{engineStateLabel(status?.state)}</span>
     </div>
   {/if}
   <div class="grow"></div>

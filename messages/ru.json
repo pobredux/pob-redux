@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-
   "common_auto": "Авто",
   "common_copy": "Копировать",
   "common_copied": "Скопировано",
@@ -12,7 +11,6 @@
   "status_on": "Вкл",
   "status_off": "Выкл",
   "status_needs_setup": "Требуется настройка",
-
   "settings_title": "Настройки",
   "settings_sections": "Разделы настроек",
   "settings_general": "Общие",
@@ -49,8 +47,6 @@
   "settings_gpu_off": "Выкл.",
   "settings_gpu_restart": "Перезапустите приложение, чтобы применить.",
   "settings_gpu_forced": "В окружении задана переменная POB_REDUX_GPU / WEBKIT_DISABLE_DMABUF_RENDERER, она важнее этой настройки.",
-  "graphics_auto_trial_title": "Продолжить отрисовку на GPU?",
-  "graphics_auto_trial_body": "Приложение рисует окно на видеокарте, так быстрее. Оставьте, если всё выглядит правильно.",
   "gpu_trial_keep": "Оставить",
   "gpu_trial_revert": "Вернуть",
   "gpu_trial_countdown": "Возврат через {seconds} с.",
@@ -75,11 +71,9 @@
   "settings_diag_mcp": "Сервер MCP",
   "settings_diag_last_call": "Последний вызов движка",
   "settings_diag_rev": "Ревизия билда",
-
   "settings_language": "Язык",
   "settings_language_hint": "«Системный» следует за языком операционной системы. Названия предметов, камней и пассивок совпадают с игрой на вашем языке.",
   "settings_language_system": "Системный ({language})",
-
   "settings_theme": "Тема",
   "theme_system": "Системная",
   "theme_dark": "Тёмная",
@@ -104,7 +98,6 @@
   "settings_cursor_green_inverted": "Зелёный, инвертированный",
   "settings_cursor_pink": "Розовый",
   "settings_cursor_pink_inverted": "Розовый, инвертированный",
-
   "settings_contrast": "Контраст",
   "settings_contrast_hint": "Осветляет серые оттенки текста. «Авто» следует за настройкой системы.",
   "settings_contrast_level": "Уровень контраста",
@@ -118,7 +111,6 @@
   "settings_tree_gpu": "Рисовать древо пассивок на GPU",
   "settings_tree_gpu_hint": "Масштабирование и прокрутка остаются плавными на больших экранах. Отключите, если древо рисуется неправильно или мерцает.",
   "settings_tree_gpu_unavailable": "Видеокарта или её драйвер этого не поддерживают, поэтому древо рисуется без GPU.",
-
   "settings_thousands_show": "Показывать разделители тысяч",
   "settings_thousands_separator": "Разделитель тысяч",
   "settings_decimal_separator": "Десятичный разделитель",
@@ -130,13 +122,11 @@
   "settings_affix_best": "Лучший ролл",
   "settings_numbers_note": "Применяется к расчётному движку сразу и заново при каждом запуске. Собственный файл настроек Path of Building не изменяется.",
   "settings_numbers_waiting": "Эти настройки станут доступны, когда запустится расчётный движок.",
-
   "settings_mcp_enable": "Включить сервер MCP",
   "settings_mcp_enable_hint": "ИИ-клиент (Claude Code, Claude Desktop, Cursor) сможет читать и изменять открытую сборку. Только локально.",
   "settings_mcp_running": "работает",
   "settings_mcp_running_port": "Работает на порту {port}",
   "settings_mcp_port": "Порт",
-
   "experimental_enable": "Использовать модель решений",
   "experimental_enable_hint": "Маленькая быстрая модель отвечает на простые вопросы выбора для ассистента — например, какие инструменты ему нужны. Все числа по-прежнему считает Path of Building. Пока выключено, ничего не отправляется.",
   "experimental_setup": "Настройка",
@@ -232,7 +222,6 @@
   "chat_voice_none": "Речь не распознана. Попробуйте ещё раз чуть ближе к микрофону.",
   "chat_trade_link": "Поиск на рынке: {league}",
   "chat_open_trade": "Открыть сайт торговли",
-
   "settings_version": "Версия приложения",
   "settings_version_hint": "Проверяется один раз вскоре после запуска. Установка заменяет приложение и требует перезапуска.",
   "settings_version_ready": "{version} готова",
@@ -240,7 +229,6 @@
   "settings_version_failed": "проверка не удалась",
   "settings_version_current": "актуальная версия",
   "settings_check_updates": "Проверить обновления",
-
   "settings_report": "Файл отчёта об ошибке",
   "settings_report_hint": "Текстовый файл со сведениями о приложении и последними журналами — чтобы приложить к обращению. Пути, токены и ключи API скрываются.",
   "settings_report_filetype": "Текст",
@@ -248,7 +236,6 @@
   "settings_report_failed": "Не удалось сохранить: {error}",
   "settings_log_folder": "Папка журналов",
   "settings_save_report": "Сохранить отчёт…",
-
   "boot_engine": "Движок",
   "boot_loading": "Загрузка Path of Building{suffix}{dots}",
   "boot_failed": "Движок не запустился",
@@ -256,7 +243,6 @@
   "boot_pob_dir_missing": "(не найден)",
   "boot_run_sync": "Установите Path of Building этой командой, затем перезапустите:",
   "boot_reinstall": "Переустановите PoB Redux, чтобы восстановить файлы Path of Building, и запустите его снова.",
-
   "welcome_title": "Добро пожаловать",
   "welcome_question": "Для какой игры вы создаёте сборку?",
   "welcome_hint": "У каждой игры свой Path of Building. Переключиться можно в любой момент в строке заголовка.",
@@ -275,7 +261,6 @@
   "game_switch_message": "В открытой сборке есть несохранённые изменения. Всё равно перейти к {game}?",
   "game_switch_ok": "Перейти",
   "game_switch_cancel": "Остаться",
-
   "view_overview": "Обзор",
   "ov_dps": "DPS",
   "ov_dot_dps": "Постепенный DPS",
@@ -287,11 +272,6 @@
   "ov_crit_multi": "Множитель крита",
   "ov_hit": "Шанс попадания",
   "ov_ehp": "Эффективное здоровье",
-  "ov_stats_edit": "Выбрать характеристики",
-  "ov_stats_add": "Добавить характеристику",
-  "ov_stats_reset": "Сбросить",
-  "ov_stats_done": "Готово",
-  "ov_stats_move": "Переместить: {stat}",
   "ov_life": "Здоровье",
   "ov_es": "Энергетический щит",
   "ov_mana": "Мана",
@@ -381,8 +361,6 @@
   "health_unignore": "Показать снова",
   "ov_drop_here": "Перетащите раздел сюда",
   "ov_reset_layout": "Сбросить расположение",
-  "ov_regex": "Сохранённые regex",
-  "ov_regex_sum": "сохранено: {count}",
   "ov_overlay_open": "Открыть как оверлей (или перетащите за пределы окна)",
   "ov_overlay_focus": "Показать окно оверлея",
   "ov_overlay_pin": "Поверх всех окон",
@@ -472,13 +450,23 @@
   "char_choose_class": "Выберите класс",
   "char_choose_class_hint": "Выберите начальный класс, чтобы увидеть его восхождения.",
   "char_base_class": "Базовый класс",
-  "char_preview": "Предпросмотр {version}",
   "ov_asc_title": "Сменить восхождение. Очки текущего восхождения будут возвращены.",
   "char_refund": [
     {
-      "declarations": ["input count", "input name", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} очко в «{name}» будет возвращено.", "countPlural=few": "{count} очка в «{name}» будут возвращены.", "countPlural=many": "{count} очков в «{name}» будут возвращены.", "countPlural=*": "{count} очк. в «{name}» будут возвращены." }
+      "declarations": [
+        "input count",
+        "input name",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} очко в «{name}» будет возвращено.",
+        "countPlural=few": "{count} очка в «{name}» будут возвращены.",
+        "countPlural=many": "{count} очков в «{name}» будут возвращены.",
+        "countPlural=*": "{count} очк. в «{name}» будут возвращены."
+      }
     }
   ],
   "view_builds": "Сборки",
@@ -490,7 +478,6 @@
   "view_notes": "Заметки",
   "view_party": "Группа",
   "view_optimise": "Оптимизация",
-  "view_tools": "Инструменты",
   "view_compare": "Сравнение",
   "palette_button": "Поиск",
   "palette_title": "Поиск команд, пассивок, предметов и настроек",
@@ -520,7 +507,6 @@
   "palette_keys_move": "выбор",
   "palette_keys_open": "открыть",
   "palette_keys_close": "закрыть",
-
   "titlebar_sidebar_show": "Показать боковую панель",
   "titlebar_sidebar_hide": "Скрыть боковую панель",
   "titlebar_sidebar_show_title": "Показать боковую панель (Ctrl+B)",
@@ -531,7 +517,6 @@
   "titlebar_minimize": "Свернуть",
   "titlebar_maximize": "Развернуть",
   "titlebar_close": "Закрыть",
-
   "status_engine": "движок {state}",
   "status_boot_ms": "запуск {ms} мс",
   "status_workers_title": "Дополнительные движки PoB, между которыми распределяется оценка узлов и DPS камней",
@@ -540,7 +525,6 @@
   "status_assistant_title": "Панель ассистента (Ctrl+L)",
   "status_discord": "Discord",
   "status_discord_title": "Discord PoB Redux",
-
   "sidebar_build": "Сборка",
   "sidebar_rename_title": "Нажмите, чтобы переименовать. Файл переименуется вместе с ней.",
   "sidebar_build_menu": "Действия со сборкой и снаряжением",
@@ -596,7 +580,6 @@
   "sidebar_no_build": "Сборка не загружена",
   "sidebar_breakdown": "Разбор",
   "sidebar_breakdown_pinned": "закреплено",
-
   "stat_group_offence": "Атака",
   "stat_group_skill": "Умение",
   "stat_group_attributes": "Атрибуты",
@@ -605,10 +588,8 @@
   "stat_group_resistances": "Сопротивления",
   "stat_group_misc": "Прочее",
   "stat_group_fulldps": "Полный DPS",
-
   "breakdown_radius": "Радиус области действия: {radius}",
   "breakdown_none": "Разбор недоступен.",
-
   "update_available": "Версия",
   "update_available_suffix": "доступна.",
   "update_install": "Обновить",
@@ -621,16 +602,12 @@
   "update_downloading": "Загрузка",
   "update_ready": "Обновление установлено. Перезапустите, чтобы завершить.",
   "update_restart": "Перезапустить",
-
   "confirm_ok": "ОК",
-
   "notes_insert": "Вставить {name} ({code})",
   "notes_edit": "Изменить",
   "notes_edit_title": "Править заметки как текст, с видимыми кодами цвета",
   "notes_placeholder": "Заметки сохраняются вместе со сборкой.",
   "notes_empty": "Заметок нет. Нажмите «Изменить», чтобы добавить.",
-  "notes_syntax": "# Заголовок  - Список  | Таблица |  **Жирный**  [Ссылка](https://…)",
-
   "calcs_player": "Игрок",
   "calcs_minion": "Приспешник",
   "calcs_socket_group": "Группа",
@@ -650,7 +627,6 @@
   "calcs_required": "Требуется {value}",
   "calcs_search_title": "Найти характеристику по названию (Ctrl+F)",
   "calcs_no_match": "Ни одна характеристика не подходит под запрос.",
-
   "provider_intro_agents": "Каждый агент программирования запускается на этом компьютере под вашим аккаунтом, поэтому действуют лимиты вашего тарифа. Приложение лишь запускает программу и не видит ваших учётных данных, а агент может использовать только инструменты сборки. Ollama запускает модель локально на вашем компьютере.",
   "provider_not_installed": "не установлено",
   "provider_not_signed_in": "вход не выполнен",
@@ -712,11 +688,9 @@
   "provider_base_hint": "Базовый URL. Оставьте пустым для значения по умолчанию ({base}).",
   "provider_server_hint": "Базовый URL сервера, обычно заканчивается на /v1. Например, http://localhost:4000/v1 для LiteLLM или http://localhost:1234/v1 для LM Studio.",
   "provider_key_optional": "Необязательно. Укажите ключ, если его требует сервер или прокси перед ним.",
-
   "common_nothing_matches": "Ничего не найдено.",
   "common_remove": "Убрать",
   "common_all_types": "Все типы",
-
   "minions_beast_library": "Библиотека зверей",
   "minions_spectre_library": "Библиотека призраков",
   "minions_spectres": "Призраки",
@@ -730,7 +704,6 @@
   "minions_remove": "Убрать из библиотеки",
   "minions_note_beast": "Зверь в библиотеке ничего не даёт, пока он не выбран в камне «Спутник» в сборке.",
   "minions_note_spectre": "Призрак в библиотеке ничего не даёт, пока он не выбран в камне «Призыв призрака» в сборке.",
-
   "enchant_title": "Зачаровать предмет",
   "enchant_unavailable": "На этот предмет нельзя наложить зачарования.",
   "enchant_skill": "Умение",
@@ -739,12 +712,10 @@
   "enchant_slot_title": "В какую ячейку зачарования записать",
   "enchant_search": "Поиск зачарований…",
   "enchant_current": "На предмете",
-
   "common_min": "Мин",
   "common_max": "Макс",
   "common_loading": "Загрузка…",
   "common_clear": "Очистить",
-
   "buy_title": "Купить похожее",
   "buy_reading": "Чтение предмета…",
   "buy_realm": "Платформа",
@@ -764,7 +735,6 @@
   "buy_any_price": "Любая",
   "buy_weighs": "Веса:",
   "buy_weighted_hint": "Path of Building взвешивает каждое свойство по тому, что оно даёт вашей сборке. Сайт торговли показывает предметы, у которых взвешенная сумма не меньше половины суммы этого предмета. Снизьте этот минимум на сайте, чтобы увидеть больше предметов.",
-
   "party_import_placeholder": "Код или ссылка на сборку поддержки (экспортированная с включённой опцией «Экспортировать поддержку»)",
   "party_fetching": "Загрузка…",
   "party_import": "Импортировать",
@@ -814,12 +784,10 @@
   "party_effect_more": "на {value}% больше",
   "party_effect_less": "на {value}% меньше",
   "party_effect_magnitude": "сила",
-
   "common_new": "Создать",
   "common_copy_button": "Копировать",
   "common_rename": "Переименовать",
   "common_delete": "Удалить",
-
   "config_set_title": "Набор настроек",
   "config_set_default": "По умолчанию",
   "config_filter": "Фильтр параметров…",
@@ -844,10 +812,8 @@
   "config_browser_search": "Поиск модификаторов древа и предметов…",
   "config_browser_none": "Подходящие модификаторы не найдены",
   "config_browser_more": "Ещё {count}. Уточните запрос.",
-
   "common_open": "Открыть",
   "common_stop": "Стоп",
-
   "trader_title": "Торговец",
   "trader_subtitle": "Взвешенный поиск на рынке для каждой ячейки с живыми предложениями после входа в аккаунт.",
   "trader_league": "Лига",
@@ -967,7 +933,6 @@
   "trader_summary": "Поиск настроен для {ok} из {total} ячеек",
   "trader_nothing_to_weigh": "Здесь нечего взвешивать",
   "trader_slot_unsupported": "Поиск по этой ячейке не поддерживается",
-
   "timeless_title": "Поиск вневременных самоцветов",
   "timeless_in_range": "{count} пассивок в радиусе {socket}",
   "timeless_jewel_title": "Какой самоцвет Легиона искать",
@@ -1013,31 +978,59 @@
   "timeless_trade_title": "Открыть поиск этих сидов на сайте торговли pathofexile.com",
   "timeless_trade": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Искать {count} сид на рынке", "countPlural=few": "Искать {count} сида на рынке", "countPlural=many": "Искать {count} сидов на рынке", "countPlural=*": "Искать {count} сидов на рынке" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Искать {count} сид на рынке",
+        "countPlural=few": "Искать {count} сида на рынке",
+        "countPlural=many": "Искать {count} сидов на рынке",
+        "countPlural=*": "Искать {count} сидов на рынке"
+      }
     }
   ],
   "timeless_trade_opened": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Открыт поиск на рынке для {count} сида", "countPlural=few": "Открыт поиск на рынке для {count} сидов", "countPlural=many": "Открыт поиск на рынке для {count} сидов", "countPlural=*": "Открыт поиск на рынке для {count} сидов" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Открыт поиск на рынке для {count} сида",
+        "countPlural=few": "Открыт поиск на рынке для {count} сидов",
+        "countPlural=many": "Открыт поиск на рынке для {count} сидов",
+        "countPlural=*": "Открыт поиск на рынке для {count} сидов"
+      }
     }
   ],
   "timeless_seeds_copied": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Скопирован {count} сид", "countPlural=few": "Скопировано {count} сида", "countPlural=many": "Скопировано {count} сидов", "countPlural=*": "Скопировано {count} сидов" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Скопирован {count} сид",
+        "countPlural=few": "Скопировано {count} сида",
+        "countPlural=many": "Скопировано {count} сидов",
+        "countPlural=*": "Скопировано {count} сидов"
+      }
     }
   ],
   "timeless_summary": "Подходит {found} из {total} сидов, найдено за {took}",
-
   "common_load": "Загрузить",
   "common_on_value": "вкл",
   "common_off_value": "выкл",
-
   "compare_with": "Сравнить с",
   "compare_remove": "Убрать",
   "compare_remove_title": "Прекратить сравнение с этой сборкой",
@@ -1086,10 +1079,8 @@
   "compare_loaded": "Сборка для сравнения загружена",
   "compare_item_equipped": "Предмет «{item}» надет в ячейку «{slot}»",
   "compare_tree_added": "Древо «{title}» добавлено под номером {index}. Откройте вкладку «Древо», чтобы сравнить его со своим.",
-
   "common_move_up": "Вверх",
   "common_move_down": "Вниз",
-
   "skills_set_title": "Набор умений",
   "skills_new_group": "Новая группа гнёзд",
   "skills_new_group_title": "Добавить группу гнёзд (Ctrl+N)",
@@ -1111,7 +1102,6 @@
   "skills_supports_title": "Какие камни поддержки предлагать в списке",
   "skills_legacy": "Устаревшие",
   "skills_legacy_title": "Предлагать камни, которые больше нельзя получить",
-
   "skills_sort_fulldps": "Полный DPS",
   "skills_sort_combined": "Суммарный DPS",
   "skills_sort_hit": "DPS ударами",
@@ -1125,7 +1115,6 @@
   "skills_support_lineage": "Родословные",
   "skills_support_normal": "Обычные",
   "skills_support_exceptional": "Исключительные",
-
   "skills_set_main": "Сделать основным умением",
   "skills_group_fallback": "Группа {index}",
   "skills_item_copy_of": "копия от предмета из группы {source}",
@@ -1175,8 +1164,6 @@
   "skills_add_gem": "Добавить камень… (название или тег вроде «projectile»)",
   "skills_dps": "DPS",
   "skills_dps_title": "Оценить каждый подходящий камень поддержки по вкладу в DPS и отсортировать по нему (первый запуск занимает немного времени)",
-  "skills_valid_only": "Только подходящие",
-  "skills_valid_only_title": "Скрыть камни поддержки, которые не могут поддерживать активное умение этой группы",
   "skills_scoring": "Оценка камней для этой группы…",
   "skills_cannot_support": "Не может поддерживать активное умение этой группы",
   "skills_kind_support": "поддержка",
@@ -1184,7 +1171,6 @@
   "skills_kind_active": "активное",
   "skills_no_gems": "Подходящих камней не найдено.",
   "skills_no_selection": "Выберите или создайте группу гнёзд.",
-
   "skills_mark_attack": "Атака по умолчанию: {weapon}",
   "skills_mark_attack_unarmed": "Атака без оружия по умолчанию",
   "skills_tag_mechanic": "Механика",
@@ -1201,7 +1187,6 @@
   "skills_mark_item_duplicate": ". То же умение, что в группе {source}, где находятся камни поддержки",
   "skills_mark_gem": "{name} {granted}",
   "skills_mark_gem_fallback": "Это умение",
-
   "opt_review": "Проверка",
   "opt_disclaimer_title": "Приблизительный подбор",
   "opt_disclaimer": "Оптимизатор выполняет приближённый поиск, и мы продолжаем его улучшать. Он может упустить более выгодные варианты или переоценить изменение. Проверяйте каждое предложение на своей сборке, прежде чем оставить его.",
@@ -1222,7 +1207,6 @@
   "opt_resists": "Сопротивления",
   "opt_resists_title": "Огонь, холод, молния, хаос",
   "opt_no_findings": "Замечаний нет.",
-
   "opt_gear": "Экипировка",
   "opt_skills": "Умения",
   "opt_aim": "Цель",
@@ -1292,7 +1276,6 @@
   "opt_decider_caveat_clunky": "Неудобнее в игре",
   "opt_decider_caveat_cost": "Цена или недостаток",
   "opt_decider_caveat_utility": "Заменяет полезный эффект",
-
   "opt_skill_groups": "Умения",
   "opt_skill_main": "Основное",
   "opt_skill_all": "Все активные",
@@ -1318,16 +1301,37 @@
   "opt_skill_two_pass": "Синергия в 2 прохода",
   "opt_skill_run": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Оптимизировать {count} умение", "countPlural=few": "Оптимизировать {count} умения", "countPlural=many": "Оптимизировать {count} умений", "countPlural=*": "Оптимизировать {count} умений" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Оптимизировать {count} умение",
+        "countPlural=few": "Оптимизировать {count} умения",
+        "countPlural=many": "Оптимизировать {count} умений",
+        "countPlural=*": "Оптимизировать {count} умений"
+      }
     }
   ],
   "opt_skill_result_summary": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} замена, {seconds} с", "countPlural=few": "{count} замены, {seconds} с", "countPlural=many": "{count} замен, {seconds} с", "countPlural=*": "{count} замен, {seconds} с" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} замена, {seconds} с",
+        "countPlural=few": "{count} замены, {seconds} с",
+        "countPlural=many": "{count} замен, {seconds} с",
+        "countPlural=*": "{count} замен, {seconds} с"
+      }
     }
   ],
   "opt_skill_optimal": "Текущая поддержка уже оптимальна для этой цели.",
@@ -1345,17 +1349,38 @@
   "opt_delta_suppression": "подавления",
   "opt_run": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Оптимизировать {count} ячейку", "countPlural=few": "Оптимизировать {count} ячейки", "countPlural=many": "Оптимизировать {count} ячеек", "countPlural=*": "Оптимизировать {count} ячеек" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Оптимизировать {count} ячейку",
+        "countPlural=few": "Оптимизировать {count} ячейки",
+        "countPlural=many": "Оптимизировать {count} ячеек",
+        "countPlural=*": "Оптимизировать {count} ячеек"
+      }
     }
   ],
   "opt_result": "Результат",
   "opt_result_summary": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} предмет, {seconds} с", "countPlural=few": "{count} предмета, {seconds} с", "countPlural=many": "{count} предметов, {seconds} с", "countPlural=*": "{count} предм., {seconds} с" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} предмет, {seconds} с",
+        "countPlural=few": "{count} предмета, {seconds} с",
+        "countPlural=many": "{count} предметов, {seconds} с",
+        "countPlural=*": "{count} предм., {seconds} с"
+      }
     }
   ],
   "opt_apply_all": "Применить все",
@@ -1374,7 +1399,6 @@
   "opt_req_str": "{value} силы",
   "opt_req_dex": "{value} ловк.",
   "opt_req_int": "{value} инт.",
-
   "opt_stat_life": "Здоровье",
   "opt_stat_ehp": "Эффективное здоровье",
   "opt_stat_armour": "Броня",
@@ -1397,7 +1421,6 @@
   "opt_delta_str": "силы",
   "opt_delta_dex": "ловк.",
   "opt_delta_int": "инт.",
-
   "opt_tree": "Древо",
   "opt_tree_stat": "Показатель",
   "opt_tree_es": "ЭЩ",
@@ -1408,9 +1431,19 @@
   "opt_notables_only": "только значимые",
   "opt_points_unspent": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} свободное очко", "countPlural=few": "{count} свободных очка", "countPlural=many": "{count} свободных очков", "countPlural=*": "{count} свободных очков" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} свободное очко",
+        "countPlural=few": "{count} свободных очка",
+        "countPlural=many": "{count} свободных очков",
+        "countPlural=*": "{count} свободных очков"
+      }
     }
   ],
   "opt_plan": "План",
@@ -1432,7 +1465,6 @@
   "opt_weakest": "Выделенные с наименьшим вкладом",
   "opt_if_removed": "при снятии,",
   "opt_depend_on_it": "зависят от него",
-
   "opt_cluster": "Кластерные самоцветы",
   "opt_cluster_run": "Подобрать кластерные самоцветы",
   "opt_cluster_running": "Подбор самоцветов…",
@@ -1440,9 +1472,20 @@
   "opt_cluster_hint": "Использует выбранную выше цель. Упорядочено по пользе за очко пассивок.",
   "opt_cluster_result": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} самоцвет, {seconds} с", "countPlural=few": "{count} самоцвета, {seconds} с", "countPlural=many": "{count} самоцветов, {seconds} с", "countPlural=*": "{count} самоцв., {seconds} с" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} самоцвет, {seconds} с",
+        "countPlural=few": "{count} самоцвета, {seconds} с",
+        "countPlural=many": "{count} самоцветов, {seconds} с",
+        "countPlural=*": "{count} самоцв., {seconds} с"
+      }
     }
   ],
   "opt_cluster_stale": "сборка изменилась, подберите заново",
@@ -1450,7 +1493,6 @@
   "opt_cluster_none": "Ни один кластерный самоцвет не даёт прироста этой сборке за требуемые очки.",
   "opt_cluster_path": "включая путь к гнезду",
   "opt_cluster_also": "Такой же прирост с",
-
   "chat_resize": "Изменить размер панели ассистента",
   "chat_resize_title": "Потяните для изменения размера. Двойной клик для сброса",
   "chat_title": "Ассистент",
@@ -1557,7 +1599,6 @@
   "chat_stop": "Стоп",
   "chat_send": "Отправить",
   "chat_waiting_model": "Ожидание модели",
-
   "tree_spec_title": "Древо пассивок (вариант)",
   "tree_new_title": "Новое древо",
   "tree_copy_title": "Копировать текущее древо",
@@ -1583,11 +1624,8 @@
   "tree_points_asc": "восх",
   "tree_level_short": "Ур.",
   "tree_search": "Поиск узлов… (Enter — перейти)",
-  "tree_center_class": "Центрировать на классе",
   "tree_class_title": "Центрировать на старте класса (h)",
-  "tree_center_asc": "Центрировать на восхождении",
   "tree_ascendancy_title": "Центрировать на кольце восхождения, где тратятся его 8 очков (a)",
-  "tree_center_asc_none": "Восхождение не выбрано",
   "tree_asc_choose": "Выбрать восхождение",
   "tree_fit": "Вписать",
   "tree_fit_title": "Показать всё древо целиком (f)",
@@ -1607,10 +1645,6 @@
   "tooltip_scroll_hint": "Удерживайте {key} и прокручивайте для подробностей",
   "tree_power": "Полезность",
   "tree_power_title": "Показать полезность узлов (p): расчётная ценность каждого невыделенного узла",
-  "tree_unalloc_show": "Все узлы",
-  "tree_unalloc_fade": "Приглушить невыделенные",
-  "tree_unalloc_hide": "Скрыть невыделенные",
-  "tree_unalloc_title": "Показать, приглушить или скрыть невыделенные узлы (u). Карта полезности показывает все.",
   "tree_power_stat_title": "Показатель для оценки узлов",
   "tree_power_depth_title": "Макс. длина пути для оценки (меньше = быстрее)",
   "tree_depth_all": "Все",
@@ -1660,9 +1694,6 @@
   "tree_version_banner": "Это древо использует версию древа пассивок {current}; текущая версия игры — {latest}. При конвертации старое древо сохранится как отдельный вариант, а удалённые из игры пассивки будут сняты.",
   "tree_convert_one": "Конвертировать это древо",
   "tree_convert_all": "Конвертировать все",
-  "tree_preview_offer": "Дерево пассивных умений {version} доступно в режиме предпросмотра.",
-  "tree_preview_try": "Попробовать на копии",
-  "tree_preview_on": "Предпросмотр дерева {version} из экспорта GGG. Узлы могут измениться к запуску, а узлы с выбором пока не учитываются.",
   "tree_power_report": "Отчёт о полезности",
   "tree_col_node": "Узел",
   "tree_col_per_point": "за очко",
@@ -1699,19 +1730,27 @@
   "tree_keywords_pin_hint": "Нажмите на ключевое слово, чтобы закрепить его",
   "tree_point_cost": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} очко", "countPlural=few": "{count} очка", "countPlural=many": "{count} очков", "countPlural=*": "{count} очк." }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} очко",
+        "countPlural=few": "{count} очка",
+        "countPlural=many": "{count} очков",
+        "countPlural=*": "{count} очк."
+      }
     }
   ],
-
   "common_edit": "Изменить",
   "common_create": "Создать",
   "common_search": "Поиск…",
   "common_reorder": "Перетащите для изменения порядка или удерживайте Alt и нажимайте клавиши со стрелками",
   "common_reset_order": "Сбросить порядок",
   "common_no_matches": "Совпадений нет",
-
   "items_set_title": "Набор предметов",
   "items_set_name_prompt": "Название набора предметов",
   "items_weapon_set": "Набор оружия",
@@ -1957,7 +1996,6 @@
   "items_roll_ranges": "Диапазоны роллов (0.78–1.22)",
   "items_corrupt_implicits": "Осквернить с собственными свойствами",
   "items_corrupt_ranges": "Осквернить с перебросом диапазонов",
-
   "regex_title": "Создать regex для предмета",
   "regex_loading": "Загрузка пула свойств предметов…",
   "regex_mode_rare": "Редкие / тайник",
@@ -2000,25 +2038,11 @@
   "regex_empty_output": "Выберите свойства или фильтры ниже, чтобы составить строку regex.",
   "regex_copy": "Копировать",
   "regex_copied": "Скопировано",
-  "tools_regex": "Regex предметов",
-  "regex_save": "Сохранить",
-  "regex_saved": "Сохранено",
-  "regex_saved_title": "Он есть в разделе «Инструменты», «Regex предметов», и в обзоре.",
-  "regex_save_name": "Название",
-  "regex_new": "Новый regex",
-  "regex_saved_list": "Сохранённые regex",
-  "regex_saved_empty": "Сохраните regex, чтобы он был здесь и в обзоре.",
-  "regex_delete_title": "Удалить {name}?",
-  "regex_delete_message": "Он будет удалён для всех билдов. Это нельзя отменить.",
-  "regex_open_title": "Изменить в инструментах",
-  "regex_saved_none": "Сохранённых regex пока нет.",
-  "regex_open_tool": "Создать",
   "regex_reset": "Сбросить",
   "regex_no_mods": "Подходящих свойств нет.",
   "regex_tiers_all": "Все",
   "regex_tiers_clear": "Очистить",
   "regex_char_count": "{count} / {limit}",
-
   "builds_mine": "Мои сборки",
   "builds_community": "Сообщество",
   "builds_community_title": "Смотрите сборки других игроков и делитесь своими",
@@ -2297,7 +2321,6 @@
   ],
   "ggg_reauth_soon": "Повторный вход потребуется в течение суток",
   "ggg_disclaimer": "Этот продукт никак не связан с Grinding Gear Games и не одобрен ею.",
-
   "import_moba_dialog": "Сборка Mobalytics",
   "import_moba": "Mobalytics",
   "import_moba_pob": "Сборка Path of Building",
@@ -2311,7 +2334,6 @@
   "import_moba_open_here": "открыть здесь",
   "import_maxroll_dialog": "Руководство Maxroll",
   "import_maxroll": "Maxroll",
-
   "import_current": "Текущая сборка",
   "import_unsaved": "несохранённые изменения",
   "import_name": "Название",
@@ -2331,7 +2353,6 @@
   "import_export_xml": "XML…",
   "import_export_planner": "Файл .build…",
   "import_export_planner_title": "Файл, который можно импортировать во внутриигровой планировщик сборок",
-
   "import_folder_created": "Папка «{name}» создана. Используйте кнопку папки на сборке, чтобы переместить её туда.",
   "import_folder_deleted": "Папка «{folder}» удалена",
   "import_folder_renamed": "Папка переименована в «{name}»",
@@ -2366,8 +2387,15 @@
   "import_fetched_from": "Загружено с {site}",
   "import_saved_planner_files": [
     {
-      "declarations": ["input count", "input extra", "input folder", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input extra",
+        "input folder",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Сохранён {count} файл планировщика сборок{extra} в {folder}",
         "countPlural=few": "Сохранено {count} файла планировщика сборок{extra} в {folder}",
@@ -2394,27 +2422,61 @@
   "import_top_level_name": "верхний уровень",
   "import_files_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} файл", "countPlural=few": "{count} файла", "countPlural=many": "{count} файлов", "countPlural=*": "{count} файл." }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} файл",
+        "countPlural=few": "{count} файла",
+        "countPlural=many": "{count} файлов",
+        "countPlural=*": "{count} файл."
+      }
     }
   ],
   "import_gb_summary": "{passives}, {groups} групп умений{gear}{hints}{issues}",
   "import_gb_passives": "{count} пассивок",
   "import_gb_passives_partial": "{allocated} из {requested} пассивок",
-  "import_gb_gear": ", {count} предметов",
+  "import_gb_gear": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": ", {count} предмет",
+        "countPlural=few": ", {count} предмета",
+        "countPlural=*": ", {count} предметов"
+      }
+    }
+  ],
   "import_gb_no_gear": ", без экипировки в файле",
   "import_gb_hints": ", {count} подсказок по экипировке в «Заметках»",
   "import_gb_issues": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": ", {count} проблема (см. «Заметки»)", "countPlural=few": ", {count} проблемы (см. «Заметки»)", "countPlural=many": ", {count} проблем (см. «Заметки»)", "countPlural=*": ", {count} пробл. (см. «Заметки»)" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": ", {count} проблема (см. «Заметки»)",
+        "countPlural=few": ", {count} проблемы (см. «Заметки»)",
+        "countPlural=many": ", {count} проблем (см. «Заметки»)",
+        "countPlural=*": ", {count} пробл. (см. «Заметки»)"
+      }
     }
   ],
   "import_gb_unknown_passive": "неизвестная пассивка: {name}",
   "import_gb_unknown_gem": "неизвестный камень: {name}",
-
   "app_safe_mode": "Безопасный режим: последняя сборка не была открыта заново",
   "app_recover_title": "Открыть последнюю сборку заново?",
   "app_recover_message": "PoB Redux завершился неожиданно, пока была открыта {build}. Если при повторном открытии приложение снова закроется, выберите «Начать с пустого»; сборка будет сохранена в вашу папку сборок как восстановленная копия.",
@@ -2425,7 +2487,6 @@
   "app_recovered_saved": "Последняя сборка сохранена как {file}",
   "app_recovered_failed": "Не удалось сохранить восстановленную сборку: {error}",
   "app_recovered_prefix": "Восстановлено - {name} {stamp}",
-
   "build_saved": "Сохранено: {path}",
   "sidebar_close_build": "Закрыть сборку",
   "palette_close_build": "Закрыть сборку",
@@ -2446,7 +2507,6 @@
   "builds_folder_delete_title": "Удалить эту папку?",
   "builds_folder_delete_message": "Удалить пустую папку {folder}?",
   "build_save_dialog_failed": "Диалог сохранения: {error}",
-
   "link_open_title": "Открыть сборку по ссылке",
   "link_open_message": "В открытой сборке есть несохранённые изменения. Всё равно открыть сборку по ссылке?",
   "link_open_ok": "Открыть",
@@ -2474,16 +2534,11 @@
   "settings_hk_skills": "Показать или скрыть оверлей умений",
   "settings_hk_skills_hint": "Открывает или закрывает отдельное окно умений откуда угодно.",
   "settings_hk_record_hint": "Нажмите на сочетание, чтобы записать новое. Backspace очищает, Escape отменяет.",
-  "settings_hk_attributes": "Атрибуты древа пассивок",
-  "settings_hk_attributes_hint": "Удерживайте клавишу и щёлкните по узлу атрибута, чтобы назначить ему этот атрибут. Меню атрибутов тоже принимает эти клавиши.",
-  "settings_hk_second_key": "{name}, вторая клавиша",
   "settings_hk_group_general": "Общие",
   "settings_hk_group_tree": "Древо пассивок",
   "settings_hk_group_views": "Вкладки и подсказки",
   "hotkey_press": "Нажмите клавиши…",
   "hotkey_needs_mod": "Добавьте Ctrl, Alt или используйте F1–F24",
-  "hotkey_single_key": "Нажмите одну клавишу без Ctrl и Alt",
-  "hotkey_tree_taken": "Эта клавиша уже занята в древе",
   "hotkey_unset": "Не задано",
   "hotkey_clear": "Очистить сочетание",
   "hotkey_reset_one": "Вернуть по умолчанию",
@@ -2497,9 +2552,6 @@
   "hk_ref_builds": "Открыть сборки",
   "hk_ref_tabs": "Переключение вкладок",
   "hk_ref_cycle_tab": "Следующая / предыдущая вкладка",
-  "hk_ref_history": "Назад / вперёд",
-  "hk_ref_history_mouse": "Назад / вперёд мышью",
-  "hk_mouse_button": "Кнопка {n}",
   "hk_ref_zoom": "Масштаб интерфейса",
   "hk_ref_tree_search": "Поиск пассивок",
   "hk_ref_tree_diff": "Разница характеристик",
@@ -2507,7 +2559,6 @@
   "hk_ref_tree_fit": "Показать всё древо",
   "hk_ref_tree_focus": "К классу / восхождению",
   "hk_ref_tree_power": "Карта полезности / отчёт",
-  "hk_ref_tree_unalloc": "Показать, приглушить или скрыть невыделенные узлы",
   "hk_ref_tree_path": "Показать кратчайший путь (удерживать)",
   "hk_ref_tree_hold_tip": "Удержать подсказку узла",
   "hk_ref_calcs_filter": "Фильтр расчётов",
@@ -2573,5 +2624,452 @@
   "settings_snap_hint": "Разделители притягиваются к половинам, третям и линиям других разделителей. Удерживайте {key} при перетаскивании, чтобы сделать наоборот.",
   "sidebar_window_open": "Открыть боковую панель в окне",
   "sidebar_window_dock": "Вернуть боковую панель",
-  "sidebar_window_dock_title": "Вернуть боковую панель в главное окно"
+  "sidebar_window_dock_title": "Вернуть боковую панель в главное окно",
+  "assistant_sign_in_plan": "Войти по подписке",
+  "assistant_status_api_key": "Вход по API-ключу: оплата списывается с баланса API, а не по подписке",
+  "assistant_status_api_key_env": "Задана переменная ANTHROPIC_API_KEY, поэтому оплата списывается с баланса API даже после входа по подписке. Удалите её и перезапустите PoB Redux",
+  "builds_any_skill": "Любое основное умение",
+  "builds_col_level": "Уровень",
+  "builds_col_opened": "Открыт",
+  "builds_col_skill": "Основное умение",
+  "builds_copy_name": "{name} копия",
+  "builds_duplicate": "Дублировать",
+  "builds_hit_notable": "Пассивное умение",
+  "builds_hit_skill": "Умение",
+  "builds_hit_unique": "Уникальный предмет",
+  "builds_planner_menu": "Действия с файлом билда",
+  "builds_search": "Поиск по имени, умению, унику, пассивке…",
+  "builds_search_label": "Поиск билдов",
+  "builds_sort_by": "Сортировать по: {column}",
+  "builds_sorted_asc": "по возрастанию",
+  "builds_sorted_desc": "по убыванию",
+  "calcs_avg_combined_impact": "Средний общий урон",
+  "calcs_fuses": "Запалы",
+  "calcs_max_combined_impact": "Максимальный суммарный урон",
+  "calcs_to": "до",
+  "calcs_total_dot": "общий постепенный урон",
+  "chat_builtin_tools": "Встроенные инструменты ({count})",
+  "chat_copy_failed": "Не удалось скопировать: {error}",
+  "chat_err_model": "{provider} не может обслуживать эту модель. Выберите другую в списке моделей.",
+  "chat_err_refused": "{provider} отклонил запрос. Проверьте API-ключ в разделе «Настройки» > «Ассистент».",
+  "chat_err_unreachable": "Не удалось связаться с {provider}. Проверьте, запущен ли он.",
+  "chat_read_aloud_failed": "Не удалось прочитать ответ вслух: {error}",
+  "chat_tool_read": "чтение",
+  "chat_tool_write": "запись",
+  "chat_undo_warning": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Вы изменили сборку {count} раз с начала. Отмена вернёт контрольную точку, и эти изменения тоже пропадут.",
+        "countPlural=few": "Вы изменили сборку {count} раза с начала. Отмена вернёт контрольную точку, и эти изменения тоже пропадут.",
+        "countPlural=many": "Вы изменили сборку {count} раз с начала. Отмена вернёт контрольную точку, и эти изменения тоже пропадут.",
+        "countPlural=*": "Вы изменили сборку {count} раз. Отмена вернёт контрольную точку, и эти изменения тоже пропадут."
+      }
+    }
+  ],
+  "chat_use_tool": "Используйте {name} и скажите мне, что оно возвращает.",
+  "chat_warm_loaded": "Модель загружена, а её промпт кэширован.",
+  "chat_warm_loaded_in": "Модель загружена за {seconds} с, а её промпт кэширован.",
+  "chat_warm_loading": "загрузка {model}",
+  "chat_warm_priming": "подготовка промпта",
+  "chat_warm_ready": "готов",
+  "engine_ascendancy_chosen": "выбрано",
+  "engine_ascendancy_over": "распределено очков восхождения: {used}, однако для уровня {level} предусмотрено не более {max}",
+  "engine_ascendancy_points": "Распределено {used} из {expected} очков восхождения (уровень {level})",
+  "engine_ascendancy_unobtainable": "восхождение ({name}, {points} очк.) недоступно на уровне {level}",
+  "engine_attr_dex": "Лвк",
+  "engine_attr_dexterity": "Ловкость",
+  "engine_attr_int": "Инт",
+  "engine_attr_intelligence": "Интеллект",
+  "engine_attr_omni": "Всез",
+  "engine_attr_omniscience": "Всезнание",
+  "engine_attr_short": "{attr}: требуется {need}, доступно {have} (источник: {from})",
+  "engine_attr_str": "Сил",
+  "engine_attr_strength": "Сила",
+  "engine_below_75": "ниже максимума в 75%: {list}",
+  "engine_below_cap": "ниже порогового значения: {list}",
+  "engine_cannot_support": "{support} не может поддерживать {skills}.{rule}",
+  "engine_chaos_dot": "удары хаосом преобразуются, но сопротивление хаосу равно {value} против постепенного урона хаосом ({keep})",
+  "engine_chaos_ele": "сопротивление хаосу равно {value} ({share} получаемого урона от стихий становится уроном хаосом)",
+  "engine_chaos_low": "сопротивление хаосу равно {value}",
+  "engine_charms_empty": "Свободно ячеек для оберегов: {empty} из {limit}",
+  "engine_charms_over": "Надето оберегов: {count}, но персонажу доступно ячеек: {limit}",
+  "engine_cold": "холод",
+  "engine_compare_this_build": "Текущий билд",
+  "engine_cost_over": "основному умению требуется больше ресурса ({pool}), чем осталось незарезервированным",
+  "engine_d_main_hand": "Оружие в основной руке нельзя использовать с этим умением",
+  "engine_d_no_weapon": "Не надето подходящее оружие",
+  "engine_d_off_hand": "Оружие в левой руке нельзя использовать с этим умением",
+  "engine_d_phasing": "Для этого умения требуется эффект «Призрачный бег»",
+  "engine_d_reserve_mana": "Это умение требует резервирования маны",
+  "engine_d_saviour": "Не найдено активное умение «Спасителя»",
+  "engine_d_shield": "Для этого умения требуется щит",
+  "engine_d_staff": "Для этого умения требуется посох",
+  "engine_d_tawhoa": "Не найдено активное умение «Избранника Тахоа»",
+  "engine_d_two_triggers": "Это умение связано более чем с одним триггером срабатывания",
+  "engine_d_type_disabled": "Умения этого типа отключены",
+  "engine_d_weapon_types": "Типы оружия должны различаться",
+  "engine_dead_support": "{gem} в группе {group} ничего не делает: {reason}",
+  "engine_dot_only_resist": "попадания преобразованы, но отрицательное сопротивление по-прежнему применяется к постепенному урону: {list}",
+  "engine_fire": "огонь",
+  "engine_fix_ascendancy": "Восхождение даёт 8 очков ключевых для билда бонусов и обычно является главной причиной выбора класса.",
+  "engine_fix_ascendancy_over": "Уменьшите число очков Восхождения под испытания/лабиринты этого уровня или повысьте уровень персонажа.",
+  "engine_fix_attr": "Требование определяется максимальным значением среди источников, а не их суммой. Закройте его проходными узлами, аффиксом на вещи, понижением уровня камня; или swap привязку предмета/камня.",
+  "engine_fix_chaos_dot": "Удары хаосом полностью переведены в другой тип урона, поэтому сопротивление хаосу защищает только от постепенного урона хаосом.",
+  "engine_fix_chaos_ele": "Урон от стихий, переведённый в хаос, проверяется сопротивлением хаосу вместо стихийного. В первую очередь доведите до предела сопротивление хаосу.",
+  "engine_fix_chaos_es": "В этом билде энергетический щит блокирует урон хаосом, но отрицательное сопротивление хаосу всё равно усиливает удары по нему.",
+  "engine_fix_chaos_poe1": "Урон хаосом обходит энергетический щит и наносится напрямую здоровью.",
+  "engine_fix_chaos_poe2": "Урон хаосом снимает вдвое больше энергетического щита, и яд полностью обходит его.",
+  "engine_fix_charms_empty": "Обереги срабатывают автоматически и являются самым простым способом защиты от состояний. Уникальные обереги добавляют крупный дополнительный эффект.",
+  "engine_fix_charms_oasis": "«Оазис» снижает лимит оберегов до 0, поэтому надетые обереги не работают.",
+  "engine_fix_charms_over": "Лишние обереги не работают. Ячейки оберегов зависят от пояса; база «Тяжёлый пояс» может иметь до 3 ячеек.",
+  "engine_fix_cost": "PoB считает умение недоступным. Отключите или замените резервацию, перенесите её на другой ресурс, добавьте эффективность удержания, либо включите флакон на снижение стоимости или заряды Вдохновения в Config.",
+  "engine_fix_dead_support": "Замените его на подходящий камень из list_valid_supports для этой группы.",
+  "engine_fix_flasks": "Флакон жизни, особый флакон на сопротивления или броню и ртутный флакон закрывают большинство потребностей. Флаконы с зачарованием «используется при...» не требуют нажатия.",
+  "engine_fix_flasks_ci": "Особые флаконы (на сопротивления, броню, уклонение или ртутный) закрывают большинство пробелов. Флаконы с зачарованием «используется при...» срабатывают автоматически.",
+  "engine_fix_gems": "PoB помечает такие камни, так как не распознаёт их имя, или это камень поддержки там, где нужен активный навык. Исправьте имя или замените камень.",
+  "engine_fix_keypress_poe1": "Девять из десяти билдов в нашей базе PoE1 используют не более 10 активных умений. Дополнительные гнёзда лучше отдать под ауру, связку срабатывания или умение защиты.",
+  "engine_fix_keypress_poe2": "Большинство билдов обходится 4–5 кнопками. Дополнительные слоты обычно выгоднее отдать под постоянные баффы, триггеры или мета-камни.",
+  "engine_fix_lab_poe1": "Обычный Лабиринт открывается в 3-м акте примерно на 33-м уровне. Уберите Восхождение или повысьте уровень персонажа.",
+  "engine_fix_level": "set_gem_levels понизит уровень камней под текущий уровень; замените предмет на доступный или вызовите set_level, если билд рассчитан на более высокий уровень.",
+  "engine_fix_main_disabled": "Наденьте необходимое для умения снаряжение или выберите другое основное умение через set_main_skill.",
+  "engine_fix_move_kaom": "«Корни Каома» не имеют скорости передвижения по дизайну; полагайтесь на умения перемещения или Ртутный флакон.",
+  "engine_fix_move_poe1": "317 из 327 персонажей ладдера в нашей базе PoE1 имеют минимум +15%, а 302 — от +30% скорости (с учётом активных флаконов в PoB). Это ускоряет кампанию и повышает выживаемость.",
+  "engine_fix_move_poe2": "57 из 63 готовых билдов имеют скорость передвижения на сапогах (обычно 20–35%). Это ускоряет кампанию и служит основой выживаемости.",
+  "engine_fix_move_quicksilver": "Активируйте Ртутный флакон во вкладке «Предметы» (Items), чтобы учесть его скорость, или добавьте скорость передвижения на сапогах.",
+  "engine_fix_move_travel": "Ваше умение перемещения компенсирует скорость, но бонус на сапогах всё равно ускоряет уклонение и «Натиск щитом».",
+  "engine_fix_over_level": "Замените на предмет или камень, доступный на этом уровне (list_gems, list_valid_supports, list_bases), выполните set_gem_levels, или задайте более высокий уровень через set_level.",
+  "engine_fix_pantheon": "Силы Пантеона — бесплатная защита, открываемая в кампании; укажите их во вкладке «Настройки» (Config), чтобы учесть в расчёте.",
+  "engine_fix_pob_warning": "Path of Building выводит это предупреждение на боковой панели. Исправьте его перед оценкой итоговых цифр.",
+  "engine_fix_points_over": "Либо не задан уровень, либо превышен лимит очков древа. Вызовите set_level, если уровень указан неверно.",
+  "engine_fix_points_unspent": "Нераспределённые очки.",
+  "engine_fix_pool_ci": "«Иммунитет к Хаосу» устанавливает максимум здоровья на 1, поэтому весь ваш запас прочности — это энергетический щит.",
+  "engine_fix_pool_eb": "Без «Разума превыше материи» энергетический щит под действием «Мистического накопителя» не защищает здоровье от ударов.",
+  "engine_fix_pool_low": "Защитные показатели (здоровье/щит) слишком малы для этого уровня.",
+  "engine_fix_reduced_attr": "Обычно это бесполезный аффикс: на его месте мог быть суффикс сопротивления, здоровья или самой характеристики, который закрывает требование и даёт бонус. Оставляйте его, только если предмет незаменим и иным способом требования не закрыть.",
+  "engine_fix_res_dot": "Урон от ударов полностью переведён из этих стихий, поэтому данное сопротивление работает только против эффектов земли и постепенного урона.",
+  "engine_fix_res_fire_all": "Ваше сопротивление огню также повышает сопротивление холоду и молнии. Набирайте сопротивление огню на вещах или Рубиновым флаконом, чтобы закрыть все три.",
+  "engine_fix_res_note": "Примечание: по умолчанию PoB применяет штраф 10-го акта (-60%); уменьшите его во вкладке «Настройки» (Config), если ещё проходите кампанию.",
+  "engine_fix_res_poe1": "После 10-го акта действует штраф -60%. Закройте его суффиксами на кольцах, амулете, поясе, сапогах, перчатках и шлеме; нехватку восполнят аура Спасения или флакон сопротивления.",
+  "engine_fix_res_poe2": "Персонажи начинают со штрафом -50%. Сначала возьмите награды за задания, затем доберите суффиксами на поясе, сапогах, кольцах и броне. Стихийная руна в доспехе даёт +14%.",
+  "engine_fix_rf_ci": "«Праведный огонь» отключается при 1 ед. здоровья. Уберите «Иммунитет к Хаосу» или замените «Праведный огонь».",
+  "engine_fix_rf_net": "Повысьте максимум сопротивления огню, добавьте регенерацию здоровья или энергощита либо включите баффы восстановления в Config.",
+  "engine_fix_spirit_free": "Дух полезен только когда зарезервирован. Вестник удерживает 30 Духа; мета-камни резервируют больше.",
+  "engine_fix_spirit_over": "Отключите или уберите постоянный бафф, приспешника или мета-камень, либо добавьте Дух на скипетре, амулете или нательном доспехе.",
+  "engine_fix_supports_early": "Оставьте по 2 камня поддержки на умение для 1–2 актов либо учтите, что для лишних гнёзд потребуются Сферы ювелира с торговли.",
+  "engine_fix_supports_poe1": "246 из 324 персонажей ладдера в нашей базе PoE1 используют 5 камней поддержки в основной связке (6-линк). Вызовите list_valid_supports для списка подходящих камней.",
+  "engine_fix_supports_poe2": "В готовых билдах число гнёзд увеличивают Сферами ювелира по ходу кампании и используют 4–5 камней поддержки в эндгейме. Вызовите list_valid_supports для списка доступных камней.",
+  "engine_fix_trial_poe2": "Первое Испытание Сехем открывается во 2-м акте примерно на 22-м уровне. Уберите Восхождение или повысьте уровень персонажа.",
+  "engine_flasks_empty": "Свободно ячеек для флаконов: {empty} из {total}",
+  "engine_from_gem": "камень {name} {level}",
+  "engine_from_item": "предмет {name} ({slot})",
+  "engine_from_lineage": "династический камень поддержки {name} (группа {group})",
+  "engine_from_skill_level": "умение {name} {level} (группа {group})",
+  "engine_from_skill_tier": "умение {name} (уровень {tier}, группа {group})",
+  "engine_from_support_gems": "{count} камн. поддержки ({attr}; по 5 ед., один общий источник)",
+  "engine_from_support_level": "поддержка {name} {level} (группа {group})",
+  "engine_from_support_tier": "поддержка {name} (уровень {tier}, группа {group})",
+  "engine_gem_fallback": "камень",
+  "engine_gem_not_active": "{gem} нельзя использовать как активное умение",
+  "engine_gem_problems": "{count} — проблем с камнями: {list}",
+  "engine_gem_unsupported": "{gem} пока не поддерживается",
+  "engine_granted_default": "Базовая атака оружия {weapon}; встроена в оружие, не является камнем",
+  "engine_granted_item": "даруется предметом или эффектом, не является камнем",
+  "engine_granted_weapon": "встроен в оружие {weapon}, не является камнем",
+  "engine_granted_weapon_fallback": "оружие",
+  "engine_keypress": "Для использования {count} умений требуется нажатие клавиши",
+  "engine_level_short": "требуется уровень персонажа: {need}, уровень в билде: {have} (от {from})",
+  "engine_lightning": "молния",
+  "engine_listed_any": "Любой",
+  "engine_listed_instant": "Мгновенный выкуп",
+  "engine_listed_instant_person": "Мгновенный выкуп и личный обмен",
+  "engine_listed_person": "Личный обмен (в сети)",
+  "engine_main_disabled": "PoB отключает основное умение: {reason}",
+  "engine_move": "скорость передвижения составляет {value}",
+  "engine_move_quicksilver": "скорость передвижения составляет {value} (Ртутный флакон в PoB не активен)",
+  "engine_no_ascendancy": "восхождение не выбрано",
+  "engine_no_pantheon": "боги пантеона не выбраны",
+  "engine_node_keystone": "Ключевое умение",
+  "engine_node_mastery": "Мастерство",
+  "engine_node_normal": "Малое умение",
+  "engine_node_notable": "Значимое умение",
+  "engine_opt_done": "готово",
+  "engine_opt_gear_step": "{slot}: аффикс {step} из {steps}, {count} вариантов оценено",
+  "engine_opt_group": "Группа {n}",
+  "engine_opt_skill_step": "{skill}: группа {group}, проход {pass}/{passes} ({done}/{total} камней поддержки)",
+  "engine_opt_starting": "запуск",
+  "engine_party_cluster_passive": "Пассивное умение кластерного самоцвета",
+  "engine_party_passive": "Пассивное умение",
+  "engine_pob_pool_es": "Энергетический щит",
+  "engine_pob_pool_es_mana": "Энергетический щит и Мана",
+  "engine_pob_pool_life": "Здоровье",
+  "engine_pob_pool_mana": "Мана",
+  "engine_pob_pool_rage": "Свирепость",
+  "engine_pob_pool_unreserved_life": "Незарезервированное здоровье",
+  "engine_pob_pool_unreserved_mana": "Незарезервированная мана",
+  "engine_pob_pool_ward": "Рунический барьер",
+  "engine_points_over": "Распределено {spent} пассивных очков, но на уровне {level} максимум составляет {max}",
+  "engine_points_unspent": "Распределено {spent} из {available} пассивных очков",
+  "engine_pool_ci": "энергетический щит {es} на {level} ур. («Иммунитет к Хаосу»)",
+  "engine_pool_eb": "здоровье {life} на {level} ур. («Мистический накопитель» переносит энергетический щит в ману)",
+  "engine_pool_es": "энергетический щит",
+  "engine_pool_life": "здоровье",
+  "engine_pool_low": "здоровье {life} и энергетический щит {es} на {level} ур.",
+  "engine_pool_mana": "мана",
+  "engine_reduced_attr": "{count} свойств потрачено на снижение требований к характеристикам: {list}",
+  "engine_res_capped": "{element} {value} (лимит {cap})",
+  "engine_res_dot": "{element} {value} ({keep} от DoT)",
+  "engine_res_plain": "{element} {value}",
+  "engine_rf_ci": "«Праведный огонь» не может работать с «Иммунитетом к Хаосу»",
+  "engine_rf_net": "«Праведный огонь» наносит урон, превышающий восстановление (итог: {net}/с)",
+  "engine_skip_base_missing": "База не найдена: {name}",
+  "engine_skip_group_disabled": "группа отключена",
+  "engine_skip_no_active": "в группе нет активного умения",
+  "engine_skip_no_affixes": "База не может иметь аффиксов",
+  "engine_skip_no_base": "Нет базы «{kind}» на {level} ур.",
+  "engine_skip_no_improvement": "Нет улучшающих аффиксов",
+  "engine_skip_no_shield": "нет базы щита на {level} ур.",
+  "engine_skip_no_shield_need": "ни одному умению не требуется щит",
+  "engine_skip_no_slot": "слот не найден",
+  "engine_skip_no_supports": "нет разблокированных камней поддержки",
+  "engine_skip_no_weapon": "на {level} уровне нет подходящей базы оружия для основного умения",
+  "engine_skip_not_gear": "не является слотом снаряжения",
+  "engine_skip_not_optimised": "слот не оптимизируется",
+  "engine_skip_scores_higher": "текущий предмет лучше по очкам",
+  "engine_skip_scores_higher_equipped": "текущий предмет набирает больше очков после надевания нового",
+  "engine_skip_two_handed": "в слоте «Оружие 1» надето двуручное оружие",
+  "engine_skip_unique": "Уник оставлен",
+  "engine_source_ascendancy_node": "Узел Восхождения ({type})",
+  "engine_source_bloodline_node": "Узел родословной ({type})",
+  "engine_source_crafted": "Свойство со станка",
+  "engine_source_item": "Свойство предмета",
+  "engine_source_node": "Узел ({type})",
+  "engine_source_veiled": "Завуалированное свойство",
+  "engine_spirit_free": "{free} из {spirit} Духа не зарезервировано",
+  "engine_spirit_over": "Дух имеет избыточный резерв в размере {over} ({reserved} зарезервировано из {spirit})",
+  "engine_supports_at_level": "У умения {skill} на уровне {level} есть {count} гнёзд для камней поддержки (базовое количество гнёзд: {base}; «Малые сферы ювелира» начинают выпадать примерно с 3-го акта / 25-го уровня персонажа).",
+  "engine_supports_poe1": "у основного умения {skill} установлено {count} эффективных камн. поддержки",
+  "engine_supports_poe2": "у основного умения {skill} установлено {count} камн. поддержки (ожидается {target}+ на уровне {level})",
+  "engine_this_support": "Этот камень поддержки",
+  "engine_timeless_any": "Любой",
+  "engine_timeless_devotion": "Преданность",
+  "engine_timeless_total": "Всего: {stat}",
+  "engine_timeless_total_stats": "Суммарная прибавка к параметру «{stat}» в радиусе гнезда",
+  "engine_timeless_unknown": "Неизвестно",
+  "engine_trade_auth": "Ошибка авторизации. Выполните повторный вход и сброс",
+  "engine_trade_failed_response": "Не удалось получить ответ от сервера торговли",
+  "engine_trade_invalid_url": "Некорректная ссылка (URL)",
+  "engine_trade_items_failed": "Не удалось загрузить предметы торговли: {detail}",
+  "engine_trade_json": "Ошибка разбора JSON: {detail}",
+  "engine_trade_leagues": "Не удалось обработать список торговых лиг (JSON)",
+  "engine_trade_no_results": "для этой строки нет результатов торговли",
+  "engine_trade_not_wanted": "этот торговый запрос больше не актуален",
+  "engine_trade_reauth": "Пожалуйста, пройдите авторизацию повторно",
+  "engine_trade_response_code": "Код ответа: {code}",
+  "engine_trade_unknown": "Произошла неизвестная ошибка, подробности в консоли.",
+  "engine_tree_block_connected": "Нельзя распределить {kind}, связанные с пассивными умениями набора оружия",
+  "engine_tree_block_remove": "Нельзя убрать {kind} основного древа, пока выбран набор оружия {set}",
+  "engine_tree_block_set": "Нельзя распределить {kind}, пока выбран набор оружия {set}",
+  "engine_tree_keystones": "ключевые умения",
+  "engine_tree_no_path": "В наборе оружия {set} нет пути к этому узлу",
+  "engine_tree_sockets": "гнёзда самоцветов",
+  "engine_w_anoint": "На подходящих предметах отсутствует зачарование маслом: {list}",
+  "engine_w_asc": "Распределено слишком много очков Восхождения",
+  "engine_w_asc2": "Распределено слишком много вторичных очков Восхождения",
+  "engine_w_aspect": "Активно более одного умения Духа (Аспекта)",
+  "engine_w_attr_req": "Не выполнено требование по параметру «{attr}» для: {source}",
+  "engine_w_attr_support": "общее количество камней поддержки ({attr}).",
+  "engine_w_augment_limit": "Превышен лимит улучшений: {name}",
+  "engine_w_cost": "Недостаточно ресурса ({pool}) для использования: {skills}",
+  "engine_w_cost_pct": "Недостаточно {pool}% для использования: {skills}",
+  "engine_w_dps_cap": "Показатель «{stat}» превышает внутриигровой лимит",
+  "engine_w_eternal_life": "Нельзя тратить здоровье на умения, пока у вас есть энергетический щит и выбрано «Вечная жизнь»",
+  "engine_w_gem_groups": "Выбрано слишком много групп умений. Максимум: {max}. Активных групп (не от предметов и не дарованных): {count}.",
+  "engine_w_gems_group": "Слишком много камней в группе гнёзд «{group}»",
+  "engine_w_gems_slot": "Слишком много камней в слоте «{slot}»",
+  "engine_w_jewel_limit": "Превышен лимит самоцветов из-за самоцвета «{name}»",
+  "engine_w_life_low": "Незарезервированное здоровье ниже 1",
+  "engine_w_lineage": "Установлено слишком много династических камней поддержки «{name}». Максимум: {max}.",
+  "engine_w_lineage_at": "Установлено слишком много династических камней поддержки «{name}». Максимум: {max}. Расположение: {list}",
+  "engine_w_mana_negative": "Незарезервированная мана отрицательна",
+  "engine_w_minion_stat": "Приспешник: {stat}",
+  "engine_w_points": "Распределено слишком много пассивных очков",
+  "engine_w_precise": "Недостаточно меткости для работы «Точного приёма»",
+  "engine_w_spirit_negative": "Незарезервированный Дух отрицателен",
+  "engine_w_vixen_gloves": "Выбран режим расчёта «Взрыва рока» для Виксен, но не надеты «Западня Виксен» (Расшитые перчатки)",
+  "engine_w_vixen_speed": "Возможно, у вас слишком высокая скорость сотворения чар или недостаточное сокращение перезарядки для эффективной работы «Западни Виксен»",
+  "engine_w_weapon_set_free": "Доступно пассивных очков набора оружия {set}: {count}",
+  "engine_w_weapon_set_over": "Превышен лимит пассивных очков набора оружия {set} на {count}",
+  "graphics_restart_toast": "Перезапустите, чтобы применить настройки графики",
+  "graphics_trial_body": "Приложение перезапустилось с новыми настройками графики. Сохраните их, если всё выглядит нормально.",
+  "graphics_trial_title": "Сохранить настройки графики?",
+  "import_gb_loadouts": "Наборов: {count}, открыт последний. {summary}",
+  "import_open_as_one": "Открыть всё как один билд",
+  "import_open_as_one_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Открыть {count} файл",
+        "countPlural=few": "Открыть {count} файла как один билд",
+        "countPlural=*": "Открыть {count} файлов как один билд"
+      }
+    }
+  ],
+  "import_open_as_one_hint": "Каждый файл станет набором в одном новом билде в этом порядке. Сами файлы не изменятся.",
+  "import_open_as_one_title": "Открыть как один билд",
+  "import_planner_add_row": "Добавить строку",
+  "import_planner_check_old_tree": "{names} используют старое древо пассивных умений. Часть умений может не совпадать с игрой.",
+  "import_planner_check_unknown": "PoB не распознал {names}, поэтому они пропущены.",
+  "import_planner_col_file": "Название",
+  "import_planner_col_items": "Набор предметов",
+  "import_planner_col_skills": "Набор умений",
+  "import_planner_col_stage": "Этап",
+  "import_planner_col_tree": "Дерево умений",
+  "import_planner_dropped": "Пропущены строки с несуществующими наборами: {names}.",
+  "import_planner_notes": "Использовать заметки билда как описание",
+  "import_planner_notes_hint": "Цветовые коды PoB удаляются.",
+  "import_planner_remove_row": "Удалить строку",
+  "import_planner_reset_rows": "Сбросить строки",
+  "import_planner_rows_files": "Файлы",
+  "import_planner_rows_stages": "Диапазоны уровней",
+  "import_planner_trashed": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "В корзину перемещён {count} старый файл .build.",
+        "countPlural=few": "В корзину перемещено {count} старых файла .build.",
+        "countPlural=*": "В корзину перемещено {count} старых файлов .build."
+      }
+    }
+  ],
+  "import_planner_updated_trashed": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Сохранено, файлы .build игры обновлены. В корзину перемещён {count} старый файл.",
+        "countPlural=few": "Сохранено, файлы .build игры обновлены. В корзину перемещено {count} старых файла.",
+        "countPlural=*": "Сохранено, файлы .build игры обновлены. В корзину перемещено {count} старых файлов."
+      }
+    }
+  ],
+  "opt_defence_armour_es": "Броня / ЭЩ",
+  "opt_defence_armour_evasion": "Броня / Уклонение",
+  "opt_defence_evasion_es": "Уклонение / ЭЩ",
+  "ov_es_regen": "Реген. ЭЩ",
+  "palette_tree_speed": "Тест скорости древа",
+  "settings_gfx_cpu_paint": "Отрисовка страниц на CPU",
+  "settings_gfx_cpu_paint_hint": "GPU по-прежнему собирает итоговое окно.",
+  "settings_gfx_note": "Меняйте по одной настройке и запускайте тест скорости древа в разделе «Билд и древо».",
+  "settings_gfx_timer": "Фиксированные 60 FPS по таймеру",
+  "settings_gfx_timer_hint": "Синхронизирует кадры по таймеру вместо сигнала развёртки экрана.",
+  "settings_gfx_x11": "Запускать через XWayland",
+  "settings_gfx_x11_hint": "Использует X11 вместо Wayland.",
+  "settings_gpu_shm": "Вкл., копирование кадров",
+  "settings_mcp_confirm": "Спрашивать перед сбросом изменений",
+  "settings_mcp_confirm_hint": "Инструменты, заменяющие открытый билд или удаляющие его часть, сначала запрашивают подтверждение. ИИ-клиент может спрашивать отдельно.",
+  "settings_tree_speed": "Тест скорости древа",
+  "settings_tree_speed_hint": "Двигает и масштабирует древо около 15 сек., формируя отчёт для баг-репорта.",
+  "settings_tree_speed_no_build": "Сначала откройте билд.",
+  "settings_tree_speed_run": "Запустить",
+  "status_engine_booting": "Запуск…",
+  "status_engine_error": "Ошибка",
+  "status_engine_ready": "Готов",
+  "status_engine_stopped": "Остановлен",
+  "timeless_clear_picks": "Сбросить выбор",
+  "timeless_trade_next": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Найти след. {count} число",
+        "countPlural=few": "Найти след. {count} числа",
+        "countPlural=*": "Найти след. {count} чисел"
+      }
+    }
+  ],
+  "trader_jewel_abyss": "Бездна",
+  "trader_jewel_any": "Любой",
+  "trader_jewel_base": "База",
+  "trader_jewel_radius": "Радиус",
+  "trader_mode_copy": "Скопировать текущее",
+  "trader_mode_keep": "Сохранить",
+  "trader_mode_keep_presence": "Оставлять обычные + наличие",
+  "trader_mode_keep_regular": "Оставлять обычные",
+  "trader_mode_remove": "Удалить",
+  "trader_status_any": "Любой",
+  "trader_status_available": "Выкуп или фиксированная цена",
+  "trader_status_online": "Онлайн — где угодно",
+  "trader_status_onlineleague": "В этой лиге — онлайн",
+  "trader_status_securable": "Мгновенный выкуп",
+  "tree_ascendancy": "Восхождение",
+  "tree_ascendancy_none": "Восхождение не выбрано: нажмите, чтобы выбрать",
+  "tree_class": "Класс",
+  "tree_speed_bad": "Медленно",
+  "tree_speed_copy": "Скопировать отчёт",
+  "tree_speed_display": "Экран {hz} Гц",
+  "tree_speed_fps": "{fps} FPS",
+  "tree_speed_hover": "Наведение",
+  "tree_speed_mode_gpu": "Отрисовка на GPU",
+  "tree_speed_mode_tiles": "Отрисовка без GPU",
+  "tree_speed_ms": "{ms} мс",
+  "tree_speed_ok": "Плавно",
+  "tree_speed_pan": "Перемещение",
+  "tree_speed_running": "Проверка скорости древа",
+  "tree_speed_sharp": "Чёткость после зума",
+  "tree_speed_sharp_never": "Более 3 сек.",
+  "tree_speed_title": "Скорость древа",
+  "tree_speed_warn": "Неравномерно",
+  "tree_speed_zoom": "Масштаб",
+  "tts_engine": "Речевой движок",
+  "tts_engine_phonon": "Phonon (English)",
+  "tts_engine_phonon_hint": "Phonon работает внутри этого приложения и читает только на английском.",
+  "tts_engine_server": "Речевой сервер",
+  "tts_engine_server_hint": "Сервер преобразования текста в речь, который вы используете, например VoxCPM2 с vLLM-Omni или llama.cpp-omni. Он озвучивает ответы и на других языках. Без использования видеокарты (только на ЦП) работает в несколько раз медленнее речи.",
+  "tts_server_address": "Адрес сервера",
+  "tts_server_address_hint": "Адрес сервера /v1/audio/speech и название модели: openbmb/VoxCPM2 для vLLM-Omni, voxcpm для llama.cpp-omni. Ответы отправляются на этот адрес для последующего озвучивания.",
+  "tts_server_reference": "Образец голоса",
+  "tts_server_reference_none": "Нет. Сервер может выбирать разный голос для каждого предложения.",
+  "tts_server_reference_pick": "Выберите WAV…",
+  "tts_server_reference_text": "Расшифровка образца",
+  "tts_server_reference_text_hint": "Необязательно. Текст, произнесённый в образце, чтобы голос был скопирован точнее.",
+  "tts_speed": "Скорость речи",
+  "tts_speed_hint": "Быстрее или медленнее чтение для каждого движка. Высота голоса остаётся той же.",
+  "tts_speed_normal": "Обычная",
+  "tts_engine_voxcpm": "VoxCPM2 (30 языков)",
+  "tts_engine_voxcpm_hint": "Работает на этом компьютере и читает 30 языков, включая турецкий. Скачайте один раз; приложение запускает его при озвучивании ответа и останавливает после 5 минут простоя. Пока работает, занимает около 8 ГБ видеопамяти, а на одном процессоре в несколько раз медленнее речи.",
+  "tts_voxcpm": "Речевая модель",
+  "tts_voxcpm_ready": "VoxCPM2 скачан.",
+  "tts_voxcpm_missing": "VoxCPM2 и сервер llama.cpp, {size}. Скачайте один раз, чтобы слышать ответы.",
+  "tts_voxcpm_unsupported": "В llama.cpp нет сборки сервера для этой системы. Используйте речевой сервер вместо этого.",
+  "tts_voxcpm_reference_none": "Нет. Голос, созданный один раз по описанию, читает каждый ответ.",
+  "tts_voxcpm_sample": "Ваше здоровье низко для этого уровня; добавьте немного на пояс и кольца."
 }
