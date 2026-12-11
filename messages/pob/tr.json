@@ -1336,6 +1336,7 @@
   "pob_config_of_gale_force": "Gale Force sayısı",
   "pob_config_of_ghost_shrouds_if_not_maximum": "Ghost Shroud sayısı (maksimum değilse)",
   "pob_config_of_grasping_vines_affecting_enemy": "Düşmanı etkileyen Grasping Vines sayısı",
+  "pob_config_of_hazards_triggered_in_past_8s": "Son 8 saniyede tetiklenen tehlike sayısı",
   "pob_config_of_hazards_triggered_recently": "Yakın zamanda tetiklenen tehlike sayısı",
   "pob_config_of_hits_suppressed_recently": "Yakın zamanda bastırılan vuruş sayısı",
   "pob_config_of_ignites_applied_recently": "Yakın zamanda uygulanan ^xB97123Tutuşma ^7sayısı",
