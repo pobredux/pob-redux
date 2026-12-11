@@ -487,6 +487,13 @@ fn apply_patches(dir: &Path, src: &Path, dest: &Path, wanted: &mut HashSet<PathB
                     .map(|(_, &b)| b)
                     .collect();
                 fs::write(dest.join(&rel), lf).with_context(|| format!("recopy {}", rel.display()))?;
+            } else {
+                match fs::remove_file(dest.join(&rel)) {
+                    Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                        return Err(e).with_context(|| format!("remove {} before the patch adds it", rel.display()));
+                    }
+                    _ => {}
+                }
             }
         }
     }
