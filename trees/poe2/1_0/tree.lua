@@ -34337,7 +34337,6 @@ return {
 		},
 		[2349]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -34361,12 +34360,7 @@ return {
 				[1]="Brinerot Arc Chains an additional time",
 				[2]="Conduit of the Stormy Seas creates two Conduits"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable1_",
-			unlockConstraint={
-				nodes={
-					[1]=20051
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice3Notable1_"
 		},
 		[2350]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStealthPattern",
@@ -40199,7 +40193,6 @@ return {
 		},
 		[5252]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -40222,12 +40215,7 @@ return {
 			stats={
 				[1]="Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable2",
-			unlockConstraint={
-				nodes={
-					[1]=20051
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice3Notable2"
 		},
 		[5257]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern",
@@ -47041,7 +47029,6 @@ return {
 		},
 		[9029]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -47066,12 +47053,7 @@ return {
 				[2]="Lightning damage from Hits Contributes to Electrocution Buildup",
 				[3]="Targets you Electrocute are Shocked"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable3",
-			unlockConstraint={
-				nodes={
-					[1]=20051
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice3Notable3"
 		},
 		[9037]={
 			connections={
@@ -59114,7 +59096,6 @@ return {
 		},
 		[15234]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -59137,12 +59118,7 @@ return {
 			stats={
 				[1]="Gain added Fire Attack damage equal to 30% of thrown weapon's Fire damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable4_",
-			unlockConstraint={
-				nodes={
-					[1]=19007
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice1Notable4_"
 		},
 		[15247]={
 			connections={
@@ -59501,7 +59477,6 @@ return {
 		},
 		[15479]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -59524,12 +59499,7 @@ return {
 			stats={
 				[1]="Consuming Redblade-Forged causes a Forged Mirage to Echo the Strike"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable2",
-			unlockConstraint={
-				nodes={
-					[1]=19007
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice1Notable2"
 		},
 		[15484]={
 			connections={
@@ -81160,7 +81130,6 @@ return {
 		},
 		[26959]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -81183,12 +81152,7 @@ return {
 			stats={
 				[1]="Tempests destroyed by Projectiles Trigger Icy Slam under enemies within their radius"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable2",
-			unlockConstraint={
-				nodes={
-					[1]=19993
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice2Notable2"
 		},
 		[26969]={
 			connections={
@@ -85322,7 +85286,6 @@ return {
 		},
 		[29066]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -85346,12 +85309,7 @@ return {
 				[1]="Ignites you inflict spread to other Enemies that",
 				[2]="stay within 1.5 metres for 0.5 seconds"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable3",
-			unlockConstraint={
-				nodes={
-					[1]=19007
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice1Notable3"
 		},
 		[29074]={
 			ascendancyName="Pathfinder",
@@ -103873,7 +103831,6 @@ return {
 		},
 		[38214]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -103896,12 +103853,7 @@ return {
 			stats={
 				[1]="Gain added Cold Attack damage equal to 30% of thrown weapon's Cold damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable4",
-			unlockConstraint={
-				nodes={
-					[1]=19993
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice2Notable4"
 		},
 		[38215]={
 			connections={
@@ -108501,7 +108453,6 @@ return {
 		},
 		[40578]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -108525,12 +108476,7 @@ return {
 				[1]="Create 3 Tempests with 40% less Durability",
 				[2]="Tempests no longer copy Projectiles"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable1_",
-			unlockConstraint={
-				nodes={
-					[1]=19993
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice2Notable1_"
 		},
 		[40597]={
 			connections={
@@ -131939,7 +131885,6 @@ return {
 		},
 		[52449]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -131962,12 +131907,7 @@ return {
 			stats={
 				[1]="Molten Eruptions grant Redblade-Forged on Hit"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable1",
-			unlockConstraint={
-				nodes={
-					[1]=19007
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice1Notable1"
 		},
 		[52454]={
 			connections={
@@ -136642,7 +136582,6 @@ return {
 		},
 		[54987]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -136665,12 +136604,7 @@ return {
 			stats={
 				[1]="Freeze you inflict can be Consumed +1 times before being removed"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable3",
-			unlockConstraint={
-				nodes={
-					[1]=19993
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice2Notable3"
 		},
 		[54990]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern",
@@ -150982,7 +150916,6 @@ return {
 		},
 		[62321]={
 			ascendancyName="Master at Arms",
-			connectionArt="CharacterPlanned",
 			connections={
 				[1]={
 					id=635,
@@ -151005,12 +150938,7 @@ return {
 			stats={
 				[1]="Gain added Lightning Attack damage equal to 30% of thrown weapon's Lightning damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable4",
-			unlockConstraint={
-				nodes={
-					[1]=20051
-				}
-			}
+			stringId="AscendancyDuelist1Style2Choice3Notable4"
 		},
 		[62323]={
 			connections={
