@@ -96,6 +96,14 @@
     {#each node.masteryEffects as e (e.effect)}
       <div class="tip-stat dim">{#each e.stats as s, i (i)}{#if i > 0}{" / "}{/if}{@render line(s)}{/each}</div>
     {/each}
+  {:else if node.isVariant && node.options && showMastery}
+    <div class="tip-opts">
+      <div class="dim">{m.tree_option_choices()}</div>
+      {#each node.options as o (o.name)}
+        <div class="tip-opt">{gameLocale.passive(o.name)}</div>
+        {#each o.stats as s}<div class="tip-stat">{@render line(s)}</div>{/each}
+      {/each}
+    </div>
   {/if}
   {#if node.flavour}
     <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour)}</div>
@@ -202,6 +210,13 @@
   }
   .tip-cmp {
     margin-top: 6px;
+  }
+  .tip-opts .dim {
+    font-size: var(--fs-xs);
+  }
+  .tip-opt {
+    margin-top: 4px;
+    color: var(--fg-0);
   }
   .tip-cmp .dim {
     font-size: var(--fs-xs);

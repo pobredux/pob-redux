@@ -2714,6 +2714,7 @@
       if (
         n.name.toLowerCase().includes(q) ||
         n.stats.some((t) => t.toLowerCase().includes(q)) ||
+        (n.isVariant && n.options?.some((o) => o.name.toLowerCase().includes(q) || o.stats.some((t) => t.toLowerCase().includes(q)))) ||
         (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
       ) {
         s.add(n.id);

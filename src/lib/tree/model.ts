@@ -43,7 +43,6 @@ export interface TNode {
   flavour: string | null;
   switchable: boolean;
   isAttribute: boolean;
-  /** A 1.0 multiple-choice node: allocating it picks one of several options. */
   isVariant: boolean;
   options: AttributeOption[] | null;
   overlay: NodeOverlay | null;
@@ -435,7 +434,7 @@ export function parseTree(version: string, json: string): TreeModel {
     const overlay = poe1 ? poe1Overlay(rn, kind, raw.bloodline) : (rn.nodeOverlay ?? (otype ? (raw.nodeOverlay[otype] ?? null) : null));
 
     let options: AttributeOption[] | null = null;
-    if (rn.isAttribute && Array.isArray(rn.options)) {
+    if ((rn.isAttribute || rn.isMultipleChoiceVariant) && Array.isArray(rn.options)) {
       options = (rn.options as { name: string; icon: string; stats: string[] }[]).map((o) => ({
         name: o.name,
         icon: o.icon,
