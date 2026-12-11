@@ -106,7 +106,7 @@
     </div>
   {/if}
   {#if node.flavour}
-    <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour)}</div>
+    <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour).replaceAll("\\n", "\n")}</div>
   {/if}
   {#if recipe}
     <div class="tip-recipe">
@@ -241,6 +241,7 @@
   }
   .tip-flav {
     margin-top: 6px;
+    white-space: pre-line;
     color: var(--c-unique);
     font-style: italic;
     font-size: var(--fs-xs);
