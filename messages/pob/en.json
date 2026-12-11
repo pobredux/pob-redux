@@ -1336,6 +1336,7 @@
   "pob_config_of_gale_force": "# of Gale Force",
   "pob_config_of_ghost_shrouds_if_not_maximum": "# of Ghost Shrouds (if not maximum)",
   "pob_config_of_grasping_vines_affecting_enemy": "# of Grasping Vines affecting enemy",
+  "pob_config_of_hazards_triggered_in_past_8s": "# of Hazards triggered in past 8s",
   "pob_config_of_hazards_triggered_recently": "# of Hazards triggered recently",
   "pob_config_of_hits_suppressed_recently": "# of Hits Suppressed Recently",
   "pob_config_of_ignites_applied_recently": "# of ^xB97123Ignites ^7applied Recently",
