@@ -48,6 +48,17 @@
   let modelKey = "";
   let assets: AssetStore | null = null;
   let assetsMissing = $state(false);
+  const PREVIEW_DISMISSED = "pob-redux:tree-preview-dismissed";
+  let previewDismissed = $state(localStorage.getItem(PREVIEW_DISMISSED));
+  const onPreview = $derived(!!build.tree && !!build.meta?.previewTreeVersions.includes(build.tree.treeVersion));
+  const previewOffer = $derived.by(() => {
+    const latest = build.meta?.previewTreeVersions.at(-1);
+    return latest && build.tree?.treeVersion === build.meta?.latestTreeVersion && previewDismissed !== latest ? latest : null;
+  });
+  function dismissPreview() {
+    previewDismissed = previewOffer;
+    if (previewOffer) localStorage.setItem(PREVIEW_DISMISSED, previewOffer);
+  }
   let index: NodeIndex | null = null;
   let loadError = $state<string | null>(null);
   let jewelRadii: JewelRadius[] = [];
@@ -1158,7 +1169,7 @@
           if (!r) continue;
           reach = r.ow * (M.poe1 ? 1.33 : 1);
         } else if (reach <= 0) continue;
-        const lit = !!ov?.effect || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
+        const lit = (!!ov?.effect && ov.effect !== n.effect) || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
         const dimAsc = n.asc !== null && n.asc !== S.ascNodes;
         const alpha = (lit ? 1 : 0.15 * S.unalloc) * (dimAsc ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1);
         if (alpha > 0) glPut(glow, effect, n.x, n.y, reach, reach, { alpha, lo: EFFECT_SCALE });
@@ -1592,7 +1603,7 @@
         } else if (reach <= 0) continue;
         if (!inView(n.x, n.y, reach)) continue;
         const half = reach * scale;
-        const lit = !!ov?.effect || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
+        const lit = (!!ov?.effect && ov.effect !== n.effect) || S.alloc.has(n.id) || S.granted.has(n.id) || S.path.has(n.id);
         const dimAsc = n.asc !== null && n.asc !== S.ascNodes;
         const alpha = (lit ? 1 : 0.15 * S.unalloc) * (dimAsc ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1);
         if (alpha <= 0) continue;
@@ -3017,7 +3028,17 @@
       <div class="notice">{#if import.meta.env.DEV}{m.tree_assets_missing_before()} <span class="mono">bun run sync</span>{m.tree_assets_missing_after()}{:else}{m.tree_assets_missing()}{/if}</div>
     {/if}
   
-    {#if build.meta && build.tree && build.tree.treeVersion !== build.meta.latestTreeVersion}
+    {#if build.tree && onPreview}
+      <div class="banner">
+        <span>{m.tree_preview_on({ version: build.tree.treeVersion.replace("_", ".") })}</span>
+      </div>
+    {:else if build.tree && previewOffer}
+      <div class="banner quiet">
+        <span>{m.tree_preview_offer({ version: previewOffer.replace("_", ".") })}</span>
+        <button class="btn sm primary" onclick={() => build.convertTree(false, previewOffer!)}>{m.tree_preview_try()}</button>
+        <button class="btn sm ghost" aria-label={m.status_dismiss()} title={m.status_dismiss()} onclick={dismissPreview}><Icon name="x" size={12} /></button>
+      </div>
+    {:else if build.meta && build.tree && build.tree.treeVersion !== build.meta.latestTreeVersion}
       <div class="banner">
         <span>{m.tree_version_banner({ current: build.tree.treeVersion.replace("_", "."), latest: build.meta.latestTreeVersion.replace("_", ".") })}</span>
         <button class="btn sm primary" onclick={() => build.convertTree(false)}>{m.tree_convert_one()}</button>
@@ -3622,6 +3643,9 @@
     background: color-mix(in srgb, var(--bg-1) 92%, transparent);
     border: 1px solid color-mix(in oklab, var(--warn) 55%, var(--line-1));
     border-radius: var(--r-1);
+  }
+  .banner.quiet {
+    border-color: var(--line-1);
   }
   .banner span {
     flex: 1;

@@ -683,6 +683,13 @@ M.version = function()
 		pobBranch = opt(launch.versionBranch),
 		treeVersions = strArray(treeVersionList),
 		latestTreeVersion = latestTreeVersion,
+		previewTreeVersions = (function()
+			local list = array({})
+			for _, v in ipairs(treeVersionList) do
+				if treeVersions[v].preview then list[#list + 1] = v end
+			end
+			return list
+		end)(),
 		liveTargetVersion = liveTargetVersion,
 		userPath = main.userPath,
 		buildPath = main.buildPath,

@@ -420,7 +420,9 @@ end
 local function registerAddedTrees()
 	local added = { }
 	local listFunc = loadfile("TreeData/versions.lua")
-	for _, name in ipairs(listFunc and listFunc() or { }) do
+	local list = listFunc and listFunc() or { }
+	local previews = list.preview or { }
+	for _, name in ipairs(list) do
 		local major, minor, variant = name:match("^(%d+)_(%d+)(.*)$")
 		if major and not treeVersions[name] then
 			table.insert(added, { name = name, major = tonumber(major), minor = tonumber(minor), variant = variant })
@@ -447,10 +449,19 @@ local function registerAddedTrees()
 				break
 			end
 		end
+		if previews[tree.name] then
+			entry.preview = true
+			entry.display = entry.display .. " (preview)"
+		end
 		treeVersions[tree.name] = entry
 		table.insert(treeVersionList, tree.name)
 	end
-	latestTreeVersion = treeVersionList[#treeVersionList]
+	for i = #treeVersionList, 1, -1 do
+		if not treeVersions[treeVersionList[i]].preview then
+			latestTreeVersion = treeVersionList[i]
+			break
+		end
+	end
 end
 
 function LoadModule(name, ...)

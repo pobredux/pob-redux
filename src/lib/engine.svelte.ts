@@ -2396,6 +2396,7 @@ export const engine = {
       pobVersion: string;
       treeVersions: string[];
       latestTreeVersion: string;
+      previewTreeVersions?: string[];
       userPath: string;
       buildPath: string;
     }>("version"),

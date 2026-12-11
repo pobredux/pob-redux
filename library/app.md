@@ -294,6 +294,13 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
   socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
   that jewel back in the socket, so you can switch between seeds on the tree.
+- Tree versions: a tree on an older version shows a banner with **Convert this tree** (and **Convert all** when the
+  build has several trees); converting keeps the old tree as a separate entry in the tree dropdown. In
+  PoE2, when the next patch's tree is out as a preview, a tree on the current version shows a banner with
+  **Try it on a copy**: it adds a copy on the preview version and switches to it, and the original tree
+  stays in the dropdown. Passives whose path changed in the preview are dropped from the copy. The X
+  hides the offer for that preview. A preview tree shows a banner saying nodes may change at launch and
+  that choose-one nodes are not counted yet.
 - Mouse: click a node to allocate or remove it; hold Shift to trace a path; right-click an
   attribute node to pick Strength, Dexterity or Intelligence; right-click an allocated mastery to
   change its effect; hover a jewel socket to see its jewel and radius.
