@@ -2,7 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { build } from "$lib/state/build.svelte";
 import { game, type Game } from "$lib/state/game.svelte";
-import { pluginList, viewDef } from "$lib/view-registry";
+import { pluginList, viewDef, viewDefs, type ViewDef } from "$lib/view-registry";
 
 export type DataState = "none" | "checking" | "downloading" | "ready" | "failed";
 
@@ -89,9 +89,16 @@ export function viewShown(id: string) {
   return !!def && (!def.games || def.games.includes(game.current)) && (!def.plugin || plugins.on(def.plugin));
 }
 
+/** Views of the plugins that are on in the open game; Tools shows each as a sub-tab. */
+export function pluginTools(): ViewDef[] {
+  return viewDefs().filter((v) => v.plugin && viewShown(v.id));
+}
+
 /** The view can open now: shown, and a build is loaded unless the view works without one. */
 export function viewUsable(id: string) {
   if (id === "import") return true;
   const def = viewDef(id);
-  return !!def && viewShown(id) && (build.loaded || !def.needsBuild);
+  if (!def || !viewShown(id)) return false;
+  if (build.loaded || !def.needsBuild) return true;
+  return id === "tools" && pluginTools().some((v) => !v.needsBuild);
 }

@@ -36,6 +36,7 @@
   import { followOtherWindows, sidebarWindow, tabs } from "$lib/state/tabs.svelte";
   import { modules, SIDEBAR_PANEL } from "$lib/layout";
   import { viewDef } from "$lib/view-registry";
+  import { activeTool } from "$lib/state/tools.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import { m } from "$lib/paraglide/messages";
 
@@ -76,7 +77,8 @@
   );
 
   $effect(() => {
-    const noBuild = build.view === "import" || viewDef(build.view)?.needsBuild === false;
+    const shown = build.view === "tools" ? activeTool() : build.view;
+    const noBuild = build.view === "import" || viewDef(shown)?.needsBuild === false || (build.view === "tools" && !build.loaded);
     untrack(() => ui.setSidebarAutoCollapsed(noBuild));
   });
 

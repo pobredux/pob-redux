@@ -1,6 +1,6 @@
 ### Loot filter (PoE2 only, plugin)
 
-Turn it on in Settings > Plugins to add the Loot filter tab. It needs no build.
+Turn it on in Settings > Plugins to add a Loot filter sub-tab to Tools. It needs no build.
 
 Customise NeverSink's MIT filter with seven strictness levels and seven visual styles. The preview
 labels use the selected file's real colours and sizes. **Fit to my build** detects class, equipped

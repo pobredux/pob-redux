@@ -13,7 +13,7 @@ const MAX_FILE: usize = 256 * 1024;
 
 const GUIDE: &str = "### Atlas planner (plugin)
 
-Turn it on in Settings > Plugins; it then downloads the atlas tree for the open game and adds an Atlas tab. It needs no build.
+Turn it on in Settings > Plugins; it then downloads the atlas tree for the open game and adds an Atlas sub-tab to Tools. It needs no build.
 
 - Click a passive to take it and every passive on the way to it; click a taken passive to refund it and whatever only it connected.
 - PoE1 plans have 150 points. PoE2 plans have no limit: the timeline slider shows the plan at any step, and milestones name steps.

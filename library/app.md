@@ -30,7 +30,7 @@ macOS.
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
   breakdown after a short pause. The sidebar
-  collapses automatically on the Builds page and on tabs that do not use the build, such as Atlas,
+  collapses automatically on the Builds page and on views that do not use the build, such as Tools' Atlas,
   and restores on the other tabs unless it was already collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
   or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
   window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
@@ -445,8 +445,10 @@ items), with its value.
 
 ### Tools
 
-Two sub-tabs: **Optimize** and **Item regex**. The tab remembers the last one used, and Search has an
-entry for each.
+Sub-tabs **Optimize** and **Item regex**, then one for each plugin that is on (Settings > Plugins),
+such as **Atlas**. The tab remembers the last one used, and Search has an entry for each. Without a
+build, Tools still opens when a plugin that needs no build is on: Optimize and Item regex stay greyed
+out until a build loads.
 
 **Item regex** builds the same in-game search regex as Items' **Create regex…** for any item type and
 base, without an item in a slot. Picks stay with their item type when the type changes, so one regex can
@@ -481,7 +483,7 @@ jewel socket row shows where that socket sits on your tree.
 
 ### Atlas
 
-Added by the Atlas planner plugin (Settings > Plugins); it opens without a build and plans the
+A Tools sub-tab added by the Atlas planner plugin (Settings > Plugins); it opens without a build and plans the
 atlas passive tree of the open game. Click a passive to take the path to it, and click a taken one
 to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pick one on the
 tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
@@ -552,8 +554,8 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
   the open build or delete part of it ask first; a client may still ask on its own.
 - **Plugins**: optional features, each off until switched on. Switching one on downloads its files
-  for the open game and adds its tabs, such as Atlas for the Atlas planner; switching it off removes
-  those files and tabs but keeps the plans or other work it saved.
+  for the open game and adds its sub-tabs to Tools, such as Atlas for the Atlas planner; switching it
+  off removes those files and sub-tabs but keeps the plans or other work it saved.
 - **Experimental**: decision models, the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,

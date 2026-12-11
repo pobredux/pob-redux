@@ -35,7 +35,7 @@ import { stripPobText } from "$lib/pobtext";
 import { build } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
 import { layout } from "$lib/state/layout.svelte";
-import { tools } from "$lib/state/tools.svelte";
+import { activeTool } from "$lib/state/tools.svelte";
 import { parseId, viewOf, visible, type ModuleId } from "$lib/layout";
 import { viewName } from "$lib/view-registry";
 
@@ -48,10 +48,12 @@ function moduleName(id: ModuleId) {
   return view ? `${viewName(view)} section ${section}` : `sidebar card ${section}`;
 }
 
+const toolName = (tab: string) => (tab === "regex" ? "Item regex" : tab === "optimise" ? "Optimize" : viewName(tab));
+
 function openPlace() {
   const settings = appOptions.open ? ", with Settings open" : "";
   const page = layout.on && build.view !== "import" ? layout.page : null;
-  if (!page) return `Open tab: ${viewName(build.view)}${build.view === "tools" ? ` (${tools.tab === "regex" ? "Item regex" : "Optimize"})` : ""}${settings}`;
+  if (!page) return `Open tab: ${viewName(build.view)}${build.view === "tools" ? ` (${toolName(activeTool())})` : ""}${settings}`;
   const name = layout.title(page);
   if (layout.fallback) return `Open tab: ${viewName(layout.fallback)}, shown in place of the custom page "${name}"${settings}`;
   const views = visible(page.root).map(moduleName);

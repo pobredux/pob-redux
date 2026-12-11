@@ -1,17 +1,25 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
+  import PluginView from "$lib/components/PluginView.svelte";
   import OptimiseView from "$lib/views/OptimiseView.svelte";
   import RegexTool from "$lib/tools/RegexTool.svelte";
+  import { build } from "$lib/state/build.svelte";
+  import { pluginTools } from "$lib/state/plugins.svelte";
   import { regexes } from "$lib/state/regex.svelte";
-  import { tools, type ToolTab } from "$lib/state/tools.svelte";
+  import { activeTool, tools, type ToolTab } from "$lib/state/tools.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { m } from "$lib/paraglide/messages";
 
-  const TABS = $derived<{ id: ToolTab; label: string; icon: IconName; count: number | null }[]>([
-    { id: "optimise", label: m.view_optimise(), icon: "chart-line-up", count: null },
-    { id: "regex", label: m.tools_regex(), icon: "magnifying-glass", count: regexes.list.length || null },
+  type Tab = { id: ToolTab; label: string; icon: IconName; count: number | null; usable: boolean };
+
+  const TABS = $derived<Tab[]>([
+    { id: "optimise", label: m.view_optimise(), icon: "chart-line-up", count: null, usable: build.loaded },
+    { id: "regex", label: m.tools_regex(), icon: "magnifying-glass", count: regexes.list.length || null, usable: build.loaded },
+    ...pluginTools().map((v) => ({ id: v.id, label: v.label(), icon: v.icon, count: null, usable: build.loaded || !v.needsBuild })),
   ]);
+
+  const active = $derived(activeTool());
 
   $effect(() => {
     const j = ui.jump;
@@ -27,17 +35,21 @@
 <div class="tools">
   <div class="bar" role="tablist" aria-label={m.view_tools()}>
     {#each TABS as t (t.id)}
-      <button class="tab" class:on={tools.tab === t.id} role="tab" aria-selected={tools.tab === t.id} onclick={() => tools.open(t.id)}>
+      <button class="tab" class:on={active === t.id} role="tab" aria-selected={active === t.id} disabled={!t.usable} onclick={() => tools.open(t.id)}>
         <Icon name={t.icon} size={13} />
         <span>{t.label}</span>
         {#if t.count !== null}<span class="tcount num">{t.count}</span>{/if}
       </button>
     {/each}
   </div>
-  {#if tools.tab === "optimise"}
+  {#if active === "optimise"}
     <OptimiseView />
-  {:else}
+  {:else if active === "regex"}
     <RegexTool />
+  {:else}
+    {#key active}
+      <PluginView view={active} />
+    {/key}
   {/if}
 </div>
 
@@ -76,9 +88,12 @@
   .tab :global(svg) {
     color: var(--fg-3);
   }
-  .tab:hover {
+  .tab:hover:not(:disabled) {
     color: var(--fg-0);
     background: var(--bg-hover);
+  }
+  .tab:disabled {
+    opacity: var(--fade-off);
   }
   .tab.on {
     color: var(--fg-0);

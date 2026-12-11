@@ -8,7 +8,7 @@ import { ui, type Jump } from "$lib/state/ui.svelte";
 import { layout } from "$lib/state/layout.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW, WINDOW_LABEL } from "$lib/window";
 import { renamedView } from "$lib/layout";
-import { viewDefs } from "$lib/view-registry";
+import { viewDef, viewDefs } from "$lib/view-registry";
 import { viewShown } from "$lib/state/plugins.svelte";
 
 const TORN_KEY = "pob-redux:torn-tabs";
@@ -21,7 +21,7 @@ export type Tab = { id: ViewId; label: string; key: string; icon: IconName };
 /** The tabs the open game shows. Call inside `$derived`, so the labels follow a language change. */
 export function tabList(): Tab[] {
   return viewDefs()
-    .filter((v) => viewShown(v.id))
+    .filter((v) => !v.plugin && viewShown(v.id))
     .map((v) => ({ id: v.id, label: v.label(), key: v.key, icon: v.icon }));
 }
 
@@ -98,6 +98,7 @@ class TabsStore {
 
   /** Reopens the windows that were open when the app last closed. */
   restore() {
+    if (this.torn.some((v) => viewDef(v)?.plugin)) this.set(this.torn.filter((v) => !viewDef(v)?.plugin));
     for (const view of this.torn.filter(viewShown)) {
       void invoke("tab_window_open", { view, bounds: savedBounds(view) }).catch(() => this.closed(view));
     }
@@ -209,6 +210,10 @@ export function goTo(view: ViewId, jump: Jump | null = null) {
     void emitTo("main", "tab:goto", { view, jump });
     void invoke("main_window_focus");
     return;
+  }
+  if (IS_MAIN_WINDOW && !layout.on && viewDef(view)?.plugin) {
+    jump = { view: "tools", tool: view };
+    view = "tools";
   }
   if (IS_MAIN_WINDOW && layout.on && view !== "import") {
     if (layout.routeToWindow(view, jump)) return;

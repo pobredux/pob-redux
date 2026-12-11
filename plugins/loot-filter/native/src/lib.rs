@@ -922,7 +922,7 @@ pub fn save(host: &dyn Host, path: Option<String>) -> Result<String, String> {
         None => {
             let folders = folders(host, &settings);
             let folder = folders.first()
-                .ok_or("No game folder found; choose a folder in the Loot filter tab, or supply an absolute path")?;
+                .ok_or("No game folder found; choose a folder in Tools > Loot filter, or supply an absolute path")?;
             folder.join(&settings.file_name)
         }
     };
@@ -1061,7 +1061,7 @@ impl Plugin for LootFilter {
         let mut tools = vec![
             ro("get_loot_filter", "Read the PoE2 loot filter: global settings, detected build fit and groups/tiers with section id, type, tier, label, shown, real look, item count and first five BaseTypes. Use section and BaseTypes to find items such as exalts. Downloads the pinned NeverSink source on first use, then works offline. Read library topic loot-filters for examples.", none()),
             rw("set_loot_filter", "Partially update the PoE2 loot filter's global settings. Tier keys are type|tier from get_loot_filter; null resets a tier or look field. Rules can be an ordered replacement array, or {add:[rules], replace:[rules by name], remove:[names]}. First matching rule wins. Does not change the build or use its Undo. Use for hide magic rings, louder exalts, or show only my weapon type.", loot_filter_schema()),
-            rw("save_loot_filter", "Write the customised PoE2 loot filter to the detected or remembered game folder, or an absolute .filter path. If no folder is found, ask the player to choose one in the Loot filter tab. Returns the path; select it in Options → Game → Item Filter and reload. Never writes into OnlineFilters.", obj(json!({ "path": prop("string", "Optional absolute .filter file path") }), &[])),
+            rw("save_loot_filter", "Write the customised PoE2 loot filter to the detected or remembered game folder, or an absolute .filter path. If no folder is found, ask the player to choose one in Tools > Loot filter. Returns the path; select it in Options → Game → Item Filter and reload. Never writes into OnlineFilters.", obj(json!({ "path": prop("string", "Optional absolute .filter file path") }), &[])),
         ];
         tools[0].open_world = true;
         tools

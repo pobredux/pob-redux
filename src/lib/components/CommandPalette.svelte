@@ -6,7 +6,7 @@
   import { app } from "$lib/state/app.svelte";
   import { ui, type Jump } from "$lib/state/ui.svelte";
   import { goTo as show, tabList } from "$lib/state/tabs.svelte";
-  import { viewUsable } from "$lib/state/plugins.svelte";
+  import { pluginTools, viewUsable } from "$lib/state/plugins.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { appOptions } from "$lib/state/options.svelte";
@@ -151,7 +151,6 @@
     const list: Entry[] = all
       .filter(([id]) => viewUsable(id))
       .map(([id, label, key]) => ({ id: `view-${id}`, group: g, label, keys: key ? `Mod+${key}` : undefined, run: () => goTo(id) }));
-    if (!build.loaded) return list;
     const tool = (tool: ToolTab, label: string, keywords: string): Entry => ({
       id: `tool-${tool}`,
       group: g,
@@ -160,7 +159,11 @@
       keywords,
       run: () => goTo("tools", { view: "tools", tool }),
     });
-    return [...list, tool("optimise", m.view_optimise(), "optimise optimizer gear skills tree"), tool("regex", m.tools_regex(), "regex search stash filter")];
+    const fromPlugins = pluginTools()
+      .filter((v) => build.loaded || !v.needsBuild)
+      .map((v) => tool(v.id, v.label(), `${v.name} plugin`.toLowerCase()));
+    if (!build.loaded) return [...list, ...fromPlugins];
+    return [...list, tool("optimise", m.view_optimise(), "optimise optimizer gear skills tree"), tool("regex", m.tools_regex(), "regex search stash filter"), ...fromPlugins];
   });
 
   const content = $derived.by((): Entry[] => {

@@ -13,7 +13,7 @@ export type Layout = { version: 1; pages: Page[]; torn: string[] };
 export type Path = number[];
 export type Zone = "center" | "left" | "right" | "top" | "bottom";
 
-export const pageViews = (): PageView[] => viewDefs().map((v) => v.id);
+export const pageViews = (): PageView[] => viewDefs().filter((v) => !v.plugin).map((v) => v.id);
 const isPageView = (id: string) => viewDef(id) !== null;
 const MIN_HEIGHT = 240;
 
