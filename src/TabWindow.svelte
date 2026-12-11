@@ -13,6 +13,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
+  import ItemDragGhost from "$lib/components/ItemDragGhost.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { dialogLayer } from "$lib/state/dialog-layer.svelte";
   import { game } from "$lib/state/game.svelte";
@@ -190,6 +191,7 @@
   <ConfirmModal />
   <RegexDialogHost />
   <Tooltip />
+  <ItemDragGhost />
 </div>
 
 <style>

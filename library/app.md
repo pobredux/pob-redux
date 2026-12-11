@@ -378,7 +378,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   what equipping it would change.
 - Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs above every slot
   picker; the magnifier is **Buy similar**; right-click a slot
-  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. **Create regex…**
+  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
+  item, or an item from the In build list, onto another slot or slot row to move it there (the two
+  items swap when each fits the other's slot); hold Ctrl (Option on macOS) while dropping to put a
+  copy there instead, such as a second identical dagger for dual wielding. Slots the item fits light
+  up while dragging; Esc cancels. **Create regex…**
   opens a dialog to build a 250-character in-game search regex for that slot's item base from PoB's
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from

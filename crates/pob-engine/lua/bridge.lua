@@ -3807,6 +3807,33 @@ M.unequip_item = function(p)
 	return M.equip_item({ slot = p and p.slot, itemId = 0 })
 end
 
+M.move_item = function(p)
+	ensureBuild()
+	local tab = build.itemsTab
+	local item = tab.items[tonumber(p and p.itemId) or -1]
+	if not item then error("unknown item id", 0) end
+	local to = tab.slots[itemUtil.resolveSlotName(p.to) or ""]
+	if not to then error("unknown slot", 0) end
+	if not tab:IsItemValidForSlot(item, to.slotName) then error(item.name .. " does not fit " .. to.slotName, 0) end
+	if p.copy then
+		local copy = new("Item"):Item(item:BuildRaw())
+		if not copy.base then error("could not copy " .. item.name, 0) end
+		tab:AddItem(copy, true)
+		itemUtil.fillSlot(to, copy.id)
+	else
+		local from = type(p.from) == "string" and tab.slots[itemUtil.resolveSlotName(p.from) or ""] or nil
+		local held = tab.items[to.selItemId or 0]
+		itemUtil.fillSlot(to, item.id)
+		if from and from ~= to and from.selItemId == item.id then
+			local back = held and held ~= item and tab:IsItemValidForSlot(held, from.slotName) and held.id or 0
+			itemUtil.fillSlot(from, back)
+		end
+	end
+	tab:AddUndoState()
+	refresh()
+	return M.list_slots()
+end
+
 M.set_slot_active = function(p)
 	ensureBuild()
 	local slot = build.itemsTab.slots[itemUtil.resolveSlotName(p and p.slot) or ""]

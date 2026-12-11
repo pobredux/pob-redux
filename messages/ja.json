@@ -2450,6 +2450,7 @@
   "items_empty_slot": "空き",
   "items_equipment_hint": "ホバーで詳細。クリックで編集",
   "items_equipment_hint_add": "ホバーで詳細。クリックで編集または追加。右クリックでメニュー",
+  "items_equipment_hint_drag": "ドラッグで移動。{key}+ドラッグでコピー",
   "items_assigned_gems": "割り当てジェム",
   "settings_hotkeys": "ホットキー",
   "settings_hotkeys_desc": "オーバーレイのグローバルショートカットと、アプリ内キーボードショートカットの一覧。",

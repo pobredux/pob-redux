@@ -2545,6 +2545,8 @@ export const engine = {
     call<MercenaryState>("set_mercenary_group", { group, ...patch }),
   equipItemRaw: (text: string, slot?: string, generation?: number) => call<{ ok: boolean; itemId: number; slot: string; itemName: string }>("equip_item_raw", { text, slot, generation }),
   equipItem: (slot: string, itemId: number) => call<SlotsResponse>("equip_item", { slot, itemId }),
+  moveItem: (itemId: number, to: string, from: string | null, copy: boolean) =>
+    call<SlotsResponse>("move_item", { itemId, to, from: from ?? undefined, copy }),
   setSlotActive: (slot: string, active: boolean) => call<SlotsResponse>("set_slot_active", { slot, active }),
   deleteItem: (itemId: number) => call<{ items: ItemInfo[] }>("delete_item", { itemId }),
   itemDbList: (opts: { db: ItemDbName; query?: string; type?: string; slot?: string; limit?: number; offset?: number }) =>

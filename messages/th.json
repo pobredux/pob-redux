@@ -2416,6 +2416,7 @@
   "items_empty_slot": "ว่าง",
   "items_equipment_hint": "ชี้เพื่อดูข้อมูล คลิกเพื่อแก้ไข",
   "items_equipment_hint_add": "ชี้เพื่อดูข้อมูล คลิกเพื่อแก้ไขหรือเพิ่ม คลิกขวาเพื่อดูตัวเลือกเพิ่มเติม",
+  "items_equipment_hint_drag": "ลากเพื่อย้าย {key}+ลากเพื่อคัดลอก",
   "items_assigned_gems": "หินที่กำหนดไว้",
   "settings_hotkeys": "ปุ่มลัด",
   "settings_hotkeys_desc": "ปุ่มลัดทั่วระบบสำหรับโอเวอร์เลย์ และรายการปุ่มลัดแป้นพิมพ์ภายในแอป",

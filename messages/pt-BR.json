@@ -2450,6 +2450,7 @@
   "items_empty_slot": "Vazio",
   "items_equipment_hint": "Passe o mouse para inspecionar. Clique para editar",
   "items_equipment_hint_add": "Passe o mouse para inspecionar. Clique para editar ou adicionar. Clique com o botão direito para mais opções",
+  "items_equipment_hint_drag": "Arraste para mover. {key}+arrastar para copiar",
   "items_assigned_gems": "Gemas atribuídas",
   "settings_hotkeys": "Atalhos",
   "settings_hotkeys_desc": "Atalhos globais para sobreposições e referência de atalhos de teclado do aplicativo.",

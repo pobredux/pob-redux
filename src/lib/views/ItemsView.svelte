@@ -28,6 +28,7 @@
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
+  import { canDrop, itemDrag, startItemDrag } from "$lib/item-drag.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { game } from "$lib/state/game.svelte";
@@ -612,6 +613,21 @@
     build.run(() => engine.equipItem(slot, id));
   }
 
+  function dragItem(event: PointerEvent, itemId: number, from: string | null) {
+    const it = items.find((entry) => entry.id === itemId);
+    if (!it || itemBusy) return;
+    startItemDrag(event, {
+      itemId,
+      art: { name: it.title ?? it.name, baseName: it.baseName, rarity: it.rarity },
+      from,
+      fits: it.compatibleSlots,
+      start: hideTip,
+      drop: (to, copy) => {
+        if (!itemBusy) build.run(() => engine.moveItem(itemId, to, from, copy));
+      },
+    });
+  }
+
   function slotTip(e: MouseEvent | FocusEvent | HTMLElement, slot: string, itemId: number) {
     showTip(e, `s${slot}:${itemId}`, () => engine.itemTooltip({ itemId, slotName: slot }));
   }
@@ -720,6 +736,7 @@
   // buttons and the rows below stay visible.
   let tipRequest = 0;
   function showTip(e: MouseEvent | FocusEvent | HTMLElement, key: string, fetch: () => Promise<Tooltip>) {
+    if (itemDrag.current) return;
     clearTimeout(tipTimer);
     const request = ++tipRequest;
     tip = null;
@@ -880,9 +897,14 @@
 <svelte:window onkeydown={onKey} />
 
 {#snippet slotRow(s: SlotsResponse["slots"][number])}
+  {@const drag = itemDrag.current}
+  {@const fits = !!drag && canDrop(drag, s.slot)}
   <div
     class="slot"
     class:jewel={s.nodeId != null}
+    class:drop-ok={fits}
+    class:drop-over={fits && drag?.over === s.slot}
+    data-drop-slot={s.slot}
     role="note"
     onmouseenter={(e) => {
       if (s.nodeId != null) socketView = { nodeId: s.nodeId, anchor: e.currentTarget.getBoundingClientRect() };
@@ -1072,6 +1094,7 @@
           onselect={(id) => selectItem(selectedItem === id ? null : id)}
           onempty={(slot) => findForSlot(slot)}
           onslotmenu={openSlotMenu}
+          ondragitem={(event, slot, id) => dragItem(event, id, slot)}
           onactive={setSlotActive}
           onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
           ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
@@ -1101,6 +1124,7 @@
             class="item"
             class:sel={shownItem === it.id}
             role="note"
+            onpointerdown={(e) => !(e.target as Element).closest(".iops") && dragItem(e, it.id, it.equippedSlot)}
             onmouseenter={(e) => showTip(e, `i${it.id}`, () => engine.itemTooltip({ itemId: it.id }))}
             onmouseleave={hideTip}
           >
@@ -1510,6 +1534,13 @@
   }
   .slot.jewel .sname {
     color: var(--fg-3);
+  }
+  .slot.drop-ok {
+    box-shadow: inset 2px 0 0 color-mix(in oklab, var(--focus) 60%, transparent);
+  }
+  .slot.drop-over {
+    background: color-mix(in oklab, var(--focus) 14%, transparent);
+    box-shadow: inset 2px 0 0 var(--focus);
   }
   .sname {
     font-size: var(--fs-xs);

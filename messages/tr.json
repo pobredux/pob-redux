@@ -2884,6 +2884,7 @@
   "items_empty_slot": "Boş",
   "items_equipment_hint": "İncelemek için üzerine gelin. Düzenlemek için tıklayın.",
   "items_equipment_hint_add": "İncelemek için üzerine gelin. Düzenlemek veya eklemek için tıklayın. Diğer seçenekler için sağ tıklayın.",
+  "items_equipment_hint_drag": "Taşımak için sürükleyin. Kopyalamak için {key}+sürükleyin.",
   "items_assigned_gems": "Atanmış taşlar",
   "settings_hotkeys": "Kısayollar",
   "settings_hotkeys_desc": "Oyun içi katmanlar için genel kısayollar ve uygulama içi klavye kısayollarının listesi.",

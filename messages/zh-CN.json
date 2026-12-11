@@ -2220,6 +2220,7 @@
   "items_empty_slot": "空",
   "items_equipment_hint": "悬停查看。点击编辑",
   "items_equipment_hint_add": "悬停查看。点击编辑或添加。右键查看更多",
+  "items_equipment_hint_drag": "拖动以移动。{key}+拖动以复制",
   "items_assigned_gems": "已镶嵌技能石",
   "settings_hotkeys": "快捷键",
   "settings_hotkeys_desc": "用于悬浮窗的全局快捷键，以及应用内键盘快捷键一览。",

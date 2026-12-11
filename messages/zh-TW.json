@@ -2220,6 +2220,7 @@
   "items_empty_slot": "空",
   "items_equipment_hint": "懸停檢視。點選編輯",
   "items_equipment_hint_add": "懸停檢視。點選編輯或新增。按右鍵檢視更多",
+  "items_equipment_hint_drag": "拖曳以移動。{key}+拖曳以複製",
   "items_assigned_gems": "已鑲嵌寶石",
   "settings_hotkeys": "快速鍵",
   "settings_hotkeys_desc": "浮動視窗的全域快速鍵，以及應用程式內鍵盤快速鍵的參考。",

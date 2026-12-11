@@ -15,6 +15,7 @@
   import poe2Swap1Off from "$lib/assets/inventory/poe2-swap-1-off.webp";
   import poe2Swap2On from "$lib/assets/inventory/poe2-swap-2-on.webp";
   import poe2Swap2Off from "$lib/assets/inventory/poe2-swap-2-off.webp";
+  import { canDrop, copyKeyLabel, itemDrag } from "$lib/item-drag.svelte";
   import ItemIcon from "./ItemIcon.svelte";
   import Icon from "./Icon.svelte";
 
@@ -29,9 +30,10 @@
     },
   } as const;
 
-  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, legend = true, framed = false, weaponSet = 1, weaponSetDisabled = false, onweaponset }:
+  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, ondragitem, legend = true, framed = false, weaponSet = 1, weaponSetDisabled = false, onweaponset }:
     { slots: SlotInfo[]; items: ItemInfo[]; game: "poe1" | "poe2"; groups?: SocketGroup[]; areas?: Record<string, string>; selectedItem: number | null; targetSlot?: string | null;
       onselect: (id: number) => void; onempty?: (slot: string) => void; onslotmenu?: (event: MouseEvent, slot: string) => void;
+      ondragitem?: (event: PointerEvent, slot: string, itemId: number) => void;
       onactive?: (slot: string, active: boolean) => void;
       onitemhover: (event: MouseEvent | FocusEvent, itemId: number) => void;
       ongemhover: (event: MouseEvent | FocusEvent, group: number, gem: number) => void; onleave: () => void;
@@ -83,7 +85,12 @@
   {@const item = byId.get(slot.itemId)}
   {@const sockets = item?.sockets ?? []}
   {@const gems = game === "poe1" ? socketedGems(slot.slot, sockets, groups) : []}
+  {@const drag = ondragitem ? itemDrag.current : null}
+  {@const fits = !!drag && canDrop(drag, slot.slot)}
   <div class="cell" class:occupied={!!item} class:off={!!item && slot.active === false} class:selected={!!item && selectedItem === item.id} class:targeted={!item && targetSlot === slot.slot} class:keyboard={keyboardSlot === slot.slot} class:placed={!!rect}
+    class:drop-ok={fits} class:drop-over={fits && drag?.over === slot.slot} class:drop-no={!!drag && !fits && drag.from !== slot.slot}
+    class:drag-src={!!drag && !drag.copy && drag.from === slot.slot}
+    data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
     style:left={rect ? `${(rect.x / panel.width) * 100}%` : undefined}
@@ -97,6 +104,7 @@
       aria-pressed={item ? selectedItem === item.id : undefined}
       onmouseenter={(event) => item && onitemhover(event, item.id)} onmouseleave={onleave}
       onfocus={(event) => item && onitemhover(event, item.id)} onblur={onleave}
+      onpointerdown={(event) => item && ondragitem?.(event, slot.slot, item.id)}
       onclick={() => (item ? onselect(item.id) : onempty?.(slot.slot))}
       oncontextmenu={(event) => {
         if (!onslotmenu) return;
@@ -238,7 +246,12 @@
   {#if limbs.length}
     <div class="extras">{#each limbs as slot (slot.slot)}{@render cell(slot)}{/each}</div>
   {/if}
-  {#if legend}<div class="legend"><span>{onslotmenu ? m.items_equipment_hint_add() : m.items_equipment_hint()}</span></div>{/if}
+  {#if legend}
+    <div class="legend">
+      <span>{onslotmenu ? m.items_equipment_hint_add() : m.items_equipment_hint()}</span>
+      {#if ondragitem}<span>{m.items_equipment_hint_drag({ key: copyKeyLabel })}</span>{/if}
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -270,6 +283,12 @@
   .cell:not(.occupied):hover .gear:enabled .empty { color: var(--fg-1); }
   .cell.targeted { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
   .cell.placed.targeted { box-shadow: inset 0 0 0 1.5px var(--focus); }
+  .cell.drop-ok { border-color: color-mix(in oklab, var(--focus) 60%, var(--line-1)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--focus) 60%, transparent); }
+  .cell.placed.drop-ok { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--focus) 60%, transparent); }
+  .cell.drop-over { border-color: var(--focus); background: color-mix(in oklab, var(--focus) 16%, var(--bg-0)); box-shadow: 0 0 0 1px var(--focus); }
+  .cell.placed.drop-over { background: color-mix(in oklab, var(--focus) 18%, transparent); box-shadow: inset 0 0 0 2px var(--focus); }
+  .cell.drop-no { opacity: 0.35; }
+  .cell.drag-src .gear { opacity: 0.45; }
   .gear:focus-visible, .gem:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
   .empty { font-size: clamp(9px, 26cqi, var(--fs-2xs)); line-height: 1.2; color: var(--fg-3); }
   .ghost { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 6%; pointer-events: none; }

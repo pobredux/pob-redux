@@ -2450,6 +2450,7 @@
   "items_empty_slot": "비어 있음",
   "items_equipment_hint": "마우스를 올려 확인. 클릭하여 편집",
   "items_equipment_hint_add": "마우스를 올려 확인. 클릭하여 편집 또는 추가. 우클릭으로 더 보기",
+  "items_equipment_hint_drag": "드래그하여 이동. {key}+드래그하여 복사",
   "items_assigned_gems": "할당된 젬",
   "settings_hotkeys": "단축키",
   "settings_hotkeys_desc": "오버레이용 전역 단축키와 앱 내 키보드 단축키 목록입니다.",

@@ -2450,6 +2450,7 @@
   "items_empty_slot": "Leer",
   "items_equipment_hint": "Zum Ansehen drüberfahren. Zum Bearbeiten klicken",
   "items_equipment_hint_add": "Zum Ansehen drüberfahren. Zum Bearbeiten oder Hinzufügen klicken. Rechtsklick für mehr",
+  "items_equipment_hint_drag": "Ziehen zum Verschieben. {key}+Ziehen zum Kopieren",
   "items_assigned_gems": "Zugewiesene Gemmen",
   "settings_hotkeys": "Tastenkürzel",
   "settings_hotkeys_desc": "Globale Tastenkürzel für Overlays und eine Übersicht der App-Tastenkürzel.",

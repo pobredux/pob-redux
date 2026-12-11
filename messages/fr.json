@@ -2450,6 +2450,7 @@
   "items_empty_slot": "Vide",
   "items_equipment_hint": "Survoler pour inspecter. Cliquer pour modifier",
   "items_equipment_hint_add": "Survoler pour inspecter. Cliquer pour modifier ou ajouter. Clic droit pour plus d'options",
+  "items_equipment_hint_drag": "Glisser pour déplacer. {key}+glisser pour copier",
   "items_assigned_gems": "Gemmes assignées",
   "settings_hotkeys": "Raccourcis clavier",
   "settings_hotkeys_desc": "Raccourcis globaux pour les overlays et aide-mémoire des raccourcis clavier de l'application.",

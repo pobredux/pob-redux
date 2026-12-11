@@ -2863,6 +2863,7 @@
   "items_empty_slot": "Empty",
   "items_equipment_hint": "Hover to inspect. Click to edit",
   "items_equipment_hint_add": "Hover to inspect. Click to edit or add. Right-click for more",
+  "items_equipment_hint_drag": "Drag to move. {key}+drag to copy",
   "items_assigned_gems": "Assigned gems",
   "settings_hotkeys": "Hotkeys",
   "settings_hotkeys_desc": "Global shortcuts for overlays and a reference of in-app keyboard shortcuts.",

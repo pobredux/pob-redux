@@ -10,6 +10,7 @@
   import SettingsView from "$lib/views/SettingsView.svelte";
   import ConfirmModal from "$lib/components/ConfirmModal.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
+  import ItemDragGhost from "$lib/components/ItemDragGhost.svelte";
   import { tooltip } from "$lib/state/tooltip.svelte";
   import ChatPanel from "$lib/components/ChatPanel.svelte";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
@@ -168,6 +169,7 @@
   <RegexDialogHost />
   {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}
   <Tooltip />
+  <ItemDragGhost />
   {#if game.firstRun}
     <div class="pick-backdrop">
       <div class="pick">
