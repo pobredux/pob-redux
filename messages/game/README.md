@@ -4,7 +4,7 @@ Base game translations (items, gems, passives, keywords, and stat templates) are
 
 Use this folder to submit pull requests that:
 - Fix a specific game translation without editing generated files.
-- Provide community game-data translations for languages not in GGG's international CDN (such as `tr` or Simplified Chinese proper nouns in `zh-CN`).
+- Provide community game-data translations for languages not in GGG's international CDN (such as `tr` in PoE1, or Simplified Chinese proper nouns in `zh-CN`). PoE2 ships Turkish since 1.0, so `tr` there comes from the game, with English for the lines GGG has not translated yet.
 
 ## File Layout
 
