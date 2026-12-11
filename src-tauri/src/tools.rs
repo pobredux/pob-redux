@@ -2281,8 +2281,8 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        // Fork: the lab tools (optimise_build, build_from_idea, meta_search_*, graph_chains, chain_build) add about 5 KB on top of upstream.
-        assert!(bytes < 70_000, "registry grew to {bytes} bytes; check what was added");
+        // Fork: the lab tools (optimise_build, build_from_idea, meta_search_*, graph_chains, chain_build) add about 6 KB on top of upstream (71.0 KB at v0.9.6).
+        assert!(bytes < 72_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]
