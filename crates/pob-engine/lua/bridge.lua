@@ -3437,6 +3437,19 @@ end
 itemUtil.PICK_FIELDS = { "variant", "variantAlt", "variantAlt2", "variantAlt3", "variantAlt4", "variantAlt5" }
 itemUtil.PICK_FLAGS = { true, "hasAltVariant", "hasAltVariant2", "hasAltVariant3", "hasAltVariant4", "hasAltVariant5" }
 
+-- PoE2's PoB numbers the active weapon set (1 to 3); PoE1's keeps a flag for set II.
+function itemUtil.weaponSet(itemSet)
+	return itemSet.weaponSet or (itemSet.useSecondWeaponSet and 2 or 1)
+end
+
+function itemUtil.setWeaponSet(itemSet, set)
+	if itemSet.weaponSet ~= nil then
+		itemSet.weaponSet = set
+	else
+		itemSet.useSecondWeaponSet = set == 2
+	end
+end
+
 function itemUtil.variantPickCount(item)
 	if not item.variantList then return 0 end
 	local n = 0
@@ -3537,7 +3550,7 @@ M.list_slots = function()
 	return {
 		slots = slots,
 		activeItemSet = build.itemsTab.activeItemSetId,
-		useSecondWeaponSet = build.itemsTab.activeItemSet.useSecondWeaponSet == true,
+		useSecondWeaponSet = itemUtil.weaponSet(build.itemsTab.activeItemSet) == 2,
 	}
 end
 
@@ -6227,7 +6240,7 @@ M.item_preview = function(p)
 	local tab = build.itemsTab
 	-- Jewel/socket availability is normally updated by the legacy draw path.
 	M.list_slots()
-	local weaponSet = build.calcsTab.mainEnv.weaponSet or (tab.activeItemSet.useSecondWeaponSet and 2 or 1)
+	local weaponSet = build.calcsTab.mainEnv.weaponSet or itemUtil.weaponSet(tab.activeItemSet)
 	for _, slot in ipairs(tab.orderedSlots) do
 		if not slot.inactive and (not slot.weaponSet or slot.weaponSet == weaponSet)
 			and (slot.weaponSet or slot.shown()) and tab:IsItemValidForSlot(item, slot.slotName) then
@@ -9314,7 +9327,7 @@ M.merge_build = function(p)
 		end
 		for name, theirSlot in pairs(entry.itemsTab.slots) do
 			local theirs = not theirSlot.nodeId and theirSlot.selItemId ~= 0 and entry.itemsTab.items[theirSlot.selItemId]
-			if theirs and itemsTab.slots[name] and not (p.ignoreWeaponSwap and name:find("Swap")) then
+			if theirs and itemsTab.slots[name] and not (p.ignoreWeaponSwap and (name:find("Swap") or name:find("Set 3"))) then
 				local mine = cmpUtil.copyItem(theirs)
 				if mine then itemsTab.slots[name]:SetSelItemId(mine.id) end
 			end
@@ -10558,14 +10571,13 @@ end
 -- the newly active set.
 M.set_weapon_set = function(p)
 	ensureBuild()
-	local wantSecond = tonumber(p and p.set) == 2
 	local itemsTab = build.itemsTab
-	if itemsTab.activeItemSet.useSecondWeaponSet == wantSecond then
+	local from, to = itemUtil.weaponSet(itemsTab.activeItemSet), tonumber(p and p.set) == 2 and 2 or 1
+	if from == to then
 		return M.list_slots()
 	end
-	itemsTab.activeItemSet.useSecondWeaponSet = wantSecond
+	itemUtil.setWeaponSet(itemsTab.activeItemSet, to)
 	itemsTab:AddUndoState()
-	local from, to = wantSecond and 1 or 2, wantSecond and 2 or 1
 	local mainSocketGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
 	if mainSocketGroup and mainSocketGroup.slot and itemsTab.slots[mainSocketGroup.slot] and itemsTab.slots[mainSocketGroup.slot].weaponSet == from then
 		for index, socketGroup in ipairs(build.skillsTab.socketGroupList) do
