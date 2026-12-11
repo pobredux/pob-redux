@@ -725,6 +725,7 @@
   "char_choose_class": "Choose a class",
   "char_choose_class_hint": "Select a starting class to view its ascendancies.",
   "char_base_class": "Base class",
+  "char_preview": "{version} preview",
   "ov_asc_title": "Change ascendancy. The points in the current one are refunded.",
   "char_refund": [
     {

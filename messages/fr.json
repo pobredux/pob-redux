@@ -456,6 +456,7 @@
   "char_choose_class": "Choisir une classe",
   "char_choose_class_hint": "Sélectionnez une classe de départ pour voir ses ascendances.",
   "char_base_class": "Classe de base",
+  "char_preview": "Aperçu {version}",
   "ov_asc_title": "Changer d'ascendance. Les points dépensés dans l'ascendance actuelle sont remboursés.",
   "char_refund": [
     {

@@ -116,7 +116,9 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
 - Header: **My builds** and **Community** switch the page between your own files and builds other
   players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
   passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
-  (Class, Ascendancy, Level, then **Start**).
+  (Class, Ascendancy, Level, then **Start**). In PoE2, while a preview tree is out, the class row also
+  shows the classes only that tree has (Duelist and Shadow for 1.0), tagged "1.0 preview"; picking one starts
+  the build on the preview tree.
 - **PoE 1** and **PoE 2** at the top of the left column, in both views, switch the game. Switching
   restarts the engine, stays on the Builds page and lists that game's builds, characters and
   community builds. Each game keeps its own open build: the other game's last build reopens, and

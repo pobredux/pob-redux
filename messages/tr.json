@@ -712,6 +712,7 @@
   "char_choose_class": "Bir sınıf seçin",
   "char_choose_class_hint": "Yükselişlerini görmek için başlangıç sınıfını seçin.",
   "char_base_class": "Temel sınıf",
+  "char_preview": "{version} önizleme",
   "ov_asc_title": "Yükselişi değiştir. Mevcut yükselişteki puanlar iade edilir.",
   "char_refund": [
     {

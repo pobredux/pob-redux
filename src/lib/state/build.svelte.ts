@@ -478,8 +478,12 @@ class BuildStore {
   importTreeUrl(url: string) {
     return this.run(() => engine.importTreeUrl(url));
   }
-  convertTree(all = false, version?: string) {
-    return this.run(() => engine.convertTree({ all, version }));
+  convertTree(all = false, version?: string, replace = false) {
+    return this.run(() => engine.convertTree({ all, version, replace }));
+  }
+
+  classesOf(version: string) {
+    return engine.listClasses(version).then((r) => r.classes);
   }
 
   undo() {

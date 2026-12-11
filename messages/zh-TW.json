@@ -358,6 +358,7 @@
   "char_choose_class": "選擇職業",
   "char_choose_class_hint": "選擇起始職業以檢視其昇華。",
   "char_base_class": "基礎職業",
+  "char_preview": "{version} 預覽",
   "ov_asc_title": "更換昇華。當前昇華投入的點數會被退還。",
   "char_refund": "{name} 中的 {count} 點已退還。",
   "view_builds": "構築",

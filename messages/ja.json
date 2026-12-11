@@ -456,6 +456,7 @@
   "char_choose_class": "クラスを選択",
   "char_choose_class_hint": "初期クラスを選ぶとアセンダンシーが表示されます。",
   "char_base_class": "ベースクラス",
+  "char_preview": "{version} プレビュー",
   "ov_asc_title": "アセンダンシーを変更します。現在のアセンダンシーに振ったポイントは返還されます。",
   "char_refund": [
     {

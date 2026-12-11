@@ -2430,7 +2430,8 @@ export const engine = {
   overviewStatCatalog: () => call<{ stats: OverviewStatEntry[] }>("overview_stat_catalog"),
   setLevel: (level: number) => call<BuildInfo>("set_level", { level }),
   setLevelAuto: (auto: boolean) => call<BuildInfo>("set_level_auto", { auto }),
-  listClasses: () => call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes"),
+  listClasses: (version?: string) =>
+    call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes", version ? { version } : undefined),
   selectClass: (classId?: number, ascendClassId?: number, secondaryAscendClassId?: number) =>
     call<BuildInfo>("select_class", { classId, ascendClassId, secondaryAscendClassId }),
   getTreeState: () => call<TreeState>("get_tree_state"),

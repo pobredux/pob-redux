@@ -358,6 +358,7 @@
   "char_choose_class": "选择职业",
   "char_choose_class_hint": "选择一个起始职业以查看其升华。",
   "char_base_class": "基础职业",
+  "char_preview": "{version} 预览",
   "ov_asc_title": "更换升华。当前升华投入的点数会被退还。",
   "char_refund": "{name} 中的 {count} 点已退还。",
   "view_builds": "构筑",

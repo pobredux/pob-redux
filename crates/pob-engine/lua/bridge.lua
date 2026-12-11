@@ -1741,10 +1741,13 @@ end
 -- Class / ascendancy
 -- ---------------------------------------------------------------------------
 
-M.list_classes = function()
+M.list_classes = function(p)
 	ensureBuild()
+	local version = p and p.version
+	if version and not treeVersions[version] then error("unknown tree version " .. tostring(version), 0) end
+	local tree = version and main:LoadTree(version) or build.spec.tree
 	local classes = array({})
-	for classId, classData in pairs(build.spec.tree.classes) do
+	for classId, classData in pairs(tree.classes) do
 		local ascendancies = array({})
 		for ascendId, ascendData in pairs(classData.classes or {}) do
 			if ascendId ~= 0 then
@@ -1757,7 +1760,7 @@ M.list_classes = function()
 	end
 	table.sort(classes, function(a, b) return a.id < b.id end)
 	local secondary = array({})
-	for id, data in pairs(build.spec.tree.alternate_ascendancies or {}) do
+	for id, data in pairs(tree.alternate_ascendancies or {}) do
 		if id ~= 0 and data.name then secondary[#secondary + 1] = { id = id, name = data.name } end
 	end
 	table.sort(secondary, function(a, b) return a.id < b.id end)

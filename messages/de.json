@@ -456,6 +456,7 @@
   "char_choose_class": "Klasse wählen",
   "char_choose_class_hint": "Wählen Sie eine Startklasse, um ihre Aufstiegsklassen anzuzeigen.",
   "char_base_class": "Basisklasse",
+  "char_preview": "Vorschau {version}",
   "ov_asc_title": "Aufstiegsklasse ändern. Die Punkte in der aktuellen werden erstattet.",
   "char_refund": [
     {

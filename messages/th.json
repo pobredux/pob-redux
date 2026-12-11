@@ -456,6 +456,7 @@
   "char_choose_class": "เลือกคลาส",
   "char_choose_class_hint": "เลือกคลาสเริ่มต้นเพื่อดู Ascendancy ของคลาสนั้น",
   "char_base_class": "คลาสพื้นฐาน",
+  "char_preview": "ตัวอย่าง {version}",
   "ov_asc_title": "เปลี่ยน Ascendancy แต้มที่ใช้ใน Ascendancy ปัจจุบันจะได้รับคืน",
   "char_refund": [
     {

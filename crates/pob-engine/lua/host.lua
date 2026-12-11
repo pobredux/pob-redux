@@ -464,6 +464,17 @@ local function registerAddedTrees()
 	end
 end
 
+-- PoE2's data predates Duelist (3) and Shadow (4), so a preview tree with them crashes CalcSetup; PoE1 already has both ids.
+local function fillUnarmedWeaponData()
+	local unarmed = data and data.unarmedWeaponData
+	if not (unarmed and unarmed[0]) then return end
+	for id, max in pairs({ [3] = 6, [4] = 5 }) do
+		if not unarmed[id] then
+			unarmed[id] = { type = "None", AttackRate = unarmed[0].AttackRate, CritChance = unarmed[0].CritChance, PhysicalMin = 2, PhysicalMax = max }
+		end
+	end
+end
+
 function LoadModule(name, ...)
 	if not name:match("%.lua$") then
 		name = name .. ".lua"
@@ -478,6 +489,11 @@ function LoadModule(name, ...)
 	if name == "GameVersions.lua" then
 		func(...)
 		return registerAddedTrees()
+	end
+	if name == "Modules/Data.lua" then
+		local out = { func(...) }
+		fillUnarmedWeaponData()
+		return unpack(out)
 	end
 	return func(...)
 end
