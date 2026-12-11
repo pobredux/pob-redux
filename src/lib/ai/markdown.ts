@@ -24,7 +24,7 @@ export type Block =
 const NUMERIC = /^[\s\d.,%+\-/×x~<>=]+$/;
 
 /** Cells that are only numbers render in the mono font, as every other number in the app. */
-export function isNumeric(spans: Span[]): boolean {
+export function isNumeric(spans: { text: string }[]): boolean {
   const text = spans.map((s) => s.text).join("").trim();
   return text.length > 0 && NUMERIC.test(text) && /\d/.test(text);
 }

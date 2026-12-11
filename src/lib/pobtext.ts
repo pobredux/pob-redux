@@ -52,9 +52,12 @@ const HEX_ALIASES: Record<string, string> = {
 };
 
 export function parsePobText(s: string | null | undefined): Span[] {
-  if (!s) return [];
+  return s ? paintPobText(s, null).spans : [];
+}
+
+/** Like parsePobText, starting in `color` and returning the colour in effect at the end. */
+export function paintPobText(s: string, color: string | null): { spans: Span[]; color: string | null } {
   const spans: Span[] = [];
-  let color: string | null = null;
   let buf = "";
   let i = 0;
   const flush = () => {
@@ -83,7 +86,7 @@ export function parsePobText(s: string | null | undefined): Span[] {
     i++;
   }
   flush();
-  return spans;
+  return { spans, color };
 }
 
 export function stripPobText(s: string | null | undefined): string {

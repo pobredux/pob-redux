@@ -3,6 +3,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import { stripPobText } from "$lib/pobtext";
+  import { sideHint } from "$lib/side-hint";
   import { calcLabel } from "$lib/pob-labels";
   import { m } from "$lib/paraglide/messages";
   import { calcsData as data } from "./data.svelte";
@@ -96,40 +97,42 @@
           {/if}
         </div>
       {/if}
-      <div class="rows" class:wide={cols > 1} style:--cols={cols} style:--colw={`${Math.round((sub.colWidth ?? 95) * 0.72)}px`}>
-        {#each sub.rows.filter((row) => !isHitDamageHero(sec, row) && !isAttributeRequirementRow(sec, row) && (!row.label || match.rowShown(sec, sub, row))) as row, ri (row.index)}
-          <div class="crow" class:small={row.textSize != null && row.textSize < 16} class:head={ri === 0 && !row.label && row.cells.length > 1} class:match={match.hit(row.label)}>
-            <span class="rlabel">{#if row.label}<PobText text={calcRowLabel(sec, row.label)} />{/if}</span>
-            {#each row.cells as cell, i (cell.index)}
-              {@const span = cols > 1 && i === row.cells.length - 1 && row.cells.length < cols}
-              {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index)}
-              <button
-                class="cell num"
-                class:link={cell.hasBreakdown}
-                class:pinned
-                class:span
-                aria-pressed={pinned}
-                disabled={!cell.hasBreakdown}
-                title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}
-                style:grid-column={span ? `${i + 2} / -1` : null}
-                onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
-                onmouseleave={() => ui.leave()}
-                onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true)}
-              >
-                <span class="ct">
-                  {#if cell.text}
-                    {#if isSkillHitDamageRow(sec, row)}
-                      {compactHitDamage(cell.text)}
-                    {:else}
-                      <PobText text={calcCellText(sec, sub, row, cell.index, cell.text)} />
+      <div class="tablewrap side-hint">
+        <div class="rows" class:wide={cols > 1} class:hscroll={cols > 1} style:--cols={cols} style:--colw={`${Math.round((sub.colWidth ?? 95) * 0.72)}px`} {@attach cols > 1 && sideHint}>
+          {#each sub.rows.filter((row) => !isHitDamageHero(sec, row) && !isAttributeRequirementRow(sec, row) && (!row.label || match.rowShown(sec, sub, row))) as row, ri (row.index)}
+            <div class="crow" class:small={row.textSize != null && row.textSize < 16} class:head={ri === 0 && !row.label && row.cells.length > 1} class:match={match.hit(row.label)}>
+              <span class="rlabel">{#if row.label}<PobText text={calcRowLabel(sec, row.label)} />{/if}</span>
+              {#each row.cells as cell, i (cell.index)}
+                {@const span = cols > 1 && i === row.cells.length - 1 && row.cells.length < cols}
+                {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index)}
+                <button
+                  class="cell num"
+                  class:link={cell.hasBreakdown}
+                  class:pinned
+                  class:span
+                  aria-pressed={pinned}
+                  disabled={!cell.hasBreakdown}
+                  title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}
+                  style:grid-column={span ? `${i + 2} / -1` : null}
+                  onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
+                  onmouseleave={() => ui.leave()}
+                  onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true)}
+                >
+                  <span class="ct">
+                    {#if cell.text}
+                      {#if isSkillHitDamageRow(sec, row)}
+                        {compactHitDamage(cell.text)}
+                      {:else}
+                        <PobText text={calcCellText(sec, sub, row, cell.index, cell.text)} />
+                      {/if}
                     {/if}
-                  {/if}
-                </span>
-                {#if pinned}<span class="pinmark cell-pin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={10} /></span>{/if}
-              </button>
-            {/each}
-          </div>
-        {/each}
+                  </span>
+                  {#if pinned}<span class="pinmark cell-pin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={10} /></span>{/if}
+                </button>
+              {/each}
+            </div>
+          {/each}
+        </div>
       </div>
       {#if chargeArt}
         <CalcEffectChip charge label={stripPobText(calcLabel(sub.label))} art={data.effectArt[chargeArt]} count={currentChargeCount(sub)} />
@@ -253,9 +256,16 @@
     font-size: var(--fs-sm);
     line-height: 1.5;
   }
+  .tablewrap {
+    --side-fade-bg: var(--bg-1);
+  }
+  .tablewrap::before {
+    display: none;
+  }
   .rows.wide {
     grid-template-columns: minmax(130px, 1.35fr) repeat(var(--cols), minmax(max-content, 1fr));
     column-gap: 0;
+    overflow-x: auto;
   }
   .crow {
     display: contents;
@@ -280,13 +290,20 @@
     padding: 2px 0;
     color: var(--fg-2);
   }
+  .wide .rlabel {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    align-self: stretch;
+    padding: 2px 8px 2px 6px;
+    background: var(--bg-1);
+    /* Sticky stops at the scroller's padding edge, so the shadow covers the padding strip. */
+    box-shadow: -14px 0 0 var(--bg-1);
+  }
   .crow.match > .rlabel,
   .subhead.match .sublabel {
     color: var(--fg-0);
-    background: color-mix(in oklab, var(--focus) 22%, transparent);
-  }
-  .wide .rlabel {
-    padding: 2px 8px 2px 6px;
+    background: color-mix(in oklab, var(--focus) 22%, var(--bg-1));
   }
   .cell {
     appearance: none;

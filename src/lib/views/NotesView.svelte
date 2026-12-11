@@ -4,6 +4,7 @@
   import { tick } from "svelte";
   import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
+  import NotesText from "$lib/components/NotesText.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import { m } from "$lib/paraglide/messages";
 
@@ -79,13 +80,14 @@
       </button>
     {/each}
     <span class="vr"></span>
-    <button class="btn sm ghost" class:on={editing} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
+    <button class="btn sm" class:on={editing} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
   </div>
   {#if editing}
     <textarea class="notes selectable" {@attach keepScroll("notes:edit")} bind:this={area} bind:value={text} oninput={onInput} placeholder={m.notes_placeholder()}></textarea>
+    <div class="syntax dim">{m.notes_syntax()}</div>
   {:else}
     <div class="notes preview selectable scroll-hint" {@attach scrollHint} {@attach keepScroll("notes:preview")}>
-      {#if text.trim()}<PobText text={text} />{:else}<span class="dim">{m.notes_empty()}</span>{/if}
+      {#if text.trim()}<NotesText {text} />{:else}<span class="dim">{m.notes_empty()}</span>{/if}
     </div>
   {/if}
 </div>
@@ -122,9 +124,18 @@
     opacity: var(--fade-off);
     cursor: var(--cursor-arrow, default);
   }
+  .syntax {
+    padding: 4px 20px;
+    border-top: 1px solid var(--line-0);
+    background: var(--bg-1);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .preview {
     overflow: auto;
-    white-space: pre-wrap;
   }
   .notes {
     flex: 1;

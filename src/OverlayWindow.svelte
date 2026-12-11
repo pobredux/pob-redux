@@ -17,6 +17,8 @@
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import { regexes, regexTarget } from "$lib/state/regex.svelte";
   import { m } from "$lib/paraglide/messages";
 
   const kind: OverlayKind = OVERLAY_KIND ?? "gear";
@@ -70,6 +72,16 @@
     tipRequest++;
     clearTimeout(tipTimer);
     tip = null;
+  }
+
+  let menu = $state<{ x: number; y: number; slot: string } | null>(null);
+
+  function openMenu(e: MouseEvent, slot: string) {
+    if (cfg.clickThrough) return;
+    hideTip();
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const fromKeyboard = e.clientX === 0 && e.clientY === 0;
+    menu = { x: fromKeyboard ? r.left + 8 : e.clientX, y: fromKeyboard ? r.bottom : e.clientY, slot };
   }
 
   function jumpTo(view: ViewId, jump: Jump) {
@@ -194,6 +206,7 @@
         weaponSetDisabled={build.busy > 0 || cfg.clickThrough}
         onweaponset={(set) => data.swapWeaponSet(set)}
         onselect={(id) => jumpTo("items", { view: "items", item: id })}
+        onslotmenu={openMenu}
         onitemhover={(e, id) => showTip(e, () => engine.itemTooltip({ itemId: id, statDifferences: false }))}
         ongemhover={(e, g, i) => showTip(e, () => engine.gemTooltip(g, i))}
         onleave={hideTip}
@@ -228,6 +241,16 @@
       width={420}
       topMargin={30}
       compact
+    />
+  {/if}
+  {#if menu}
+    {@const slot = menu.slot}
+    <ContextMenu
+      x={menu.x}
+      y={menu.y}
+      label={m.items_slot_menu()}
+      items={[{ label: m.items_create_regex(), onclick: () => regexes.openDialog(regexTarget(slot, data.slots)) }]}
+      onclose={() => (menu = null)}
     />
   {/if}
   <Tooltip />

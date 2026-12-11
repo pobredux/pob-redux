@@ -51,6 +51,7 @@
   let pickerDps = $state(false);
   let pickerScoring = $state(false);
   let pickerBusy = false;
+  let pickerRetry = $state(0);
   let pickerStamp = 0;
 
   // per-build gem defaults (persisted by PoB in the build file)
@@ -137,36 +138,40 @@
     const g = sel?.index;
     const open = pickerOpen;
     const dps = pickerDps;
+    const validOnly = ui.gemValidOnly;
     const loc = gameLocale.active;
     build.rev;
+    pickerRetry;
+    options?.showSupportGemTypes;
+    options?.showLegacyGems;
     untrack(() => {
       if (!open || g == null) return;
       const stamp = ++pickerStamp;
       if (pickerBusy) return;
       pickerBusy = true;
       pickerScoring = dps;
-      const localFilter = !!loc && q.trim().length > 0;
+      const term = q.split(":")[0];
+      const localFilter = !!loc && term.trim().length > 0;
       // pre-score across the worker pool so the DPS-sorted search finds a warm cache
       (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? "" : q, limit: localFilter ? 1000 : 60, sortByDps: dps }))
+        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
         .then((r) => {
           if (stamp !== pickerStamp) return;
           if (!localFilter) {
             pickerRows = r.gems;
             return;
           }
-          pickerRows = r.gems
-            .filter(
-              (row) =>
-                gameLocale.matches(row.name, loc.gem(row.name), q) ||
-                gameLocale.matches(row.tags, loc.gemTagList(row.tags), q),
-            )
-            .slice(0, 60);
+          pickerRows = r.gems.filter(
+            (row) =>
+              gameLocale.matches(row.name, loc.gem(row.name), term) ||
+              gameLocale.matches(row.tags, loc.gemTagList(row.tags), term),
+          );
         })
         .catch(() => {})
         .finally(() => {
           pickerBusy = false;
           pickerScoring = false;
+          if (stamp !== pickerStamp) pickerRetry++;
         });
     });
   });
@@ -819,7 +824,8 @@
                 }}
               />
               {#if pickerOpen}
-                <button class="btn sm" class:on={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
+                <button class="btn sm" class:on={ui.gemValidOnly} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
+                <button class="btn sm" class:on={pickerDps} aria-pressed={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
                 <button class="btn sm ghost" onclick={() => (pickerOpen = false)}>{m.common_close()}</button>
               {/if}
             </div>

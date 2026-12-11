@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 10 Dec 2026 08:30:00 -0800
+Subject: [PATCH] Calculate EHP for the Max Hit power stats
+
+PoB works out each damage type's maximum hit in buildDefenceEstimations,
+which calcs.perform skips when the Power Report passes skipEHP. The five
+Max Hit stats added in #2555 do not set requiresEHP, so every node scored 0
+for them.
+
+Set requiresEHP on them, as SecondMinimalMaximumHitTaken already does.
+---
+ src/Modules/Data.lua | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/Modules/Data.lua b/src/Modules/Data.lua
+index 6da6492fe..2df802184 100644
+--- a/src/Modules/Data.lua
++++ b/src/Modules/Data.lua
+@@ -165,11 +165,11 @@ data.powerStatList = {
+ 	{ stat="ProjectileAvoidChance", label="Projectile avoid chance" },
+ 	{ stat="TotalEHP", label="Effective Hit Pool", requiresEHP=true },
+ 	{ stat="SecondMinimalMaximumHitTaken", label="Eff. Maximum Hit Taken", requiresEHP=true },
+-	{ stat="PhysicalMaximumHitTaken", label="Physical Max Hit" },
+-	{ stat="LightningMaximumHitTaken", label="Lightning Max Hit" },
+-	{ stat="ColdMaximumHitTaken", label="Cold Max Hit" },
+-	{ stat="FireMaximumHitTaken", label="Fire Max Hit" },
+-	{ stat="ChaosMaximumHitTaken", label="Chaos Max Hit" },
++	{ stat="PhysicalMaximumHitTaken", label="Physical Max Hit", requiresEHP=true },
++	{ stat="LightningMaximumHitTaken", label="Lightning Max Hit", requiresEHP=true },
++	{ stat="ColdMaximumHitTaken", label="Cold Max Hit", requiresEHP=true },
++	{ stat="FireMaximumHitTaken", label="Fire Max Hit", requiresEHP=true },
++	{ stat="ChaosMaximumHitTaken", label="Chaos Max Hit", requiresEHP=true },
+ 	{ stat="PhysicalTakenHit", label="Taken Phys dmg", transform=function(value) return -value end, requiresEHP=true },
+ 	{ stat="LightningTakenHit", label="Taken Lightning dmg", transform=function(value) return -value end, requiresEHP=true },
+ 	{ stat="ColdTakenHit", label="Taken Cold dmg", transform=function(value) return -value end, requiresEHP=true },
+-- 
+2.55.0.windows.5
+

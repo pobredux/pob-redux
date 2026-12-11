@@ -120,6 +120,8 @@ jobs:
           workspaces: ". -> target"
           shared-key: pob-redux-${{ runner.arch }}
           cache-on-failure: true
+          # A tag cannot restore another tag's cache, so warm-caches.yml saves this one on main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Linux dependencies
         if: runner.os == 'Linux'

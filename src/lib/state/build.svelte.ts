@@ -42,7 +42,7 @@ export function readSnapshot(): StoredSnapshot | null {
   }
 }
 
-export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "optimise" | "compare" | "graph" | "import";
+export type ViewId = "overview" | "tree" | "skills" | "items" | "calcs" | "config" | "notes" | "party" | "tools" | "compare" | "graph" | "import";
 
 /** Views that work with no build open. */
 export const BUILDLESS_VIEWS: readonly ViewId[] = ["import", "graph"];
@@ -60,10 +60,11 @@ class BuildStore {
   skills = $state<Skills | null>(null);
   specs = $state<SpecInfo[]>([]);
   classes = $state<ClassInfo[]>([]);
+  private classesTree: string | null = null;
   /** PoE1's alternate ascendancies; empty on PoE2. */
   secondaryAscendancies = $state<{ id: number; name: string }[]>([]);
   /** Engine metadata (PoB version, tree versions); fetched once. */
-  meta = $state<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string } | null>(null);
+  meta = $state<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string; previewTreeVersions: string[] } | null>(null);
   view = $state<ViewId>("overview");
   busy = $state(0);
   error = $state<string | null>(null);
@@ -260,14 +261,15 @@ class BuildStore {
     this.specs = specs.specs;
     this.rev = info.rev;
     if (IS_MAIN_WINDOW) this.schedulePresync();
-    if (this.classes.length === 0) {
+    if (this.classes.length === 0 || this.classesTree !== tree.treeVersion) {
       const list = await engine.listClasses();
       this.classes = list.classes;
       this.secondaryAscendancies = list.secondaryAscendancies ?? [];
+      this.classesTree = tree.treeVersion;
     }
     if (!this.meta) {
       const v = await engine.version();
-      this.meta = { pobVersion: v.pobVersion, treeVersions: v.treeVersions, latestTreeVersion: v.latestTreeVersion };
+      this.meta = { pobVersion: v.pobVersion, treeVersions: v.treeVersions, latestTreeVersion: v.latestTreeVersion, previewTreeVersions: v.previewTreeVersions ?? [] };
     }
   }
 
@@ -341,6 +343,7 @@ class BuildStore {
     this.skills = null;
     this.specs = [];
     this.classes = [];
+    this.classesTree = null;
     this.secondaryAscendancies = [];
     this.meta = null;
     this.error = null;
@@ -478,8 +481,12 @@ class BuildStore {
   importTreeUrl(url: string) {
     return this.run(() => engine.importTreeUrl(url));
   }
-  convertTree(all = false) {
-    return this.run(() => engine.convertTree({ all }));
+  convertTree(all = false, version?: string, replace = false) {
+    return this.run(() => engine.convertTree({ all, version, replace }));
+  }
+
+  classesOf(version: string) {
+    return engine.listClasses(version).then((r) => r.classes);
   }
 
   undo() {

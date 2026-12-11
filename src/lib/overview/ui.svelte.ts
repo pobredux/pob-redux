@@ -6,6 +6,7 @@ import { calcBreakdownKey, type StatBreakdownRef } from "$lib/calc-breakdown";
 import { build } from "$lib/state/build.svelte";
 import { stripPobText } from "$lib/pobtext";
 import { statLabel } from "$lib/pob-labels";
+import { MINION } from "./stats";
 
 export class OverviewUi {
   tip = $state<{ tt: Tooltip; x: number; y: number } | null>(null);
@@ -18,7 +19,9 @@ export class OverviewUi {
   readonly labels = $derived.by(() => {
     const out = new Map<string, string>();
     for (const r of build.sidebar?.rows ?? []) {
-      if (r.stat && r.hasBreakdown && r.actor !== "minion" && !out.has(r.stat)) out.set(r.stat, statLabel(stripPobText(r.lhs ?? "").replace(/:\s*$/, "")));
+      if (!r.stat || !r.hasBreakdown) continue;
+      const key = r.actor === "minion" ? MINION + r.stat : r.stat;
+      if (!out.has(key)) out.set(key, statLabel(stripPobText(r.lhs ?? "").replace(/:\s*$/, "")));
     }
     return out;
   });
@@ -73,7 +76,7 @@ export class OverviewUi {
   }
 
   private ref(stat: string): StatBreakdownRef {
-    return { stat, actor: "player" };
+    return stat.startsWith(MINION) ? { stat: stat.slice(MINION.length), actor: "minion" } : { stat, actor: "player" };
   }
 }
 

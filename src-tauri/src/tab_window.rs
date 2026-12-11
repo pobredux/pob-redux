@@ -7,7 +7,7 @@ use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 pub const PREFIX: &str = "tab-";
 
 /// Every tab but Builds: opening a build there changes every window.
-const VIEWS: [&str; 10] = ["overview", "tree", "skills", "items", "calcs", "config", "notes", "party", "optimise", "compare"];
+const VIEWS: [&str; 10] = ["overview", "tree", "skills", "items", "calcs", "config", "notes", "party", "tools", "compare"];
 const MIN: (f64, f64) = (480.0, 360.0);
 const DEFAULT: (f64, f64) = (1100.0, 760.0);
 const SIDEBAR: &str = "sidebar";

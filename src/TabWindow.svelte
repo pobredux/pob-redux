@@ -9,6 +9,7 @@
   import PageHost from "$lib/components/PageHost.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import ConfirmModal from "$lib/components/ConfirmModal.svelte";
+  import RegexDialogHost from "$lib/components/RegexDialogHost.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
@@ -184,6 +185,7 @@
     <div class="strip ok">{build.notice}</div>
   {/if}
   <ConfirmModal />
+  <RegexDialogHost />
   <Tooltip />
 </div>
 

@@ -3,7 +3,7 @@ import type { ViewId } from "$lib/state/build.svelte";
 export type PageView = Exclude<ViewId, "import" | "graph">; // fork: the Graph view keeps its own window state, not a layout page
 /** `view.<view>` for a whole view, or `<owner>.<section>` for one section of it. */
 export type ModuleId = string;
-export type Owner = "overview" | "calcs" | "config" | "optimise" | "sidebar";
+export type Owner = "overview" | "calcs" | "config" | "optimise" | "tools" | "sidebar";
 export type Stack = { stack: ModuleId[]; active: number };
 export type Split = { split: "row" | "column"; sizes: number[]; children: Node[] };
 export type Node = Stack | Split;
@@ -12,7 +12,7 @@ export type Layout = { version: 1; pages: Page[]; torn: string[] };
 export type Path = number[];
 export type Zone = "center" | "left" | "right" | "top" | "bottom";
 
-export const PAGE_VIEWS: PageView[] = ["overview", "tree", "skills", "items", "calcs", "config", "notes", "party", "optimise", "compare"];
+export const PAGE_VIEWS: PageView[] = ["overview", "tree", "skills", "items", "calcs", "config", "notes", "party", "tools", "compare"];
 
 const MIN_WIDTH: Record<PageView, number> = {
   overview: 420,
@@ -23,22 +23,28 @@ const MIN_WIDTH: Record<PageView, number> = {
   config: 400,
   notes: 320,
   party: 480,
-  optimise: 760,
+  tools: 760,
   compare: 560,
 };
 const MIN_HEIGHT = 240;
 
-export const OVERVIEW_SECTIONS = ["hero", "gear", "skills", "health", "defences", "passives"] as const;
+export const OVERVIEW_SECTIONS = ["hero", "gear", "skills", "health", "defences", "passives", "regex"] as const;
 export const OPTIMISE_SECTIONS = ["review", "gear", "skills", "tree"] as const;
+export const TOOLS_SECTIONS = ["optimise", "regex"] as const;
 export const SIDEBAR_SECTIONS = ["minion", "offence", "skill", "attributes", "resources", "mitigation", "resistances", "misc", "fulldps", "warnings", "notcounted"] as const;
 export const SIDEBAR_PANEL: ModuleId = "sidebar.panel";
 
-const OWNER: Record<Owner, PageView | null> = { overview: "overview", calcs: "calcs", config: "config", optimise: "optimise", sidebar: null };
-const FIXED: Partial<Record<Owner, readonly string[]>> = { overview: OVERVIEW_SECTIONS, optimise: OPTIMISE_SECTIONS, sidebar: [...SIDEBAR_SECTIONS, "panel"] };
-const SECTION_MIN: Record<Owner, number> = { overview: 300, calcs: 340, config: 380, optimise: 380, sidebar: 240 };
-const MIN_BY_ID: Record<string, number> = { "overview.hero": 420, "overview.gear": 340, "calcs.controls": 420, "config.controls": 400, "sidebar.panel": 260 };
+const OWNER: Record<Owner, PageView | null> = { overview: "overview", calcs: "calcs", config: "config", optimise: "tools", tools: "tools", sidebar: null };
+const FIXED: Partial<Record<Owner, readonly string[]>> = { overview: OVERVIEW_SECTIONS, optimise: OPTIMISE_SECTIONS, tools: TOOLS_SECTIONS, sidebar: [...SIDEBAR_SECTIONS, "panel"] };
+const SECTION_MIN: Record<Owner, number> = { overview: 300, calcs: 340, config: 380, optimise: 380, tools: 560, sidebar: 240 };
+const MIN_BY_ID: Record<string, number> = { "overview.hero": 420, "overview.gear": 340, "calcs.controls": 420, "config.controls": 400, "sidebar.panel": 260, "tools.optimise": 760 };
 
 export const moduleOf = (view: PageView): ModuleId => `view.${view}`;
+
+/** Older saved layouts and settings name the Tools tab "optimise". */
+export function renamedView<T>(v: T): T | "tools" {
+  return v === "optimise" ? "tools" : v;
+}
 export const isStack = (node: Node): node is Stack => "stack" in node;
 
 export function parseId(id: ModuleId): { owner: Owner | "view"; section: string } {
@@ -127,7 +133,7 @@ function parseNode(raw: unknown, seen: Set<ModuleId>): Node | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (Array.isArray(r.stack)) {
-    const stack = r.stack.filter((id): id is ModuleId => isModule(id) && !seen.has(id));
+    const stack = r.stack.map((id) => (id === "view.optimise" ? moduleOf("tools") : id)).filter((id): id is ModuleId => isModule(id) && !seen.has(id));
     for (const id of stack) seen.add(id);
     return { stack, active: typeof r.active === "number" ? r.active : 0 };
   }
@@ -162,7 +168,7 @@ export function parseLayout(text: string | null): Layout {
     const root = parseNode((p as Record<string, unknown>).root, new Set());
     if (!root) continue;
     const title = (p as Record<string, unknown>).title;
-    const preset = (p as Record<string, unknown>).preset;
+    const preset = renamedView((p as Record<string, unknown>).preset);
     pages.push({
       id,
       ...(typeof title === "string" && title.trim() ? { title: title.trim().slice(0, 40) } : {}),

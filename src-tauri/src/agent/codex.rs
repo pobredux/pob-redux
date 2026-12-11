@@ -65,6 +65,7 @@ pub(crate) async fn auth(launch: &Launch, status: &mut AgentStatus) {
         Ok(v) => {
             let account = &v["account"];
             status.signed_in = Some(!account.is_null() || !v["requiresOpenaiAuth"].as_bool().unwrap_or(true));
+            status.api_key = account["type"].as_str() == Some("apiKey");
             status.account = match account["type"].as_str() {
                 Some("chatgpt") => Some(match account["planType"].as_str().filter(|p| !p.is_empty() && *p != "unknown") {
                     Some(plan) => format!("ChatGPT {}{}", plan[..1].to_uppercase(), &plan[1..]),

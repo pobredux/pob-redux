@@ -1,5 +1,15 @@
 import { untrack } from "svelte";
-import { engine, type BuildSummary, type ItemInfo, type SanityCheck, type SanityFinding, type SlotInfo } from "$lib/engine.svelte";
+import {
+  engine,
+  type BuildSummary,
+  type ItemInfo,
+  type OverviewColumnId,
+  type OverviewColumns,
+  type OverviewStatEntry,
+  type SanityCheck,
+  type SanityFinding,
+  type SlotInfo,
+} from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { game } from "$lib/state/game.svelte";
 import { loadTree, warmTreeArt } from "$lib/tree/load";
@@ -18,7 +28,10 @@ const FIELDS = [
   "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken",
   "Armour", "Evasion", "MeleeEvadeChance", "EffectiveBlockChance", "EffectiveSpellBlockChance", "EffectiveSpellSuppressionChance",
   "LifeRegenRecovery", "ManaRegenRecovery", "EnergyShieldRegenRecovery", "EffectiveMovementSpeedMod",
+  "Rage", "MaximumRage", "Darkness", "Ward",
+  "Minion.CombinedDPS", "Minion.TotalDPS", "Minion.Speed", "Minion.CritChance", "Minion.CritMultiplier", "Minion.HitChance",
 ];
+const MINION_DPS = ["Minion.CombinedDPS", "Minion.TotalDPS"] as const;
 
 export const fmt = (v: number, digits = 0) => formatNumber(v, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 
@@ -28,6 +41,11 @@ const ORDER: Record<string, number> = { active: 0, trigger: 1, meta: 2, persiste
 
 class OverviewData {
   stats = $state<Record<string, number>>({});
+  columns = $state<OverviewColumns | null>(null);
+  minion = $state(false);
+  catalog = $state<Map<string, OverviewStatEntry>>(new Map());
+  private catalogFor = "";
+  private statsKey = "";
   summary = $state<BuildSummary | null>(null);
   sanity = $state<SanityCheck | null>(null);
   slots = $state<SlotInfo[]>([]);
@@ -60,7 +78,8 @@ class OverviewData {
   readonly weakest = $derived(this.hits.reduce((lo, h) => (h.value > 0 && (lo === null || h.value < lo.value) ? h : lo), null as (typeof this.hits)[number] | null));
 
   readonly headline = $derived.by(() => {
-    for (const [k, label] of [...HEADLINE_DPS.map((k) => [k, m.ov_dps()] as const), ["TotalDotDPS", m.ov_dot_dps()], ["AverageDamage", m.ov_average_damage()], ["AverageHit", m.ov_average_hit()]] as const) {
+    const dps = [...HEADLINE_DPS, ...MINION_DPS].map((k) => [k, m.ov_dps()] as const);
+    for (const [k, label] of [...dps, ["TotalDotDPS", m.ov_dot_dps()], ["AverageDamage", m.ov_average_damage()], ["AverageHit", m.ov_average_hit()]] as const) {
       if (this.n(k) > 0) return { key: k as string | null, value: this.n(k), label };
     }
     return { key: null, value: 0, label: m.ov_dps() };
@@ -145,6 +164,28 @@ class OverviewData {
     }
   }
 
+  setColumns(patch: Partial<Record<OverviewColumnId, string[] | "default">>) {
+    return build.run(async () => {
+      this.columns = (await engine.setOverviewStats(patch)).columns;
+      if (this.statsKey) {
+        this.loaded.stats = undefined;
+        this.load("stats", this.statsKey);
+      }
+    });
+  }
+
+  private loadCatalog() {
+    const key = game.current;
+    if (this.catalogFor === key) return;
+    this.catalogFor = key;
+    engine
+      .overviewStatCatalog()
+      .then((r) => {
+        if (this.catalogFor === key) this.catalog = new Map(r.stats.map((e) => [e.key, e]));
+      })
+      .catch(() => (this.catalogFor = ""));
+  }
+
   ignore(f: SanityFinding) {
     return build.run(async () => {
       this.sanity = await engine.ignoreFinding(f.id, f.severity);
@@ -163,10 +204,15 @@ class OverviewData {
     const seq = (this.seq[part] = (this.seq[part] ?? 0) + 1);
     const current = () => this.seq[part] === seq;
     if (part === "stats") {
+      this.statsKey = key;
+      this.loadCatalog();
       engine
-        .getStats(FIELDS)
+        .getOverviewStats(FIELDS)
         .then((st) => {
-          if (current()) this.stats = Object.fromEntries(Object.entries(st.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+          if (!current()) return;
+          this.stats = Object.fromEntries(Object.entries(st.stats).filter(([, v]) => typeof v === "number")) as Record<string, number>;
+          this.columns = st.columns;
+          this.minion = st.minion;
         })
         .catch(() => (this.loaded[part] = undefined));
     } else if (part === "gear") {

@@ -144,7 +144,7 @@ export function readTextFile(path: string): Promise<string> {
   return invoke<string>("read_text_file", { path });
 }
 
-/** current: the open loadout; each: one file per loadout; levelling: one file with level ranges. */
+/** current: what is open; each: one file per row; levelling: one file, a level range per row. */
 export type PlannerMode = "current" | "each" | "levelling";
 
 export interface GameBuildExport {
@@ -153,6 +153,41 @@ export interface GameBuildExport {
   passives: number;
   skills: number;
   gear: number;
+}
+
+export interface GameBuildExportResult {
+  files: GameBuildExport[];
+  unknownGems: string[];
+  droppedRows: string[];
+}
+
+export interface PlannerSetRef {
+  id: number;
+  title: string;
+}
+
+export interface PlannerRow {
+  name: string;
+  tree: PlannerSetRef;
+  items: PlannerSetRef;
+  skills: PlannerSetRef;
+}
+
+export interface PlannerSet extends PlannerSetRef {
+  version?: string;
+  unknownGems?: string[];
+}
+
+export interface PlannerVariants {
+  trees: PlannerSet[];
+  itemSets: PlannerSet[];
+  skillSets: PlannerSet[];
+  rows: PlannerRow[];
+  open: { tree: number; items: number; skills: number };
+}
+
+export function trashPlannerFiles(dir: string, paths: string[]): Promise<number> {
+  return invoke<number>("trash_planner_files", { dir, paths });
 }
 
 export function writeTextFile(path: string, contents: string): Promise<void> {
@@ -300,6 +335,7 @@ export interface GpuStatus {
   active: boolean;
   forced: boolean;
   trial: boolean;
+  auto_trial: boolean;
   restart: boolean;
   wayland: boolean;
 }
@@ -1341,6 +1377,17 @@ export interface SanityFinding {
   ignored: boolean;
 }
 
+export type OverviewColumnId = "offence" | "resources" | "resists" | "defences";
+export type OverviewColumns = Record<OverviewColumnId, string[] | null>;
+export interface OverviewStatEntry {
+  key: string;
+  label: string;
+  fmt: string;
+  pc: boolean;
+  mod: boolean;
+  minion: boolean;
+}
+
 export interface SanityCheck {
   findings: SanityFinding[];
   high: number;
@@ -1945,6 +1992,7 @@ export interface GameBuildImportResult {
   gearItems: number;
   gearHints: number;
   warnings: string[];
+  loadouts: number;
 }
 
 export interface AnointInfo {
@@ -2348,6 +2396,7 @@ export const engine = {
       pobVersion: string;
       treeVersions: string[];
       latestTreeVersion: string;
+      previewTreeVersions?: string[];
       userPath: string;
       buildPath: string;
     }>("version"),
@@ -2375,9 +2424,14 @@ export const engine = {
     call<{ sections: BreakdownSection[]; rev: number }>("calc_cell_breakdown", ref),
   configVisibility: () => call<{ visibility: Record<string, boolean>; rev: number }>("config_visibility"),
   getStats: (fields?: string[]) => call<{ stats: Record<string, number | string | boolean>; rev: number }>("get_stats", fields ? { fields } : undefined),
+  getOverviewStats: (fields: string[]) =>
+    call<{ columns: OverviewColumns; stats: Record<string, number | string | boolean | null>; minion: boolean }>("get_overview_stats", { fields }),
+  setOverviewStats: (columns: Partial<Record<OverviewColumnId, string[] | "default">>) => call<{ columns: OverviewColumns }>("set_overview_stats", { columns }),
+  overviewStatCatalog: () => call<{ stats: OverviewStatEntry[] }>("overview_stat_catalog"),
   setLevel: (level: number) => call<BuildInfo>("set_level", { level }),
   setLevelAuto: (auto: boolean) => call<BuildInfo>("set_level_auto", { auto }),
-  listClasses: () => call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes"),
+  listClasses: (version?: string) =>
+    call<{ classes: ClassInfo[]; secondaryAscendancies: { id: number; name: string }[] }>("list_classes", version ? { version } : undefined),
   selectClass: (classId?: number, ascendClassId?: number, secondaryAscendClassId?: number) =>
     call<BuildInfo>("select_class", { classId, ascendClassId, secondaryAscendClassId }),
   getTreeState: () => call<TreeState>("get_tree_state"),
@@ -2430,7 +2484,7 @@ export const engine = {
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
-  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
+  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),
@@ -2581,8 +2635,10 @@ export const engine = {
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
   rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
-  exportGameBuild: (p?: { mode?: PlannerMode; author?: string; link?: string; description?: string }) =>
-    call<{ files: GameBuildExport[] }>("export_game_build", p ?? {}),
+  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
+    call<GameBuildExportResult>("export_game_build", p ?? {}),
+  plannerVariants: () => call<PlannerVariants>("planner_variants"),
+  importGameBuilds: (files: { json: string; name: string }[], name?: string) => call<GameBuildImportResult>("import_game_builds", { files, name }),
   getParty: () => call<PartyState>("get_party"),
   setPartyText: (kind: PartyKind, text: string) => call<PartyState>("set_party_text", { kind, text }),
   partyImport: (p: { code?: string; xml?: string; append?: boolean; only?: string }) => call<PartyState>("party_import", p),

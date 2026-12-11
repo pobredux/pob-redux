@@ -11,6 +11,7 @@
   import OvHealth from "./OvHealth.svelte";
   import OvDefences from "./OvDefences.svelte";
   import OvPassives from "./OvPassives.svelte";
+  import OvRegex from "./OvRegex.svelte";
 
   let { section }: { section: string } = $props();
 
@@ -32,7 +33,7 @@
 
 {#if build.info}
   <div class="sec scroll-hint" {@attach scrollHint}>
-    {#if kind === "hero"}<OvHero />{:else if kind === "gear"}<OvGear />{:else if kind === "skills"}<OvSkills />{:else if kind === "health"}<OvHealth />{:else if kind === "defences"}<OvDefences />{:else if kind === "passives"}<OvPassives />{/if}
+    {#if kind === "hero"}<OvHero />{:else if kind === "gear"}<OvGear />{:else if kind === "skills"}<OvSkills />{:else if kind === "health"}<OvHealth />{:else if kind === "defences"}<OvDefences />{:else if kind === "passives"}<OvPassives />{:else if kind === "regex"}<OvRegex />{/if}
   </div>
   <OverviewPopups {ui} />
 {/if}

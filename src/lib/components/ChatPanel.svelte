@@ -86,6 +86,7 @@
   $effect(() => {
     void chat.turns;
     void chat.busy;
+    void handsfree.readError;
     if (stuck && scroller) scroller.scrollTop = scroller.scrollHeight;
   });
 
@@ -527,6 +528,14 @@
               <button class="btn sm ghost" onclick={() => chat.retryLast()} disabled={chat.busy}>{m.chat_try_again()}</button>
               <button class="btn sm ghost" onclick={copyDetails} title={m.chat_copy_details_error_title()}>{detailsCopied ? m.common_copied() : m.chat_copy_details()}</button>
               <button class="btn sm ghost" onclick={() => chat.revealLog().catch((e) => (chat.error = String(e)))} title={m.chat_open_log_title()}>{m.chat_open_log()}</button>
+            </div>
+          </div>
+        {/if}
+        {#if handsfree.readError}
+          <div class="failed">
+            <div class="terr">{m.chat_read_aloud_failed({ error: handsfree.readError })}</div>
+            <div class="failacts">
+              <button class="btn sm ghost" onclick={() => (handsfree.readError = null)}>{m.common_close()}</button>
             </div>
           </div>
         {/if}

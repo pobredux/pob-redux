@@ -19,11 +19,23 @@
   let level = $state(isNew ? (appOptions.values?.defaultCharLevel ?? 1) : (info?.level ?? 1));
   let auto = $state(isNew ? false : (info?.levelAuto ?? false));
   let busy = $state(false);
+  let fromPreview = $state(false);
+  let latestClasses = $state<ClassInfo[] | null>(null);
+  let previewClasses = $state<ClassInfo[]>([]);
 
-  const version = $derived(build.tree?.treeVersion ?? "");
-  const cls = $derived(classId == null ? null : (build.classes.find((c) => c.id === classId) ?? null));
+  const latest = untrack(() => (isNew ? (build.meta?.latestTreeVersion ?? null) : null));
+  const preview = untrack(() => (isNew ? (build.meta?.previewTreeVersions.at(-1) ?? null) : null));
+  if (latest) build.classesOf(latest).then((c) => (latestClasses = c)).catch(() => {});
+  if (preview) build.classesOf(preview).then((c) => (previewClasses = c)).catch(() => {});
+
+  const version = $derived(latest && latestClasses ? latest : (build.tree?.treeVersion ?? ""));
+  const classList = $derived(latestClasses ?? build.classes);
+  const extraClasses = $derived(previewClasses.filter((p) => !classList.some((c) => c.name === p.name)));
+  const classCount = $derived(classList.length + extraClasses.length);
+  const artVersion = $derived(fromPreview && preview ? preview : version);
+  const cls = $derived(classId == null ? null : ((fromPreview ? extraClasses : classList).find((c) => c.id === classId) ?? null));
   const asc = $derived(cls?.ascendancies.find((a) => a.id === ascId) ?? null);
-  const classNames = $derived(build.classes.map((c) => c.name));
+  const classNames = $derived(classList.map((c) => c.name));
   const gameName = $derived(GAME_LABEL[game.current]);
 
   const canSubmit = $derived(
@@ -81,9 +93,10 @@
       .join(" / "),
   );
 
-  function pickClass(id: number) {
-    if (id === classId) return;
+  function pickClass(id: number, isPreview = false) {
+    if (id === classId && isPreview === fromPreview) return;
     classId = id;
+    fromPreview = isPreview;
     ascId = 0;
   }
 
@@ -94,7 +107,12 @@
       if (mode === "new") {
         const created = await build.newBuild(undefined, folder ?? undefined, false);
         if (!created) return;
-        if (classId !== created.classId || ascId !== created.ascendClassId) {
+        if (fromPreview && preview && cls) {
+          await build.convertTree(false, preview, true);
+          const target = build.classes.find((c) => c.name === cls.name);
+          const targetAsc = target?.ascendancies.find((a) => a.name === asc?.name);
+          if (target) await build.selectClass(target.id, targetAsc?.id ?? 0);
+        } else if (classId !== created.classId || ascId !== created.ascendClassId) {
           await build.selectClass(classId, ascId);
         }
         if (secondaryId !== (created.secondaryAscendClassId ?? 0)) {
@@ -147,7 +165,7 @@
     <div class="hero scope-dark" style:--hero-accent={accentSolid}>
       <div class="hero-media">
         {#if cls}
-          <ClassBackdrop {version} mode="hero" className={cls.name} ascendancy={asc?.name ?? null} />
+          <ClassBackdrop version={artVersion} mode="hero" className={cls.name} ascendancy={asc?.name ?? null} />
         {:else if classNames.length}
           <ClassBackdrop {version} mode="montage" montage={classNames} />
         {/if}
@@ -159,6 +177,10 @@
           {#if cls}
             <span class="sep">·</span>
             <span>{gameLocale.className(cls.name)}</span>
+          {/if}
+          {#if cls && fromPreview && preview}
+            <span class="sep">·</span>
+            <span>{m.char_preview({ version: preview.replace("_", ".") })}</span>
           {/if}
         </div>
         <div class="hero-title">{asc ? gameLocale.className(asc.name) : cls ? gameLocale.className(cls.name) : m.char_choose_class()}</div>
@@ -186,27 +208,36 @@
             <span class="stitle">{m.char_class()}</span>
             {#if attrFocusLabel}<span class="dim xs">{attrFocusLabel}</span>{/if}
           </div>
-          <div class="cls-grid" style:--cols={Math.max(1, build.classes.length)}>
-            {#each build.classes as c (c.id)}
-              {@const attrs = primaryAttrs(c)}
-              {@const selected = c.id === classId}
-              <button class="art-card cls-card scope-dark" class:on={selected} type="button" disabled={busy} onclick={() => pickClass(c.id)}>
-                <div class="card-media">
-                  <ClassBackdrop {version} mode="class" className={c.name} />
-                </div>
-                <div class="card-scrim" aria-hidden="true"></div>
-                {#if selected}
-                  <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
+          {#snippet classCard(c: ClassInfo, previewOf: string | null)}
+            {@const attrs = primaryAttrs(c)}
+            {@const selected = c.id === classId && fromPreview === !!previewOf}
+            <button class="art-card cls-card scope-dark" class:on={selected} type="button" disabled={busy} onclick={() => pickClass(c.id, !!previewOf)}>
+              <div class="card-media">
+                <ClassBackdrop version={previewOf ?? version} mode="class" className={c.name} />
+              </div>
+              <div class="card-scrim" aria-hidden="true"></div>
+              {#if previewOf}
+                <span class="tag">{m.char_preview({ version: previewOf.replace("_", ".") })}</span>
+              {/if}
+              {#if selected}
+                <span class="check" aria-hidden="true"><Icon name="check" size={10} /></span>
+              {/if}
+              <div class="card-foot">
+                <span class="cname">{gameLocale.className(c.name)}</span>
+                {#if attrs.length}
+                  <span class="dots" aria-hidden="true">
+                    {#each attrs as a (a)}<span class="dot {a}"></span>{/each}
+                  </span>
                 {/if}
-                <div class="card-foot">
-                  <span class="cname">{gameLocale.className(c.name)}</span>
-                  {#if attrs.length}
-                    <span class="dots" aria-hidden="true">
-                      {#each attrs as a (a)}<span class="dot {a}"></span>{/each}
-                    </span>
-                  {/if}
-                </div>
-              </button>
+              </div>
+            </button>
+          {/snippet}
+          <div class="cls-grid" class:two={classCount > 8} style:--cols={Math.max(1, classCount > 8 ? Math.ceil(classCount / 2) : classCount)}>
+            {#each classList as c (c.id)}
+              {@render classCard(c, null)}
+            {/each}
+            {#each extraClasses as c (c.id)}
+              {@render classCard(c, preview)}
             {/each}
           </div>
         </div>
@@ -250,7 +281,7 @@
                 }}
               >
                 <div class="card-media">
-                  <ClassBackdrop {version} mode="ascendancy" className={cls.name} ascendancy={a.name} />
+                  <ClassBackdrop version={artVersion} mode="ascendancy" className={cls.name} ascendancy={a.name} />
                 </div>
                 <div class="card-scrim" aria-hidden="true"></div>
                 {#if selected}
@@ -297,8 +328,9 @@
           <span class="dim xs">{m.sidebar_level()}</span>
           <input class="input num lvl" type="number" min="1" max="100" bind:value={level} disabled={auto || busy} />
           <button
-            class="btn sm ghost auto"
+            class="btn sm auto"
             class:on={auto}
+            aria-pressed={auto}
             type="button"
             disabled={busy}
             title={auto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
@@ -535,6 +567,9 @@
   .cls-card {
     height: 116px;
   }
+  .cls-grid.two .cls-card {
+    height: 92px;
+  }
   .asc-card {
     height: 132px;
   }
@@ -595,6 +630,20 @@
   .art-card.on .cname,
   .art-card.on .aname {
     color: var(--fg-0);
+  }
+  .tag {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 2;
+    padding: 1px 5px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    background: rgb(8 8 11 / 0.72);
+    color: var(--fg-1);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    white-space: nowrap;
   }
   .dots {
     display: inline-flex;
@@ -688,12 +737,6 @@
   .auto {
     font-family: var(--font-ui);
     font-size: var(--fs-xs);
-    border: 1px solid var(--line-1);
-  }
-  .auto.on {
-    color: var(--ok);
-    border-color: var(--ok);
-    background: transparent;
   }
   .act {
     min-width: 84px;

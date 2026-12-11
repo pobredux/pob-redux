@@ -762,8 +762,10 @@ fn compare_power(sequential: &Value, parallel: &Value) -> (usize, Vec<Value>) {
     ) else {
         return (0, samples);
     };
+    let unscored = |v: &Value| ["s", "o", "d", "p"].iter().all(|k| v.get(*k).and_then(|x| x.as_f64()).is_none());
     for (id, va) in a {
         match b.get(id) {
+            None if unscored(va) => {}
             Some(vb) => {
                 for k in ["s", "o", "d", "p"] {
                     let x = va.get(k).and_then(|v| v.as_f64());
@@ -791,7 +793,7 @@ fn compare_power(sequential: &Value, parallel: &Value) -> (usize, Vec<Value>) {
         }
     }
     for (id, vb) in b {
-        if !a.contains_key(id) {
+        if !a.contains_key(id) && !unscored(vb) {
             mismatches += 1;
             if samples.len() < 8 {
                 samples.push(json!({ "id": id, "seq": Value::Null, "pool": vb }));

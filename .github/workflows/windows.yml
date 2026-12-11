@@ -95,6 +95,8 @@ jobs:
           # A new runner image can move MSVC, and a cached CMake config keeps the old compiler path.
           env-vars: ImageVersion
           cache-on-failure: true
+          # A tag cannot restore another tag's cache, so warm-caches.yml saves this one on main.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - run: bun install --frozen-lockfile
 

@@ -27,6 +27,8 @@ const TRY_LIMIT: f64 = 7.0;
 const READ_END_SILENCE: f64 = 1.5;
 const READ_LIMIT: f64 = 60.0;
 const SILENT_TRIES: usize = 3;
+const MAX_REJECTED: usize = 120;
+const TRIGGER_MEMORY: f64 = 1.0;
 
 enum Cmd {
     Stop,
@@ -47,7 +49,30 @@ struct Listener {
 pub struct WakeState {
     listener: Mutex<Option<Listener>>,
     captured: Arc<Mutex<Option<Vec<f32>>>>,
-    pending: Arc<Mutex<Option<Head>>>,
+    pending: Arc<Mutex<Option<Trained>>>,
+    fired: Arc<Mutex<Vec<Embedding>>>,
+}
+
+struct Trained {
+    head: Head,
+    samples: Samples,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Samples {
+    pos: Vec<Vec<f32>>,
+    best: Vec<Vec<f32>>,
+    neg: Vec<Vec<f32>>,
+    #[serde(default)]
+    rejected: Vec<Vec<f32>>,
+}
+
+fn embeddings(list: &[Vec<f32>]) -> Vec<Embedding> {
+    list.iter().filter_map(|v| Embedding::try_from(v.as_slice()).ok()).collect()
+}
+
+fn vectors(list: &[Embedding]) -> Vec<Vec<f32>> {
+    list.iter().map(|e| e.to_vec()).collect()
 }
 
 #[derive(Serialize, Deserialize)]
@@ -55,6 +80,36 @@ struct Profile {
     #[serde(flatten)]
     head: Head,
     created: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    samples: Option<Samples>,
+}
+
+impl Profile {
+    fn learn(&mut self, fired: &[Embedding]) -> bool {
+        let Some(s) = self.samples.as_mut() else { return false };
+        let mut rejected = s.rejected.clone();
+        rejected.extend(vectors(fired));
+        let excess = rejected.len().saturating_sub(MAX_REJECTED);
+        rejected.drain(..excess);
+        let mut neg = embeddings(&s.neg);
+        neg.extend(embeddings(&rejected));
+        let fit = fit_personal(&Head::generic(), &embeddings(&s.pos), &neg, &embeddings(&s.best));
+        if !fit.separated {
+            return false;
+        }
+        s.rejected = rejected;
+        self.head = fit.head;
+        true
+    }
+}
+
+fn save_profile(app: &AppHandle, profile: &Profile) -> Result<(), String> {
+    let path = profile_path(app)?;
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    }
+    let json = serde_json::to_string(profile).map_err(|e| e.to_string())?;
+    std::fs::write(&path, json).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 #[derive(Serialize)]
@@ -99,10 +154,10 @@ impl WakeState {
         }
         let (tx, rx) = mpsc::channel();
         let (ready_tx, ready) = mpsc::sync_channel(1);
-        let (app2, captured, pending) = (app.clone(), self.captured.clone(), self.pending.clone());
+        let (app2, captured, pending, fired) = (app.clone(), self.captured.clone(), self.pending.clone(), self.fired.clone());
         let join = std::thread::Builder::new()
             .name("wake-listen".into())
-            .spawn(move || listen(app2, rx, ready_tx, captured, pending))
+            .spawn(move || listen(app2, rx, ready_tx, captured, pending, fired))
             .map_err(|e| e.to_string())?;
         match ready.recv() {
             Ok(Ok(())) => {
@@ -164,15 +219,35 @@ pub fn wake_setup_next(state: State<'_, WakeState>) {
 
 #[tauri::command]
 pub fn wake_setup_save(app: AppHandle, state: State<'_, WakeState>) -> Result<(), String> {
-    let head = state.pending.lock().unwrap().take().ok_or("There is no finished setup to save.")?;
-    let path = profile_path(&app)?;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    }
+    let trained = state.pending.lock().unwrap().take().ok_or("There is no finished setup to save.")?;
     let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let json = serde_json::to_string(&Profile { head: head.clone(), created }).map_err(|e| e.to_string())?;
-    std::fs::write(&path, json).map_err(|e| format!("{}: {e}", path.display()))?;
-    state.send(Cmd::UseHead(Box::new(head)));
+    save_profile(&app, &Profile { head: trained.head.clone(), created, samples: Some(trained.samples) })?;
+    state.send(Cmd::UseHead(Box::new(trained.head)));
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn wake_reject(app: AppHandle, state: State<'_, WakeState>) -> Result<(), String> {
+    let fired = std::mem::take(&mut *state.fired.lock().unwrap());
+    if fired.is_empty() {
+        return Ok(());
+    }
+    let learned = tauri::async_runtime::spawn_blocking(move || -> Result<Option<Head>, String> {
+        let Some(mut profile) = load_profile(&app) else { return Ok(None) };
+        let before = profile.head.threshold;
+        let changed = profile.learn(&fired);
+        if changed {
+            save_profile(&app, &profile)?;
+        }
+        let kept = profile.samples.as_ref().map_or(0, |s| s.rejected.len());
+        log::info!("wake: learned a false wake-up ({} windows, {kept} kept), threshold {before:.3} -> {:.3}, changed: {changed}", fired.len(), profile.head.threshold);
+        Ok(changed.then_some(profile.head))
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    if let Some(head) = learned {
+        state.send(Cmd::UseHead(Box::new(head)));
+    }
     Ok(())
 }
 
@@ -301,7 +376,14 @@ enum Mode {
     Setup(Box<Setup>),
 }
 
-fn listen(app: AppHandle, cmds: mpsc::Receiver<Cmd>, ready: mpsc::SyncSender<Result<(), String>>, captured: Arc<Mutex<Option<Vec<f32>>>>, pending: Arc<Mutex<Option<Head>>>) {
+fn listen(
+    app: AppHandle,
+    cmds: mpsc::Receiver<Cmd>,
+    ready: mpsc::SyncSender<Result<(), String>>,
+    captured: Arc<Mutex<Option<Vec<f32>>>>,
+    pending: Arc<Mutex<Option<Trained>>>,
+    fired: Arc<Mutex<Vec<Embedding>>>,
+) {
     let (tx, rx) = mpsc::channel::<Vec<f32>>();
     let opened = match std::env::var("POB_REDUX_WAKE_WAV") {
         Ok(path) => play_file(&path, tx).map(|rate| (None, rate)),
@@ -330,6 +412,7 @@ fn listen(app: AppHandle, cmds: mpsc::Receiver<Cmd>, ready: mpsc::SyncSender<Res
     let (mut raw, mut ready16) = (Vec::<f32>::new(), Vec::<f32>::new());
     let mut ring: VecDeque<f32> = VecDeque::with_capacity(RATE * 2);
     let mut floor: VecDeque<f32> = VecDeque::with_capacity(32);
+    let mut recent: VecDeque<(f64, Embedding)> = VecDeque::with_capacity(16);
     let mut samples: u64 = 0;
     let mut mode = Mode::Listening;
 
@@ -421,8 +504,16 @@ fn listen(app: AppHandle, cmds: mpsc::Receiver<Cmd>, ready: mpsc::SyncSender<Res
                     if floor.len() > 30 {
                         floor.pop_front();
                     }
-                    let fired = active.update(e.as_ref().map(|e| active.prob(e)), now);
-                    if fired && !busy {
+                    if let Some(e) = e {
+                        recent.push_back((now, e));
+                    }
+                    while recent.front().is_some_and(|(t, _)| now - t > TRIGGER_MEMORY) {
+                        recent.pop_front();
+                    }
+                    let triggered = active.update(e.as_ref().map(|e| active.prob(e)), now);
+                    if triggered && !busy {
+                        let over: Vec<Embedding> = recent.iter().map(|(_, e)| *e).filter(|e| active.prob(e) > active.threshold).collect();
+                        *fired.lock().unwrap() = over;
                         let mut sorted: Vec<f32> = floor.iter().copied().collect();
                         sorted.sort_by(f32::total_cmp);
                         let threshold = (sorted[sorted.len() / 5] * 2.5).max(0.004);
@@ -499,7 +590,7 @@ fn listen(app: AppHandle, cmds: mpsc::Receiver<Cmd>, ready: mpsc::SyncSender<Res
 
 /// Advances the voice setup by one hop; false once it has finished.
 #[allow(clippy::too_many_arguments)]
-fn step_setup(app: &AppHandle, s: &mut Setup, now: f64, level: f32, e: Option<Embedding>, gp: Option<f32>, g_fire: bool, p_fire: bool, pending: &Mutex<Option<Head>>) -> bool {
+fn step_setup(app: &AppHandle, s: &mut Setup, now: f64, level: f32, e: Option<Embedding>, gp: Option<f32>, g_fire: bool, p_fire: bool, pending: &Mutex<Option<Trained>>) -> bool {
     let emit = |ev: SetupEvent| {
         let _ = app.emit("wake:setup", ev);
     };
@@ -563,7 +654,10 @@ fn step_setup(app: &AppHandle, s: &mut Setup, now: f64, level: f32, e: Option<Em
                         Ask::Wait { until: now + 1.3, next: attempt + 1 }
                     } else if s.test {
                         emit(SetupEvent::Done { generic: s.heard.0, personal: s.heard.1, tries: 3 });
-                        *pending.lock().unwrap() = s.fitted.clone();
+                        *pending.lock().unwrap() = s.fitted.clone().map(|head| Trained {
+                            head,
+                            samples: Samples { pos: vectors(&s.user_pos), best: vectors(&s.best_per_try), neg: vectors(&s.user_neg), rejected: vec![] },
+                        });
                         return false;
                     } else {
                         emit(SetupEvent::Read { needed: s.read_seconds });
@@ -605,4 +699,72 @@ fn step_setup(app: &AppHandle, s: &mut Setup, now: f64, level: f32, e: Option<Em
     };
     s.ask = next;
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// An embedding the head scores as `z` before the sigmoid.
+    fn scored(head: &Head, z: f32) -> Embedding {
+        let norm: f32 = head.weight.iter().map(|w| w * w).sum();
+        let mut e = [0f32; net::DIM];
+        for (x, w) in e.iter_mut().zip(&head.weight) {
+            *x = w * (z - head.bias) / norm;
+        }
+        e
+    }
+
+    #[test]
+    fn an_old_profile_keeps_its_threshold() {
+        let mut p = Profile { head: Head::generic(), created: 0, samples: None };
+        let before = p.head.threshold;
+        assert!(!p.learn(&[scored(&p.head, 9.0)]));
+        assert_eq!(p.head.threshold, before);
+    }
+
+    #[test]
+    fn a_failed_refit_preserves_the_rejected_samples_and_head() {
+        let bank = net::bank();
+        let pos: Vec<Embedding> = bank.iter().filter(|(y, _)| *y > 0.5).map(|(_, e)| *e).take(24).collect();
+        let neg: Vec<Embedding> = bank.iter().filter(|(y, _)| *y < 0.5).map(|(_, e)| *e).take(60).collect();
+        let best: Vec<Embedding> = pos.iter().step_by(3).copied().collect();
+        let fit = fit_personal(&Head::generic(), &pos, &neg, &best);
+        let rejected = vectors(&vec![neg[0]; MAX_REJECTED]);
+        let samples = Samples { pos: vectors(&pos), best: vectors(&best), neg: vectors(&neg), rejected: rejected.clone() };
+        let mut p = Profile { head: fit.head, created: 0, samples: Some(samples) };
+        let before = serde_json::to_string(&p).unwrap();
+        assert!(!p.learn(&pos));
+        assert_eq!(p.samples.as_ref().unwrap().rejected, rejected);
+        assert_eq!(serde_json::to_string(&p).unwrap(), before);
+    }
+
+    #[test]
+    fn learning_a_false_wake_up_keeps_the_users_wake_words() {
+        let bank = net::bank();
+        let pos: Vec<Embedding> = bank.iter().filter(|(y, _)| *y > 0.5).map(|(_, e)| *e).take(24).collect();
+        let neg: Vec<Embedding> = bank.iter().filter(|(y, _)| *y < 0.5).map(|(_, e)| *e).take(60).collect();
+        let best: Vec<Embedding> = pos.iter().step_by(3).copied().collect();
+        let fit = fit_personal(&Head::generic(), &pos, &neg, &best);
+        let samples = Samples { pos: vectors(&pos), best: vectors(&best), neg: vectors(&neg), rejected: vec![] };
+        let mut p = Profile { head: fit.head, created: 0, samples: Some(samples) };
+        // The other speech this head scores highest: the one most likely to wake it.
+        let others = bank.iter().filter(|(y, _)| *y < 0.5).map(|(_, e)| *e).skip(60);
+        let worst = others.max_by(|a, b| p.head.prob(a).total_cmp(&p.head.prob(b))).unwrap();
+        let before = p.head.prob(&worst);
+        assert!(p.learn(&[worst]));
+        assert!(p.head.prob(&worst) < before, "{} -> {}", before, p.head.prob(&worst));
+        assert!(p.head.prob(&worst) <= p.head.threshold);
+        assert!(best.iter().all(|e| p.head.prob(e) > p.head.threshold));
+        assert_eq!(p.samples.as_ref().unwrap().rejected.len(), 1);
+    }
+
+    #[test]
+    fn profiles_saved_before_samples_still_load() {
+        let old = r#"{"weight":[0.5],"bias":1.0,"threshold":0.8,"created":5}"#;
+        let p: Profile = serde_json::from_str(old).unwrap();
+        assert!(p.samples.is_none() && p.head.threshold == 0.8);
+        let json = serde_json::to_string(&p).unwrap();
+        assert!(!json.contains("samples"));
+    }
 }

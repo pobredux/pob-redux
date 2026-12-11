@@ -122,10 +122,7 @@
       <input class="input" placeholder={m.config_filter()} bind:value={filter} bind:this={filterEl} />
       {#if !filter}<Kbd keys="Mod+F" hint />{/if}
     </span>
-    <label class="chk small" title={m.config_relevant_only_title()}>
-      <input type="checkbox" bind:checked={data.relevantOnly} disabled={!data.visibility} />
-      {m.config_relevant_only()}
-    </label>
+    <button class="btn sm" class:on={data.relevantOnly} aria-pressed={data.relevantOnly} title={m.config_relevant_only_title()} disabled={!data.visibility} onclick={() => (data.relevantOnly = !data.relevantOnly)}>{m.config_relevant_only()}</button>
     <button class="btn sm ghost" onclick={toggleAll}>{allCollapsed ? m.config_expand_all() : m.config_collapse_all()}</button>
     <span class="dim small count">
       {#if data.visibility}
@@ -261,15 +258,5 @@
   }
   .small {
     font-size: var(--fs-xs);
-  }
-  input[type="checkbox"] {
-    accent-color: var(--fg-0);
-  }
-  .chk {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    color: var(--fg-1);
-    white-space: nowrap;
   }
 </style>

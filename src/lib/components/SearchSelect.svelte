@@ -4,8 +4,9 @@
   import { m } from "$lib/paraglide/messages";
   import Icon from "$lib/components/Icon.svelte";
 
-  let { value, options, label, disabled = false, onchange, onhover, aside, lead }: {
+  let { value, options, label, placeholder, disabled = false, onchange, onhover, aside, lead }: {
     value: string;
+    placeholder?: string;
     options: { value: string; label: string; color?: string; detail?: string; search?: string }[];
     label: string;
     disabled?: boolean;
@@ -119,7 +120,7 @@
   onkeydown={onTriggerKey}
 >
   {#if lead && current}{@render lead(current.value)}{/if}
-  <span class="text">{current?.label ?? ""}</span>
+  <span class="text" class:placeholder={!current}>{current?.label ?? placeholder ?? ""}</span>
 </button>
 {#if open}
   <div
@@ -188,6 +189,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--fs-xs);
+  }
+  .placeholder {
+    color: var(--fg-2);
   }
   .trigger.led,
   .opt.led {

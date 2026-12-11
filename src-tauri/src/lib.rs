@@ -34,7 +34,9 @@ mod layout;
 mod overlay_window;
 mod tab_window;
 mod threads;
+mod stretch;
 mod tts;
+mod voxcpm;
 mod voice;
 mod wake;
 mod web;
@@ -1039,6 +1041,23 @@ fn read_text_file(path: String) -> Result<String, String> {
     read_text_lossy(&path)
 }
 
+// The webview names the paths, so only .build files directly in `dir` may be recycled.
+#[tauri::command]
+fn trash_planner_files(dir: String, paths: Vec<String>) -> Result<usize, String> {
+    let Ok(dir) = std::fs::canonicalize(&dir) else { return Ok(0) };
+    let doomed: Vec<PathBuf> = paths
+        .iter()
+        .filter_map(|p| std::fs::canonicalize(p).ok())
+        .filter(|p| p.is_file() && p.parent() == Some(dir.as_path()))
+        .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("build")))
+        .collect();
+    if doomed.is_empty() {
+        return Ok(0);
+    }
+    trash::delete_all(&doomed).map_err(|e| e.to_string())?;
+    Ok(doomed.len())
+}
+
 #[tauri::command]
 fn write_text_file(path: String, contents: String) -> Result<(), String> {
     if let Some(parent) = Path::new(&path).parent() {
@@ -1425,6 +1444,7 @@ pub fn run() {
             app.manage(voice::VoiceState::new());
             app.manage(wake::WakeState::default());
             app.manage(tts::TtsState::default());
+            app.manage(voxcpm::VoxState::default());
             app.manage(ggg::GggState::default());
             app.manage(community::CommunityState::default());
             // POB_REDUX_MCP=<port> brings the MCP server up at launch (scripts, tests)
@@ -1479,6 +1499,7 @@ pub fn run() {
             list_game_builds,
             read_text_file,
             write_text_file,
+            trash_planner_files,
             fetch_build_code,
             lab_chain::lab_chain_build,
             lab_chain::lab_chain_score,
@@ -1520,6 +1541,7 @@ pub fn run() {
             ai::ai_base_set,
             ai::ai_models,
             ai::ai_warm_model,
+            ai::ai_unload_model,
             ai::ai_chat_stream,
             agent::agent_open,
             agent::agent_send,
@@ -1551,6 +1573,7 @@ pub fn run() {
             wake::wake_setup_save,
             wake::wake_profile_reset,
             wake::wake_transcribe,
+            wake::wake_reject,
             tts::tts_status,
             tts::tts_install,
             tts::tts_voice_install,
@@ -1558,6 +1581,11 @@ pub fn run() {
             tts::tts_speak,
             tts::tts_stop,
             tts::tts_speak_server,
+            voxcpm::voxcpm_status,
+            voxcpm::voxcpm_install,
+            voxcpm::voxcpm_cancel,
+            voxcpm::voxcpm_remove,
+            voxcpm::voxcpm_speak,
             trade::trade_window_open,
             assistant::assistant_window_open,
             assistant::assistant_window_close,
@@ -1610,6 +1638,7 @@ pub fn run() {
             }
             if let tauri::RunEvent::Exit = event {
                 app.state::<agent::AgentState>().shutdown();
+                voxcpm::shutdown(app);
                 if let Some(marker) = session_marker(app) {
                     let _ = std::fs::remove_file(marker);
                 }

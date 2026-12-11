@@ -46,7 +46,7 @@
   import SocketViewer from "$lib/components/SocketViewer.svelte";
   import TraderWindow from "$lib/components/TraderWindow.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
-  import ItemRegexDialog from "$lib/components/ItemRegexDialog.svelte";
+  import { regexes } from "$lib/state/regex.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -517,11 +517,10 @@
   }
 
   let slotMenu = $state<{ x: number; y: number; slot: string; unique?: number; rare?: number } | null>(null);
-  let regexTarget = $state<{ slot: string; slotTitle: string; itemId: number | null } | null>(null);
   function openRegex(slot: string) {
     const entry = characterSlots.find((s) => s.slot === slot);
     const equippedId = entry && entry.itemId !== 0 && items.some((it) => it.id === entry.itemId) ? entry.itemId : null;
-    regexTarget = { slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId };
+    regexes.openDialog({ slot, slotTitle: slotLabel(entry?.label ?? slot), itemId: equippedId });
   }
   function openSlotMenu(e: MouseEvent, slot: string) {
     hideTip();
@@ -983,10 +982,7 @@
     <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
     {#if statDiff !== null}
       <span class="vr"></span>
-      <label class="chk small" title={osKeys(m.items_stat_diff_title())}>
-        <input type="checkbox" checked={statDiff} onchange={(e) => setStatDiff((e.target as HTMLInputElement).checked)} />
-        {m.items_stat_diff()}
-      </label>
+      <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
     {/if}
   </div>
 
@@ -1358,15 +1354,6 @@
     <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
   {/if}
 
-  {#if regexTarget}
-    <ItemRegexDialog
-      slot={regexTarget.slot}
-      slotTitle={regexTarget.slotTitle}
-      itemId={regexTarget.itemId}
-      onclose={() => (regexTarget = null)}
-    />
-  {/if}
-
   {#if socketView}
     <SocketViewer nodeId={socketView.nodeId} anchor={socketView.anchor} />
   {/if}
@@ -1635,8 +1622,10 @@
   .tabs2 {
     display: inline-flex;
     flex-wrap: wrap;
-    gap: 2px;
     min-width: 0;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    overflow: hidden;
   }
   .panel-head.dbhead {
     height: auto;
@@ -1644,7 +1633,6 @@
     padding-block: 4px;
   }
   .t2 {
-    position: relative;
     appearance: none;
     border: 0;
     background: none;
@@ -1654,8 +1642,7 @@
     white-space: nowrap;
     flex-shrink: 0;
     cursor: var(--cursor-pointer, pointer);
-    padding: 3px 8px;
-    border-radius: 5px;
+    padding: 2px 10px;
     transition: background-color 120ms ease, color 120ms ease;
   }
   .t2:hover {
@@ -1665,17 +1652,6 @@
   .t2.on {
     color: var(--fg-0);
     background: var(--bg-active);
-  }
-  .t2.on::after {
-    content: "";
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: -3px;
-    width: 14px;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--focus);
   }
   .dbbar {
     display: flex;

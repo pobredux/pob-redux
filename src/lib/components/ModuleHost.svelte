@@ -6,6 +6,7 @@
   import SidebarModule from "$lib/sidebar/SidebarModule.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
   import OptimiseView from "$lib/views/OptimiseView.svelte";
+  import RegexTool from "$lib/tools/RegexTool.svelte";
   import type { OptimiseTab } from "$lib/state/optimise.svelte";
   import { isModule, parseId, SIDEBAR_PANEL, type ModuleId, type PageView } from "$lib/layout";
   import { moduleRegistry } from "$lib/modules.svelte";
@@ -33,6 +34,8 @@
       {#key id}<ConfigModule section={parsed.section} />{/key}
     {:else if parsed.owner === "optimise"}
       <OptimiseView part={parsed.section as "review" | OptimiseTab} />
+    {:else if parsed.owner === "tools"}
+      {#if parsed.section === "optimise"}<OptimiseView />{:else}<RegexTool />{/if}
     {:else if id === SIDEBAR_PANEL}
       <Sidebar pane />
     {:else if parsed.owner === "sidebar"}
