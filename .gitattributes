@@ -2,3 +2,4 @@
 trees/** -text
 patches/** -text
 *.f32 -text
+*.filter text eol=lf

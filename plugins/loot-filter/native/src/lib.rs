@@ -1290,6 +1290,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(unix)]
     fn detects_all_proton_libraries_from_vdf() {
         let vdf = r#""libraryfolders" { "0" { "path" "/home/player/.steam/steam" } "1" { "path" "/mnt/Steam Library" } "2" "/games/steam" }"#;
         let libraries = steam_libraries(Path::new("/home/player/.steam/steam"), vdf);
