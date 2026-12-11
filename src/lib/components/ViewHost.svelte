@@ -9,6 +9,7 @@
   import PartyView from "$lib/views/PartyView.svelte";
   import OptimiseView from "$lib/views/OptimiseView.svelte";
   import CompareView from "$lib/views/CompareView.svelte";
+  import GraphView from "$lib/views/GraphView.svelte";
   import ImportView from "$lib/views/ImportView.svelte";
   import type { AppPaths } from "$lib/engine.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
@@ -42,6 +43,8 @@
     <OptimiseView />
   {:else if view === "compare"}
     <CompareView />
+  {:else if view === "graph"}
+    <GraphView />
   {:else}
     <ImportView {paths} />
   {/if}

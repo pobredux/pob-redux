@@ -49,6 +49,7 @@ const TAB_NAMES: Record<ViewId, string> = {
   party: "Party",
   optimise: "Optimize",
   compare: "Compare",
+  graph: "Graph",
 };
 import { gems } from "$lib/state/gems.svelte";
 

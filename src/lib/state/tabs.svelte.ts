@@ -29,11 +29,12 @@ export function tabList(): Tab[] {
     { id: "party", label: m.view_party(), key: "8", icon: "users-three" },
     { id: "optimise", label: m.view_optimise(), key: "9", icon: "chart-line-up" },
     { id: "compare", label: m.view_compare(), key: "", icon: "scales" },
+    { id: "graph", label: m.view_graph(), key: "", icon: "share-network" },
   ];
 }
 
 export function tearable(view: ViewId) {
-  return view !== "import";
+  return view !== "import" && view !== "graph"; // the graph keeps its file and scores in the main window
 }
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -191,7 +192,7 @@ export const sidebarWindow = new SidebarWindowStore();
 export function goTo(view: ViewId, jump: Jump | null = null) {
   if (TAB_PAGE) {
     const page = layout.page;
-    if (page && view !== "import" && layout.fits(view, jump)(page)) {
+    if (page && view !== "import" && view !== "graph" && layout.fits(view, jump)(page)) {
       ui.jump = jump;
       build.view = view;
       layout.reveal(page, view);
@@ -215,7 +216,7 @@ export function goTo(view: ViewId, jump: Jump | null = null) {
     void invoke("main_window_focus");
     return;
   }
-  if (IS_MAIN_WINDOW && layout.on && view !== "import") {
+  if (IS_MAIN_WINDOW && layout.on && view !== "import" && view !== "graph") {
     if (layout.routeToWindow(view, jump)) return;
   } else if (IS_MAIN_WINDOW && tabs.isTorn(view)) {
     if (jump) void emitTo(`tab-${view}`, "tab:jump", jump);

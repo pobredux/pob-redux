@@ -51,7 +51,9 @@ pass the rare's raw text and slot to weighted_trade_link. Ask for the league and
 If given a total budget for multiple items, ask for the per-slot caps. Give one search per item with its cap. For a \
 whole-build search, optimise_build reworks tree, supports and triggers under honest scoring (locked boss \
 config, conditional gems discounted, trigger energy), build_from_idea builds a class + skill + uniques idea \
-from nothing, and meta_search_start runs a background search for new archetypes; these take minutes. Before a \
+from nothing, and meta_search_start runs a background search for new archetypes; these take minutes. For \
+ideas, graph_chains lists the mechanics graph's synergy chains (what makes a state and what pays off on it, \
+with the Spirit gems that fit and any doubt about a link), and chain_build builds one. Before a \
 run of changes call checkpoint; every write returns `stats` and a `delta` \
 against the previous state, and rollback restores a checkpoint if the result is worse. Manage alternate \
 trees, gear sets and skill sets with the list/select/create/copy/rename/delete _spec, _item_set and _skill_set tools, \
@@ -129,6 +131,7 @@ pub struct ToolContext {
     pub(crate) calls: Arc<AtomicU64>,
 }
 
+#[derive(Debug)]
 pub(crate) enum ToolError {
     /// Bad arguments: reported as a JSON-RPC invalid-params error.
     Invalid(String),
@@ -2256,7 +2259,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 100, "tool count changed");
+        assert_eq!(d.len(), 102, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -2278,7 +2281,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        // Fork: the lab tools (optimise_build, build_from_idea, meta_search_*) add about 4 KB on top of upstream.
+        // Fork: the lab tools (optimise_build, build_from_idea, meta_search_*, graph_chains, chain_build) add about 5 KB on top of upstream.
         assert!(bytes < 70_000, "registry grew to {bytes} bytes; check what was added");
     }
 

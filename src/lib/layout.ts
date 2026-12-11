@@ -1,6 +1,6 @@
 import type { ViewId } from "$lib/state/build.svelte";
 
-export type PageView = Exclude<ViewId, "import">;
+export type PageView = Exclude<ViewId, "import" | "graph">; // fork: the Graph view keeps its own window state, not a layout page
 /** `view.<view>` for a whole view, or `<owner>.<section>` for one section of it. */
 export type ModuleId = string;
 export type Owner = "overview" | "calcs" | "config" | "optimise" | "sidebar";

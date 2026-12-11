@@ -2,7 +2,7 @@
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import { build, type ViewId } from "$lib/state/build.svelte";
+  import { build, BUILDLESS_VIEWS, type ViewId } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
@@ -269,7 +269,7 @@
         return;
       }
       if (e.ctrlKey && !e.metaKey && !e.altKey && key === "Tab") {
-        const open = tabs.filter((t) => build.loaded && !tabWindows.isTorn(t.id) && !ui.hiddenTabs.includes(t.id));
+        const open = tabs.filter((t) => (build.loaded || BUILDLESS_VIEWS.includes(t.id)) && !tabWindows.isTorn(t.id) && !ui.hiddenTabs.includes(t.id));
         if (!open.length) return;
         const at = Math.max(0, open.findIndex((t) => t.id === build.view));
         openView(open[(at + (e.shiftKey ? -1 : 1) + open.length) % open.length].id);
@@ -462,7 +462,7 @@
           class:torn={tabWindows.isTorn(t.id)}
           class:pulling={pulling === t.id}
           aria-selected={build.view === t.id && !appOptions.open}
-          disabled={!build.loaded}
+          disabled={!build.loaded && !BUILDLESS_VIEWS.includes(t.id)}
           onclick={() => {
             if (tore) tore = false;
             else openView(t.id);
