@@ -595,7 +595,7 @@
   /* Yu Gothic UI draws shared glyphs such as 直, 骨, 次 in Japanese forms, so each CJK language gets its own chain below. */
   --font-cjk: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Noto Sans CJK SC", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Leelawadee UI", "Noto Sans Thai", "Thonburi", sans-serif;
   --font-ui: "Figtree", ui-sans-serif, system-ui, "Segoe UI", var(--font-cjk), sans-serif;
-  --font-num: var(--font-ui);
+  --font-num: "Figtree", ui-sans-serif, system-ui, "Segoe UI", var(--font-cjk), sans-serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "DejaVu Sans Mono", var(--font-cjk), monospace;
 
   --fs-2xs: 11px;

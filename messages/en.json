@@ -1,6 +1,5 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-
   "common_auto": "Auto",
   "common_copy": "Copy",
   "common_copied": "Copied",
@@ -12,7 +11,6 @@
   "status_on": "On",
   "status_off": "Off",
   "status_needs_setup": "Needs setup",
-
   "settings_title": "Settings",
   "settings_sections": "Settings sections",
   "settings_general": "General",
@@ -86,11 +84,9 @@
   "settings_diag_mcp": "MCP server",
   "settings_diag_last_call": "Last engine call",
   "settings_diag_rev": "Build revision",
-
   "settings_language": "Language",
   "settings_language_hint": "System follows your operating system. Item, gem and passive names match the game in your language.",
   "settings_language_system": "System ({language})",
-
   "settings_theme": "Theme",
   "theme_system": "System",
   "theme_dark": "Dark",
@@ -115,7 +111,6 @@
   "settings_cursor_green_inverted": "Green, inverted",
   "settings_cursor_pink": "Pink",
   "settings_cursor_pink_inverted": "Pink, inverted",
-
   "settings_contrast": "Contrast",
   "settings_contrast_hint": "Lifts the grey text tones. Auto follows the OS setting.",
   "settings_contrast_level": "Contrast level",
@@ -133,7 +128,6 @@
   "settings_tree_speed_hint": "Pans and zooms the tree for about 15 seconds. You get a report to copy into an issue.",
   "settings_tree_speed_no_build": "Open a build first.",
   "settings_tree_speed_run": "Run",
-
   "settings_thousands_show": "Show thousands separators",
   "settings_thousands_separator": "Thousands separator",
   "settings_decimal_separator": "Decimal separator",
@@ -145,7 +139,6 @@
   "settings_affix_best": "Best roll",
   "settings_numbers_note": "Applied to the calculation engine now and re-applied on every start. Path of Building's own settings file is never touched.",
   "settings_numbers_waiting": "These settings are available once the calculation engine has started.",
-
   "settings_mcp_enable": "Enable MCP server",
   "settings_mcp_enable_hint": "An AI client (Claude Code, Claude Desktop, Cursor) can read and edit the open build. Local only.",
   "settings_mcp_running": "running",
@@ -153,7 +146,6 @@
   "settings_mcp_port": "Port",
   "settings_mcp_confirm": "Ask before a tool discards work",
   "settings_mcp_confirm_hint": "Tools that replace the open build or delete part of it ask first. Your AI client may still ask on its own.",
-
   "experimental_enable": "Use a decision model",
   "experimental_enable_hint": "A small, fast model answers pick-one questions for the assistant, such as which tools it needs. Every number still comes from Path of Building. While this is off, nothing is sent.",
   "experimental_setup": "Setup",
@@ -273,7 +265,6 @@
   "chat_voice_none": "No speech was heard. Try again a little closer to the microphone.",
   "chat_trade_link": "Trade search: {league}",
   "chat_open_trade": "Open trade site",
-
   "settings_version": "App version",
   "settings_version_hint": "Checked once shortly after start. Installing replaces the app and needs a restart.",
   "settings_version_ready": "{version} ready",
@@ -281,7 +272,6 @@
   "settings_version_failed": "check failed",
   "settings_version_current": "up to date",
   "settings_check_updates": "Check for updates",
-
   "settings_report": "Bug report file",
   "settings_report_hint": "A text file with app details and recent logs, for attaching to an issue. Paths, tokens and API keys are masked.",
   "settings_report_filetype": "Text",
@@ -289,7 +279,6 @@
   "settings_report_failed": "Could not save: {error}",
   "settings_log_folder": "Log folder",
   "settings_save_report": "Save report…",
-
   "boot_engine": "Engine",
   "boot_loading": "Loading Path of Building{suffix}{dots}",
   "boot_failed": "Engine failed to start",
@@ -297,7 +286,6 @@
   "boot_pob_dir_missing": "(not found)",
   "boot_run_sync": "Vendor Path of Building with this command, then restart:",
   "boot_reinstall": "Reinstall PoB Redux to restore its Path of Building files, then start it again.",
-
   "welcome_title": "Welcome",
   "welcome_question": "Which game are you building for?",
   "welcome_hint": "Each game runs its own Path of Building. You can switch any time from the title bar.",
@@ -316,7 +304,6 @@
   "game_switch_message": "The open build has unsaved changes. Switch to {game} anyway?",
   "game_switch_ok": "Switch",
   "game_switch_cancel": "Stay",
-
   "view_overview": "Overview",
   "ov_dps": "DPS",
   "ov_dot_dps": "DoT DPS",
@@ -731,9 +718,18 @@
   "ov_asc_title": "Change ascendancy. The points in the current one are refunded.",
   "char_refund": [
     {
-      "declarations": ["input count", "input name", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "The {count} point in {name} is refunded.", "countPlural=*": "The {count} points in {name} are refunded." }
+      "declarations": [
+        "input count",
+        "input name",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "The {count} point in {name} is refunded.",
+        "countPlural=*": "The {count} points in {name} are refunded."
+      }
     }
   ],
   "view_builds": "Builds",
@@ -775,7 +771,6 @@
   "palette_keys_move": "move",
   "palette_keys_open": "open",
   "palette_keys_close": "close",
-
   "titlebar_sidebar_show": "Show sidebar",
   "titlebar_sidebar_hide": "Hide sidebar",
   "titlebar_sidebar_show_title": "Show sidebar (Ctrl+B)",
@@ -786,7 +781,6 @@
   "titlebar_minimize": "Minimize",
   "titlebar_maximize": "Maximize",
   "titlebar_close": "Close",
-
   "status_engine": "engine {state}",
   "status_boot_ms": "{ms} ms boot",
   "status_workers_title": "Extra PoB engines that share node-power and gem-DPS scoring",
@@ -795,7 +789,6 @@
   "status_assistant_title": "Assistant panel (Ctrl+L)",
   "status_discord": "Discord",
   "status_discord_title": "PoB Redux Discord",
-
   "sidebar_build": "Build",
   "sidebar_rename_title": "Click to rename. The file is renamed with it.",
   "sidebar_build_menu": "Build and loadout actions",
@@ -851,7 +844,6 @@
   "sidebar_no_build": "No build loaded",
   "sidebar_breakdown": "Breakdown",
   "sidebar_breakdown_pinned": "pinned",
-
   "stat_group_offence": "Offence",
   "stat_group_skill": "Skill",
   "stat_group_attributes": "Attributes",
@@ -860,10 +852,8 @@
   "stat_group_resistances": "Resistances",
   "stat_group_misc": "Misc",
   "stat_group_fulldps": "Full DPS",
-
   "breakdown_radius": "Area of effect radius: {radius}",
   "breakdown_none": "No breakdown available.",
-
   "update_available": "Version",
   "update_available_suffix": "is available.",
   "update_install": "Update",
@@ -876,16 +866,13 @@
   "update_downloading": "Downloading",
   "update_ready": "Update installed. Restart to finish.",
   "update_restart": "Restart",
-
   "confirm_ok": "OK",
-
   "notes_insert": "Insert {name} ({code})",
   "notes_edit": "Edit",
   "notes_edit_title": "Edit the notes as text, with the colour codes shown",
   "notes_placeholder": "Notes are saved with the build.",
   "notes_empty": "No notes. Choose Edit to add some.",
   "notes_syntax": "# Heading  - List  | Table |  **Bold**  [Link](https://…)",
-
   "calcs_player": "Player",
   "calcs_minion": "Minion",
   "calcs_socket_group": "Group",
@@ -910,7 +897,6 @@
   "calcs_max_combined_impact": "Max Combined Impact",
   "calcs_search_title": "Find a stat by name (Ctrl+F)",
   "calcs_no_match": "No stat matches this search.",
-
   "provider_intro_agents": "Each coding agent runs on this computer, signed in to your own account, so your plan's usage limits apply. The app starts the program and never sees your login, and the agent can only use the build's tools. Ollama runs a model on your own machine. OpenAI-compatible uses a server you choose, such as LiteLLM, llama-swap or LM Studio.",
   "provider_not_installed": "not installed",
   "provider_not_signed_in": "not signed in",
@@ -975,11 +961,9 @@
   "provider_base_hint": "Base URL. Leave blank for the default ({base}).",
   "provider_server_hint": "The server's base URL, usually ending in /v1. For example http://localhost:4000/v1 for LiteLLM or http://localhost:1234/v1 for LM Studio.",
   "provider_key_optional": "Optional. Add one if the server or a proxy in front of it asks for a key.",
-
   "common_nothing_matches": "Nothing matches.",
   "common_remove": "Remove",
   "common_all_types": "All types",
-
   "minions_beast_library": "Beast library",
   "minions_spectre_library": "Spectre library",
   "minions_spectres": "Spectres",
@@ -993,7 +977,6 @@
   "minions_remove": "Remove from the library",
   "minions_note_beast": "A beast in the library does nothing until a Companion gem in the build is set to it.",
   "minions_note_spectre": "A spectre in the library does nothing until a Raise Spectre gem in the build is set to it.",
-
   "enchant_title": "Enchant item",
   "enchant_unavailable": "This item takes no enchantments.",
   "enchant_skill": "Skill",
@@ -1002,12 +985,10 @@
   "enchant_slot_title": "Which enchantment slot to write",
   "enchant_search": "Search enchantments…",
   "enchant_current": "On the item",
-
   "common_min": "Min",
   "common_max": "Max",
   "common_loading": "Loading…",
   "common_clear": "Clear",
-
   "buy_title": "Buy similar",
   "buy_reading": "Reading the item…",
   "buy_realm": "Realm",
@@ -1027,7 +1008,6 @@
   "buy_any_price": "Any",
   "buy_weighs": "Weighs:",
   "buy_weighted_hint": "Path of Building weighs each mod by what it adds to your build. The trade site then lists items whose weighted sum is at least half of this item's. Lower that minimum on the site to see more items.",
-
   "party_import_placeholder": "Support build's share code or link (exported with 'Export support' enabled)",
   "party_fetching": "Fetching…",
   "party_import": "Import",
@@ -1077,12 +1057,10 @@
   "party_effect_more": "{value}% more",
   "party_effect_less": "{value}% less",
   "party_effect_magnitude": "magnitude",
-
   "common_new": "New",
   "common_copy_button": "Copy",
   "common_rename": "Rename",
   "common_delete": "Delete",
-
   "config_set_title": "Config set",
   "config_set_default": "Default",
   "config_filter": "Filter options…",
@@ -1107,10 +1085,8 @@
   "config_browser_search": "Search tree and item modifiers…",
   "config_browser_none": "No matching modifiers found",
   "config_browser_more": "{count} more. Search to narrow the list.",
-
   "common_open": "Open",
   "common_stop": "Stop",
-
   "trader_title": "Trader",
   "trader_subtitle": "A weighted trade search for every slot, with live listings when you are signed in.",
   "trader_league": "League",
@@ -1244,7 +1220,6 @@
   "trader_summary": "{ok} of {total} slots have a search",
   "trader_nothing_to_weigh": "Nothing here is worth weighing",
   "trader_slot_unsupported": "This slot cannot be searched",
-
   "timeless_title": "Timeless jewel search",
   "timeless_in_range": "{count} passives in range of {socket}",
   "timeless_jewel_title": "Which legion jewel to search",
@@ -1291,38 +1266,68 @@
   "timeless_trade_title": "Open a pathofexile.com trade search for these seeds",
   "timeless_trade": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Trade {count} seed", "countPlural=*": "Trade {count} seeds" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Trade {count} seed",
+        "countPlural=*": "Trade {count} seeds"
+      }
     }
   ],
   "timeless_trade_next": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Trade next {count} seed", "countPlural=*": "Trade next {count} seeds" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Trade next {count} seed",
+        "countPlural=*": "Trade next {count} seeds"
+      }
     }
   ],
   "timeless_trade_opened": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Trade search opened for {count} seed", "countPlural=*": "Trade search opened for {count} seeds" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Trade search opened for {count} seed",
+        "countPlural=*": "Trade search opened for {count} seeds"
+      }
     }
   ],
   "timeless_seeds_copied": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} seed copied", "countPlural=*": "{count} seeds copied" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} seed copied",
+        "countPlural=*": "{count} seeds copied"
+      }
     }
   ],
   "timeless_summary": "{found} of {total} seeds match, searched in {took}",
-
   "common_load": "Load",
   "common_on_value": "on",
   "common_off_value": "off",
-
   "compare_with": "Compare with",
   "compare_remove": "Remove",
   "compare_remove_title": "Stop comparing against this build",
@@ -1371,10 +1376,8 @@
   "compare_loaded": "Comparison build loaded",
   "compare_item_equipped": "{item} equipped in {slot}",
   "compare_tree_added": "Added \"{title}\" as tree {index}. Open the Tree tab to compare it against your own.",
-
   "common_move_up": "Move up",
   "common_move_down": "Move down",
-
   "skills_set_title": "Skill set",
   "skills_new_group": "New socket group",
   "skills_new_group_title": "Add a socket group (Ctrl+N)",
@@ -1396,7 +1399,6 @@
   "skills_supports_title": "Which support gems the picker offers",
   "skills_legacy": "Legacy",
   "skills_legacy_title": "Offer gems that are no longer obtainable",
-
   "skills_sort_fulldps": "Full DPS",
   "skills_sort_combined": "Combined DPS",
   "skills_sort_hit": "Hit DPS",
@@ -1410,7 +1412,6 @@
   "skills_support_lineage": "Lineage",
   "skills_support_normal": "Non-lineage",
   "skills_support_exceptional": "Exceptional",
-
   "skills_set_main": "Set as main skill",
   "skills_group_fallback": "Group {index}",
   "skills_item_copy_of": "item copy of group {source}",
@@ -1469,7 +1470,6 @@
   "skills_kind_active": "active",
   "skills_no_gems": "No matching gems.",
   "skills_no_selection": "Select or create a socket group.",
-
   "skills_mark_attack": "Default attack of {weapon}",
   "skills_mark_attack_unarmed": "Default unarmed attack",
   "skills_tag_mechanic": "Mechanic",
@@ -1486,7 +1486,6 @@
   "skills_mark_item_duplicate": ". Same skill as group {source}, which carries the supports",
   "skills_mark_gem": "{name} {granted}",
   "skills_mark_gem_fallback": "This skill",
-
   "opt_review": "Review",
   "opt_disclaimer_title": "Best effort",
   "opt_disclaimer": "The optimizer is a best-effort search, and we are still improving it. It can miss better options or rate a change too highly. Check each suggestion against your build before you keep it.",
@@ -1507,7 +1506,6 @@
   "opt_resists": "Resists",
   "opt_resists_title": "Fire, cold, lightning, chaos",
   "opt_no_findings": "No findings.",
-
   "opt_gear": "Gear",
   "opt_skills": "Skills",
   "opt_aim": "Aim",
@@ -1577,7 +1575,6 @@
   "opt_decider_caveat_clunky": "Playstyle trade-off",
   "opt_decider_caveat_cost": "Cost or downside",
   "opt_decider_caveat_utility": "Replaces utility",
-
   "opt_skill_groups": "Skills",
   "opt_skill_main": "Main",
   "opt_skill_all": "All active",
@@ -1603,16 +1600,33 @@
   "opt_skill_two_pass": "2-pass synergy",
   "opt_skill_run": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Optimize {count} skill", "countPlural=*": "Optimize {count} skills" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Optimize {count} skill",
+        "countPlural=*": "Optimize {count} skills"
+      }
     }
   ],
   "opt_skill_result_summary": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} swap, {seconds}s", "countPlural=*": "{count} swaps, {seconds}s" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} swap, {seconds}s",
+        "countPlural=*": "{count} swaps, {seconds}s"
+      }
     }
   ],
   "opt_skill_optimal": "Current supports are already optimal for this target.",
@@ -1633,17 +1647,34 @@
   "opt_delta_suppression": "suppression",
   "opt_run": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Optimize {count} slot", "countPlural=*": "Optimize {count} slots" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Optimize {count} slot",
+        "countPlural=*": "Optimize {count} slots"
+      }
     }
   ],
   "opt_result": "Result",
   "opt_result_summary": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} item, {seconds}s", "countPlural=*": "{count} items, {seconds}s" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} item, {seconds}s",
+        "countPlural=*": "{count} items, {seconds}s"
+      }
     }
   ],
   "opt_apply_all": "Apply all",
@@ -1662,7 +1693,6 @@
   "opt_req_str": "{value} str",
   "opt_req_dex": "{value} dex",
   "opt_req_int": "{value} int",
-
   "opt_stat_life": "Life",
   "opt_stat_ehp": "Effective HP",
   "opt_stat_armour": "Armour",
@@ -1685,7 +1715,6 @@
   "opt_delta_str": "str",
   "opt_delta_dex": "dex",
   "opt_delta_int": "int",
-
   "opt_tree": "Tree",
   "opt_tree_stat": "Stat",
   "opt_tree_es": "ES",
@@ -1696,9 +1725,17 @@
   "opt_notables_only": "notables only",
   "opt_points_unspent": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} point unspent", "countPlural=*": "{count} points unspent" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point unspent",
+        "countPlural=*": "{count} points unspent"
+      }
     }
   ],
   "opt_plan": "Plan",
@@ -1720,7 +1757,6 @@
   "opt_weakest": "Allocated, contributing least",
   "opt_if_removed": "if removed,",
   "opt_depend_on_it": "depend on it",
-
   "opt_cluster": "Cluster jewels",
   "opt_cluster_run": "Find cluster jewels",
   "opt_cluster_running": "Trying jewels…",
@@ -1728,9 +1764,18 @@
   "opt_cluster_hint": "Uses the aim above. Ranked by gain per passive point.",
   "opt_cluster_result": [
     {
-      "declarations": ["input count", "input seconds", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} jewel, {seconds}s", "countPlural=*": "{count} jewels, {seconds}s" }
+      "declarations": [
+        "input count",
+        "input seconds",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} jewel, {seconds}s",
+        "countPlural=*": "{count} jewels, {seconds}s"
+      }
     }
   ],
   "opt_cluster_stale": "build changed, find again",
@@ -1738,7 +1783,6 @@
   "opt_cluster_none": "No cluster jewel gains anything for this build at the points it costs.",
   "opt_cluster_path": "with the path to the socket",
   "opt_cluster_also": "Same gain with",
-
   "chat_resize": "Resize assistant panel",
   "chat_resize_title": "Drag to resize. Double-click to reset",
   "chat_title": "Assistant",
@@ -1874,7 +1918,6 @@
   "chat_stop": "Stop",
   "chat_send": "Send",
   "chat_waiting_model": "Waiting for the model",
-
   "tree_spec_title": "Passive tree (spec)",
   "tree_new_title": "New tree",
   "tree_copy_title": "Copy current tree",
@@ -2030,19 +2073,25 @@
   "tree_keywords_pin_hint": "Click a keyword to pin it",
   "tree_point_cost": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} point", "countPlural=*": "{count} points" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point",
+        "countPlural=*": "{count} points"
+      }
     }
   ],
-
   "common_edit": "Edit",
   "common_create": "Create",
   "common_search": "Search…",
   "common_reorder": "Drag to reorder, or hold Alt and press an arrow key",
   "common_reset_order": "Reset order",
   "common_no_matches": "No matches",
-
   "items_set_title": "Item set",
   "items_set_name_prompt": "Item set name",
   "items_weapon_set": "Weapon set",
@@ -2288,7 +2337,6 @@
   "items_roll_ranges": "Roll ranges (0.78–1.22)",
   "items_corrupt_implicits": "Corrupt with implicits",
   "items_corrupt_ranges": "Corrupt rerolling ranges",
-
   "regex_title": "Create item regex",
   "regex_loading": "Loading item mod pool…",
   "regex_mode_rare": "Rare / Stash",
@@ -2349,7 +2397,6 @@
   "regex_tiers_all": "All",
   "regex_tiers_clear": "Clear",
   "regex_char_count": "{count} / {limit}",
-
   "builds_mine": "My builds",
   "builds_community": "Community",
   "builds_community_title": "Browse builds other players shared, and share your own",
@@ -2639,7 +2686,6 @@
   ],
   "ggg_reauth_soon": "Re-authenticate within a day",
   "ggg_disclaimer": "This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
-
   "import_moba_dialog": "Mobalytics build",
   "import_moba": "Mobalytics",
   "import_moba_pob": "Path of Building build",
@@ -2653,7 +2699,6 @@
   "import_moba_open_here": "open here",
   "import_maxroll_dialog": "Maxroll guide",
   "import_maxroll": "Maxroll",
-
   "import_current": "Current build",
   "import_unsaved": "unsaved changes",
   "import_name": "Name",
@@ -2673,7 +2718,6 @@
   "import_export_xml": "XML…",
   "import_export_planner": ".build file…",
   "import_export_planner_title": "A file the game's Build Planner can import",
-
   "import_folder_created": "Created folder {name}. Use the folder button on a build to put it there.",
   "import_folder_deleted": "Deleted folder {folder}",
   "import_folder_renamed": "Renamed the folder to {name}",
@@ -2710,15 +2754,28 @@
   "import_planner_notes_hint": "Colour codes and markdown are removed.",
   "import_planner_trashed": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Moved {count} old .build file to the Recycle Bin.", "countPlural=*": "Moved {count} old .build files to the Recycle Bin." }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Moved {count} old .build file to the Recycle Bin.",
+        "countPlural=*": "Moved {count} old .build files to the Recycle Bin."
+      }
     }
   ],
   "import_planner_updated_trashed": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Saved, and updated the game's .build files. Moved {count} old file to the Recycle Bin.",
         "countPlural=*": "Saved, and updated the game's .build files. Moved {count} old files to the Recycle Bin."
@@ -2740,8 +2797,15 @@
   "import_fetched_from": "Fetched from {site}",
   "import_saved_planner_files": [
     {
-      "declarations": ["input count", "input extra", "input folder", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
+      "declarations": [
+        "input count",
+        "input extra",
+        "input folder",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
       "match": {
         "countPlural=one": "Saved {count} Build Planner file{extra} to {folder}",
         "countPlural=*": "Saved {count} Build Planner files{extra} to {folder}"
@@ -2766,9 +2830,17 @@
   "import_top_level_name": "top level",
   "import_files_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "{count} file", "countPlural=*": "{count} files" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} file",
+        "countPlural=*": "{count} files"
+      }
     }
   ],
   "import_gb_summary": "{passives}, {groups} skill groups{gear}{hints}{issues}",
@@ -2776,18 +2848,34 @@
   "import_gb_passives_partial": "{allocated} of {requested} passives",
   "import_gb_gear": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": ", {count} item", "countPlural=*": ", {count} items" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": ", {count} item",
+        "countPlural=*": ", {count} items"
+      }
     }
   ],
   "import_gb_no_gear": ", no gear in this file",
   "import_gb_hints": ", {count} gear hints in Notes",
   "import_gb_issues": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": ", {count} issue (see Notes)", "countPlural=*": ", {count} issues (see Notes)" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": ", {count} issue (see Notes)",
+        "countPlural=*": ", {count} issues (see Notes)"
+      }
     }
   ],
   "import_gb_unknown_passive": "unknown passive: {name}",
@@ -2798,12 +2886,19 @@
   "import_open_as_one_hint": "Each file becomes a loadout in one new build, in this order. The files stay unchanged.",
   "import_open_as_one_count": [
     {
-      "declarations": ["input count", "local countPlural = count: plural"],
-      "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Open {count} file", "countPlural=*": "Open {count} files as one build" }
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Open {count} file",
+        "countPlural=*": "Open {count} files as one build"
+      }
     }
   ],
-
   "app_safe_mode": "Safe mode: the last build was not reopened",
   "app_recover_title": "Reopen the last build?",
   "app_recover_message": "PoB Redux closed unexpectedly while {build} was open. If reopening it closes the app again, choose Start empty; the build is then saved to your builds folder as a recovered copy.",
@@ -2814,7 +2909,6 @@
   "app_recovered_saved": "Saved the last build as {file}",
   "app_recovered_failed": "Could not save the recovered build: {error}",
   "app_recovered_prefix": "Recovered - {name} {stamp}",
-
   "build_saved": "Saved {path}",
   "sidebar_close_build": "Close build",
   "palette_close_build": "Close build",
@@ -2835,7 +2929,6 @@
   "builds_folder_delete_title": "Delete this folder?",
   "builds_folder_delete_message": "Delete the empty folder {folder}?",
   "build_save_dialog_failed": "Save dialog: {error}",
-
   "link_open_title": "Open linked build",
   "link_open_message": "The open build has unsaved changes. Open the linked build anyway?",
   "link_open_ok": "Open",
@@ -2963,5 +3056,13 @@
   "settings_snap_hint": "Dividers stick to halves, thirds and the lines of other dividers. Hold {key} while you drag to do the opposite.",
   "sidebar_window_open": "Open sidebar in a window",
   "sidebar_window_dock": "Dock sidebar",
-  "sidebar_window_dock_title": "Put the sidebar back in the main window"
+  "sidebar_window_dock_title": "Put the sidebar back in the main window",
+  "settings_font_ui": "UI font",
+  "settings_font_ui_hint": "Font used for most of the interface.",
+  "settings_font_system": "System default",
+  "settings_font_bundled": "Figtree (default)",
+  "settings_font_custom": "Custom font",
+  "settings_font_custom_browse": "Browse…",
+  "settings_font_custom_change": "Change…",
+  "settings_font_custom_selected": "Custom font: {name}"
 }

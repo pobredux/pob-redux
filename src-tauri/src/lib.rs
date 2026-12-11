@@ -1064,6 +1064,54 @@ fn write_text_file(path: String, contents: String) -> Result<(), String> {
     std::fs::write(&path, contents).map_err(|e| format!("{path}: {e}"))
 }
 
+const FONT_SUBDIR: &str = "fonts";
+
+// Save a user-selected font file into app_data_dir/fonts/ and return the file name.
+#[tauri::command]
+fn save_custom_font(app: tauri::AppHandle, path: String) -> Result<String, String> {
+    let src = PathBuf::from(path);
+    let bytes = std::fs::read(&src).map_err(|e| format!("{}: {e}", src.display()))?;
+    let file_name = src
+        .file_name()
+        .ok_or("no file name")?
+        .to_string_lossy()
+        .to_string();
+    let app_data = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let font_dir = app_data.join(FONT_SUBDIR);
+    std::fs::create_dir_all(&font_dir).map_err(|e| format!("{}: {e}", font_dir.display()))?;
+    let dest = font_dir.join(&file_name);
+    std::fs::write(&dest, bytes).map_err(|e| format!("{}: {e}", dest.display()))?;
+    Ok(file_name)
+}
+
+// Read a previously saved font by file name from app_data_dir/fonts/ as raw bytes.
+#[tauri::command]
+fn read_custom_font(app: tauri::AppHandle, name: String) -> Result<tauri::ipc::Response, String> {
+    let p = Path::new(&name);
+    if p.file_name() != Some(p.as_os_str()) {
+        return Err("invalid font name".into());
+    }
+    let app_data = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let full = app_data.join(FONT_SUBDIR).join(&name);
+    let bytes = std::fs::read(&full).map_err(|e| format!("{}: {e}", full.display()))?;
+    Ok(tauri::ipc::Response::new(bytes))
+}
+
+// Delete a saved font file by name from app_data_dir/fonts/.
+#[tauri::command]
+fn delete_custom_font(app: tauri::AppHandle, name: String) -> Result<(), String> {
+    let p = Path::new(&name);
+    if p.file_name() != Some(p.as_os_str()) {
+        return Err("invalid font name".into());
+    }
+    let app_data = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let full = app_data.join(FONT_SUBDIR).join(&name);
+    if full.exists() {
+        std::fs::remove_file(&full).map_err(|e| format!("{}: {e}", full.display()))?;
+    }
+    Ok(())
+}
+
 /// The assistant's log file: one JSON line per run, written by the panel so
 /// a failure can be reported with its context. Lives next to providers.json.
 fn ai_log_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -1498,6 +1546,9 @@ pub fn run() {
             read_text_file,
             write_text_file,
             trash_planner_files,
+            save_custom_font,
+            read_custom_font,
+            delete_custom_font,
             fetch_build_code,
             mobalytics_resolve,
             maxroll_resolve,
