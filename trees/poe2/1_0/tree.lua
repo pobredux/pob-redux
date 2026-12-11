@@ -277,11 +277,356 @@ return {
 				[1]={
 					background={
 						height=1500,
+						image="ClassesDeadeye",
+						section="AscendancyBackground",
+						width=1500,
+						x=15587.658034869,
+						y=1637.5235949291
+					},
+					id="Deadeye",
+					internalId="Ranger1",
+					name="Deadeye"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesPathfinder",
+						section="AscendancyBackground",
+						width=1500,
+						x=14906.57000849,
+						y=4842.5961134435
+					},
+					id="Pathfinder",
+					internalId="Ranger3",
+					name="Pathfinder"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesRanger",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=15,
+			["base_int"]=7,
+			["base_str"]=7,
+			integerId=2,
+			name="Ranger"
+		},
+		[2]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
+						image="ClassesAmazon",
+						section="AscendancyBackground",
+						width=1500,
+						x=13573.993343082,
+						y=7836.0239444461
+					},
+					id="Amazon",
+					internalId="Huntress1",
+					name="Amazon"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesSpirit Walker",
+						section="AscendancyBackground",
+						width=1500,
+						x=11648.168033334,
+						y=10486.979927662
+					},
+					id="Spirit Walker",
+					internalId="Huntress2",
+					name="Spirit Walker"
+				},
+				[3]={
+					background={
+						height=1500,
+						image="ClassesRitualist",
+						section="AscendancyBackground",
+						width=1500,
+						x=9213.2618864175,
+						y=12679.604565926
+					},
+					id="Ritualist",
+					internalId="Huntress3",
+					name="Ritualist"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesHuntress",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=15,
+			["base_int"]=7,
+			["base_str"]=7,
+			integerId=8,
+			name="Huntress"
+		},
+		[3]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
+						image="ClassesTitan",
+						section="AscendancyBackground",
+						width=1500,
+						x=-11652.717775837,
+						y=10481.924201817
+					},
+					id="Titan",
+					internalId="Warrior1",
+					name="Titan"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesWarbringer",
+						section="AscendancyBackground",
+						width=1500,
+						x=-13577.392518287,
+						y=7830.1327536845
+					},
+					id="Warbringer",
+					internalId="Warrior2",
+					name="Warbringer"
+				},
+				[3]={
+					background={
+						height=1500,
+						image="ClassesSmith of Kitava",
+						section="AscendancyBackground",
+						width=1500,
+						x=-14908.67005613,
+						y=4836.1269310702
+					},
+					id="Smith of Kitava",
+					internalId="Warrior3",
+					name="Smith of Kitava"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesWarrior",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=7,
+			["base_int"]=7,
+			["base_str"]=15,
+			integerId=6,
+			name="Warrior"
+		},
+		[4]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
+						image="ClassesMaster at Arms",
+						section="AscendancyBackground",
+						width=1500,
+						x=6393.9508500346,
+						y=14309.925194189
+					},
+					id="Master at Arms",
+					internalId="Duelist1",
+					name="Master at Arms"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesKnight",
+						section="AscendancyBackground",
+						width=1500,
+						x=3279.0269405716,
+						y=15326.596127613
+					},
+					id="Knight",
+					internalId="Duelist2",
+					name="Knight"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesDuelist",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=11,
+			["base_int"]=7,
+			["base_str"]=11,
+			integerId=3,
+			name="Duelist"
+		},
+		[5]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
+						image="ClassesTactician",
+						section="AscendancyBackground",
+						width=1500,
+						x=20.793819288705,
+						y=15673.421265092
+					},
+					id="Tactician",
+					internalId="Mercenary1",
+					name="Tactician"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesWitchhunter",
+						section="AscendancyBackground",
+						width=1500,
+						x=-3238.3480916769,
+						y=15335.242683867
+					},
+					id="Witchhunter",
+					internalId="Mercenary2",
+					name="Witchhunter"
+				},
+				[3]={
+					background={
+						height=1500,
+						image="ClassesGemling Legionnaire",
+						section="AscendancyBackground",
+						width=1500,
+						x=-6355.9586517181,
+						y=14326.840410698
+					},
+					id="Gemling Legionnaire",
+					internalId="Mercenary3",
+					name="Gemling Legionnaire"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesMercenary",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=11,
+			["base_int"]=7,
+			["base_str"]=11,
+			integerId=9,
+			name="Mercenary"
+		},
+		[6]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
+						image="ClassesOracle",
+						section="AscendancyBackground",
+						width=1500,
+						x=-14279.892762072,
+						y=-6460.7452542017
+					},
+					id="Oracle",
+					internalId="Druid1",
+					name="Oracle"
+				},
+				[2]={
+					background={
+						height=1500,
+						image="ClassesShaman",
+						section="AscendancyBackground",
+						width=1500,
+						x=-12624.578374213,
+						y=-9288.5191182083
+					},
+					id="Shaman",
+					internalId="Druid2",
+					name="Shaman"
+				}
+			},
+			background={
+				active={
+					height=2000,
+					width=2000
+				},
+				bg={
+					height=2000,
+					width=2000
+				},
+				height=1500,
+				image="ClassesDruid",
+				section="AscendancyBackground",
+				width=1500,
+				x=0,
+				y=0
+			},
+			["base_dex"]=7,
+			["base_int"]=11,
+			["base_str"]=11,
+			integerId=11,
+			name="Druid"
+		},
+		[7]={
+			ascendancies={
+				[1]={
+					background={
+						height=1500,
 						image="ClassesInfernalist",
 						section="AscendancyBackground",
 						width=1500,
-						x=-9212.5083052009,
-						y=-12680.108764778
+						x=-9212.6139802052,
+						y=-12680.075322634
 					},
 					id="Infernalist",
 					internalId="Witch1",
@@ -293,8 +638,8 @@ return {
 						image="ClassesBlood Mage",
 						section="AscendancyBackground",
 						width=1500,
-						x=-6374.8500424344,
-						y=-14318.406143718
+						x=-6374.960361199,
+						y=-14318.395403435
 					},
 					id="Blood Mage",
 					internalId="Witch2",
@@ -306,8 +651,8 @@ return {
 						image="ClassesLich",
 						section="AscendancyBackground",
 						width=1500,
-						x=-3258.5802428891,
-						y=-15330.920466843
+						x=-3258.6903839546,
+						y=-15330.932897821
 					},
 					id="Lich",
 					internalId="Witch3",
@@ -320,8 +665,8 @@ return {
 						image="ClassesAbyssal Lich",
 						section="AscendancyBackground",
 						width=1500,
-						x=-3258.5802428891,
-						y=-15330.920466843
+						x=-3258.6903839546,
+						y=-15330.932897821
 					},
 					id="Abyssal Lich",
 					internalId="Witch3b",
@@ -351,224 +696,7 @@ return {
 			integerId=1,
 			name="Witch"
 		},
-		[2]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesDeadeye",
-						section="AscendancyBackground",
-						width=1500,
-						x=15587.623168142,
-						y=1637.5199320898
-					},
-					id="Deadeye",
-					internalId="Ranger1",
-					name="Deadeye"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesPathfinder",
-						section="AscendancyBackground",
-						width=1500,
-						x=14906.536665233,
-						y=4842.585281446
-					},
-					id="Pathfinder",
-					internalId="Ranger3",
-					name="Pathfinder"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesRanger",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=15,
-			["base_int"]=7,
-			["base_str"]=7,
-			integerId=2,
-			name="Ranger"
-		},
-		[3]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesMaster at Arms",
-						section="AscendancyBackground",
-						width=1500,
-						x=6393.9365479416,
-						y=14309.893185517
-					},
-					id="Master at Arms",
-					internalId="Duelist1",
-					name="Master at Arms"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesKnight",
-						section="AscendancyBackground",
-						width=1500,
-						x=3279.019605991,
-						y=15326.561844834
-					},
-					id="Knight",
-					internalId="Duelist2",
-					name="Knight"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesDuelist",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=11,
-			["base_int"]=7,
-			["base_str"]=11,
-			integerId=3,
-			name="Duelist"
-		},
-		[4]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesAssassin",
-						section="AscendancyBackground",
-						width=1500,
-						x=9247.4453484277,
-						y=-12654.6521915
-					},
-					id="Assassin",
-					internalId="Shadow1",
-					name="Assassin"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesInfiltrator",
-						section="AscendancyBackground",
-						width=1500,
-						x=11676.416614327,
-						y=-10455.4656811
-					},
-					id="Infiltrator",
-					internalId="Shadow2",
-					name="Infiltrator"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesShadow",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=11,
-			["base_int"]=11,
-			["base_str"]=7,
-			integerId=4,
-			name="Shadow"
-		},
-		[5]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesTitan",
-						section="AscendancyBackground",
-						width=1500,
-						x=-11652.691710849,
-						y=10481.900755679
-					},
-					id="Titan",
-					internalId="Warrior1",
-					name="Titan"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesWarbringer",
-						section="AscendancyBackground",
-						width=1500,
-						x=-13577.362148155,
-						y=7830.1152391165
-					},
-					id="Warbringer",
-					internalId="Warrior2",
-					name="Warbringer"
-				},
-				[3]={
-					background={
-						height=1500,
-						image="ClassesSmith of Kitava",
-						section="AscendancyBackground",
-						width=1500,
-						x=-14908.636708175,
-						y=4836.116113543
-					},
-					id="Smith of Kitava",
-					internalId="Warrior3",
-					name="Smith of Kitava"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesWarrior",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=7,
-			["base_int"]=7,
-			["base_str"]=15,
-			integerId=6,
-			name="Warrior"
-		},
-		[6]={
+		[8]={
 			ascendancies={
 				[1]={
 					background={
@@ -576,8 +704,8 @@ return {
 						image="ClassesStormweaver",
 						section="AscendancyBackground",
 						width=1500,
-						x=0.10514967327559,
-						y=-15673.399999647
+						x=9.5972110380754e-13,
+						y=-15673.435058594
 					},
 					id="Stormweaver",
 					internalId="Sorceress1",
@@ -589,8 +717,8 @@ return {
 						image="ClassesChronomancer",
 						section="AscendancyBackground",
 						width=1500,
-						x=3258.7859466904,
-						y=-15330.87674315
+						x=3258.6903839546,
+						y=-15330.932897821
 					},
 					id="Chronomancer",
 					internalId="Sorceress2",
@@ -602,8 +730,8 @@ return {
 						image="ClassesDisciple of Varashta",
 						section="AscendancyBackground",
 						width=1500,
-						x=6375.0421604472,
-						y=-14318.320607268
+						x=6374.960361199,
+						y=-14318.395403435
 					},
 					id="Disciple of Varashta",
 					internalId="Sorceress3",
@@ -632,46 +760,33 @@ return {
 			integerId=7,
 			name="Sorceress"
 		},
-		[7]={
+		[9]={
 			ascendancies={
 				[1]={
 					background={
 						height=1500,
-						image="ClassesAmazon",
+						image="ClassesAssassin",
 						section="AscendancyBackground",
 						width=1500,
-						x=13573.962980553,
-						y=7836.0064167007
+						x=9247.3910893689,
+						y=-12654.735262984
 					},
-					id="Amazon",
-					internalId="Huntress1",
-					name="Amazon"
+					id="Assassin",
+					internalId="Shadow1",
+					name="Assassin"
 				},
 				[2]={
 					background={
 						height=1500,
-						image="ClassesSpirit Walker",
+						image="ClassesInfiltrator",
 						section="AscendancyBackground",
 						width=1500,
-						x=11648.141978522,
-						y=10486.956470215
+						x=11676.380812492,
+						y=-10455.558218366
 					},
-					id="Spirit Walker",
-					internalId="Huntress2",
-					name="Spirit Walker"
-				},
-				[3]={
-					background={
-						height=1500,
-						image="ClassesRitualist",
-						section="AscendancyBackground",
-						width=1500,
-						x=9213.2412780438,
-						y=12679.576203981
-					},
-					id="Ritualist",
-					internalId="Huntress3",
-					name="Ritualist"
+					id="Infiltrator",
+					internalId="Shadow2",
+					name="Infiltrator"
 				}
 			},
 			background={
@@ -684,83 +799,19 @@ return {
 					width=2000
 				},
 				height=1500,
-				image="ClassesHuntress",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=15,
-			["base_int"]=7,
-			["base_str"]=7,
-			integerId=8,
-			name="Huntress"
-		},
-		[8]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesTactician",
-						section="AscendancyBackground",
-						width=1500,
-						x=20.793772776752,
-						y=15673.386206529
-					},
-					id="Tactician",
-					internalId="Mercenary1",
-					name="Tactician"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesWitchhunter",
-						section="AscendancyBackground",
-						width=1500,
-						x=-3238.3408480874,
-						y=15335.208381747
-					},
-					id="Witchhunter",
-					internalId="Mercenary2",
-					name="Witchhunter"
-				},
-				[3]={
-					background={
-						height=1500,
-						image="ClassesGemling Legionnaire",
-						section="AscendancyBackground",
-						width=1500,
-						x=-6355.9444346067,
-						y=14326.808364189
-					},
-					id="Gemling Legionnaire",
-					internalId="Mercenary3",
-					name="Gemling Legionnaire"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesMercenary",
+				image="ClassesShadow",
 				section="AscendancyBackground",
 				width=1500,
 				x=0,
 				y=0
 			},
 			["base_dex"]=11,
-			["base_int"]=7,
-			["base_str"]=11,
-			integerId=9,
-			name="Mercenary"
+			["base_int"]=11,
+			["base_str"]=7,
+			integerId=4,
+			name="Shadow"
 		},
-		[9]={
+		[10]={
 			ascendancies={
 				[1]={
 					background={
@@ -768,8 +819,8 @@ return {
 						image="ClassesMartial Artist",
 						section="AscendancyBackground",
 						width=1500,
-						x=13595.072444517,
-						y=-7799.3251495457
+						x=13595.056664617,
+						y=-7799.4231082699
 					},
 					id="Martial Artist",
 					internalId="Monk1",
@@ -781,8 +832,8 @@ return {
 						image="ClassesInvoker",
 						section="AscendancyBackground",
 						width=1500,
-						x=14919.558372486,
-						y=-4802.3166836415
+						x=14919.563304179,
+						y=-4802.4157825583
 					},
 					id="Invoker",
 					internalId="Monk2",
@@ -794,8 +845,8 @@ return {
 						image="ClassesAcolyte of Chayula",
 						section="AscendancyBackground",
 						width=1500,
-						x=15591.988007593,
-						y=-1595.42393459
+						x=15592.01343534,
+						y=-1595.5198426012
 					},
 					id="Acolyte of Chayula",
 					internalId="Monk3",
@@ -823,57 +874,6 @@ return {
 			["base_str"]=7,
 			integerId=10,
 			name="Monk"
-		},
-		[10]={
-			ascendancies={
-				[1]={
-					background={
-						height=1500,
-						image="ClassesOracle",
-						section="AscendancyBackground",
-						width=1500,
-						x=-14279.899464392,
-						y=-6460.6453893435
-					},
-					id="Oracle",
-					internalId="Druid1",
-					name="Oracle"
-				},
-				[2]={
-					background={
-						height=1500,
-						image="ClassesShaman",
-						section="AscendancyBackground",
-						width=1500,
-						x=-12624.605693143,
-						y=-9288.4228291277
-					},
-					id="Shaman",
-					internalId="Druid2",
-					name="Shaman"
-				}
-			},
-			background={
-				active={
-					height=2000,
-					width=2000
-				},
-				bg={
-					height=2000,
-					width=2000
-				},
-				height=1500,
-				image="ClassesDruid",
-				section="AscendancyBackground",
-				width=1500,
-				x=0,
-				y=0
-			},
-			["base_dex"]=7,
-			["base_int"]=11,
-			["base_str"]=11,
-			integerId=11,
-			name="Druid"
 		}
 	},
 	connectionArt={
@@ -1472,9 +1472,10 @@ return {
 	},
 	ddsCoords={
 		["ascendancy-background_1500_1500_BC7.dds.zst"]={
-			["ClassesAbyssal Lich"]=13,
+			["ClassesAbyssal Lich"]=14,
 			["ClassesAcolyte of Chayula"]=1,
 			ClassesAmazon=2,
+			ClassesAssassin=24,
 			["ClassesBlood Mage"]=3,
 			ClassesChronomancer=4,
 			ClassesDeadeye=5,
@@ -1484,29 +1485,32 @@ return {
 			["ClassesGemling Legionnaire"]=9,
 			ClassesHuntress=10,
 			ClassesInfernalist=11,
+			ClassesInfiltrator=26,
 			ClassesInvoker=12,
-			ClassesLich=14,
-			ClassesMarauder=15,
-			["ClassesMartial Artist"]=16,
-			ClassesMercenary=17,
-			ClassesMonk=18,
-			ClassesOracle=19,
-			ClassesPathfinder=20,
-			ClassesRanger=22,
-			ClassesRitualist=21,
-			ClassesShadow=23,
-			ClassesShaman=24,
-			["ClassesSmith of Kitava"]=25,
-			ClassesSorceress=26,
-			["ClassesSpirit Walker"]=33,
-			ClassesStormweaver=27,
-			ClassesTactician=28,
-			ClassesTemplar=29,
-			ClassesTitan=30,
-			ClassesWarbringer=31,
-			ClassesWarrior=32,
-			ClassesWitch=34,
-			ClassesWitchhunter=35
+			ClassesKnight=13,
+			ClassesLich=15,
+			ClassesMarauder=16,
+			["ClassesMartial Artist"]=17,
+			["ClassesMaster at Arms"]=36,
+			ClassesMercenary=18,
+			ClassesMonk=19,
+			ClassesOracle=20,
+			ClassesPathfinder=21,
+			ClassesRanger=23,
+			ClassesRitualist=22,
+			ClassesShadow=25,
+			ClassesShaman=27,
+			["ClassesSmith of Kitava"]=28,
+			ClassesSorceress=29,
+			["ClassesSpirit Walker"]=37,
+			ClassesStormweaver=30,
+			ClassesTactician=31,
+			ClassesTemplar=32,
+			ClassesTitan=33,
+			ClassesWarbringer=34,
+			ClassesWarrior=35,
+			ClassesWitch=38,
+			ClassesWitchhunter=39
 		},
 		["ascendancy-background_4008_4008_BC7.dds.zst"]={
 			BGTree={
@@ -1801,6 +1805,27 @@ return {
 				[4]=160,
 				[5]=6
 			},
+			AssassinFrameSmallAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=4
+			},
+			AssassinFrameSmallCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=5
+			},
+			AssassinFrameSmallNormal={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=6
+			},
 			["Blood MageFrameSmallAllocated"]={
 				[1]=0,
 				[2]=0,
@@ -1927,6 +1952,27 @@ return {
 				[4]=160,
 				[5]=6
 			},
+			InfiltratorFrameSmallAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=4
+			},
+			InfiltratorFrameSmallCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=5
+			},
+			InfiltratorFrameSmallNormal={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=6
+			},
 			InvokerFrameSmallAllocated={
 				[1]=0,
 				[2]=0,
@@ -1942,6 +1988,27 @@ return {
 				[5]=5
 			},
 			InvokerFrameSmallNormal={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=6
+			},
+			KnightFrameSmallAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=4
+			},
+			KnightFrameSmallCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=5
+			},
+			KnightFrameSmallNormal={
 				[1]=0,
 				[2]=0,
 				[3]=159,
@@ -1984,6 +2051,27 @@ return {
 				[5]=5
 			},
 			["Martial ArtistFrameSmallNormal"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=6
+			},
+			["Master at ArmsFrameSmallAllocated"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=4
+			},
+			["Master at ArmsFrameSmallCanAllocate"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=160,
+				[5]=5
+			},
+			["Master at ArmsFrameSmallNormal"]={
 				[1]=0,
 				[2]=0,
 				[3]=159,
@@ -2286,6 +2374,27 @@ return {
 				[4]=204,
 				[5]=6
 			},
+			AssassinFrameLargeAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=4
+			},
+			AssassinFrameLargeCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=5
+			},
+			AssassinFrameLargeNormal={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=6
+			},
 			["Blood MageFrameLargeAllocated"]={
 				[1]=0,
 				[2]=0,
@@ -2412,6 +2521,27 @@ return {
 				[4]=204,
 				[5]=6
 			},
+			InfiltratorFrameLargeAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=4
+			},
+			InfiltratorFrameLargeCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=5
+			},
+			InfiltratorFrameLargeNormal={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=6
+			},
 			InvokerFrameLargeAllocated={
 				[1]=0,
 				[2]=0,
@@ -2427,6 +2557,27 @@ return {
 				[5]=5
 			},
 			InvokerFrameLargeNormal={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=6
+			},
+			KnightFrameLargeAllocated={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=4
+			},
+			KnightFrameLargeCanAllocate={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=5
+			},
+			KnightFrameLargeNormal={
 				[1]=0,
 				[2]=0,
 				[3]=206,
@@ -2469,6 +2620,27 @@ return {
 				[5]=5
 			},
 			["Martial ArtistFrameLargeNormal"]={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=6
+			},
+			["Master at ArmsFrameLargeAllocated"]={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=4
+			},
+			["Master at ArmsFrameLargeCanAllocate"]={
+				[1]=0,
+				[2]=0,
+				[3]=206,
+				[4]=204,
+				[5]=5
+			},
+			["Master at ArmsFrameLargeNormal"]={
 				[1]=0,
 				[2]=0,
 				[3]=206,
@@ -2793,7 +2965,7 @@ return {
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=15
+				[5]=16
 			},
 			["Controlled Metamorphosis"]={
 				[1]=0,
@@ -2821,14 +2993,14 @@ return {
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=18
+				[5]=19
 			},
 			["From Nothing"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=10
+				[5]=11
 			},
 			["Heart of the Well"]={
 				[1]=0,
@@ -2851,19 +3023,26 @@ return {
 				[4]=152,
 				[5]=5
 			},
+			["Pale Sovereign's Demand"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=10
+			},
 			["Prism of Belief"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=12
+				[5]=13
 			},
 			Ruby={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=11
+				[5]=12
 			},
 			Sapphire={
 				[1]=0,
@@ -2877,7 +3056,7 @@ return {
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=17
+				[5]=18
 			},
 			["Time-Lost Diamond"]={
 				[1]=0,
@@ -2891,28 +3070,28 @@ return {
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=13
+				[5]=14
 			},
 			["Time-Lost Ruby"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=14
+				[5]=15
 			},
 			["Time-Lost Sapphire"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=16
+				[5]=17
 			},
 			["Timeless Jewel"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=15
+				[5]=16
 			},
 			["Undying Hate"]={
 				[1]=0,
@@ -3101,397 +3280,453 @@ return {
 				[4]=766,
 				[5]=4
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackAreaofEffectPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=5
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttributesPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=6
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAxePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttributesPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=7
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBannerPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAxePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=8
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBannerPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=9
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlindPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=10
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlockPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlindPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=11
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBowPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlockPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=12
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBrandPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBowPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=13
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBucklersPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBrandPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=14
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBucklersPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=15
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChaosPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=16
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChaosPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=17
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCharmsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=18
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCharmsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=19
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryClawsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=20
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCriticalsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=21
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCursePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=22
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDamageOverTimePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCriticalsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=23
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDualWieldPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCursePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=24
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDamageOverTimePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=25
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDazePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=26
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEnergyPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDualWieldPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=27
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionAndEnergyShieldPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=28
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=29
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEnergyPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=30
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionAndEnergyShieldPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=31
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFortifyPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=32
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=33
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryInstillationsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=34
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFortifyPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=35
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryGrenadePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=36
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=37
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLinkPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern2"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=38
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMacePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryInstillationsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=39
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=40
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMarkPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=41
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionDefencePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=42
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLinkPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=43
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMacePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=44
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=45
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMarkPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=46
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionDefencePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=47
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReservationPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=48
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryResistancesAndAilmentProtectionPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=49
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryShieldPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPlantPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=50
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpearsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=51
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=52
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStaffPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReadyStancePattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=53
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStunPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=54
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySwordPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReservationPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=55
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryThornsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryResistancesAndAilmentProtectionPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=56
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryShieldPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=57
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTrapsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpearsPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=58
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTwoHandsPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=59
 			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryWarcryPattern"]={
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStaffPattern"]={
 				[1]=0,
 				[2]=0,
 				[3]=774,
 				[4]=766,
 				[5]=60
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStealthPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=61
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStunPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=62
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySwordPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=63
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryThornsPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=64
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=65
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTrapsPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=66
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTwoHandsPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=67
+			},
+			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryWarcryPattern"]={
+				[1]=0,
+				[2]=0,
+				[3]=774,
+				[4]=766,
+				[5]=68
 			}
 		},
 		["oils_108_108_RGBA.dds.zst"]={
@@ -3519,351 +3754,456 @@ return {
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageRed.dds"]=7,
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosResistance.dds"]=8,
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaFlameSelector.dds"]=9,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechInstant.dds"]=10,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaReplaceSpiritWithDarkness.dds"]=11,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaSpecialNode.dds"]=12,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.dds"]=13,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonConsumeFrenzyChargeGainElementalInstillation.dds"]=14,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonDoubleEvasionfromGlovesBootsHelmsHalvedBodyArmour.dds"]=15,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonElementalDamageReductionperElementalInstillation.dds"]=16,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonExcessChancetoHitConvertedtoCritHitChance.dds"]=17,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.dds"]=18,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonIncreasedLifeRecoveryRatePerMissingLife.dds"]=19,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonLifeFlasksRecoverManaViceVersa.dds"]=20,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.dds"]=21,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonSpeedBloodlustedEnemy.dds"]=22,
-			["Art/2DArt/SkillIcons/passives/Annihilation.dds"]=23,
-			["Art/2DArt/SkillIcons/passives/ArchonGenericNotable.dds"]=24,
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNoteble.dds"]=25,
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageDeflect.dds"]=26,
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageEnergyShieldRecharge.dds"]=27,
-			["Art/2DArt/SkillIcons/passives/AspectOfTheLynx.dds"]=28,
-			["Art/2DArt/SkillIcons/passives/AuraNotable.dds"]=29,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkeyNotable.dds"]=30,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwlNotable.dds"]=31,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnakeNotable.dds"]=32,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFoxNotable.dds"]=33,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.dds"]=34,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.dds"]=35,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStagNotable.dds"]=36,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolfNotable.dds"]=37,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBearNotable.dds"]=38,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoarNotable.dds"]=39,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOxNotable.dds"]=40,
-			["Art/2DArt/SkillIcons/passives/BannerAreaNotable.dds"]=41,
-			["Art/2DArt/SkillIcons/passives/BattleRouse.dds"]=42,
-			["Art/2DArt/SkillIcons/passives/Blood2.dds"]=43,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.dds"]=44,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCurseInfiniteDuration.dds"]=45,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageDamageLeechedLife.dds"]=46,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageGainLifeEnergyShield.dds"]=47,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageHigherSpellBaseCritStrike.dds"]=48,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLeaveBloodOrbs.dds"]=49,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLifeLoss.dds"]=50,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageSaguineTides.dds"]=51,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodPhysicalDamageExtraGore.dds"]=52,
-			["Art/2DArt/SkillIcons/passives/BowDamage.dds"]=53,
-			["Art/2DArt/SkillIcons/passives/BucklersNotable1.dds"]=54,
-			["Art/2DArt/SkillIcons/passives/BulwarkKeystone.dds"]=55,
-			["Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds"]=56,
-			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNotable2.dds"]=57,
-			["Art/2DArt/SkillIcons/passives/ChaosDamage2.dds"]=58,
-			["Art/2DArt/SkillIcons/passives/CharmNotable1.dds"]=59,
-			["Art/2DArt/SkillIcons/passives/ClawsOfTheMagpie.dds"]=60,
-			["Art/2DArt/SkillIcons/passives/ColdAndFireHybridNotable.dds"]=61,
-			["Art/2DArt/SkillIcons/passives/CompanionsNotable1.dds"]=62,
-			["Art/2DArt/SkillIcons/passives/CrimsonAssaultKeystone.dds"]=63,
-			["Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.dds"]=64,
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNotable.dds"]=65,
-			["Art/2DArt/SkillIcons/passives/DancewithDeathKeystone.dds"]=66,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.dds"]=67,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.dds"]=68,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesGeneration.dds"]=69,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesHaveMoreEffect.dds"]=70,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeGrantsTwoAdditionalProjectiles.dds"]=71,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeLingeringMirage.dds"]=72,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMarkEnemiesSpread.dds"]=73,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMoreAccuracy.dds"]=74,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.dds"]=75,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeTailwind.dds"]=76,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/ElementalDamageTakenFromMana.dds"]=77,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.dds"]=78,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.dds"]=79,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.dds"]=80,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.dds"]=81,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FocusStaff.dds"]=82,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/MoreEnergyShieldRechargeRate.dds"]=83,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.dds"]=84,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.dds"]=85,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.dds"]=86,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.dds"]=87,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.dds"]=88,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.dds"]=89,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/TimelostJewelsLargerRadius.dds"]=90,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.dds"]=91,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.dds"]=92,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.dds"]=93,
-			["Art/2DArt/SkillIcons/passives/DruidAlternateEnergyShield.dds"]=94,
-			["Art/2DArt/SkillIcons/passives/DruidAnimism.dds"]=95,
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNotable.dds"]=96,
-			["Art/2DArt/SkillIcons/passives/DruidRageKeystone.dds"]=97,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNotable.dds"]=98,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNotable.dds"]=99,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.dds"]=100,
-			["Art/2DArt/SkillIcons/passives/DruidWildsurgeIncantation.dds"]=101,
-			["Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds"]=102,
-			["Art/2DArt/SkillIcons/passives/ElementalDominion2.dds"]=103,
-			["Art/2DArt/SkillIcons/passives/ElementalResistance2.dds"]=104,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflect.dds"]=105,
-			["Art/2DArt/SkillIcons/passives/EternalYouth.dds"]=106,
-			["Art/2DArt/SkillIcons/passives/EvasionAndBlindNotable.dds"]=107,
-			["Art/2DArt/SkillIcons/passives/FireSpellsBecomeChaosSpellsKeystone.dds"]=108,
-			["Art/2DArt/SkillIcons/passives/FlaskNotableCritStrikeRecharge.dds"]=109,
-			["Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.dds"]=110,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBarrier.dds"]=111,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBuffSkillsReserveLessSpirit.dds"]=112,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingHighestAttributeSatisfiesGemRequirements.dds"]=113,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingInherentBonusesFromAttributesDouble.dds"]=114,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.dds"]=115,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.dds"]=116,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.dds"]=117,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.dds"]=118,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingMaxElementalResistanceSupportColour.dds"]=119,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSameSupportMultipleTimes.dds"]=120,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSkillsAdditionalSupport.dds"]=121,
-			["Art/2DArt/SkillIcons/passives/GiantBloodKeystone.dds"]=122,
-			["Art/2DArt/SkillIcons/passives/GlancingBlows.dds"]=123,
-			["Art/2DArt/SkillIcons/passives/Harrier.dds"]=124,
-			["Art/2DArt/SkillIcons/passives/HeartstopperKeystone.dds"]=125,
-			["Art/2DArt/SkillIcons/passives/Hearty.dds"]=126,
-			["Art/2DArt/SkillIcons/passives/HiredKiller2.dds"]=127,
-			["Art/2DArt/SkillIcons/passives/HollowPalmTechniqueKeystone.dds"]=128,
-			["Art/2DArt/SkillIcons/passives/Hunter.dds"]=129,
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNotable.dds"]=130,
-			["Art/2DArt/SkillIcons/passives/IncreasedChaosDamage.dds"]=131,
-			["Art/2DArt/SkillIcons/passives/IncreasedManaCostNotable.dds"]=132,
-			["Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.dds"]=133,
-			["Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.dds"]=134,
-			["Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds"]=135,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalFamiliar.dds"]=136,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToEnergyShield.dds"]=137,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToMana.dds"]=138,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToSpirit.dds"]=139,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistInfernalHeat.dds"]=140,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon1.dds"]=141,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon2.dds"]=142,
-			["Art/2DArt/SkillIcons/passives/Infernalist/MoltenFury.dds"]=143,
-			["Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.dds"]=144,
-			["Art/2DArt/SkillIcons/passives/InstillationsNotable1.dds"]=145,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerChillChanceBasedOnDamage.dds"]=146,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerCriticalStrikesIgnoreResistances.dds"]=147,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEnergyDoubled.dds"]=148,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionEnergyShieldGrantsSpirit.dds"]=149,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionGrantsPhysicalDamageReduction.dds"]=150,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerGrantsMeditate.dds"]=151,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerShockMagnitude.dds"]=152,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerUnboundAvatar.dds"]=153,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerWildStrike.dds"]=154,
-			["Art/2DArt/SkillIcons/passives/KeystoneAvatarOfFire.dds"]=155,
-			["Art/2DArt/SkillIcons/passives/KeystoneBloodMagic.dds"]=156,
-			["Art/2DArt/SkillIcons/passives/KeystoneChaosInoculation.dds"]=157,
-			["Art/2DArt/SkillIcons/passives/KeystoneConduit.dds"]=158,
-			["Art/2DArt/SkillIcons/passives/KeystoneEldritchBattery.dds"]=159,
-			["Art/2DArt/SkillIcons/passives/KeystoneElementalEquilibrium.dds"]=160,
-			["Art/2DArt/SkillIcons/passives/KeystoneIronReflexes.dds"]=161,
-			["Art/2DArt/SkillIcons/passives/KeystonePainAttunement.dds"]=162,
-			["Art/2DArt/SkillIcons/passives/KeystoneResoluteTechnique.dds"]=163,
-			["Art/2DArt/SkillIcons/passives/KeystoneUnwaveringStance.dds"]=164,
-			["Art/2DArt/SkillIcons/passives/KeystoneWhispersOfDoom.dds"]=165,
-			["Art/2DArt/SkillIcons/passives/LethalAssault.dds"]=166,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.dds"]=167,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.dds"]=168,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.dds"]=169,
-			["Art/2DArt/SkillIcons/passives/Lich/LichApplyAdditionalCurses.dds"]=170,
-			["Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.dds"]=171,
-			["Art/2DArt/SkillIcons/passives/Lich/LichImprovedUnholyMight.dds"]=172,
-			["Art/2DArt/SkillIcons/passives/Lich/LichLifeCannotChangeWhileES.dds"]=173,
-			["Art/2DArt/SkillIcons/passives/Lich/LichManaRegenBasedOnMaxLife.dds"]=174,
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellCostESandMoreDMG.dds"]=175,
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellsConsumePowerCharges.dds"]=176,
-			["Art/2DArt/SkillIcons/passives/Lich/LichUnholyMight.dds"]=177,
-			["Art/2DArt/SkillIcons/passives/LifeandMana.dds"]=178,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAdditionalComboHit.dds"]=179,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAllAttacksGenerateCombo.dds"]=180,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCarrySoectralBell.dds"]=181,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCoveredinStone.dds"]=182,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistExtraRunes.dds"]=183,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.dds"]=184,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistMantraofIllusions.dds"]=185,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistSpectralBell.dds"]=186,
-			["Art/2DArt/SkillIcons/passives/Meleerange.dds"]=187,
-			["Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds"]=188,
-			["Art/2DArt/SkillIcons/passives/MiracleMaker.dds"]=189,
-			["Art/2DArt/SkillIcons/passives/MonkAccuracyChakra.dds"]=190,
-			["Art/2DArt/SkillIcons/passives/MonkElementalChakra.dds"]=191,
-			["Art/2DArt/SkillIcons/passives/MonkEnergyShieldChakra.dds"]=192,
-			["Art/2DArt/SkillIcons/passives/MonkHealthChakra.dds"]=193,
-			["Art/2DArt/SkillIcons/passives/MonkManaChakra.dds"]=194,
-			["Art/2DArt/SkillIcons/passives/MonkStrengthChakra.dds"]=195,
-			["Art/2DArt/SkillIcons/passives/MonkStunChakra.dds"]=196,
-			["Art/2DArt/SkillIcons/passives/MovementSpeedandEvasion.dds"]=197,
-			["Art/2DArt/SkillIcons/passives/MultipleBeastCompanionsKeystone.dds"]=198,
-			["Art/2DArt/SkillIcons/passives/NecromanticTalismanKeystone.dds"]=199,
-			["Art/2DArt/SkillIcons/passives/OasisKeystone2.dds"]=200,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleDiffChoices.dds"]=201,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleEnemiesActionsUnlucky.dds"]=202,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.dds"]=203,
-			["Art/2DArt/SkillIcons/passives/Oracle/OraclePassiveTreeAllocation.dds"]=204,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRerollingCrit.dds"]=205,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRipFromTime.dds"]=206,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleSpellFlux.dds"]=207,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleTotemLimit.dds"]=208,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderAdditionalPoints.dds"]=209,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.dds"]=210,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.dds"]=211,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.dds"]=212,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.dds"]=213,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.dds"]=214,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.dds"]=215,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderCannotBeSlowed.dds"]=216,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEnemiesMultiplePoisons.dds"]=217,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEvasionDmgReducVsElementalDmg.dds"]=218,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderLifeFlasks.dds"]=219,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMoreMovemenSpeedUsingSkills.dds"]=220,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.dds"]=221,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.dds"]=222,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.dds"]=223,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.dds"]=224,
-			["Art/2DArt/SkillIcons/passives/Poison.dds"]=225,
-			["Art/2DArt/SkillIcons/passives/PressurePoints.dds"]=226,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistBloodBoils.dds"]=227,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.dds"]=228,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistIncreasedEffectOfJewellery.dds"]=229,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.dds"]=230,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneMaxCharm.dds"]=231,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneRingSlot.dds"]=232,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpse.dds"]=233,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpseHand.dds"]=234,
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNotable.dds"]=235,
-			["Art/2DArt/SkillIcons/passives/ProjectilesNotable.dds"]=236,
-			["Art/2DArt/SkillIcons/passives/PuppeteerNoteble.dds"]=237,
-			["Art/2DArt/SkillIcons/passives/RageNotable.dds"]=238,
-			["Art/2DArt/SkillIcons/passives/RemnantNotable.dds"]=239,
-			["Art/2DArt/SkillIcons/passives/ResonanceKeystone.dds"]=240,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanAdaptToElements.dds"]=241,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanEvenMoreAdaptation.dds"]=242,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanGainSpiritEmptyCharmSlot.dds"]=243,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanPickEleDmg.dds"]=244,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageAffectsSpells.dds"]=245,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageonHit.dds"]=246,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRunesTalismans.dds"]=247,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanUnleashTheElements.dds"]=248,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.dds"]=249,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.dds"]=250,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.dds"]=251,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImbueMainHandWeapon.dds"]=252,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImprovedFireResistAppliesToColdLightning.dds"]=253,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.dds"]=254,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus10.dds"]=255,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus11.dds"]=256,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus12.dds"]=257,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus2.dds"]=258,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus3.dds"]=259,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus4.dds"]=260,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.dds"]=261,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus6.dds"]=262,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus7.dds"]=263,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.dds"]=264,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus9.dds"]=265,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.dds"]=266,
-			["Art/2DArt/SkillIcons/passives/SorceressInvocationSpellsKeystone.dds"]=267,
-			["Art/2DArt/SkillIcons/passives/SpearsNotable1.dds"]=268,
-			["Art/2DArt/SkillIcons/passives/SpellMultiplyer2.dds"]=269,
-			["Art/2DArt/SkillIcons/passives/SpellSupressionNotable1.dds"]=270,
-			["Art/2DArt/SkillIcons/passives/Storm Weaver.dds"]=271,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanChill.dds"]=272,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanShock.dds"]=273,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ChillAddditionalTime.dds"]=274,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsArcaneSurge.dds"]=275,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.dds"]=276,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedArcaneSurge.dds"]=277,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedElementalStorm.dds"]=278,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ShockAddditionalTime.dds"]=279,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant1.dds"]=280,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant2.dds"]=281,
-			["Art/2DArt/SkillIcons/passives/StunAvoidNotable.dds"]=282,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.dds"]=283,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.dds"]=284,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.dds"]=285,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.dds"]=286,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.dds"]=287,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.dds"]=288,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.dds"]=289,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.dds"]=290,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotemAura.dds"]=291,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotems.dds"]=292,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistChanceSkillNoCooldownSkill.dds"]=293,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistFasterRecoup.dds"]=294,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGainMoreCastSpeed8Seconds.dds"]=295,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsReloadCooldownsSkill.dds"]=296,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTemporalRiftSkill.dds"]=297,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTimeStopSkill.dds"]=298,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNearbyEnemiesProjectilesSlowed.dds"]=299,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistSynchronisationofPain.dds"]=300,
-			["Art/2DArt/SkillIcons/passives/ThornsNotable1.dds"]=301,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanAdditionalInventory.dds"]=302,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreBodyArmour.dds"]=303,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreMaxLife.dds"]=304,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMountainSplitter.dds"]=305,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.dds"]=306,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsFistOfWar.dds"]=307,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSmallPassiveDoubled.dds"]=308,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanYourHitsCrushEnemies.dds"]=309,
-			["Art/2DArt/SkillIcons/passives/Trap.dds"]=310,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBlockChance.dds"]=311,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBreakEnemyArmour.dds"]=312,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.dds"]=313,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.dds"]=314,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEncasedInJade.dds"]=315,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEnemyArmourBrokenBelowZero.dds"]=316,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.dds"]=317,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerWarcryExplodesCorpses.dds"]=318,
-			["Art/2DArt/SkillIcons/passives/Warrior.dds"]=319,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerBonusPerSocketedTalisman.dds"]=320,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerCompanionDmgWeapon.dds"]=321,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.dds"]=322,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeathers.dds"]=323,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerSacredWisp.dds"]=324,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerTameBeastTargetUnique.dds"]=325,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividStags.dds"]=326,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.dds"]=327,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerWildBear.dds"]=328,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.dds"]=329,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterCullingStrike.dds"]=330,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDamageMonsterMissingFocus.dds"]=331,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDrainMonsterFocus.dds"]=332,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.dds"]=333,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterRemovePercentageFullLifeEnemies.dds"]=334,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterSpecPoints.dds"]=335,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterStrongerSpellAegis.dds"]=336,
-			["Art/2DArt/SkillIcons/passives/ashfrostandstorm.dds"]=337,
-			["Art/2DArt/SkillIcons/passives/bodysoul.dds"]=338,
-			["Art/2DArt/SkillIcons/passives/deepwisdom.dds"]=339,
-			["Art/2DArt/SkillIcons/passives/eagleeye.dds"]=340,
-			["Art/2DArt/SkillIcons/passives/executioner.dds"]=341,
-			["Art/2DArt/SkillIcons/passives/finesse.dds"]=342,
-			["Art/2DArt/SkillIcons/passives/flameborn.dds"]=343,
-			["Art/2DArt/SkillIcons/passives/frostborn.dds"]=344,
-			["Art/2DArt/SkillIcons/passives/heroicspirit.dds"]=345,
-			["Art/2DArt/SkillIcons/passives/legstrength.dds"]=346,
-			["Art/2DArt/SkillIcons/passives/lifeleech.dds"]=347,
-			["Art/2DArt/SkillIcons/passives/liferegentoenergyshield.dds"]=348,
-			["Art/2DArt/SkillIcons/passives/newnewattackspeed.dds"]=349,
-			["Art/2DArt/SkillIcons/passives/steelspan.dds"]=350,
-			["Art/2DArt/SkillIcons/passives/stormborn.dds"]=351,
-			["Art/2DArt/SkillIcons/passives/strongarm.dds"]=352,
-			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=353,
-			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=354
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechEnergyShield.dds"]=10,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechInstant.dds"]=11,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaReplaceSpiritWithDarkness.dds"]=12,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaSpecialNode.dds"]=13,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.dds"]=14,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingCold.dds"]=15,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingFire.dds"]=16,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingLightning.dds"]=17,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingUnallocated.dds"]=18,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonConsumeFrenzyChargeGainElementalInstillation.dds"]=19,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonDoubleEvasionfromGlovesBootsHelmsHalvedBodyArmour.dds"]=20,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonElementalDamageReductionperElementalInstillation.dds"]=21,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonExcessChancetoHitConvertedtoCritHitChance.dds"]=22,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.dds"]=23,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonIncreasedLifeRecoveryRatePerMissingLife.dds"]=24,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonLifeFlasksRecoverManaViceVersa.dds"]=25,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.dds"]=26,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonSpeedBloodlustedEnemy.dds"]=27,
+			["Art/2DArt/SkillIcons/passives/Annihilation.dds"]=28,
+			["Art/2DArt/SkillIcons/passives/ArcaneArcheryKeystone.dds"]=29,
+			["Art/2DArt/SkillIcons/passives/ArchonGenericNotable.dds"]=30,
+			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNoteble.dds"]=31,
+			["Art/2DArt/SkillIcons/passives/AreaDmgNotable.dds"]=32,
+			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageDeflect.dds"]=33,
+			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageEnergyShieldRecharge.dds"]=34,
+			["Art/2DArt/SkillIcons/passives/AspectOfTheLynx.dds"]=35,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinAssassinationContracts.dds"]=36,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinBloodstalker.dds"]=37,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinDarkHunter.dds"]=38,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadows.dds"]=39,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode1.dds"]=40,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode2.dds"]=41,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinMarkedForDeath.dds"]=42,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinSoulCollector.dds"]=43,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheReaper.dds"]=44,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheViper.dds"]=45,
+			["Art/2DArt/SkillIcons/passives/AuraNotable.dds"]=46,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkeyNotable.dds"]=47,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwlNotable.dds"]=48,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnakeNotable.dds"]=49,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredFoxNotable.dds"]=50,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.dds"]=51,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.dds"]=52,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividStagNotable.dds"]=53,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividWolfNotable.dds"]=54,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBearNotable.dds"]=55,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBoarNotable.dds"]=56,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildOxNotable.dds"]=57,
+			["Art/2DArt/SkillIcons/passives/BannerAreaNotable.dds"]=58,
+			["Art/2DArt/SkillIcons/passives/BattleRouse.dds"]=59,
+			["Art/2DArt/SkillIcons/passives/Blood2.dds"]=60,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.dds"]=61,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCurseInfiniteDuration.dds"]=62,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageDamageLeechedLife.dds"]=63,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageExsanguinate.dds"]=64,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageGainLifeEnergyShield.dds"]=65,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageHigherSpellBaseCritStrike.dds"]=66,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLeaveBloodOrbs.dds"]=67,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLifeLoss.dds"]=68,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageSaguineTides.dds"]=69,
+			["Art/2DArt/SkillIcons/passives/BowDamage.dds"]=70,
+			["Art/2DArt/SkillIcons/passives/BucklersNotable1.dds"]=71,
+			["Art/2DArt/SkillIcons/passives/BulwarkKeystone.dds"]=72,
+			["Art/2DArt/SkillIcons/passives/BuriedBladesNotable.dds"]=73,
+			["Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds"]=74,
+			["Art/2DArt/SkillIcons/passives/ChaosDamage2.dds"]=75,
+			["Art/2DArt/SkillIcons/passives/ChaosDamageOverTimeNotable.dds"]=76,
+			["Art/2DArt/SkillIcons/passives/CharmNotable1.dds"]=77,
+			["Art/2DArt/SkillIcons/passives/ClawsOfTheMagpie.dds"]=78,
+			["Art/2DArt/SkillIcons/passives/ColdAndFireHybridNotable.dds"]=79,
+			["Art/2DArt/SkillIcons/passives/CompanionsNotable1.dds"]=80,
+			["Art/2DArt/SkillIcons/passives/CrimsonAssaultKeystone.dds"]=81,
+			["Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.dds"]=82,
+			["Art/2DArt/SkillIcons/passives/CrossbowNotable.dds"]=83,
+			["Art/2DArt/SkillIcons/passives/CurseEffectNotable.dds"]=84,
+			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNotable.dds"]=85,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.dds"]=86,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.dds"]=87,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesGeneration.dds"]=88,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesHaveMoreEffect.dds"]=89,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeGrantsTwoAdditionalProjectiles.dds"]=90,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeLingeringMirage.dds"]=91,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMarkEnemiesSpread.dds"]=92,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMoreAccuracy.dds"]=93,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.dds"]=94,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeTailwind.dds"]=95,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNotable.dds"]=96,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNotable.dds"]=97,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable1.dds"]=98,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable2.dds"]=99,
+			["Art/2DArt/SkillIcons/passives/DexterityDazeNotable.dds"]=100,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNotable.dds"]=101,
+			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNotable.dds"]=102,
+			["Art/2DArt/SkillIcons/passives/DexterityStealthNotable.dds"]=103,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/ElementalDamageTakenFromMana.dds"]=104,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.dds"]=105,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.dds"]=106,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.dds"]=107,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.dds"]=108,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FocusStaff.dds"]=109,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/MoreEnergyShieldRechargeRate.dds"]=110,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.dds"]=111,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.dds"]=112,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.dds"]=113,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.dds"]=114,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.dds"]=115,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.dds"]=116,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/TimelostJewelsLargerRadius.dds"]=117,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.dds"]=118,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.dds"]=119,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.dds"]=120,
+			["Art/2DArt/SkillIcons/passives/DruidAlternateEnergyShield.dds"]=121,
+			["Art/2DArt/SkillIcons/passives/DruidAnimism.dds"]=122,
+			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNotable.dds"]=123,
+			["Art/2DArt/SkillIcons/passives/DruidRageKeystone.dds"]=124,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNotable.dds"]=125,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNotable.dds"]=126,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.dds"]=127,
+			["Art/2DArt/SkillIcons/passives/DruidWildsurgeIncantation.dds"]=128,
+			["Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds"]=129,
+			["Art/2DArt/SkillIcons/passives/ElementalDominion2.dds"]=130,
+			["Art/2DArt/SkillIcons/passives/ElementalResistance2.dds"]=131,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldManaThreshold.dds"]=132,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflect.dds"]=133,
+			["Art/2DArt/SkillIcons/passives/EternalYouth.dds"]=134,
+			["Art/2DArt/SkillIcons/passives/FasterBleeding2.dds"]=135,
+			["Art/2DArt/SkillIcons/passives/FireSpellsBecomeChaosSpellsKeystone.dds"]=136,
+			["Art/2DArt/SkillIcons/passives/FlaskNotableCritStrikeRecharge.dds"]=137,
+			["Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.dds"]=138,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBarrier.dds"]=139,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBuffSkillsReserveLessSpirit.dds"]=140,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingHighestAttributeSatisfiesGemRequirements.dds"]=141,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingInherentBonusesFromAttributesDouble.dds"]=142,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.dds"]=143,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.dds"]=144,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.dds"]=145,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.dds"]=146,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingMaxElementalResistanceSupportColour.dds"]=147,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSameSupportMultipleTimes.dds"]=148,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSkillsAdditionalSupport.dds"]=149,
+			["Art/2DArt/SkillIcons/passives/GiantBloodKeystone.dds"]=150,
+			["Art/2DArt/SkillIcons/passives/GlancingBlows.dds"]=151,
+			["Art/2DArt/SkillIcons/passives/GrenadeNotable.dds"]=152,
+			["Art/2DArt/SkillIcons/passives/Harrier.dds"]=153,
+			["Art/2DArt/SkillIcons/passives/HeartstopperKeystone.dds"]=154,
+			["Art/2DArt/SkillIcons/passives/Hearty.dds"]=155,
+			["Art/2DArt/SkillIcons/passives/HiredKiller2.dds"]=156,
+			["Art/2DArt/SkillIcons/passives/HollowPalmTechniqueKeystone.dds"]=157,
+			["Art/2DArt/SkillIcons/passives/Hunter.dds"]=158,
+			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNotable.dds"]=159,
+			["Art/2DArt/SkillIcons/passives/IncreasedManaCostNotable.dds"]=160,
+			["Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.dds"]=161,
+			["Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.dds"]=162,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ApocalypticVisions.dds"]=163,
+			["Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds"]=164,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalFamiliar.dds"]=165,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToEnergyShield.dds"]=166,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToMana.dds"]=167,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToSpirit.dds"]=168,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon1.dds"]=169,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon2.dds"]=170,
+			["Art/2DArt/SkillIcons/passives/Infernalist/MoltenFury.dds"]=171,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.dds"]=172,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ViolentEnds.dds"]=173,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorAldursMasterwork.dds"]=174,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorExpertPlanning.dds"]=175,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorIzarosPrototype.dds"]=176,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorLeaveNoTrace.dds"]=177,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorMaligarosPerfection.dds"]=178,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorPerfectCrime.dds"]=179,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorStolenSight.dds"]=180,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetLabyrinth.dds"]=181,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds"]=182,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetThaumaturgeLaboratory.dds"]=183,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorUltimateHeist.dds"]=184,
+			["Art/2DArt/SkillIcons/passives/InstillationsNotable1.dds"]=185,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerChillChanceBasedOnDamage.dds"]=186,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerCriticalStrikesIgnoreResistances.dds"]=187,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEnergyDoubled.dds"]=188,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionEnergyShieldGrantsSpirit.dds"]=189,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionGrantsPhysicalDamageReduction.dds"]=190,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerGrantsMeditate.dds"]=191,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerShockMagnitude.dds"]=192,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerUnboundAvatar.dds"]=193,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerWildStrike.dds"]=194,
+			["Art/2DArt/SkillIcons/passives/KeystoneAvatarOfFire.dds"]=195,
+			["Art/2DArt/SkillIcons/passives/KeystoneBloodMagic.dds"]=196,
+			["Art/2DArt/SkillIcons/passives/KeystoneChaosInoculation.dds"]=197,
+			["Art/2DArt/SkillIcons/passives/KeystoneConduit.dds"]=198,
+			["Art/2DArt/SkillIcons/passives/KeystoneEldritchBattery.dds"]=199,
+			["Art/2DArt/SkillIcons/passives/KeystoneElementalEquilibrium.dds"]=200,
+			["Art/2DArt/SkillIcons/passives/KeystoneIronReflexes.dds"]=201,
+			["Art/2DArt/SkillIcons/passives/KeystonePainAttunement.dds"]=202,
+			["Art/2DArt/SkillIcons/passives/KeystoneResoluteTechnique.dds"]=203,
+			["Art/2DArt/SkillIcons/passives/KeystoneUnwaveringStance.dds"]=204,
+			["Art/2DArt/SkillIcons/passives/KeystoneWhispersOfDoom.dds"]=205,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerBase.dds"]=206,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerEzomyte.dds"]=207,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKalguur.dds"]=208,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKarui.dds"]=209,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerMaraketh.dds"]=210,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerVaal.dds"]=211,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBlockGuardBuff.dds"]=212,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotCharge.dds"]=213,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeLessDamageSingleEnemy.dds"]=214,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMoreDamageSingleEnemy.dds"]=215,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMultichoice.dds"]=216,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightHonourableCombatant.dds"]=217,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightMaxHonourShrineBuff.dds"]=218,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightSummonSquire.dds"]=219,
+			["Art/2DArt/SkillIcons/passives/LethalAssault.dds"]=220,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.dds"]=221,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.dds"]=222,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.dds"]=223,
+			["Art/2DArt/SkillIcons/passives/Lich/LichApplyAdditionalCurses.dds"]=224,
+			["Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.dds"]=225,
+			["Art/2DArt/SkillIcons/passives/Lich/LichImprovedUnholyMight.dds"]=226,
+			["Art/2DArt/SkillIcons/passives/Lich/LichLifeCannotChangeWhileES.dds"]=227,
+			["Art/2DArt/SkillIcons/passives/Lich/LichManaRegenBasedOnMaxLife.dds"]=228,
+			["Art/2DArt/SkillIcons/passives/Lich/LichSpellCostESandMoreDMG.dds"]=229,
+			["Art/2DArt/SkillIcons/passives/Lich/LichSpellsConsumePowerCharges.dds"]=230,
+			["Art/2DArt/SkillIcons/passives/Lich/LichUnholyMight.dds"]=231,
+			["Art/2DArt/SkillIcons/passives/LifeGainOnHitNotable.dds"]=232,
+			["Art/2DArt/SkillIcons/passives/LifeRecoupNotable.dds"]=233,
+			["Art/2DArt/SkillIcons/passives/LifeRegenerationLowlifeBonusNotable.dds"]=234,
+			["Art/2DArt/SkillIcons/passives/LifeandMana.dds"]=235,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAdditionalComboHit.dds"]=236,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAllAttacksGenerateCombo.dds"]=237,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCarrySoectralBell.dds"]=238,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCoveredinStone.dds"]=239,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistExtraRunes.dds"]=240,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.dds"]=241,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistMantraofIllusions.dds"]=242,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistSpectralBell.dds"]=243,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsArena1.dds"]=244,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBlackguard2.dds"]=245,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBow.dds"]=246,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot1.dds"]=247,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot2.dds"]=248,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot3.dds"]=249,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot4.dds"]=250,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCrossbow.dds"]=251,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCultureChoice.dds"]=252,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDagger.dds"]=253,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDefence.dds"]=254,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsKarui.dds"]=255,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMace.dds"]=256,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMaraketh.dds"]=257,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind1.dds"]=258,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind2.dds"]=259,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind3.dds"]=260,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind4.dds"]=261,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsQuarterstaff.dds"]=262,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade1.dds"]=263,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade2.dds"]=264,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade3.dds"]=265,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade4.dds"]=266,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSlums1.dds"]=267,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSpear.dds"]=268,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSword.dds"]=269,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingBlackguard.dds"]=270,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceArena.dds"]=271,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceSlums.dds"]=272,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingMainChoice.dds"]=273,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsVaal.dds"]=274,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoice.dds"]=275,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceBrinerot.dds"]=276,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceMutewind.dds"]=277,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceRedblade.dds"]=278,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterMandatory.dds"]=279,
+			["Art/2DArt/SkillIcons/passives/Meleerange.dds"]=280,
+			["Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds"]=281,
+			["Art/2DArt/SkillIcons/passives/MiracleMaker.dds"]=282,
+			["Art/2DArt/SkillIcons/passives/MonkAccuracyChakra.dds"]=283,
+			["Art/2DArt/SkillIcons/passives/MonkElementalChakra.dds"]=284,
+			["Art/2DArt/SkillIcons/passives/MonkEnergyShieldChakra.dds"]=285,
+			["Art/2DArt/SkillIcons/passives/MonkHealthChakra.dds"]=286,
+			["Art/2DArt/SkillIcons/passives/MonkManaChakra.dds"]=287,
+			["Art/2DArt/SkillIcons/passives/MonkStrengthChakra.dds"]=288,
+			["Art/2DArt/SkillIcons/passives/MonkStunChakra.dds"]=289,
+			["Art/2DArt/SkillIcons/passives/MovementSpeedandEvasion.dds"]=290,
+			["Art/2DArt/SkillIcons/passives/MultipleBeastCompanionsKeystone.dds"]=291,
+			["Art/2DArt/SkillIcons/passives/NecromanticTalismanKeystone.dds"]=292,
+			["Art/2DArt/SkillIcons/passives/OasisKeystone2.dds"]=293,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleDiffChoices.dds"]=294,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleEnemiesActionsUnlucky.dds"]=295,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.dds"]=296,
+			["Art/2DArt/SkillIcons/passives/Oracle/OraclePassiveTreeAllocation.dds"]=297,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleRerollingCrit.dds"]=298,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleRipFromTime.dds"]=299,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleSpellFlux.dds"]=300,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleTotemLimit.dds"]=301,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderAdditionalPoints.dds"]=302,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.dds"]=303,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.dds"]=304,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.dds"]=305,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.dds"]=306,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.dds"]=307,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.dds"]=308,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderCannotBeSlowed.dds"]=309,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEnemiesMultiplePoisons.dds"]=310,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEvasionDmgReducVsElementalDmg.dds"]=311,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderLifeFlasks.dds"]=312,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMoreMovemenSpeedUsingSkills.dds"]=313,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.dds"]=314,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.dds"]=315,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.dds"]=316,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.dds"]=317,
+			["Art/2DArt/SkillIcons/passives/PlantPassiveNotable1.dds"]=318,
+			["Art/2DArt/SkillIcons/passives/Poison.dds"]=319,
+			["Art/2DArt/SkillIcons/passives/PressurePoints.dds"]=320,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistBloodBoils.dds"]=321,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.dds"]=322,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistIncreasedEffectOfJewellery.dds"]=323,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.dds"]=324,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneMaxCharm.dds"]=325,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneRingSlot.dds"]=326,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpse.dds"]=327,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpseHand.dds"]=328,
+			["Art/2DArt/SkillIcons/passives/ProjectileDmgNotable.dds"]=329,
+			["Art/2DArt/SkillIcons/passives/ProjectilesNotable.dds"]=330,
+			["Art/2DArt/SkillIcons/passives/PuppeteerNoteble.dds"]=331,
+			["Art/2DArt/SkillIcons/passives/RageNotable.dds"]=332,
+			["Art/2DArt/SkillIcons/passives/ReadyStanceNotable.dds"]=333,
+			["Art/2DArt/SkillIcons/passives/RemnantNotable.dds"]=334,
+			["Art/2DArt/SkillIcons/passives/ResonanceKeystone.dds"]=335,
+			["Art/2DArt/SkillIcons/passives/SandStanceNotable.dds"]=336,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanAdaptToElements.dds"]=337,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanEvenMoreAdaptation.dds"]=338,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanGainSpiritEmptyCharmSlot.dds"]=339,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanPickEleDmg.dds"]=340,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageAffectsSpells.dds"]=341,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageonHit.dds"]=342,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRunesTalismans.dds"]=343,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanUnleashTheElements.dds"]=344,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.dds"]=345,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.dds"]=346,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.dds"]=347,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImbueMainHandWeapon.dds"]=348,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImprovedFireResistAppliesToColdLightning.dds"]=349,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.dds"]=350,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus10.dds"]=351,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus11.dds"]=352,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus12.dds"]=353,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus2.dds"]=354,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus3.dds"]=355,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus4.dds"]=356,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.dds"]=357,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus6.dds"]=358,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus7.dds"]=359,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.dds"]=360,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus9.dds"]=361,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.dds"]=362,
+			["Art/2DArt/SkillIcons/passives/SorceressInvocationSpellsKeystone.dds"]=363,
+			["Art/2DArt/SkillIcons/passives/SpearsNotable1.dds"]=364,
+			["Art/2DArt/SkillIcons/passives/SpellMultiplyer2.dds"]=365,
+			["Art/2DArt/SkillIcons/passives/SpellSupressionNotable1.dds"]=366,
+			["Art/2DArt/SkillIcons/passives/Storm Weaver.dds"]=367,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanChill.dds"]=368,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanShock.dds"]=369,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ChillAddditionalTime.dds"]=370,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsArcaneSurge.dds"]=371,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.dds"]=372,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedArcaneSurge.dds"]=373,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedElementalStorm.dds"]=374,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ShockAddditionalTime.dds"]=375,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant1.dds"]=376,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant2.dds"]=377,
+			["Art/2DArt/SkillIcons/passives/StunAvoidNotable.dds"]=378,
+			["Art/2DArt/SkillIcons/passives/SwordparryNotable.dds"]=379,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.dds"]=380,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.dds"]=381,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.dds"]=382,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.dds"]=383,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.dds"]=384,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.dds"]=385,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.dds"]=386,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.dds"]=387,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotemAura.dds"]=388,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotems.dds"]=389,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistChanceSkillNoCooldownSkill.dds"]=390,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistFasterRecoup.dds"]=391,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGainMoreCastSpeed8Seconds.dds"]=392,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsReloadCooldownsSkill.dds"]=393,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTemporalRiftSkill.dds"]=394,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTimeStopSkill.dds"]=395,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNearbyEnemiesProjectilesSlowed.dds"]=396,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistSynchronisationofPain.dds"]=397,
+			["Art/2DArt/SkillIcons/passives/ThornsNotable1.dds"]=398,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanAdditionalInventory.dds"]=399,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreBodyArmour.dds"]=400,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreMaxLife.dds"]=401,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMountainSplitter.dds"]=402,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.dds"]=403,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsFistOfWar.dds"]=404,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSmallPassiveDoubled.dds"]=405,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanYourHitsCrushEnemies.dds"]=406,
+			["Art/2DArt/SkillIcons/passives/Trap.dds"]=407,
+			["Art/2DArt/SkillIcons/passives/TrarthanRebellionTechnique.dds"]=408,
+			["Art/2DArt/SkillIcons/passives/VampireKnightCompanionFlask.dds"]=409,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBlockChance.dds"]=410,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBreakEnemyArmour.dds"]=411,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.dds"]=412,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.dds"]=413,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEncasedInJade.dds"]=414,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEnemyArmourBrokenBelowZero.dds"]=415,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.dds"]=416,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerWarcryExplodesCorpses.dds"]=417,
+			["Art/2DArt/SkillIcons/passives/Warrior.dds"]=418,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerBonusPerSocketedTalisman.dds"]=419,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerCompanionDmgWeapon.dds"]=420,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.dds"]=421,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeathers.dds"]=422,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerSacredWisp.dds"]=423,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerTameBeastTargetUnique.dds"]=424,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividStags.dds"]=425,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.dds"]=426,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerWildBear.dds"]=427,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.dds"]=428,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterCullingStrike.dds"]=429,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDamageMonsterMissingFocus.dds"]=430,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDrainMonsterFocus.dds"]=431,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.dds"]=432,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterRemovePercentageFullLifeEnemies.dds"]=433,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterSpecPoints.dds"]=434,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterStrongerSpellAegis.dds"]=435,
+			["Art/2DArt/SkillIcons/passives/WitheringDisintegration.dds"]=436,
+			["Art/2DArt/SkillIcons/passives/ashfrostandstorm.dds"]=437,
+			["Art/2DArt/SkillIcons/passives/bodysoul.dds"]=438,
+			["Art/2DArt/SkillIcons/passives/bravado.dds"]=439,
+			["Art/2DArt/SkillIcons/passives/bulwark.dds"]=440,
+			["Art/2DArt/SkillIcons/passives/deepwisdom.dds"]=441,
+			["Art/2DArt/SkillIcons/passives/eagleeye.dds"]=442,
+			["Art/2DArt/SkillIcons/passives/executioner.dds"]=443,
+			["Art/2DArt/SkillIcons/passives/fending.dds"]=444,
+			["Art/2DArt/SkillIcons/passives/finesse.dds"]=445,
+			["Art/2DArt/SkillIcons/passives/flameborn.dds"]=446,
+			["Art/2DArt/SkillIcons/passives/frostborn.dds"]=447,
+			["Art/2DArt/SkillIcons/passives/heroicspirit.dds"]=448,
+			["Art/2DArt/SkillIcons/passives/legstrength.dds"]=449,
+			["Art/2DArt/SkillIcons/passives/lifeleech.dds"]=450,
+			["Art/2DArt/SkillIcons/passives/liferegentoenergyshield.dds"]=451,
+			["Art/2DArt/SkillIcons/passives/newnewattackspeed.dds"]=452,
+			["Art/2DArt/SkillIcons/passives/prestidigitation.dds"]=453,
+			["Art/2DArt/SkillIcons/passives/recklessabandon.dds"]=454,
+			["Art/2DArt/SkillIcons/passives/steelspan.dds"]=455,
+			["Art/2DArt/SkillIcons/passives/stormborn.dds"]=456,
+			["Art/2DArt/SkillIcons/passives/strongarm.dds"]=457,
+			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=458,
+			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=459
 		},
 		["skills-disabled_172_172_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/passives/MasteryBlank.dds"]=1
@@ -3873,180 +4213,204 @@ return {
 		},
 		["skills-disabled_64_64_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/ExplosiveGrenade.dds"]=1,
-			["Art/2DArt/SkillIcons/WitchBoneStorm.dds"]=2,
-			["Art/2DArt/SkillIcons/icongroundslam.dds"]=3,
-			["Art/2DArt/SkillIcons/passives/2handeddamage.dds"]=4,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaNode.dds"]=5,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonNode.dds"]=6,
-			["Art/2DArt/SkillIcons/passives/ArchonGeneric.dds"]=7,
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNode.dds"]=8,
-			["Art/2DArt/SkillIcons/passives/AreaDmgNode.dds"]=9,
-			["Art/2DArt/SkillIcons/passives/ArmourAndEnergyShieldNode.dds"]=10,
-			["Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds"]=11,
-			["Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.dds"]=12,
-			["Art/2DArt/SkillIcons/passives/ArmourBreak2BuffIcon.dds"]=13,
-			["Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.dds"]=14,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkey.dds"]=15,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwl.dds"]=16,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnake.dds"]=17,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFox.dds"]=18,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbit.dds"]=19,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCat.dds"]=20,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStag.dds"]=21,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolf.dds"]=22,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBear.dds"]=23,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoar.dds"]=24,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOx.dds"]=25,
-			["Art/2DArt/SkillIcons/passives/BannerResourceAreaNode.dds"]=26,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.dds"]=27,
-			["Art/2DArt/SkillIcons/passives/BucklerNode1.dds"]=28,
-			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNode.dds"]=29,
-			["Art/2DArt/SkillIcons/passives/ChannellingDamage.dds"]=30,
-			["Art/2DArt/SkillIcons/passives/ChannellingSpeed.dds"]=31,
-			["Art/2DArt/SkillIcons/passives/ChaosDamage.dds"]=32,
-			["Art/2DArt/SkillIcons/passives/ChaosDamagenode.dds"]=33,
-			["Art/2DArt/SkillIcons/passives/CharmNode1.dds"]=34,
-			["Art/2DArt/SkillIcons/passives/ColdDamagenode.dds"]=35,
-			["Art/2DArt/SkillIcons/passives/ColdFireNode.dds"]=36,
-			["Art/2DArt/SkillIcons/passives/ColdLightningNode.dds"]=37,
-			["Art/2DArt/SkillIcons/passives/ColdResistNode.dds"]=38,
-			["Art/2DArt/SkillIcons/passives/CompanionsNode1.dds"]=39,
-			["Art/2DArt/SkillIcons/passives/CorpseDamage.dds"]=40,
-			["Art/2DArt/SkillIcons/passives/CurseEffectNode.dds"]=41,
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.dds"]=42,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeNode.dds"]=43,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/DjinnNode.dds"]=44,
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNode.dds"]=45,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNode.dds"]=46,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNode.dds"]=47,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNode.dds"]=48,
-			["Art/2DArt/SkillIcons/passives/ElementalDamagenode.dds"]=49,
-			["Art/2DArt/SkillIcons/passives/EnduranceFrenzyPowerChargeNode.dds"]=50,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds"]=51,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflectNode.dds"]=52,
-			["Art/2DArt/SkillIcons/passives/EvasionNode.dds"]=53,
-			["Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds"]=54,
-			["Art/2DArt/SkillIcons/passives/FireDamagenode.dds"]=55,
-			["Art/2DArt/SkillIcons/passives/FireResistNode.dds"]=56,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.dds"]=57,
-			["Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds"]=58,
-			["Art/2DArt/SkillIcons/passives/HeraldBuffEffectNode2.dds"]=59,
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNode.dds"]=60,
-			["Art/2DArt/SkillIcons/passives/IncreasedProjectileSpeedNode.dds"]=61,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistNode.dds"]=62,
-			["Art/2DArt/SkillIcons/passives/Inquistitor/IncreasedElementalDamageAttackCasteSpeed.dds"]=63,
-			["Art/2DArt/SkillIcons/passives/InstillationsNode1.dds"]=64,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerNode.dds"]=65,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds"]=66,
-			["Art/2DArt/SkillIcons/passives/Lich/LichNode.dds"]=67,
-			["Art/2DArt/SkillIcons/passives/LifeRecoupNode.dds"]=68,
-			["Art/2DArt/SkillIcons/passives/LightningDamagenode.dds"]=69,
-			["Art/2DArt/SkillIcons/passives/LightningResistNode.dds"]=70,
-			["Art/2DArt/SkillIcons/passives/ManaLeechThemedNode.dds"]=71,
-			["Art/2DArt/SkillIcons/passives/MarkNode.dds"]=72,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistNode.dds"]=73,
-			["Art/2DArt/SkillIcons/passives/MeleeAoENode.dds"]=74,
-			["Art/2DArt/SkillIcons/passives/MineAreaOfEffectNode.dds"]=75,
-			["Art/2DArt/SkillIcons/passives/MinionAccuracyDamage.dds"]=76,
-			["Art/2DArt/SkillIcons/passives/MinionChaosResistanceNode.dds"]=77,
-			["Art/2DArt/SkillIcons/passives/MinionElementalResistancesNode.dds"]=78,
-			["Art/2DArt/SkillIcons/passives/MinionsandManaNode.dds"]=79,
-			["Art/2DArt/SkillIcons/passives/NodeDualWieldingDamage.dds"]=80,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleNode.dds"]=81,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderNode.dds"]=82,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds"]=83,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageNode.dds"]=84,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds"]=85,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistNode.dds"]=86,
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNode.dds"]=87,
-			["Art/2DArt/SkillIcons/passives/PuppeteerNode.dds"]=88,
-			["Art/2DArt/SkillIcons/passives/Rage.dds"]=89,
-			["Art/2DArt/SkillIcons/passives/RangedTotemDamage.dds"]=90,
-			["Art/2DArt/SkillIcons/passives/ReducedSkillEffectDurationNode.dds"]=91,
-			["Art/2DArt/SkillIcons/passives/Remnant.dds"]=92,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanNode.dds"]=93,
-			["Art/2DArt/SkillIcons/passives/ShieldNodeOffensive.dds"]=94,
-			["Art/2DArt/SkillIcons/passives/SkillGemSlotsNode.dds"]=95,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.dds"]=96,
-			["Art/2DArt/SkillIcons/passives/SpearsNode1.dds"]=97,
-			["Art/2DArt/SkillIcons/passives/SpellSuppresionNode.dds"]=98,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverNode.dds"]=99,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianNode.dds"]=100,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNode.dds"]=101,
-			["Art/2DArt/SkillIcons/passives/ThornsNode1.dds"]=102,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanNode.dds"]=103,
-			["Art/2DArt/SkillIcons/passives/WarCryEffect.dds"]=104,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerNode.dds"]=105,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerNode.dds"]=106,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterNode.dds"]=107,
-			["Art/2DArt/SkillIcons/passives/accuracydex.dds"]=108,
-			["Art/2DArt/SkillIcons/passives/accuracystr.dds"]=109,
-			["Art/2DArt/SkillIcons/passives/areaofeffect.dds"]=110,
-			["Art/2DArt/SkillIcons/passives/attackspeed.dds"]=111,
-			["Art/2DArt/SkillIcons/passives/attackspeedbow.dds"]=112,
-			["Art/2DArt/SkillIcons/passives/auraareaofeffect.dds"]=113,
-			["Art/2DArt/SkillIcons/passives/auraeffect.dds"]=114,
-			["Art/2DArt/SkillIcons/passives/avoidchilling.dds"]=115,
-			["Art/2DArt/SkillIcons/passives/axedmgspeed.dds"]=116,
-			["Art/2DArt/SkillIcons/passives/blankDex.dds"]=117,
-			["Art/2DArt/SkillIcons/passives/blankInt.dds"]=118,
-			["Art/2DArt/SkillIcons/passives/blankStr.dds"]=119,
-			["Art/2DArt/SkillIcons/passives/blockstr.dds"]=120,
-			["Art/2DArt/SkillIcons/passives/castspeed.dds"]=121,
-			["Art/2DArt/SkillIcons/passives/chargedex.dds"]=122,
-			["Art/2DArt/SkillIcons/passives/chargeint.dds"]=123,
-			["Art/2DArt/SkillIcons/passives/chargestr.dds"]=124,
-			["Art/2DArt/SkillIcons/passives/colddamage.dds"]=125,
-			["Art/2DArt/SkillIcons/passives/coldresist.dds"]=126,
-			["Art/2DArt/SkillIcons/passives/criticaldaggerint.dds"]=127,
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance.dds"]=128,
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds"]=129,
-			["Art/2DArt/SkillIcons/passives/damage.dds"]=130,
-			["Art/2DArt/SkillIcons/passives/damage_blue.dds"]=131,
-			["Art/2DArt/SkillIcons/passives/damageaxe.dds"]=132,
-			["Art/2DArt/SkillIcons/passives/damagedualwield.dds"]=133,
-			["Art/2DArt/SkillIcons/passives/damagespells.dds"]=134,
-			["Art/2DArt/SkillIcons/passives/damagestaff.dds"]=135,
-			["Art/2DArt/SkillIcons/passives/damagesword.dds"]=136,
-			["Art/2DArt/SkillIcons/passives/dmgreduction.dds"]=137,
-			["Art/2DArt/SkillIcons/passives/elementaldamage.dds"]=138,
-			["Art/2DArt/SkillIcons/passives/energyshield.dds"]=139,
-			["Art/2DArt/SkillIcons/passives/evade.dds"]=140,
-			["Art/2DArt/SkillIcons/passives/firedamage.dds"]=141,
-			["Art/2DArt/SkillIcons/passives/firedamageint.dds"]=142,
-			["Art/2DArt/SkillIcons/passives/firedamagestr.dds"]=143,
-			["Art/2DArt/SkillIcons/passives/fireresist.dds"]=144,
-			["Art/2DArt/SkillIcons/passives/flaskdex.dds"]=145,
-			["Art/2DArt/SkillIcons/passives/flaskint.dds"]=146,
-			["Art/2DArt/SkillIcons/passives/flaskstr.dds"]=147,
-			["Art/2DArt/SkillIcons/passives/increasedrunspeeddex.dds"]=148,
-			["Art/2DArt/SkillIcons/passives/knockback.dds"]=149,
-			["Art/2DArt/SkillIcons/passives/life1.dds"]=150,
-			["Art/2DArt/SkillIcons/passives/lifepercentage.dds"]=151,
-			["Art/2DArt/SkillIcons/passives/lightningint.dds"]=152,
-			["Art/2DArt/SkillIcons/passives/lightningstr.dds"]=153,
-			["Art/2DArt/SkillIcons/passives/macedmg.dds"]=154,
-			["Art/2DArt/SkillIcons/passives/mana.dds"]=155,
-			["Art/2DArt/SkillIcons/passives/manaregeneration.dds"]=156,
-			["Art/2DArt/SkillIcons/passives/manastr.dds"]=157,
-			["Art/2DArt/SkillIcons/passives/minionattackspeed.dds"]=158,
-			["Art/2DArt/SkillIcons/passives/miniondamageBlue.dds"]=159,
-			["Art/2DArt/SkillIcons/passives/minionlife.dds"]=160,
-			["Art/2DArt/SkillIcons/passives/minionstr.dds"]=161,
-			["Art/2DArt/SkillIcons/passives/onehanddamage.dds"]=162,
-			["Art/2DArt/SkillIcons/passives/plusattribute.dds"]=163,
-			["Art/2DArt/SkillIcons/passives/plusdexterity.dds"]=164,
-			["Art/2DArt/SkillIcons/passives/plusintelligence.dds"]=165,
-			["Art/2DArt/SkillIcons/passives/plusstrength.dds"]=166,
-			["Art/2DArt/SkillIcons/passives/projectilespeed.dds"]=167,
-			["Art/2DArt/SkillIcons/passives/shieldblock.dds"]=168,
-			["Art/2DArt/SkillIcons/passives/spellcritical.dds"]=169,
-			["Art/2DArt/SkillIcons/passives/stun2h.dds"]=170,
-			["Art/2DArt/SkillIcons/passives/stunstr.dds"]=171,
-			["Art/2DArt/SkillIcons/passives/tempint.dds"]=172,
-			["Art/2DArt/SkillIcons/passives/totemandbrandlife.dds"]=173,
-			["Art/2DArt/SkillIcons/passives/trapdamage.dds"]=174,
-			["Art/2DArt/SkillIcons/passives/trapsmax.dds"]=175
+			["Art/2DArt/SkillIcons/RangerShearingBolts.dds"]=2,
+			["Art/2DArt/SkillIcons/Support/UpheavalSupport.dds"]=3,
+			["Art/2DArt/SkillIcons/WitchBoneStorm.dds"]=4,
+			["Art/2DArt/SkillIcons/icongroundslam.dds"]=5,
+			["Art/2DArt/SkillIcons/passives/2handeddamage.dds"]=6,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaNode.dds"]=7,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonNode.dds"]=8,
+			["Art/2DArt/SkillIcons/passives/ArchonGeneric.dds"]=9,
+			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNode.dds"]=10,
+			["Art/2DArt/SkillIcons/passives/AreaDmgNode.dds"]=11,
+			["Art/2DArt/SkillIcons/passives/ArmourAndEnergyShieldNode.dds"]=12,
+			["Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds"]=13,
+			["Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.dds"]=14,
+			["Art/2DArt/SkillIcons/passives/ArmourBreak2BuffIcon.dds"]=15,
+			["Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.dds"]=16,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds"]=17,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkey.dds"]=18,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwl.dds"]=19,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnake.dds"]=20,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredFox.dds"]=21,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbit.dds"]=22,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividCat.dds"]=23,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividStag.dds"]=24,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividWolf.dds"]=25,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBear.dds"]=26,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBoar.dds"]=27,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildOx.dds"]=28,
+			["Art/2DArt/SkillIcons/passives/BannerResourceAreaNode.dds"]=29,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.dds"]=30,
+			["Art/2DArt/SkillIcons/passives/BucklerNode1.dds"]=31,
+			["Art/2DArt/SkillIcons/passives/BuriedBladesNode.dds"]=32,
+			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNode.dds"]=33,
+			["Art/2DArt/SkillIcons/passives/ChannellingDamage.dds"]=34,
+			["Art/2DArt/SkillIcons/passives/ChannellingSpeed.dds"]=35,
+			["Art/2DArt/SkillIcons/passives/ChaosDamage.dds"]=36,
+			["Art/2DArt/SkillIcons/passives/ChaosDamagenode.dds"]=37,
+			["Art/2DArt/SkillIcons/passives/CharmNode1.dds"]=38,
+			["Art/2DArt/SkillIcons/passives/ColdDamagenode.dds"]=39,
+			["Art/2DArt/SkillIcons/passives/ColdFireNode.dds"]=40,
+			["Art/2DArt/SkillIcons/passives/ColdLightningNode.dds"]=41,
+			["Art/2DArt/SkillIcons/passives/ColdResistNode.dds"]=42,
+			["Art/2DArt/SkillIcons/passives/CompanionsNode1.dds"]=43,
+			["Art/2DArt/SkillIcons/passives/CorpseDamage.dds"]=44,
+			["Art/2DArt/SkillIcons/passives/CrossbowNode.dds"]=45,
+			["Art/2DArt/SkillIcons/passives/CurseEffectNode.dds"]=46,
+			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.dds"]=47,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeNode.dds"]=48,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNode.dds"]=49,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds"]=50,
+			["Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.dds"]=51,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode1.dds"]=52,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode2.dds"]=53,
+			["Art/2DArt/SkillIcons/passives/DexterityDazeNode.dds"]=54,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode1.dds"]=55,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode2.dds"]=56,
+			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNode.dds"]=57,
+			["Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds"]=58,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/DjinnNode.dds"]=59,
+			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNode.dds"]=60,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNode.dds"]=61,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNode.dds"]=62,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNode.dds"]=63,
+			["Art/2DArt/SkillIcons/passives/ElementalDamagenode.dds"]=64,
+			["Art/2DArt/SkillIcons/passives/EnduranceFrenzyPowerChargeNode.dds"]=65,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds"]=66,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflectNode.dds"]=67,
+			["Art/2DArt/SkillIcons/passives/EvasionNode.dds"]=68,
+			["Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds"]=69,
+			["Art/2DArt/SkillIcons/passives/FireDamagenode.dds"]=70,
+			["Art/2DArt/SkillIcons/passives/FireResistNode.dds"]=71,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.dds"]=72,
+			["Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds"]=73,
+			["Art/2DArt/SkillIcons/passives/GrenadeNode.dds"]=74,
+			["Art/2DArt/SkillIcons/passives/HeraldBuffEffectNode2.dds"]=75,
+			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNode.dds"]=76,
+			["Art/2DArt/SkillIcons/passives/IncreasedProjectileSpeedNode.dds"]=77,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistNode.dds"]=78,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds"]=79,
+			["Art/2DArt/SkillIcons/passives/Inquistitor/IncreasedElementalDamageAttackCasteSpeed.dds"]=80,
+			["Art/2DArt/SkillIcons/passives/InstillationsNode1.dds"]=81,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerNode.dds"]=82,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds"]=83,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds"]=84,
+			["Art/2DArt/SkillIcons/passives/Lich/LichNode.dds"]=85,
+			["Art/2DArt/SkillIcons/passives/LifeRecoupNode.dds"]=86,
+			["Art/2DArt/SkillIcons/passives/LifeRegenStunProtectionNode.dds"]=87,
+			["Art/2DArt/SkillIcons/passives/LightningDamagenode.dds"]=88,
+			["Art/2DArt/SkillIcons/passives/LightningResistNode.dds"]=89,
+			["Art/2DArt/SkillIcons/passives/ManaLeechThemedNode.dds"]=90,
+			["Art/2DArt/SkillIcons/passives/MarkNode.dds"]=91,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistNode.dds"]=92,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds"]=93,
+			["Art/2DArt/SkillIcons/passives/MeleeAoENode.dds"]=94,
+			["Art/2DArt/SkillIcons/passives/MinionAccuracyDamage.dds"]=95,
+			["Art/2DArt/SkillIcons/passives/MinionChaosResistanceNode.dds"]=96,
+			["Art/2DArt/SkillIcons/passives/MinionElementalResistancesNode.dds"]=97,
+			["Art/2DArt/SkillIcons/passives/MinionsandManaNode.dds"]=98,
+			["Art/2DArt/SkillIcons/passives/NodeDualWieldingDamage.dds"]=99,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleNode.dds"]=100,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderNode.dds"]=101,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds"]=102,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageNode.dds"]=103,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds"]=104,
+			["Art/2DArt/SkillIcons/passives/PlantPassiveNode1.dds"]=105,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistNode.dds"]=106,
+			["Art/2DArt/SkillIcons/passives/ProjectileDmgNode.dds"]=107,
+			["Art/2DArt/SkillIcons/passives/PuppeteerNode.dds"]=108,
+			["Art/2DArt/SkillIcons/passives/Rage.dds"]=109,
+			["Art/2DArt/SkillIcons/passives/RangedTotemDamage.dds"]=110,
+			["Art/2DArt/SkillIcons/passives/ReadyStanceNode.dds"]=111,
+			["Art/2DArt/SkillIcons/passives/ReducedSkillEffectDurationNode.dds"]=112,
+			["Art/2DArt/SkillIcons/passives/Remnant.dds"]=113,
+			["Art/2DArt/SkillIcons/passives/SandStanceNode.dds"]=114,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanNode.dds"]=115,
+			["Art/2DArt/SkillIcons/passives/ShieldNodeOffensive.dds"]=116,
+			["Art/2DArt/SkillIcons/passives/SkillGemSlotsNode.dds"]=117,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.dds"]=118,
+			["Art/2DArt/SkillIcons/passives/SpearsNode1.dds"]=119,
+			["Art/2DArt/SkillIcons/passives/SpellSuppresionNode.dds"]=120,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverNode.dds"]=121,
+			["Art/2DArt/SkillIcons/passives/SwordparryNode.dds"]=122,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianNode.dds"]=123,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNode.dds"]=124,
+			["Art/2DArt/SkillIcons/passives/ThornsNode1.dds"]=125,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanNode.dds"]=126,
+			["Art/2DArt/SkillIcons/passives/WarCryCooldown.dds"]=127,
+			["Art/2DArt/SkillIcons/passives/WarCryDuration.dds"]=128,
+			["Art/2DArt/SkillIcons/passives/WarCryEffect.dds"]=129,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerNode.dds"]=130,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerNode.dds"]=131,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterNode.dds"]=132,
+			["Art/2DArt/SkillIcons/passives/accuracydex.dds"]=133,
+			["Art/2DArt/SkillIcons/passives/accuracystr.dds"]=134,
+			["Art/2DArt/SkillIcons/passives/areaofeffect.dds"]=135,
+			["Art/2DArt/SkillIcons/passives/attackspeed.dds"]=136,
+			["Art/2DArt/SkillIcons/passives/attackspeedbow.dds"]=137,
+			["Art/2DArt/SkillIcons/passives/auraareaofeffect.dds"]=138,
+			["Art/2DArt/SkillIcons/passives/auraeffect.dds"]=139,
+			["Art/2DArt/SkillIcons/passives/avoidchilling.dds"]=140,
+			["Art/2DArt/SkillIcons/passives/axedmgspeed.dds"]=141,
+			["Art/2DArt/SkillIcons/passives/blankDex.dds"]=142,
+			["Art/2DArt/SkillIcons/passives/blankInt.dds"]=143,
+			["Art/2DArt/SkillIcons/passives/blankStr.dds"]=144,
+			["Art/2DArt/SkillIcons/passives/blockstr.dds"]=145,
+			["Art/2DArt/SkillIcons/passives/castspeed.dds"]=146,
+			["Art/2DArt/SkillIcons/passives/chargedex.dds"]=147,
+			["Art/2DArt/SkillIcons/passives/chargeint.dds"]=148,
+			["Art/2DArt/SkillIcons/passives/chargestr.dds"]=149,
+			["Art/2DArt/SkillIcons/passives/colddamage.dds"]=150,
+			["Art/2DArt/SkillIcons/passives/coldresist.dds"]=151,
+			["Art/2DArt/SkillIcons/passives/criticaldaggerint.dds"]=152,
+			["Art/2DArt/SkillIcons/passives/criticalstrikechance.dds"]=153,
+			["Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds"]=154,
+			["Art/2DArt/SkillIcons/passives/damage.dds"]=155,
+			["Art/2DArt/SkillIcons/passives/damage_blue.dds"]=156,
+			["Art/2DArt/SkillIcons/passives/damageaxe.dds"]=157,
+			["Art/2DArt/SkillIcons/passives/damagedualwield.dds"]=158,
+			["Art/2DArt/SkillIcons/passives/damagespells.dds"]=159,
+			["Art/2DArt/SkillIcons/passives/damagesword.dds"]=160,
+			["Art/2DArt/SkillIcons/passives/dmgreduction.dds"]=161,
+			["Art/2DArt/SkillIcons/passives/elementaldamage.dds"]=162,
+			["Art/2DArt/SkillIcons/passives/energyshield.dds"]=163,
+			["Art/2DArt/SkillIcons/passives/evade.dds"]=164,
+			["Art/2DArt/SkillIcons/passives/firedamage.dds"]=165,
+			["Art/2DArt/SkillIcons/passives/firedamageint.dds"]=166,
+			["Art/2DArt/SkillIcons/passives/firedamagestr.dds"]=167,
+			["Art/2DArt/SkillIcons/passives/fireresist.dds"]=168,
+			["Art/2DArt/SkillIcons/passives/flaskdex.dds"]=169,
+			["Art/2DArt/SkillIcons/passives/flaskint.dds"]=170,
+			["Art/2DArt/SkillIcons/passives/flaskstr.dds"]=171,
+			["Art/2DArt/SkillIcons/passives/increasedrunspeeddex.dds"]=172,
+			["Art/2DArt/SkillIcons/passives/life1.dds"]=173,
+			["Art/2DArt/SkillIcons/passives/lifepercentage.dds"]=174,
+			["Art/2DArt/SkillIcons/passives/lightningint.dds"]=175,
+			["Art/2DArt/SkillIcons/passives/lightningstr.dds"]=176,
+			["Art/2DArt/SkillIcons/passives/macedmg.dds"]=177,
+			["Art/2DArt/SkillIcons/passives/mana.dds"]=178,
+			["Art/2DArt/SkillIcons/passives/manaregeneration.dds"]=179,
+			["Art/2DArt/SkillIcons/passives/manastr.dds"]=180,
+			["Art/2DArt/SkillIcons/passives/minionattackspeed.dds"]=181,
+			["Art/2DArt/SkillIcons/passives/miniondamageBlue.dds"]=182,
+			["Art/2DArt/SkillIcons/passives/minionlife.dds"]=183,
+			["Art/2DArt/SkillIcons/passives/minionstr.dds"]=184,
+			["Art/2DArt/SkillIcons/passives/onehanddamage.dds"]=185,
+			["Art/2DArt/SkillIcons/passives/plusattribute.dds"]=186,
+			["Art/2DArt/SkillIcons/passives/plusdexterity.dds"]=187,
+			["Art/2DArt/SkillIcons/passives/plusintelligence.dds"]=188,
+			["Art/2DArt/SkillIcons/passives/plusstrength.dds"]=189,
+			["Art/2DArt/SkillIcons/passives/projectilespeed.dds"]=190,
+			["Art/2DArt/SkillIcons/passives/shieldblock.dds"]=191,
+			["Art/2DArt/SkillIcons/passives/spellcritical.dds"]=192,
+			["Art/2DArt/SkillIcons/passives/stun2h.dds"]=193,
+			["Art/2DArt/SkillIcons/passives/stunstr.dds"]=194,
+			["Art/2DArt/SkillIcons/passives/tempint.dds"]=195,
+			["Art/2DArt/SkillIcons/passives/totemandbranddamage.dds"]=196,
+			["Art/2DArt/SkillIcons/passives/totemandbrandlife.dds"]=197,
+			["Art/2DArt/SkillIcons/passives/trapdamage.dds"]=198,
+			["Art/2DArt/SkillIcons/passives/trapsmax.dds"]=199
 		},
 		["skills_128_128_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaBreachFlameDoubles.dds"]=1,
@@ -4058,351 +4422,456 @@ return {
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageRed.dds"]=7,
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosResistance.dds"]=8,
 			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaFlameSelector.dds"]=9,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechInstant.dds"]=10,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaReplaceSpiritWithDarkness.dds"]=11,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaSpecialNode.dds"]=12,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.dds"]=13,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonConsumeFrenzyChargeGainElementalInstillation.dds"]=14,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonDoubleEvasionfromGlovesBootsHelmsHalvedBodyArmour.dds"]=15,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonElementalDamageReductionperElementalInstillation.dds"]=16,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonExcessChancetoHitConvertedtoCritHitChance.dds"]=17,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.dds"]=18,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonIncreasedLifeRecoveryRatePerMissingLife.dds"]=19,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonLifeFlasksRecoverManaViceVersa.dds"]=20,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.dds"]=21,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonSpeedBloodlustedEnemy.dds"]=22,
-			["Art/2DArt/SkillIcons/passives/Annihilation.dds"]=23,
-			["Art/2DArt/SkillIcons/passives/ArchonGenericNotable.dds"]=24,
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNoteble.dds"]=25,
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageDeflect.dds"]=26,
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageEnergyShieldRecharge.dds"]=27,
-			["Art/2DArt/SkillIcons/passives/AspectOfTheLynx.dds"]=28,
-			["Art/2DArt/SkillIcons/passives/AuraNotable.dds"]=29,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkeyNotable.dds"]=30,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwlNotable.dds"]=31,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnakeNotable.dds"]=32,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFoxNotable.dds"]=33,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.dds"]=34,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.dds"]=35,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStagNotable.dds"]=36,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolfNotable.dds"]=37,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBearNotable.dds"]=38,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoarNotable.dds"]=39,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOxNotable.dds"]=40,
-			["Art/2DArt/SkillIcons/passives/BannerAreaNotable.dds"]=41,
-			["Art/2DArt/SkillIcons/passives/BattleRouse.dds"]=42,
-			["Art/2DArt/SkillIcons/passives/Blood2.dds"]=43,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.dds"]=44,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCurseInfiniteDuration.dds"]=45,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageDamageLeechedLife.dds"]=46,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageGainLifeEnergyShield.dds"]=47,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageHigherSpellBaseCritStrike.dds"]=48,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLeaveBloodOrbs.dds"]=49,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLifeLoss.dds"]=50,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageSaguineTides.dds"]=51,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodPhysicalDamageExtraGore.dds"]=52,
-			["Art/2DArt/SkillIcons/passives/BowDamage.dds"]=53,
-			["Art/2DArt/SkillIcons/passives/BucklersNotable1.dds"]=54,
-			["Art/2DArt/SkillIcons/passives/BulwarkKeystone.dds"]=55,
-			["Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds"]=56,
-			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNotable2.dds"]=57,
-			["Art/2DArt/SkillIcons/passives/ChaosDamage2.dds"]=58,
-			["Art/2DArt/SkillIcons/passives/CharmNotable1.dds"]=59,
-			["Art/2DArt/SkillIcons/passives/ClawsOfTheMagpie.dds"]=60,
-			["Art/2DArt/SkillIcons/passives/ColdAndFireHybridNotable.dds"]=61,
-			["Art/2DArt/SkillIcons/passives/CompanionsNotable1.dds"]=62,
-			["Art/2DArt/SkillIcons/passives/CrimsonAssaultKeystone.dds"]=63,
-			["Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.dds"]=64,
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNotable.dds"]=65,
-			["Art/2DArt/SkillIcons/passives/DancewithDeathKeystone.dds"]=66,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.dds"]=67,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.dds"]=68,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesGeneration.dds"]=69,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesHaveMoreEffect.dds"]=70,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeGrantsTwoAdditionalProjectiles.dds"]=71,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeLingeringMirage.dds"]=72,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMarkEnemiesSpread.dds"]=73,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMoreAccuracy.dds"]=74,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.dds"]=75,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeTailwind.dds"]=76,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/ElementalDamageTakenFromMana.dds"]=77,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.dds"]=78,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.dds"]=79,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.dds"]=80,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.dds"]=81,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FocusStaff.dds"]=82,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/MoreEnergyShieldRechargeRate.dds"]=83,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.dds"]=84,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.dds"]=85,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.dds"]=86,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.dds"]=87,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.dds"]=88,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.dds"]=89,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/TimelostJewelsLargerRadius.dds"]=90,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.dds"]=91,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.dds"]=92,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.dds"]=93,
-			["Art/2DArt/SkillIcons/passives/DruidAlternateEnergyShield.dds"]=94,
-			["Art/2DArt/SkillIcons/passives/DruidAnimism.dds"]=95,
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNotable.dds"]=96,
-			["Art/2DArt/SkillIcons/passives/DruidRageKeystone.dds"]=97,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNotable.dds"]=98,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNotable.dds"]=99,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.dds"]=100,
-			["Art/2DArt/SkillIcons/passives/DruidWildsurgeIncantation.dds"]=101,
-			["Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds"]=102,
-			["Art/2DArt/SkillIcons/passives/ElementalDominion2.dds"]=103,
-			["Art/2DArt/SkillIcons/passives/ElementalResistance2.dds"]=104,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflect.dds"]=105,
-			["Art/2DArt/SkillIcons/passives/EternalYouth.dds"]=106,
-			["Art/2DArt/SkillIcons/passives/EvasionAndBlindNotable.dds"]=107,
-			["Art/2DArt/SkillIcons/passives/FireSpellsBecomeChaosSpellsKeystone.dds"]=108,
-			["Art/2DArt/SkillIcons/passives/FlaskNotableCritStrikeRecharge.dds"]=109,
-			["Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.dds"]=110,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBarrier.dds"]=111,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBuffSkillsReserveLessSpirit.dds"]=112,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingHighestAttributeSatisfiesGemRequirements.dds"]=113,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingInherentBonusesFromAttributesDouble.dds"]=114,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.dds"]=115,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.dds"]=116,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.dds"]=117,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.dds"]=118,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingMaxElementalResistanceSupportColour.dds"]=119,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSameSupportMultipleTimes.dds"]=120,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSkillsAdditionalSupport.dds"]=121,
-			["Art/2DArt/SkillIcons/passives/GiantBloodKeystone.dds"]=122,
-			["Art/2DArt/SkillIcons/passives/GlancingBlows.dds"]=123,
-			["Art/2DArt/SkillIcons/passives/Harrier.dds"]=124,
-			["Art/2DArt/SkillIcons/passives/HeartstopperKeystone.dds"]=125,
-			["Art/2DArt/SkillIcons/passives/Hearty.dds"]=126,
-			["Art/2DArt/SkillIcons/passives/HiredKiller2.dds"]=127,
-			["Art/2DArt/SkillIcons/passives/HollowPalmTechniqueKeystone.dds"]=128,
-			["Art/2DArt/SkillIcons/passives/Hunter.dds"]=129,
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNotable.dds"]=130,
-			["Art/2DArt/SkillIcons/passives/IncreasedChaosDamage.dds"]=131,
-			["Art/2DArt/SkillIcons/passives/IncreasedManaCostNotable.dds"]=132,
-			["Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.dds"]=133,
-			["Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.dds"]=134,
-			["Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds"]=135,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalFamiliar.dds"]=136,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToEnergyShield.dds"]=137,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToMana.dds"]=138,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToSpirit.dds"]=139,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistInfernalHeat.dds"]=140,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon1.dds"]=141,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon2.dds"]=142,
-			["Art/2DArt/SkillIcons/passives/Infernalist/MoltenFury.dds"]=143,
-			["Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.dds"]=144,
-			["Art/2DArt/SkillIcons/passives/InstillationsNotable1.dds"]=145,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerChillChanceBasedOnDamage.dds"]=146,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerCriticalStrikesIgnoreResistances.dds"]=147,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEnergyDoubled.dds"]=148,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionEnergyShieldGrantsSpirit.dds"]=149,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionGrantsPhysicalDamageReduction.dds"]=150,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerGrantsMeditate.dds"]=151,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerShockMagnitude.dds"]=152,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerUnboundAvatar.dds"]=153,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerWildStrike.dds"]=154,
-			["Art/2DArt/SkillIcons/passives/KeystoneAvatarOfFire.dds"]=155,
-			["Art/2DArt/SkillIcons/passives/KeystoneBloodMagic.dds"]=156,
-			["Art/2DArt/SkillIcons/passives/KeystoneChaosInoculation.dds"]=157,
-			["Art/2DArt/SkillIcons/passives/KeystoneConduit.dds"]=158,
-			["Art/2DArt/SkillIcons/passives/KeystoneEldritchBattery.dds"]=159,
-			["Art/2DArt/SkillIcons/passives/KeystoneElementalEquilibrium.dds"]=160,
-			["Art/2DArt/SkillIcons/passives/KeystoneIronReflexes.dds"]=161,
-			["Art/2DArt/SkillIcons/passives/KeystonePainAttunement.dds"]=162,
-			["Art/2DArt/SkillIcons/passives/KeystoneResoluteTechnique.dds"]=163,
-			["Art/2DArt/SkillIcons/passives/KeystoneUnwaveringStance.dds"]=164,
-			["Art/2DArt/SkillIcons/passives/KeystoneWhispersOfDoom.dds"]=165,
-			["Art/2DArt/SkillIcons/passives/LethalAssault.dds"]=166,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.dds"]=167,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.dds"]=168,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.dds"]=169,
-			["Art/2DArt/SkillIcons/passives/Lich/LichApplyAdditionalCurses.dds"]=170,
-			["Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.dds"]=171,
-			["Art/2DArt/SkillIcons/passives/Lich/LichImprovedUnholyMight.dds"]=172,
-			["Art/2DArt/SkillIcons/passives/Lich/LichLifeCannotChangeWhileES.dds"]=173,
-			["Art/2DArt/SkillIcons/passives/Lich/LichManaRegenBasedOnMaxLife.dds"]=174,
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellCostESandMoreDMG.dds"]=175,
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellsConsumePowerCharges.dds"]=176,
-			["Art/2DArt/SkillIcons/passives/Lich/LichUnholyMight.dds"]=177,
-			["Art/2DArt/SkillIcons/passives/LifeandMana.dds"]=178,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAdditionalComboHit.dds"]=179,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAllAttacksGenerateCombo.dds"]=180,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCarrySoectralBell.dds"]=181,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCoveredinStone.dds"]=182,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistExtraRunes.dds"]=183,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.dds"]=184,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistMantraofIllusions.dds"]=185,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistSpectralBell.dds"]=186,
-			["Art/2DArt/SkillIcons/passives/Meleerange.dds"]=187,
-			["Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds"]=188,
-			["Art/2DArt/SkillIcons/passives/MiracleMaker.dds"]=189,
-			["Art/2DArt/SkillIcons/passives/MonkAccuracyChakra.dds"]=190,
-			["Art/2DArt/SkillIcons/passives/MonkElementalChakra.dds"]=191,
-			["Art/2DArt/SkillIcons/passives/MonkEnergyShieldChakra.dds"]=192,
-			["Art/2DArt/SkillIcons/passives/MonkHealthChakra.dds"]=193,
-			["Art/2DArt/SkillIcons/passives/MonkManaChakra.dds"]=194,
-			["Art/2DArt/SkillIcons/passives/MonkStrengthChakra.dds"]=195,
-			["Art/2DArt/SkillIcons/passives/MonkStunChakra.dds"]=196,
-			["Art/2DArt/SkillIcons/passives/MovementSpeedandEvasion.dds"]=197,
-			["Art/2DArt/SkillIcons/passives/MultipleBeastCompanionsKeystone.dds"]=198,
-			["Art/2DArt/SkillIcons/passives/NecromanticTalismanKeystone.dds"]=199,
-			["Art/2DArt/SkillIcons/passives/OasisKeystone2.dds"]=200,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleDiffChoices.dds"]=201,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleEnemiesActionsUnlucky.dds"]=202,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.dds"]=203,
-			["Art/2DArt/SkillIcons/passives/Oracle/OraclePassiveTreeAllocation.dds"]=204,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRerollingCrit.dds"]=205,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRipFromTime.dds"]=206,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleSpellFlux.dds"]=207,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleTotemLimit.dds"]=208,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderAdditionalPoints.dds"]=209,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.dds"]=210,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.dds"]=211,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.dds"]=212,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.dds"]=213,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.dds"]=214,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.dds"]=215,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderCannotBeSlowed.dds"]=216,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEnemiesMultiplePoisons.dds"]=217,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEvasionDmgReducVsElementalDmg.dds"]=218,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderLifeFlasks.dds"]=219,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMoreMovemenSpeedUsingSkills.dds"]=220,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.dds"]=221,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.dds"]=222,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.dds"]=223,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.dds"]=224,
-			["Art/2DArt/SkillIcons/passives/Poison.dds"]=225,
-			["Art/2DArt/SkillIcons/passives/PressurePoints.dds"]=226,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistBloodBoils.dds"]=227,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.dds"]=228,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistIncreasedEffectOfJewellery.dds"]=229,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.dds"]=230,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneMaxCharm.dds"]=231,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneRingSlot.dds"]=232,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpse.dds"]=233,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpseHand.dds"]=234,
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNotable.dds"]=235,
-			["Art/2DArt/SkillIcons/passives/ProjectilesNotable.dds"]=236,
-			["Art/2DArt/SkillIcons/passives/PuppeteerNoteble.dds"]=237,
-			["Art/2DArt/SkillIcons/passives/RageNotable.dds"]=238,
-			["Art/2DArt/SkillIcons/passives/RemnantNotable.dds"]=239,
-			["Art/2DArt/SkillIcons/passives/ResonanceKeystone.dds"]=240,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanAdaptToElements.dds"]=241,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanEvenMoreAdaptation.dds"]=242,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanGainSpiritEmptyCharmSlot.dds"]=243,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanPickEleDmg.dds"]=244,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageAffectsSpells.dds"]=245,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageonHit.dds"]=246,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRunesTalismans.dds"]=247,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanUnleashTheElements.dds"]=248,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.dds"]=249,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.dds"]=250,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.dds"]=251,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImbueMainHandWeapon.dds"]=252,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImprovedFireResistAppliesToColdLightning.dds"]=253,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.dds"]=254,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus10.dds"]=255,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus11.dds"]=256,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus12.dds"]=257,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus2.dds"]=258,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus3.dds"]=259,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus4.dds"]=260,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.dds"]=261,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus6.dds"]=262,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus7.dds"]=263,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.dds"]=264,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus9.dds"]=265,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.dds"]=266,
-			["Art/2DArt/SkillIcons/passives/SorceressInvocationSpellsKeystone.dds"]=267,
-			["Art/2DArt/SkillIcons/passives/SpearsNotable1.dds"]=268,
-			["Art/2DArt/SkillIcons/passives/SpellMultiplyer2.dds"]=269,
-			["Art/2DArt/SkillIcons/passives/SpellSupressionNotable1.dds"]=270,
-			["Art/2DArt/SkillIcons/passives/Storm Weaver.dds"]=271,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanChill.dds"]=272,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanShock.dds"]=273,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ChillAddditionalTime.dds"]=274,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsArcaneSurge.dds"]=275,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.dds"]=276,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedArcaneSurge.dds"]=277,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedElementalStorm.dds"]=278,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ShockAddditionalTime.dds"]=279,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant1.dds"]=280,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant2.dds"]=281,
-			["Art/2DArt/SkillIcons/passives/StunAvoidNotable.dds"]=282,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.dds"]=283,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.dds"]=284,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.dds"]=285,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.dds"]=286,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.dds"]=287,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.dds"]=288,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.dds"]=289,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.dds"]=290,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotemAura.dds"]=291,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotems.dds"]=292,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistChanceSkillNoCooldownSkill.dds"]=293,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistFasterRecoup.dds"]=294,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGainMoreCastSpeed8Seconds.dds"]=295,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsReloadCooldownsSkill.dds"]=296,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTemporalRiftSkill.dds"]=297,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTimeStopSkill.dds"]=298,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNearbyEnemiesProjectilesSlowed.dds"]=299,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistSynchronisationofPain.dds"]=300,
-			["Art/2DArt/SkillIcons/passives/ThornsNotable1.dds"]=301,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanAdditionalInventory.dds"]=302,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreBodyArmour.dds"]=303,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreMaxLife.dds"]=304,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMountainSplitter.dds"]=305,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.dds"]=306,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsFistOfWar.dds"]=307,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSmallPassiveDoubled.dds"]=308,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanYourHitsCrushEnemies.dds"]=309,
-			["Art/2DArt/SkillIcons/passives/Trap.dds"]=310,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBlockChance.dds"]=311,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBreakEnemyArmour.dds"]=312,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.dds"]=313,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.dds"]=314,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEncasedInJade.dds"]=315,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEnemyArmourBrokenBelowZero.dds"]=316,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.dds"]=317,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerWarcryExplodesCorpses.dds"]=318,
-			["Art/2DArt/SkillIcons/passives/Warrior.dds"]=319,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerBonusPerSocketedTalisman.dds"]=320,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerCompanionDmgWeapon.dds"]=321,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.dds"]=322,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeathers.dds"]=323,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerSacredWisp.dds"]=324,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerTameBeastTargetUnique.dds"]=325,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividStags.dds"]=326,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.dds"]=327,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerWildBear.dds"]=328,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.dds"]=329,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterCullingStrike.dds"]=330,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDamageMonsterMissingFocus.dds"]=331,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDrainMonsterFocus.dds"]=332,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.dds"]=333,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterRemovePercentageFullLifeEnemies.dds"]=334,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterSpecPoints.dds"]=335,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterStrongerSpellAegis.dds"]=336,
-			["Art/2DArt/SkillIcons/passives/ashfrostandstorm.dds"]=337,
-			["Art/2DArt/SkillIcons/passives/bodysoul.dds"]=338,
-			["Art/2DArt/SkillIcons/passives/deepwisdom.dds"]=339,
-			["Art/2DArt/SkillIcons/passives/eagleeye.dds"]=340,
-			["Art/2DArt/SkillIcons/passives/executioner.dds"]=341,
-			["Art/2DArt/SkillIcons/passives/finesse.dds"]=342,
-			["Art/2DArt/SkillIcons/passives/flameborn.dds"]=343,
-			["Art/2DArt/SkillIcons/passives/frostborn.dds"]=344,
-			["Art/2DArt/SkillIcons/passives/heroicspirit.dds"]=345,
-			["Art/2DArt/SkillIcons/passives/legstrength.dds"]=346,
-			["Art/2DArt/SkillIcons/passives/lifeleech.dds"]=347,
-			["Art/2DArt/SkillIcons/passives/liferegentoenergyshield.dds"]=348,
-			["Art/2DArt/SkillIcons/passives/newnewattackspeed.dds"]=349,
-			["Art/2DArt/SkillIcons/passives/steelspan.dds"]=350,
-			["Art/2DArt/SkillIcons/passives/stormborn.dds"]=351,
-			["Art/2DArt/SkillIcons/passives/strongarm.dds"]=352,
-			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=353,
-			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=354
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechEnergyShield.dds"]=10,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechInstant.dds"]=11,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaReplaceSpiritWithDarkness.dds"]=12,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaSpecialNode.dds"]=13,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.dds"]=14,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingCold.dds"]=15,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingFire.dds"]=16,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingLightning.dds"]=17,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingUnallocated.dds"]=18,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonConsumeFrenzyChargeGainElementalInstillation.dds"]=19,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonDoubleEvasionfromGlovesBootsHelmsHalvedBodyArmour.dds"]=20,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonElementalDamageReductionperElementalInstillation.dds"]=21,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonExcessChancetoHitConvertedtoCritHitChance.dds"]=22,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.dds"]=23,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonIncreasedLifeRecoveryRatePerMissingLife.dds"]=24,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonLifeFlasksRecoverManaViceVersa.dds"]=25,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.dds"]=26,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonSpeedBloodlustedEnemy.dds"]=27,
+			["Art/2DArt/SkillIcons/passives/Annihilation.dds"]=28,
+			["Art/2DArt/SkillIcons/passives/ArcaneArcheryKeystone.dds"]=29,
+			["Art/2DArt/SkillIcons/passives/ArchonGenericNotable.dds"]=30,
+			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNoteble.dds"]=31,
+			["Art/2DArt/SkillIcons/passives/AreaDmgNotable.dds"]=32,
+			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageDeflect.dds"]=33,
+			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageEnergyShieldRecharge.dds"]=34,
+			["Art/2DArt/SkillIcons/passives/AspectOfTheLynx.dds"]=35,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinAssassinationContracts.dds"]=36,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinBloodstalker.dds"]=37,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinDarkHunter.dds"]=38,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadows.dds"]=39,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode1.dds"]=40,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode2.dds"]=41,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinMarkedForDeath.dds"]=42,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinSoulCollector.dds"]=43,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheReaper.dds"]=44,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheViper.dds"]=45,
+			["Art/2DArt/SkillIcons/passives/AuraNotable.dds"]=46,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkeyNotable.dds"]=47,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwlNotable.dds"]=48,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnakeNotable.dds"]=49,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredFoxNotable.dds"]=50,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.dds"]=51,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.dds"]=52,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividStagNotable.dds"]=53,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividWolfNotable.dds"]=54,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBearNotable.dds"]=55,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBoarNotable.dds"]=56,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildOxNotable.dds"]=57,
+			["Art/2DArt/SkillIcons/passives/BannerAreaNotable.dds"]=58,
+			["Art/2DArt/SkillIcons/passives/BattleRouse.dds"]=59,
+			["Art/2DArt/SkillIcons/passives/Blood2.dds"]=60,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.dds"]=61,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCurseInfiniteDuration.dds"]=62,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageDamageLeechedLife.dds"]=63,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageExsanguinate.dds"]=64,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageGainLifeEnergyShield.dds"]=65,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageHigherSpellBaseCritStrike.dds"]=66,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLeaveBloodOrbs.dds"]=67,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLifeLoss.dds"]=68,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageSaguineTides.dds"]=69,
+			["Art/2DArt/SkillIcons/passives/BowDamage.dds"]=70,
+			["Art/2DArt/SkillIcons/passives/BucklersNotable1.dds"]=71,
+			["Art/2DArt/SkillIcons/passives/BulwarkKeystone.dds"]=72,
+			["Art/2DArt/SkillIcons/passives/BuriedBladesNotable.dds"]=73,
+			["Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds"]=74,
+			["Art/2DArt/SkillIcons/passives/ChaosDamage2.dds"]=75,
+			["Art/2DArt/SkillIcons/passives/ChaosDamageOverTimeNotable.dds"]=76,
+			["Art/2DArt/SkillIcons/passives/CharmNotable1.dds"]=77,
+			["Art/2DArt/SkillIcons/passives/ClawsOfTheMagpie.dds"]=78,
+			["Art/2DArt/SkillIcons/passives/ColdAndFireHybridNotable.dds"]=79,
+			["Art/2DArt/SkillIcons/passives/CompanionsNotable1.dds"]=80,
+			["Art/2DArt/SkillIcons/passives/CrimsonAssaultKeystone.dds"]=81,
+			["Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.dds"]=82,
+			["Art/2DArt/SkillIcons/passives/CrossbowNotable.dds"]=83,
+			["Art/2DArt/SkillIcons/passives/CurseEffectNotable.dds"]=84,
+			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNotable.dds"]=85,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.dds"]=86,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.dds"]=87,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesGeneration.dds"]=88,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesHaveMoreEffect.dds"]=89,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeGrantsTwoAdditionalProjectiles.dds"]=90,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeLingeringMirage.dds"]=91,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMarkEnemiesSpread.dds"]=92,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMoreAccuracy.dds"]=93,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.dds"]=94,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeTailwind.dds"]=95,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNotable.dds"]=96,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNotable.dds"]=97,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable1.dds"]=98,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable2.dds"]=99,
+			["Art/2DArt/SkillIcons/passives/DexterityDazeNotable.dds"]=100,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNotable.dds"]=101,
+			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNotable.dds"]=102,
+			["Art/2DArt/SkillIcons/passives/DexterityStealthNotable.dds"]=103,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/ElementalDamageTakenFromMana.dds"]=104,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.dds"]=105,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.dds"]=106,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.dds"]=107,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.dds"]=108,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FocusStaff.dds"]=109,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/MoreEnergyShieldRechargeRate.dds"]=110,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.dds"]=111,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.dds"]=112,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.dds"]=113,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.dds"]=114,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.dds"]=115,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.dds"]=116,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/TimelostJewelsLargerRadius.dds"]=117,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.dds"]=118,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.dds"]=119,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.dds"]=120,
+			["Art/2DArt/SkillIcons/passives/DruidAlternateEnergyShield.dds"]=121,
+			["Art/2DArt/SkillIcons/passives/DruidAnimism.dds"]=122,
+			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNotable.dds"]=123,
+			["Art/2DArt/SkillIcons/passives/DruidRageKeystone.dds"]=124,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNotable.dds"]=125,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNotable.dds"]=126,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.dds"]=127,
+			["Art/2DArt/SkillIcons/passives/DruidWildsurgeIncantation.dds"]=128,
+			["Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.dds"]=129,
+			["Art/2DArt/SkillIcons/passives/ElementalDominion2.dds"]=130,
+			["Art/2DArt/SkillIcons/passives/ElementalResistance2.dds"]=131,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldManaThreshold.dds"]=132,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflect.dds"]=133,
+			["Art/2DArt/SkillIcons/passives/EternalYouth.dds"]=134,
+			["Art/2DArt/SkillIcons/passives/FasterBleeding2.dds"]=135,
+			["Art/2DArt/SkillIcons/passives/FireSpellsBecomeChaosSpellsKeystone.dds"]=136,
+			["Art/2DArt/SkillIcons/passives/FlaskNotableCritStrikeRecharge.dds"]=137,
+			["Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.dds"]=138,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBarrier.dds"]=139,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBuffSkillsReserveLessSpirit.dds"]=140,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingHighestAttributeSatisfiesGemRequirements.dds"]=141,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingInherentBonusesFromAttributesDouble.dds"]=142,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.dds"]=143,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.dds"]=144,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.dds"]=145,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.dds"]=146,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingMaxElementalResistanceSupportColour.dds"]=147,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSameSupportMultipleTimes.dds"]=148,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSkillsAdditionalSupport.dds"]=149,
+			["Art/2DArt/SkillIcons/passives/GiantBloodKeystone.dds"]=150,
+			["Art/2DArt/SkillIcons/passives/GlancingBlows.dds"]=151,
+			["Art/2DArt/SkillIcons/passives/GrenadeNotable.dds"]=152,
+			["Art/2DArt/SkillIcons/passives/Harrier.dds"]=153,
+			["Art/2DArt/SkillIcons/passives/HeartstopperKeystone.dds"]=154,
+			["Art/2DArt/SkillIcons/passives/Hearty.dds"]=155,
+			["Art/2DArt/SkillIcons/passives/HiredKiller2.dds"]=156,
+			["Art/2DArt/SkillIcons/passives/HollowPalmTechniqueKeystone.dds"]=157,
+			["Art/2DArt/SkillIcons/passives/Hunter.dds"]=158,
+			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNotable.dds"]=159,
+			["Art/2DArt/SkillIcons/passives/IncreasedManaCostNotable.dds"]=160,
+			["Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.dds"]=161,
+			["Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.dds"]=162,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ApocalypticVisions.dds"]=163,
+			["Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds"]=164,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalFamiliar.dds"]=165,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToEnergyShield.dds"]=166,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToMana.dds"]=167,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToSpirit.dds"]=168,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon1.dds"]=169,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon2.dds"]=170,
+			["Art/2DArt/SkillIcons/passives/Infernalist/MoltenFury.dds"]=171,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.dds"]=172,
+			["Art/2DArt/SkillIcons/passives/Infernalist/ViolentEnds.dds"]=173,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorAldursMasterwork.dds"]=174,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorExpertPlanning.dds"]=175,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorIzarosPrototype.dds"]=176,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorLeaveNoTrace.dds"]=177,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorMaligarosPerfection.dds"]=178,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorPerfectCrime.dds"]=179,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorStolenSight.dds"]=180,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetLabyrinth.dds"]=181,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds"]=182,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetThaumaturgeLaboratory.dds"]=183,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorUltimateHeist.dds"]=184,
+			["Art/2DArt/SkillIcons/passives/InstillationsNotable1.dds"]=185,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerChillChanceBasedOnDamage.dds"]=186,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerCriticalStrikesIgnoreResistances.dds"]=187,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEnergyDoubled.dds"]=188,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionEnergyShieldGrantsSpirit.dds"]=189,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionGrantsPhysicalDamageReduction.dds"]=190,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerGrantsMeditate.dds"]=191,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerShockMagnitude.dds"]=192,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerUnboundAvatar.dds"]=193,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerWildStrike.dds"]=194,
+			["Art/2DArt/SkillIcons/passives/KeystoneAvatarOfFire.dds"]=195,
+			["Art/2DArt/SkillIcons/passives/KeystoneBloodMagic.dds"]=196,
+			["Art/2DArt/SkillIcons/passives/KeystoneChaosInoculation.dds"]=197,
+			["Art/2DArt/SkillIcons/passives/KeystoneConduit.dds"]=198,
+			["Art/2DArt/SkillIcons/passives/KeystoneEldritchBattery.dds"]=199,
+			["Art/2DArt/SkillIcons/passives/KeystoneElementalEquilibrium.dds"]=200,
+			["Art/2DArt/SkillIcons/passives/KeystoneIronReflexes.dds"]=201,
+			["Art/2DArt/SkillIcons/passives/KeystonePainAttunement.dds"]=202,
+			["Art/2DArt/SkillIcons/passives/KeystoneResoluteTechnique.dds"]=203,
+			["Art/2DArt/SkillIcons/passives/KeystoneUnwaveringStance.dds"]=204,
+			["Art/2DArt/SkillIcons/passives/KeystoneWhispersOfDoom.dds"]=205,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerBase.dds"]=206,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerEzomyte.dds"]=207,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKalguur.dds"]=208,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKarui.dds"]=209,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerMaraketh.dds"]=210,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerVaal.dds"]=211,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightBlockGuardBuff.dds"]=212,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotCharge.dds"]=213,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeLessDamageSingleEnemy.dds"]=214,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMoreDamageSingleEnemy.dds"]=215,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMultichoice.dds"]=216,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightHonourableCombatant.dds"]=217,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightMaxHonourShrineBuff.dds"]=218,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightSummonSquire.dds"]=219,
+			["Art/2DArt/SkillIcons/passives/LethalAssault.dds"]=220,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.dds"]=221,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.dds"]=222,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.dds"]=223,
+			["Art/2DArt/SkillIcons/passives/Lich/LichApplyAdditionalCurses.dds"]=224,
+			["Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.dds"]=225,
+			["Art/2DArt/SkillIcons/passives/Lich/LichImprovedUnholyMight.dds"]=226,
+			["Art/2DArt/SkillIcons/passives/Lich/LichLifeCannotChangeWhileES.dds"]=227,
+			["Art/2DArt/SkillIcons/passives/Lich/LichManaRegenBasedOnMaxLife.dds"]=228,
+			["Art/2DArt/SkillIcons/passives/Lich/LichSpellCostESandMoreDMG.dds"]=229,
+			["Art/2DArt/SkillIcons/passives/Lich/LichSpellsConsumePowerCharges.dds"]=230,
+			["Art/2DArt/SkillIcons/passives/Lich/LichUnholyMight.dds"]=231,
+			["Art/2DArt/SkillIcons/passives/LifeGainOnHitNotable.dds"]=232,
+			["Art/2DArt/SkillIcons/passives/LifeRecoupNotable.dds"]=233,
+			["Art/2DArt/SkillIcons/passives/LifeRegenerationLowlifeBonusNotable.dds"]=234,
+			["Art/2DArt/SkillIcons/passives/LifeandMana.dds"]=235,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAdditionalComboHit.dds"]=236,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAllAttacksGenerateCombo.dds"]=237,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCarrySoectralBell.dds"]=238,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCoveredinStone.dds"]=239,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistExtraRunes.dds"]=240,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.dds"]=241,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistMantraofIllusions.dds"]=242,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistSpectralBell.dds"]=243,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsArena1.dds"]=244,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBlackguard2.dds"]=245,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBow.dds"]=246,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot1.dds"]=247,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot2.dds"]=248,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot3.dds"]=249,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot4.dds"]=250,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCrossbow.dds"]=251,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCultureChoice.dds"]=252,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDagger.dds"]=253,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDefence.dds"]=254,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsKarui.dds"]=255,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMace.dds"]=256,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMaraketh.dds"]=257,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind1.dds"]=258,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind2.dds"]=259,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind3.dds"]=260,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind4.dds"]=261,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsQuarterstaff.dds"]=262,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade1.dds"]=263,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade2.dds"]=264,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade3.dds"]=265,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade4.dds"]=266,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSlums1.dds"]=267,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSpear.dds"]=268,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSword.dds"]=269,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingBlackguard.dds"]=270,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceArena.dds"]=271,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceSlums.dds"]=272,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingMainChoice.dds"]=273,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsVaal.dds"]=274,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoice.dds"]=275,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceBrinerot.dds"]=276,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceMutewind.dds"]=277,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceRedblade.dds"]=278,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterMandatory.dds"]=279,
+			["Art/2DArt/SkillIcons/passives/Meleerange.dds"]=280,
+			["Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds"]=281,
+			["Art/2DArt/SkillIcons/passives/MiracleMaker.dds"]=282,
+			["Art/2DArt/SkillIcons/passives/MonkAccuracyChakra.dds"]=283,
+			["Art/2DArt/SkillIcons/passives/MonkElementalChakra.dds"]=284,
+			["Art/2DArt/SkillIcons/passives/MonkEnergyShieldChakra.dds"]=285,
+			["Art/2DArt/SkillIcons/passives/MonkHealthChakra.dds"]=286,
+			["Art/2DArt/SkillIcons/passives/MonkManaChakra.dds"]=287,
+			["Art/2DArt/SkillIcons/passives/MonkStrengthChakra.dds"]=288,
+			["Art/2DArt/SkillIcons/passives/MonkStunChakra.dds"]=289,
+			["Art/2DArt/SkillIcons/passives/MovementSpeedandEvasion.dds"]=290,
+			["Art/2DArt/SkillIcons/passives/MultipleBeastCompanionsKeystone.dds"]=291,
+			["Art/2DArt/SkillIcons/passives/NecromanticTalismanKeystone.dds"]=292,
+			["Art/2DArt/SkillIcons/passives/OasisKeystone2.dds"]=293,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleDiffChoices.dds"]=294,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleEnemiesActionsUnlucky.dds"]=295,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.dds"]=296,
+			["Art/2DArt/SkillIcons/passives/Oracle/OraclePassiveTreeAllocation.dds"]=297,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleRerollingCrit.dds"]=298,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleRipFromTime.dds"]=299,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleSpellFlux.dds"]=300,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleTotemLimit.dds"]=301,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderAdditionalPoints.dds"]=302,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.dds"]=303,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.dds"]=304,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.dds"]=305,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.dds"]=306,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.dds"]=307,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.dds"]=308,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderCannotBeSlowed.dds"]=309,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEnemiesMultiplePoisons.dds"]=310,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEvasionDmgReducVsElementalDmg.dds"]=311,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderLifeFlasks.dds"]=312,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMoreMovemenSpeedUsingSkills.dds"]=313,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.dds"]=314,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.dds"]=315,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.dds"]=316,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.dds"]=317,
+			["Art/2DArt/SkillIcons/passives/PlantPassiveNotable1.dds"]=318,
+			["Art/2DArt/SkillIcons/passives/Poison.dds"]=319,
+			["Art/2DArt/SkillIcons/passives/PressurePoints.dds"]=320,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistBloodBoils.dds"]=321,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.dds"]=322,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistIncreasedEffectOfJewellery.dds"]=323,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.dds"]=324,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneMaxCharm.dds"]=325,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneRingSlot.dds"]=326,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpse.dds"]=327,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpseHand.dds"]=328,
+			["Art/2DArt/SkillIcons/passives/ProjectileDmgNotable.dds"]=329,
+			["Art/2DArt/SkillIcons/passives/ProjectilesNotable.dds"]=330,
+			["Art/2DArt/SkillIcons/passives/PuppeteerNoteble.dds"]=331,
+			["Art/2DArt/SkillIcons/passives/RageNotable.dds"]=332,
+			["Art/2DArt/SkillIcons/passives/ReadyStanceNotable.dds"]=333,
+			["Art/2DArt/SkillIcons/passives/RemnantNotable.dds"]=334,
+			["Art/2DArt/SkillIcons/passives/ResonanceKeystone.dds"]=335,
+			["Art/2DArt/SkillIcons/passives/SandStanceNotable.dds"]=336,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanAdaptToElements.dds"]=337,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanEvenMoreAdaptation.dds"]=338,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanGainSpiritEmptyCharmSlot.dds"]=339,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanPickEleDmg.dds"]=340,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageAffectsSpells.dds"]=341,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageonHit.dds"]=342,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRunesTalismans.dds"]=343,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanUnleashTheElements.dds"]=344,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.dds"]=345,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.dds"]=346,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.dds"]=347,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImbueMainHandWeapon.dds"]=348,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImprovedFireResistAppliesToColdLightning.dds"]=349,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.dds"]=350,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus10.dds"]=351,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus11.dds"]=352,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus12.dds"]=353,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus2.dds"]=354,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus3.dds"]=355,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus4.dds"]=356,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.dds"]=357,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus6.dds"]=358,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus7.dds"]=359,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.dds"]=360,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus9.dds"]=361,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.dds"]=362,
+			["Art/2DArt/SkillIcons/passives/SorceressInvocationSpellsKeystone.dds"]=363,
+			["Art/2DArt/SkillIcons/passives/SpearsNotable1.dds"]=364,
+			["Art/2DArt/SkillIcons/passives/SpellMultiplyer2.dds"]=365,
+			["Art/2DArt/SkillIcons/passives/SpellSupressionNotable1.dds"]=366,
+			["Art/2DArt/SkillIcons/passives/Storm Weaver.dds"]=367,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanChill.dds"]=368,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanShock.dds"]=369,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ChillAddditionalTime.dds"]=370,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsArcaneSurge.dds"]=371,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.dds"]=372,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedArcaneSurge.dds"]=373,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedElementalStorm.dds"]=374,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/ShockAddditionalTime.dds"]=375,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant1.dds"]=376,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant2.dds"]=377,
+			["Art/2DArt/SkillIcons/passives/StunAvoidNotable.dds"]=378,
+			["Art/2DArt/SkillIcons/passives/SwordparryNotable.dds"]=379,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.dds"]=380,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.dds"]=381,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.dds"]=382,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.dds"]=383,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.dds"]=384,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.dds"]=385,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.dds"]=386,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.dds"]=387,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotemAura.dds"]=388,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotems.dds"]=389,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistChanceSkillNoCooldownSkill.dds"]=390,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistFasterRecoup.dds"]=391,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGainMoreCastSpeed8Seconds.dds"]=392,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsReloadCooldownsSkill.dds"]=393,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTemporalRiftSkill.dds"]=394,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTimeStopSkill.dds"]=395,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNearbyEnemiesProjectilesSlowed.dds"]=396,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistSynchronisationofPain.dds"]=397,
+			["Art/2DArt/SkillIcons/passives/ThornsNotable1.dds"]=398,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanAdditionalInventory.dds"]=399,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreBodyArmour.dds"]=400,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreMaxLife.dds"]=401,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanMountainSplitter.dds"]=402,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.dds"]=403,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsFistOfWar.dds"]=404,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanSmallPassiveDoubled.dds"]=405,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanYourHitsCrushEnemies.dds"]=406,
+			["Art/2DArt/SkillIcons/passives/Trap.dds"]=407,
+			["Art/2DArt/SkillIcons/passives/TrarthanRebellionTechnique.dds"]=408,
+			["Art/2DArt/SkillIcons/passives/VampireKnightCompanionFlask.dds"]=409,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBlockChance.dds"]=410,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBreakEnemyArmour.dds"]=411,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.dds"]=412,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.dds"]=413,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEncasedInJade.dds"]=414,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEnemyArmourBrokenBelowZero.dds"]=415,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.dds"]=416,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerWarcryExplodesCorpses.dds"]=417,
+			["Art/2DArt/SkillIcons/passives/Warrior.dds"]=418,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerBonusPerSocketedTalisman.dds"]=419,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerCompanionDmgWeapon.dds"]=420,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.dds"]=421,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeathers.dds"]=422,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerSacredWisp.dds"]=423,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerTameBeastTargetUnique.dds"]=424,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividStags.dds"]=425,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.dds"]=426,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerWildBear.dds"]=427,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.dds"]=428,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterCullingStrike.dds"]=429,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDamageMonsterMissingFocus.dds"]=430,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDrainMonsterFocus.dds"]=431,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.dds"]=432,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterRemovePercentageFullLifeEnemies.dds"]=433,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterSpecPoints.dds"]=434,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterStrongerSpellAegis.dds"]=435,
+			["Art/2DArt/SkillIcons/passives/WitheringDisintegration.dds"]=436,
+			["Art/2DArt/SkillIcons/passives/ashfrostandstorm.dds"]=437,
+			["Art/2DArt/SkillIcons/passives/bodysoul.dds"]=438,
+			["Art/2DArt/SkillIcons/passives/bravado.dds"]=439,
+			["Art/2DArt/SkillIcons/passives/bulwark.dds"]=440,
+			["Art/2DArt/SkillIcons/passives/deepwisdom.dds"]=441,
+			["Art/2DArt/SkillIcons/passives/eagleeye.dds"]=442,
+			["Art/2DArt/SkillIcons/passives/executioner.dds"]=443,
+			["Art/2DArt/SkillIcons/passives/fending.dds"]=444,
+			["Art/2DArt/SkillIcons/passives/finesse.dds"]=445,
+			["Art/2DArt/SkillIcons/passives/flameborn.dds"]=446,
+			["Art/2DArt/SkillIcons/passives/frostborn.dds"]=447,
+			["Art/2DArt/SkillIcons/passives/heroicspirit.dds"]=448,
+			["Art/2DArt/SkillIcons/passives/legstrength.dds"]=449,
+			["Art/2DArt/SkillIcons/passives/lifeleech.dds"]=450,
+			["Art/2DArt/SkillIcons/passives/liferegentoenergyshield.dds"]=451,
+			["Art/2DArt/SkillIcons/passives/newnewattackspeed.dds"]=452,
+			["Art/2DArt/SkillIcons/passives/prestidigitation.dds"]=453,
+			["Art/2DArt/SkillIcons/passives/recklessabandon.dds"]=454,
+			["Art/2DArt/SkillIcons/passives/steelspan.dds"]=455,
+			["Art/2DArt/SkillIcons/passives/stormborn.dds"]=456,
+			["Art/2DArt/SkillIcons/passives/strongarm.dds"]=457,
+			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=458,
+			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=459
 		},
 		["skills_172_172_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/passives/MasteryBlank.dds"]=1
@@ -4412,180 +4881,204 @@ return {
 		},
 		["skills_64_64_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/ExplosiveGrenade.dds"]=1,
-			["Art/2DArt/SkillIcons/WitchBoneStorm.dds"]=2,
-			["Art/2DArt/SkillIcons/icongroundslam.dds"]=3,
-			["Art/2DArt/SkillIcons/passives/2handeddamage.dds"]=4,
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaNode.dds"]=5,
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonNode.dds"]=6,
-			["Art/2DArt/SkillIcons/passives/ArchonGeneric.dds"]=7,
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNode.dds"]=8,
-			["Art/2DArt/SkillIcons/passives/AreaDmgNode.dds"]=9,
-			["Art/2DArt/SkillIcons/passives/ArmourAndEnergyShieldNode.dds"]=10,
-			["Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds"]=11,
-			["Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.dds"]=12,
-			["Art/2DArt/SkillIcons/passives/ArmourBreak2BuffIcon.dds"]=13,
-			["Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.dds"]=14,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkey.dds"]=15,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwl.dds"]=16,
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnake.dds"]=17,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFox.dds"]=18,
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbit.dds"]=19,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCat.dds"]=20,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStag.dds"]=21,
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolf.dds"]=22,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBear.dds"]=23,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoar.dds"]=24,
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOx.dds"]=25,
-			["Art/2DArt/SkillIcons/passives/BannerResourceAreaNode.dds"]=26,
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.dds"]=27,
-			["Art/2DArt/SkillIcons/passives/BucklerNode1.dds"]=28,
-			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNode.dds"]=29,
-			["Art/2DArt/SkillIcons/passives/ChannellingDamage.dds"]=30,
-			["Art/2DArt/SkillIcons/passives/ChannellingSpeed.dds"]=31,
-			["Art/2DArt/SkillIcons/passives/ChaosDamage.dds"]=32,
-			["Art/2DArt/SkillIcons/passives/ChaosDamagenode.dds"]=33,
-			["Art/2DArt/SkillIcons/passives/CharmNode1.dds"]=34,
-			["Art/2DArt/SkillIcons/passives/ColdDamagenode.dds"]=35,
-			["Art/2DArt/SkillIcons/passives/ColdFireNode.dds"]=36,
-			["Art/2DArt/SkillIcons/passives/ColdLightningNode.dds"]=37,
-			["Art/2DArt/SkillIcons/passives/ColdResistNode.dds"]=38,
-			["Art/2DArt/SkillIcons/passives/CompanionsNode1.dds"]=39,
-			["Art/2DArt/SkillIcons/passives/CorpseDamage.dds"]=40,
-			["Art/2DArt/SkillIcons/passives/CurseEffectNode.dds"]=41,
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.dds"]=42,
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeNode.dds"]=43,
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/DjinnNode.dds"]=44,
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNode.dds"]=45,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNode.dds"]=46,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNode.dds"]=47,
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNode.dds"]=48,
-			["Art/2DArt/SkillIcons/passives/ElementalDamagenode.dds"]=49,
-			["Art/2DArt/SkillIcons/passives/EnduranceFrenzyPowerChargeNode.dds"]=50,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds"]=51,
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflectNode.dds"]=52,
-			["Art/2DArt/SkillIcons/passives/EvasionNode.dds"]=53,
-			["Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds"]=54,
-			["Art/2DArt/SkillIcons/passives/FireDamagenode.dds"]=55,
-			["Art/2DArt/SkillIcons/passives/FireResistNode.dds"]=56,
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.dds"]=57,
-			["Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds"]=58,
-			["Art/2DArt/SkillIcons/passives/HeraldBuffEffectNode2.dds"]=59,
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNode.dds"]=60,
-			["Art/2DArt/SkillIcons/passives/IncreasedProjectileSpeedNode.dds"]=61,
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistNode.dds"]=62,
-			["Art/2DArt/SkillIcons/passives/Inquistitor/IncreasedElementalDamageAttackCasteSpeed.dds"]=63,
-			["Art/2DArt/SkillIcons/passives/InstillationsNode1.dds"]=64,
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerNode.dds"]=65,
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds"]=66,
-			["Art/2DArt/SkillIcons/passives/Lich/LichNode.dds"]=67,
-			["Art/2DArt/SkillIcons/passives/LifeRecoupNode.dds"]=68,
-			["Art/2DArt/SkillIcons/passives/LightningDamagenode.dds"]=69,
-			["Art/2DArt/SkillIcons/passives/LightningResistNode.dds"]=70,
-			["Art/2DArt/SkillIcons/passives/ManaLeechThemedNode.dds"]=71,
-			["Art/2DArt/SkillIcons/passives/MarkNode.dds"]=72,
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistNode.dds"]=73,
-			["Art/2DArt/SkillIcons/passives/MeleeAoENode.dds"]=74,
-			["Art/2DArt/SkillIcons/passives/MineAreaOfEffectNode.dds"]=75,
-			["Art/2DArt/SkillIcons/passives/MinionAccuracyDamage.dds"]=76,
-			["Art/2DArt/SkillIcons/passives/MinionChaosResistanceNode.dds"]=77,
-			["Art/2DArt/SkillIcons/passives/MinionElementalResistancesNode.dds"]=78,
-			["Art/2DArt/SkillIcons/passives/MinionsandManaNode.dds"]=79,
-			["Art/2DArt/SkillIcons/passives/NodeDualWieldingDamage.dds"]=80,
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleNode.dds"]=81,
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderNode.dds"]=82,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds"]=83,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageNode.dds"]=84,
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds"]=85,
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistNode.dds"]=86,
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNode.dds"]=87,
-			["Art/2DArt/SkillIcons/passives/PuppeteerNode.dds"]=88,
-			["Art/2DArt/SkillIcons/passives/Rage.dds"]=89,
-			["Art/2DArt/SkillIcons/passives/RangedTotemDamage.dds"]=90,
-			["Art/2DArt/SkillIcons/passives/ReducedSkillEffectDurationNode.dds"]=91,
-			["Art/2DArt/SkillIcons/passives/Remnant.dds"]=92,
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanNode.dds"]=93,
-			["Art/2DArt/SkillIcons/passives/ShieldNodeOffensive.dds"]=94,
-			["Art/2DArt/SkillIcons/passives/SkillGemSlotsNode.dds"]=95,
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.dds"]=96,
-			["Art/2DArt/SkillIcons/passives/SpearsNode1.dds"]=97,
-			["Art/2DArt/SkillIcons/passives/SpellSuppresionNode.dds"]=98,
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverNode.dds"]=99,
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianNode.dds"]=100,
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNode.dds"]=101,
-			["Art/2DArt/SkillIcons/passives/ThornsNode1.dds"]=102,
-			["Art/2DArt/SkillIcons/passives/Titan/TitanNode.dds"]=103,
-			["Art/2DArt/SkillIcons/passives/WarCryEffect.dds"]=104,
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerNode.dds"]=105,
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerNode.dds"]=106,
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterNode.dds"]=107,
-			["Art/2DArt/SkillIcons/passives/accuracydex.dds"]=108,
-			["Art/2DArt/SkillIcons/passives/accuracystr.dds"]=109,
-			["Art/2DArt/SkillIcons/passives/areaofeffect.dds"]=110,
-			["Art/2DArt/SkillIcons/passives/attackspeed.dds"]=111,
-			["Art/2DArt/SkillIcons/passives/attackspeedbow.dds"]=112,
-			["Art/2DArt/SkillIcons/passives/auraareaofeffect.dds"]=113,
-			["Art/2DArt/SkillIcons/passives/auraeffect.dds"]=114,
-			["Art/2DArt/SkillIcons/passives/avoidchilling.dds"]=115,
-			["Art/2DArt/SkillIcons/passives/axedmgspeed.dds"]=116,
-			["Art/2DArt/SkillIcons/passives/blankDex.dds"]=117,
-			["Art/2DArt/SkillIcons/passives/blankInt.dds"]=118,
-			["Art/2DArt/SkillIcons/passives/blankStr.dds"]=119,
-			["Art/2DArt/SkillIcons/passives/blockstr.dds"]=120,
-			["Art/2DArt/SkillIcons/passives/castspeed.dds"]=121,
-			["Art/2DArt/SkillIcons/passives/chargedex.dds"]=122,
-			["Art/2DArt/SkillIcons/passives/chargeint.dds"]=123,
-			["Art/2DArt/SkillIcons/passives/chargestr.dds"]=124,
-			["Art/2DArt/SkillIcons/passives/colddamage.dds"]=125,
-			["Art/2DArt/SkillIcons/passives/coldresist.dds"]=126,
-			["Art/2DArt/SkillIcons/passives/criticaldaggerint.dds"]=127,
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance.dds"]=128,
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds"]=129,
-			["Art/2DArt/SkillIcons/passives/damage.dds"]=130,
-			["Art/2DArt/SkillIcons/passives/damage_blue.dds"]=131,
-			["Art/2DArt/SkillIcons/passives/damageaxe.dds"]=132,
-			["Art/2DArt/SkillIcons/passives/damagedualwield.dds"]=133,
-			["Art/2DArt/SkillIcons/passives/damagespells.dds"]=134,
-			["Art/2DArt/SkillIcons/passives/damagestaff.dds"]=135,
-			["Art/2DArt/SkillIcons/passives/damagesword.dds"]=136,
-			["Art/2DArt/SkillIcons/passives/dmgreduction.dds"]=137,
-			["Art/2DArt/SkillIcons/passives/elementaldamage.dds"]=138,
-			["Art/2DArt/SkillIcons/passives/energyshield.dds"]=139,
-			["Art/2DArt/SkillIcons/passives/evade.dds"]=140,
-			["Art/2DArt/SkillIcons/passives/firedamage.dds"]=141,
-			["Art/2DArt/SkillIcons/passives/firedamageint.dds"]=142,
-			["Art/2DArt/SkillIcons/passives/firedamagestr.dds"]=143,
-			["Art/2DArt/SkillIcons/passives/fireresist.dds"]=144,
-			["Art/2DArt/SkillIcons/passives/flaskdex.dds"]=145,
-			["Art/2DArt/SkillIcons/passives/flaskint.dds"]=146,
-			["Art/2DArt/SkillIcons/passives/flaskstr.dds"]=147,
-			["Art/2DArt/SkillIcons/passives/increasedrunspeeddex.dds"]=148,
-			["Art/2DArt/SkillIcons/passives/knockback.dds"]=149,
-			["Art/2DArt/SkillIcons/passives/life1.dds"]=150,
-			["Art/2DArt/SkillIcons/passives/lifepercentage.dds"]=151,
-			["Art/2DArt/SkillIcons/passives/lightningint.dds"]=152,
-			["Art/2DArt/SkillIcons/passives/lightningstr.dds"]=153,
-			["Art/2DArt/SkillIcons/passives/macedmg.dds"]=154,
-			["Art/2DArt/SkillIcons/passives/mana.dds"]=155,
-			["Art/2DArt/SkillIcons/passives/manaregeneration.dds"]=156,
-			["Art/2DArt/SkillIcons/passives/manastr.dds"]=157,
-			["Art/2DArt/SkillIcons/passives/minionattackspeed.dds"]=158,
-			["Art/2DArt/SkillIcons/passives/miniondamageBlue.dds"]=159,
-			["Art/2DArt/SkillIcons/passives/minionlife.dds"]=160,
-			["Art/2DArt/SkillIcons/passives/minionstr.dds"]=161,
-			["Art/2DArt/SkillIcons/passives/onehanddamage.dds"]=162,
-			["Art/2DArt/SkillIcons/passives/plusattribute.dds"]=163,
-			["Art/2DArt/SkillIcons/passives/plusdexterity.dds"]=164,
-			["Art/2DArt/SkillIcons/passives/plusintelligence.dds"]=165,
-			["Art/2DArt/SkillIcons/passives/plusstrength.dds"]=166,
-			["Art/2DArt/SkillIcons/passives/projectilespeed.dds"]=167,
-			["Art/2DArt/SkillIcons/passives/shieldblock.dds"]=168,
-			["Art/2DArt/SkillIcons/passives/spellcritical.dds"]=169,
-			["Art/2DArt/SkillIcons/passives/stun2h.dds"]=170,
-			["Art/2DArt/SkillIcons/passives/stunstr.dds"]=171,
-			["Art/2DArt/SkillIcons/passives/tempint.dds"]=172,
-			["Art/2DArt/SkillIcons/passives/totemandbrandlife.dds"]=173,
-			["Art/2DArt/SkillIcons/passives/trapdamage.dds"]=174,
-			["Art/2DArt/SkillIcons/passives/trapsmax.dds"]=175
+			["Art/2DArt/SkillIcons/RangerShearingBolts.dds"]=2,
+			["Art/2DArt/SkillIcons/Support/UpheavalSupport.dds"]=3,
+			["Art/2DArt/SkillIcons/WitchBoneStorm.dds"]=4,
+			["Art/2DArt/SkillIcons/icongroundslam.dds"]=5,
+			["Art/2DArt/SkillIcons/passives/2handeddamage.dds"]=6,
+			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaNode.dds"]=7,
+			["Art/2DArt/SkillIcons/passives/Amazon/AmazonNode.dds"]=8,
+			["Art/2DArt/SkillIcons/passives/ArchonGeneric.dds"]=9,
+			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNode.dds"]=10,
+			["Art/2DArt/SkillIcons/passives/AreaDmgNode.dds"]=11,
+			["Art/2DArt/SkillIcons/passives/ArmourAndEnergyShieldNode.dds"]=12,
+			["Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds"]=13,
+			["Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.dds"]=14,
+			["Art/2DArt/SkillIcons/passives/ArmourBreak2BuffIcon.dds"]=15,
+			["Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.dds"]=16,
+			["Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds"]=17,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkey.dds"]=18,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwl.dds"]=19,
+			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnake.dds"]=20,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredFox.dds"]=21,
+			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbit.dds"]=22,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividCat.dds"]=23,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividStag.dds"]=24,
+			["Art/2DArt/SkillIcons/passives/AzmeriVividWolf.dds"]=25,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBear.dds"]=26,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildBoar.dds"]=27,
+			["Art/2DArt/SkillIcons/passives/AzmeriWildOx.dds"]=28,
+			["Art/2DArt/SkillIcons/passives/BannerResourceAreaNode.dds"]=29,
+			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.dds"]=30,
+			["Art/2DArt/SkillIcons/passives/BucklerNode1.dds"]=31,
+			["Art/2DArt/SkillIcons/passives/BuriedBladesNode.dds"]=32,
+			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNode.dds"]=33,
+			["Art/2DArt/SkillIcons/passives/ChannellingDamage.dds"]=34,
+			["Art/2DArt/SkillIcons/passives/ChannellingSpeed.dds"]=35,
+			["Art/2DArt/SkillIcons/passives/ChaosDamage.dds"]=36,
+			["Art/2DArt/SkillIcons/passives/ChaosDamagenode.dds"]=37,
+			["Art/2DArt/SkillIcons/passives/CharmNode1.dds"]=38,
+			["Art/2DArt/SkillIcons/passives/ColdDamagenode.dds"]=39,
+			["Art/2DArt/SkillIcons/passives/ColdFireNode.dds"]=40,
+			["Art/2DArt/SkillIcons/passives/ColdLightningNode.dds"]=41,
+			["Art/2DArt/SkillIcons/passives/ColdResistNode.dds"]=42,
+			["Art/2DArt/SkillIcons/passives/CompanionsNode1.dds"]=43,
+			["Art/2DArt/SkillIcons/passives/CorpseDamage.dds"]=44,
+			["Art/2DArt/SkillIcons/passives/CrossbowNode.dds"]=45,
+			["Art/2DArt/SkillIcons/passives/CurseEffectNode.dds"]=46,
+			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.dds"]=47,
+			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeNode.dds"]=48,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNode.dds"]=49,
+			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds"]=50,
+			["Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.dds"]=51,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode1.dds"]=52,
+			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode2.dds"]=53,
+			["Art/2DArt/SkillIcons/passives/DexterityDazeNode.dds"]=54,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode1.dds"]=55,
+			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode2.dds"]=56,
+			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNode.dds"]=57,
+			["Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds"]=58,
+			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/DjinnNode.dds"]=59,
+			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNode.dds"]=60,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNode.dds"]=61,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNode.dds"]=62,
+			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNode.dds"]=63,
+			["Art/2DArt/SkillIcons/passives/ElementalDamagenode.dds"]=64,
+			["Art/2DArt/SkillIcons/passives/EnduranceFrenzyPowerChargeNode.dds"]=65,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds"]=66,
+			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflectNode.dds"]=67,
+			["Art/2DArt/SkillIcons/passives/EvasionNode.dds"]=68,
+			["Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds"]=69,
+			["Art/2DArt/SkillIcons/passives/FireDamagenode.dds"]=70,
+			["Art/2DArt/SkillIcons/passives/FireResistNode.dds"]=71,
+			["Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.dds"]=72,
+			["Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds"]=73,
+			["Art/2DArt/SkillIcons/passives/GrenadeNode.dds"]=74,
+			["Art/2DArt/SkillIcons/passives/HeraldBuffEffectNode2.dds"]=75,
+			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNode.dds"]=76,
+			["Art/2DArt/SkillIcons/passives/IncreasedProjectileSpeedNode.dds"]=77,
+			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistNode.dds"]=78,
+			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds"]=79,
+			["Art/2DArt/SkillIcons/passives/Inquistitor/IncreasedElementalDamageAttackCasteSpeed.dds"]=80,
+			["Art/2DArt/SkillIcons/passives/InstillationsNode1.dds"]=81,
+			["Art/2DArt/SkillIcons/passives/Invoker/InvokerNode.dds"]=82,
+			["Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds"]=83,
+			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds"]=84,
+			["Art/2DArt/SkillIcons/passives/Lich/LichNode.dds"]=85,
+			["Art/2DArt/SkillIcons/passives/LifeRecoupNode.dds"]=86,
+			["Art/2DArt/SkillIcons/passives/LifeRegenStunProtectionNode.dds"]=87,
+			["Art/2DArt/SkillIcons/passives/LightningDamagenode.dds"]=88,
+			["Art/2DArt/SkillIcons/passives/LightningResistNode.dds"]=89,
+			["Art/2DArt/SkillIcons/passives/ManaLeechThemedNode.dds"]=90,
+			["Art/2DArt/SkillIcons/passives/MarkNode.dds"]=91,
+			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistNode.dds"]=92,
+			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds"]=93,
+			["Art/2DArt/SkillIcons/passives/MeleeAoENode.dds"]=94,
+			["Art/2DArt/SkillIcons/passives/MinionAccuracyDamage.dds"]=95,
+			["Art/2DArt/SkillIcons/passives/MinionChaosResistanceNode.dds"]=96,
+			["Art/2DArt/SkillIcons/passives/MinionElementalResistancesNode.dds"]=97,
+			["Art/2DArt/SkillIcons/passives/MinionsandManaNode.dds"]=98,
+			["Art/2DArt/SkillIcons/passives/NodeDualWieldingDamage.dds"]=99,
+			["Art/2DArt/SkillIcons/passives/Oracle/OracleNode.dds"]=100,
+			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderNode.dds"]=101,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds"]=102,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageNode.dds"]=103,
+			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.dds"]=104,
+			["Art/2DArt/SkillIcons/passives/PlantPassiveNode1.dds"]=105,
+			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistNode.dds"]=106,
+			["Art/2DArt/SkillIcons/passives/ProjectileDmgNode.dds"]=107,
+			["Art/2DArt/SkillIcons/passives/PuppeteerNode.dds"]=108,
+			["Art/2DArt/SkillIcons/passives/Rage.dds"]=109,
+			["Art/2DArt/SkillIcons/passives/RangedTotemDamage.dds"]=110,
+			["Art/2DArt/SkillIcons/passives/ReadyStanceNode.dds"]=111,
+			["Art/2DArt/SkillIcons/passives/ReducedSkillEffectDurationNode.dds"]=112,
+			["Art/2DArt/SkillIcons/passives/Remnant.dds"]=113,
+			["Art/2DArt/SkillIcons/passives/SandStanceNode.dds"]=114,
+			["Art/2DArt/SkillIcons/passives/Shaman/ShamanNode.dds"]=115,
+			["Art/2DArt/SkillIcons/passives/ShieldNodeOffensive.dds"]=116,
+			["Art/2DArt/SkillIcons/passives/SkillGemSlotsNode.dds"]=117,
+			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.dds"]=118,
+			["Art/2DArt/SkillIcons/passives/SpearsNode1.dds"]=119,
+			["Art/2DArt/SkillIcons/passives/SpellSuppresionNode.dds"]=120,
+			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverNode.dds"]=121,
+			["Art/2DArt/SkillIcons/passives/SwordparryNode.dds"]=122,
+			["Art/2DArt/SkillIcons/passives/Tactician/TacticianNode.dds"]=123,
+			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNode.dds"]=124,
+			["Art/2DArt/SkillIcons/passives/ThornsNode1.dds"]=125,
+			["Art/2DArt/SkillIcons/passives/Titan/TitanNode.dds"]=126,
+			["Art/2DArt/SkillIcons/passives/WarCryCooldown.dds"]=127,
+			["Art/2DArt/SkillIcons/passives/WarCryDuration.dds"]=128,
+			["Art/2DArt/SkillIcons/passives/WarCryEffect.dds"]=129,
+			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerNode.dds"]=130,
+			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerNode.dds"]=131,
+			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterNode.dds"]=132,
+			["Art/2DArt/SkillIcons/passives/accuracydex.dds"]=133,
+			["Art/2DArt/SkillIcons/passives/accuracystr.dds"]=134,
+			["Art/2DArt/SkillIcons/passives/areaofeffect.dds"]=135,
+			["Art/2DArt/SkillIcons/passives/attackspeed.dds"]=136,
+			["Art/2DArt/SkillIcons/passives/attackspeedbow.dds"]=137,
+			["Art/2DArt/SkillIcons/passives/auraareaofeffect.dds"]=138,
+			["Art/2DArt/SkillIcons/passives/auraeffect.dds"]=139,
+			["Art/2DArt/SkillIcons/passives/avoidchilling.dds"]=140,
+			["Art/2DArt/SkillIcons/passives/axedmgspeed.dds"]=141,
+			["Art/2DArt/SkillIcons/passives/blankDex.dds"]=142,
+			["Art/2DArt/SkillIcons/passives/blankInt.dds"]=143,
+			["Art/2DArt/SkillIcons/passives/blankStr.dds"]=144,
+			["Art/2DArt/SkillIcons/passives/blockstr.dds"]=145,
+			["Art/2DArt/SkillIcons/passives/castspeed.dds"]=146,
+			["Art/2DArt/SkillIcons/passives/chargedex.dds"]=147,
+			["Art/2DArt/SkillIcons/passives/chargeint.dds"]=148,
+			["Art/2DArt/SkillIcons/passives/chargestr.dds"]=149,
+			["Art/2DArt/SkillIcons/passives/colddamage.dds"]=150,
+			["Art/2DArt/SkillIcons/passives/coldresist.dds"]=151,
+			["Art/2DArt/SkillIcons/passives/criticaldaggerint.dds"]=152,
+			["Art/2DArt/SkillIcons/passives/criticalstrikechance.dds"]=153,
+			["Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds"]=154,
+			["Art/2DArt/SkillIcons/passives/damage.dds"]=155,
+			["Art/2DArt/SkillIcons/passives/damage_blue.dds"]=156,
+			["Art/2DArt/SkillIcons/passives/damageaxe.dds"]=157,
+			["Art/2DArt/SkillIcons/passives/damagedualwield.dds"]=158,
+			["Art/2DArt/SkillIcons/passives/damagespells.dds"]=159,
+			["Art/2DArt/SkillIcons/passives/damagesword.dds"]=160,
+			["Art/2DArt/SkillIcons/passives/dmgreduction.dds"]=161,
+			["Art/2DArt/SkillIcons/passives/elementaldamage.dds"]=162,
+			["Art/2DArt/SkillIcons/passives/energyshield.dds"]=163,
+			["Art/2DArt/SkillIcons/passives/evade.dds"]=164,
+			["Art/2DArt/SkillIcons/passives/firedamage.dds"]=165,
+			["Art/2DArt/SkillIcons/passives/firedamageint.dds"]=166,
+			["Art/2DArt/SkillIcons/passives/firedamagestr.dds"]=167,
+			["Art/2DArt/SkillIcons/passives/fireresist.dds"]=168,
+			["Art/2DArt/SkillIcons/passives/flaskdex.dds"]=169,
+			["Art/2DArt/SkillIcons/passives/flaskint.dds"]=170,
+			["Art/2DArt/SkillIcons/passives/flaskstr.dds"]=171,
+			["Art/2DArt/SkillIcons/passives/increasedrunspeeddex.dds"]=172,
+			["Art/2DArt/SkillIcons/passives/life1.dds"]=173,
+			["Art/2DArt/SkillIcons/passives/lifepercentage.dds"]=174,
+			["Art/2DArt/SkillIcons/passives/lightningint.dds"]=175,
+			["Art/2DArt/SkillIcons/passives/lightningstr.dds"]=176,
+			["Art/2DArt/SkillIcons/passives/macedmg.dds"]=177,
+			["Art/2DArt/SkillIcons/passives/mana.dds"]=178,
+			["Art/2DArt/SkillIcons/passives/manaregeneration.dds"]=179,
+			["Art/2DArt/SkillIcons/passives/manastr.dds"]=180,
+			["Art/2DArt/SkillIcons/passives/minionattackspeed.dds"]=181,
+			["Art/2DArt/SkillIcons/passives/miniondamageBlue.dds"]=182,
+			["Art/2DArt/SkillIcons/passives/minionlife.dds"]=183,
+			["Art/2DArt/SkillIcons/passives/minionstr.dds"]=184,
+			["Art/2DArt/SkillIcons/passives/onehanddamage.dds"]=185,
+			["Art/2DArt/SkillIcons/passives/plusattribute.dds"]=186,
+			["Art/2DArt/SkillIcons/passives/plusdexterity.dds"]=187,
+			["Art/2DArt/SkillIcons/passives/plusintelligence.dds"]=188,
+			["Art/2DArt/SkillIcons/passives/plusstrength.dds"]=189,
+			["Art/2DArt/SkillIcons/passives/projectilespeed.dds"]=190,
+			["Art/2DArt/SkillIcons/passives/shieldblock.dds"]=191,
+			["Art/2DArt/SkillIcons/passives/spellcritical.dds"]=192,
+			["Art/2DArt/SkillIcons/passives/stun2h.dds"]=193,
+			["Art/2DArt/SkillIcons/passives/stunstr.dds"]=194,
+			["Art/2DArt/SkillIcons/passives/tempint.dds"]=195,
+			["Art/2DArt/SkillIcons/passives/totemandbranddamage.dds"]=196,
+			["Art/2DArt/SkillIcons/passives/totemandbrandlife.dds"]=197,
+			["Art/2DArt/SkillIcons/passives/trapdamage.dds"]=198,
+			["Art/2DArt/SkillIcons/passives/trapsmax.dds"]=199
 		}
 	},
 	groups={
@@ -4596,8 +5089,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15429.433068706,
-			y=-7133.5469367888
+			x=-15429.422341486,
+			y=-7133.6536774298
 		},
 		[2]={
 			nodes={
@@ -4606,17 +5099,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15089.933068706,
-			y=-7131.8569367888
-		},
-		[3]={
-			nodes={
-			},
-			orbits={
-				[1]=4
-			},
-			x=-22257,
-			y=-6513.5
+			x=-15089.912341486,
+			y=-7131.9636774298
 		},
 		[4]={
 			nodes={
@@ -4625,8 +5109,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15088.733068706,
-			y=-6650.4769367888
+			x=-15088.692341486,
+			y=-6650.5836774298
 		},
 		[5]={
 			nodes={
@@ -4635,8 +5119,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-16249.019868954,
-			y=4480.5965092774
+			x=-16249.103216909,
+			y=4480.6073268046
 		},
 		[6]={
 			nodes={
@@ -4645,8 +5129,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-16249.019868954,
-			y=4861.2965092774
+			x=-16249.103216909,
+			y=4861.3073268046
 		},
 		[7]={
 			nodes={
@@ -4655,8 +5139,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14860.333068706,
-			y=-7131.8569367888
+			x=-14860.332341486,
+			y=-7131.9636774298
 		},
 		[8]={
 			nodes={
@@ -4665,8 +5149,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14860.333068706,
-			y=-6880.2869367888
+			x=-14860.332341486,
+			y=-6880.3936774298
 		},
 		[9]={
 			nodes={
@@ -4675,8 +5159,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-16036.419868954,
-			y=4116.0665092774
+			x=-16036.433216909,
+			y=4116.0773268046
 		},
 		[10]={
 			nodes={
@@ -4685,8 +5169,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-16036.419868954,
-			y=4861.2965092774
+			x=-16036.433216909,
+			y=4861.3073268046
 		},
 		[11]={
 			nodes={
@@ -4695,8 +5179,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14740.333068706,
-			y=-6204.3369367888
+			x=-14740.372341486,
+			y=-6204.4436774298
 		},
 		[12]={
 			nodes={
@@ -4705,8 +5189,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14740.333068706,
-			y=-7563.3969367888
+			x=-14740.312341486,
+			y=-7563.4936774298
 		},
 		[13]={
 			nodes={
@@ -4715,8 +5199,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14740.333068706,
-			y=-6993.3969367888
+			x=-14740.312341486,
+			y=-6993.4936774298
 		},
 		[14]={
 			nodes={
@@ -4725,8 +5209,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14740.333068706,
-			y=-6765.3269367888
+			x=-14740.312341486,
+			y=-6765.4336774298
 		},
 		[15]={
 			nodes={
@@ -4735,8 +5219,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15824.419868954,
-			y=4480.5965092774
+			x=-15824.433216909,
+			y=4480.6073268046
 		},
 		[16]={
 			nodes={
@@ -4745,8 +5229,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15824.419868954,
-			y=4861.2965092774
+			x=-15824.433216909,
+			y=4861.3073268046
 		},
 		[17]={
 			nodes={
@@ -4755,8 +5239,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15612.419868954,
-			y=4480.5965092774
+			x=-15612.433216909,
+			y=4480.6073268046
 		},
 		[18]={
 			nodes={
@@ -4765,8 +5249,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15612.419868954,
-			y=4861.2965092774
+			x=-15612.433216909,
+			y=4861.3073268046
 		},
 		[19]={
 			nodes={
@@ -4775,8 +5259,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15609.919868954,
-			y=5600.2165092774
+			x=-15609.933216909,
+			y=5600.2273268046
 		},
 		[20]={
 			nodes={
@@ -4785,8 +5269,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15552.819868954,
-			y=5760.1565092774
+			x=-15552.893216909,
+			y=5760.1673268046
 		},
 		[21]={
 			nodes={
@@ -4795,8 +5279,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14269.233068706,
-			y=-7319.7369367888
+			x=-14269.242341486,
+			y=-7319.8436774298
 		},
 		[22]={
 			nodes={
@@ -4805,8 +5289,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14269.233068706,
-			y=-6880.2869367888
+			x=-14269.242341486,
+			y=-6880.3936774298
 		},
 		[23]={
 			nodes={
@@ -4814,9 +5298,10 @@ return {
 				[2]=55135
 			},
 			orbits={
+				[1]=6
 			},
-			x=-14248.433068706,
-			y=-6876.1669367888
+			x=-14248.442341486,
+			y=-6876.2736774298
 		},
 		[24]={
 			nodes={
@@ -4825,8 +5310,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15455.019868954,
-			y=5909.9965092774
+			x=-15455.043216909,
+			y=5910.0073268046
 		},
 		[25]={
 			nodes={
@@ -4835,8 +5320,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15400.419868954,
-			y=4480.5965092774
+			x=-15400.433216909,
+			y=4480.6073268046
 		},
 		[26]={
 			nodes={
@@ -4845,8 +5330,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15400.319868954,
-			y=4116.0665092774
+			x=-15400.393216909,
+			y=4116.0773268046
 		},
 		[27]={
 			nodes={
@@ -4855,8 +5340,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15320.119868954,
-			y=6034.8465092774
+			x=-15320.213216909,
+			y=6034.8573268046
 		},
 		[28]={
 			nodes={
@@ -4865,8 +5350,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14725.173401136,
-			y=7402.2756348509
+			x=-14725.203771268,
+			y=7402.2931494188
 		},
 		[29]={
 			nodes={
@@ -4875,8 +5360,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14725.173401136,
-			y=7765.2756348509
+			x=-14725.203771268,
+			y=7765.2931494188
 		},
 		[30]={
 			nodes={
@@ -4885,8 +5370,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14725.173401136,
-			y=8128.2756348509
+			x=-14725.203771268,
+			y=8128.2931494188
 		},
 		[31]={
 			nodes={
@@ -4895,8 +5380,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14658.073401136,
-			y=7152.1056348509
+			x=-14658.173771268,
+			y=7152.1231494188
 		},
 		[32]={
 			nodes={
@@ -4905,8 +5390,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-15161.519868954,
-			y=6121.5565092774
+			x=-15161.613216909,
+			y=6121.5673268046
 		},
 		[33]={
 			nodes={
@@ -4915,8 +5400,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14568.373401136,
-			y=7573.9856348509
+			x=-14568.443771268,
+			y=7574.0031494188
 		},
 		[34]={
 			nodes={
@@ -4925,8 +5410,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14568.373401136,
-			y=7987.1356348509
+			x=-14568.443771268,
+			y=7987.1531494188
 		},
 		[35]={
 			nodes={
@@ -4935,8 +5420,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13802.133068706,
-			y=-7564.3969367888
+			x=-13802.122341486,
+			y=-7564.4936774298
 		},
 		[36]={
 			nodes={
@@ -4945,8 +5430,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13802.133068706,
-			y=-6993.3969367888
+			x=-13802.122341486,
+			y=-6993.4936774298
 		},
 		[37]={
 			nodes={
@@ -4955,8 +5440,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13802.133068706,
-			y=-6765.3469367888
+			x=-13802.122341486,
+			y=-6765.4536774298
 		},
 		[38]={
 			nodes={
@@ -4965,8 +5450,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13802.133068706,
-			y=-6204.3369367888
+			x=-13802.122341486,
+			y=-6204.4436774298
 		},
 		[39]={
 			nodes={
@@ -4975,8 +5460,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14991.419868954,
-			y=6165.1765092774
+			x=-14991.503216909,
+			y=6165.1873268046
 		},
 		[40]={
 			nodes={
@@ -4985,17 +5470,18 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14470.673401136,
-			y=7152.0656348509
+			x=-14470.723771268,
+			y=7152.0831494188
 		},
 		[41]={
 			nodes={
 				[1]=5852
 			},
 			orbits={
+				[1]=9
 			},
-			x=-14917.619868954,
-			y=4840.5565092774
+			x=-14917.653216909,
+			y=4840.5673268046
 		},
 		[42]={
 			nodes={
@@ -5004,8 +5490,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14403.773401136,
-			y=8666.2556348509
+			x=-14403.863771268,
+			y=8666.2731494188
 		},
 		[43]={
 			nodes={
@@ -5014,8 +5500,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14403.673401136,
-			y=7402.2756348509
+			x=-14403.683771268,
+			y=7402.2931494188
 		},
 		[44]={
 			nodes={
@@ -5024,8 +5510,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14403.673401136,
-			y=7765.2756348509
+			x=-14403.683771268,
+			y=7765.2931494188
 		},
 		[45]={
 			nodes={
@@ -5034,8 +5520,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14403.673401136,
-			y=8492.0556348509
+			x=-14403.683771268,
+			y=8492.0731494188
 		},
 		[46]={
 			nodes={
@@ -5044,8 +5530,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14402.973401136,
-			y=8128.2756348509
+			x=-14403.063771268,
+			y=8128.2931494188
 		},
 		[47]={
 			nodes={
@@ -5054,8 +5540,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14899.619868954,
-			y=5500.5565092774
+			x=-14899.633216909,
+			y=5500.5673268046
 		},
 		[48]={
 			nodes={
@@ -5064,8 +5550,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14808.219868954,
-			y=6165.1765092774
+			x=-14808.233216909,
+			y=6165.1873268046
 		},
 		[49]={
 			nodes={
@@ -5074,8 +5560,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14640.919868954,
-			y=6121.5565092774
+			x=-14641.003216909,
+			y=6121.5673268046
 		},
 		[50]={
 			nodes={
@@ -5084,17 +5570,18 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13774.139297456,
-			y=-9961.324376573
+			x=-13774.107953627,
+			y=-9961.4275414364
 		},
 		[51]={
 			nodes={
 				[1]=33812
 			},
 			orbits={
+				[1]=6
 			},
-			x=-13998.573401136,
-			y=8072.5556348509
+			x=-13998.603771268,
+			y=8072.5731494188
 		},
 		[52]={
 			nodes={
@@ -5103,8 +5590,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14483.119868954,
-			y=6034.8465092774
+			x=-14483.193216909,
+			y=6034.8573268046
 		},
 		[53]={
 			nodes={
@@ -5113,8 +5600,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13949.873401136,
-			y=8745.2956348509
+			x=-13949.923771268,
+			y=8745.3231494188
 		},
 		[54]={
 			nodes={
@@ -5123,8 +5610,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13946.073401136,
-			y=8414.8656348509
+			x=-13946.113771268,
+			y=8414.8831494188
 		},
 		[55]={
 			nodes={
@@ -5133,8 +5620,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14359.119868954,
-			y=5909.9965092774
+			x=-14359.213216909,
+			y=5910.0073268046
 		},
 		[56]={
 			nodes={
@@ -5143,8 +5630,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14266.919868954,
-			y=5760.1565092774
+			x=-14266.953216909,
+			y=5760.1673268046
 		},
 		[57]={
 			nodes={
@@ -5153,8 +5640,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-14192.519868954,
-			y=5600.2165092774
+			x=-14192.603216909,
+			y=5600.2273268046
 		},
 		[58]={
 			nodes={
@@ -5163,8 +5650,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13343.339297456,
-			y=-9797.904376573
+			x=-13343.307953627,
+			y=-9798.0075414364
 		},
 		[59]={
 			nodes={
@@ -5173,8 +5660,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13575.073401136,
-			y=8355.1756348509
+			x=-13575.133771268,
+			y=8355.1931494188
 		},
 		[60]={
 			nodes={
@@ -5183,17 +5670,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13546.173401136,
-			y=8774.1856348509
-		},
-		[61]={
-			nodes={
-			},
-			orbits={
-				[1]=4
-			},
-			x=-19756.1,
-			y=-6783.25
+			x=-13546.223771268,
+			y=8774.2031494188
 		},
 		[62]={
 			nodes={
@@ -5202,8 +5680,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13046.039297456,
-			y=-9365.444376573
+			x=-13046.087953627,
+			y=-9365.5475414364
 		},
 		[63]={
 			nodes={
@@ -5212,8 +5690,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-13046.039297456,
-			y=-8932.444376573
+			x=-13046.087953627,
+			y=-8932.5475414364
 		},
 		[64]={
 			nodes={
@@ -5222,8 +5700,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12768.939297456,
-			y=-8698.364376573
+			x=-12768.937953627,
+			y=-8698.4675414364
 		},
 		[65]={
 			nodes={
@@ -5233,9 +5711,11 @@ return {
 				[4]=1855
 			},
 			orbits={
+				[1]=6,
+				[2]=8
 			},
-			x=-12504.339297456,
-			y=-9364.764376573
+			x=-12504.307953627,
+			y=-9364.8675414364
 		},
 		[66]={
 			nodes={
@@ -5244,8 +5724,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12066.239297456,
-			y=-9797.904376573
+			x=-12066.247953627,
+			y=-9798.0075414364
 		},
 		[67]={
 			nodes={
@@ -5254,8 +5734,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12066.239297456,
-			y=-9322.094376573
+			x=-12066.247953627,
+			y=-9322.1975414364
 		},
 		[68]={
 			nodes={
@@ -5264,8 +5744,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12066.239297456,
-			y=-8825.434376573
+			x=-12066.247953627,
+			y=-8825.5375414364
 		},
 		[69]={
 			nodes={
@@ -5274,8 +5754,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12497.474871629,
-			y=9928.4611514134
+			x=-12497.510936617,
+			y=9928.4845975514
 		},
 		[70]={
 			nodes={
@@ -5284,8 +5764,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11861.639297456,
-			y=-9944.884376573
+			x=-11861.607953627,
+			y=-9944.9875414364
 		},
 		[71]={
 			nodes={
@@ -5294,8 +5774,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11861.639297456,
-			y=-9385.194376573
+			x=-11861.607953627,
+			y=-9385.2975414364
 		},
 		[72]={
 			nodes={
@@ -5304,8 +5784,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11596.539297456,
-			y=-10125.064376573
+			x=-11596.527953627,
+			y=-10125.167541436
 		},
 		[73]={
 			nodes={
@@ -5314,8 +5794,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11593.339297456,
-			y=-9477.854376573
+			x=-11593.347953627,
+			y=-9477.9575414364
 		},
 		[74]={
 			nodes={
@@ -5324,8 +5804,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11591.439297456,
-			y=-8825.464376573
+			x=-11591.477953627,
+			y=-8825.5675414364
 		},
 		[75]={
 			nodes={
@@ -5334,8 +5814,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-12100.574871629,
-			y=9705.5611514134
+			x=-12100.560936617,
+			y=9705.5845975514
 		},
 		[76]={
 			nodes={
@@ -5344,8 +5824,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11922.674871629,
-			y=10214.351151413
+			x=-11922.640936617,
+			y=10214.374597551
 		},
 		[77]={
 			nodes={
@@ -5362,10 +5842,14 @@ return {
 				[11]=32534
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=5,
+				[3]=6,
+				[4]=7,
+				[5]=9
 			},
-			x=-11661.674871629,
-			y=10486.341151413
+			x=-11661.700936617,
+			y=10486.364597551
 		},
 		[78]={
 			nodes={
@@ -5374,8 +5858,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11596.174871629,
-			y=11489.261151413
+			x=-11596.200936617,
+			y=11489.284597551
 		},
 		[79]={
 			nodes={
@@ -5384,8 +5868,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11555.874871629,
-			y=10848.111151413
+			x=-11555.830936617,
+			y=10848.134597551
 		},
 		[80]={
 			nodes={
@@ -5394,57 +5878,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11202.174871629,
-			y=11263.861151413
-		},
-		[81]={
-			nodes={
-			},
-			orbits={
-				[1]=2,
-				[2]=4
-			},
-			x=-17313.1,
-			y=-6714.12
-		},
-		[82]={
-			nodes={
-			},
-			orbits={
-				[1]=0,
-				[2]=4
-			},
-			x=-16901.8,
-			y=-2885.56
-		},
-		[83]={
-			nodes={
-			},
-			orbits={
-				[1]=3
-			},
-			x=-16868.2,
-			y=9579.89
-		},
-		[84]={
-			nodes={
-			},
-			orbits={
-				[1]=0,
-				[2]=3,
-				[3]=4
-			},
-			x=-15691.8,
-			y=7553.92
-		},
-		[85]={
-			nodes={
-			},
-			orbits={
-				[1]=4
-			},
-			x=-14544.8,
-			y=9493.43
+			x=-11202.210936617,
+			y=11263.884597551
 		},
 		[86]={
 			nodes={
@@ -5463,9 +5898,10 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5
 			},
-			x=-12135.7,
+			x=-12135.66,
 			y=-1230.15
 		},
 		[87]={
@@ -5483,9 +5919,11 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=6,
+				[5]=7
 			},
-			x=-11960.7,
+			x=-11960.71,
 			y=237.4
 		},
 		[88]={
@@ -5495,7 +5933,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11846.4,
+			x=-11846.45,
 			y=3681.57
 		},
 		[89]={
@@ -5505,7 +5943,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11672.8,
+			x=-11672.81,
 			y=4204.11
 		},
 		[90]={
@@ -5524,9 +5962,12 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=5,
+				[4]=6,
+				[5]=7
 			},
-			x=-11652.2,
+			x=-11652.21,
 			y=-5971.08
 		},
 		[91]={
@@ -5536,7 +5977,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11612.7,
+			x=-11612.67,
 			y=3797.81
 		},
 		[92]={
@@ -5546,7 +5987,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11549,
+			x=-11549.02,
 			y=-1589.09
 		},
 		[93]={
@@ -5556,7 +5997,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11518.3,
+			x=-11518.34,
 			y=604.66
 		},
 		[94]={
@@ -5566,8 +6007,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11483.3,
-			y=369.66
+			x=-11483.34,
+			y=369.65
 		},
 		[95]={
 			nodes={
@@ -5576,7 +6017,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11483.3,
+			x=-11483.34,
 			y=932.66
 		},
 		[96]={
@@ -5586,7 +6027,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11480.3,
+			x=-11480.33,
 			y=3458.32
 		},
 		[97]={
@@ -5596,7 +6037,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11436.7,
+			x=-11436.67,
 			y=3971.19
 		},
 		[98]={
@@ -5606,7 +6047,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11420.1,
+			x=-11420.06,
 			y=-1329.35
 		},
 		[99]={
@@ -5627,7 +6068,7 @@ return {
 				[2]=3,
 				[3]=4
 			},
-			x=-11415.2,
+			x=-11415.18,
 			y=-3018.88
 		},
 		[100]={
@@ -5637,7 +6078,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11406.1,
+			x=-11406.08,
 			y=761.66
 		},
 		[101]={
@@ -5647,7 +6088,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11367.7,
+			x=-11367.75,
 			y=3705.24
 		},
 		[102]={
@@ -5657,7 +6098,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11288.3,
+			x=-11288.34,
 			y=589.38
 		},
 		[103]={
@@ -5667,7 +6108,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11288.3,
+			x=-11288.34,
 			y=932.83
 		},
 		[104]={
@@ -5677,7 +6118,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11195.5,
+			x=-11195.54,
 			y=3410.67
 		},
 		[105]={
@@ -5687,7 +6128,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11171.8,
+			x=-11171.76,
 			y=761.66
 		},
 		[106]={
@@ -5697,7 +6138,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11154.9,
+			x=-11154.87,
 			y=-1190.61
 		},
 		[107]={
@@ -5717,7 +6158,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11141.8,
+			x=-11141.83,
 			y=3880.34
 		},
 		[109]={
@@ -5732,9 +6173,10 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
-			x=-11139.6,
+			x=-11139.56,
 			y=-1440.21
 		},
 		[110]={
@@ -5744,7 +6186,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11114.3,
+			x=-11114.25,
 			y=-4131.48
 		},
 		[111]={
@@ -5757,9 +6199,10 @@ return {
 				[6]=35618
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
-			x=-11110.6,
+			x=-11110.55,
 			y=-639.7
 		},
 		[112]={
@@ -5773,7 +6216,7 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=-11108.2,
+			x=-11108.16,
 			y=-3898.15
 		},
 		[113]={
@@ -5783,7 +6226,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11102.3,
+			x=-11102.33,
 			y=-3929.62
 		},
 		[114]={
@@ -5793,8 +6236,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11093.3,
-			y=369.66
+			x=-11093.34,
+			y=369.65
 		},
 		[115]={
 			nodes={
@@ -5803,7 +6246,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11093.3,
+			x=-11093.34,
 			y=932.66
 		},
 		[116]={
@@ -5813,7 +6256,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-11058.3,
+			x=-11058.34,
 			y=604.66
 		},
 		[117]={
@@ -5834,7 +6277,7 @@ return {
 				[3]=2,
 				[4]=3
 			},
-			x=-11046.6,
+			x=-11046.59,
 			y=1443.57
 		},
 		[118]={
@@ -5864,8 +6307,8 @@ return {
 			orbits={
 				[1]=1
 			},
-			x=-10939.4,
-			y=88.4
+			x=-10939.38,
+			y=88.39
 		},
 		[121]={
 			nodes={
@@ -5874,7 +6317,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10921.1,
+			x=-10921.12,
 			y=-1316.77
 		},
 		[122]={
@@ -5884,7 +6327,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10793.5,
+			x=-10793.46,
 			y=-1522.64
 		},
 		[123]={
@@ -5894,7 +6337,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10773.8,
+			x=-10773.83,
 			y=2463.46
 		},
 		[124]={
@@ -5904,7 +6347,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10700.5,
+			x=-10700.52,
 			y=172.72
 		},
 		[125]={
@@ -5914,7 +6357,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10699.2,
+			x=-10699.17,
 			y=174.47
 		},
 		[126]={
@@ -5924,8 +6367,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10694.6,
-			y=-176.7
+			x=-10694.63,
+			y=-176.71
 		},
 		[127]={
 			nodes={
@@ -5934,8 +6377,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10692,
-			y=-175.71
+			x=-10692.04,
+			y=-175.72
 		},
 		[128]={
 			nodes={
@@ -5944,7 +6387,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10689.2,
+			x=-10689.16,
 			y=3734.45
 		},
 		[129]={
@@ -5954,8 +6397,8 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=-10682.8,
-			y=445.31
+			x=-10682.77,
+			y=445.3
 		},
 		[130]={
 			nodes={
@@ -5964,7 +6407,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10676.8,
+			x=-10676.83,
 			y=493.76
 		},
 		[131]={
@@ -5974,8 +6417,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10673.3,
-			y=-593.39
+			x=-10673.33,
+			y=-593.4
 		},
 		[132]={
 			nodes={
@@ -5984,7 +6427,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10667.7,
+			x=-10667.72,
 			y=-1117.08
 		},
 		[133]={
@@ -6000,9 +6443,10 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
-			x=-10655.1,
+			x=-10655.08,
 			y=-2672.71
 		},
 		[134]={
@@ -6015,7 +6459,7 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=-10654.4,
+			x=-10654.45,
 			y=2047.3
 		},
 		[135]={
@@ -6025,7 +6469,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10650,
+			x=-10649.96,
 			y=-3726.96
 		},
 		[136]={
@@ -6035,7 +6479,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10650,
+			x=-10649.96,
 			y=-3509.98
 		},
 		[137]={
@@ -6045,7 +6489,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10648.1,
+			x=-10648.12,
 			y=-3316.27
 		},
 		[138]={
@@ -6062,7 +6506,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-10611.1,
 			y=2999.08
@@ -6074,7 +6519,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10594.1,
+			x=-10594.08,
 			y=-4897.69
 		},
 		[140]={
@@ -6084,8 +6529,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10577.4,
-			y=-391.03
+			x=-10577.37,
+			y=-391.04
 		},
 		[141]={
 			nodes={
@@ -6094,7 +6539,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10559.1,
+			x=-10559.05,
 			y=-803.16
 		},
 		[142]={
@@ -6104,7 +6549,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10520.3,
+			x=-10520.26,
 			y=-3933.98
 		},
 		[143]={
@@ -6114,7 +6559,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10520.3,
+			x=-10520.26,
 			y=-3710.82
 		},
 		[144]={
@@ -6124,7 +6569,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10463.6,
+			x=-10463.62,
 			y=3509.09
 		},
 		[145]={
@@ -6134,7 +6579,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10463.6,
+			x=-10463.58,
 			y=671.22
 		},
 		[146]={
@@ -6154,7 +6599,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10448.6,
+			x=-10448.58,
 			y=-4118.46
 		},
 		[148]={
@@ -6164,7 +6609,7 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=-10447.9,
+			x=-10447.92,
 			y=-4305.46
 		},
 		[149]={
@@ -6176,7 +6621,7 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=-10447.8,
+			x=-10447.79,
 			y=-3500.92
 		},
 		[150]={
@@ -6194,9 +6639,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=-10414.9,
+			x=-10414.85,
 			y=-6535.36
 		},
 		[151]={
@@ -6206,7 +6652,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10398.4,
+			x=-10398.41,
 			y=-2166.4
 		},
 		[152]={
@@ -6216,8 +6662,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10390.8,
-			y=399.03
+			x=-10390.83,
+			y=399.02
 		},
 		[153]={
 			nodes={
@@ -6226,7 +6672,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10377.2,
+			x=-10377.24,
 			y=-3710.82
 		},
 		[154]={
@@ -6249,9 +6695,10 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
-			x=-10375,
+			x=-10374.96,
 			y=-5445.09
 		},
 		[155]={
@@ -6261,7 +6708,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10371.3,
+			x=-10371.25,
 			y=-4720.02
 		},
 		[156]={
@@ -6271,7 +6718,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10368.6,
+			x=-10368.59,
 			y=-3933.98
 		},
 		[157]={
@@ -6281,7 +6728,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10364.8,
+			x=-10364.84,
 			y=5.97
 		},
 		[158]={
@@ -6291,7 +6738,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10358.7,
+			x=-10358.72,
 			y=2132.05
 		},
 		[159]={
@@ -6301,7 +6748,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10303.1,
+			x=-10303.08,
 			y=-321.83
 		},
 		[160]={
@@ -6320,9 +6767,10 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
-			x=-10266.2,
+			x=-10266.25,
 			y=5666.88
 		},
 		[161]={
@@ -6332,8 +6780,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10259.7,
-			y=-621.5
+			x=-10259.67,
+			y=-621.51
 		},
 		[162]={
 			nodes={
@@ -6342,7 +6790,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10251.2,
+			x=-10251.16,
 			y=-3312.73
 		},
 		[163]={
@@ -6352,7 +6800,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10249.9,
+			x=-10249.92,
 			y=-3509.98
 		},
 		[164]={
@@ -6362,7 +6810,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10248.5,
+			x=-10248.52,
 			y=-3726.86
 		},
 		[165]={
@@ -6380,9 +6828,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
-			x=-10240.1,
+			x=-10240.12,
 			y=4633.75
 		},
 		[166]={
@@ -6392,7 +6841,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10198.3,
+			x=-10198.25,
 			y=3732.13
 		},
 		[167]={
@@ -6404,9 +6853,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=7
 			},
-			x=-10185.5,
+			x=-10185.46,
 			y=-4320.57
 		},
 		[168]={
@@ -6416,7 +6867,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10179.9,
+			x=-10179.91,
 			y=-1750.4
 		},
 		[169]={
@@ -6428,7 +6879,7 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=-10179.9,
+			x=-10179.85,
 			y=-1736.77
 		},
 		[170]={
@@ -6438,7 +6889,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10173.8,
+			x=-10173.77,
 			y=-152.4
 		},
 		[171]={
@@ -6448,7 +6899,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10160.4,
+			x=-10160.38,
 			y=-4897.69
 		},
 		[172]={
@@ -6458,7 +6909,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10158.4,
+			x=-10158.37,
 			y=296.7
 		},
 		[173]={
@@ -6473,9 +6924,10 @@ return {
 				[8]=57379
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=-10142.4,
+			x=-10142.35,
 			y=-1111.8
 		},
 		[174]={
@@ -6485,7 +6937,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10134.3,
+			x=-10134.33,
 			y=-3151.93
 		},
 		[175]={
@@ -6495,7 +6947,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10129,
+			x=-10128.99,
 			y=5639.94
 		},
 		[176]={
@@ -6505,8 +6957,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10116.5,
-			y=-456.32
+			x=-10116.51,
+			y=-456.33
 		},
 		[177]={
 			nodes={
@@ -6516,9 +6968,10 @@ return {
 				[4]=54937
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
-			x=-10089.3,
+			x=-10089.33,
 			y=1201.49
 		},
 		[178]={
@@ -6534,7 +6987,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=-10081.4,
+			x=-10081.45,
 			y=1795.26
 		},
 		[179]={
@@ -6554,7 +7007,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-10009.8,
+			x=-10009.75,
 			y=3405.64
 		},
 		[181]={
@@ -6580,6 +7033,8 @@ return {
 				[3]=31757
 			},
 			orbits={
+				[1]=6,
+				[2]=5
 			},
 			x=-9932.89,
 			y=-7295.29
@@ -6614,7 +7069,8 @@ return {
 				[6]=10055
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-9811.33,
 			y=-2742.68
@@ -6642,10 +7098,11 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=-9765.33,
-			y=710.67
+			y=710.66
 		},
 		[188]={
 			nodes={
@@ -6660,7 +7117,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-9735.55,
 			y=-2055.78
@@ -6701,7 +7159,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5
 			},
 			x=-9711.29,
 			y=6453.67
@@ -6758,7 +7217,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-9643.34,
 			y=-3339.42
@@ -6772,8 +7232,8 @@ return {
 				[5]=46683
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=-9604.54,
 			y=3537.68
@@ -6787,10 +7247,11 @@ return {
 				[5]=60274
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-9598.42,
-			y=-542.53
+			y=-542.54
 		},
 		[199]={
 			nodes={
@@ -6819,7 +7280,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9547.88,
+			x=-9547.87,
 			y=2702.69
 		},
 		[202]={
@@ -6842,7 +7303,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-9524.42,
 			y=-6101.02
@@ -6896,7 +7358,8 @@ return {
 				[5]=21213
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-9479.92,
 			y=-3960.99
@@ -6963,7 +7426,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-9348.92,
 			y=4377.46
@@ -7009,10 +7473,12 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-9247.14,
-			y=-875.7
+			y=-875.71
 		},
 		[219]={
 			nodes={
@@ -7148,7 +7614,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9027.38,
+			x=-9027.37,
 			y=6918.25
 		},
 		[230]={
@@ -7188,7 +7654,9 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-8945,
 			y=1954.01
@@ -7266,7 +7734,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-8850.17,
 			y=-2069.46
@@ -7300,7 +7769,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-8776.24,
 			y=-545.92
@@ -7316,9 +7786,11 @@ return {
 				[7]=15141
 			},
 			orbits={
+				[1]=6,
+				[2]=5
 			},
 			x=-8734.51,
-			y=-7310.38
+			y=-7310.37
 		},
 		[241]={
 			nodes={
@@ -7347,7 +7819,8 @@ return {
 				[3]=15892
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=7
 			},
 			x=-8699.47,
 			y=5504.76
@@ -7360,7 +7833,7 @@ return {
 				[1]=0
 			},
 			x=-8682.17,
-			y=-4609.88
+			y=-4609.87
 		},
 		[245]={
 			nodes={
@@ -7395,7 +7868,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=-8664.77,
 			y=-6794.46
@@ -7481,7 +7955,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=5
 			},
 			x=-8606.47,
 			y=-3419.53
@@ -7522,7 +7997,7 @@ return {
 				[1]=0
 			},
 			x=-8484.8,
-			y=9.7
+			y=9.69
 		},
 		[258]={
 			nodes={
@@ -7543,7 +8018,8 @@ return {
 				[5]=511
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-8468.97,
 			y=-2457.13
@@ -7563,7 +8039,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=-8400.05,
 			y=-5924.75
@@ -7595,10 +8072,11 @@ return {
 				[3]=30136
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=7
 			},
 			x=-8335.67,
-			y=5293.12
+			y=5293.13
 		},
 		[264]={
 			nodes={
@@ -7606,7 +8084,8 @@ return {
 				[2]=48717
 			},
 			orbits={
-				[1]=3
+				[1]=7,
+				[2]=3
 			},
 			x=-8316.62,
 			y=5282.9
@@ -7636,7 +8115,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-8267.58,
 			y=7542.81
@@ -7696,7 +8176,10 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=6,
+				[6]=7
 			},
 			x=-8221.2,
 			y=-7830.17
@@ -7725,7 +8208,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=-8215.67,
 			y=3297.64
@@ -7816,6 +8300,7 @@ return {
 				[4]=10286
 			},
 			orbits={
+				[1]=7
 			},
 			x=-8141.65,
 			y=460.73
@@ -7843,7 +8328,7 @@ return {
 				[2]=2
 			},
 			x=-8115.09,
-			y=-155.25
+			y=-155.26
 		},
 		[283]={
 			nodes={
@@ -7851,7 +8336,8 @@ return {
 				[2]=24646
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=7
 			},
 			x=-8111.51,
 			y=6128.94
@@ -7881,8 +8367,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-4287.4236944807,
-			y=15724.907209512
+			x=-4287.4309380703,
+			y=15724.991511632
 		},
 		[286]={
 			nodes={
@@ -7897,7 +8383,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-8088.09,
 			y=4215.42
@@ -8002,7 +8489,7 @@ return {
 				[2]=2
 			},
 			x=-7994.15,
-			y=-746.38
+			y=-746.39
 		},
 		[296]={
 			nodes={
@@ -8113,7 +8600,9 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=6,
+				[5]=7
 			},
 			x=-7842.42,
 			y=-9697.42
@@ -8140,7 +8629,8 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-7832.34,
 			y=7903.79
@@ -8163,7 +8653,7 @@ return {
 				[1]=0
 			},
 			x=-7829.04,
-			y=7089.12
+			y=7089.13
 		},
 		[308]={
 			nodes={
@@ -8172,8 +8662,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3984.9236944807,
-			y=16505.607209512
+			x=-3984.9309380703,
+			y=16505.681511632
 		},
 		[309]={
 			nodes={
@@ -8296,7 +8786,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-7711.19,
 			y=1435.92
@@ -8312,6 +8803,7 @@ return {
 				[7]=13856
 			},
 			orbits={
+				[1]=7
 			},
 			x=-7692.38,
 			y=5010.67
@@ -8336,7 +8828,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=-7642.03,
 			y=-4244.19
@@ -8350,7 +8843,9 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=7
 			},
 			x=-7605.69,
 			y=-5466.48
@@ -8377,8 +8872,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3774.7536944807,
-			y=15444.807209512
+			x=-3774.7609380703,
+			y=15444.821511632
 		},
 		[326]={
 			nodes={
@@ -8420,7 +8915,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=-7523.03,
 			y=-4513.11
@@ -8485,10 +8981,11 @@ return {
 				[6]=53131
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
 			x=-7459.86,
-			y=371.69
+			y=371.68
 		},
 		[335]={
 			nodes={
@@ -8529,7 +9026,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-7437.23,
 			y=3548.86
@@ -8549,7 +9047,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=-7423.29,
 			y=-7035.15
@@ -8579,7 +9078,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=-7377.54,
 			y=6117.08
@@ -8602,7 +9102,7 @@ return {
 				[1]=2
 			},
 			x=-7366.84,
-			y=85
+			y=84.99
 		},
 		[344]={
 			nodes={
@@ -8620,7 +9120,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-7350.17,
 			y=-6377.15
@@ -8656,7 +9157,8 @@ return {
 				[7]=64023
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-7296.92,
 			y=2335.67
@@ -8673,7 +9175,7 @@ return {
 				[1]=4
 			},
 			x=-7251.15,
-			y=-371.1
+			y=-371.11
 		},
 		[349]={
 			nodes={
@@ -8719,7 +9221,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=-7188.4,
 			y=-2426.53
@@ -8761,10 +9264,12 @@ return {
 				[7]=27733
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=5,
+				[3]=6
 			},
 			x=-7140.48,
-			y=-10437.4
+			y=-10437.39
 		},
 		[356]={
 			nodes={
@@ -8778,7 +9283,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=-7138.53,
 			y=-5046.81
@@ -8796,7 +9302,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-7123.17,
 			y=-8949.18
@@ -8828,7 +9335,7 @@ return {
 				[1]=4
 			},
 			x=-7073.34,
-			y=-821.89
+			y=-821.9
 		},
 		[360]={
 			nodes={
@@ -8878,9 +9385,13 @@ return {
 				[7]=7120
 			},
 			orbits={
+				[1]=6,
+				[2]=5,
+				[3]=9,
+				[4]=8
 			},
-			x=-3236.5736944807,
-			y=15345.207209512
+			x=-3236.5809380703,
+			y=15345.241511632
 		},
 		[364]={
 			nodes={
@@ -8889,8 +9400,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3236.5736944807,
-			y=16394.507209512
+			x=-3236.5809380703,
+			y=16394.571511632
 		},
 		[365]={
 			nodes={
@@ -8899,8 +9410,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3232.2236944807,
-			y=15444.807209512
+			x=-3232.2309380703,
+			y=15444.821511632
 		},
 		[366]={
 			nodes={
@@ -8909,8 +9420,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3232.2236944807,
-			y=15746.707209512
+			x=-3232.2309380703,
+			y=15746.801511632
 		},
 		[367]={
 			nodes={
@@ -8919,8 +9430,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3232.2236944807,
-			y=16027.607209512
+			x=-3232.2309380703,
+			y=16027.611511632
 		},
 		[368]={
 			nodes={
@@ -8934,7 +9445,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-7038.4,
 			y=-1699.91
@@ -8994,7 +9506,8 @@ return {
 				[8]=24551
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-6938.5,
 			y=-5539.42
@@ -9022,7 +9535,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-6908.33,
 			y=2821.11
@@ -9084,7 +9598,9 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=6,
+				[6]=7
 			},
 			x=-6849.4,
 			y=-7455.59
@@ -9102,7 +9618,7 @@ return {
 				[3]=3
 			},
 			x=-6846.57,
-			y=-239.39
+			y=-239.4
 		},
 		[381]={
 			nodes={
@@ -9111,8 +9627,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-1022.6990736166,
-			y=15643.485034294
+			x=-1022.6990271046,
+			y=15643.510092857
 		},
 		[382]={
 			nodes={
@@ -9123,7 +9639,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-6813.53,
 			y=-3551.71
@@ -9136,7 +9653,7 @@ return {
 				[1]=0
 			},
 			x=-6788.28,
-			y=-4451.88
+			y=-4451.87
 		},
 		[384]={
 			nodes={
@@ -9179,7 +9696,7 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=-6772.88,
+			x=-6772.87,
 			y=7451.67
 		},
 		[388]={
@@ -9208,7 +9725,7 @@ return {
 				[1]=0
 			},
 			x=-6754.06,
-			y=6762.62
+			y=6762.63
 		},
 		[390]={
 			nodes={
@@ -9221,7 +9738,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=-6753.23,
 			y=-6208.67
@@ -9237,7 +9755,8 @@ return {
 				[7]=63813
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-6734.35,
 			y=8882.77
@@ -9253,7 +9772,10 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=5,
+				[4]=6,
+				[5]=7
 			},
 			x=-6663.73,
 			y=-1193.34
@@ -9278,7 +9800,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-6629.67,
 			y=5303.33
@@ -9304,8 +9827,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-811.19907361659,
-			y=16009.785034294
+			x=-811.19902710463,
+			y=16009.840092857
 		},
 		[397]={
 			nodes={
@@ -9329,7 +9852,7 @@ return {
 				[2]=2
 			},
 			x=-6580.5,
-			y=-8082.38
+			y=-8082.37
 		},
 		[399]={
 			nodes={
@@ -9358,8 +9881,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2698.4036944807,
-			y=15444.807209512
+			x=-2698.4109380703,
+			y=15444.821511632
 		},
 		[402]={
 			nodes={
@@ -9368,8 +9891,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-701.71907361659,
-			y=15601.185034294
+			x=-701.71902710463,
+			y=15601.240092857
 		},
 		[403]={
 			nodes={
@@ -9408,8 +9931,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-599.69907361659,
-			y=16376.085034294
+			x=-599.69902710463,
+			y=16376.170092857
 		},
 		[407]={
 			nodes={
@@ -9500,7 +10023,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-6349.48,
 			y=4526.44
@@ -9516,7 +10040,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6,
+				[5]=7
 			},
 			x=-6348.3,
 			y=-6484.17
@@ -9532,7 +10059,8 @@ return {
 				[7]=59466
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-6319.82,
 			y=5915.96
@@ -9564,8 +10092,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2755.2348828092,
-			y=-16653.77674312
+			x=2755.1303839546,
+			y=-16653.922897821
 		},
 		[419]={
 			nodes={
@@ -9574,8 +10102,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2755.2348828092,
-			y=-14449.97674312
+			x=2755.1303839546,
+			y=-14450.102897821
 		},
 		[420]={
 			nodes={
@@ -9584,8 +10112,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-490.21907361659,
-			y=15967.485034294
+			x=-490.21902710463,
+			y=15967.580092857
 		},
 		[421]={
 			nodes={
@@ -9604,8 +10132,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2459.1136944807,
-			y=16505.607209512
+			x=-2459.1209380703,
+			y=16505.681511632
 		},
 		[423]={
 			nodes={
@@ -9621,7 +10149,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-6239.27,
 			y=-3222.72
@@ -9639,7 +10168,7 @@ return {
 				[3]=3,
 				[4]=4
 			},
-			x=-6234.38,
+			x=-6234.37,
 			y=3368.19
 		},
 		[425]={
@@ -9687,7 +10216,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-6210.29,
 			y=9383
@@ -9719,8 +10249,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2857.1548828092,
-			y=-16216.17674312
+			x=2857.0503839546,
+			y=-16216.322897821
 		},
 		[432]={
 			nodes={
@@ -9739,8 +10269,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-359.98907361659,
-			y=16615.785034294
+			x=-359.98902710463,
+			y=16615.880092857
 		},
 		[434]={
 			nodes={
@@ -9754,7 +10284,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-6160.01,
 			y=-9509.97
@@ -9783,7 +10314,7 @@ return {
 				[1]=0
 			},
 			x=-6089.86,
-			y=3893.62
+			y=3893.63
 		},
 		[437]={
 			nodes={
@@ -9820,7 +10351,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-6051.67,
 			y=-646.18
@@ -9846,7 +10378,8 @@ return {
 				[3]=479
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-6036.75,
 			y=-1514.07
@@ -9865,7 +10398,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-6026.21,
 			y=1117.89
@@ -9888,7 +10423,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=3
+				[3]=3,
+				[4]=5,
+				[5]=7
 			},
 			x=-6024.83,
 			y=7331.51
@@ -9910,8 +10447,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-205.45907361659,
-			y=15301.385034294
+			x=-205.45902710463,
+			y=15301.430092857
 		},
 		[446]={
 			nodes={
@@ -9920,8 +10457,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-205.45907361659,
-			y=15724.385034294
+			x=-205.45902710463,
+			y=15724.440092857
 		},
 		[447]={
 			nodes={
@@ -9930,8 +10467,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-205.45907361659,
-			y=16147.385034294
+			x=-205.45902710463,
+			y=16147.440092857
 		},
 		[448]={
 			nodes={
@@ -9940,8 +10477,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3069.2048828092,
-			y=-15554.77674312
+			x=3069.1003839546,
+			y=-15554.902897821
 		},
 		[449]={
 			nodes={
@@ -9979,8 +10516,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2152.7536944807,
-			y=15724.907209512
+			x=-2152.7609380703,
+			y=15724.991511632
 		},
 		[452]={
 			nodes={
@@ -10009,8 +10546,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-117.71907361659,
-			y=16474.785034294
+			x=-117.71902710463,
+			y=16474.890092857
 		},
 		[455]={
 			nodes={
@@ -10029,8 +10566,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3135.8548828092,
-			y=-14449.97674312
+			x=3135.7503839546,
+			y=-14450.102897821
 		},
 		[457]={
 			nodes={
@@ -10106,7 +10643,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-5885.4,
 			y=-2365.38
@@ -10153,7 +10692,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-5794.84,
 			y=1928.85
@@ -10168,26 +10708,28 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=3258.7948828092,
-			y=-16280.47674312
+			x=3258.6903839546,
+			y=-16280.632897821
 		},
 		[467]={
 			nodes={
 				[1]=22147
 			},
 			orbits={
+				[1]=9
 			},
-			x=3258.7948828092,
-			y=-15340.87674312
+			x=3258.6903839546,
+			y=-15340.932897821
 		},
 		[468]={
 			nodes={
 				[1]=36252
 			},
 			orbits={
+				[1]=6
 			},
-			x=22.560926383413,
-			y=16159.385034294
+			x=22.560972895366,
+			y=16159.420092857
 		},
 		[469]={
 			nodes={
@@ -10210,7 +10752,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-5766.42,
 			y=-4054.17
@@ -10222,8 +10765,8 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=3322.5648828092,
-			y=-16200.47674312
+			x=3322.4603839546,
+			y=-16200.632897821
 		},
 		[472]={
 			nodes={
@@ -10272,7 +10815,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-5710.25,
 			y=5315.44
@@ -10305,10 +10849,11 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-5663.48,
-			y=-10096.7
+			y=-10096.71
 		},
 		[478]={
 			nodes={
@@ -10317,8 +10862,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3398.6448828092,
-			y=-14449.57674312
+			x=3398.5403839546,
+			y=-14449.702897821
 		},
 		[479]={
 			nodes={
@@ -10327,8 +10872,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=162.88092638341,
-			y=16474.685034294
+			x=162.88097289537,
+			y=16474.720092857
 		},
 		[480]={
 			nodes={
@@ -10337,8 +10882,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3431.1748828092,
-			y=-15554.77674312
+			x=3431.0703839546,
+			y=-15554.902897821
 		},
 		[481]={
 			nodes={
@@ -10347,8 +10892,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7448.807281,
-			y=14164.907191954
+			x=-7448.8214981114,
+			y=14164.969238463
 		},
 		[482]={
 			nodes={
@@ -10412,7 +10957,9 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=6,
+				[6]=7
 			},
 			x=-5585.44,
 			y=-521.46
@@ -10434,8 +10981,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=250.85092638341,
-			y=15300.385034294
+			x=250.85097289537,
+			y=15300.410092857
 		},
 		[489]={
 			nodes={
@@ -10444,8 +10991,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=250.85092638341,
-			y=15723.385034294
+			x=250.85097289537,
+			y=15723.420092857
 		},
 		[490]={
 			nodes={
@@ -10454,8 +11001,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=250.85092638341,
-			y=16146.385034294
+			x=250.85097289537,
+			y=16146.420092857
 		},
 		[491]={
 			nodes={
@@ -10480,7 +11027,7 @@ return {
 				[2]=2
 			},
 			x=-5532.01,
-			y=426.09
+			y=426.08
 		},
 		[493]={
 			nodes={
@@ -10531,10 +11078,11 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-5471.17,
-			y=10125.7
+			y=10125.67
 		},
 		[497]={
 			nodes={
@@ -10544,7 +11092,7 @@ return {
 				[1]=0
 			},
 			x=-5470.79,
-			y=10189.3
+			y=10189.29
 		},
 		[498]={
 			nodes={
@@ -10553,8 +11101,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7312.927281,
-			y=14672.007191954
+			x=-7312.9414981114,
+			y=14672.079238463
 		},
 		[499]={
 			nodes={
@@ -10575,7 +11123,8 @@ return {
 				[5]=61472
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-5457.8,
 			y=4362.34
@@ -10597,8 +11146,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3622.1248828092,
-			y=-16451.47674312
+			x=3622.0203839546,
+			y=-16451.572897821
 		},
 		[503]={
 			nodes={
@@ -10608,7 +11157,8 @@ return {
 				[4]=4663
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-5431.35,
 			y=-1790.04
@@ -10626,7 +11176,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-5399.8,
 			y=2627.43
@@ -10648,8 +11199,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=405.81092638341,
-			y=16615.085034294
+			x=405.81097289537,
+			y=16615.170092857
 		},
 		[507]={
 			nodes={
@@ -10658,8 +11209,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3656.4448828092,
-			y=-16216.17674312
+			x=3656.3403839546,
+			y=-16216.322897821
 		},
 		[508]={
 			nodes={
@@ -10668,8 +11219,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7228.257281,
-			y=13753.307191954
+			x=-7228.2714981114,
+			y=13753.349238463
 		},
 		[509]={
 			nodes={
@@ -10711,7 +11262,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-5314.77,
 			y=3658.61
@@ -10760,7 +11312,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=-5305.62,
 			y=-3550.7
@@ -10782,8 +11335,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3761.7948828092,
-			y=-16660.87674312
+			x=3761.6903839546,
+			y=-16660.932897821
 		},
 		[518]={
 			nodes={
@@ -10792,8 +11345,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3761.7948828092,
-			y=-14449.57674312
+			x=3761.6903839546,
+			y=-14449.702897821
 		},
 		[519]={
 			nodes={
@@ -10822,8 +11375,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=546.09092638341,
-			y=16858.085034294
+			x=546.09097289537,
+			y=16858.140092857
 		},
 		[522]={
 			nodes={
@@ -10850,8 +11403,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7092.387281,
-			y=14260.407191954
+			x=-7092.4014981114,
+			y=14260.459238463
 		},
 		[524]={
 			nodes={
@@ -10870,6 +11423,7 @@ return {
 				[3]=57846
 			},
 			orbits={
+				[1]=6
 			},
 			x=-5197.82,
 			y=6507.02
@@ -10911,7 +11465,9 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=6
 			},
 			x=-5156.15,
 			y=7380.92
@@ -10946,10 +11502,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-5140.8,
-			y=745.05
+			y=745.04
 		},
 		[532]={
 			nodes={
@@ -10968,8 +11525,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-6956.497281,
-			y=14767.507191954
+			x=-6956.5114981114,
+			y=14767.579238463
 		},
 		[534]={
 			nodes={
@@ -10993,8 +11550,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=699.39092638341,
-			y=16445.585034294
+			x=699.39097289537,
+			y=16445.670092857
 		},
 		[536]={
 			nodes={
@@ -11006,7 +11563,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-5095.4,
 			y=-2543.53
@@ -11034,7 +11592,7 @@ return {
 				[2]=2
 			},
 			x=-5081.34,
-			y=-791.75
+			y=-791.76
 		},
 		[539]={
 			nodes={
@@ -11048,7 +11606,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-5055.9,
 			y=-4742.69
@@ -11070,6 +11630,7 @@ return {
 				[3]=45422
 			},
 			orbits={
+				[1]=7
 			},
 			x=-5039.48,
 			y=-3334.46
@@ -11116,7 +11677,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-5003.08,
 			y=-1341.35
@@ -11173,8 +11735,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-6820.617281,
-			y=15274.607191954
+			x=-6820.6314981114,
+			y=15274.689238463
 		},
 		[551]={
 			nodes={
@@ -11203,8 +11765,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=839.66092638341,
-			y=16688.585034294
+			x=839.66097289537,
+			y=16688.640092857
 		},
 		[554]={
 			nodes={
@@ -11226,7 +11788,9 @@ return {
 				[6]=43036
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=5,
+				[3]=7
 			},
 			x=-4903.32,
 			y=-8409.77
@@ -11253,7 +11817,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-4876.25,
 			y=-7652.71
@@ -11270,7 +11835,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-4869.77,
 			y=1575.49
@@ -11307,16 +11873,18 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-4799.5,
-			y=10575.8
+			y=10575.77
 		},
 		[562]={
 			nodes={
 				[1]=27638
 			},
 			orbits={
+				[1]=7
 			},
 			x=-4796,
 			y=7076.46
@@ -11353,7 +11921,7 @@ return {
 				[2]=2
 			},
 			x=-4747.08,
-			y=-251.95
+			y=-251.96
 		},
 		[566]={
 			nodes={
@@ -11382,8 +11950,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=1065.5109263834,
-			y=16463.585034294
+			x=1065.5109728954,
+			y=16463.610092857
 		},
 		[569]={
 			nodes={
@@ -11397,10 +11965,11 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-4715.21,
-			y=-10127.7
+			y=-10127.67
 		},
 		[570]={
 			nodes={
@@ -11454,7 +12023,8 @@ return {
 				[4]=55491
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=-4660.69,
 			y=223.67
@@ -11472,7 +12042,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-4651.11,
 			y=-9191.09
@@ -11487,7 +12058,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-4648.48,
 			y=5516.09
@@ -11514,7 +12086,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-4628.58,
 			y=-3070.51
@@ -11527,7 +12100,7 @@ return {
 				[1]=0
 			},
 			x=-4621.23,
-			y=-10104.9
+			y=-10104.85
 		},
 		[580]={
 			nodes={
@@ -11567,7 +12140,7 @@ return {
 				[1]=0
 			},
 			x=-4611.28,
-			y=11130.1
+			y=11130.08
 		},
 		[583]={
 			nodes={
@@ -11648,8 +12221,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=1230.0809263834,
-			y=16163.885034294
+			x=1230.0809728954,
+			y=16163.940092857
 		},
 		[590]={
 			nodes={
@@ -11668,7 +12241,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-4534.88,
+			x=-4534.87,
 			y=-4879.55
 		},
 		[592]={
@@ -11692,7 +12265,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-4528.5,
 			y=-8746.5
@@ -11712,9 +12286,10 @@ return {
 				[1]=55536
 			},
 			orbits={
+				[1]=9
 			},
-			x=-6354.177281,
-			y=14336.807191954
+			x=-6354.1914981114,
+			y=14336.839238463
 		},
 		[596]={
 			nodes={
@@ -11792,7 +12367,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-4418.06,
 			y=-4540.25
@@ -11873,9 +12450,10 @@ return {
 				[5]=22558
 			},
 			orbits={
+				[1]=6
 			},
 			x=-4308.23,
-			y=0.54
+			y=0.53
 		},
 		[608]={
 			nodes={
@@ -11905,7 +12483,7 @@ return {
 				[1]=0
 			},
 			x=-4289.92,
-			y=0.54
+			y=0.53
 		},
 		[611]={
 			nodes={
@@ -11955,10 +12533,12 @@ return {
 				[2]=1,
 				[3]=2,
 				[4]=3,
-				[5]=4
+				[5]=4,
+				[6]=5,
+				[7]=7
 			},
 			x=-4283.82,
-			y=-11017
+			y=-11016.96
 		},
 		[614]={
 			nodes={
@@ -11991,7 +12571,7 @@ return {
 				[1]=0
 			},
 			x=-4254.59,
-			y=10064.4
+			y=10064.45
 		},
 		[616]={
 			nodes={
@@ -12001,7 +12581,7 @@ return {
 				[1]=0
 			},
 			x=-4243.4,
-			y=10813.7
+			y=10813.75
 		},
 		[617]={
 			nodes={
@@ -12009,10 +12589,11 @@ return {
 				[2]=63725
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-4243.38,
-			y=10576.1
+			y=10576.08
 		},
 		[618]={
 			nodes={
@@ -12083,7 +12664,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-4226.32,
 			y=2734.18
@@ -12149,8 +12731,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-6009.017281,
-			y=14509.207191954
+			x=-6009.0314981114,
+			y=14509.229238463
 		},
 		[630]={
 			nodes={
@@ -12159,7 +12741,8 @@ return {
 				[3]=39884
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
 			x=-4158.58,
 			y=7466.78
@@ -12225,7 +12808,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-4109.59,
 			y=-3555.51
@@ -12238,7 +12822,7 @@ return {
 				[1]=0
 			},
 			x=-4102.54,
-			y=-10310.9
+			y=-10310.91
 		},
 		[637]={
 			nodes={
@@ -12268,7 +12852,7 @@ return {
 				[1]=0
 			},
 			x=-4082.88,
-			y=287.25
+			y=287.24
 		},
 		[640]={
 			nodes={
@@ -12306,7 +12890,7 @@ return {
 				[1]=0
 			},
 			x=-4072.07,
-			y=10826.9
+			y=10826.95
 		},
 		[643]={
 			nodes={
@@ -12355,8 +12939,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5884.127281,
-			y=15278.307191954
+			x=-5884.1414981114,
+			y=15278.329238463
 		},
 		[648]={
 			nodes={
@@ -12364,7 +12948,8 @@ return {
 				[2]=58183
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
 			x=-4030.62,
 			y=-9550.54
@@ -12383,7 +12968,11 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6,
+				[5]=7,
+				[6]=8
 			},
 			x=-4030.59,
 			y=5105.23
@@ -12405,8 +12994,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5872.877281,
-			y=14001.107191954
+			x=-5872.8914981114,
+			y=14001.149238463
 		},
 		[652]={
 			nodes={
@@ -12447,7 +13036,7 @@ return {
 				[1]=0
 			},
 			x=-3960.57,
-			y=10686.4
+			y=10686.35
 		},
 		[655]={
 			nodes={
@@ -12486,7 +13075,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3905.88,
+			x=-3905.87,
 			y=-9191.64
 		},
 		[659]={
@@ -12496,8 +13085,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5747.987281,
-			y=14770.207191954
+			x=-5748.0014981114,
+			y=14770.259238463
 		},
 		[660]={
 			nodes={
@@ -12507,7 +13096,7 @@ return {
 				[1]=0
 			},
 			x=-3872.48,
-			y=156.69
+			y=156.68
 		},
 		[661]={
 			nodes={
@@ -12576,7 +13165,7 @@ return {
 				[1]=0
 			},
 			x=-3850.54,
-			y=-7205.88
+			y=-7205.87
 		},
 		[667]={
 			nodes={
@@ -12616,7 +13205,7 @@ return {
 				[1]=0
 			},
 			x=-3813.42,
-			y=10878.9
+			y=10878.92
 		},
 		[671]={
 			nodes={
@@ -12643,9 +13232,13 @@ return {
 				[21]=40721
 			},
 			orbits={
+				[1]=6,
+				[2]=5,
+				[3]=9,
+				[4]=8
 			},
-			x=0.11408579210161,
-			y=-15683.399999617
+			x=9.0949470177293e-13,
+			y=-15683.435058594
 		},
 		[672]={
 			nodes={
@@ -12674,8 +13267,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5648.267281,
-			y=15514.107191954
+			x=-5648.2814981114,
+			y=15514.189238463
 		},
 		[675]={
 			nodes={
@@ -12695,7 +13288,7 @@ return {
 				[1]=0
 			},
 			x=-3776.64,
-			y=12059.3
+			y=12059.31
 		},
 		[677]={
 			nodes={
@@ -12734,8 +13327,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5611.847281,
-			y=14262.107191954
+			x=-5611.8614981114,
+			y=14262.179238463
 		},
 		[681]={
 			nodes={
@@ -12755,7 +13348,7 @@ return {
 				[1]=0
 			},
 			x=-3752.33,
-			y=12655
+			y=12655.04
 		},
 		[683]={
 			nodes={
@@ -12777,7 +13370,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-3746.22,
 			y=-5464.19
@@ -12812,7 +13406,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=-3724.22,
 			y=1390.39
@@ -12825,7 +13420,7 @@ return {
 				[1]=0
 			},
 			x=-3723.22,
-			y=12483.5
+			y=12483.52
 		},
 		[688]={
 			nodes={
@@ -12835,7 +13430,8 @@ return {
 				[4]=38474
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
 			x=-3702.66,
 			y=-823.68
@@ -12848,7 +13444,7 @@ return {
 				[1]=0
 			},
 			x=-3702.46,
-			y=11263.5
+			y=11263.47
 		},
 		[690]={
 			nodes={
@@ -12868,7 +13464,7 @@ return {
 				[1]=0
 			},
 			x=-3684.59,
-			y=10003.7
+			y=10003.72
 		},
 		[692]={
 			nodes={
@@ -12926,8 +13522,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5511.877281,
-			y=15005.107191954
+			x=-5511.8914981114,
+			y=15005.149238463
 		},
 		[697]={
 			nodes={
@@ -12956,8 +13552,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5475.707281,
-			y=13754.007191954
+			x=-5475.7214981114,
+			y=13754.099238463
 		},
 		[700]={
 			nodes={
@@ -12977,17 +13573,7 @@ return {
 				[1]=0
 			},
 			x=-3608.51,
-			y=12551
-		},
-		[702]={
-			nodes={
-				[1]=63710
-			},
-			orbits={
-				[1]=0
-			},
-			x=-3595.59,
-			y=11345.3
+			y=12550.96
 		},
 		[703]={
 			nodes={
@@ -13010,7 +13596,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-3591.13,
 			y=-8495.08
@@ -13033,7 +13620,7 @@ return {
 				[1]=0
 			},
 			x=-3581.99,
-			y=12377.6
+			y=12377.62
 		},
 		[707]={
 			nodes={
@@ -13068,7 +13655,7 @@ return {
 				[2]=2
 			},
 			x=-3556.93,
-			y=-337.57
+			y=-337.58
 		},
 		[710]={
 			nodes={
@@ -13082,7 +13669,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-3555.35,
 			y=-3914.61
@@ -13115,7 +13703,7 @@ return {
 				[1]=0
 			},
 			x=-3538.25,
-			y=10904.9
+			y=10904.92
 		},
 		[714]={
 			nodes={
@@ -13138,7 +13726,9 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5,
+				[5]=7
 			},
 			x=-3528.58,
 			y=-6431.01
@@ -13150,8 +13740,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5375.467281,
-			y=14496.007191954
+			x=-5375.4814981114,
+			y=14496.109238463
 		},
 		[717]={
 			nodes={
@@ -13230,7 +13820,7 @@ return {
 				[1]=0
 			},
 			x=-3493.15,
-			y=10102.3
+			y=10102.33
 		},
 		[724]={
 			nodes={
@@ -13250,7 +13840,7 @@ return {
 				[1]=0
 			},
 			x=-3488.3,
-			y=12228.1
+			y=12228.13
 		},
 		[726]={
 			nodes={
@@ -13260,7 +13850,7 @@ return {
 				[1]=0
 			},
 			x=-3485.11,
-			y=11090.4
+			y=11090.43
 		},
 		[727]={
 			nodes={
@@ -13275,7 +13865,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-3480.21,
 			y=-9844.83
@@ -13288,7 +13879,7 @@ return {
 				[1]=0
 			},
 			x=-3453.34,
-			y=11344.9
+			y=11344.92
 		},
 		[729]={
 			nodes={
@@ -13318,13 +13909,14 @@ return {
 				[1]=0
 			},
 			x=-3430.17,
-			y=12256.5
+			y=12256.46
 		},
 		[732]={
 			nodes={
 				[1]=1433
 			},
 			orbits={
+				[1]=6
 			},
 			x=-3428.17,
 			y=-7186.71
@@ -13347,7 +13939,7 @@ return {
 				[1]=4
 			},
 			x=-3412.46,
-			y=11066.8
+			y=11066.83
 		},
 		[735]={
 			nodes={
@@ -13366,8 +13958,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5239.067281,
-			y=13987.007191954
+			x=-5239.0814981114,
+			y=13987.059238463
 		},
 		[737]={
 			nodes={
@@ -13377,7 +13969,8 @@ return {
 				[4]=4624
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-3385.46,
 			y=4067.07
@@ -13415,7 +14008,7 @@ return {
 				[1]=0
 			},
 			x=-3329.29,
-			y=10719.3
+			y=10719.31
 		},
 		[741]={
 			nodes={
@@ -13423,7 +14016,8 @@ return {
 				[2]=10783
 			},
 			orbits={
-				[1]=2
+				[1]=6,
+				[2]=2
 			},
 			x=-3328.55,
 			y=11939
@@ -13451,10 +14045,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=4
+				[2]=4,
+				[3]=6
 			},
 			x=-3320.54,
-			y=11944
+			y=11944.01
 		},
 		[744]={
 			nodes={
@@ -13463,8 +14058,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=5716.101096566,
-			y=-14502.520607238
+			x=5716.010361199,
+			y=-14502.495403435
 		},
 		[745]={
 			nodes={
@@ -13474,7 +14069,7 @@ return {
 				[1]=0
 			},
 			x=-3304.94,
-			y=10980.1
+			y=10980.13
 		},
 		[746]={
 			nodes={
@@ -13486,7 +14081,8 @@ return {
 				[6]=7488
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-3298.7,
 			y=5016.15
@@ -13496,6 +14092,7 @@ return {
 				[1]=7094
 			},
 			orbits={
+				[1]=7
 			},
 			x=-3297.49,
 			y=9984.38
@@ -13584,7 +14181,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=6
 			},
 			x=-3281.46,
 			y=-1894.64
@@ -13597,7 +14195,7 @@ return {
 				[1]=0
 			},
 			x=-3225.69,
-			y=-10395.8
+			y=-10395.75
 		},
 		[756]={
 			nodes={
@@ -13701,7 +14299,7 @@ return {
 				[1]=0
 			},
 			x=-3097.83,
-			y=10108.4
+			y=10108.43
 		},
 		[766]={
 			nodes={
@@ -13720,8 +14318,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=5937.921096566,
-			y=-15359.520607238
+			x=5937.830361199,
+			y=-15359.505403435
 		},
 		[768]={
 			nodes={
@@ -13758,9 +14356,10 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
-			x=-3070.88,
+			x=-3070.87,
 			y=8332.95
 		},
 		[771]={
@@ -13789,7 +14388,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=-3067.29,
 			y=2529.2
@@ -13827,7 +14427,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-3047.06,
 			y=-5888.69
@@ -13905,7 +14506,7 @@ return {
 				[1]=0
 			},
 			x=-2898.68,
-			y=10011.2
+			y=10011.21
 		},
 		[782]={
 			nodes={
@@ -13914,7 +14515,8 @@ return {
 				[3]=19873
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-2880.6,
 			y=-1668.56
@@ -13963,10 +14565,11 @@ return {
 				[3]=35426
 			},
 			orbits={
-				[1]=3
+				[1]=6,
+				[2]=3
 			},
 			x=-2849.6,
-			y=0.54
+			y=0.53
 		},
 		[787]={
 			nodes={
@@ -14003,7 +14606,7 @@ return {
 				[1]=0
 			},
 			x=-2810.78,
-			y=11070.4
+			y=11070.42
 		},
 		[790]={
 			nodes={
@@ -14013,7 +14616,7 @@ return {
 				[1]=4
 			},
 			x=-2808.97,
-			y=10498.4
+			y=10498.42
 		},
 		[791]={
 			nodes={
@@ -14032,7 +14635,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2774.38,
+			x=-2774.37,
 			y=-1070.72
 		},
 		[793]={
@@ -14087,7 +14690,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-2701.66,
 			y=-4273.5
@@ -14143,10 +14747,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-2697.32,
-			y=-10245.5
+			y=-10245.46
 		},
 		[801]={
 			nodes={
@@ -14220,10 +14825,15 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=6,
+				[6]=7,
+				[7]=9,
+				[8]=8
 			},
-			x=6375.051096566,
-			y=-14804.320607238
+			x=6374.960361199,
+			y=-14804.395403435
 		},
 		[805]={
 			nodes={
@@ -14287,7 +14897,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2575.88,
+			x=-2575.87,
 			y=9998.17
 		},
 		[811]={
@@ -14328,7 +14938,7 @@ return {
 				[1]=0
 			},
 			x=-2554.96,
-			y=10828.4
+			y=10828.42
 		},
 		[815]={
 			nodes={
@@ -14339,7 +14949,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-2541.03,
 			y=-1462.22
@@ -14351,7 +14962,8 @@ return {
 				[3]=62039
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-2532.16,
 			y=7436.17
@@ -14382,6 +14994,7 @@ return {
 				[2]=3516
 			},
 			orbits={
+				[1]=7
 			},
 			x=-2530.4,
 			y=7432.03
@@ -14414,6 +15027,7 @@ return {
 				[4]=52319
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2522.24,
 			y=-1450.05
@@ -14423,6 +15037,7 @@ return {
 				[1]=51921
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2502.19,
 			y=3479.47
@@ -14437,7 +15052,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-2481,
 			y=3401.68
@@ -14513,10 +15129,12 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-2457.53,
-			y=-3479.88
+			y=-3479.87
 		},
 		[831]={
 			nodes={
@@ -14547,7 +15165,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-2393.09,
 			y=1033.71
@@ -14564,10 +15183,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-2387.97,
-			y=11549.5
+			y=11549.54
 		},
 		[834]={
 			nodes={
@@ -14609,6 +15229,7 @@ return {
 				[1]=38856
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2351.05,
 			y=-3487.38
@@ -14621,7 +15242,7 @@ return {
 				[1]=0
 			},
 			x=-2323.49,
-			y=11558.3
+			y=11558.26
 		},
 		[839]={
 			nodes={
@@ -14638,6 +15259,7 @@ return {
 				[1]=50423
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2287.78,
 			y=-4007.49
@@ -14697,6 +15319,7 @@ return {
 				[1]=13241
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2221.54,
 			y=3539.9
@@ -14718,8 +15341,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6812.241096566,
-			y=-15359.520607238
+			x=6812.150361199,
+			y=-15359.505403435
 		},
 		[849]={
 			nodes={
@@ -14754,7 +15377,7 @@ return {
 				[1]=0
 			},
 			x=-2187.5,
-			y=-962.96
+			y=-962.97
 		},
 		[852]={
 			nodes={
@@ -14777,7 +15400,7 @@ return {
 				[1]=0
 			},
 			x=-2171.82,
-			y=-10395.8
+			y=-10395.75
 		},
 		[854]={
 			nodes={
@@ -14804,6 +15427,7 @@ return {
 				[1]=48670
 			},
 			orbits={
+				[1]=6
 			},
 			x=-2134.26,
 			y=3688.8
@@ -14822,7 +15446,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-2092.78,
 			y=1554.69
@@ -14951,7 +15576,8 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-2013.46,
 			y=5041.11
@@ -14988,7 +15614,9 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6
 			},
 			x=-2011.76,
 			y=-4632.53
@@ -15000,6 +15628,7 @@ return {
 				[3]=37361
 			},
 			orbits={
+				[1]=7
 			},
 			x=-2011.2,
 			y=4100.35
@@ -15033,10 +15662,11 @@ return {
 				[5]=46268
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-1977.73,
-			y=11119.3
+			y=11119.33
 		},
 		[875]={
 			nodes={
@@ -15056,7 +15686,7 @@ return {
 				[1]=0
 			},
 			x=-1941.19,
-			y=-330.32
+			y=-330.33
 		},
 		[877]={
 			nodes={
@@ -15066,7 +15696,7 @@ return {
 				[1]=0
 			},
 			x=-1940.44,
-			y=-177.33
+			y=-177.34
 		},
 		[878]={
 			nodes={
@@ -15138,7 +15768,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-1909.32,
 			y=-6475.67
@@ -15152,7 +15783,9 @@ return {
 				[5]=59795
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=5,
+				[3]=6
 			},
 			x=-1892.34,
 			y=-3294.04
@@ -15185,6 +15818,7 @@ return {
 				[1]=7628
 			},
 			orbits={
+				[1]=6
 			},
 			x=-1769.02,
 			y=3906.89
@@ -15196,7 +15830,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-1760.38,
+			x=-1760.37,
 			y=-9510.52
 		},
 		[888]={
@@ -15214,7 +15848,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=-1750.32,
 			y=-8382.81
@@ -15228,7 +15863,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-1731.48,
 			y=-9989.29
@@ -15242,10 +15878,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-1721.46,
-			y=10583.4
+			y=10583.42
 		},
 		[891]={
 			nodes={
@@ -15261,7 +15898,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=-1682.34,
 			y=-9147.25
@@ -15285,7 +15923,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=-1653.23,
 			y=9760.91
@@ -15313,26 +15952,12 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=7
 			},
 			x=-1626.68,
 			y=7851.58
-		},
-		[895]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-1616.71,
-			y=-149.62
-		},
-		[896]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-1614.47,
-			y=111.38
 		},
 		[897]={
 			nodes={
@@ -15392,7 +16017,7 @@ return {
 				[1]=0
 			},
 			x=-1525.89,
-			y=733.42
+			y=733.41
 		},
 		[903]={
 			nodes={
@@ -15423,7 +16048,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-1522.14,
 			y=-4981.19
@@ -15436,7 +16062,8 @@ return {
 				[4]=3281
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=-1513.28,
 			y=-2332.55
@@ -15448,8 +16075,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-1509.88,
-			y=-10892.1
+			x=-1509.87,
+			y=-10892.06
 		},
 		[907]={
 			nodes={
@@ -15459,7 +16086,7 @@ return {
 				[1]=0
 			},
 			x=-1496.55,
-			y=-12391.8
+			y=-12391.83
 		},
 		[908]={
 			nodes={
@@ -15471,7 +16098,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-1456.07,
 			y=3778.76
@@ -15484,7 +16112,7 @@ return {
 				[1]=0
 			},
 			x=-1446.33,
-			y=-10165.6
+			y=-10165.59
 		},
 		[910]={
 			nodes={
@@ -15496,7 +16124,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-1446.33,
 			y=-9722.75
@@ -15526,7 +16155,7 @@ return {
 				[2]=3
 			},
 			x=-1411.57,
-			y=-10845.8
+			y=-10845.83
 		},
 		[913]={
 			nodes={
@@ -15546,7 +16175,7 @@ return {
 				[1]=0
 			},
 			x=-1396.89,
-			y=-954.58
+			y=-954.59
 		},
 		[915]={
 			nodes={
@@ -15566,7 +16195,7 @@ return {
 				[1]=0
 			},
 			x=-1367.15,
-			y=10828.4
+			y=10828.42
 		},
 		[917]={
 			nodes={
@@ -15604,6 +16233,7 @@ return {
 				[2]=13562
 			},
 			orbits={
+				[1]=7
 			},
 			x=-1342.15,
 			y=5032.94
@@ -15650,9 +16280,10 @@ return {
 				[1]=17754
 			},
 			orbits={
+				[1]=5
 			},
-			x=-10165.289369082,
-			y=-13601.908764748
+			x=-10165.403980205,
+			y=-13601.925322634
 		},
 		[924]={
 			nodes={
@@ -15662,7 +16293,7 @@ return {
 				[1]=0
 			},
 			x=-1245.18,
-			y=-728.89
+			y=-728.9
 		},
 		[925]={
 			nodes={
@@ -15671,8 +16302,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2159.2167595976,
-			y=15059.860672599
+			x=2159.2340941783,
+			y=15059.834955378
 		},
 		[926]={
 			nodes={
@@ -15681,8 +16312,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2159.5167595976,
-			y=15381.460672599
+			x=2159.5340941783,
+			y=15381.464955378
 		},
 		[927]={
 			nodes={
@@ -15691,8 +16322,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2159.5167595976,
-			y=15922.560672599
+			x=2159.5340941783,
+			y=15922.594955378
 		},
 		[928]={
 			nodes={
@@ -15717,10 +16348,11 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5
 			},
 			x=-1218.9,
-			y=-11527.9
+			y=-11527.92
 		},
 		[929]={
 			nodes={
@@ -15730,15 +16362,7 @@ return {
 				[1]=0
 			},
 			x=-1182.97,
-			y=10327.7
-		},
-		[930]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-1175.11,
-			y=1120.83
+			y=10327.71
 		},
 		[931]={
 			nodes={
@@ -15770,7 +16394,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=-1161.05,
 			y=-9989.29
@@ -15809,7 +16434,7 @@ return {
 				[1]=0
 			},
 			x=-1099.85,
-			y=11095.7
+			y=11095.71
 		},
 		[936]={
 			nodes={
@@ -15842,6 +16467,7 @@ return {
 				[7]=24387
 			},
 			orbits={
+				[1]=7
 			},
 			x=-1082.28,
 			y=7688.79
@@ -15853,8 +16479,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2300.2867595976,
-			y=14755.160672599
+			x=2300.3040941783,
+			y=14755.214955378
 		},
 		[940]={
 			nodes={
@@ -15864,15 +16490,7 @@ return {
 				[1]=0
 			},
 			x=-1051.9,
-			y=-10395.8
-		},
-		[941]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-1034.7,
-			y=1248.2
+			y=-10395.75
 		},
 		[942]={
 			nodes={
@@ -15902,15 +16520,7 @@ return {
 				[1]=1
 			},
 			x=-1019.1,
-			y=10442.3
-		},
-		[945]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-1018.34,
-			y=-1251.36
+			y=10442.29
 		},
 		[946]={
 			nodes={
@@ -15929,8 +16539,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-956.39,
-			y=10673.1
+			x=-956.4,
+			y=10673.08
 		},
 		[948]={
 			nodes={
@@ -15952,7 +16562,7 @@ return {
 				[3]=3,
 				[4]=4
 			},
-			x=-949.02,
+			x=-949.03,
 			y=-5546.35
 		},
 		[949]={
@@ -15962,8 +16572,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2440.6067595976,
-			y=15059.860672599
+			x=2440.6140941783,
+			y=15059.834955378
 		},
 		[950]={
 			nodes={
@@ -15972,8 +16582,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2440.6067595976,
-			y=15381.460672599
+			x=2440.6140941783,
+			y=15381.464955378
 		},
 		[951]={
 			nodes={
@@ -15982,8 +16592,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2440.6267595976,
-			y=15922.560672599
+			x=2440.6340941783,
+			y=15922.594955378
 		},
 		[952]={
 			nodes={
@@ -15992,7 +16602,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-910.69,
+			x=-910.7,
 			y=-7449.19
 		},
 		[953]={
@@ -16004,9 +16614,10 @@ return {
 				[5]=33639
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
-			x=-910.03,
+			x=-910.04,
 			y=-7516.42
 		},
 		[954]={
@@ -16017,23 +16628,7 @@ return {
 				[1]=0
 			},
 			x=-890.85,
-			y=10315.7
-		},
-		[955]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-880.4,
-			y=1357.35
-		},
-		[956]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-813.67,
-			y=-1404.54
+			y=10315.71
 		},
 		[957]={
 			nodes={
@@ -16042,8 +16637,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9696.2493690821,
-			y=-12969.408764748
+			x=-9696.3739802052,
+			y=-12969.375322634
 		},
 		[958]={
 			nodes={
@@ -16063,7 +16658,7 @@ return {
 				[1]=0
 			},
 			x=-773.72,
-			y=10496.1
+			y=10496.08
 		},
 		[960]={
 			nodes={
@@ -16082,16 +16677,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-752.95,
+			x=-752.96,
 			y=-2537.92
-		},
-		[962]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-716.19,
-			y=1450.93
 		},
 		[963]={
 			nodes={
@@ -16107,8 +16694,8 @@ return {
 				[1]=2,
 				[2]=3
 			},
-			x=-692.15,
-			y=-10845.9
+			x=-692.16,
+			y=-10845.95
 		},
 		[964]={
 			nodes={
@@ -16117,8 +16704,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2700.5567595976,
-			y=14592.960672599
+			x=2700.5640941783,
+			y=14592.944955378
 		},
 		[965]={
 			nodes={
@@ -16127,8 +16714,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2700.5567595976,
-			y=15686.760672599
+			x=2700.5640941783,
+			y=15686.754955378
 		},
 		[966]={
 			nodes={
@@ -16137,7 +16724,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-662.89,
+			x=-662.9,
 			y=9549.17
 		},
 		[967]={
@@ -16148,7 +16735,7 @@ return {
 				[1]=0
 			},
 			x=-657.42,
-			y=10672.9
+			y=10672.92
 		},
 		[968]={
 			nodes={
@@ -16157,8 +16744,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9517.5193690821,
-			y=-13197.508764748
+			x=-9517.6339802052,
+			y=-13197.525322634
 		},
 		[969]={
 			nodes={
@@ -16167,7 +16754,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-613.83,
+			x=-613.84,
 			y=-7995.13
 		},
 		[970]={
@@ -16191,14 +16778,6 @@ return {
 			x=-612.8,
 			y=-8637.76
 		},
-		[971]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-590.26,
-			y=-1514.71
-		},
 		[972]={
 			nodes={
 				[1]=8875
@@ -16206,16 +16785,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-572.84,
+			x=-572.85,
 			y=9167.83
-		},
-		[973]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-541.87,
-			y=1523.95
 		},
 		[974]={
 			nodes={
@@ -16229,8 +16800,8 @@ return {
 				[8]=52274
 			},
 			orbits={
-				[1]=3,
-				[2]=4
+				[1]=4,
+				[2]=3
 			},
 			x=-525.45,
 			y=6550.83
@@ -16242,7 +16813,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-513.08,
+			x=-513.09,
 			y=6558.96
 		},
 		[976]={
@@ -16252,8 +16823,8 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=-509.64,
-			y=-10901.4
+			x=-509.65,
+			y=-10901.37
 		},
 		[977]={
 			nodes={
@@ -16271,7 +16842,8 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=-507.62,
 			y=10084.1
@@ -16285,9 +16857,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=-504.39,
+			x=-504.4,
 			y=8696.52
 		},
 		[979]={
@@ -16297,7 +16870,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-494.03,
+			x=-494.04,
 			y=-7655.35
 		},
 		[980]={
@@ -16317,7 +16890,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-478.98,
+			x=-478.99,
 			y=9396.84
 		},
 		[982]={
@@ -16326,9 +16899,10 @@ return {
 				[2]=22314
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=-478.29,
+			x=-478.3,
 			y=-3316.19
 		},
 		[983]={
@@ -16338,7 +16912,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-478.29,
+			x=-478.3,
 			y=-3030.38
 		},
 		[984]={
@@ -16358,7 +16932,9 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=7
 			},
 			x=-478.24,
 			y=-3752.19
@@ -16380,7 +16956,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-478,
+			x=-478.01,
 			y=-2158.22
 		},
 		[987]={
@@ -16390,7 +16966,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-458.17,
+			x=-458.18,
 			y=-9486.35
 		},
 		[988]={
@@ -16402,7 +16978,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=-429.99,
 			y=-9489.3
@@ -16414,8 +16991,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9327.9593690821,
-			y=-13632.308764748
+			x=-9328.0739802052,
+			y=-13632.325322634
 		},
 		[990]={
 			nodes={
@@ -16430,7 +17007,9 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=6
 			},
 			x=-420.12,
 			y=4842.33
@@ -16442,7 +17021,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-405,
+			x=-405.01,
 			y=3700.21
 		},
 		[992]={
@@ -16452,8 +17031,9 @@ return {
 				[3]=60878
 			},
 			orbits={
+				[1]=7
 			},
-			x=-397.06,
+			x=-397.07,
 			y=-7586.55
 		},
 		[993]={
@@ -16463,8 +17043,9 @@ return {
 				[3]=44405
 			},
 			orbits={
+				[1]=7
 			},
-			x=-396.5,
+			x=-396.51,
 			y=-7593.44
 		},
 		[994]={
@@ -16474,7 +17055,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-376.01,
+			x=-376.02,
 			y=4798.23
 		},
 		[995]={
@@ -16488,18 +17069,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
-			x=-374.22,
+			x=-374.23,
 			y=-2574.13
-		},
-		[996]={
-			nodes={
-			},
-			orbits={
-			},
-			x=-361.06,
-			y=1578.99
 		},
 		[997]={
 			nodes={
@@ -16516,10 +17090,11 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
-			x=-344.32,
-			y=11065.6
+			x=-344.33,
+			y=11065.56
 		},
 		[998]={
 			nodes={
@@ -16528,7 +17103,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-337.66,
+			x=-337.67,
 			y=-7518.8
 		},
 		[999]={
@@ -16563,9 +17138,13 @@ return {
 				[18]=32699
 			},
 			orbits={
+				[1]=6,
+				[2]=8,
+				[3]=9,
+				[4]=5
 			},
-			x=-9212.4993690821,
-			y=-12690.108764748
+			x=-9212.6139802052,
+			y=-12690.075322634
 		},
 		[1001]={
 			nodes={
@@ -16576,9 +17155,10 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
-			x=-296.2,
+			x=-296.21,
 			y=-5775.53
 		},
 		[1002]={
@@ -16598,8 +17178,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3112.6567595976,
-			y=14354.960672599
+			x=3112.6640941783,
+			y=14355.014955378
 		},
 		[1004]={
 			nodes={
@@ -16608,6 +17188,7 @@ return {
 				[3]=42350
 			},
 			orbits={
+				[1]=6
 			},
 			x=-262.23,
 			y=3156.44
@@ -16629,9 +17210,10 @@ return {
 				[3]=12526
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=-239.95,
+			x=-239.96,
 			y=7989.86
 		},
 		[1007]={
@@ -16641,8 +17223,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-9108.4593690821,
-			y=-13629.008764748
+			x=-9108.5839802052,
+			y=-13629.025322634
 		},
 		[1008]={
 			nodes={
@@ -16652,6 +17234,7 @@ return {
 				[4]=13081
 			},
 			orbits={
+				[1]=5
 			},
 			x=-203.43,
 			y=2592.67
@@ -16688,7 +17271,7 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=-150.3,
+			x=-150.31,
 			y=3572.61
 		},
 		[1012]={
@@ -16711,10 +17294,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=6
 			},
-			x=3280.7867595976,
-			y=15812.560672599
+			x=3280.7940941783,
+			y=15812.594955378
 		},
 		[1014]={
 			nodes={
@@ -16728,7 +17312,9 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=-73.93,
 			y=-9897.76
@@ -16760,7 +17346,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-0.73,
+			x=-0.74,
 			y=6105.54
 		},
 		[1018]={
@@ -16770,7 +17356,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-0.09,
+			x=-0.1,
 			y=5244.26
 		},
 		[1019]={
@@ -16780,8 +17366,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.01,
-			y=-10395.8
+			x=0,
+			y=-10395.75
 		},
 		[1020]={
 			nodes={
@@ -16790,7 +17376,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.01,
+			x=0,
 			y=-9772.2
 		},
 		[1021]={
@@ -16800,7 +17386,7 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=0.01,
+			x=0,
 			y=-9671.2
 		},
 		[1022]={
@@ -16810,7 +17396,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.01,
+			x=0,
 			y=-7995.13
 		},
 		[1023]={
@@ -16820,7 +17406,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.01,
+			x=0,
 			y=-5955.17
 		},
 		[1024]={
@@ -16828,8 +17414,9 @@ return {
 				[1]=57710
 			},
 			orbits={
+				[1]=6
 			},
-			x=0.01,
+			x=0,
 			y=-4700.35
 		},
 		[1025]={
@@ -16845,7 +17432,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=0.01,
+			x=0,
 			y=-4439.9
 		},
 		[1026]={
@@ -16860,9 +17447,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
-			x=0.01,
+			x=0,
 			y=-3031.45
 		},
 		[1027]={
@@ -16872,7 +17460,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.01,
+			x=0,
 			y=-1490.58
 		},
 		[1028]={
@@ -16882,8 +17470,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.14,
-			y=10105.9
+			x=0.13,
+			y=10105.93
 		},
 		[1029]={
 			nodes={
@@ -16892,8 +17480,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.14,
-			y=10828.4
+			x=0.13,
+			y=10828.42
 		},
 		[1030]={
 			nodes={
@@ -16902,7 +17490,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=0.27,
+			x=0.26,
 			y=7008.06
 		},
 		[1031]={
@@ -16947,10 +17535,11 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5
 			},
 			x=0.44,
-			y=-11452.5
+			y=-11452.46
 		},
 		[1034]={
 			nodes={
@@ -16969,10 +17558,12 @@ return {
 				[13]=4492
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=5,
+				[3]=7
 			},
 			x=0.67,
-			y=11941.4
+			y=11941.42
 		},
 		[1035]={
 			nodes={
@@ -16988,9 +17579,10 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
-			x=0.83,
+			x=0.82,
 			y=-6450.52
 		},
 		[1036]={
@@ -16999,6 +17591,7 @@ return {
 				[2]=49657
 			},
 			orbits={
+				[1]=6
 			},
 			x=1.25,
 			y=3822.38
@@ -17010,7 +17603,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=1.44,
+			x=1.43,
 			y=3304.41
 		},
 		[1038]={
@@ -17019,6 +17612,7 @@ return {
 				[2]=28370
 			},
 			orbits={
+				[1]=6
 			},
 			x=1.63,
 			y=3822.38
@@ -17067,8 +17661,8 @@ return {
 				[6]=29558
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=2.15,
 			y=5675.69
@@ -17100,7 +17694,7 @@ return {
 			orbits={
 				[1]=3
 			},
-			x=28.95,
+			x=28.94,
 			y=-1404.7
 		},
 		[1046]={
@@ -17110,8 +17704,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3513.5967595976,
-			y=14123.560672599
+			x=3513.6140941783,
+			y=14123.534955378
 		},
 		[1047]={
 			nodes={
@@ -17120,7 +17714,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=136.85,
+			x=136.86,
 			y=1689.33
 		},
 		[1048]={
@@ -17173,6 +17767,7 @@ return {
 				[4]=56910
 			},
 			orbits={
+				[1]=5
 			},
 			x=225.42,
 			y=2596.07
@@ -17185,7 +17780,7 @@ return {
 				[1]=0
 			},
 			x=239.13,
-			y=-10147.6
+			y=-10147.55
 		},
 		[1053]={
 			nodes={
@@ -17194,7 +17789,8 @@ return {
 				[3]=62051
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=249.68,
 			y=8002.5
@@ -17216,6 +17812,7 @@ return {
 				[3]=59881
 			},
 			orbits={
+				[1]=6
 			},
 			x=262.02,
 			y=3155.84
@@ -17237,7 +17834,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=275.94,
+			x=275.93,
 			y=-5926.79
 		},
 		[1058]={
@@ -17276,7 +17873,7 @@ return {
 				[1]=2
 			},
 			x=337.18,
-			y=10487.8
+			y=10487.83
 		},
 		[1061]={
 			nodes={
@@ -17289,9 +17886,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
-			x=371.91,
+			x=371.9,
 			y=-2574.13
 		},
 		[1062]={
@@ -17305,9 +17903,11 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5,
+				[5]=7
 			},
-			x=385.41,
+			x=385.4,
 			y=9541.58
 		},
 		[1063]={
@@ -17347,7 +17947,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=410.91,
+			x=410.9,
 			y=-6145.21
 		},
 		[1067]={
@@ -17357,8 +17957,9 @@ return {
 				[3]=55817
 			},
 			orbits={
+				[1]=7
 			},
-			x=416.94,
+			x=416.93,
 			y=9507.17
 		},
 		[1068]={
@@ -17398,7 +17999,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=452.02,
 			y=-9772.2
@@ -17433,7 +18035,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=480.3,
 			y=-3752.19
@@ -17445,7 +18048,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=486.62,
+			x=486.61,
 			y=-4703.51
 		},
 		[1075]={
@@ -17467,7 +18070,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=491.99,
 			y=8703
@@ -17480,7 +18084,8 @@ return {
 				[4]=44179
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=494.7,
 			y=-8434.59
@@ -17492,6 +18097,7 @@ return {
 				[3]=57626
 			},
 			orbits={
+				[1]=7
 			},
 			x=494.7,
 			y=-8404.42
@@ -17548,10 +18154,11 @@ return {
 				[4]=15234
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
-			x=5525.0437015483,
-			y=14579.192013282
+			x=5525.0580036412,
+			y=14579.194021955
 		},
 		[1084]={
 			nodes={
@@ -17561,10 +18168,11 @@ return {
 				[4]=38214
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
-			x=5525.4937015483,
-			y=14579.192013282
+			x=5525.4980036412,
+			y=14579.194021955
 		},
 		[1085]={
 			nodes={
@@ -17574,10 +18182,11 @@ return {
 				[4]=36093
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
-			x=5525.6137015483,
-			y=14579.292013282
+			x=5525.6180036412,
+			y=14579.314021955
 		},
 		[1086]={
 			nodes={
@@ -17587,10 +18196,11 @@ return {
 				[4]=62321
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
-			x=5525.8037015483,
-			y=14579.192013282
+			x=5525.8180036412,
+			y=14579.194021955
 		},
 		[1087]={
 			nodes={
@@ -17599,24 +18209,8 @@ return {
 			orbits={
 				[1]=3
 			},
-			x=5526.8237015483,
-			y=14554.492013282
-		},
-		[1088]={
-			nodes={
-			},
-			orbits={
-			},
-			x=583.59,
-			y=-1512.56
-		},
-		[1089]={
-			nodes={
-			},
-			orbits={
-			},
-			x=586.66,
-			y=1502.59
+			x=5526.8380036412,
+			y=14554.434021955
 		},
 		[1090]={
 			nodes={
@@ -17625,8 +18219,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=587.12,
-			y=-10262.2
+			x=587.11,
+			y=-10262.16
 		},
 		[1091]={
 			nodes={
@@ -17643,10 +18237,11 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=624.45,
-			y=11228.4
+			y=11228.41
 		},
 		[1092]={
 			nodes={
@@ -17655,7 +18250,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=629.23,
+			x=629.22,
 			y=-10016
 		},
 		[1093]={
@@ -17674,7 +18269,9 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=7
 			},
 			x=654.29,
 			y=9953.6
@@ -17716,8 +18313,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=726.17,
-			y=-10147.2
+			x=726.16,
+			y=-10147.16
 		},
 		[1098]={
 			nodes={
@@ -17727,7 +18324,7 @@ return {
 				[1]=0
 			},
 			x=728.79,
-			y=-10884.2
+			y=-10884.25
 		},
 		[1099]={
 			nodes={
@@ -17744,7 +18341,7 @@ return {
 				[2]=3
 			},
 			x=743.22,
-			y=-10817.7
+			y=-10817.67
 		},
 		[1100]={
 			nodes={
@@ -17763,7 +18360,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=744.74,
+			x=744.73,
 			y=5152.32
 		},
 		[1101]={
@@ -17773,7 +18370,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=746.19,
+			x=746.18,
 			y=5152.15
 		},
 		[1102]={
@@ -17798,7 +18395,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
 			x=776.04,
 			y=-7570.94
@@ -17813,22 +18411,6 @@ return {
 			x=787.35,
 			y=-5929.12
 		},
-		[1105]={
-			nodes={
-			},
-			orbits={
-			},
-			x=814.33,
-			y=1392.07
-		},
-		[1106]={
-			nodes={
-			},
-			orbits={
-			},
-			x=817.38,
-			y=-1413.27
-		},
 		[1107]={
 			nodes={
 				[1]=42818
@@ -17836,8 +18418,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=824.73,
-			y=-10015.4
+			x=824.72,
+			y=-10015.42
 		},
 		[1108]={
 			nodes={
@@ -17849,9 +18431,10 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
-			x=825.94,
+			x=825.93,
 			y=-8807.18
 		},
 		[1109]={
@@ -17861,8 +18444,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=859.94,
-			y=-10260.2
+			x=859.93,
+			y=-10260.16
 		},
 		[1110]={
 			nodes={
@@ -17871,8 +18454,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=905.74,
-			y=-11253.8
+			x=905.73,
+			y=-11253.83
 		},
 		[1111]={
 			nodes={
@@ -17889,7 +18472,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=949.52,
 			y=8840.05
@@ -17910,7 +18494,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=951.54,
 			y=7073.1
@@ -17926,10 +18511,11 @@ return {
 				[7]=63445
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=984.85,
-			y=10408.2
+			y=10408.17
 		},
 		[1114]={
 			nodes={
@@ -17938,8 +18524,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=991.62,
-			y=10407.5
+			x=991.61,
+			y=10407.47
 		},
 		[1115]={
 			nodes={
@@ -17949,23 +18535,7 @@ return {
 				[1]=0
 			},
 			x=1012.53,
-			y=11379
-		},
-		[1116]={
-			nodes={
-			},
-			orbits={
-			},
-			x=1022.23,
-			y=-1267.47
-		},
-		[1117]={
-			nodes={
-			},
-			orbits={
-			},
-			x=1029.72,
-			y=1257.45
+			y=11379.02
 		},
 		[1118]={
 			nodes={
@@ -18006,7 +18576,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=1060.36,
 			y=-5120.17
@@ -18039,6 +18610,7 @@ return {
 				[4]=37991
 			},
 			orbits={
+				[1]=7
 			},
 			x=1070.74,
 			y=-9412.83
@@ -18061,6 +18633,7 @@ return {
 				[4]=16499
 			},
 			orbits={
+				[1]=7
 			},
 			x=1075.8,
 			y=-9669
@@ -18117,7 +18690,7 @@ return {
 				[1]=0
 			},
 			x=1129.94,
-			y=-11238.3
+			y=-11238.26
 		},
 		[1132]={
 			nodes={
@@ -18127,7 +18700,7 @@ return {
 				[1]=0
 			},
 			x=1139.73,
-			y=-11659.1
+			y=-11659.12
 		},
 		[1133]={
 			nodes={
@@ -18140,7 +18713,8 @@ return {
 				[7]=6588
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=1149.31,
 			y=-6643.67
@@ -18152,8 +18726,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6115.6137015483,
-			y=14803.592013282
+			x=6115.6280036412,
+			y=14803.564021955
 		},
 		[1135]={
 			nodes={
@@ -18163,7 +18737,7 @@ return {
 				[1]=0
 			},
 			x=1168.66,
-			y=10828.4
+			y=10828.42
 		},
 		[1136]={
 			nodes={
@@ -18173,7 +18747,7 @@ return {
 				[1]=0
 			},
 			x=1168.66,
-			y=11146.2
+			y=11146.25
 		},
 		[1137]={
 			nodes={
@@ -18183,7 +18757,7 @@ return {
 				[1]=0
 			},
 			x=1235.03,
-			y=-10395.6
+			y=-10395.55
 		},
 		[1138]={
 			nodes={
@@ -18192,8 +18766,8 @@ return {
 			orbits={
 				[1]=3
 			},
-			x=1247.12,
-			y=-11855.8
+			x=1247.13,
+			y=-11855.75
 		},
 		[1139]={
 			nodes={
@@ -18203,10 +18777,11 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=6
 			},
 			x=1249.73,
-			y=-11514.7
+			y=-11514.66
 		},
 		[1140]={
 			nodes={
@@ -18215,8 +18790,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6218.6737015483,
-			y=14625.092013282
+			x=6218.6880036412,
+			y=14625.064021955
 		},
 		[1141]={
 			nodes={
@@ -18236,7 +18811,7 @@ return {
 				[1]=0
 			},
 			x=1270.43,
-			y=-728.83
+			y=-728.84
 		},
 		[1143]={
 			nodes={
@@ -18285,8 +18860,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6321.7237015483,
-			y=14803.592013282
+			x=6321.7380036412,
+			y=14803.564021955
 		},
 		[1148]={
 			nodes={
@@ -18296,7 +18871,7 @@ return {
 				[1]=0
 			},
 			x=1366.53,
-			y=11380.9
+			y=11380.85
 		},
 		[1149]={
 			nodes={
@@ -18304,10 +18879,11 @@ return {
 				[2]=27785
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=1367.44,
-			y=-11645.1
+			y=-11645.12
 		},
 		[1150]={
 			nodes={
@@ -18315,10 +18891,11 @@ return {
 				[2]=55708
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=1381.34,
-			y=-11239.6
+			y=-11239.64
 		},
 		[1151]={
 			nodes={
@@ -18360,7 +18937,8 @@ return {
 				[7]=44359
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=1423.72,
 			y=-4183.63
@@ -18374,9 +18952,10 @@ return {
 				[5]=34566
 			},
 			orbits={
+				[1]=7
 			},
-			x=6395.4437015483,
-			y=14920.892013282
+			x=6395.4580036412,
+			y=14920.844021955
 		},
 		[1155]={
 			nodes={
@@ -18385,8 +18964,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6395.4437015483,
-			y=15417.192013282
+			x=6395.4580036412,
+			y=15417.204021955
 		},
 		[1156]={
 			nodes={
@@ -18395,10 +18974,11 @@ return {
 				[3]=34463
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=5
 			},
-			x=6395.7037015483,
-			y=15641.892013282
+			x=6395.7180036412,
+			y=15641.924021955
 		},
 		[1157]={
 			nodes={
@@ -18408,7 +18988,7 @@ return {
 				[1]=0
 			},
 			x=1436.89,
-			y=-10147.3
+			y=-10147.25
 		},
 		[1158]={
 			nodes={
@@ -18428,6 +19008,7 @@ return {
 				[4]=41512
 			},
 			orbits={
+				[1]=7
 			},
 			x=1480.79,
 			y=3705.45
@@ -18473,7 +19054,8 @@ return {
 				[3]=28556
 			},
 			orbits={
-				[1]=3
+				[1]=6,
+				[2]=3
 			},
 			x=1516.21,
 			y=2614.41
@@ -18486,7 +19068,7 @@ return {
 				[1]=0
 			},
 			x=1535.77,
-			y=727.99
+			y=727.98
 		},
 		[1165]={
 			nodes={
@@ -18496,7 +19078,7 @@ return {
 				[1]=0
 			},
 			x=1536.09,
-			y=10690.3
+			y=10690.26
 		},
 		[1166]={
 			nodes={
@@ -18516,7 +19098,7 @@ return {
 				[1]=0
 			},
 			x=1559.69,
-			y=11253.6
+			y=11253.56
 		},
 		[1168]={
 			nodes={
@@ -18542,7 +19124,9 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=6,
+				[4]=7
 			},
 			x=1571.45,
 			y=6186.25
@@ -18575,7 +19159,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=6
 			},
 			x=1574.14,
 			y=1708.94
@@ -18598,7 +19183,7 @@ return {
 				[1]=0
 			},
 			x=1578.35,
-			y=-11817.3
+			y=-11817.29
 		},
 		[1175]={
 			nodes={
@@ -18610,6 +19195,7 @@ return {
 				[6]=17882
 			},
 			orbits={
+				[1]=7
 			},
 			x=1583.19,
 			y=7866.09
@@ -18639,6 +19225,7 @@ return {
 				[1]=9941
 			},
 			orbits={
+				[1]=7
 			},
 			x=1596.07,
 			y=3509.4
@@ -18651,18 +19238,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=1600.36,
 			y=-3445.28
-		},
-		[1180]={
-			nodes={
-			},
-			orbits={
-			},
-			x=1607.27,
-			y=-149.62
 		},
 		[1181]={
 			nodes={
@@ -18673,14 +19253,6 @@ return {
 			},
 			x=1609.09,
 			y=-3526.5
-		},
-		[1182]={
-			nodes={
-			},
-			orbits={
-			},
-			x=1612.32,
-			y=117.87
 		},
 		[1183]={
 			nodes={
@@ -18699,7 +19271,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=1658.12,
+			x=1658.13,
 			y=-6655.96
 		},
 		[1185]={
@@ -18709,8 +19281,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7132.7611063156,
-			y=-15278.406143688
+			x=-7132.880361199,
+			y=-15278.385403435
 		},
 		[1186]={
 			nodes={
@@ -18720,7 +19292,7 @@ return {
 				[1]=0
 			},
 			x=1694.19,
-			y=11468.7
+			y=11468.66
 		},
 		[1187]={
 			nodes={
@@ -18743,7 +19315,7 @@ return {
 				[1]=2
 			},
 			x=1696.81,
-			y=-10671.3
+			y=-10671.31
 		},
 		[1189]={
 			nodes={
@@ -18786,7 +19358,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=1746.18,
 			y=-5035.12
@@ -18804,7 +19377,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=1759.97,
 			y=1320.44
@@ -18816,8 +19390,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-7056.9611063156,
-			y=-14192.406143688
+			x=-7057.070361199,
+			y=-14192.355403435
 		},
 		[1195]={
 			nodes={
@@ -18839,7 +19413,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=1797.59,
 			y=-7667.96
@@ -18858,7 +19433,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=1798.44,
 			y=-7166.71
@@ -18889,7 +19465,8 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=1802.15,
 			y=-8810.16
@@ -18907,10 +19484,11 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=1810.86,
-			y=10440.2
+			y=10440.24
 		},
 		[1201]={
 			nodes={
@@ -18929,7 +19507,9 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=2,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=7
 			},
 			x=1821.35,
 			y=-1202.94
@@ -18960,7 +19540,9 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=7
 			},
 			x=1825.04,
 			y=8498.93
@@ -18993,7 +19575,7 @@ return {
 				[1]=0
 			},
 			x=1844.48,
-			y=-10194
+			y=-10194.04
 		},
 		[1207]={
 			nodes={
@@ -19010,7 +19592,7 @@ return {
 				[1]=4
 			},
 			x=1857.66,
-			y=11423.8
+			y=11423.83
 		},
 		[1208]={
 			nodes={
@@ -19073,8 +19655,8 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=1902.62,
-			y=-11090.8
+			x=1902.63,
+			y=-11090.79
 		},
 		[1213]={
 			nodes={
@@ -19084,7 +19666,7 @@ return {
 				[1]=0
 			},
 			x=1904.34,
-			y=11525
+			y=11524.96
 		},
 		[1214]={
 			nodes={
@@ -19093,8 +19675,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=1949.12,
-			y=11357.8
+			x=1949.13,
+			y=11357.83
 		},
 		[1215]={
 			nodes={
@@ -19113,10 +19695,12 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=2,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=7
 			},
 			x=1958.85,
-			y=-978.14
+			y=-978.15
 		},
 		[1216]={
 			nodes={
@@ -19151,7 +19735,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=2012.88,
 			y=865.02
@@ -19162,6 +19747,7 @@ return {
 				[2]=11826
 			},
 			orbits={
+				[1]=7
 			},
 			x=2015.32,
 			y=2999.71
@@ -19211,7 +19797,7 @@ return {
 				[1]=0
 			},
 			x=2092.43,
-			y=11575.4
+			y=11575.37
 		},
 		[1224]={
 			nodes={
@@ -19221,7 +19807,7 @@ return {
 				[1]=0
 			},
 			x=2097.61,
-			y=10690.3
+			y=10690.26
 		},
 		[1225]={
 			nodes={
@@ -19231,7 +19817,7 @@ return {
 				[1]=0
 			},
 			x=2107.3,
-			y=-10394.2
+			y=-10394.21
 		},
 		[1226]={
 			nodes={
@@ -19254,7 +19840,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2110.12,
+			x=2110.13,
 			y=-4703.51
 		},
 		[1228]={
@@ -19275,7 +19861,7 @@ return {
 				[1]=0
 			},
 			x=2164.6,
-			y=11512.6
+			y=11512.63
 		},
 		[1230]={
 			nodes={
@@ -19291,7 +19877,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=2165.23,
 			y=-6650.5
@@ -19305,8 +19892,8 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=7127.6737015483,
-			y=14423.592013282
+			x=7127.6880036412,
+			y=14423.594021955
 		},
 		[1232]={
 			nodes={
@@ -19318,7 +19905,8 @@ return {
 				[6]=23996
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=2176,
 			y=7474.07
@@ -19340,8 +19928,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-6618.8411063156,
-			y=-13897.706143688
+			x=-6618.960361199,
+			y=-13897.645403435
 		},
 		[1235]={
 			nodes={
@@ -19372,7 +19960,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=2229.99,
 			y=-3149.3
@@ -19385,7 +19974,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=6
 			},
 			x=2235.52,
 			y=536.07
@@ -19397,8 +19987,8 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=7198.8637015483,
-			y=14686.492013282
+			x=7198.8780036412,
+			y=14686.514021955
 		},
 		[1240]={
 			nodes={
@@ -19429,6 +20019,7 @@ return {
 				[1]=8569
 			},
 			orbits={
+				[1]=6
 			},
 			x=2292.18,
 			y=-3970.17
@@ -19451,17 +20042,7 @@ return {
 				[1]=0
 			},
 			x=2310.72,
-			y=-10683.8
-		},
-		[1245]={
-			nodes={
-			},
-			orbits={
-				[1]=3,
-				[2]=4
-			},
-			x=2313.75,
-			y=18279
+			y=-10683.79
 		},
 		[1246]={
 			nodes={
@@ -19473,7 +20054,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=2317.51,
 			y=-5438.63
@@ -19497,7 +20079,8 @@ return {
 				[5]=58013
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=2377.83,
 			y=2986.75
@@ -19512,8 +20095,8 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=7342.1937015483,
-			y=14259.592013282
+			x=7342.2080036412,
+			y=14259.594021955
 		},
 		[1250]={
 			nodes={
@@ -19551,9 +20134,13 @@ return {
 				[12]=59822
 			},
 			orbits={
+				[1]=6,
+				[2]=8,
+				[3]=9,
+				[4]=5
 			},
-			x=-6374.8411063156,
-			y=-14328.406143688
+			x=-6374.960361199,
+			y=-14328.395403435
 		},
 		[1253]={
 			nodes={
@@ -19569,7 +20156,8 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=2448.88,
 			y=6886.02
@@ -19606,7 +20194,7 @@ return {
 				[1]=0
 			},
 			x=2458.18,
-			y=10339.3
+			y=10339.26
 		},
 		[1257]={
 			nodes={
@@ -19614,7 +20202,8 @@ return {
 				[2]=18882
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=5
 			},
 			x=2459.2,
 			y=4266.46
@@ -19663,7 +20252,8 @@ return {
 				[5]=12750
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=2563.05,
 			y=5203.65
@@ -19676,15 +20266,17 @@ return {
 				[1]=0
 			},
 			x=2568.17,
-			y=10828.4
+			y=10828.42
 		},
 		[1263]={
 			nodes={
+				[1]=13254
 			},
 			orbits={
+				[1]=0
 			},
-			x=2570.8,
-			y=-17885.4
+			x=-6246.900361199,
+			y=-14597.355403435
 		},
 		[1264]={
 			nodes={
@@ -19714,7 +20306,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=2590.88,
 			y=-7324.15
@@ -19728,8 +20321,8 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=7556.0837015483,
-			y=14423.592013282
+			x=7556.0980036412,
+			y=14423.594021955
 		},
 		[1267]={
 			nodes={
@@ -19798,7 +20391,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=2686.03,
 			y=8574.08
@@ -19810,8 +20404,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-6130.8211063156,
-			y=-13897.706143688
+			x=-6130.940361199,
+			y=-13897.645403435
 		},
 		[1274]={
 			nodes={
@@ -19820,6 +20414,7 @@ return {
 				[3]=34168
 			},
 			orbits={
+				[1]=7
 			},
 			x=2694.54,
 			y=-2103.71
@@ -19829,6 +20424,7 @@ return {
 				[1]=53960
 			},
 			orbits={
+				[1]=5
 			},
 			x=2704.11,
 			y=-2329.78
@@ -19867,7 +20463,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=2727.45,
 			y=2024.66
@@ -19879,7 +20476,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=2743.12,
+			x=2743.13,
 			y=7656.29
 		},
 		[1280]={
@@ -19890,19 +20487,11 @@ return {
 				[4]=16123
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=2753.29,
 			y=-2001.95
-		},
-		[1281]={
-			nodes={
-			},
-			orbits={
-			},
-			x=2760.59,
-			y=-17607.1
 		},
 		[1282]={
 			nodes={
@@ -19935,7 +20524,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=2787.39,
 			y=-5900.44
@@ -19961,10 +20551,12 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=5,
+				[4]=7
 			},
 			x=2795.71,
-			y=10440.4
+			y=10440.37
 		},
 		[1287]={
 			nodes={
@@ -20022,10 +20614,11 @@ return {
 				[1]=0,
 				[2]=1,
 				[3]=2,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=2812.33,
-			y=11715.1
+			y=11715.14
 		},
 		[1292]={
 			nodes={
@@ -20040,7 +20633,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=2821.94,
 			y=6229.07
@@ -20117,9 +20711,10 @@ return {
 				[3]=37974
 			},
 			orbits={
+				[1]=6
 			},
 			x=2922.78,
-			y=-10114.2
+			y=-10114.18
 		},
 		[1299]={
 			nodes={
@@ -20144,7 +20739,8 @@ return {
 				[2]=1,
 				[3]=2,
 				[4]=3,
-				[5]=4
+				[5]=4,
+				[6]=5
 			},
 			x=2922.78,
 			y=-9973.75
@@ -20173,8 +20769,8 @@ return {
 				[6]=26931
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=2935.56,
 			y=-1694.84
@@ -20244,7 +20840,8 @@ return {
 				[5]=22188
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=3041,
 			y=8010.35
@@ -20292,7 +20889,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3077.62,
+			x=3077.63,
 			y=-4194.59
 		},
 		[1312]={
@@ -20327,7 +20924,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=3109.38,
 			y=1336.95
@@ -20339,8 +20937,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5703.9611063156,
-			y=-14192.406143688
+			x=-5704.070361199,
+			y=-14192.355403435
 		},
 		[1316]={
 			nodes={
@@ -20350,8 +20948,8 @@ return {
 				[4]=54413
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=3116.47,
 			y=-1389.24
@@ -20368,10 +20966,11 @@ return {
 				[8]=12245
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=7
 			},
 			x=3123.68,
-			y=11006.8
+			y=11006.79
 		},
 		[1318]={
 			nodes={
@@ -20403,7 +21002,7 @@ return {
 				[1]=0
 			},
 			x=3174.71,
-			y=11037.5
+			y=11037.54
 		},
 		[1321]={
 			nodes={
@@ -20435,7 +21034,8 @@ return {
 				[6]=22532
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
 			x=3199.55,
 			y=4918.94
@@ -20447,8 +21047,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-5616.4211063156,
-			y=-15278.406143688
+			x=-5616.540361199,
+			y=-15278.355403435
 		},
 		[1325]={
 			nodes={
@@ -20467,10 +21067,11 @@ return {
 				[3]=29479
 			},
 			orbits={
-				[1]=3
+				[1]=5,
+				[2]=3
 			},
 			x=3203.92,
-			y=0.43
+			y=0.42
 		},
 		[1327]={
 			nodes={
@@ -20612,7 +21213,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=3312.53,
 			y=4003.79
@@ -20632,6 +21234,7 @@ return {
 				[1]=13411
 			},
 			orbits={
+				[1]=5
 			},
 			x=3369.01,
 			y=-1178.15
@@ -20648,7 +21251,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=3386.17,
 			y=9912.71
@@ -20713,6 +21317,7 @@ return {
 				[1]=25557
 			},
 			orbits={
+				[1]=6
 			},
 			x=3446.89,
 			y=-7266.34
@@ -20792,6 +21397,7 @@ return {
 				[1]=28050
 			},
 			orbits={
+				[1]=6
 			},
 			x=3551.58,
 			y=2050.41
@@ -20830,7 +21436,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=3565.85,
 			y=-4130.01
@@ -20856,7 +21463,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=3594.74,
 			y=6812.42
@@ -20907,7 +21515,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=3609.88,
 			y=5773.17
@@ -20921,9 +21530,10 @@ return {
 				[5]=5188
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=3615.62,
+			x=3615.63,
 			y=-3596.69
 		},
 		[1367]={
@@ -20936,7 +21546,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=3623.79,
 			y=-2928.61
@@ -20963,7 +21574,7 @@ return {
 				[2]=1
 			},
 			x=3641.03,
-			y=-482.85
+			y=-482.86
 		},
 		[1370]={
 			nodes={
@@ -21006,7 +21617,8 @@ return {
 				[5]=37876
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=7
 			},
 			x=3663.03,
 			y=-9655.59
@@ -21019,7 +21631,7 @@ return {
 				[1]=0
 			},
 			x=3663.46,
-			y=-9694.88
+			y=-9694.87
 		},
 		[1374]={
 			nodes={
@@ -21050,7 +21662,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=3689.29,
 			y=-8962.58
@@ -21077,7 +21690,8 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5
 			},
 			x=3718.68,
 			y=11180.5
@@ -21109,8 +21723,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=3772.62,
-			y=-10338.8
+			x=3772.63,
+			y=-10338.81
 		},
 		[1382]={
 			nodes={
@@ -21132,7 +21746,7 @@ return {
 				[2]=2
 			},
 			x=3776.11,
-			y=2965.62
+			y=2965.63
 		},
 		[1384]={
 			nodes={
@@ -21160,7 +21774,7 @@ return {
 				[3]=3
 			},
 			x=3782.58,
-			y=-10845.2
+			y=-10845.24
 		},
 		[1386]={
 			nodes={
@@ -21208,7 +21822,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=3842.13,
 			y=-4910.29
@@ -21243,7 +21858,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=3855.19,
 			y=-2510.92
@@ -21259,7 +21875,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=3856.45,
 			y=7506.65
@@ -21282,7 +21899,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=5
 			},
 			x=3857.5,
 			y=-5882.32
@@ -21307,7 +21925,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=3886.98,
 			y=-7183.62
@@ -21363,7 +21982,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=3926.82,
 			y=9716.85
@@ -21382,7 +22002,7 @@ return {
 				[3]=3
 			},
 			x=3926.84,
-			y=959.24
+			y=959.23
 		},
 		[1403]={
 			nodes={
@@ -21396,7 +22016,7 @@ return {
 				[2]=2
 			},
 			x=3945.11,
-			y=435.16
+			y=435.15
 		},
 		[1404]={
 			nodes={
@@ -21435,6 +22055,7 @@ return {
 				[1]=18923
 			},
 			orbits={
+				[1]=6
 			},
 			x=3992.99,
 			y=6086.8
@@ -21446,10 +22067,11 @@ return {
 				[3]=55227
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=3994,
-			y=-485.91
+			y=-485.92
 		},
 		[1409]={
 			nodes={
@@ -21462,7 +22084,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=4031.85,
 			y=-6354.58
@@ -21486,9 +22109,10 @@ return {
 				[5]=32701
 			},
 			orbits={
+				[1]=6
 			},
 			x=4039.97,
-			y=0.43
+			y=0.42
 		},
 		[1412]={
 			nodes={
@@ -21513,7 +22137,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=4129.38,
 			y=6476.96
@@ -21527,10 +22152,11 @@ return {
 				[5]=49231
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=4129.82,
-			y=10690.2
+			y=10690.18
 		},
 		[1415]={
 			nodes={
@@ -21540,7 +22166,7 @@ return {
 				[1]=0
 			},
 			x=4130.23,
-			y=10688.6
+			y=10688.63
 		},
 		[1416]={
 			nodes={
@@ -21548,6 +22174,7 @@ return {
 				[2]=61196
 			},
 			orbits={
+				[1]=6
 			},
 			x=4137.88,
 			y=-2406.01
@@ -21601,8 +22228,8 @@ return {
 				[5]=55872
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=4188.77,
 			y=-7809.17
@@ -21645,7 +22272,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6,
+				[5]=7
 			},
 			x=4216.28,
 			y=4693.55
@@ -21713,10 +22343,11 @@ return {
 				[3]=55270
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=4332.46,
-			y=-271.81
+			y=-271.82
 		},
 		[1431]={
 			nodes={
@@ -21736,7 +22367,7 @@ return {
 				[1]=0
 			},
 			x=4375.94,
-			y=0.43
+			y=0.42
 		},
 		[1433]={
 			nodes={
@@ -21760,7 +22391,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=4386.25,
 			y=1960.69
@@ -21777,7 +22409,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=4399.9,
 			y=-9339.97
@@ -21818,7 +22451,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=4412.01,
 			y=7984.73
@@ -21946,7 +22580,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=4480.65,
 			y=3149.72
@@ -21978,8 +22613,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3969.8213067703,
-			y=-15719.820466813
+			x=-3969.9403839546,
+			y=-15719.772897821
 		},
 		[1452]={
 			nodes={
@@ -21989,7 +22624,7 @@ return {
 				[1]=0
 			},
 			x=4560.98,
-			y=10937.3
+			y=10937.31
 		},
 		[1453]={
 			nodes={
@@ -22045,7 +22680,7 @@ return {
 				[1]=0
 			},
 			x=4572.03,
-			y=-4689.38
+			y=-4689.37
 		},
 		[1458]={
 			nodes={
@@ -22086,7 +22721,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=4597.23,
 			y=322.95
@@ -22134,7 +22770,7 @@ return {
 				[2]=2
 			},
 			x=4670.25,
-			y=-3058.88
+			y=-3058.87
 		},
 		[1466]={
 			nodes={
@@ -22143,7 +22779,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=4671.12,
+			x=4671.13,
 			y=-2696.8
 		},
 		[1467]={
@@ -22164,7 +22800,7 @@ return {
 				[1]=0
 			},
 			x=4693.79,
-			y=-11335
+			y=-11335.02
 		},
 		[1469]={
 			nodes={
@@ -22191,10 +22827,11 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=4695.42,
-			y=-10694.6
+			y=-10694.63
 		},
 		[1471]={
 			nodes={
@@ -22204,7 +22841,7 @@ return {
 				[1]=0
 			},
 			x=4695.8,
-			y=-10800.7
+			y=-10800.71
 		},
 		[1472]={
 			nodes={
@@ -22281,6 +22918,7 @@ return {
 				[1]=9069
 			},
 			orbits={
+				[1]=7
 			},
 			x=4746.75,
 			y=-6753.4
@@ -22301,7 +22939,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=4754.62,
+			x=4754.63,
 			y=10576.2
 		},
 		[1481]={
@@ -22327,7 +22965,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=4766,
 			y=3895.65
@@ -22360,7 +22999,7 @@ return {
 				[1]=0
 			},
 			x=4784.23,
-			y=-9692.38
+			y=-9692.37
 		},
 		[1486]={
 			nodes={
@@ -22408,7 +23047,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=4789,
 			y=9283.46
@@ -22453,8 +23093,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3705.7213067703,
-			y=-16368.420466813
+			x=-3705.8403839546,
+			y=-16368.412897821
 		},
 		[1494]={
 			nodes={
@@ -22465,7 +23105,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=4813.71,
 			y=-1068.85
@@ -22543,7 +23184,8 @@ return {
 				[6]=1420
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
 			x=4878.71,
 			y=-3508.01
@@ -22566,7 +23208,8 @@ return {
 				[4]=10451
 			},
 			orbits={
-				[1]=2
+				[1]=2,
+				[2]=7
 			},
 			x=4888.78,
 			y=-4467.62
@@ -22578,8 +23221,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-3621.6313067703,
-			y=-16185.120466813
+			x=-3621.7503839546,
+			y=-16185.102897821
 		},
 		[1505]={
 			nodes={
@@ -22644,7 +23287,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=4942.73,
 			y=518.15
@@ -22656,7 +23300,8 @@ return {
 				[3]=30341
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=4953.65,
 			y=2387.3
@@ -22701,7 +23346,8 @@ return {
 				[6]=48215
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=4997.59,
 			y=7877.61
@@ -22787,7 +23433,7 @@ return {
 				[1]=0
 			},
 			x=5038.88,
-			y=10328.9
+			y=10328.89
 		},
 		[1524]={
 			nodes={
@@ -22832,7 +23478,7 @@ return {
 				[3]=3
 			},
 			x=5062.71,
-			y=-208.97
+			y=-208.98
 		},
 		[1528]={
 			nodes={
@@ -22928,7 +23574,8 @@ return {
 				[4]=59355
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=5245.75,
 			y=-746.93
@@ -22969,7 +23616,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=5253.09,
 			y=6651.32
@@ -22992,9 +23640,12 @@ return {
 				[14]=23710
 			},
 			orbits={
+				[1]=6,
+				[2]=9,
+				[3]=8
 			},
-			x=-3258.5713067703,
-			y=-15340.920466813
+			x=-3258.6903839546,
+			y=-15340.932897821
 		},
 		[1541]={
 			nodes={
@@ -23008,7 +23659,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=5265.67,
 			y=4930.75
@@ -23018,6 +23670,7 @@ return {
 				[1]=56914
 			},
 			orbits={
+				[1]=7
 			},
 			x=5265.8,
 			y=-7284.78
@@ -23090,7 +23743,7 @@ return {
 				[1]=0
 			},
 			x=5298.61,
-			y=10575.9
+			y=10575.89
 		},
 		[1550]={
 			nodes={
@@ -23119,7 +23772,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=5304.35,
 			y=-2525.03
@@ -23156,7 +23810,7 @@ return {
 				[1]=0
 			},
 			x=5322.52,
-			y=10345.9
+			y=10345.89
 		},
 		[1555]={
 			nodes={
@@ -23186,7 +23840,7 @@ return {
 				[1]=0
 			},
 			x=5324.92,
-			y=-4513.88
+			y=-4513.87
 		},
 		[1558]={
 			nodes={
@@ -23211,7 +23865,9 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=6,
+				[4]=7
 			},
 			x=5396.23,
 			y=3676.38
@@ -23283,7 +23939,7 @@ return {
 				[2]=3
 			},
 			x=5452.61,
-			y=-10248.4
+			y=-10248.41
 		},
 		[1566]={
 			nodes={
@@ -23336,7 +23992,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=5507.38,
 			y=-8420.89
@@ -23349,7 +24006,7 @@ return {
 				[1]=0
 			},
 			x=5530.25,
-			y=113.55
+			y=113.54
 		},
 		[1572]={
 			nodes={
@@ -23394,7 +24051,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=5553.46,
 			y=8231.29
@@ -23407,7 +24065,8 @@ return {
 				[4]=32984
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=5563.88,
 			y=-6037.15
@@ -23424,7 +24083,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=5564.06,
 			y=8967.17
@@ -23457,7 +24117,7 @@ return {
 				[1]=0
 			},
 			x=5578.52,
-			y=10442.8
+			y=10442.84
 		},
 		[1581]={
 			nodes={
@@ -23468,11 +24128,11 @@ return {
 				[5]=61197
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=5581.59,
-			y=10098.5
+			y=10098.46
 		},
 		[1582]={
 			nodes={
@@ -23482,7 +24142,7 @@ return {
 				[1]=0
 			},
 			x=5581.59,
-			y=10522.3
+			y=10522.26
 		},
 		[1583]={
 			nodes={
@@ -23499,7 +24159,9 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=7
 			},
 			x=5581.73,
 			y=1347.41
@@ -23556,7 +24218,7 @@ return {
 				[1]=0
 			},
 			x=5646.98,
-			y=0.52
+			y=0.51
 		},
 		[1589]={
 			nodes={
@@ -23616,10 +24278,11 @@ return {
 				[4]=35809
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=5655.1,
-			y=4378.12
+			y=4378.13
 		},
 		[1595]={
 			nodes={
@@ -23628,6 +24291,7 @@ return {
 				[3]=30871
 			},
 			orbits={
+				[1]=7
 			},
 			x=5655.11,
 			y=4425.44
@@ -23639,8 +24303,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2812.6113067703,
-			y=-16368.420466813
+			x=-2812.7303839546,
+			y=-16368.412897821
 		},
 		[1597]={
 			nodes={
@@ -23705,7 +24369,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=5825.48,
 			y=-6982.36
@@ -23728,7 +24393,7 @@ return {
 				[1]=0
 			},
 			x=5841.94,
-			y=10345.9
+			y=10345.89
 		},
 		[1605]={
 			nodes={
@@ -23740,7 +24405,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=5852.9,
 			y=5524.13
@@ -23763,7 +24429,7 @@ return {
 				[1]=0
 			},
 			x=5864.36,
-			y=10575.9
+			y=10575.89
 		},
 		[1608]={
 			nodes={
@@ -23777,7 +24443,9 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=7
 			},
 			x=5921.33,
 			y=7255.21
@@ -23789,6 +24457,7 @@ return {
 				[3]=12166
 			},
 			orbits={
+				[1]=7
 			},
 			x=5930.73,
 			y=-7675.71
@@ -23811,7 +24480,8 @@ return {
 				[4]=19003
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=5930.88,
 			y=-7675.71
@@ -23840,9 +24510,10 @@ return {
 			orbits={
 				[1]=0,
 				[2]=1,
-				[3]=2
+				[3]=2,
+				[4]=7
 			},
-			x=5948.12,
+			x=5948.13,
 			y=186.79
 		},
 		[1614]={
@@ -23886,7 +24557,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=6012.48,
 			y=9666.77
@@ -23914,10 +24586,11 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=6059.55,
-			y=-407.81
+			y=-407.82
 		},
 		[1620]={
 			nodes={
@@ -23926,8 +24599,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=-2440.9313067703,
-			y=-16032.620466813
+			x=-2441.0503839546,
+			y=-16032.572897821
 		},
 		[1621]={
 			nodes={
@@ -23947,7 +24620,7 @@ return {
 				[1]=0
 			},
 			x=6120.42,
-			y=-8463.88
+			y=-8463.87
 		},
 		[1623]={
 			nodes={
@@ -23957,7 +24630,7 @@ return {
 				[1]=0
 			},
 			x=6121.77,
-			y=10328.9
+			y=10328.89
 		},
 		[1624]={
 			nodes={
@@ -23967,7 +24640,7 @@ return {
 				[1]=0
 			},
 			x=6132.33,
-			y=-367.72
+			y=-367.73
 		},
 		[1625]={
 			nodes={
@@ -23980,7 +24653,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=6139.19,
 			y=-5350.4
@@ -24058,7 +24732,10 @@ return {
 				[21]=49984
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=5,
+				[3]=6,
+				[4]=7
 			},
 			x=6172.4,
 			y=-3563.57
@@ -24073,7 +24750,8 @@ return {
 				[6]=48617
 			},
 			orbits={
-				[1]=1
+				[1]=1,
+				[2]=7
 			},
 			x=6174.26,
 			y=8378.01
@@ -24089,7 +24767,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=6220.23,
 			y=4601.9
@@ -24117,7 +24796,7 @@ return {
 				[1]=0
 			},
 			x=6315.06,
-			y=-983.15
+			y=-983.16
 		},
 		[1635]={
 			nodes={
@@ -24143,7 +24822,9 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=5,
+				[4]=7
 			},
 			x=6324.58,
 			y=-9381.54
@@ -24182,7 +24863,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=6359.19,
 			y=2826.09
@@ -24194,7 +24876,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6361.62,
+			x=6361.63,
 			y=6188.83
 		},
 		[1641]={
@@ -24217,8 +24899,8 @@ return {
 				[6]=46692
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=6365.15,
 			y=6205.32
@@ -24237,7 +24919,8 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=6
 			},
 			x=6365.75,
 			y=3674.83
@@ -24332,7 +25015,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=6413.62,
+			x=6413.63,
 			y=9174.35
 		},
 		[1652]={
@@ -24346,7 +25029,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=6467.28,
 			y=-8079.21
@@ -24386,6 +25070,7 @@ return {
 				[4]=21748
 			},
 			orbits={
+				[1]=7
 			},
 			x=6488.25,
 			y=-6987.61
@@ -24486,7 +25171,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=6654.65,
 			y=7621.83
@@ -24499,7 +25185,8 @@ return {
 				[4]=29049
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
 			x=6661.76,
 			y=246.47
@@ -24512,10 +25199,11 @@ return {
 				[4]=59356
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=6676.07,
-			y=-454.32
+			y=-454.33
 		},
 		[1667]={
 			nodes={
@@ -24524,9 +25212,10 @@ return {
 				[3]=52803
 			},
 			orbits={
+				[1]=7
 			},
 			x=6681.69,
-			y=-472.48
+			y=-472.49
 		},
 		[1668]={
 			nodes={
@@ -24590,7 +25279,8 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=7
 			},
 			x=6734.63,
 			y=-5492.35
@@ -24603,6 +25293,7 @@ return {
 				[4]=59214
 			},
 			orbits={
+				[1]=7
 			},
 			x=6735.94,
 			y=-6987.61
@@ -24615,7 +25306,8 @@ return {
 				[4]=45370
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
 			x=6745.25,
 			y=4498.26
@@ -24627,7 +25319,8 @@ return {
 				[3]=33099
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=7
 			},
 			x=6786.85,
 			y=8501.01
@@ -24643,7 +25336,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=1
+				[2]=1,
+				[3]=7
 			},
 			x=6844.88,
 			y=-9157.81
@@ -24774,7 +25468,7 @@ return {
 				[1]=0
 			},
 			x=7037.31,
-			y=-8704.88
+			y=-8704.87
 		},
 		[1689]={
 			nodes={
@@ -24788,8 +25482,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2,
-				[3]=4
+				[2]=4,
+				[3]=2
 			},
 			x=7059,
 			y=5648.15
@@ -24826,7 +25520,7 @@ return {
 				[1]=0
 			},
 			x=7088.65,
-			y=0.01
+			y=0
 		},
 		[1693]={
 			nodes={
@@ -24837,10 +25531,11 @@ return {
 				[5]=22517
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=7088.65,
-			y=513.17
+			y=513.16
 		},
 		[1694]={
 			nodes={
@@ -24849,7 +25544,8 @@ return {
 				[3]=59303
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=7
 			},
 			x=7089.54,
 			y=9630.67
@@ -24909,7 +25605,7 @@ return {
 				[1]=0
 			},
 			x=7225.67,
-			y=-973.57
+			y=-973.58
 		},
 		[1700]={
 			nodes={
@@ -24939,7 +25635,8 @@ return {
 				[4]=32185
 			},
 			orbits={
-				[1]=2
+				[1]=7,
+				[2]=2
 			},
 			x=7241.98,
 			y=3568.61
@@ -25005,7 +25702,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=7300.34,
 			y=2711.86
@@ -25021,7 +25719,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=7334.57,
 			y=8277.54
@@ -25044,7 +25743,11 @@ return {
 				[1]=1,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=6,
+				[7]=7,
+				[8]=8
 			},
 			x=7345.82,
 			y=2075.69
@@ -25060,7 +25763,8 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=7356.1,
 			y=-3770.81
@@ -25079,7 +25783,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=7365.71,
 			y=-6708.34
@@ -25152,7 +25857,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=7459.44,
 			y=6789.98
@@ -25167,7 +25874,7 @@ return {
 				[2]=2
 			},
 			x=7466.03,
-			y=-8440.88
+			y=-8440.87
 		},
 		[1719]={
 			nodes={
@@ -25212,7 +25919,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=7520.58,
 			y=-906.8
@@ -25224,7 +25932,8 @@ return {
 				[3]=44974
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=7535.65,
 			y=370.27
@@ -25236,7 +25945,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=7537.12,
+			x=7537.13,
 			y=5448.67
 		},
 		[1725]={
@@ -25257,7 +25966,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=7559.9,
 			y=4790.76
@@ -25269,8 +25979,8 @@ return {
 				[3]=24269
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
 			x=7570.55,
 			y=3482.17
@@ -25325,7 +26035,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=7664.38,
 			y=1483.08
@@ -25340,7 +26051,8 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5
 			},
 			x=7665.21,
 			y=1196.11
@@ -25400,10 +26112,11 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=7710.67,
-			y=-177.73
+			y=-177.74
 		},
 		[1738]={
 			nodes={
@@ -25428,7 +26141,8 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=7749.73,
 			y=-5462.17
@@ -25477,7 +26191,8 @@ return {
 				[6]=4378
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=7762.38,
 			y=6434.67
@@ -25554,7 +26269,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5
 			},
 			x=7870.59,
 			y=-3544.31
@@ -25587,7 +26303,9 @@ return {
 				[4]=25029
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=5,
+				[3]=7
 			},
 			x=7916.82,
 			y=8803.79
@@ -25643,9 +26361,10 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=7992.12,
+			x=7992.13,
 			y=-2546.46
 		},
 		[1759]={
@@ -25666,7 +26385,7 @@ return {
 				[1]=0
 			},
 			x=7994.25,
-			y=-996.84
+			y=-996.85
 		},
 		[1761]={
 			nodes={
@@ -25686,7 +26405,7 @@ return {
 				[1]=0
 			},
 			x=7994.25,
-			y=0.01
+			y=0
 		},
 		[1763]={
 			nodes={
@@ -25732,7 +26451,9 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=7
 			},
 			x=7997.56,
 			y=5833.94
@@ -25745,7 +26466,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=8000.05,
 			y=4152.81
@@ -25783,7 +26505,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=4
+				[3]=4,
+				[4]=7
 			},
 			x=8025.85,
 			y=-8113.4
@@ -25942,7 +26665,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=8264.62,
+			x=8264.63,
 			y=-7392.28
 		},
 		[1784]={
@@ -26003,10 +26726,11 @@ return {
 				[3]=38329
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=8287.51,
-			y=1489.62
+			y=1489.63
 		},
 		[1789]={
 			nodes={
@@ -26030,7 +26754,8 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
 			x=8357.5,
 			y=-6160.65
@@ -26074,7 +26799,7 @@ return {
 				[1]=0
 			},
 			x=8400.25,
-			y=166.19
+			y=166.18
 		},
 		[1794]={
 			nodes={
@@ -26177,7 +26902,7 @@ return {
 				[1]=0
 			},
 			x=8459.29,
-			y=-221.21
+			y=-221.22
 		},
 		[1804]={
 			nodes={
@@ -26198,7 +26923,8 @@ return {
 				[5]=29527
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=8465.71,
 			y=-697.74
@@ -26346,7 +27072,7 @@ return {
 				[1]=0
 			},
 			x=8673.89,
-			y=3743.12
+			y=3743.13
 		},
 		[1817]={
 			nodes={
@@ -26430,7 +27156,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=8732.17,
 			y=4438.38
@@ -26486,7 +27213,9 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5,
+				[5]=7
 			},
 			x=8801.96,
 			y=2075.59
@@ -26541,7 +27270,9 @@ return {
 				[1]=0,
 				[2]=2,
 				[3]=3,
-				[4]=4
+				[4]=4,
+				[5]=5,
+				[6]=6
 			},
 			x=8847.14,
 			y=7072.15
@@ -26620,7 +27351,7 @@ return {
 				[1]=0
 			},
 			x=8993.38,
-			y=-334.95
+			y=-334.96
 		},
 		[1839]={
 			nodes={
@@ -26671,7 +27402,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=9073.89,
 			y=493.8
@@ -26740,7 +27472,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=5
 			},
 			x=9199.95,
 			y=-2774.36
@@ -26753,7 +27486,7 @@ return {
 				[1]=0
 			},
 			x=9212.92,
-			y=-2.42
+			y=-2.43
 		},
 		[1851]={
 			nodes={
@@ -26783,7 +27516,7 @@ return {
 				[3]=3
 			},
 			x=9219.81,
-			y=-851.82
+			y=-851.83
 		},
 		[1853]={
 			nodes={
@@ -26825,7 +27558,8 @@ return {
 				[6]=54031
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=9327.62,
 			y=4512.53
@@ -26854,7 +27588,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=9367.79,
 			y=5521.42
@@ -26866,6 +27601,7 @@ return {
 				[3]=29246
 			},
 			orbits={
+				[1]=6
 			},
 			x=9400.47,
 			y=5023.83
@@ -26909,7 +27645,8 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=7
 			},
 			x=9469.83,
 			y=5351.98
@@ -26953,7 +27690,9 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6
 			},
 			x=9512.5,
 			y=-7180.28
@@ -26988,10 +27727,11 @@ return {
 			},
 			orbits={
 				[1]=1,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=9542.92,
-			y=-214.42
+			y=-214.43
 		},
 		[1870]={
 			nodes={
@@ -27012,7 +27752,8 @@ return {
 				[5]=41753
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=9618.84,
 			y=-3583.38
@@ -27031,7 +27772,8 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
 			x=9649.45,
 			y=5859.96
@@ -27060,7 +27802,9 @@ return {
 				[10]=41163
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=5,
+				[3]=7
 			},
 			x=9720.67,
 			y=1153.21
@@ -27159,7 +27903,8 @@ return {
 				[6]=64637
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=9805.18,
 			y=2135.11
@@ -27175,10 +27920,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=9815.26,
-			y=383.75
+			y=383.74
 		},
 		[1884]={
 			nodes={
@@ -27205,6 +27951,7 @@ return {
 				[1]=28638
 			},
 			orbits={
+				[1]=5
 			},
 			x=9891.92,
 			y=-2829.46
@@ -27220,7 +27967,8 @@ return {
 				[7]=8154
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
 			x=9924.14,
 			y=-2464.94
@@ -27242,7 +27990,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10006.4,
+			x=10006.41,
 			y=2637.88
 		},
 		[1890]={
@@ -27252,7 +28000,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10020.6,
+			x=10020.58,
 			y=-1058.34
 		},
 		[1891]={
@@ -27262,8 +28010,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10048.6,
-			y=0.01
+			x=10048.64,
+			y=0
 		},
 		[1892]={
 			nodes={
@@ -27276,8 +28024,8 @@ return {
 				[7]=50146
 			},
 			orbits={
-				[1]=3,
-				[2]=4
+				[1]=4,
+				[2]=3
 			},
 			x=10080.5,
 			y=5416.44
@@ -27295,9 +28043,10 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=10082.8,
+			x=10082.79,
 			y=4865.9
 		},
 		[1894]={
@@ -27306,8 +28055,9 @@ return {
 				[2]=30973
 			},
 			orbits={
+				[1]=6
 			},
-			x=10089.3,
+			x=10089.25,
 			y=-5579.31
 		},
 		[1895]={
@@ -27334,7 +28084,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=10126.3,
+			x=10126.33,
 			y=-5463.5
 		},
 		[1897]={
@@ -27349,7 +28099,7 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=10142.9,
+			x=10142.85,
 			y=-4336.4
 		},
 		[1898]={
@@ -27359,7 +28109,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10184.1,
+			x=10184.13,
 			y=3019.63
 		},
 		[1899]={
@@ -27376,7 +28126,7 @@ return {
 				[1]=2,
 				[2]=3
 			},
-			x=10190.3,
+			x=10190.27,
 			y=-1057.07
 		},
 		[1900]={
@@ -27386,7 +28136,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10191.2,
+			x=10191.17,
 			y=-1055.36
 		},
 		[1901]={
@@ -27401,7 +28151,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=10203.1,
+			x=10203.08,
 			y=1730.1
 		},
 		[1902]={
@@ -27416,8 +28166,8 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=10248.3,
-			y=305.94
+			x=10248.29,
+			y=305.93
 		},
 		[1903]={
 			nodes={
@@ -27431,10 +28181,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=2
+				[2]=2,
+				[3]=7
 			},
 			x=10291.2,
-			y=-360.13
+			y=-360.14
 		},
 		[1904]={
 			nodes={
@@ -27448,7 +28199,7 @@ return {
 				[1]=0,
 				[2]=2
 			},
-			x=10294.6,
+			x=10294.58,
 			y=-3720.48
 		},
 		[1905]={
@@ -27458,7 +28209,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10294.8,
+			x=10294.75,
 			y=-3718.83
 		},
 		[1906]={
@@ -27468,8 +28219,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10634.678127157,
-			y=-9870.9270518483
+			x=10634.618399914,
+			y=-9871.026431478
 		},
 		[1907]={
 			nodes={
@@ -27480,11 +28231,11 @@ return {
 				[5]=48734
 			},
 			orbits={
-				[1]=2,
-				[2]=3
+				[1]=3,
+				[2]=2
 			},
-			x=10370.9,
-			y=533.98
+			x=10370.85,
+			y=533.97
 		},
 		[1908]={
 			nodes={
@@ -27493,7 +28244,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10385.4,
+			x=10385.43,
 			y=1382.98
 		},
 		[1909]={
@@ -27503,7 +28254,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10420.8,
+			x=10420.75,
 			y=2130.08
 		},
 		[1910]={
@@ -27513,7 +28264,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10422,
+			x=10421.99,
 			y=-2122.77
 		},
 		[1911]={
@@ -27530,7 +28281,9 @@ return {
 			orbits={
 				[1]=0,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=5,
+				[5]=7
 			},
 			x=10451.5,
 			y=3456.48
@@ -27542,7 +28295,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10458.4,
+			x=10458.38,
 			y=-4971.07
 		},
 		[1913]={
@@ -27552,7 +28305,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10498.1,
+			x=10498.14,
 			y=-3049.09
 		},
 		[1914]={
@@ -27562,7 +28315,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10623,
+			x=10622.96,
 			y=-3018.92
 		},
 		[1915]={
@@ -27574,9 +28327,10 @@ return {
 				[5]=16142
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=7
 			},
-			x=10650.1,
+			x=10650.08,
 			y=2504.32
 		},
 		[1916]={
@@ -27586,7 +28340,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10655,
+			x=10654.99,
 			y=-5268.96
 		},
 		[1917]={
@@ -27596,7 +28350,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10682,
+			x=10682.01,
 			y=1152.07
 		},
 		[1918]={
@@ -27616,9 +28370,11 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=6
 			},
-			x=10682.3,
+			x=10682.25,
 			y=4548.52
 		},
 		[1919]={
@@ -27628,7 +28384,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10688,
+			x=10687.96,
 			y=-3515.65
 		},
 		[1920]={
@@ -27645,9 +28401,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=5,
+				[4]=6
 			},
-			x=10688,
+			x=10687.96,
 			y=-3515.65
 		},
 		[1921]={
@@ -27657,7 +28415,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10699,
+			x=10699.04,
 			y=-1058.34
 		},
 		[1922]={
@@ -27667,7 +28425,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10769.3,
+			x=10769.27,
 			y=-4040.33
 		},
 		[1923]={
@@ -27677,7 +28435,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10792.3,
+			x=10792.27,
 			y=-5031.25
 		},
 		[1924]={
@@ -27687,7 +28445,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10793.4,
+			x=10793.45,
 			y=4578.32
 		},
 		[1925]={
@@ -27697,8 +28455,9 @@ return {
 				[3]=20429
 			},
 			orbits={
+				[1]=6
 			},
-			x=10799.5,
+			x=10799.54,
 			y=-4373.44
 		},
 		[1926]={
@@ -27713,9 +28472,10 @@ return {
 			orbits={
 				[1]=1,
 				[2]=2,
-				[3]=3
+				[3]=3,
+				[4]=7
 			},
-			x=10806.1,
+			x=10806.08,
 			y=-2154.32
 		},
 		[1927]={
@@ -27725,7 +28485,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10836.5,
+			x=10836.49,
 			y=-4089.73
 		},
 		[1928]={
@@ -27735,7 +28495,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10852.7,
+			x=10852.75,
 			y=5275.51
 		},
 		[1929]={
@@ -27745,7 +28505,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10878.5,
+			x=10878.54,
 			y=-4005.64
 		},
 		[1930]={
@@ -27757,8 +28517,8 @@ return {
 				[1]=0,
 				[2]=3
 			},
-			x=11205.778127157,
-			y=-11647.697051848
+			x=11205.708399914,
+			y=-11647.796431478
 		},
 		[1931]={
 			nodes={
@@ -27770,7 +28530,7 @@ return {
 			orbits={
 				[1]=2
 			},
-			x=10948.1,
+			x=10948.13,
 			y=1549.05
 		},
 		[1932]={
@@ -27796,8 +28556,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10989.6,
-			y=0.01
+			x=10989.56,
+			y=0
 		},
 		[1934]={
 			nodes={
@@ -27806,7 +28566,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11024,
+			x=11023.99,
 			y=2449.53
 		},
 		[1935]={
@@ -27822,7 +28582,7 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=11045.6,
+			x=11045.64,
 			y=-5335.92
 		},
 		[1936]={
@@ -27832,7 +28592,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11053.8,
+			x=11053.84,
 			y=2092.2
 		},
 		[1937]={
@@ -27842,7 +28602,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11074.9,
+			x=11074.93,
 			y=-1058.81
 		},
 		[1938]={
@@ -27852,8 +28612,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11093.1,
-			y=-512.27
+			x=11093.08,
+			y=-512.28
 		},
 		[1939]={
 			nodes={
@@ -27862,7 +28622,7 @@ return {
 			orbits={
 				[1]=3
 			},
-			x=11107.6,
+			x=11107.62,
 			y=233.34
 		},
 		[1940]={
@@ -27872,7 +28632,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11178.1,
+			x=11178.12,
 			y=198.84
 		},
 		[1941]={
@@ -27889,9 +28649,10 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=11199.4,
+			x=11199.39,
 			y=-1515.82
 		},
 		[1942]={
@@ -27901,7 +28662,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11202.4,
+			x=11202.42,
 			y=4037.83
 		},
 		[1943]={
@@ -27915,10 +28676,11 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=7
 			},
-			x=11205.9,
-			y=673.69
+			x=11205.93,
+			y=673.68
 		},
 		[1944]={
 			nodes={
@@ -27927,7 +28689,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11273.4,
+			x=11273.37,
 			y=-5467.4
 		},
 		[1945]={
@@ -27937,7 +28699,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11290,
+			x=11289.96,
 			y=592.29
 		},
 		[1946]={
@@ -27947,7 +28709,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11305.3,
+			x=11305.33,
 			y=2677.45
 		},
 		[1947]={
@@ -27957,7 +28719,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11324.8,
+			x=11324.77,
 			y=-1058.81
 		},
 		[1948]={
@@ -27967,7 +28729,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11330.5,
+			x=11330.52,
 			y=1564.9
 		},
 		[1949]={
@@ -27977,7 +28739,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11403.3,
+			x=11403.34,
 			y=1937.84
 		},
 		[1950]={
@@ -27987,7 +28749,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11424.7,
+			x=11424.74,
 			y=-522.57
 		},
 		[1951]={
@@ -27997,8 +28759,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11425.4,
-			y=-198.21
+			x=11425.39,
+			y=-198.22
 		},
 		[1952]={
 			nodes={
@@ -28007,8 +28769,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11455.5,
-			y=-713.08
+			x=11455.52,
+			y=-713.09
 		},
 		[1953]={
 			nodes={
@@ -28017,8 +28779,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11529.9,
-			y=177.52
+			x=11529.92,
+			y=177.51
 		},
 		[1954]={
 			nodes={
@@ -28027,10 +28789,11 @@ return {
 				[3]=49902
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=11804.278127157,
-			y=-9254.7870518483
+			x=11804.158399914,
+			y=-9254.886431478
 		},
 		[1955]={
 			nodes={
@@ -28039,7 +28802,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11588.9,
+			x=11588.89,
 			y=2604.19
 		},
 		[1956]={
@@ -28049,7 +28812,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11630.6,
+			x=11630.64,
 			y=-661.92
 		},
 		[1957]={
@@ -28059,7 +28822,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11638,
+			x=11638.01,
 			y=-1156.15
 		},
 		[1958]={
@@ -28069,8 +28832,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11683.9,
-			y=-478.72
+			x=11683.89,
+			y=-478.73
 		},
 		[1959]={
 			nodes={
@@ -28079,7 +28842,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11726.6,
+			x=11726.63,
 			y=2342.66
 		},
 		[1960]={
@@ -28089,7 +28852,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11768.8,
+			x=11768.79,
 			y=1960.45
 		},
 		[1961]={
@@ -28098,10 +28861,11 @@ return {
 				[2]=30803
 			},
 			orbits={
-				[1]=3
+				[1]=3,
+				[2]=5
 			},
-			x=12035.178127157,
-			y=-11810.547051848
+			x=12035.048399914,
+			y=-11810.646431478
 		},
 		[1962]={
 			nodes={
@@ -28110,8 +28874,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11799.7,
-			y=-695.07
+			x=11799.71,
+			y=-695.08
 		},
 		[1963]={
 			nodes={
@@ -28123,9 +28887,11 @@ return {
 			},
 			orbits={
 				[1]=0,
-				[2]=4
+				[2]=4,
+				[3]=6,
+				[4]=7
 			},
-			x=11816.6,
+			x=11816.55,
 			y=1151.74
 		},
 		[1964]={
@@ -28134,11 +28900,11 @@ return {
 				[2]=1894
 			},
 			orbits={
-				[1]=1,
-				[2]=4
+				[1]=4,
+				[2]=1
 			},
-			x=12158.878127157,
-			y=-11704.257051848
+			x=12158.778399914,
+			y=-11704.356431478
 		},
 		[1965]={
 			nodes={
@@ -28147,7 +28913,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=11901.1,
+			x=11901.05,
 			y=4875.1
 		},
 		[1966]={
@@ -28161,17 +28927,18 @@ return {
 				[2]=2,
 				[3]=3
 			},
-			x=12172.278127157,
-			y=-9521.5970518483
+			x=12172.238399914,
+			y=-9521.696431478
 		},
 		[1967]={
 			nodes={
 				[1]=45406
 			},
 			orbits={
+				[1]=6
 			},
-			x=12233.578127157,
-			y=-10520.077051848
+			x=12233.538399914,
+			y=-10520.176431478
 		},
 		[1968]={
 			nodes={
@@ -28180,7 +28947,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12070.4,
+			x=12070.35,
 			y=2129.97
 		},
 		[1969]={
@@ -28190,8 +28957,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12078.7,
-			y=-410.32
+			x=12078.71,
+			y=-410.33
 		},
 		[1970]={
 			nodes={
@@ -28200,7 +28967,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12118.1,
+			x=12118.08,
 			y=2530.75
 		},
 		[1971]={
@@ -28209,10 +28976,11 @@ return {
 				[2]=36668
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=12430.678127157,
-			y=-11167.527051848
+			x=12430.618399914,
+			y=-11167.626431478
 		},
 		[1972]={
 			nodes={
@@ -28221,10 +28989,11 @@ return {
 				[3]=13317
 			},
 			orbits={
-				[1]=0
+				[1]=0,
+				[2]=7
 			},
-			x=12547.178127157,
-			y=-9755.8970518483
+			x=12547.118399914,
+			y=-9755.996431478
 		},
 		[1973]={
 			nodes={
@@ -28233,7 +29002,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12345.7,
+			x=12345.66,
 			y=2292.24
 		},
 		[1974]={
@@ -28243,7 +29012,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12484.5,
+			x=12484.46,
 			y=2765.08
 		},
 		[1975]={
@@ -28253,7 +29022,7 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12637.9,
+			x=12637.88,
 			y=2423.74
 		},
 		[1976]={
@@ -28263,8 +29032,8 @@ return {
 			orbits={
 				[1]=4
 			},
-			x=9121.9068612572,
-			y=-14189.963562248
+			x=9121.9186767916,
+			y=-14190.033476096
 		},
 		[1977]={
 			nodes={
@@ -28273,8 +29042,8 @@ return {
 			orbits={
 				[1]=1
 			},
-			x=9282.1068612572,
-			y=-14015.263562248
+			x=9282.1186767916,
+			y=-14015.323476096
 		},
 		[1978]={
 			nodes={
@@ -28283,8 +29052,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9282.3068612572,
-			y=-13553.763562248
+			x=9282.2486767916,
+			y=-13553.813476096
 		},
 		[1979]={
 			nodes={
@@ -28293,19 +29062,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9658.3068612572,
-			y=-13875.063562248
-		},
-		[1980]={
-			nodes={
-			},
-			orbits={
-				[1]=0,
-				[2]=3,
-				[3]=4
-			},
-			x=13334.1,
-			y=6954.44
+			x=9658.2586767916,
+			y=-13875.073476096
 		},
 		[1981]={
 			nodes={
@@ -28315,10 +29073,11 @@ return {
 				[4]=5162
 			},
 			orbits={
-				[1]=4
+				[1]=4,
+				[2]=6
 			},
-			x=9804.6068612572,
-			y=-12719.263562248
+			x=9804.5486767916,
+			y=-12719.353476096
 		},
 		[1982]={
 			nodes={
@@ -28335,10 +29094,12 @@ return {
 			orbits={
 				[1]=2,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=6,
+				[5]=7
 			},
-			x=9895.6068612572,
-			y=-12448.263562248
+			x=9895.5386767916,
+			y=-12448.273476096
 		},
 		[1983]={
 			nodes={
@@ -28347,18 +29108,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10004.306861257,
-			y=-13738.163562248
-		},
-		[1984]={
-			nodes={
-			},
-			orbits={
-				[1]=2,
-				[2]=4
-			},
-			x=14370.4,
-			y=-8539.33
+			x=10004.278676792,
+			y=-13738.203476096
 		},
 		[1985]={
 			nodes={
@@ -28367,8 +29118,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15507.317451509,
-			y=2631.0009880857
+			x=15507.402318235,
+			y=2631.004650925
 		},
 		[1986]={
 			nodes={
@@ -28384,10 +29135,14 @@ return {
 			},
 			orbits={
 				[1]=2,
-				[2]=3
+				[2]=3,
+				[3]=5,
+				[4]=6,
+				[5]=8,
+				[6]=9
 			},
-			x=15596.317451509,
-			y=1642.4609880857
+			x=15596.352318235,
+			y=1642.464650925
 		},
 		[1987]={
 			nodes={
@@ -28396,8 +29151,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15688.117451509,
-			y=2181.3209880857
+			x=15688.172318235,
+			y=2181.324650925
 		},
 		[1988]={
 			nodes={
@@ -28406,8 +29161,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15790.417451509,
-			y=2555.1709880857
+			x=15790.422318235,
+			y=2555.174650925
 		},
 		[1989]={
 			nodes={
@@ -28434,10 +29189,14 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6,
+				[5]=8,
+				[6]=9
 			},
-			x=14930.046638396,
-			y=-4804.1403912732
+			x=14930.047644682,
+			y=-4804.2463325543
 		},
 		[1990]={
 			nodes={
@@ -28446,8 +29205,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16073.417451509,
-			y=2479.3309880857
+			x=16073.442318235,
+			y=2479.334650925
 		},
 		[1991]={
 			nodes={
@@ -28456,8 +29215,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16107.417451509,
-			y=1454.1209880857
+			x=16107.412318235,
+			y=1454.124650925
 		},
 		[1992]={
 			nodes={
@@ -28482,10 +29241,15 @@ return {
 			orbits={
 				[1]=1,
 				[2]=3,
-				[3]=4
+				[3]=4,
+				[4]=5,
+				[5]=6,
+				[6]=7,
+				[7]=9,
+				[8]=8
 			},
-			x=13933.27304519,
-			y=-8243.1879450206
+			x=13933.253339883,
+			y=-8243.2927461092
 		},
 		[1993]={
 			nodes={
@@ -28494,8 +29258,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16500.117451509,
-			y=964.23098808566
+			x=16500.192318235,
+			y=964.23465092499
 		},
 		[1994]={
 			nodes={
@@ -28504,8 +29268,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16552.017451509,
-			y=1252.5909880857
+			x=16552.082318235,
+			y=1252.594650925
 		},
 		[1995]={
 			nodes={
@@ -28518,9 +29282,11 @@ return {
 				[7]=1583
 			},
 			orbits={
+				[1]=9,
+				[2]=8
 			},
-			x=14915.230948599,
-			y=4847.5263374418
+			x=14915.264291857,
+			y=4847.5371694394
 		},
 		[1996]={
 			nodes={
@@ -28529,8 +29295,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16605.117451509,
-			y=1540.7509880857
+			x=16605.152318235,
+			y=1540.754650925
 		},
 		[1997]={
 			nodes={
@@ -28539,8 +29305,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15523.730948599,
-			y=4453.5263374418
+			x=15523.774291857,
+			y=4453.5371694394
 		},
 		[1998]={
 			nodes={
@@ -28549,8 +29315,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15523.730948599,
-			y=4953.2163374418
+			x=15523.774291857,
+			y=4953.2271694394
 		},
 		[1999]={
 			nodes={
@@ -28559,8 +29325,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15805.430948599,
-			y=4953.2163374418
+			x=15805.404291857,
+			y=4953.2271694394
 		},
 		[2000]={
 			nodes={
@@ -28569,8 +29335,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=15869.330948599,
-			y=4714.5563374418
+			x=15869.364291857,
+			y=4714.5671694394
 		},
 		[2001]={
 			nodes={
@@ -28579,8 +29345,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16058.430948599,
-			y=4946.2163374418
+			x=16058.414291857,
+			y=4946.2271694394
 		},
 		[2002]={
 			nodes={
@@ -28589,8 +29355,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16058.430948599,
-			y=5228.4663374418
+			x=16058.414291857,
+			y=5228.4771694394
 		},
 		[2003]={
 			nodes={
@@ -28599,8 +29365,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16062.130948599,
-			y=4241.3263374418
+			x=16062.174291857,
+			y=4241.3371694394
 		},
 		[2004]={
 			nodes={
@@ -28609,8 +29375,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16062.130948599,
-			y=4573.5263374418
+			x=16062.174291857,
+			y=4573.5371694394
 		},
 		[2005]={
 			nodes={
@@ -28619,8 +29385,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16247.530948599,
-			y=4713.5563374418
+			x=16247.584291857,
+			y=4713.5671694394
 		},
 		[2006]={
 			nodes={
@@ -28629,8 +29395,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=16312.130948599,
-			y=4953.2163374418
+			x=16312.134291857,
+			y=4953.2271694394
 		},
 		[2007]={
 			nodes={
@@ -28639,8 +29405,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12273.830510839,
-			y=7840.8651358127
+			x=12273.850873367,
+			y=7840.8826635581
 		},
 		[2008]={
 			nodes={
@@ -28667,9 +29433,13 @@ return {
 				[21]=74
 			},
 			orbits={
+				[1]=6,
+				[2]=5,
+				[3]=9,
+				[4]=8
 			},
-			x=15602.476273504,
-			y=-1597.2476422217
+			x=15602.497775843,
+			y=-1597.3503925972
 		},
 		[2009]={
 			nodes={
@@ -28678,8 +29448,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12608.630510839,
-			y=8077.0151358127
+			x=12608.660873367,
+			y=8077.0326635581
 		},
 		[2010]={
 			nodes={
@@ -28688,8 +29458,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12678.630510839,
-			y=7806.2951358127
+			x=12678.700873367,
+			y=7806.3126635581
 		},
 		[2011]={
 			nodes={
@@ -28698,8 +29468,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=12840.830510839,
-			y=7992.7751358127
+			x=12840.850873367,
+			y=7992.7926635581
 		},
 		[2012]={
 			nodes={
@@ -28708,8 +29478,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13075.230510839,
-			y=8278.2351358127
+			x=13075.280873367,
+			y=8278.2526635581
 		},
 		[2013]={
 			nodes={
@@ -28718,8 +29488,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13184.830510839,
-			y=7869.4451358127
+			x=13184.820873367,
+			y=7869.4626635581
 		},
 		[2014]={
 			nodes={
@@ -28744,10 +29514,14 @@ return {
 			},
 			orbits={
 				[1]=3,
-				[2]=4
+				[2]=4,
+				[3]=5,
+				[4]=6,
+				[5]=8,
+				[6]=9
 			},
-			x=11758.5219533,
-			y=10873.3729575
+			x=11758.548008111,
+			y=10873.396414947
 		},
 		[2015]={
 			nodes={
@@ -28756,8 +29530,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13407.830510839,
-			y=8144.7151358127
+			x=13407.840873367,
+			y=8144.7326635581
 		},
 		[2016]={
 			nodes={
@@ -28766,8 +29540,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13591.630510839,
-			y=8496.9951358127
+			x=13591.620873367,
+			y=8497.0126635581
 		},
 		[2017]={
 			nodes={
@@ -28776,8 +29550,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13742.430510839,
-			y=7931.1351358127
+			x=13742.510873367,
+			y=7931.1526635581
 		},
 		[2018]={
 			nodes={
@@ -28786,8 +29560,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13948.630510839,
-			y=8496.9951358127
+			x=13948.620873367,
+			y=8497.0126635581
 		},
 		[2019]={
 			nodes={
@@ -28796,8 +29570,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=13974.830510839,
-			y=8296.6551358127
+			x=13974.890873367,
+			y=8296.6726635581
 		},
 		[2020]={
 			nodes={
@@ -28806,17 +29580,18 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14052.330510839,
-			y=8109.9951358127
+			x=14052.320873367,
+			y=8110.0126635581
 		},
 		[2021]={
 			nodes={
 				[1]=41736
 			},
 			orbits={
+				[1]=6
 			},
-			x=14129.330510839,
-			y=7903.7351358127
+			x=14129.360873367,
+			y=7903.7526635581
 		},
 		[2022]={
 			nodes={
@@ -28825,8 +29600,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14451.030510839,
-			y=7990.2851358127
+			x=14451.020873367,
+			y=7990.3026635581
 		},
 		[2023]={
 			nodes={
@@ -28835,8 +29610,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=7964.1088083297,
-			y=12932.304923093
+			x=7964.0694167033,
+			y=12932.333285038
 		},
 		[2024]={
 			nodes={
@@ -28845,8 +29620,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14628.630510839,
-			y=7639.8151358127
+			x=14628.700873367,
+			y=7639.8326635581
 		},
 		[2025]={
 			nodes={
@@ -28855,8 +29630,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14722.630510839,
-			y=7990.2851358127
+			x=14722.620873367,
+			y=7990.3026635581
 		},
 		[2026]={
 			nodes={
@@ -28865,8 +29640,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14722.630510839,
-			y=8220.5151358127
+			x=14722.620873367,
+			y=8220.5326635581
 		},
 		[2027]={
 			nodes={
@@ -28875,8 +29650,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14816.430510839,
-			y=7639.9251358127
+			x=14816.500873367,
+			y=7639.9426635581
 		},
 		[2028]={
 			nodes={
@@ -28885,8 +29660,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=8346.7088083297,
-			y=13267.334923093
+			x=8346.6494167033,
+			y=13267.363285038
 		},
 		[2029]={
 			nodes={
@@ -28895,8 +29670,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=14984.230510839,
-			y=7990.2851358127
+			x=14984.300873367,
+			y=7990.3026635581
 		},
 		[2030]={
 			nodes={
@@ -28905,8 +29680,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=8899.0088083297,
-			y=13340.564923093
+			x=8898.9494167033,
+			y=13340.593285038
 		},
 		[2031]={
 			nodes={
@@ -28915,8 +29690,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9394.9088083297,
-			y=12443.844923093
+			x=9394.8594167033,
+			y=12443.873285038
 		},
 		[2032]={
 			nodes={
@@ -28925,8 +29700,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9614.5088083297,
-			y=12861.694923093
+			x=9614.5094167033,
+			y=12861.723285038
 		},
 		[2033]={
 			nodes={
@@ -28935,8 +29710,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9630.0088083297,
-			y=13083.564923093
+			x=9629.9494167033,
+			y=13083.593285038
 		},
 		[2034]={
 			nodes={
@@ -28945,8 +29720,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9630.0088083297,
-			y=13340.564923093
+			x=9629.9494167033,
+			y=13340.593285038
 		},
 		[2035]={
 			nodes={
@@ -28955,8 +29730,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9630.0088083297,
-			y=13597.564923093
+			x=9629.9494167033,
+			y=13597.593285038
 		},
 		[2036]={
 			nodes={
@@ -28965,8 +29740,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9696.7088083297,
-			y=12486.174923093
+			x=9696.6594167033,
+			y=12486.203285038
 		},
 		[2037]={
 			nodes={
@@ -28975,17 +29750,18 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9705.4088083297,
-			y=12147.124923093
+			x=9705.3594167033,
+			y=12147.153285038
 		},
 		[2038]={
 			nodes={
 				[1]=36365
 			},
 			orbits={
+				[1]=6
 			},
-			x=9768.6088083297,
-			y=12747.304923093
+			x=9768.6294167033,
+			y=12747.333285038
 		},
 		[2039]={
 			nodes={
@@ -28994,8 +29770,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9930.8088083297,
-			y=12632.404923093
+			x=9930.7494167033,
+			y=12632.433285038
 		},
 		[2040]={
 			nodes={
@@ -29004,8 +29780,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9967.0088083297,
-			y=12272.734923093
+			x=9966.9994167033,
+			y=12272.763285038
 		},
 		[2041]={
 			nodes={
@@ -29014,8 +29790,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=9974.1088083297,
-			y=12996.324923093
+			x=9974.0494167033,
+			y=12996.353285038
 		},
 		[2042]={
 			nodes={
@@ -29024,8 +29800,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10023.00880833,
-			y=11883.324923093
+			x=10023.009416703,
+			y=11883.353285038
 		},
 		[2043]={
 			nodes={
@@ -29034,8 +29810,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10154.70880833,
-			y=12872.274923093
+			x=10154.699416703,
+			y=12872.303285038
 		},
 		[2044]={
 			nodes={
@@ -29044,8 +29820,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10196.20880833,
-			y=12468.254923093
+			x=10196.169416703,
+			y=12468.283285038
 		},
 		[2045]={
 			nodes={
@@ -29054,8 +29830,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10331.50880833,
-			y=12812.234923093
+			x=10331.529416703,
+			y=12812.263285038
 		},
 		[2046]={
 			nodes={
@@ -29064,8 +29840,8 @@ return {
 			orbits={
 				[1]=0
 			},
-			x=10477.30880833,
-			y=12413.174923093
+			x=10477.259416703,
+			y=12413.203285038
 		}
 	},
 	jewelSlots={
@@ -29138,10 +29914,10 @@ return {
 		[67]=16878,
 		[68]=43398
 	},
-	["max_x"]=24441.817451509,
-	["max_y"]=24694.785034294,
-	["min_x"]=-24085.719868954,
-	["min_y"]=-24497.57674312,
+	["max_x"]=24441.869847532,
+	["max_y"]=24694.857622154,
+	["min_x"]=-24085.820746206,
+	["min_y"]=-24497.650427117,
 	nodeOverlay={
 		Keystone={
 			alloc="KeystoneFrameAllocated",
@@ -29242,9 +30018,9 @@ return {
 			isMultipleChoiceOption=true,
 			name="Maraketh Artefacts",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -29447,6 +30223,8 @@ return {
 			orbit=9,
 			orbitIndex=24,
 			skill=74,
+			stats={
+			},
 			stringId="AscendancyMonk3Start"
 		},
 		[94]={
@@ -29507,14 +30285,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/attackspeed.dds",
 					id=15734,
-					name="Attack Speed",
-					stats={
-						[1]="3% increased Attack Speed"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/attackspeed.dds",
-					id=13874,
 					name="Attack Speed",
 					stats={
 						[1]="3% increased Attack Speed"
@@ -29715,6 +30485,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=240,
+			stats={
+			},
 			stringId="mastery_lightning150"
 		},
 		[244]={
@@ -29750,6 +30522,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=259,
+			stats={
+			},
 			stringId="mastery_attack8"
 		},
 		[261]={
@@ -29823,6 +30597,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=292,
+			stats={
+			},
 			stringId="mastery_life135"
 		},
 		[296]={
@@ -30014,6 +30790,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=344,
+			stats={
+			},
 			stringId="jewel_slot2012"
 		},
 		[347]={
@@ -30027,6 +30805,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=347,
+			stats={
+			},
 			stringId="mastery_evasion_and_energy_shield_6497"
 		},
 		[354]={
@@ -30493,22 +31273,47 @@ return {
 			flavourText="The warbands of Wraeclast wage war eternal.\nTo join them in arms, you must choose a side.",
 			group=1087,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoice.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Lessons in War",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=19007,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceRedblade.dds",
+					name="Redblade",
+					stats={
+						[1]="Grants Skill: Forge of the Molten One"
+					}
+				},
+				[2]={
+					effectId=19993,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceMutewind.dds",
+					name="Mutewind",
+					stats={
+						[1]="Grants Skill: Tempest of the Snowy Peaks"
+					}
+				},
+				[3]={
+					effectId=20051,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceBrinerot.dds",
+					name="Brinerot",
+					stats={
+						[1]="Grants Skill: Conduit of the Stormy Seas"
+					}
+				}
 			},
 			orbit=3,
 			orbitIndex=12,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Redblade: Grants Skill: Forge of the Molten One",
-				[3]="Mutewind: Grants Skill: Tempest of the Snowy Peaks",
-				[4]="Brinerot: Grants Skill: Conduit of the Stormy Seas"
-			},
 			skill=635,
+			stats={
+				[1]="Select a Skill learned from your time with a Warband",
+				[2]="Enables a set of passives associated with the selected Skill"
+			},
 			stringId="AscendancyDuelist1StyleSelection2"
 		},
 		[658]={
@@ -30872,6 +31677,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=857,
+			stats={
+			},
 			stringId="mastery_life139"
 		},
 		[858]={
@@ -30985,7 +31792,7 @@ return {
 			stringId="stun10"
 		},
 		[934]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern",
 			connections={
 				[1]={
 					id=12526,
@@ -31155,9 +31962,9 @@ return {
 			isNotable=true,
 			name="Prospero's Blade",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=4,
 			orbitIndex=63,
@@ -31270,6 +32077,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1121,
+			stats={
+			},
 			stringId="mastery_grenade_6808"
 		},
 		[1130]={
@@ -31401,6 +32210,7 @@ return {
 			stringId="chill_and_freeze7"
 		},
 		[1155]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=96,
@@ -31532,6 +32342,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1205,
+			stats={
+			},
 			stringId="mastery_poison198"
 		},
 		[1207]={
@@ -31609,6 +32421,8 @@ return {
 			orbit=1,
 			orbitIndex=5,
 			skill=1215,
+			stats={
+			},
 			stringId="mastery_energyshield106"
 		},
 		[1218]={
@@ -31640,6 +32454,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1220,
+			stats={
+			},
 			stringId="mastery_minion_offence_6619_"
 		},
 		[1221]={
@@ -31674,9 +32490,9 @@ return {
 			isNotable=true,
 			name="Perfect Crime",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=3,
 			orbitIndex=16,
@@ -31699,9 +32515,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds",
 			name="Armour and Evasion",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=7,
@@ -31814,6 +32630,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1416,
+			stats={
+			},
 			stringId="mastery_attack_6294"
 		},
 		[1420]={
@@ -32025,6 +32843,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1477,
+			stats={
+			},
 			stringId="mastery_projectile_6646"
 		},
 		[1494]={
@@ -32140,6 +32960,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1514,
+			stats={
+			},
 			stringId="mastery_attack_6303"
 		},
 		[1543]={
@@ -32250,6 +33072,8 @@ return {
 			orbit=9,
 			orbitIndex=48,
 			skill=1583,
+			stats={
+			},
 			stringId="AscendancyRanger3Start"
 		},
 		[1594]={
@@ -32447,9 +33271,9 @@ return {
 			isMultipleChoiceOption=true,
 			name="Vaal Artefacts",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -32607,6 +33431,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1825,
+			stats={
+			},
 			stringId="mastery_caster_6360"
 		},
 		[1826]={
@@ -32838,9 +33664,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Blind Effect",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=1,
 			orbitIndex=6,
@@ -32916,6 +33742,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=1922,
+			stats={
+			},
 			stringId="mastery_caster_6126"
 		},
 		[1928]={
@@ -33086,11 +33914,6 @@ return {
 			group=1447,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Ambush Damage",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=2024,
@@ -33133,6 +33956,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2074,
+			stats={
+			},
 			stringId="mastery_armour_and_energy_shield_6273"
 		},
 		[2091]={
@@ -33160,6 +33985,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2097,
+			stats={
+			},
 			stringId="mastery_fire_6521"
 		},
 		[2102]={
@@ -33173,6 +34000,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2102,
+			stats={
+			},
 			stringId="mastery_energy_shield_6492"
 		},
 		[2113]={
@@ -33515,15 +34344,15 @@ return {
 					orbit=-5
 				}
 			},
-			flavourText="The Brinerot can read the sea and sky,\nand answer both in kind.",
+			flavourText="The Brinerot can read the sea and sky, \nand answer both in kind.",
 			group=1086,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot2.dds",
 			isNotable=true,
 			name="Deadly Current",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=18,
@@ -33532,7 +34361,12 @@ return {
 				[1]="Brinerot Arc Chains an additional time",
 				[2]="Conduit of the Stormy Seas creates two Conduits"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable1_"
+			stringId="AscendancyDuelist1Style2Choice3Notable1_",
+			unlockConstraint={
+				nodes={
+					[1]=20051
+				}
+			}
 		},
 		[2350]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStealthPattern",
@@ -33553,6 +34387,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2350,
+			stats={
+			},
 			stringId="mastery_stealth3"
 		},
 		[2361]={
@@ -33700,14 +34536,6 @@ return {
 					stats={
 						[1]="8% increased Attack Damage"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=54456,
-					name="Projectile Damage",
-					stats={
-						[1]="8% increased Projectile Damage"
-					}
 				}
 			},
 			orbit=5,
@@ -33733,6 +34561,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2461,
+			stats={
+			},
 			stringId="mastery_accuracy_6269"
 		},
 		[2491]={
@@ -33757,6 +34587,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2491,
+			stats={
+			},
 			stringId="jewel_slot1974"
 		},
 		[2500]={
@@ -33841,9 +34673,13 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.dds",
 					id=11705,
 					name="Steward of Kulemak",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
-						[1]="Damaging Spells consume a Power Charge if able to trigger Abyssal Apparition",
-						[2]="Grants Skill: Abyssal Apparition"
+						[1]="Damaging Spells consume a Power Charge if able to trigger Abyssal Apparition"
 					}
 				}
 			},
@@ -34133,9 +34969,9 @@ return {
 			isNotable=true,
 			name="Warband: Training",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=9,
@@ -34175,6 +35011,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2733,
+			stats={
+			},
 			stringId="oracle_lightning_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -34296,6 +35134,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=2841,
+			stats={
+			},
 			stringId="mastery_life143"
 		},
 		[2843]={
@@ -34495,6 +35335,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.dds",
 					id=36863,
 					name="Unwilling Offering",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="Your Offerings can target Enemies in Culling range",
 						[2]="Your Offerings affect you instead of your Minions",
@@ -34539,6 +35384,8 @@ return {
 			orbit=1,
 			orbitIndex=2,
 			skill=2946,
+			stats={
+			},
 			stringId="mastery_fire_resistance_6526"
 		},
 		[2955]={
@@ -34579,6 +35426,7 @@ return {
 			stringId="getting_hit7"
 		},
 		[2967]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern",
 			connections={
 				[1]={
 					id=45993,
@@ -34614,6 +35462,8 @@ return {
 			orbit=3,
 			orbitIndex=22,
 			skill=2978,
+			stats={
+			},
 			stringId="mastery_trap_6758"
 		},
 		[2993]={
@@ -34657,6 +35507,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=12474,
 					name="Energy Shield if Consumed Power Charge",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="30% increased maximum Energy Shield if you've consumed a Power Charge Recently"
 					}
@@ -34830,6 +35685,8 @@ return {
 			orbit=2,
 			orbitIndex=19,
 			skill=3042,
+			stats={
+			},
 			stringId="mastery_life133"
 		},
 		[3051]={
@@ -35475,6 +36332,8 @@ return {
 			orbitIndex=0,
 			sinister=true,
 			skill=3367,
+			stats={
+			},
 			stringId="voices_jewel_slot5"
 		},
 		[3414]={
@@ -35768,6 +36627,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=3471,
+			stats={
+			},
 			stringId="mastery_energyshield104"
 		},
 		[3472]={
@@ -35971,6 +36832,7 @@ return {
 			stringId="AscendancySorceress2Notable6"
 		},
 		[3608]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=58827,
@@ -36351,9 +37213,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Banner Duration",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -36426,6 +37288,7 @@ return {
 			},
 			group=2008,
 			icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingUnallocated.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Threads of Chaos",
 			nodeOverlay={
@@ -36433,16 +37296,45 @@ return {
 				path="Acolyte of ChayulaFrameLargeCanAllocate",
 				unalloc="Acolyte of ChayulaFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=63530,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingFire.dds",
+					name="Weaving Fire",
+					stats={
+						[1]="Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes"
+					}
+				},
+				[2]={
+					effectId=48096,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingCold.dds",
+					name="Weaving Cold",
+					stats={
+						[1]="Chaos Damage from Hits also Contributes to Freeze Buildup"
+					}
+				},
+				[3]={
+					effectId=53592,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingLightning.dds",
+					name="Weaving Lightning",
+					stats={
+						[1]="Chaos Damage from Hits also Contributes to Shock Chance"
+					}
+				},
+				[4]={
+					effectId=42427,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.dds",
+					name="Unravelling",
+					stats={
+						[1]="Grants Unravelling"
+					}
+				}
+			},
 			orbit=6,
 			orbitIndex=25,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Weaving Fire: Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes",
-				[3]="Weaving Cold: Chaos Damage from Hits also Contributes to Freeze Buildup",
-				[4]="Weaving Lightning: Chaos Damage from Hits also Contributes to Shock Chance",
-				[5]="Unravelling: Grants Unravelling"
-			},
 			skill=3781,
+			stats={
+			},
 			stringId="AscendancyMonk3Notable2"
 		},
 		[3823]={
@@ -37138,6 +38030,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4139,
+			stats={
+			},
 			stringId="mastery_life132"
 		},
 		[4140]={
@@ -37205,14 +38099,6 @@ return {
 			isSwitchable=true,
 			name="Critical Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds",
-					id=2416,
-					name="Critical Damage",
-					stats={
-						[1]="15% increased Critical Damage Bonus"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.dds",
 					id=40252,
@@ -37599,7 +38485,7 @@ return {
 			orbitIndex=54,
 			skill=4367,
 			stats={
-				[1]="Dodging can expend up to 3 Owl Feathers, granting Primal Bounty 100% more",
+				[1]="Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more",
 				[2]="Empowerment effect per additional Feather expended",
 				[3]="Gain Owl Feathers 50% faster"
 			},
@@ -37803,6 +38689,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4492,
+			stats={
+			},
 			stringId="mastery_attributes255"
 		},
 		[4519]={
@@ -37902,7 +38790,7 @@ return {
 			},
 			skill=4534,
 			stats={
-				[1]="50% chance to Pierce an Enemy"
+				[1]="+50% Surpassing chance to Pierce a target"
 			},
 			stringId="ranged34_"
 		},
@@ -37925,7 +38813,7 @@ return {
 			stringId="quarterstaff7"
 		},
 		[4544]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern",
 			connections={
 			},
 			group=1510,
@@ -38188,6 +39076,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4663,
+			stats={
+			},
 			stringId="oracle_solo_commander_mastery_",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -38497,6 +39387,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4788,
+			stats={
+			},
 			stringId="mastery_claw57"
 		},
 		[4806]={
@@ -38669,6 +39561,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4853,
+			stats={
+			},
 			stringId="mastery_daze2"
 		},
 		[4873]={
@@ -38843,6 +39737,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=4956,
+			stats={
+			},
 			stringId="mastery_recovery_6674"
 		},
 		[4959]={
@@ -38947,9 +39843,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Impale Effect",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=20,
@@ -39158,13 +40054,15 @@ return {
 			isAscendancyStart=true,
 			name="Assassin",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=6,
 			orbitIndex=9,
 			skill=5162,
+			stats={
+			},
 			stringId="AscendancyShadow1Start"
 		},
 		[5163]={
@@ -39314,17 +40212,22 @@ return {
 			isNotable=true,
 			name="Lightning Strikes",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=9,
 			skill=5252,
 			stats={
-				[1]="Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within the its radius"
+				[1]="Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable2"
+			stringId="AscendancyDuelist1Style2Choice3Notable2",
+			unlockConstraint={
+				nodes={
+					[1]=20051
+				}
+			}
 		},
 		[5257]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern",
@@ -39371,7 +40274,7 @@ return {
 			},
 			skill=5284,
 			stats={
-				[1]="10% increased Critical Damage Bonus for each Enemy you've Pinned in the past 8 seconds"
+				[1]="10% increased Critical Damage Bonus for each Enemy you've Pinned in the past 8 seconds, up to 50%"
 			},
 			stringId="physical34"
 		},
@@ -39542,6 +40445,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=5348,
+			stats={
+			},
 			stringId="mastery_elemental98"
 		},
 		[5374]={
@@ -39555,6 +40460,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=5374,
+			stats={
+			},
 			stringId="mastery_duration_6468"
 		},
 		[5386]={
@@ -39632,6 +40539,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=5407,
+			stats={
+			},
 			stringId="mastery_attack2"
 		},
 		[5410]={
@@ -39957,6 +40866,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=5681,
+			stats={
+			},
 			stringId="mastery_fortify_6546_"
 		},
 		[5686]={
@@ -40173,6 +41084,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=5726,
+			stats={
+			},
 			stringId="mastery_elemental94"
 		},
 		[5728]={
@@ -40419,6 +41332,8 @@ return {
 			orbit=2,
 			orbitIndex=22,
 			skill=5826,
+			stats={
+			},
 			stringId="mastery_projectile204"
 		},
 		[5852]={
@@ -40457,6 +41372,8 @@ return {
 			orbit=9,
 			orbitIndex=96,
 			skill=5852,
+			stats={
+			},
 			stringId="AscendancyWarrior3Start"
 		},
 		[5862]={
@@ -40903,6 +41820,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6161,
+			stats={
+			},
 			stringId="mastery_bleeding_6328_"
 		},
 		[6178]={
@@ -40984,6 +41903,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6230,
+			stats={
+			},
 			stringId="jewel_slot1966"
 		},
 		[6238]={
@@ -41145,6 +42066,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6338,
+			stats={
+			},
 			stringId="mastery_energyshield105"
 		},
 		[6355]={
@@ -41264,6 +42187,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6502,
+			stats={
+			},
 			stringId="mastery_flail_6533"
 		},
 		[6505]={
@@ -41280,7 +42205,7 @@ return {
 			orbitIndex=6,
 			skill=6505,
 			stats={
-				[1]="15% chance to Pierce an Enemy"
+				[1]="+15% Surpassing chance to Pierce a target"
 			},
 			stringId="ranged47_"
 		},
@@ -41422,6 +42347,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6570,
+			stats={
+			},
 			stringId="mastery_curse70"
 		},
 		[6588]={
@@ -41435,6 +42362,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6588,
+			stats={
+			},
 			stringId="mastery_caster43"
 		},
 		[6596]={
@@ -41535,6 +42464,7 @@ return {
 			stringId="exploiting_elemental_ailments2"
 		},
 		[6681]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern",
 			connections={
 			},
 			group=312,
@@ -42068,6 +42998,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=6912,
+			stats={
+			},
 			stringId="mastery_twohand243"
 		},
 		[6923]={
@@ -42188,6 +43120,8 @@ return {
 			orbit=2,
 			orbitIndex=10,
 			skill=6988,
+			stats={
+			},
 			stringId="mastery_herald_6560"
 		},
 		[6999]={
@@ -42231,6 +43165,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=7023,
+			stats={
+			},
 			stringId="mastery_cold61"
 		},
 		[7040]={
@@ -42246,9 +43182,9 @@ return {
 			isNotable=true,
 			name="Glorious Entrance",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -42481,6 +43417,8 @@ return {
 			orbit=9,
 			orbitIndex=72,
 			skill=7120,
+			stats={
+			},
 			stringId="AscendancyMercenary2Start"
 		},
 		[7128]={
@@ -42785,6 +43723,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=7333,
+			stats={
+			},
 			stringId="mastery_elemental_6471"
 		},
 		[7338]={
@@ -42854,14 +43794,6 @@ return {
 			isSwitchable=true,
 			name="Life from Death",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/HiredKiller2.dds",
-					id=22256,
-					name="Life from Death",
-					stats={
-						[1]="Recover 3% of maximum Life on Kill"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/LifeGainOnHitNotable.dds",
 					id=11489,
@@ -43135,6 +44067,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=7488,
+			stats={
+			},
 			stringId="mastery_leech127"
 		},
 		[7526]={
@@ -43300,14 +44234,6 @@ return {
 			isSwitchable=true,
 			name="Attack Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/damage.dds",
-					id=20509,
-					name="Attack Damage",
-					stats={
-						[1]="8% increased Attack Damage"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds",
 					id=35114,
@@ -43862,6 +44788,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=7949,
+			stats={
+			},
 			stringId="mastery_stealth8"
 		},
 		[7960]={
@@ -43882,6 +44810,8 @@ return {
 			orbit=7,
 			orbitIndex=0,
 			skill=7960,
+			stats={
+			},
 			stringId="jewel_slot1969"
 		},
 		[7971]={
@@ -44021,14 +44951,6 @@ return {
 					stats={
 						[1]="10% increased Melee Damage"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=45117,
-					name="Projectile Damage",
-					stats={
-						[1]="10% increased Projectile Damage"
-					}
 				}
 			},
 			orbit=4,
@@ -44147,6 +45069,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8154,
+			stats={
+			},
 			stringId="mastery_herald_6556"
 		},
 		[8157]={
@@ -44363,6 +45287,8 @@ return {
 			orbit=6,
 			orbitIndex=0,
 			skill=8305,
+			stats={
+			},
 			stringId="AscendancySorceress3Start"
 		},
 		[8349]={
@@ -44618,9 +45544,12 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8460,
+			stats={
+			},
 			stringId="mastery_warcry254"
 		},
 		[8478]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -44631,9 +45560,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Malice",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=0,
@@ -44946,6 +45875,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8556,
+			stats={
+			},
 			stringId="mastery_attack24"
 		},
 		[8560]={
@@ -45105,6 +46036,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8606,
+			stats={
+			},
 			stringId="mastery_attack_6296"
 		},
 		[8607]={
@@ -45155,6 +46088,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=28740,
 					name="Curse Area",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="15% increased Area of Effect of Curses"
 					}
@@ -45232,6 +46170,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8629,
+			stats={
+			},
 			stringId="mastery_attack20"
 		},
 		[8631]={
@@ -45400,6 +46340,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8732,
+			stats={
+			},
 			stringId="mastery_mana170"
 		},
 		[8734]={
@@ -45485,6 +46427,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8785,
+			stats={
+			},
 			stringId="mastery_curse_6434"
 		},
 		[8789]={
@@ -45750,6 +46694,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=8872,
+			stats={
+			},
 			stringId="mastery_dualwield85"
 		},
 		[8875]={
@@ -46108,9 +47054,9 @@ return {
 			isNotable=true,
 			name="The Storm Lord",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=3,
@@ -46120,7 +47066,12 @@ return {
 				[2]="Lightning damage from Hits Contributes to Electrocution Buildup",
 				[3]="Targets you Electrocute are Shocked"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable3"
+			stringId="AscendancyDuelist1Style2Choice3Notable3",
+			unlockConstraint={
+				nodes={
+					[1]=20051
+				}
+			}
 		},
 		[9037]={
 			connections={
@@ -46155,6 +47106,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=9040,
+			stats={
+			},
 			stringId="mastery_shield_6694_"
 		},
 		[9046]={
@@ -46249,6 +47202,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=9083,
+			stats={
+			},
 			stringId="mastery_minionoffence190"
 		},
 		[9085]={
@@ -46454,6 +47409,8 @@ return {
 			orbit=1,
 			orbitIndex=3,
 			skill=9212,
+			stats={
+			},
 			stringId="oracle_forbidden_path_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -46499,6 +47456,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=9221,
+			stats={
+			},
 			stringId="mastery_critical_269"
 		},
 		[9226]={
@@ -46747,6 +47706,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=9393,
+			stats={
+			},
 			stringId="mastery_flask123"
 		},
 		[9405]={
@@ -46956,6 +47917,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=9458,
+			stats={
+			},
 			stringId="mastery_mana168"
 		},
 		[9472]={
@@ -47344,6 +48307,8 @@ return {
 			orbit=2,
 			orbitIndex=22,
 			skill=9698,
+			stats={
+			},
 			stringId="mastery_critical_6414"
 		},
 		[9703]={
@@ -47911,6 +48876,8 @@ return {
 			orbit=9,
 			orbitIndex=24,
 			skill=9994,
+			stats={
+			},
 			stringId="AscendancyMonk2Start"
 		},
 		[9997]={
@@ -48012,6 +48979,7 @@ return {
 			stringId="stun2"
 		},
 		[10048]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=528,
@@ -48098,6 +49066,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10058,
+			stats={
+			},
 			stringId="mastery_chaos_6363"
 		},
 		[10072]={
@@ -48318,6 +49288,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10162,
+			stats={
+			},
 			stringId="mastery_power_charge_6641"
 		},
 		[10169]={
@@ -48377,6 +49349,7 @@ return {
 			stringId="sorcerer_start2"
 		},
 		[10201]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern",
 			connections={
 				[1]={
 					id=9005,
@@ -48429,6 +49402,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10245,
+			stats={
+			},
 			stringId="mastery_attack25"
 		},
 		[10247]={
@@ -48808,14 +49783,6 @@ return {
 			isSwitchable=true,
 			name="Attack Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/damage.dds",
-					id=8656,
-					name="Attack Damage",
-					stats={
-						[1]="10% increased Attack Damage"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds",
 					id=19902,
@@ -48927,6 +49894,7 @@ return {
 			stringId="attributes24"
 		},
 		[10398]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern",
 			connections={
 				[1]={
 					id=26682,
@@ -48963,9 +49931,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Darkness Effect",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=4,
 			orbitIndex=2,
@@ -49012,6 +49980,8 @@ return {
 			orbit=1,
 			orbitIndex=11,
 			skill=10429,
+			stats={
+			},
 			stringId="mastery_trap236"
 		},
 		[10451]={
@@ -49026,11 +49996,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNotable.dds",
 			isNotable=true,
 			name="Teachings of the Brotherhood",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=7,
 			orbitIndex=12,
 			skill=10451,
@@ -49141,6 +50106,8 @@ return {
 			orbit=2,
 			orbitIndex=22,
 			skill=10495,
+			stats={
+			},
 			stringId="mastery_mana164"
 		},
 		[10499]={
@@ -49289,7 +50256,7 @@ return {
 					orbit=9
 				}
 			},
-			flavourText="\"My heart was fractured. I believed Kelari's words. I knew not his true nature... his ambition. I convinced Ruzhan there were cowards among his ranks. I failed you. And I accept my fate.\"\n\nNavira confessed her failure to Varashta.",
+			flavourText="\"My heart was fractured. I believed Kelari's words. I knew not his true nature... his ambition. I convinced Ruzhan there were cowards among his ranks. I failed you. And I accept my fate.\" \n\nNavira confessed her failure to Varashta.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.dds",
 			isNotable=true,
@@ -49661,6 +50628,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10729,
+			stats={
+			},
 			stringId="mastery_staff223"
 		},
 		[10731]={
@@ -49718,6 +50687,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10738,
+			stats={
+			},
 			stringId="mastery_mana6177"
 		},
 		[10742]={
@@ -49883,6 +50854,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=10841,
+			stats={
+			},
 			stringId="mastery_caster_6357"
 		},
 		[10873]={
@@ -50076,6 +51049,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11014,
+			stats={
+			},
 			stringId="mastery_totem_6148"
 		},
 		[11015]={
@@ -50126,6 +51101,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11032,
+			stats={
+			},
 			stringId="mastery_energyshield101"
 		},
 		[11037]={
@@ -50149,15 +51126,6 @@ return {
 						[1]="Attack Skills deal 20% increased Damage while holding a Shield",
 						[2]="15% increased Parried Debuff Magnitude",
 						[3]="15% increased Parried Debuff Duration"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/ExplosiveGrenade.dds",
-					id=36843,
-					name="Volatile Catalyst",
-					stats={
-						[1]="8% increased Area of Effect",
-						[2]="10% increased Cooldown Recovery Rate"
 					}
 				}
 			},
@@ -50568,15 +51536,6 @@ return {
 						[1]="+10 to Armour",
 						[2]="+8 to Evasion Rating"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=26652,
-					name="Armour and Evasion",
-					stats={
-						[1]="+10 to Armour",
-						[2]="+8 to Evasion Rating"
-					}
 				}
 			},
 			orbit=5,
@@ -50595,21 +51554,40 @@ return {
 			flavourText="Shadows of the Underworld gather at your whim.\nThe darkness is where you belong.",
 			group=1982,
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadows.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Into the Shadows",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=176,
+					icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode2.dds",
+					name="Veil of Night",
+					stats={
+						[1]="Deflected Hits do not break Stealth",
+						[2]="Grants Skill: Into The Shadows"
+					}
+				},
+				[2]={
+					effectId=7897,
+					icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode1.dds",
+					name="Elusive Shade",
+					stats={
+						[1]="Deflect all Hits while in Stealth",
+						[2]="Grants Skill: Into The Shadows"
+					}
+				}
 			},
 			orbit=7,
 			orbitIndex=8,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Veil of Night: Deflected Hits do not break Stealth, Grants Skill: Into The Shadows",
-				[3]="Elusive Shade: Deflect all Hits while in Stealth, Grants Skill: Into The Shadows"
-			},
 			skill=11312,
+			stats={
+				[1]="Grants Skill: Into The Shadows"
+			},
 			stringId="AscendancyShadow1Notable7"
 		},
 		[11315]={
@@ -50970,6 +51948,8 @@ return {
 			orbit=6,
 			orbitIndex=15,
 			skill=11495,
+			stats={
+			},
 			stringId="AscendancyMonk1Start"
 		},
 		[11504]={
@@ -51006,6 +51986,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11505,
+			stats={
+			},
 			stringId="mastery_fire116"
 		},
 		[11509]={
@@ -51178,6 +52160,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11596,
+			stats={
+			},
 			stringId="mastery_mace152"
 		},
 		[11598]={
@@ -51609,6 +52593,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11753,
+			stats={
+			},
 			stringId="jewel_slot1986"
 		},
 		[11764]={
@@ -51713,6 +52699,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=11785,
+			stats={
+			},
 			stringId="mastery_impale2"
 		},
 		[11786]={
@@ -52049,14 +53037,6 @@ return {
 					stats={
 						[1]="Regenerate 0.2% of maximum Life per second"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/lifepercentage.dds",
-					id=50301,
-					name="Life Regeneration",
-					stats={
-						[1]="Regenerate 0.2% of maximum Life per second"
-					}
 				}
 			},
 			orbit=3,
@@ -52079,14 +53059,6 @@ return {
 			isSwitchable=true,
 			name="Mana Regeneration",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/manaregeneration.dds",
-					id=5847,
-					name="Mana Regeneration",
-					stats={
-						[1]="10% increased Mana Regeneration Rate"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/manaregeneration.dds",
 					id=65297,
@@ -52202,6 +53174,8 @@ return {
 			orbit=2,
 			orbitIndex=23,
 			skill=12005,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6687"
 		},
 		[12033]={
@@ -52300,11 +53274,6 @@ return {
 			group=1503,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Movement Speed while Stealthed",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=2,
 			orbitIndex=6,
 			skill=12080,
@@ -52409,6 +53378,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=12125,
+			stats={
+			},
 			stringId="mastery_life137"
 		},
 		[12166]={
@@ -52440,6 +53411,8 @@ return {
 			orbit=2,
 			orbitIndex=13,
 			skill=12169,
+			stats={
+			},
 			stringId="mastery_mine172"
 		},
 		[12174]={
@@ -52860,6 +53833,8 @@ return {
 			orbit=1,
 			orbitIndex=11,
 			skill=12382,
+			stats={
+			},
 			stringId="mastery_life128"
 		},
 		[12398]={
@@ -52881,6 +53856,7 @@ return {
 			stringId="shadow_impale8"
 		},
 		[12412]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern",
 			connections={
 			},
 			group=799,
@@ -53120,6 +54096,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=12518,
+			stats={
+			},
 			stringId="mastery_claw55"
 		},
 		[12526]={
@@ -53430,6 +54408,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=12786,
+			stats={
+			},
 			stringId="mastery_aura_6312"
 		},
 		[12799]={
@@ -53446,9 +54426,9 @@ return {
 			isNotable=true,
 			name="Reaper's Touch",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -53694,6 +54674,7 @@ return {
 			stringId="companions60"
 		},
 		[12906]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern",
 			connections={
 				[1]={
 					id=3234,
@@ -53748,14 +54729,6 @@ return {
 			isSwitchable=true,
 			name="Shock Chance",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/LightningDamagenode.dds",
-					id=47082,
-					name="Shock Chance",
-					stats={
-						[1]="15% increased chance to Shock"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityImpaleNode2.dds",
 					id=1907,
@@ -53955,14 +54928,6 @@ return {
 					name="Attack Damage",
 					stats={
 						[1]="10% increased Attack Damage"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=17777,
-					name="Projectile Damage",
-					stats={
-						[1]="10% increased Projectile Damage"
 					}
 				}
 			},
@@ -54178,6 +55143,30 @@ return {
 			},
 			stringId="strength41"
 		},
+		[13254]={
+			ascendancyName="Blood Mage",
+			connections={
+				[1]={
+					id=53403,
+					orbit=5
+				}
+			},
+			group=1263,
+			icon="Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.dds",
+			name="Minion Damage",
+			nodeOverlay={
+				alloc="Blood MageFrameSmallAllocated",
+				path="Blood MageFrameSmallCanAllocate",
+				unalloc="Blood MageFrameSmallNormal"
+			},
+			orbit=0,
+			orbitIndex=0,
+			skill=13254,
+			stats={
+				[1]="Minions deal 15% increased Damage"
+			},
+			stringId="AscendancyWitch2Small10"
+		},
 		[13279]={
 			connections={
 				[1]={
@@ -54231,7 +55220,7 @@ return {
 			ascendancyName="Disciple of Varashta",
 			connections={
 			},
-			flavourText="\"And you... there was no excuse for your actions. You defiled them! You have tainted the very sands with the blood of your own! Yet the war rages on. You have achieved nothing. You must pay.\"\n\nVarashta condemned Kelari to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
+			flavourText="\"And you... there was no excuse for your actions. You defiled them! You have tainted the very sands with the blood of your own! Yet the war rages on. You have achieved nothing. You must pay.\" \n\nVarashta condemned Kelari to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.dds",
 			isNotable=true,
@@ -54326,9 +55315,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Runic Ward",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=8,
@@ -54484,6 +55473,8 @@ return {
 			orbit=5,
 			orbitIndex=0,
 			skill=13387,
+			stats={
+			},
 			stringId="mastery_elemental95"
 		},
 		[13397]={
@@ -54613,6 +55604,7 @@ return {
 			stringId="bleed28"
 		},
 		[13437]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -54623,9 +55615,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Conviction",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -54827,6 +55819,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=13511,
+			stats={
+			},
 			stringId="jewel_slot2010_"
 		},
 		[13515]={
@@ -55069,6 +56063,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=13691,
+			stats={
+			},
 			stringId="oracle_totems_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -55503,6 +56499,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=13857,
+			stats={
+			},
 			stringId="mastery_plant_6798"
 		},
 		[13862]={
@@ -55516,6 +56514,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=13862,
+			stats={
+			},
 			stringId="mastery_mana162"
 		},
 		[13864]={
@@ -55547,6 +56547,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=13882,
+			stats={
+			},
 			stringId="mastery_infusion296"
 		},
 		[13890]={
@@ -55984,6 +56986,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=14113,
+			stats={
+			},
 			stringId="mastery_caster42"
 		},
 		[14127]={
@@ -56008,7 +57012,7 @@ return {
 					orbit=0
 				}
 			},
-			flavourText="\"Yes... they fell by my blade and fire lashed them for their betrayal! No <i>{dekhara} is exempt from fighting back the Winter before us, lest they too know the Doom of the Desert!\"\n\nRuzhan fumed at Varashta, in pure defiance.",
+			flavourText="\"Yes... they fell by my blade and fire lashed them for their betrayal! No <i>{dekhara} is exempt from fighting back the Winter before us, lest they too know the Doom of the Desert!\" \n\nRuzhan fumed at Varashta, in pure defiance.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.dds",
 			isNotable=true,
@@ -56095,14 +57099,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/attackspeed.dds",
 					id=6751,
-					name="Attack Speed",
-					stats={
-						[1]="3% increased Attack Speed"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/attackspeed.dds",
-					id=60883,
 					name="Attack Speed",
 					stats={
 						[1]="3% increased Attack Speed"
@@ -56281,6 +57277,8 @@ return {
 			orbit=2,
 			orbitIndex=7,
 			skill=14272,
+			stats={
+			},
 			stringId="mastery_spell_suppression_6709"
 		},
 		[14294]={
@@ -56505,7 +57503,7 @@ return {
 			stringId="lightning_penetration10"
 		},
 		[14383]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern",
 			connections={
 				[1]={
 					id=46601,
@@ -56772,9 +57770,9 @@ return {
 			isNotable=true,
 			name="Oathsworn",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -56795,6 +57793,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=14505,
+			stats={
+			},
 			stringId="mastery_minionoffence192"
 		},
 		[14508]={
@@ -56996,9 +57996,9 @@ return {
 			isNotable=true,
 			name="Prospero's Due",
 			nodeOverlay={
-				alloc="BlightedNotableFrameAllocated",
-				path="BlightedNotableFrameCanAllocate",
-				unalloc="BlightedNotableFrameUnallocated"
+				alloc="art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargeallocated.dds",
+				path="art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargecanallocate.dds",
+				unalloc="art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargenormal.dds"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -57037,14 +58037,6 @@ return {
 					stats={
 						[1]="3% increased Block chance",
 						[2]="5% increased Parried Debuff Magnitude"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds",
-					id=18355,
-					name="Cooldown Recovery Rate",
-					stats={
-						[1]="5% increased Cooldown Recovery Rate"
 					}
 				}
 			},
@@ -57101,6 +58093,8 @@ return {
 			orbit=7,
 			orbitIndex=0,
 			skill=14601,
+			stats={
+			},
 			stringId="mastery_elemental_6470"
 		},
 		[14602]={
@@ -57398,14 +58392,6 @@ return {
 			isSwitchable=true,
 			name="Skill Speed",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
-					id=49718,
-					name="Skill Speed",
-					stats={
-						[1]="3% increased Skill Speed"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
 					id=38083,
@@ -57594,6 +58580,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=14832,
+			stats={
+			},
 			stringId="mastery_mace153"
 		},
 		[14865]={
@@ -57669,6 +58657,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=14923,
+			stats={
+			},
 			stringId="mastery_attack_6297"
 		},
 		[14926]={
@@ -57690,14 +58680,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/lifepercentage.dds",
 					id=18313,
-					name="Life Regeneration",
-					stats={
-						[1]="Regenerate 0.2% of maximum Life per second"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/lifepercentage.dds",
-					id=57331,
 					name="Life Regeneration",
 					stats={
 						[1]="Regenerate 0.2% of maximum Life per second"
@@ -57838,6 +58820,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=14980,
+			stats={
+			},
 			stringId="oracle_glory_elemental_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -58143,9 +59127,9 @@ return {
 			isNotable=true,
 			name="Molten Offering",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=6,
@@ -58153,7 +59137,12 @@ return {
 			stats={
 				[1]="Gain added Fire Attack damage equal to 30% of thrown weapon's Fire damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable4_"
+			stringId="AscendancyDuelist1Style2Choice1Notable4_",
+			unlockConstraint={
+				nodes={
+					[1]=19007
+				}
+			}
 		},
 		[15247]={
 			connections={
@@ -58184,6 +59173,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=15270,
+			stats={
+			},
 			stringId="mastery_attack279"
 		},
 		[15275]={
@@ -58372,9 +59363,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Companion Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=3,
 			orbitIndex=18,
@@ -58447,6 +59438,7 @@ return {
 			stringId="melee12"
 		},
 		[15435]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=57619,
@@ -58481,6 +59473,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=15438,
+			stats={
+			},
 			stringId="jewel_slot2005"
 		},
 		[15443]={
@@ -58520,9 +59514,9 @@ return {
 			isNotable=true,
 			name="Heat Mirage",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=9,
@@ -58530,7 +59524,12 @@ return {
 			stats={
 				[1]="Consuming Redblade-Forged causes a Forged Mirage to Echo the Strike"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable2"
+			stringId="AscendancyDuelist1Style2Choice1Notable2",
+			unlockConstraint={
+				nodes={
+					[1]=19007
+				}
+			}
 		},
 		[15484]={
 			connections={
@@ -58542,6 +59541,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=15484,
+			stats={
+			},
 			stringId="jewel_slot1994"
 		},
 		[15494]={
@@ -58761,23 +59762,69 @@ return {
 			flavourText="The King of Kalguur's personal forge is tended by untold hammers. Legends of what they've wrought somehow have carried across the sea.",
 			group=1966,
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Target: Cadigan's Forge",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=53147,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds",
+					name="Target: Cadigan's Forge",
+					stats={
+						[1]="+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+						[2]="+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+						[3]="Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+						[4]="Grants Skill: Leylines"
+					}
+				},
+				[2]={
+					effectId=51605,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds",
+					name="Target: Cadigan's Forge",
+					stats={
+						[1]="+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+						[2]="+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+						[3]="Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+						[4]="Grants Skill: Remnants of Kalguur"
+					}
+				},
+				[3]={
+					effectId=9043,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds",
+					name="Target: Cadigan's Forge",
+					stats={
+						[1]="+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+						[2]="+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+						[3]="Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+						[4]="Grants Skill: Conductive Runes"
+					}
+				},
+				[4]={
+					effectId=53928,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.dds",
+					name="Target: Cadigan's Forge",
+					stats={
+						[1]="+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+						[2]="+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+						[3]="Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation",
+						[4]="Grants Skill: Fragments Of The Past"
+					}
+				}
 			},
 			orbit=3,
 			orbitIndex=8,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Target: Cadigan's Forge: Grants Skill: Leylines",
-				[3]="Target: Cadigan's Forge: Grants Skill: Remnants of Kalguur",
-				[4]="Target: Cadigan's Forge: Grants Skill: Conductive Runes",
-				[5]="Target: Cadigan's Forge: Grants Skill: Fragments Of The Past"
-			},
 			skill=15622,
+			stats={
+				[1]="You infiltrated the forges of Kalguur, and returned with the secrets of Runeforging:",
+				[2]="+1 to maximum Runic Ward per 5 Armour and Evasion on Equipped Body Armour",
+				[3]="+2 to maximum Runic Ward per 5 Energy Shield on Equipped Body Armour",
+				[4]="Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation"
+			},
 			stringId="AscendancyShadow2Notable3"
 		},
 		[15625]={
@@ -59192,7 +60239,7 @@ return {
 			stringId="energy_shield_and_armour49_"
 		},
 		[15829]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern",
 			connections={
 				[1]={
 					id=46146,
@@ -59265,6 +60312,8 @@ return {
 			orbit=3,
 			orbitIndex=10,
 			skill=15842,
+			stats={
+			},
 			stringId="oracle_big_family_mastery1__",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -59463,15 +60512,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=25083,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="12% increased Evasion Rating",
-						[2]="12% increased maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=36513,
@@ -59502,6 +60542,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=15984,
+			stats={
+			},
 			stringId="mastery_lightning_6564"
 		},
 		[15986]={
@@ -59637,6 +60679,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=16088,
+			stats={
+			},
 			stringId="mastery_block_6340"
 		},
 		[16090]={
@@ -59732,6 +60776,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=16114,
+			stats={
+			},
 			stringId="mastery_aura_6310"
 		},
 		[16121]={
@@ -59763,6 +60809,8 @@ return {
 			orbit=3,
 			orbitIndex=22,
 			skill=16123,
+			stats={
+			},
 			stringId="mastery_criticals67"
 		},
 		[16140]={
@@ -60282,6 +61330,7 @@ return {
 			},
 			group=2001,
 			icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Path Seeker",
 			nodeOverlay={
@@ -60289,14 +61338,31 @@ return {
 				path="PathfinderFrameLargeCanAllocate",
 				unalloc="PathfinderFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=12795,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.dds",
+					name="Path of the Sorceress",
+					stats={
+						[1]="Can Allocate Passive Skills from the Sorceress's starting point",
+						[2]="Grants 4 Passive Skill Points"
+					}
+				},
+				[2]={
+					effectId=57253,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.dds",
+					name="Path of the Warrior",
+					stats={
+						[1]="Can Allocate Passive Skills from the Warrior's starting point",
+						[2]="Grants 4 Passive Skill Points"
+					}
+				}
+			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Path of the Sorceress: Can Allocate Passive Skills from the Sorceress's starting point",
-				[3]="Path of the Warrior: Can Allocate Passive Skills from the Warrior's starting point"
-			},
 			skill=16433,
+			stats={
+			},
 			stringId="AscendancyRanger3Notable8_Choice_"
 		},
 		[16452]={
@@ -60770,6 +61836,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=16647,
+			stats={
+			},
 			stringId="mastery_mana6192"
 		},
 		[16680]={
@@ -61046,6 +62114,7 @@ return {
 			stringId="mana_regeneration50_"
 		},
 		[16820]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern",
 			connections={
 				[1]={
 					id=49694,
@@ -61174,6 +62243,8 @@ return {
 			orbit=2,
 			orbitIndex=0,
 			skill=16878,
+			stats={
+			},
 			stringId="jewel_slot2018"
 		},
 		[16938]={
@@ -61752,6 +62823,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17216,
+			stats={
+			},
 			stringId="mastery_caster_6361"
 		},
 		[17229]={
@@ -62000,6 +63073,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17283,
+			stats={
+			},
 			stringId="mastery_evasion_and_energy_shield_6496"
 		},
 		[17294]={
@@ -62169,15 +63244,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=33241,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="12% increased Evasion Rating",
-						[2]="12% increased maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=10858,
@@ -62298,6 +63364,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=17380,
+			stats={
+			},
 			stringId="mastery_cold58"
 		},
 		[17394]={
@@ -62329,6 +63397,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17411,
+			stats={
+			},
 			stringId="mastery_dualwield89"
 		},
 		[17417]={
@@ -62603,6 +63673,8 @@ return {
 			orbit=1,
 			orbitIndex=9,
 			skill=17587,
+			stats={
+			},
 			stringId="oracle_slow_crit_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -63128,6 +64200,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17745,
+			stats={
+			},
 			stringId="mastery_totem_6149"
 		},
 		[17750]={
@@ -63305,6 +64379,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17820,
+			stats={
+			},
 			stringId="jewel_slot2000"
 		},
 		[17825]={
@@ -63515,6 +64591,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=17906,
+			stats={
+			},
 			stringId="mastery_trap237"
 		},
 		[17923]={
@@ -63861,6 +64939,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=18121,
+			stats={
+			},
 			stringId="mastery_caster_6354__"
 		},
 		[18146]={
@@ -63919,6 +64999,7 @@ return {
 			},
 			group=1000,
 			icon="Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Infernal Covenant",
 			nodeOverlay={
@@ -63926,15 +65007,37 @@ return {
 				path="InfernalistFrameLargeCanAllocate",
 				unalloc="InfernalistFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=60556,
+					icon="Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds",
+					name="Surrender to Beidat",
+					stats={
+						[1]="Grants Skill: Covenant of Beidat"
+					}
+				},
+				[2]={
+					effectId=14424,
+					icon="Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds",
+					name="Surrender to Ghorr",
+					stats={
+						[1]="Grants Skill: Covenant of Ghorr"
+					}
+				},
+				[3]={
+					effectId=10155,
+					icon="Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.dds",
+					name="Surrender to K'Tash",
+					stats={
+						[1]="Grants Skill: Covenant of K'Tash"
+					}
+				}
+			},
 			orbit=9,
 			orbitIndex=12,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Surrender to Beidat: Grants Skill: Covenant of Beidat",
-				[3]="Surrender to Ghorr: Grants Skill: Covenant of Ghorr",
-				[4]="Surrender to K'Tash: Grants Skill: Covenant of K'Tash"
-			},
 			skill=18158,
+			stats={
+			},
 			stringId="AscendancyWitch1Notable8"
 		},
 		[18160]={
@@ -64007,6 +65110,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=18218,
+			stats={
+			},
 			stringId="mastery_life150"
 		},
 		[18221]={
@@ -64073,6 +65178,7 @@ return {
 			stringId="shadow_stealth31"
 		},
 		[18262]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -64083,9 +65189,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Consideration",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -64313,6 +65419,7 @@ return {
 			stringId="getting_hit8_"
 		},
 		[18378]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -64323,9 +65430,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Bombardment",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=12,
@@ -64935,6 +66042,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=18713,
+			stats={
+			},
 			stringId="oracle_crab_claw_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -65462,6 +66571,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=18917,
+			stats={
+			},
 			stringId="mastery_stealth10_"
 		},
 		[18923]={
@@ -65579,15 +66690,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=3549,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="+8 to Evasion Rating",
-						[2]="+5 to maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=44625,
@@ -65783,6 +66885,8 @@ return {
 			orbit=7,
 			orbitIndex=6,
 			skill=19074,
+			stats={
+			},
 			stringId="mastery_attack_6301"
 		},
 		[19094]={
@@ -66050,9 +67154,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Block",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=3,
 			orbitIndex=6,
@@ -66637,9 +67741,9 @@ return {
 			isNotable=true,
 			name="First Blood",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=20,
@@ -66664,6 +67768,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=19542,
+			stats={
+			},
 			stringId="mastery_companion293"
 		},
 		[19546]={
@@ -66754,6 +67860,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=19598,
+			stats={
+			},
 			stringId="jewel_slot1993_"
 		},
 		[19644]={
@@ -66880,6 +67988,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=19749,
+			stats={
+			},
 			stringId="mastery_fire120"
 		},
 		[19750]={
@@ -66893,6 +68003,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=19750,
+			stats={
+			},
 			stringId="mastery_evasion115"
 		},
 		[19751]={
@@ -66928,6 +68040,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=19764,
+			stats={
+			},
 			stringId="mastery_plant_6801"
 		},
 		[19767]={
@@ -67079,6 +68193,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=19846,
+			stats={
+			},
 			stringId="mastery_fire6171"
 		},
 		[19873]={
@@ -67299,6 +68415,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20015,
+			stats={
+			},
 			stringId="mastery_warcry_6793"
 		},
 		[20024]={
@@ -67313,14 +68431,6 @@ return {
 			isSwitchable=true,
 			name="Critical Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance.dds",
-					id=38879,
-					name="Critical Damage",
-					stats={
-						[1]="15% increased Critical Damage Bonus"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance.dds",
 					id=37441,
@@ -67489,6 +68599,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20119,
+			stats={
+			},
 			stringId="mastery_minion_offence_6620_"
 		},
 		[20140]={
@@ -67502,6 +68614,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20140,
+			stats={
+			},
 			stringId="mastery_caster_6362"
 		},
 		[20159]={
@@ -67514,9 +68628,9 @@ return {
 			isNotable=true,
 			name="Marked for Death",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=14,
@@ -67559,6 +68673,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20199,
+			stats={
+			},
 			stringId="mastery_fire_6515"
 		},
 		[20205]={
@@ -67772,6 +68888,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20390,
+			stats={
+			},
 			stringId="mastery_elemental_6472"
 		},
 		[20391]={
@@ -67939,11 +69057,6 @@ return {
 			group=1446,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Maximum Darkness",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=20445,
@@ -68173,6 +69286,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20637,
+			stats={
+			},
 			stringId="oracle_hiearchy_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -68196,6 +69311,8 @@ return {
 			orbit=1,
 			orbitIndex=1,
 			skill=20641,
+			stats={
+			},
 			stringId="mastery_caster_6353"
 		},
 		[20645]={
@@ -68264,6 +69381,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20675,
+			stats={
+			},
 			stringId="mastery_physical196"
 		},
 		[20677]={
@@ -68394,6 +69513,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20736,
+			stats={
+			},
 			stringId="mastery_flask124"
 		},
 		[20744]={
@@ -68407,6 +69528,8 @@ return {
 			orbit=1,
 			orbitIndex=3,
 			skill=20744,
+			stats={
+			},
 			stringId="mastery_projectile_6650"
 		},
 		[20749]={
@@ -68438,6 +69561,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20758,
+			stats={
+			},
 			stringId="mastery_minion_offence_6618"
 		},
 		[20766]={
@@ -68478,6 +69603,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=15028,
 					name="Minion Duration",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="15% increased Minion Duration"
 					}
@@ -68557,6 +69687,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20785,
+			stats={
+			},
 			stringId="jewel_slot1984"
 		},
 		[20787]={
@@ -68618,6 +69750,7 @@ return {
 			stringId="attack_speed10"
 		},
 		[20827]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern",
 			connections={
 				[1]={
 					id=31869,
@@ -68827,6 +69960,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=20894,
+			stats={
+			},
 			stringId="mastery_projectile_6653"
 		},
 		[20895]={
@@ -69178,6 +70313,8 @@ return {
 			orbit=4,
 			orbitIndex=30,
 			skill=21127,
+			stats={
+			},
 			stringId="mastery_totem_6748"
 		},
 		[21142]={
@@ -69691,6 +70828,8 @@ return {
 			orbit=2,
 			orbitIndex=7,
 			skill=21324,
+			stats={
+			},
 			stringId="mastery_block87"
 		},
 		[21327]={
@@ -69723,15 +70862,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=42653,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="12% increased Evasion Rating",
-						[2]="12% increased maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=27741,
@@ -69788,6 +70918,8 @@ return {
 			orbit=7,
 			orbitIndex=21,
 			skill=21374,
+			stats={
+			},
 			stringId="oracle_beast_corruption_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -69912,6 +71044,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=21397,
+			stats={
+			},
 			stringId="mastery_bleeding_6329"
 		},
 		[21404]={
@@ -70750,6 +71884,7 @@ return {
 			}
 		},
 		[21816]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern",
 			connections={
 			},
 			group=929,
@@ -70914,6 +72049,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=21984,
+			stats={
+			},
 			stringId="jewel_slot1979"
 		},
 		[21985]={
@@ -70992,9 +72129,9 @@ return {
 			isNotable=true,
 			name="Lethal Venom",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -71165,6 +72302,8 @@ return {
 			orbit=9,
 			orbitIndex=0,
 			skill=22147,
+			stats={
+			},
 			stringId="AscendancySorceress2Start"
 		},
 		[22152]={
@@ -71321,11 +72460,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/flaskstr.dds",
 			isNotable=true,
 			name="Vial of Tainted Blood",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=22247,
@@ -71835,6 +72969,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=22613,
+			stats={
+			},
 			stringId="jewel_slot1996"
 		},
 		[22616]={
@@ -72445,6 +73581,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=22959,
+			stats={
+			},
 			stringId="mastery_curse75"
 		},
 		[22962]={
@@ -72602,6 +73740,8 @@ return {
 			orbit=4,
 			orbitIndex=42,
 			skill=23013,
+			stats={
+			},
 			stringId="mastery_attack280"
 		},
 		[23036]={
@@ -72740,6 +73880,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23094,
+			stats={
+			},
 			stringId="mastery_lightning_6570"
 		},
 		[23105]={
@@ -72753,6 +73895,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23105,
+			stats={
+			},
 			stringId="mastery_attack6"
 		},
 		[23153]={
@@ -72810,6 +73954,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23186,
+			stats={
+			},
 			stringId="mastery_mana_6595_"
 		},
 		[23192]={
@@ -72982,7 +74128,7 @@ return {
 					orbit=8
 				}
 			},
-			flavourText="\"Listen not to his simpering words. He means to languish before you to weaken your resolve! He is duplicitous. An assassin, thriving on deception and lies. His lust for power is what drove his choice!\"\n\nOutrage trembled in Ruzhan's voice at the sentencing.",
+			flavourText="\"Listen not to his simpering words. He means to languish before you to weaken your resolve! He is duplicitous. An assassin, thriving on deception and lies. His lust for power is what drove his choice!\" \n\nOutrage trembled in Ruzhan's voice at the sentencing.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.dds",
 			isNotable=true,
@@ -73139,6 +74285,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.dds",
 					id=390,
 					name="Rupture the Flesh",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="Cursed Enemies Killed by you, or by Allies in your Presence, have a 33% chance to Explode, dealing a quarter of their maximum Life as Physical Damage"
 					}
@@ -73912,6 +75063,8 @@ return {
 			orbit=9,
 			orbitIndex=0,
 			skill=23710,
+			stats={
+			},
 			stringId="AscendancyWitch3Start_"
 		},
 		[23715]={
@@ -73992,9 +75145,12 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23737,
+			stats={
+			},
 			stringId="mastery_rage_6670"
 		},
 		[23738]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern",
 			connections={
 				[1]={
 					id=34520,
@@ -74076,6 +75232,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23788,
+			stats={
+			},
 			stringId="jewel_slot1987"
 		},
 		[23797]={
@@ -74181,6 +75339,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=23879,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6688"
 		},
 		[23880]={
@@ -74441,6 +75601,8 @@ return {
 			orbitIndex=0,
 			sinister=true,
 			skill=23960,
+			stats={
+			},
 			stringId="voices_jewel_slot3__"
 		},
 		[23961]={
@@ -74708,6 +75870,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24129,
+			stats={
+			},
 			stringId="mastery_critical_268"
 		},
 		[24135]={
@@ -74834,6 +75998,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24224,
+			stats={
+			},
 			stringId="mastery_axe26"
 		},
 		[24226]={
@@ -75041,6 +76207,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24299,
+			stats={
+			},
 			stringId="mastery_grenade_6807_"
 		},
 		[24325]={
@@ -75099,6 +76267,7 @@ return {
 			stringId="life_flasks38"
 		},
 		[24344]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern",
 			connections={
 				[1]={
 					id=48549,
@@ -75334,6 +76503,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24481,
+			stats={
+			},
 			stringId="mastery_dagger80"
 		},
 		[24483]={
@@ -75431,6 +76602,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24551,
+			stats={
+			},
 			stringId="mastery_mana_6596"
 		},
 		[24570]={
@@ -75690,7 +76863,7 @@ return {
 			stringId="evasion36"
 		},
 		[24753]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern",
 			connections={
 				[1]={
 					id=151,
@@ -76028,6 +77201,8 @@ return {
 			orbit=4,
 			orbitIndex=58,
 			skill=24855,
+			stats={
+			},
 			stringId="mastery_attack3"
 		},
 		[24868]={
@@ -76125,6 +77300,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24888,
+			stats={
+			},
 			stringId="mastery_attack5"
 		},
 		[24889]={
@@ -76138,6 +77315,8 @@ return {
 			orbit=7,
 			orbitIndex=2,
 			skill=24889,
+			stats={
+			},
 			stringId="mastery_companion291"
 		},
 		[24912]={
@@ -76158,6 +77337,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24912,
+			stats={
+			},
 			stringId="jewel_slot1995"
 		},
 		[24922]={
@@ -76225,6 +77406,8 @@ return {
 			orbit=2,
 			orbitIndex=19,
 			skill=24929,
+			stats={
+			},
 			stringId="oracle_self_sacrificing_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -76244,6 +77427,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=24948,
+			stats={
+			},
 			stringId="mastery_companion297"
 		},
 		[24958]={
@@ -76364,6 +77549,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25011,
+			stats={
+			},
 			stringId="mastery_life141"
 		},
 		[25014]={
@@ -76413,6 +77600,8 @@ return {
 			orbit=5,
 			orbitIndex=51,
 			skill=25029,
+			stats={
+			},
 			stringId="mastery_charms_1"
 		},
 		[25031]={
@@ -76426,6 +77615,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25031,
+			stats={
+			},
 			stringId="mastery_warcry250"
 		},
 		[25055]={
@@ -76646,6 +77837,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25186,
+			stats={
+			},
 			stringId="mastery_mana169"
 		},
 		[25211]={
@@ -76701,11 +77894,6 @@ return {
 			group=1503,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Mana Regeneration while Stealthed",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=7,
 			orbitIndex=0,
 			skill=25226,
@@ -76773,6 +77961,8 @@ return {
 			orbit=1,
 			orbitIndex=11,
 			skill=25281,
+			stats={
+			},
 			stringId="mastery_life140"
 		},
 		[25300]={
@@ -76917,9 +78107,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Reduced Enemy Detection Range",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=4,
 			orbitIndex=10,
@@ -77128,6 +78318,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25446,
+			stats={
+			},
 			stringId="mastery_leech159"
 		},
 		[25458]={
@@ -77254,6 +78446,8 @@ return {
 			orbit=3,
 			orbitIndex=15,
 			skill=25528,
+			stats={
+			},
 			stringId="mastery_mana_6597"
 		},
 		[25557]={
@@ -77540,7 +78734,7 @@ return {
 					orbit=0
 				}
 			},
-			flavourText="\"Knowing where and when to plunge your knife is more important than the sharpness of your blade. I will not forget my error... and I will be a living example of your wisdom, dear <i>{Sekhema}.\"\n\nKelari accepted Varashta's sentence and committed himself to her.",
+			flavourText="\"Knowing where and when to plunge your knife is more important than the sharpness of your blade. I will not forget my error... and I will be a living example of your wisdom, dear <i>{Sekhema}.\" \n\nKelari accepted Varashta's sentence and committed himself to her.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.dds",
 			isNotable=true,
@@ -77598,7 +78792,7 @@ return {
 					orbit=-8
 				}
 			},
-			flavourText="\"I stand before you, as your humble servant. Though I was betrayed, I would do it all again, if it would have saved us. But I accept your sentence. I will atone. I pledge myself to you... forevermore.\"\n\nRuzhan accepted his fate at the <i>{barya} ritual site.",
+			flavourText="\"I stand before you, as your humble servant. Though I was betrayed, I would do it all again, if it would have saved us. But I accept your sentence. I will atone. I pledge myself to you... forevermore.\" \n\nRuzhan accepted his fate at the <i>{barya} ritual site.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.dds",
 			isNotable=true,
@@ -77804,6 +78998,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25793,
+			stats={
+			},
 			stringId="mastery_daze3"
 		},
 		[25807]={
@@ -77838,6 +79034,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25809,
+			stats={
+			},
 			stringId="jewel_slot2004"
 		},
 		[25823]={
@@ -77940,6 +79138,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=25857,
+			stats={
+			},
 			stringId="mastery_flask_6540"
 		},
 		[25885]={
@@ -78049,6 +79249,8 @@ return {
 			orbit=7,
 			orbitIndex=12,
 			skill=25934,
+			stats={
+			},
 			stringId="mastery_twohand244"
 		},
 		[25935]={
@@ -78089,6 +79291,8 @@ return {
 			orbit=2,
 			orbitIndex=0,
 			skill=25970,
+			stats={
+			},
 			stringId="jewel_slot2011"
 		},
 		[25971]={
@@ -78274,6 +79478,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.dds",
 					id=41162,
 					name="Umbral Well",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="Skeletal Minions you would create instead grant you Umbral Souls for each Minion you would have created"
 					}
@@ -78433,6 +79642,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26148,
+			stats={
+			},
 			stringId="mastery_accuracy2"
 		},
 		[26176]={
@@ -78471,6 +79682,8 @@ return {
 			orbitIndex=0,
 			sinister=true,
 			skill=26178,
+			stats={
+			},
 			stringId="voices_jewel_slot2"
 		},
 		[26194]={
@@ -78505,6 +79718,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26196,
+			stats={
+			},
 			stringId="jewel_slot1977"
 		},
 		[26211]={
@@ -78617,6 +79832,7 @@ return {
 			stringId="curses11"
 		},
 		[26278]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=231,
@@ -79091,6 +80307,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26473,
+			stats={
+			},
 			stringId="mastery_stealth7"
 		},
 		[26479]={
@@ -79419,6 +80637,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26608,
+			stats={
+			},
 			stringId="mastery_totem232"
 		},
 		[26614]={
@@ -79551,6 +80771,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26697,
+			stats={
+			},
 			stringId="mastery_sword225"
 		},
 		[26725]={
@@ -79567,6 +80789,8 @@ return {
 			orbit=7,
 			orbitIndex=17,
 			skill=26725,
+			stats={
+			},
 			stringId="jewel_slot1956"
 		},
 		[26726]={
@@ -79801,6 +81025,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=26895,
+			stats={
+			},
 			stringId="mastery_duration_6464"
 		},
 		[26905]={
@@ -79861,14 +81087,6 @@ return {
 			isSwitchable=true,
 			name="Life on Kill",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/HiredKiller2.dds",
-					id=8550,
-					name="Life on Kill",
-					stats={
-						[1]="Gain 3 Life per enemy killed"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/LifeRegenerationLowlifeBonusNotable.dds",
 					id=50815,
@@ -79955,9 +81173,9 @@ return {
 			isNotable=true,
 			name="Avalanche",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=9,
@@ -79965,7 +81183,12 @@ return {
 			stats={
 				[1]="Tempests destroyed by Projectiles Trigger Icy Slam under enemies within their radius"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable2"
+			stringId="AscendancyDuelist1Style2Choice2Notable2",
+			unlockConstraint={
+				nodes={
+					[1]=19993
+				}
+			}
 		},
 		[26969]={
 			connections={
@@ -80174,9 +81397,9 @@ return {
 			isNotable=true,
 			name="Stolen Sight",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=4,
 			orbitIndex=55,
@@ -80276,9 +81499,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds",
 			name="Attack Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=17,
@@ -80356,6 +81579,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=27234,
+			stats={
+			},
 			stringId="mastery_mana6174"
 		},
 		[27240]={
@@ -80424,6 +81649,8 @@ return {
 			orbit=1,
 			orbitIndex=0,
 			skill=27274,
+			stats={
+			},
 			stringId="mastery_cold_6395"
 		},
 		[27290]={
@@ -80548,6 +81775,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=27307,
+			stats={
+			},
 			stringId="mastery_energyshield102_"
 		},
 		[27373]={
@@ -80850,6 +82079,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=27492,
+			stats={
+			},
 			stringId="mastery_recovery_6677"
 		},
 		[27493]={
@@ -80941,11 +82172,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/PlantPassiveNotable1.dds",
 			isNotable=true,
 			name="Viridi's Boon",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=27512,
@@ -81060,6 +82286,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=27603,
+			stats={
+			},
 			stringId="mastery_life149"
 		},
 		[27611]={
@@ -81402,6 +82630,8 @@ return {
 			orbit=4,
 			orbitIndex=30,
 			skill=27733,
+			stats={
+			},
 			stringId="mastery_shield215"
 		},
 		[27740]={
@@ -81590,6 +82820,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=27860,
+			stats={
+			},
 			stringId="jewel_slot2017"
 		},
 		[27875]={
@@ -82099,6 +83331,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28096,
+			stats={
+			},
 			stringId="mastery_life151"
 		},
 		[28101]={
@@ -82906,6 +84140,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28475,
+			stats={
+			},
 			stringId="jewel_slot1964"
 		},
 		[28476]={
@@ -82919,6 +84155,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28476,
+			stats={
+			},
 			stringId="mastery_thorns307"
 		},
 		[28482]={
@@ -83068,7 +84306,7 @@ return {
 			stringId="area_of_effect20"
 		},
 		[28542]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourPattern",
 			connections={
 				[1]={
 					id=62785,
@@ -83108,6 +84346,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28544,
+			stats={
+			},
 			stringId="jewel_slot2006"
 		},
 		[28556]={
@@ -83269,6 +84509,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28623,
+			stats={
+			},
 			stringId="mastery_spell_suppression_6710_"
 		},
 		[28625]={
@@ -83326,6 +84568,8 @@ return {
 			orbit=5,
 			orbitIndex=16,
 			skill=28638,
+			stats={
+			},
 			stringId="mastery_quarterstaff_6654_"
 		},
 		[28680]={
@@ -83339,6 +84583,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28680,
+			stats={
+			},
 			stringId="mastery_caster45"
 		},
 		[28693]={
@@ -83370,6 +84616,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28718,
+			stats={
+			},
 			stringId="mastery_elemental_6475"
 		},
 		[28722]={
@@ -83401,6 +84649,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28735,
+			stats={
+			},
 			stringId="mastery_flask_6538_"
 		},
 		[28745]={
@@ -83649,6 +84899,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28862,
+			stats={
+			},
 			stringId="mastery_leech23_"
 		},
 		[28863]={
@@ -83662,6 +84914,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28863,
+			stats={
+			},
 			stringId="mastery_attack13"
 		},
 		[28876]={
@@ -83721,6 +84975,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=28903,
+			stats={
+			},
 			stringId="mastery_poison199"
 		},
 		[28950]={
@@ -84060,6 +85316,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=29065,
+			stats={
+			},
 			stringId="mastery_bleeding_6327"
 		},
 		[29066]={
@@ -84077,9 +85335,9 @@ return {
 			isNotable=true,
 			name="From the Ashes",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=3,
@@ -84088,7 +85346,12 @@ return {
 				[1]="Ignites you inflict spread to other Enemies that",
 				[2]="stay within 1.5 metres for 0.5 seconds"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable3"
+			stringId="AscendancyDuelist1Style2Choice1Notable3",
+			unlockConstraint={
+				nodes={
+					[1]=19007
+				}
+			}
 		},
 		[29074]={
 			ascendancyName="Pathfinder",
@@ -84153,6 +85416,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=29123,
+			stats={
+			},
 			stringId="jewel_slot2009"
 		},
 		[29126]={
@@ -84407,6 +85672,7 @@ return {
 			stringId="life_leech7"
 		},
 		[29274]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern",
 			connections={
 				[1]={
 					id=21553,
@@ -84513,9 +85779,9 @@ return {
 			isNotable=true,
 			name="Soul Collector",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=4,
 			orbitIndex=46,
@@ -84561,9 +85827,9 @@ return {
 			isNotable=true,
 			name="Target: Maligaro's Workshop",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=20,
@@ -84618,14 +85884,6 @@ return {
 					stats={
 						[1]="10% increased chance to inflict Ailments"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
-					id=52075,
-					name="Ailment Chance",
-					stats={
-						[1]="10% increased chance to inflict Ailments"
-					}
 				}
 			},
 			orbit=4,
@@ -84662,15 +85920,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=2524,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="12% increased Evasion Rating",
-						[2]="12% increased maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=16678,
@@ -84727,6 +85976,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=29370,
+			stats={
+			},
 			stringId="mastery_elemental_6476_"
 		},
 		[29372]={
@@ -85135,6 +86386,7 @@ return {
 			stringId="enemies_on_full_life9"
 		},
 		[29530]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern",
 			connections={
 				[1]={
 					id=48549,
@@ -85340,6 +86592,8 @@ return {
 			orbit=2,
 			orbitIndex=6,
 			skill=29663,
+			stats={
+			},
 			stringId="oracle_movement_cooldown_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -85488,6 +86742,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=29797,
+			stats={
+			},
 			stringId="mastery_stealth1"
 		},
 		[29800]={
@@ -85762,6 +87018,8 @@ return {
 			orbit=1,
 			orbitIndex=8,
 			skill=29993,
+			stats={
+			},
 			stringId="mastery_duration91"
 		},
 		[29997]={
@@ -85933,6 +87191,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=30077,
+			stats={
+			},
 			stringId="mastery_caster_6356"
 		},
 		[30082]={
@@ -85968,6 +87228,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=30088,
+			stats={
+			},
 			stringId="mastery_daze5"
 		},
 		[30100]={
@@ -86567,6 +87829,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=30393,
+			stats={
+			},
 			stringId="mastery_energyshield107"
 		},
 		[30395]={
@@ -86667,6 +87931,8 @@ return {
 			orbit=1,
 			orbitIndex=3,
 			skill=30459,
+			stats={
+			},
 			stringId="mastery_minion_offence_6616"
 		},
 		[30463]={
@@ -86703,9 +87969,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Banner Area",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -86842,6 +88108,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=30553,
+			stats={
+			},
 			stringId="mastery_warcry_6791"
 		},
 		[30554]={
@@ -86955,14 +88223,6 @@ return {
 			isSwitchable=true,
 			name="Energy Shield Delay",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds",
-					id=45654,
-					name="Energy Shield Delay",
-					stats={
-						[1]="6% faster start of Energy Shield Recharge"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 					id=2853,
@@ -87110,6 +88370,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=30663,
+			stats={
+			},
 			stringId="mastery_cold_6392"
 		},
 		[30695]={
@@ -87228,22 +88490,46 @@ return {
 			flavourText="The choices of your past inform the strategies of your future.",
 			group=1154,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingMainChoice.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Formative Years",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=19496,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingBlackguard.dds",
+					name="Blackguard Training",
+					stats={
+						[1]="Grants Skill: Blades of the Blackguard"
+					}
+				},
+				[2]={
+					effectId=49529,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceArena.dds",
+					name="Pit Fighter",
+					stats={
+						[1]="Grants Skill: Blood of the Arena"
+					}
+				},
+				[3]={
+					effectId=52303,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceSlums.dds",
+					name="Slumborn Cunning",
+					stats={
+						[1]="Grants Skill: Sand of the Dunes"
+					}
+				}
 			},
 			orbit=7,
 			orbitIndex=12,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Blackguard Training: Grants Skill: Blades of the Blackguard",
-				[3]="Pit Fighter: Grants Skill: Blood of the Arena",
-				[4]="Slumborn Cunning: Grants Skill: Sand of the Dunes"
-			},
 			skill=30726,
+			stats={
+				[1]="Select a clever trick learned in your youth"
+			},
 			stringId="AscendancyDuelist1StyleSelection1"
 		},
 		[30736]={
@@ -87329,9 +88615,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Detonator Area",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=3,
 			orbitIndex=13,
@@ -87738,9 +89024,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Ambush Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=4,
 			orbitIndex=45,
@@ -87811,6 +89097,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=31039,
+			stats={
+			},
 			stringId="mastery_criticals65"
 		},
 		[31055]={
@@ -88107,6 +89395,8 @@ return {
 			orbit=1,
 			orbitIndex=3,
 			skill=31284,
+			stats={
+			},
 			stringId="mastery_critical_267"
 		},
 		[31286]={
@@ -88191,6 +89481,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=31291,
+			stats={
+			},
 			stringId="mastery_sword226"
 		},
 		[31292]={
@@ -88204,6 +89496,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=31292,
+			stats={
+			},
 			stringId="mastery_mace154"
 		},
 		[31295]={
@@ -88751,6 +90045,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=31683,
+			stats={
+			},
 			stringId="jewel_slot1963"
 		},
 		[31697]={
@@ -88893,6 +90189,8 @@ return {
 			orbit=6,
 			orbitIndex=9,
 			skill=31757,
+			stats={
+			},
 			stringId="oracle_duration_physical_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -89029,6 +90327,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=31779,
+			stats={
+			},
 			stringId="mastery_power_charge_6642_"
 		},
 		[31805]={
@@ -89318,7 +90618,7 @@ return {
 			orbitIndex=15,
 			skill=31918,
 			stats={
-				[1]="15% chance to Pierce an Enemy"
+				[1]="+15% Surpassing chance to Pierce a target"
 			},
 			stringId="ranged9"
 		},
@@ -89598,6 +90898,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32040,
+			stats={
+			},
 			stringId="mastery_energy_shield_6484"
 		},
 		[32071]={
@@ -89648,6 +90950,7 @@ return {
 			stringId="mana_regeneration43"
 		},
 		[32094]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern",
 			connections={
 			},
 			group=196,
@@ -89679,6 +90982,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32096,
+			stats={
+			},
 			stringId="mastery_companion290"
 		},
 		[32123]={
@@ -89958,6 +91263,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32241,
+			stats={
+			},
 			stringId="mastery_life131"
 		},
 		[32258]={
@@ -90007,6 +91314,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32274,
+			stats={
+			},
 			stringId="mastery_evasion_6502"
 		},
 		[32278]={
@@ -90020,6 +91329,8 @@ return {
 			orbit=7,
 			orbitIndex=11,
 			skill=32278,
+			stats={
+			},
 			stringId="mastery_minionoffence189"
 		},
 		[32301]={
@@ -90117,6 +91428,8 @@ return {
 			orbit=1,
 			orbitIndex=0,
 			skill=32323,
+			stats={
+			},
 			stringId="mastery_impale3"
 		},
 		[32340]={
@@ -90527,6 +91840,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32509,
+			stats={
+			},
 			stringId="mastery_staff220"
 		},
 		[32523]={
@@ -90544,6 +91859,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32523,
+			stats={
+			},
 			stringId="mastery_caster_6358"
 		},
 		[32534]={
@@ -90582,9 +91899,12 @@ return {
 			orbit=9,
 			orbitIndex=96,
 			skill=32534,
+			stats={
+			},
 			stringId="AscendancyWarrior1Start"
 		},
 		[32543]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern",
 			connections={
 			},
 			group=1882,
@@ -90617,14 +91937,6 @@ return {
 			isSwitchable=true,
 			name="Skill Speed",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
-					id=19595,
-					name="Skill Speed",
-					stats={
-						[1]="3% increased Skill Speed"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
 					id=53816,
@@ -90970,6 +92282,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32671,
+			stats={
+			},
 			stringId="jewel_slot2003"
 		},
 		[32672]={
@@ -91035,15 +92349,6 @@ return {
 			isSwitchable=true,
 			name="Essence of the Mountain",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/ColdDamagenode.dds",
-					id=6431,
-					name="Essence of the Mountain",
-					stats={
-						[1]="Gain 5% of Damage as Extra Cold Damage",
-						[2]="20% increased Freeze Buildup"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNotable.dds",
 					id=53204,
@@ -91104,6 +92409,8 @@ return {
 			orbit=9,
 			orbitIndex=0,
 			skill=32699,
+			stats={
+			},
 			stringId="AscendancyWitch1Start__"
 		},
 		[32701]={
@@ -91163,7 +92470,7 @@ return {
 			ascendancyName="Disciple of Varashta",
 			connections={
 			},
-			flavourText="\"You knew the twisted plan these fools devised. As Tale-woman, you are their compass in the sandstorm. Yet... you did not act. And now we mourn these honoured dead. You must pay.\"\n\nVarashta condemned Navira to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
+			flavourText="\"You knew the twisted plan these fools devised. As Tale-woman, you are their compass in the sandstorm. Yet... you did not act. And now we mourn these honoured dead. You must pay.\"\n \nVarashta condemned Navira to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.dds",
 			isNotable=true,
@@ -91264,6 +92571,8 @@ return {
 			orbit=5,
 			orbitIndex=0,
 			skill=32763,
+			stats={
+			},
 			stringId="jewel_slot1976"
 		},
 		[32764]={
@@ -91353,6 +92662,8 @@ return {
 			orbit=2,
 			orbitIndex=15,
 			skill=32777,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6683"
 		},
 		[32799]={
@@ -91385,6 +92696,7 @@ return {
 			stringId="companions4"
 		},
 		[32805]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -91395,9 +92707,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Ruin",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=0,
@@ -91585,6 +92897,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=32877,
+			stats={
+			},
 			stringId="mastery_attack_area2"
 		},
 		[32885]={
@@ -92107,6 +93421,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=30732,
 					name="Life",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="3% increased maximum Life"
 					}
@@ -92203,9 +93522,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Mark Effect",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=3,
 			orbitIndex=2,
@@ -92263,6 +93582,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33221,
+			stats={
+			},
 			stringId="mastery_cold_6390"
 		},
 		[33225]={
@@ -92362,6 +93683,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33244,
+			stats={
+			},
 			stringId="mastery_rage_6667"
 		},
 		[33245]={
@@ -92921,6 +94244,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33514,
+			stats={
+			},
 			stringId="mastery_companion292"
 		},
 		[33542]={
@@ -93069,6 +94394,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33590,
+			stats={
+			},
 			stringId="mastery_attack9"
 		},
 		[33601]={
@@ -93104,6 +94431,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33604,
+			stats={
+			},
 			stringId="mastery_attack277"
 		},
 		[33612]={
@@ -93157,6 +94486,8 @@ return {
 			orbit=2,
 			orbitIndex=10,
 			skill=33618,
+			stats={
+			},
 			stringId="mastery_duration_6467"
 		},
 		[33631]={
@@ -93173,6 +94504,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33631,
+			stats={
+			},
 			stringId="jewel_slot1978"
 		},
 		[33639]={
@@ -93373,6 +94706,7 @@ return {
 			stringId="cooldowns14"
 		},
 		[33755]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern",
 			connections={
 			},
 			group=1576,
@@ -93448,6 +94782,8 @@ return {
 			orbit=6,
 			orbitIndex=48,
 			skill=33812,
+			stats={
+			},
 			stringId="AscendancyWarrior2Start"
 		},
 		[33815]={
@@ -93603,14 +94939,6 @@ return {
 			isSwitchable=true,
 			name="Attack Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/damage.dds",
-					id=53055,
-					name="Attack Damage",
-					stats={
-						[1]="8% increased Attack Damage"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds",
 					id=50624,
@@ -93681,6 +95009,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33904,
+			stats={
+			},
 			stringId="mastery_attack_area1"
 		},
 		[33922]={
@@ -93845,6 +95175,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33980,
+			stats={
+			},
 			stringId="mastery_stealth6"
 		},
 		[33989]={
@@ -93857,6 +95189,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=33989,
+			stats={
+			},
 			stringId="jewel_slot1958"
 		},
 		[34006]={
@@ -94036,14 +95370,6 @@ return {
 					stats={
 						[1]="12% increased Armour and Evasion Rating"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=59960,
-					name="Armour and Evasion",
-					stats={
-						[1]="12% increased Armour and Evasion Rating"
-					}
 				}
 			},
 			orbit=5,
@@ -94125,6 +95451,8 @@ return {
 			orbit=1,
 			orbitIndex=4,
 			skill=34084,
+			stats={
+			},
 			stringId="mastery_duration_6465"
 		},
 		[34090]={
@@ -94264,14 +95592,6 @@ return {
 			isSwitchable=true,
 			name="Crashing Wave",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.dds",
-					id=37437,
-					name="Crashing Wave",
-					stats={
-						[1]="35% increased Damage if you've dealt a Critical Hit in the past 8 seconds"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.dds",
 					id=44961,
@@ -94436,7 +95756,7 @@ return {
 			ascendancyName="Disciple of Varashta",
 			connections={
 			},
-			flavourText="\"You have forsaken your duty to my <i>{akhara}. Yes... we do not abide weakness. But we also do not abide madness in the fervour of battle! Your slain <i>{dekhara} will have their justice. You must pay.\"\n\nVarashta condemned Ruzhan to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
+			flavourText="\"You have forsaken your duty to my <i>{akhara}. Yes... we do not abide weakness. But we also do not abide madness in the fervour of battle! Your slain <i>{dekhara} will have their justice. You must pay.\" \n\nVarashta condemned Ruzhan to the ritual of the <i>{barya}, sentenced to serve as a Djinn.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.dds",
 			isNotable=true,
@@ -94493,15 +95813,6 @@ return {
 			isSwitchable=true,
 			name="Flow State",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
-					id=39242,
-					name="Flow State",
-					stats={
-						[1]="5% increased Skill Speed",
-						[2]="15% increased Mana Regeneration Rate"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
 					id=363,
@@ -94735,6 +96046,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34317,
+			stats={
+			},
 			stringId="mastery_elemental99"
 		},
 		[34324]={
@@ -94843,6 +96156,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34366,
+			stats={
+			},
 			stringId="mastery_chaos_resistance_6374"
 		},
 		[34367]={
@@ -94892,6 +96207,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34401,
+			stats={
+			},
 			stringId="mastery_blind_6334"
 		},
 		[34412]={
@@ -94981,6 +96298,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34443,
+			stats={
+			},
 			stringId="mastery_companion288"
 		},
 		[34449]={
@@ -95013,9 +96332,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds",
 			name="Passive Points",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=5,
 			orbitIndex=14,
@@ -95096,6 +96415,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34483,
+			stats={
+			},
 			stringId="jewel_slot1968"
 		},
 		[34487]={
@@ -95109,6 +96430,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34487,
+			stats={
+			},
 			stringId="mastery_totem230"
 		},
 		[34490]={
@@ -95324,6 +96647,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34552,
+			stats={
+			},
 			stringId="mastery_minionoffence186"
 		},
 		[34553]={
@@ -95365,9 +96690,9 @@ return {
 			isNotable=true,
 			name="Traditions of Combat",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=21,
@@ -95663,6 +96988,8 @@ return {
 			orbit=7,
 			orbitIndex=0,
 			skill=34782,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6686"
 		},
 		[34785]={
@@ -96031,6 +97358,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34927,
+			stats={
+			},
 			stringId="mastery_fire118"
 		},
 		[34940]={
@@ -96091,6 +97420,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=34984,
+			stats={
+			},
 			stringId="mastery_energy_shield_6495"
 		},
 		[34990]={
@@ -96315,6 +97646,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35085,
+			stats={
+			},
 			stringId="mastery_criticals66"
 		},
 		[35095]={
@@ -96346,6 +97679,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35118,
+			stats={
+			},
 			stringId="mastery_twohand242"
 		},
 		[35151]={
@@ -96377,6 +97712,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35156,
+			stats={
+			},
 			stringId="mastery_stealth4"
 		},
 		[35171]={
@@ -96438,6 +97775,7 @@ return {
 			stringId="AscendancyHuntress1Notable4"
 		},
 		[35220]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=89,
@@ -96692,6 +98030,7 @@ return {
 			stringId="ignite17"
 		},
 		[35356]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern",
 			connections={
 				[1]={
 					id=9620,
@@ -97000,6 +98339,8 @@ return {
 			orbit=7,
 			orbitIndex=21,
 			skill=35492,
+			stats={
+			},
 			stringId="mastery_minion_offence_6621"
 		},
 		[35503]={
@@ -97075,6 +98416,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35535,
+			stats={
+			},
 			stringId="AscendancyDruid2Start"
 		},
 		[35560]={
@@ -97685,7 +99028,6 @@ return {
 			stringId="AscendancyRanger1Small6"
 		},
 		[35809]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern",
 			connections={
 				[1]={
 					id=18218,
@@ -97804,6 +99146,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35859,
+			stats={
+			},
 			stringId="mastery_leech129"
 		},
 		[35863]={
@@ -98087,11 +99431,6 @@ return {
 			group=1474,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Ambush Damage",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=35965,
@@ -98160,6 +99499,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35977,
+			stats={
+			},
 			stringId="mastery_warcry251"
 		},
 		[35980]={
@@ -98174,6 +99515,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=35980,
+			stats={
+			},
 			stringId="oracle_rust_king_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -98283,6 +99626,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36044,
+			stats={
+			},
 			stringId="jewel_slot1982"
 		},
 		[36070]={
@@ -98314,6 +99659,8 @@ return {
 			orbit=5,
 			orbitIndex=12,
 			skill=36071,
+			stats={
+			},
 			stringId="mastery_spear_6704"
 		},
 		[36085]={
@@ -98354,9 +99701,9 @@ return {
 			isNotable=true,
 			name="Warband: Mastery",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=18,
@@ -98398,7 +99745,7 @@ return {
 					orbit=8
 				}
 			},
-			flavourText="\"The snare was set on our fallen. Beetles burst from their flesh, flooding the sands. Their exploding carapaces halted the advancing enemy... but it was not enough. And for that... I grieve.\"\n\nKelari admitted his wrongdoing to Varashta.",
+			flavourText="\"The snare was set on our fallen. Beetles burst from their flesh, flooding the sands. Their exploding carapaces halted the advancing enemy... but it was not enough. And for that... I grieve.\" \n\nKelari admitted his wrongdoing to Varashta.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.dds",
 			isNotable=true,
@@ -98452,6 +99799,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36130,
+			stats={
+			},
 			stringId="jewel_slot2007"
 		},
 		[36163]={
@@ -98522,24 +99871,61 @@ return {
 			},
 			group=950,
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerBase.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Bannerlord",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=20710,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerMaraketh.dds",
+					name="Bannerlord of the Maraketh",
+					stats={
+						[1]="Grants Skill: Maraketh Standard"
+					}
+				},
+				[2]={
+					effectId=21650,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerKarui.dds",
+					name="Bannerlord of the Karui",
+					stats={
+						[1]="Grants Skill: Karui Standard"
+					}
+				},
+				[3]={
+					effectId=44073,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerVaal.dds",
+					name="Bannerlord of the Vaal",
+					stats={
+						[1]="Grants Skill: Vaal Standard"
+					}
+				},
+				[4]={
+					effectId=55212,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerEzomyte.dds",
+					name="Bannerlord of the Ezomyte",
+					stats={
+						[1]="Grants Skill: Ezomyte Standard"
+					}
+				},
+				[5]={
+					effectId=4106,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightBannerKalguur.dds",
+					name="Bannerlord of the Kalguur",
+					stats={
+						[1]="Grants Skill: Kalguuran Standard"
+					}
+				}
 			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Bannerlord of the Maraketh: Grants Skill: Maraketh Standard",
-				[3]="Bannerlord of the Karui: Grants Skill: Karui Standard",
-				[4]="Bannerlord of the Vaal: Grants Skill: Vaal Standard",
-				[5]="Bannerlord of the Ezomyte: Grants Skill: Ezomyte Standard",
-				[6]="Bannerlord of the Kalguur: Grants Skill: Kalguuran Standard"
-			},
 			skill=36189,
+			stats={
+			},
 			stringId="AscendancyDuelist2Notable6"
 		},
 		[36191]={
@@ -98674,6 +100060,8 @@ return {
 			orbit=6,
 			orbitIndex=36,
 			skill=36252,
+			stats={
+			},
 			stringId="AscendancyMercenary1Start"
 		},
 		[36270]={
@@ -98971,6 +100359,8 @@ return {
 			orbit=6,
 			orbitIndex=27,
 			skill=36365,
+			stats={
+			},
 			stringId="AscendancyHuntress3Start"
 		},
 		[36379]={
@@ -99110,9 +100500,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Life and Mana on Kill",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=1,
 			orbitIndex=4,
@@ -99176,15 +100566,6 @@ return {
 			isSwitchable=true,
 			name="Essence of the Storm",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/Storm Weaver.dds",
-					id=53574,
-					name="Essence of the Storm",
-					stats={
-						[1]="Gain 5% of Damage as Extra Lightning Damage",
-						[2]="30% increased chance to Shock"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityImpaleNotable.dds",
 					id=13829,
@@ -99216,6 +100597,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36495,
+			stats={
+			},
 			stringId="mastery_grenade_6806"
 		},
 		[36504]={
@@ -99378,6 +100761,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36578,
+			stats={
+			},
 			stringId="jewel_slot1983"
 		},
 		[36596]={
@@ -99545,6 +100930,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36634,
+			stats={
+			},
 			stringId="jewel_slot1957"
 		},
 		[36639]={
@@ -99627,9 +101014,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Cooldown Recovery Rate",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -99708,6 +101095,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=31398,
 					name="Life",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="3% increased maximum Life"
 					}
@@ -99852,6 +101244,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=36759,
+			stats={
+			},
 			stringId="mastery_caster_6359"
 		},
 		[36776]={
@@ -99886,14 +101280,6 @@ return {
 			isSwitchable=true,
 			name="Shock Chance",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/LightningDamagenode.dds",
-					id=6140,
-					name="Shock Chance",
-					stats={
-						[1]="15% increased chance to Shock"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityImpaleNode2.dds",
 					id=39740,
@@ -100539,7 +101925,6 @@ return {
 			stringId="wolf13_"
 		},
 		[37266]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern",
 			connections={
 				[1]={
 					id=29930,
@@ -100851,6 +102236,8 @@ return {
 			orbit=2,
 			orbitIndex=10,
 			skill=37434,
+			stats={
+			},
 			stringId="mastery_armour_and_evasion_6281"
 		},
 		[37450]={
@@ -100864,14 +102251,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
 					id=18226,
-					name="Ailment Chance",
-					stats={
-						[1]="10% increased chance to inflict Ailments"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
-					id=23164,
 					name="Ailment Chance",
 					stats={
 						[1]="10% increased chance to inflict Ailments"
@@ -101012,6 +102391,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=37532,
+			stats={
+			},
 			stringId="mastery_elemental97"
 		},
 		[37543]={
@@ -101078,9 +102459,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Impale Effect",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=20,
@@ -101274,6 +102655,8 @@ return {
 			orbit=5,
 			orbitIndex=45,
 			skill=37616,
+			stats={
+			},
 			stringId="mastery_trap238_"
 		},
 		[37619]={
@@ -101361,6 +102744,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=37641,
+			stats={
+			},
 			stringId="mastery_armour9"
 		},
 		[37644]={
@@ -101727,6 +103112,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=37795,
+			stats={
+			},
 			stringId="mastery_shield211"
 		},
 		[37806]={
@@ -102036,6 +103423,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=37971,
+			stats={
+			},
 			stringId="mastery_companion289"
 		},
 		[37972]={
@@ -102248,14 +103637,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
 					id=57470,
-					name="Armour and Evasion",
-					stats={
-						[1]="12% increased Armour and Evasion Rating"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=42488,
 					name="Armour and Evasion",
 					stats={
 						[1]="12% increased Armour and Evasion Rating"
@@ -102505,9 +103886,9 @@ return {
 			isNotable=true,
 			name="Mountain's Favour",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=6,
@@ -102515,7 +103896,12 @@ return {
 			stats={
 				[1]="Gain added Cold Attack damage equal to 30% of thrown weapon's Cold damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable4"
+			stringId="AscendancyDuelist1Style2Choice2Notable4",
+			unlockConstraint={
+				nodes={
+					[1]=19993
+				}
+			}
 		},
 		[38215]={
 			connections={
@@ -102546,6 +103932,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38235,
+			stats={
+			},
 			stringId="mastery_life144"
 		},
 		[38263]={
@@ -102562,9 +103950,9 @@ return {
 			isNotable=true,
 			name="Target: The Lord's Labyrinth",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=4,
@@ -102626,6 +104014,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38296,
+			stats={
+			},
 			stringId="jewel_slot2001"
 		},
 		[38300]={
@@ -102675,6 +104065,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38320,
+			stats={
+			},
 			stringId="mastery_fire122"
 		},
 		[38323]={
@@ -102824,6 +104216,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38358,
+			stats={
+			},
 			stringId="mastery_evasion_6501"
 		},
 		[38365]={
@@ -102904,6 +104298,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38377,
+			stats={
+			},
 			stringId="mastery_totem234"
 		},
 		[38398]={
@@ -102942,6 +104338,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38415,
+			stats={
+			},
 			stringId="mastery_evasion_6507"
 		},
 		[38420]={
@@ -102977,6 +104375,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38430,
+			stats={
+			},
 			stringId="mastery_trap_6766"
 		},
 		[38433]={
@@ -103099,6 +104499,8 @@ return {
 			orbit=7,
 			orbitIndex=13,
 			skill=38474,
+			stats={
+			},
 			stringId="oracle_bleed_mastery1_",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -103301,6 +104703,8 @@ return {
 			orbit=1,
 			orbitIndex=2,
 			skill=38568,
+			stats={
+			},
 			stringId="mastery_evasion110"
 		},
 		[38570]={
@@ -103364,6 +104768,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38579,
+			stats={
+			},
 			stringId="mastery_poison201"
 		},
 		[38596]={
@@ -103453,6 +104859,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38615,
+			stats={
+			},
 			stringId="jewel_slot2014"
 		},
 		[38628]={
@@ -103618,6 +105026,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38679,
+			stats={
+			},
 			stringId="mastery_bleeding_6330"
 		},
 		[38694]={
@@ -103848,6 +105258,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=38745,
+			stats={
+			},
 			stringId="mastery_physical_6629"
 		},
 		[38763]={
@@ -103932,14 +105344,6 @@ return {
 					name="Stun Threshold",
 					stats={
 						[1]="12% increased Stun Threshold"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=57336,
-					name="Armour and Evasion",
-					stats={
-						[1]="12% increased Armour and Evasion Rating"
 					}
 				}
 			},
@@ -104246,6 +105650,8 @@ return {
 			orbit=2,
 			orbitIndex=1,
 			skill=38921,
+			stats={
+			},
 			stringId="mastery_shield213"
 		},
 		[38923]={
@@ -104497,6 +105903,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=39047,
+			stats={
+			},
 			stringId="jewel_slot1989"
 		},
 		[39050]={
@@ -104561,6 +105969,8 @@ return {
 			orbitIndex=0,
 			sinister=true,
 			skill=39087,
+			stats={
+			},
 			stringId="voices_jewel_slot4"
 		},
 		[39102]={
@@ -104623,6 +106033,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=39116,
+			stats={
+			},
 			stringId="mastery_physical_6628"
 		},
 		[39128]={
@@ -104725,6 +106137,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=39155,
+			stats={
+			},
 			stringId="mastery_stealth5"
 		},
 		[39167]={
@@ -104798,9 +106212,9 @@ return {
 			isNotable=true,
 			name="Honourbound",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -104857,6 +106271,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=59609,
 					name="Energy Shield",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="20% increased maximum Energy Shield"
 					}
@@ -105089,13 +106508,15 @@ return {
 			isAscendancyStart=true,
 			name="Knight",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=6,
 			orbitIndex=36,
 			skill=39383,
+			stats={
+			},
 			stringId="AscendancyDuelist2Start"
 		},
 		[39411]={
@@ -105136,6 +106557,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=39416,
+			stats={
+			},
 			stringId="mastery_minionoffence187"
 		},
 		[39423]={
@@ -106065,14 +107488,6 @@ return {
 			isSwitchable=true,
 			name="Mana Regeneration",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/manaregeneration.dds",
-					id=12021,
-					name="Mana Regeneration",
-					stats={
-						[1]="10% increased Mana Regeneration Rate"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/manaregeneration.dds",
 					id=64393,
@@ -106217,9 +107632,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Movement Speed while Stealthed",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=4,
 			orbitIndex=39,
@@ -106277,14 +107692,6 @@ return {
 			isSwitchable=true,
 			name="Freeze Buildup",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/colddamage.dds",
-					id=62211,
-					name="Freeze Buildup",
-					stats={
-						[1]="15% increased Freeze Buildup"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNode.dds",
 					id=40781,
@@ -106457,11 +107864,6 @@ return {
 			group=1503,
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 			name="Mana Regeneration while Stealthed",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=2,
 			orbitIndex=18,
 			skill=40171,
@@ -106486,6 +107888,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40196,
+			stats={
+			},
 			stringId="mastery_caster44"
 		},
 		[40200]={
@@ -106589,6 +107993,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40271,
+			stats={
+			},
 			stringId="mastery_fire121"
 		},
 		[40276]={
@@ -106882,6 +108288,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40395,
+			stats={
+			},
 			stringId="mastery_attack4"
 		},
 		[40396]={
@@ -106940,6 +108348,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40415,
+			stats={
+			},
 			stringId="jewel_slot1991"
 		},
 		[40453]={
@@ -107085,6 +108495,8 @@ return {
 			orbit=4,
 			orbitIndex=0,
 			skill=40550,
+			stats={
+			},
 			stringId="mastery_totem_6749"
 		},
 		[40578]={
@@ -107102,9 +108514,9 @@ return {
 			isNotable=true,
 			name="Myriad Flurry",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=18,
@@ -107113,7 +108525,12 @@ return {
 				[1]="Create 3 Tempests with 40% less Durability",
 				[2]="Tempests no longer copy Projectiles"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable1_"
+			stringId="AscendancyDuelist1Style2Choice2Notable1_",
+			unlockConstraint={
+				nodes={
+					[1]=19993
+				}
+			}
 		},
 		[40597]={
 			connections={
@@ -107148,6 +108565,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40620,
+			stats={
+			},
 			stringId="mastery_daze6"
 		},
 		[40626]={
@@ -107161,6 +108580,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=40626,
+			stats={
+			},
 			stringId="mastery_trap_6764"
 		},
 		[40630]={
@@ -107335,6 +108756,8 @@ return {
 			orbit=9,
 			orbitIndex=0,
 			skill=40721,
+			stats={
+			},
 			stringId="AscendancySorceress1Start_"
 		},
 		[40736]={
@@ -107538,6 +108961,7 @@ return {
 			stringId="ailments35"
 		},
 		[40926]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=35289,
@@ -107602,6 +109026,7 @@ return {
 			stringId="ballista4"
 		},
 		[40985]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern",
 			connections={
 				[1]={
 					id=62679,
@@ -107717,6 +109142,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41016,
+			stats={
+			},
 			stringId="mastery_attack18"
 		},
 		[41017]={
@@ -107950,6 +109377,8 @@ return {
 			orbit=4,
 			orbitIndex=48,
 			skill=41062,
+			stats={
+			},
 			stringId="mastery_projectile_6649"
 		},
 		[41076]={
@@ -108170,6 +109599,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41163,
+			stats={
+			},
 			stringId="mastery_evasion111"
 		},
 		[41171]={
@@ -108201,6 +109632,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41180,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6682"
 		},
 		[41186]={
@@ -108243,15 +109676,6 @@ return {
 						[2]="15% increased Critical Hit Chance with One Handed Melee Weapons",
 						[3]="15% increased Area of Effect while wielding a Two Handed Melee Weapon"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ChainingProjectiles.dds",
-					id=34802,
-					name="Ricochet",
-					stats={
-						[1]="15% increased Projectile Damage",
-						[2]="Projectiles have 10% chance to Chain an additional time from terrain"
-					}
 				}
 			},
 			orbit=4,
@@ -108274,6 +109698,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41225,
+			stats={
+			},
 			stringId="mastery_miniondefence181"
 		},
 		[41263]={
@@ -108294,6 +109720,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41263,
+			stats={
+			},
 			stringId="jewel_slot1959"
 		},
 		[41298]={
@@ -108307,6 +109735,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41298,
+			stats={
+			},
 			stringId="mastery_attack_6299"
 		},
 		[41338]={
@@ -108468,6 +109898,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41415,
+			stats={
+			},
 			stringId="mastery_life136"
 		},
 		[41437]={
@@ -108611,6 +110043,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41522,
+			stats={
+			},
 			stringId="mastery_duration92"
 		},
 		[41529]={
@@ -109031,6 +110465,8 @@ return {
 			orbit=6,
 			orbitIndex=27,
 			skill=41736,
+			stats={
+			},
 			stringId="AscendancyHuntress1Start"
 		},
 		[41739]={
@@ -109245,6 +110681,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=41821,
+			stats={
+			},
 			stringId="mastery_attack7"
 		},
 		[41838]={
@@ -109789,11 +111227,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/CurseEffectNode.dds",
 			isNotable=true,
 			name="The Hollowkeeper",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=42078,
@@ -109947,22 +111380,44 @@ return {
 			flavourText="Put your life on the line for the ultimate prize.",
 			group=1906,
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorUltimateHeist.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="The Grand Heist",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=15108,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorMaligarosPerfection.dds",
+					name="Maligaro's Perfection",
+					stats={
+					}
+				},
+				[2]={
+					effectId=42117,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorIzarosPrototype.dds",
+					name="Izaro's Prototype",
+					stats={
+						[1]="Grants Skill: Izaro's Prototype"
+					}
+				},
+				[3]={
+					effectId=54955,
+					icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorAldursMasterwork.dds",
+					name="Cadigan's Masterwork",
+					stats={
+						[1]="Grants Skill: Cadigan's Masterwork"
+					}
+				}
 			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Maligaro's Perfection: Grants Item: Maligaro's Perfection",
-				[3]="Izaro's Prototype: Grants Skill: Izaro's Prototype",
-				[4]="Cadigan's Masterwork: Grants Skill: Cadigan's Masterwork"
-			},
 			skill=42151,
+			stats={
+			},
 			stringId="AscendancyShadow2Notable4"
 		},
 		[42169]={
@@ -109984,7 +111439,6 @@ return {
 			stringId="armour_and_evasion43"
 		},
 		[42177]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=11153,
@@ -110025,6 +111479,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42205,
+			stats={
+			},
 			stringId="mastery_elemental_6477"
 		},
 		[42226]={
@@ -110362,6 +111818,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42361,
+			stats={
+			},
 			stringId="mastery_chaos49"
 		},
 		[42379]={
@@ -110474,6 +111932,7 @@ return {
 			},
 			group=1986,
 			icon="Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Projectile Proximity Specialisation",
 			nodeOverlay={
@@ -110481,14 +111940,29 @@ return {
 				path="DeadeyeFrameLargeCanAllocate",
 				unalloc="DeadeyeFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=59542,
+					icon="Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.dds",
+					name="Far Shot",
+					stats={
+						[1]="Projectiles deal 0% more Hit damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres"
+					}
+				},
+				[2]={
+					effectId=41875,
+					icon="Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.dds",
+					name="Point Blank",
+					stats={
+						[1]="Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"
+					}
+				}
+			},
 			orbit=5,
 			orbitIndex=24,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Far Shot: Projectiles deal 0% more Hit damage to targets in the first 3.5 metres of their movement, scaling up with distance travelled to reach 20% after 7 metres",
-				[3]="Point Blank: Projectiles deal 20% more Hit damage to targets in the first 3.5 metres of their movement, scaling down with distance travelled to reach 0% after 7 metres"
-			},
 			skill=42416,
+			stats={
+			},
 			stringId="AscendancyRanger1Notable2_Choice"
 		},
 		[42441]={
@@ -110540,9 +112014,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds",
 			name="Attack Speed",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=5,
 			orbitIndex=58,
@@ -110647,6 +112121,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42533,
+			stats={
+			},
 			stringId="mastery_accuracy1"
 		},
 		[42578]={
@@ -110696,6 +112172,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42593,
+			stats={
+			},
 			stringId="mastery_buckler284"
 		},
 		[42596]={
@@ -110710,9 +112188,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Poison Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -110733,6 +112211,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42604,
+			stats={
+			},
 			stringId="mastery_fire_6517"
 		},
 		[42614]={
@@ -110953,6 +112433,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42737,
+			stats={
+			},
 			stringId="mastery_crossbow_6421_"
 		},
 		[42747]={
@@ -110973,6 +112455,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42747,
+			stats={
+			},
 			stringId="jewel_slot1997"
 		},
 		[42750]={
@@ -111060,6 +112544,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42761,
+			stats={
+			},
 			stringId="AscendancyDruid1Start"
 		},
 		[42762]={
@@ -111123,7 +112609,7 @@ return {
 			orbitIndex=2,
 			skill=42781,
 			stats={
-				[1]="15% chance to Pierce an Enemy",
+				[1]="+15% Surpassing chance to Pierce a target",
 				[2]="15% increased Projectile Damage"
 			},
 			stringId="projectiles23"
@@ -111157,6 +112643,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42802,
+			stats={
+			},
 			stringId="mastery_critical_6408"
 		},
 		[42805]={
@@ -111279,14 +112767,6 @@ return {
 			isSwitchable=true,
 			name="Attack Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/damage.dds",
-					id=39694,
-					name="Attack Damage",
-					stats={
-						[1]="10% increased Attack Damage"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.dds",
 					id=32558,
@@ -111366,6 +112846,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=42961,
+			stats={
+			},
 			stringId="jewel_slot1985"
 		},
 		[42974]={
@@ -111813,6 +113295,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=43142,
+			stats={
+			},
 			stringId="mastery_critical_6415"
 		},
 		[43147]={
@@ -111936,14 +113420,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
 					id=33916,
-					name="Ailment Chance",
-					stats={
-						[1]="10% increased chance to inflict Ailments"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
-					id=61011,
 					name="Ailment Chance",
 					stats={
 						[1]="10% increased chance to inflict Ailments"
@@ -112105,6 +113581,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=43283,
+			stats={
+			},
 			stringId="mastery_minion_offence_6617"
 		},
 		[43303]={
@@ -112245,15 +113723,6 @@ return {
 						[1]="Hits Break 30% increased Armour on targets with Ailments",
 						[2]="15% increased chance to inflict Ailments"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.dds",
-					id=44215,
-					name="Exposed Wounds",
-					stats={
-						[1]="Hits Break 30% increased Armour on targets with Ailments",
-						[2]="15% increased chance to inflict Ailments"
-					}
 				}
 			},
 			orbit=4,
@@ -112332,9 +113801,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Damage against Unique Targets",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=4,
 			orbitIndex=2,
@@ -112379,7 +113848,7 @@ return {
 					orbit=0
 				}
 			},
-			flavourText="\"Wipe the tears from your face, dear Navira. I did not deceive you. I meant every word. I will forever cherish you, my beloved. Know that I did it all for you... for our future!\"\n\nKelari pleaded with the Tale-woman.",
+			flavourText="\"Wipe the tears from your face, dear Navira. I did not deceive you. I meant every word. I will forever cherish you, my beloved. Know that I did it all for you... for our future!\" \n\nKelari pleaded with the Tale-woman.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.dds",
 			isNotable=true,
@@ -112516,6 +113985,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=43471,
+			stats={
+			},
 			stringId="mastery_fire_6514"
 		},
 		[43486]={
@@ -112606,9 +114077,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Hazard Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -112701,14 +114172,6 @@ return {
 					stats={
 						[1]="10% increased Melee Damage"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=37352,
-					name="Projectile Damage",
-					stats={
-						[1]="10% increased Projectile Damage"
-					}
 				}
 			},
 			orbit=4,
@@ -112734,6 +114197,8 @@ return {
 			orbit=1,
 			orbitIndex=9,
 			skill=43579,
+			stats={
+			},
 			stringId="mastery_mana_6599"
 		},
 		[43584]={
@@ -112809,6 +114274,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=43601,
+			stats={
+			},
 			stringId="mastery_bleed27"
 		},
 		[43633]={
@@ -112851,6 +114318,8 @@ return {
 			orbit=2,
 			orbitIndex=17,
 			skill=43647,
+			stats={
+			},
 			stringId="mastery_minionoffence188"
 		},
 		[43650]={
@@ -113190,6 +114659,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=43818,
+			stats={
+			},
 			stringId="mastery_life147"
 		},
 		[43829]={
@@ -113649,6 +115120,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44074,
+			stats={
+			},
 			stringId="mastery_mana6175"
 		},
 		[44082]={
@@ -113743,6 +115216,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44179,
+			stats={
+			},
 			stringId="mastery_cold60"
 		},
 		[44188]={
@@ -113842,14 +115317,6 @@ return {
 			isSwitchable=true,
 			name="Critical Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance.dds",
-					id=56040,
-					name="Critical Damage",
-					stats={
-						[1]="15% increased Critical Damage Bonus"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance.dds",
 					id=40364,
@@ -113922,6 +115389,7 @@ return {
 			stringId="marks30"
 		},
 		[44293]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern",
 			connections={
 			},
 			group=866,
@@ -113957,6 +115425,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44298,
+			stats={
+			},
 			stringId="mastery_elemental93"
 		},
 		[44299]={
@@ -114033,6 +115503,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=44316,
+			stats={
+			},
 			stringId="mastery_life146"
 		},
 		[44322]={
@@ -114225,6 +115697,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44359,
+			stats={
+			},
 			stringId="mastery_energy_shield_6487"
 		},
 		[44360]={
@@ -114406,6 +115880,8 @@ return {
 			orbit=2,
 			orbitIndex=1,
 			skill=44423,
+			stats={
+			},
 			stringId="mastery_attack276_"
 		},
 		[44424]={
@@ -114776,6 +116252,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44540,
+			stats={
+			},
 			stringId="mastery_trap239"
 		},
 		[44553]={
@@ -114919,16 +116397,6 @@ return {
 						[2]="10% increased Damage if you've Killed Recently",
 						[3]="+5 to Strength and Dexterity"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/newnewattackspeed.dds",
-					id=55544,
-					name="Remorseless",
-					stats={
-						[1]="15% increased Projectile Damage",
-						[2]="30% increased Stun Buildup against enemies within 2 metres",
-						[3]="+5 to Strength and Dexterity"
-					}
 				}
 			},
 			orbit=5,
@@ -114952,6 +116420,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44608,
+			stats={
+			},
 			stringId="mastery_critical_6413"
 		},
 		[44612]={
@@ -114965,6 +116435,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44612,
+			stats={
+			},
 			stringId="mastery_spell_suppression_6714"
 		},
 		[44628]={
@@ -115055,18 +116527,22 @@ return {
 					orbit=0
 				},
 				[3]={
-					id=11495,
+					id=50198,
 					orbit=0
 				},
 				[4]={
-					id=9994,
+					id=11495,
 					orbit=0
 				},
 				[5]={
-					id=74,
+					id=9994,
 					orbit=0
 				},
 				[6]={
+					id=74,
+					orbit=0
+				},
+				[7]={
 					id=52980,
 					orbit=0
 				}
@@ -115077,6 +116553,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44683,
+			stats={
+			},
 			stringId="six704"
 		},
 		[44684]={
@@ -115108,6 +116586,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44685,
+			stats={
+			},
 			stringId="mastery_cold_6391"
 		},
 		[44690]={
@@ -115417,15 +116897,6 @@ return {
 						[2]="10% increased Cost Efficiency of Attacks",
 						[3]="20% increased Evasion Rating if you have Hit an Enemy Recently"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=35307,
-					name="Feel no Pain",
-					stats={
-						[1]="20% increased Stun Threshold",
-						[2]="20% increased Armour and Evasion Rating"
-					}
 				}
 			},
 			orbit=2,
@@ -115478,6 +116949,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44850,
+			stats={
+			},
 			stringId="mastery_recovery_6673"
 		},
 		[44871]={
@@ -115570,6 +117043,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44875,
+			stats={
+			},
 			stringId="mastery_evasion_6508"
 		},
 		[44891]={
@@ -115714,6 +117189,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=44948,
+			stats={
+			},
 			stringId="mastery_mana160"
 		},
 		[44951]={
@@ -115876,6 +117353,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=45019,
+			stats={
+			},
 			stringId="mastery_mana167"
 		},
 		[45037]={
@@ -116094,6 +117573,8 @@ return {
 			orbit=5,
 			orbitIndex=0,
 			skill=45196,
+			stats={
+			},
 			stringId="jewel_slot1990"
 		},
 		[45202]={
@@ -116670,9 +118151,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.dds",
 			name="Armour and Evasion",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -116751,13 +118232,15 @@ return {
 			isAscendancyStart=true,
 			name="Infiltrator",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=6,
 			orbitIndex=9,
 			skill=45406,
+			stats={
+			},
 			stringId="AscendancyShadow2Start"
 		},
 		[45422]={
@@ -116988,6 +118471,8 @@ return {
 			orbit=7,
 			orbitIndex=5,
 			skill=45576,
+			stats={
+			},
 			stringId="mastery_projectile_6647"
 		},
 		[45585]={
@@ -117068,7 +118553,7 @@ return {
 					orbit=-9
 				}
 			},
-			flavourText="\"Kelari, you deceiver! I fell for your words, but no longer. Your sentence is a fate too good for you! I would give anything to bring back those who fell to your lies. Instead... I mourn my choices.\"\n\nNavira lambasted Kelari a final time.",
+			flavourText="\"Kelari, you deceiver! I fell for your words, but no longer. Your sentence is a fate too good for you! I would give anything to bring back those who fell to your lies. Instead... I mourn my choices.\" \n\nNavira lambasted Kelari a final time.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.dds",
 			isNotable=true,
@@ -117249,7 +118734,6 @@ return {
 			stringId="elemental29"
 		},
 		[45713]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern",
 			connections={
 				[1]={
 					id=38415,
@@ -117875,6 +119359,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46051,
+			stats={
+			},
 			stringId="mastery_thorns309"
 		},
 		[46060]={
@@ -118374,6 +119860,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46343,
+			stats={
+			},
 			stringId="mastery_two_hand_6774"
 		},
 		[46358]={
@@ -118513,6 +120001,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46385,
+			stats={
+			},
 			stringId="mastery_impale1"
 		},
 		[46386]={
@@ -118592,6 +120082,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46421,
+			stats={
+			},
 			stringId="mastery_aura_6309"
 		},
 		[46431]={
@@ -118643,6 +120135,7 @@ return {
 			stringId="shadow_impale18"
 		},
 		[46444]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
@@ -118653,9 +120146,9 @@ return {
 			isNotable=true,
 			name="Weapon Mastery: Determination",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -118865,6 +120358,8 @@ return {
 			orbit=2,
 			orbitIndex=6,
 			skill=46561,
+			stats={
+			},
 			stringId="mastery_recovery_6676_"
 		},
 		[46565]={
@@ -119087,6 +120582,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46665,
+			stats={
+			},
 			stringId="mastery_life145"
 		},
 		[46671]={
@@ -119304,6 +120801,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46761,
+			stats={
+			},
 			stringId="mastery_flask126"
 		},
 		[46782]={
@@ -119441,6 +120940,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=46882,
+			stats={
+			},
 			stringId="jewel_slot1970"
 		},
 		[46887]={
@@ -119576,6 +121077,8 @@ return {
 			orbit=9,
 			orbitIndex=48,
 			skill=46990,
+			stats={
+			},
 			stringId="AscendancyRanger1Start"
 		},
 		[47006]={
@@ -119628,6 +121131,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47055,
+			stats={
+			},
 			stringId="jewel_slot1999"
 		},
 		[47080]={
@@ -119708,14 +121213,6 @@ return {
 					name="Stun Threshold",
 					stats={
 						[1]="12% increased Stun Threshold"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=29629,
-					name="Armour and Evasion",
-					stats={
-						[1]="12% increased Armour and Evasion Rating"
 					}
 				}
 			},
@@ -119843,6 +121340,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47173,
+			stats={
+			},
 			stringId="mastery_warcry_6792"
 		},
 		[47175]={
@@ -119852,22 +121351,34 @@ return {
 			},
 			connections={
 				[1]={
-					id=5852,
+					id=16732,
 					orbit=0
 				},
 				[2]={
-					id=33812,
+					id=51916,
 					orbit=0
 				},
 				[3]={
-					id=32534,
+					id=54579,
 					orbit=0
 				},
 				[4]={
-					id=3936,
+					id=5852,
 					orbit=0
 				},
 				[5]={
+					id=33812,
+					orbit=0
+				},
+				[6]={
+					id=32534,
+					orbit=0
+				},
+				[7]={
+					id=3936,
+					orbit=0
+				},
+				[8]={
 					id=38646,
 					orbit=0
 				}
@@ -119878,6 +121389,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47175,
+			stats={
+			},
 			stringId="marauder594"
 		},
 		[47177]={
@@ -119991,6 +121504,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47212,
+			stats={
+			},
 			stringId="mastery_bow33"
 		},
 		[47235]={
@@ -120046,6 +121561,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47242,
+			stats={
+			},
 			stringId="mastery_miniondefence179"
 		},
 		[47252]={
@@ -120516,6 +122033,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47469,
+			stats={
+			},
 			stringId="mastery_fire_6513"
 		},
 		[47490]={
@@ -120575,6 +122094,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47517,
+			stats={
+			},
 			stringId="mastery_armour_6284"
 		},
 		[47555]={
@@ -120700,6 +122221,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=47606,
+			stats={
+			},
 			stringId="mastery_rage_6668"
 		},
 		[47614]={
@@ -121332,6 +122855,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48007,
+			stats={
+			},
 			stringId="mastery_mana165"
 		},
 		[48014]={
@@ -121646,16 +123171,6 @@ return {
 			isSwitchable=true,
 			name="Step Like Mist",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds",
-					id=20125,
-					name="Step Like Mist",
-					stats={
-						[1]="4% increased Movement Speed",
-						[2]="15% increased Mana Regeneration Rate",
-						[3]="+5 to Dexterity and Intelligence"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds",
 					id=3448,
@@ -121752,6 +123267,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48267,
+			stats={
+			},
 			stringId="mastery_fire117"
 		},
 		[48290]={
@@ -121773,6 +123290,8 @@ return {
 			orbit=2,
 			orbitIndex=15,
 			skill=48290,
+			stats={
+			},
 			stringId="mastery_miniondefence180"
 		},
 		[48294]={
@@ -122018,6 +123537,8 @@ return {
 			orbit=2,
 			orbitIndex=18,
 			skill=48505,
+			stats={
+			},
 			stringId="mastery_life142"
 		},
 		[48508]={
@@ -122031,6 +123552,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48508,
+			stats={
+			},
 			stringId="mastery_totem233"
 		},
 		[48524]={
@@ -122153,9 +123676,12 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48544,
+			stats={
+			},
 			stringId="mastery_attack278"
 		},
 		[48549]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern",
 			connectionArt="CharacterPlanned",
 			connections={
 			},
@@ -122163,11 +123689,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/elementaldamage.dds",
 			isNotable=true,
 			name="Aspect of the Sisters",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=48549,
@@ -122426,14 +123947,6 @@ return {
 					stats={
 						[1]="8% increased Attack Damage"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=50709,
-					name="Projectile Damage",
-					stats={
-						[1]="8% increased Projectile Damage"
-					}
 				}
 			},
 			orbit=5,
@@ -122684,6 +124197,7 @@ return {
 			stringId="shapeshifting37"
 		},
 		[48658]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern",
 			connections={
 			},
 			group=1359,
@@ -122716,6 +124230,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48660,
+			stats={
+			},
 			stringId="mastery_elemental96"
 		},
 		[48670]={
@@ -122845,6 +124361,8 @@ return {
 			orbit=7,
 			orbitIndex=16,
 			skill=48717,
+			stats={
+			},
 			stringId="mastery_armour6"
 		},
 		[48734]={
@@ -122949,6 +124467,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48761,
+			stats={
+			},
 			stringId="oracle_thorns_mastery1___",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -122967,6 +124487,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48768,
+			stats={
+			},
 			stringId="jewel_slot1967"
 		},
 		[48773]={
@@ -123221,6 +124743,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=48859,
+			stats={
+			},
 			stringId="mastery_mana171"
 		},
 		[48889]={
@@ -123507,22 +125031,25 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49111,
+			stats={
+			},
 			stringId="mastery_attack_6300"
 		},
 		[49122]={
+			applyToArmour=true,
 			ascendancyName="Master at Arms",
 			connections={
 			},
-			flavourText="Expertise does not come from firing the weapon,\nbut from what you do after you fire.",
+			flavourText="Expertise does not come from firing the weapon, \nbut from what you do after you fire.",
 			group=1249,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCrossbow.dds",
 			isFreeAllocate=true,
 			isNotable=true,
 			name="Weapon Mastery: Pinpoint",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=0,
@@ -123589,9 +125116,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.dds",
 			name="Critical Hits against Unique Targets",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="AssassinFrameSmallAllocated",
+				path="AssassinFrameSmallCanAllocate",
+				unalloc="AssassinFrameSmallNormal"
 			},
 			orbit=6,
 			orbitIndex=4,
@@ -123760,15 +125287,6 @@ return {
 			isSwitchable=true,
 			name="Flow Like Water",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
-					id=39650,
-					name="Flow Like Water",
-					stats={
-						[1]="8% increased Skill Speed",
-						[2]="+5 to Dexterity and Intelligence"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/Harrier.dds",
 					id=30276,
@@ -123886,6 +125404,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49259,
+			stats={
+			},
 			stringId="mastery_warcry_6794"
 		},
 		[49280]={
@@ -124130,6 +125650,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49376,
+			stats={
+			},
 			stringId="mastery_stealth9_"
 		},
 		[49379]={
@@ -124216,6 +125738,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49391,
+			stats={
+			},
 			stringId="mastery_block31"
 		},
 		[49394]={
@@ -124635,6 +126159,7 @@ return {
 			stringId="sentinels4"
 		},
 		[49618]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReadyStancePattern",
 			connections={
 				[1]={
 					id=55348,
@@ -124669,6 +126194,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49633,
+			stats={
+			},
 			stringId="mastery_energy_shield_6483"
 		},
 		[49642]={
@@ -124981,6 +126508,7 @@ return {
 			}
 		},
 		[49770]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern",
 			connections={
 			},
 			group=954,
@@ -125062,11 +126590,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/DexterityStealthNotable.dds",
 			isNotable=true,
 			name="Commandments of Silence",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=49819,
@@ -125096,6 +126619,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=49820,
+			stats={
+			},
 			stringId="mastery_attack14"
 		},
 		[49830]={
@@ -125134,9 +126659,9 @@ return {
 			isMultipleChoiceOption=true,
 			name="Karui Artefacts",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -125160,9 +126685,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Runic Ward",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=7,
 			orbitIndex=8,
@@ -125454,15 +126979,15 @@ return {
 					orbit=0
 				}
 			},
-			flavourText="Even mundane objects are lethal in your hands.\nMaster a weapon, and you're unstoppable.",
+			flavourText="Even mundane objects are lethal in your hands. \nMaster a weapon, and you're unstoppable.",
 			group=1239,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterMandatory.dds",
 			isNotable=true,
 			name="Manifold Master",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=8,
@@ -125725,6 +127250,8 @@ return {
 			orbit=3,
 			orbitIndex=8,
 			skill=50146,
+			stats={
+			},
 			stringId="mastery_buckler281"
 		},
 		[50150]={
@@ -125757,6 +127284,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50177,
+			stats={
+			},
 			stringId="mastery_cold_6393"
 		},
 		[50184]={
@@ -126003,6 +127532,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50290,
+			stats={
+			},
 			stringId="mastery_impale4_"
 		},
 		[50302]={
@@ -126136,6 +127667,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50383,
+			stats={
+			},
 			stringId="mastery_infusion295_"
 		},
 		[50392]={
@@ -126171,6 +127704,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50403,
+			stats={
+			},
 			stringId="mastery_cold6170_"
 		},
 		[50420]={
@@ -126299,22 +127834,26 @@ return {
 					orbit=0
 				},
 				[3]={
-					id=41736,
+					id=24665,
 					orbit=0
 				},
 				[4]={
-					id=63493,
+					id=41736,
 					orbit=0
 				},
 				[5]={
-					id=36365,
+					id=63493,
 					orbit=0
 				},
 				[6]={
-					id=13828,
+					id=36365,
 					orbit=0
 				},
 				[7]={
+					id=13828,
+					orbit=0
+				},
+				[8]={
 					id=56651,
 					orbit=0
 				}
@@ -126325,6 +127864,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50459,
+			stats={
+			},
 			stringId="ranger596"
 		},
 		[50469]={
@@ -126525,6 +128066,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50540,
+			stats={
+			},
 			stringId="mastery_curse69"
 		},
 		[50558]={
@@ -126684,15 +128227,6 @@ return {
 						[1]="40% increased Flask Life Recovery rate",
 						[2]="Regenerate 0.75% of maximum Life per second"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.dds",
-					id=17133,
-					name="Hard to Kill",
-					stats={
-						[1]="40% increased Flask Life Recovery rate",
-						[2]="Regenerate 0.75% of maximum Life per second"
-					}
 				}
 			},
 			orbit=3,
@@ -126715,6 +128249,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50616,
+			stats={
+			},
 			stringId="mastery_attack1"
 		},
 		[50626]={
@@ -126948,6 +128484,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50757,
+			stats={
+			},
 			stringId="mastery_evasion108"
 		},
 		[50767]={
@@ -126961,6 +128499,8 @@ return {
 			orbit=2,
 			orbitIndex=0,
 			skill=50767,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6685"
 		},
 		[50795]={
@@ -127109,6 +128649,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50864,
+			stats={
+			},
 			stringId="jewel_slot2008"
 		},
 		[50877]={
@@ -127122,6 +128664,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50877,
+			stats={
+			},
 			stringId="mastery_attack_area3_"
 		},
 		[50881]={
@@ -127196,6 +128740,7 @@ return {
 			}
 		},
 		[50912]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=1461,
@@ -127227,22 +128772,26 @@ return {
 					orbit=0
 				},
 				[2]={
-					id=36252,
+					id=10889,
 					orbit=0
 				},
 				[3]={
-					id=7120,
+					id=36252,
 					orbit=0
 				},
 				[4]={
-					id=55536,
+					id=7120,
 					orbit=0
 				},
 				[5]={
-					id=59915,
+					id=55536,
 					orbit=0
 				},
 				[6]={
+					id=59915,
+					orbit=0
+				},
+				[7]={
 					id=62386,
 					orbit=0
 				}
@@ -127253,6 +128802,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=50986,
+			stats={
+			},
 			stringId="duelist597"
 		},
 		[51006]={
@@ -127486,6 +129037,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=15373,
 					name="Minion Reservation Efficiency",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="6% increased Reservation Efficiency of Minion Skills"
 					}
@@ -127639,6 +129195,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=51210,
+			stats={
+			},
 			stringId="mastery_caster_6125"
 		},
 		[51213]={
@@ -127967,6 +129525,8 @@ return {
 			orbit=5,
 			orbitIndex=39,
 			skill=51396,
+			stats={
+			},
 			stringId="jewel_slot1998"
 		},
 		[51416]={
@@ -128041,6 +129601,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=51454,
+			stats={
+			},
 			stringId="oracle_life_corruption_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -128100,6 +129662,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=51485,
+			stats={
+			},
 			stringId="mastery_shapeshifting_6684"
 		},
 		[51509]={
@@ -128454,6 +130018,8 @@ return {
 			orbit=2,
 			orbitIndex=1,
 			skill=51708,
+			stats={
+			},
 			stringId="mastery_evasion_6509"
 		},
 		[51718]={
@@ -128506,7 +130072,7 @@ return {
 			orbitIndex=9,
 			skill=51728,
 			stats={
-				[1]="15% chance to Pierce an Enemy"
+				[1]="+15% Surpassing chance to Pierce a target"
 			},
 			stringId="ranged45"
 		},
@@ -128759,6 +130325,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=51812,
+			stats={
+			},
 			stringId="mastery_attack_6302"
 		},
 		[51820]={
@@ -128936,11 +130504,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/ChaosDamagenode.dds",
 			isNotable=true,
 			name="Path of the Renegade",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=3,
 			orbitIndex=10,
 			skill=51850,
@@ -129241,6 +130804,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=51974,
+			stats={
+			},
 			stringId="mastery_fortify7"
 		},
 		[51999]={
@@ -129271,9 +130836,9 @@ return {
 			isNotable=true,
 			name="Leave No Trace",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=5,
 			orbitIndex=48,
@@ -129295,6 +130860,8 @@ return {
 			orbit=2,
 			orbitIndex=18,
 			skill=52003,
+			stats={
+			},
 			stringId="mastery_cold_6394"
 		},
 		[52006]={
@@ -129310,9 +130877,9 @@ return {
 			isNotable=true,
 			name="Esteemed Mentor",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=21,
@@ -129351,6 +130918,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52038,
+			stats={
+			},
 			stringId="mastery_aura_6313"
 		},
 		[52053]={
@@ -129390,6 +130959,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52060,
+			stats={
+			},
 			stringId="mastery_energy_shield_6493"
 		},
 		[52068]={
@@ -129473,21 +131044,42 @@ return {
 			},
 			group=939,
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMultichoice.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Lead the Crusade",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=48839,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMoreDamageSingleEnemy.dds",
+					name="Crusade of Justice",
+					stats={
+						[1]="Skills which require Glory generate 3 Glory every 2 seconds",
+						[2]="15% more Damage while a single Rare or Unique enemy is in your Presence",
+						[3]="15% less Damage taken while Surrounded"
+					}
+				},
+				[2]={
+					effectId=996,
+					icon="Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeLessDamageSingleEnemy.dds",
+					name="Crusade of Faith",
+					stats={
+						[1]="Skills which require Glory generate 3 Glory every 2 seconds",
+						[2]="15% more Damage while Surrounded",
+						[3]="15% less Damage taken while a single Rare or Unique enemy is in your Presence"
+					}
+				}
 			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Crusade of Justice: 15% more Damage while a single Rare or Unique enemy is in your Presence, 15% less Damage taken while Surrounded",
-				[3]="Crusade of Faith: 15% more Damage while Surrounded, 15% less Damage taken while a single Rare or Unique enemy is in your Presence"
-			},
 			skill=52121,
+			stats={
+				[1]="Skills which require Glory generate 3 Glory every 2 seconds"
+			},
 			stringId="AscendancyDuelist2Notable9"
 		},
 		[52125]={
@@ -129658,6 +131250,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52220,
+			stats={
+			},
 			stringId="mastery_physical194"
 		},
 		[52229]={
@@ -129911,6 +131505,7 @@ return {
 			stringId="axe12"
 		},
 		[52308]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReadyStancePattern",
 			connections={
 			},
 			group=978,
@@ -130144,6 +131739,7 @@ return {
 			},
 			group=2008,
 			icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaFlameSelector.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Lucid Dreaming",
 			nodeOverlay={
@@ -130151,15 +131747,45 @@ return {
 				path="Acolyte of ChayulaFrameLargeCanAllocate",
 				unalloc="Acolyte of ChayulaFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=664,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaBreachFlameDoubles.dds",
+					name="Choice of Power",
+					stats={
+						[1]="Remnants you create have 50% increased effect",
+						[2]="Remnants can be collected from 50% further away",
+						[3]="All Flames of Chayula that you manifest are Purple"
+					}
+				},
+				[2]={
+					effectId=26283,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageBlue.dds",
+					name="Choice of Mana",
+					stats={
+						[1]="Remnants you create have 50% increased effect",
+						[2]="Remnants can be collected from 50% further away",
+						[3]="All Flames of Chayula that you manifest are Blue"
+					}
+				},
+				[3]={
+					effectId=56331,
+					icon="Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageRed.dds",
+					name="Choice of Life",
+					stats={
+						[1]="Remnants you create have 50% increased effect",
+						[2]="Remnants can be collected from 50% further away",
+						[3]="All Flames of Chayula that you manifest are Red"
+					}
+				}
+			},
 			orbit=5,
 			orbitIndex=28,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Choice of Power: All Flames of Chayula that you manifest are Purple",
-				[3]="Choice of Mana: All Flames of Chayula that you manifest are Blue",
-				[4]="Choice of Life: All Flames of Chayula that you manifest are Red"
-			},
 			skill=52395,
+			stats={
+				[1]="Remnants you create have 50% increased effect",
+				[2]="Remnants can be collected from 50% further away"
+			},
 			stringId="AscendancyMonk3Notable6_Choice"
 		},
 		[52403]={
@@ -130264,14 +131890,6 @@ return {
 					stats={
 						[1]="3% increased Attack Speed"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/attackspeed.dds",
-					id=28896,
-					name="Attack Speed",
-					stats={
-						[1]="3% increased Attack Speed"
-					}
 				}
 			},
 			orbit=2,
@@ -130293,6 +131911,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52445,
+			stats={
+			},
 			stringId="mastery_evasion_and_energy_shield_6498"
 		},
 		[52448]={
@@ -130332,9 +131952,9 @@ return {
 			isNotable=true,
 			name="Forged in Pain",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=18,
@@ -130342,7 +131962,12 @@ return {
 			stats={
 				[1]="Molten Eruptions grant Redblade-Forged on Hit"
 			},
-			stringId="AscendancyDuelist1Style2Choice1Notable1"
+			stringId="AscendancyDuelist1Style2Choice1Notable1",
+			unlockConstraint={
+				nodes={
+					[1]=19007
+				}
+			}
 		},
 		[52454]={
 			connections={
@@ -130373,6 +131998,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52462,
+			stats={
+			},
 			stringId="mastery_armour5_"
 		},
 		[52464]={
@@ -130539,6 +132166,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52592,
+			stats={
+			},
 			stringId="mastery_plant_6797"
 		},
 		[52615]={
@@ -131022,6 +132651,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=52875,
+			stats={
+			},
 			stringId="mastery_attack21"
 		},
 		[52880]={
@@ -131151,15 +132782,6 @@ return {
 			isSwitchable=true,
 			name="Evasion and Energy Shield",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=29760,
-					name="Evasion and Energy Shield",
-					stats={
-						[1]="+8 to Evasion Rating",
-						[2]="+5 to maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=23890,
@@ -131369,14 +132991,6 @@ return {
 			isSwitchable=true,
 			name="Freeze Buildup",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/colddamage.dds",
-					id=10097,
-					name="Freeze Buildup",
-					stats={
-						[1]="15% increased Freeze Buildup"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNode.dds",
 					id=18789,
@@ -131504,6 +133118,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=53188,
+			stats={
+			},
 			stringId="mastery_mana158"
 		},
 		[53194]={
@@ -131575,6 +133191,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=53216,
+			stats={
+			},
 			stringId="mastery_warcry252_"
 		},
 		[53237]={
@@ -132234,6 +133852,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=53533,
+			stats={
+			},
 			stringId="mastery_plant_6802"
 		},
 		[53539]={
@@ -132522,6 +134142,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=53696,
+			stats={
+			},
 			stringId="mastery_attack10_"
 		},
 		[53697]={
@@ -132736,6 +134358,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=53779,
+			stats={
+			},
 			stringId="jewel_slot2002_"
 		},
 		[53785]={
@@ -132845,6 +134469,7 @@ return {
 			stringId="block14"
 		},
 		[53835]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern",
 			connections={
 				[1]={
 					id=48549,
@@ -133355,6 +134980,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54100,
+			stats={
+			},
 			stringId="mastery_chaos_resistance_6371"
 		},
 		[54127]={
@@ -133371,6 +134998,8 @@ return {
 			orbit=4,
 			orbitIndex=23,
 			skill=54127,
+			stats={
+			},
 			stringId="jewel_slot1975"
 		},
 		[54138]={
@@ -133499,6 +135128,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54198,
+			stats={
+			},
 			stringId="mastery_companion294"
 		},
 		[54200]={
@@ -133632,6 +135263,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54258,
+			stats={
+			},
 			stringId="jewel_slot1988"
 		},
 		[54282]={
@@ -133817,6 +135450,8 @@ return {
 			orbit=2,
 			orbitIndex=3,
 			skill=54340,
+			stats={
+			},
 			stringId="mastery_armour10"
 		},
 		[54351]={
@@ -133867,6 +135502,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54380,
+			stats={
+			},
 			stringId="oracle_poison_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -133886,6 +135523,8 @@ return {
 			orbit=3,
 			orbitIndex=10,
 			skill=54413,
+			stats={
+			},
 			stringId="mastery_evasion114"
 		},
 		[54416]={
@@ -134035,6 +135674,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54447,
+			stats={
+			},
 			stringId="witch595"
 		},
 		[54453]={
@@ -134232,6 +135873,7 @@ return {
 			stringId="azmerianimals46"
 		},
 		[54603]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=33438,
@@ -134460,6 +136102,8 @@ return {
 			orbit=1,
 			orbitIndex=10,
 			skill=54783,
+			stats={
+			},
 			stringId="mastery_energy_shield_6485"
 		},
 		[54785]={
@@ -134658,6 +136302,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54849,
+			stats={
+			},
 			stringId="mastery_minionoffence185"
 		},
 		[54868]={
@@ -134726,6 +136372,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=54887,
+			stats={
+			},
 			stringId="mastery_projectile203"
 		},
 		[54892]={
@@ -135007,9 +136655,9 @@ return {
 			isNotable=true,
 			name="One with Winter",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=3,
@@ -135017,7 +136665,12 @@ return {
 			stats={
 				[1]="Freeze you inflict can be Consumed +1 times before being removed"
 			},
-			stringId="AscendancyDuelist1Style2Choice2Notable3"
+			stringId="AscendancyDuelist1Style2Choice2Notable3",
+			unlockConstraint={
+				nodes={
+					[1]=19993
+				}
+			}
 		},
 		[54990]={
 			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern",
@@ -135096,6 +136749,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=55011,
+			stats={
+			},
 			stringId="mastery_caster_6355"
 		},
 		[55033]={
@@ -135210,7 +136865,7 @@ return {
 			},
 			skill=55060,
 			stats={
-				[1]="30% chance to Pierce an Enemy",
+				[1]="+30% Surpassing chance to Pierce a target",
 				[2]="Projectiles have 10% chance to Chain an additional time from terrain"
 			},
 			stringId="ranged39"
@@ -135264,14 +136919,6 @@ return {
 			isSwitchable=true,
 			name="Critical Damage",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/criticalstrikechance2.dds",
-					id=28840,
-					name="Critical Damage",
-					stats={
-						[1]="15% increased Critical Damage Bonus"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.dds",
 					id=33738,
@@ -135460,6 +137107,8 @@ return {
 			orbit=3,
 			orbitIndex=1,
 			skill=55152,
+			stats={
+			},
 			stringId="mastery_totem231"
 		},
 		[55180]={
@@ -135516,6 +137165,8 @@ return {
 			orbit=4,
 			orbitIndex=51,
 			skill=55190,
+			stats={
+			},
 			stringId="jewel_slot1971"
 		},
 		[55193]={
@@ -135634,6 +137285,8 @@ return {
 			orbit=1,
 			orbitIndex=4,
 			skill=55235,
+			stats={
+			},
 			stringId="mastery_mark_6606"
 		},
 		[55241]={
@@ -135901,6 +137554,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=55348,
+			stats={
+			},
 			stringId="mastery_dualwield90"
 		},
 		[55349]={
@@ -135918,6 +137573,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=55349,
+			stats={
+			},
 			stringId="mastery_stealth2"
 		},
 		[55375]={
@@ -136260,11 +137917,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/ReadyStanceNotable.dds",
 			isNotable=true,
 			name="Master of the Arena",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=55483,
@@ -136290,6 +137942,8 @@ return {
 			orbit=1,
 			orbitIndex=7,
 			skill=55491,
+			stats={
+			},
 			stringId="mastery_reservation209"
 		},
 		[55507]={
@@ -136342,6 +137996,8 @@ return {
 			orbit=9,
 			orbitIndex=72,
 			skill=55536,
+			stats={
+			},
 			stringId="AscendancyMercenary3Start"
 		},
 		[55554]={
@@ -136984,6 +138640,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=55843,
+			stats={
+			},
 			stringId="mastery_armour_and_energy_shield_6275"
 		},
 		[55846]={
@@ -137081,9 +138739,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Armour and Evasion",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -137406,6 +139064,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56023,
+			stats={
+			},
 			stringId="mastery_projectile202"
 		},
 		[56045]={
@@ -137575,9 +139235,9 @@ return {
 			isNotable=true,
 			name="Warband: Fighting",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=1,
 			orbitIndex=3,
@@ -137872,6 +139532,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56320,
+			stats={
+			},
 			stringId="oracle_iron_blood_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -138116,9 +139778,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Hazard Damage",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -138192,6 +139854,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56472,
+			stats={
+			},
 			stringId="mastery_projectile_6652"
 		},
 		[56488]={
@@ -138239,6 +139903,7 @@ return {
 			stringId="AscendancyHuntress2Notable8"
 		},
 		[56493]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 			},
 			group=1527,
@@ -138334,6 +139999,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56571,
+			stats={
+			},
 			stringId="mastery_plant_6800"
 		},
 		[56595]={
@@ -138347,6 +140014,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56595,
+			stats={
+			},
 			stringId="mastery_attack17"
 		},
 		[56599]={
@@ -138364,6 +140033,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56599,
+			stats={
+			},
 			stringId="mastery_buckler285"
 		},
 		[56605]={
@@ -138584,6 +140255,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56701,
+			stats={
+			},
 			stringId="mastery_companion295"
 		},
 		[56703]={
@@ -139086,16 +140759,6 @@ return {
 						[2]="10% increased Block chance",
 						[3]="+5 to Strength and Dexterity"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/Meleerange.dds",
-					id=33358,
-					name="Battle-hardened",
-					stats={
-						[1]="Hits against you have 20% reduced Critical Damage Bonus",
-						[2]="20% increased Armour and Evasion Rating",
-						[3]="+5 to Strength and Dexterity"
-					}
 				}
 			},
 			orbit=5,
@@ -139137,6 +140800,8 @@ return {
 			orbit=2,
 			orbitIndex=3,
 			skill=56926,
+			stats={
+			},
 			stringId="mastery_minion_defence_6611"
 		},
 		[56928]={
@@ -139194,6 +140859,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=56934,
+			stats={
+			},
 			stringId="mastery_fire_6522"
 		},
 		[56935]={
@@ -139429,6 +141096,7 @@ return {
 			stringId="two_handed12"
 		},
 		[56999]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern",
 			connections={
 			},
 			group=1300,
@@ -139487,22 +141155,49 @@ return {
 			flavourText="The first lesson of the arena? Stay alive.\nNone can slay you if they cannot hit you.",
 			group=1154,
 			icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDefence.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Defensive Styles",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
+			},
+			options={
+				[1]={
+					effectId=60964,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBlackguard2.dds",
+					name="Restraint",
+					stats={
+						[1]="Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose",
+						[2]="that much Life over 4 seconds",
+						[3]="30% less effects of Rage"
+					}
+				},
+				[2]={
+					effectId=14514,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsArena1.dds",
+					name="Abundance",
+					stats={
+						[1]="Life Leech can Overflow maximum Life",
+						[2]="80% less amount of Life Leeched while on Full Life"
+					}
+				},
+				[3]={
+					effectId=25284,
+					icon="Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSlums1.dds",
+					name="Bait and Switch",
+					stats={
+						[1]="Deflect Hits you take if you haven't Deflected Recently",
+						[2]="Deflecting grants a Frenzy Charge if you haven't Deflected Recently"
+					}
+				}
 			},
 			orbit=7,
 			orbitIndex=3,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Restraint: Prevent 0.5% of Life Loss from Hits per Rage, up to a maximum of 50%, then lose\nthat much Life over 4 seconds, 30% less effects of Rage",
-				[3]="Abundance: Life Leech can Overflow maximum Life, 80% less amount of Life Leeched while on Full Life",
-				[4]="Bait and Switch: Deflect Hits you take if you haven't Deflected Recently, Deflecting grants a Frenzy Charge if you haven't Deflected Recently"
-			},
 			skill=57008,
+			stats={
+			},
 			stringId="AscendancyDuelist1Style3Choice2Notable3"
 		},
 		[57021]={
@@ -139546,14 +141241,6 @@ return {
 					stats={
 						[1]="3% increased Block chance",
 						[2]="5% increased Parried Debuff Magnitude"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.dds",
-					id=39425,
-					name="Cooldown Recovery Rate",
-					stats={
-						[1]="5% increased Cooldown Recovery Rate"
 					}
 				}
 			},
@@ -139715,6 +141402,7 @@ return {
 			},
 			group=1997,
 			icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Brew Concoction",
 			nodeOverlay={
@@ -139722,17 +141410,53 @@ return {
 				path="PathfinderFrameLargeCanAllocate",
 				unalloc="PathfinderFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=38004,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.dds",
+					name="Explosive Concoction",
+					stats={
+						[1]="Grants Skill: Explosive Concoction"
+					}
+				},
+				[2]={
+					effectId=18940,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.dds",
+					name="Shattering Concoction",
+					stats={
+						[1]="Grants Skill: Shattering Concoction"
+					}
+				},
+				[3]={
+					effectId=56618,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.dds",
+					name="Fulminating Concoction",
+					stats={
+						[1]="Grants Skill: Fulminating Concoction"
+					}
+				},
+				[4]={
+					effectId=58379,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.dds",
+					name="Acidic Concoction",
+					stats={
+						[1]="Grants Skill: Acidic Concoction"
+					}
+				},
+				[5]={
+					effectId=9710,
+					icon="Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.dds",
+					name="Bleeding Concoction",
+					stats={
+						[1]="Grants Skill: Bleeding Concoction"
+					}
+				}
+			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Explosive Concoction: Grants Skill: Explosive Concoction",
-				[3]="Shattering Concoction: Grants Skill: Shattering Concoction",
-				[4]="Fulminating Concoction: Grants Skill: Fulminating Concoction",
-				[5]="Acidic Concoction: Grants Skill: Acidic Concoction",
-				[6]="Bleeding Concoction: Grants Skill: Bleeding Concoction"
-			},
 			skill=57141,
+			stats={
+			},
 			stringId="AscendancyRanger3Notable7_Choice"
 		},
 		[57178]={
@@ -139905,6 +141629,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=57242,
+			stats={
+			},
 			stringId="jewel_slot2016"
 		},
 		[57273]={
@@ -139954,6 +141680,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=57320,
+			stats={
+			},
 			stringId="mastery_armour_and_evasion_6278"
 		},
 		[57373]={
@@ -140681,6 +142409,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=57775,
+			stats={
+			},
 			stringId="mastery_aura_6311_"
 		},
 		[57785]={
@@ -141074,6 +142804,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=57966,
+			stats={
+			},
 			stringId="mastery_critical_6416"
 		},
 		[57967]={
@@ -141236,6 +142968,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58058,
+			stats={
+			},
 			stringId="oracle_bow_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -141440,6 +143174,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=58138,
+			stats={
+			},
 			stringId="mastery_armour_and_energy_shield_6274"
 		},
 		[58149]={
@@ -141525,14 +143261,6 @@ return {
 			isSwitchable=true,
 			name="Life on Kill",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/HiredKiller2.dds",
-					id=5463,
-					name="Life on Kill",
-					stats={
-						[1]="Gain 3 Life per enemy killed"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/LifeRegenerationLowlifeBonusNotable.dds",
 					id=10980,
@@ -141717,6 +143445,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58302,
+			stats={
+			},
 			stringId="mastery_accuracy3"
 		},
 		[58312]={
@@ -141992,9 +143722,9 @@ return {
 			isNotable=true,
 			name="Expert Planning",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="InfiltratorFrameLargeAllocated",
+				path="InfiltratorFrameLargeCanAllocate",
+				unalloc="InfiltratorFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=12,
@@ -142146,6 +143876,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58563,
+			stats={
+			},
 			stringId="mastery_mark74"
 		},
 		[58574]={
@@ -142303,6 +144035,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58674,
+			stats={
+			},
 			stringId="mastery_elemental_6469"
 		},
 		[58692]={
@@ -142449,6 +144183,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=35941,
 					name="Energy Shield",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="20% increased maximum Energy Shield"
 					}
@@ -142687,6 +144426,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58855,
+			stats={
+			},
 			stringId="mastery_armour_6293"
 		},
 		[58884]={
@@ -142700,6 +144441,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58884,
+			stats={
+			},
 			stringId="mastery_two_hand_6773"
 		},
 		[58894]={
@@ -142859,6 +144602,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=58953,
+			stats={
+			},
 			stringId="jewel_slot1992"
 		},
 		[58971]={
@@ -142919,14 +144664,6 @@ return {
 					name="Melee Damage",
 					stats={
 						[1]="10% increased Melee Damage"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=62665,
-					name="Projectile Damage",
-					stats={
-						[1]="10% increased Projectile Damage"
 					}
 				}
 			},
@@ -143356,6 +145093,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59335,
+			stats={
+			},
 			stringId="mastery_fortify8"
 		},
 		[59342]={
@@ -143397,6 +145136,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59355,
+			stats={
+			},
 			stringId="mastery_attack_6298"
 		},
 		[59356]={
@@ -143418,6 +145159,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59356,
+			stats={
+			},
 			stringId="mastery_flask6173_"
 		},
 		[59362]={
@@ -143634,6 +145377,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59393,
+			stats={
+			},
 			stringId="mastery_chaos_resistance_6372"
 		},
 		[59413]={
@@ -143843,6 +145588,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59501,
+			stats={
+			},
 			stringId="mastery_attack16"
 		},
 		[59503]={
@@ -144263,6 +146010,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59740,
+			stats={
+			},
 			stringId="jewel_slot1980"
 		},
 		[59759]={
@@ -144430,15 +146179,6 @@ return {
 				Duelist={
 					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
 					id=57676,
-					name="Armour and Evasion",
-					stats={
-						[1]="+10 to Armour",
-						[2]="+8 to Evasion Rating"
-					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.dds",
-					id=36777,
 					name="Armour and Evasion",
 					stats={
 						[1]="+10 to Armour",
@@ -144637,6 +146377,8 @@ return {
 			orbit=9,
 			orbitIndex=0,
 			skill=59822,
+			stats={
+			},
 			stringId="AscendancyWitch2Start"
 		},
 		[59881]={
@@ -144806,14 +146548,6 @@ return {
 					stats={
 						[1]="10% increased Attack Damage"
 					}
-				},
-				Mercenary={
-					icon="Art/2DArt/SkillIcons/passives/projectilespeed.dds",
-					id=53514,
-					name="Projectile Damage",
-					stats={
-						[1]="10% increased Projectile Damage"
-					}
 				}
 			},
 			orbit=0,
@@ -144913,6 +146647,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=59988,
+			stats={
+			},
 			stringId="mastery_warcry_6795"
 		},
 		[60014]={
@@ -144962,10 +146698,12 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60028,
+			stats={
+			},
 			stringId="jewel_slot2013"
 		},
 		[60034]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern",
 			connections={
 				[1]={
 					id=15207,
@@ -145083,9 +146821,9 @@ return {
 			isNotable=true,
 			name="Righteous Bastion",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="KnightFrameLargeAllocated",
+				path="KnightFrameLargeCanAllocate",
+				unalloc="KnightFrameLargeNormal"
 			},
 			orbit=2,
 			orbitIndex=3,
@@ -145106,6 +146844,8 @@ return {
 			orbit=3,
 			orbitIndex=10,
 			skill=60116,
+			stats={
+			},
 			stringId="mastery_armour_and_evasion_6283"
 		},
 		[60122]={
@@ -145120,9 +146860,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Armour and Evasion",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -145169,6 +146909,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60170,
+			stats={
+			},
 			stringId="mastery_cold59"
 		},
 		[60173]={
@@ -145266,6 +147008,8 @@ return {
 			orbit=1,
 			orbitIndex=9,
 			skill=60210,
+			stats={
+			},
 			stringId="mastery_poison200"
 		},
 		[60230]={
@@ -145324,6 +147068,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60234,
+			stats={
+			},
 			stringId="jewel_slot2015"
 		},
 		[60239]={
@@ -145399,11 +147145,6 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/flaskint.dds",
 			isNotable=true,
 			name="The Cup Runneth Over",
-			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
-			},
 			orbit=0,
 			orbitIndex=0,
 			skill=60267,
@@ -145502,6 +147243,7 @@ return {
 			},
 			group=481,
 			icon="Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.dds",
+			isMultipleChoiceVariant=true,
 			isNotable=true,
 			name="Implanted Gems",
 			nodeOverlay={
@@ -145509,15 +147251,37 @@ return {
 				path="Gemling LegionnaireFrameLargeCanAllocate",
 				unalloc="Gemling LegionnaireFrameLargeNormal"
 			},
+			options={
+				[1]={
+					effectId=32952,
+					icon="Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.dds",
+					name="Bolstering Implants",
+					stats={
+						[1]="+2 to Level of all Skills with a Strength requirement"
+					}
+				},
+				[2]={
+					effectId=63259,
+					icon="Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.dds",
+					name="Motoric Implants",
+					stats={
+						[1]="+2 to Level of all Skills with a Dexterity requirement"
+					}
+				},
+				[3]={
+					effectId=37397,
+					icon="Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.dds",
+					name="Neurological Implants",
+					stats={
+						[1]="+2 to Level of all Skills with an Intelligence requirement"
+					}
+				}
+			},
 			orbit=0,
 			orbitIndex=0,
-			reminderText={
-				[1]="Preview: choose one effect in game. These are not counted yet.",
-				[2]="Bolstering Implants: +2 to Level of all Skills with a Strength requirement",
-				[3]="Motoric Implants: +2 to Level of all Skills with a Dexterity requirement",
-				[4]="Neurological Implants: +2 to Level of all Skills with an Intelligence requirement"
-			},
 			skill=60287,
+			stats={
+			},
 			stringId="AscendancyMercenary3Notable2"
 		},
 		[60298]={
@@ -145552,6 +147316,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60313,
+			stats={
+			},
 			stringId="mastery_chaos6172"
 		},
 		[60323]={
@@ -145642,9 +147408,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.dds",
 			name="Shade Life",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="InfiltratorFrameSmallAllocated",
+				path="InfiltratorFrameSmallCanAllocate",
+				unalloc="InfiltratorFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -145759,6 +147525,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60488,
+			stats={
+			},
 			stringId="mastery_trap_6765"
 		},
 		[60505]={
@@ -146153,6 +147921,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60735,
+			stats={
+			},
 			stringId="jewel_slot1960"
 		},
 		[60738]={
@@ -146227,6 +147997,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60809,
+			stats={
+			},
 			stringId="mastery_channelling_6377"
 		},
 		[60829]={
@@ -146406,6 +148178,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=60916,
+			stats={
+			},
 			stringId="mastery_endurance_charge_6478"
 		},
 		[60938]={
@@ -146434,9 +148208,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Glory Generation",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -146447,6 +148221,7 @@ return {
 			stringId="AscendancyDuelist2Small5"
 		},
 		[60955]={
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern",
 			connections={
 				[1]={
 					id=20850,
@@ -147479,6 +149254,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=61419,
+			stats={
+			},
 			stringId="jewel_slot1972"
 		},
 		[61421]={
@@ -147533,6 +149310,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=61432,
+			stats={
+			},
 			stringId="mastery_crossbow_6418"
 		},
 		[61438]={
@@ -147778,10 +149557,26 @@ return {
 					orbit=0
 				},
 				[2]={
-					id=35535,
+					id=35715,
 					orbit=0
 				},
 				[3]={
+					id=26353,
+					orbit=0
+				},
+				[4]={
+					id=950,
+					orbit=0
+				},
+				[5]={
+					id=28429,
+					orbit=0
+				},
+				[6]={
+					id=35535,
+					orbit=0
+				},
+				[7]={
 					id=42761,
 					orbit=0
 				}
@@ -147792,6 +149587,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=61525,
+			stats={
+			},
 			stringId="templar598"
 		},
 		[61534]={
@@ -148144,6 +149941,8 @@ return {
 			orbit=2,
 			orbitIndex=15,
 			skill=61834,
+			stats={
+			},
 			stringId="jewel_slot1961"
 		},
 		[61835]={
@@ -148247,6 +150046,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=61891,
+			stats={
+			},
 			stringId="mastery_daze4"
 		},
 		[61896]={
@@ -148495,6 +150296,8 @@ return {
 			orbit=7,
 			orbitIndex=2,
 			skill=61974,
+			stats={
+			},
 			stringId="oracle_energy_gain_mastery1",
 			unlockConstraint={
 				ascendancy="Oracle",
@@ -148672,6 +150475,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=61992,
+			stats={
+			},
 			stringId="mastery_minionoffence184"
 		},
 		[62001]={
@@ -148705,6 +150510,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62015,
+			stats={
+			},
 			stringId="mastery_warcry253"
 		},
 		[62020]={
@@ -148722,6 +150529,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62020,
+			stats={
+			},
 			stringId="mastery_trap_6757"
 		},
 		[62023]={
@@ -148735,6 +150544,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62023,
+			stats={
+			},
 			stringId="mastery_attack12"
 		},
 		[62034]={
@@ -148799,6 +150610,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62044,
+			stats={
+			},
 			stringId="mastery_plant_6799_"
 		},
 		[62051]={
@@ -148874,6 +150687,8 @@ return {
 			orbitIndex=0,
 			sinister=true,
 			skill=62152,
+			stats={
+			},
 			stringId="voices_jewel_slot1"
 		},
 		[62159]={
@@ -149056,6 +150871,8 @@ return {
 			orbit=2,
 			orbitIndex=12,
 			skill=62235,
+			stats={
+			},
 			stringId="mastery_evasion109"
 		},
 		[62237]={
@@ -149178,9 +150995,9 @@ return {
 			isNotable=true,
 			name="Tsoatha's Blessing",
 			nodeOverlay={
-				alloc="OracleFrameAllocated",
-				path="OracleFrameCanAllocate",
-				unalloc="OracleFrameUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=6,
@@ -149188,7 +151005,12 @@ return {
 			stats={
 				[1]="Gain added Lightning Attack damage equal to 30% of thrown weapon's Lightning damage"
 			},
-			stringId="AscendancyDuelist1Style2Choice3Notable4"
+			stringId="AscendancyDuelist1Style2Choice3Notable4",
+			unlockConstraint={
+				nodes={
+					[1]=20051
+				}
+			}
 		},
 		[62323]={
 			connections={
@@ -149329,13 +151151,15 @@ return {
 			isAscendancyStart=true,
 			name="Master at Arms",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="Master at ArmsFrameSmallAllocated",
+				path="Master at ArmsFrameSmallCanAllocate",
+				unalloc="Master at ArmsFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
 			skill=62386,
+			stats={
+			},
 			stringId="AscendancyDuelist1Start"
 		},
 		[62388]={
@@ -149374,9 +151198,9 @@ return {
 			icon="Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.dds",
 			name="Glory Generation",
 			nodeOverlay={
-				alloc="AscendancyFrameNormalAllocated",
-				path="AscendancyFrameNormalCanAllocate",
-				unalloc="AscendancyFrameNormalUnallocated"
+				alloc="KnightFrameSmallAllocated",
+				path="KnightFrameSmallCanAllocate",
+				unalloc="KnightFrameSmallNormal"
 			},
 			orbit=0,
 			orbitIndex=0,
@@ -149740,6 +151564,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62581,
+			stats={
+			},
 			stringId="mastery_block_6339"
 		},
 		[62588]={
@@ -149757,6 +151583,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62588,
+			stats={
+			},
 			stringId="mastery_life138"
 		},
 		[62603]={
@@ -149832,6 +151660,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62628,
+			stats={
+			},
 			stringId="mastery_projectile_6648"
 		},
 		[62640]={
@@ -149863,6 +151693,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62661,
+			stats={
+			},
 			stringId="mastery_critical_271_"
 		},
 		[62670]={
@@ -149876,6 +151708,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62670,
+			stats={
+			},
 			stringId="mastery_minion_defence_6610"
 		},
 		[62677]={
@@ -150051,6 +151885,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62748,
+			stats={
+			},
 			stringId="mastery_life148"
 		},
 		[62757]={
@@ -150082,6 +151918,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62779,
+			stats={
+			},
 			stringId="mastery_companion296"
 		},
 		[62785]={
@@ -150125,6 +151963,11 @@ return {
 					icon="Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.dds",
 					id=11965,
 					name="Curse Area",
+					nodeOverlay={
+						alloc="Abyssal LichFrameSmallAllocated",
+						path="Abyssal LichFrameSmallCanAllocate",
+						unalloc="Abyssal LichFrameSmallNormal"
+					},
 					stats={
 						[1]="15% increased Area of Effect of Curses"
 					}
@@ -150314,6 +152157,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=62948,
+			stats={
+			},
 			stringId="mastery_armour_and_energy_shield_6276"
 		},
 		[62963]={
@@ -150373,15 +152218,6 @@ return {
 			isSwitchable=true,
 			name="Mindful Awareness",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
-					id=65384,
-					name="Mindful Awareness",
-					stats={
-						[1]="24% increased Evasion Rating",
-						[2]="24% increased maximum Energy Shield"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.dds",
 					id=45285,
@@ -150566,15 +152402,6 @@ return {
 			isSwitchable=true,
 			name="Mystic Stance",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/MineManaReservationNotable.dds",
-					id=51988,
-					name="Mystic Stance",
-					stats={
-						[1]="12% faster start of Energy Shield Recharge",
-						[2]="30% increased Stun Threshold while on Full Life"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityStealthNotable.dds",
 					id=3680,
@@ -150768,6 +152595,8 @@ return {
 			orbit=5,
 			orbitIndex=36,
 			skill=63132,
+			stats={
+			},
 			stringId="jewel_slot1981"
 		},
 		[63170]={
@@ -151023,6 +152852,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=63268,
+			stats={
+			},
 			stringId="mastery_fire119"
 		},
 		[63282]={
@@ -151035,9 +152866,9 @@ return {
 			isNotable=true,
 			name="Dark Fortune",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="AssassinFrameLargeAllocated",
+				path="AssassinFrameLargeCanAllocate",
+				unalloc="AssassinFrameLargeNormal"
 			},
 			orbit=6,
 			orbitIndex=42,
@@ -151317,6 +153148,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=63482,
+			stats={
+			},
 			stringId="mastery_lightning148"
 		},
 		[63484]={
@@ -151383,6 +153216,8 @@ return {
 			orbit=8,
 			orbitIndex=21,
 			skill=63493,
+			stats={
+			},
 			stringId="AscendancyHuntress2Start"
 		},
 		[63517]={
@@ -151503,6 +153338,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=63559,
+			stats={
+			},
 			stringId="mastery_mana163"
 		},
 		[63566]={
@@ -151609,6 +153446,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=63608,
+			stats={
+			},
 			stringId="mastery_fire_6518"
 		},
 		[63610]={
@@ -151723,19 +153562,6 @@ return {
 				[1]="15% increased Projectile Stun Buildup"
 			},
 			stringId="ranged24"
-		},
-		[63710]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern",
-			connections={
-			},
-			group=702,
-			icon="Art/2DArt/SkillIcons/passives/BloodMastery.dds",
-			isOnlyImage=true,
-			name="",
-			orbit=0,
-			orbitIndex=0,
-			skill=63710,
-			stringId="mastery_bleeding81"
 		},
 		[63713]={
 			ascendancyName="Invoker",
@@ -152162,6 +153988,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=64023,
+			stats={
+			},
 			stringId="mastery_thorns308"
 		},
 		[64031]={
@@ -153270,7 +155098,7 @@ return {
 					orbit=-8
 				}
 			},
-			flavourText="\"I have seen countless battles. I know war! The taste of defeat... The taste of victory! But in this war... everything is at stake. So yes, those you speak of will know my blade. I will do whatever I must!\"\n\nRuzhan confided in his Tale-woman, Navira.",
+			flavourText="\"I have seen countless battles. I know war! The taste of defeat... The taste of victory! But in this war... everything is at stake. So yes, those you speak of will know my blade. I will do whatever I must!\" \n\nRuzhan confided in his Tale-woman, Navira.",
 			group=804,
 			icon="Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.dds",
 			isNotable=true,
@@ -153349,7 +155177,7 @@ return {
 			stringId="power_charges3"
 		},
 		[64650]={
-			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStunPattern",
+			activeEffectImage="Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern",
 			connections={
 			},
 			group=1491,
@@ -153469,6 +155297,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=64683,
+			stats={
+			},
 			stringId="mastery_armour_6287"
 		},
 		[64700]={
@@ -153546,6 +155376,8 @@ return {
 			orbit=2,
 			orbitIndex=8,
 			skill=64726,
+			stats={
+			},
 			stringId="mastery_projectile_6651"
 		},
 		[64747]={
@@ -154028,6 +155860,8 @@ return {
 			orbit=1,
 			orbitIndex=6,
 			skill=65042,
+			stats={
+			},
 			stringId="mastery_rage_6669"
 		},
 		[65059]={
@@ -154095,6 +155929,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=65154,
+			stats={
+			},
 			stringId="mastery_totem235"
 		},
 		[65160]={
@@ -154359,6 +156195,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=65226,
+			stats={
+			},
 			stringId="mastery_infusion294"
 		},
 		[65228]={
@@ -154614,9 +156452,9 @@ return {
 			isNotable=true,
 			name="Warband: Introduction",
 			nodeOverlay={
-				alloc="AscendancyFrameNotableAllocated",
-				path="AscendancyFrameNotableCanAllocate",
-				unalloc="AscendancyFrameNotableUnallocated"
+				alloc="Master at ArmsFrameLargeAllocated",
+				path="Master at ArmsFrameLargeCanAllocate",
+				unalloc="Master at ArmsFrameLargeNormal"
 			},
 			orbit=7,
 			orbitIndex=6,
@@ -154637,6 +156475,8 @@ return {
 			orbit=0,
 			orbitIndex=0,
 			skill=65353,
+			stats={
+			},
 			stringId="mastery_banner304"
 		},
 		[65393]={
@@ -154715,14 +156555,6 @@ return {
 			isSwitchable=true,
 			name="Energy Shield Delay",
 			options={
-				Monk={
-					icon="Art/2DArt/SkillIcons/passives/EnergyShieldNode.dds",
-					id=40009,
-					name="Energy Shield Delay",
-					stats={
-						[1]="6% faster start of Energy Shield Recharge"
-					}
-				},
 				Shadow={
 					icon="Art/2DArt/SkillIcons/passives/DexterityStealthNode.dds",
 					id=50744,
@@ -154867,6 +156699,10 @@ return {
 		[65518]={
 			ascendancyName="Blood Mage",
 			connections={
+				[1]={
+					id=13254,
+					orbit=-9
+				}
 			},
 			group=1252,
 			icon="Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.dds",
@@ -154902,4806 +156738,6 @@ return {
 				[1]="Recover 1% of maximum Life on Kill"
 			},
 			stringId="duelist79"
-		}
-	},
-	spriteCoords={
-		["background-druid.webp"]={
-			["classDruid:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classDruid:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classDruid:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classDruid:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-duelist.webp"]={
-			["classDuelist:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classDuelist:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classDuelist:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classDuelist:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-huntress.webp"]={
-			["classHuntress:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classHuntress:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classHuntress:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classHuntress:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-mercenary.webp"]={
-			["classMercenary:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classMercenary:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classMercenary:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classMercenary:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-monk.webp"]={
-			["classMonk:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classMonk:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classMonk:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classMonk:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-ranger.webp"]={
-			["classRanger:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classRanger:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classRanger:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classRanger:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-shadow.webp"]={
-			["classShadow:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classShadow:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classShadow:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classShadow:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-sorceress.webp"]={
-			["classSorceress:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classSorceress:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classSorceress:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classSorceress:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-warrior.webp"]={
-			["classWarrior:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classWarrior:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classWarrior:Class2"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classWarrior:Class3"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background-witch.webp"]={
-			["classWitch:Class0"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=0
-			},
-			["classWitch:Class1"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=0
-			},
-			["classWitch:Class2"]={
-				h=1500,
-				w=1500,
-				x=3000,
-				y=0
-			},
-			["classWitch:Class3"]={
-				h=1500,
-				w=1500,
-				x=0,
-				y=1500
-			},
-			["classWitch:Class4"]={
-				h=1500,
-				w=1500,
-				x=1500,
-				y=1500
-			}
-		},
-		["background.webp"]={
-			Background2={
-				h=128,
-				w=128,
-				x=0,
-				y=0
-			}
-		},
-		["frame.webp"]={
-			AscendancyFrameMultichoiceAllocated={
-				h=102,
-				w=103,
-				x=206,
-				y=213
-			},
-			AscendancyFrameMultichoiceCanAllocate={
-				h=102,
-				w=103,
-				x=103,
-				y=213
-			},
-			AscendancyFrameMultichoiceUnallocated={
-				h=102,
-				w=103,
-				x=0,
-				y=213
-			},
-			AscendancyFrameNormalAllocated={
-				h=80,
-				w=80,
-				x=0,
-				y=415
-			},
-			AscendancyFrameNormalCanAllocate={
-				h=80,
-				w=80,
-				x=427,
-				y=280
-			},
-			AscendancyFrameNormalUnallocated={
-				h=80,
-				w=80,
-				x=427,
-				y=200
-			},
-			AscendancyFrameNotableAllocated={
-				h=102,
-				w=103,
-				x=206,
-				y=111
-			},
-			AscendancyFrameNotableCanAllocate={
-				h=102,
-				w=103,
-				x=103,
-				y=111
-			},
-			AscendancyFrameNotableUnallocated={
-				h=102,
-				w=103,
-				x=0,
-				y=111
-			},
-			BlightedNotableFrameAllocated={
-				h=76,
-				w=76,
-				x=0,
-				y=495
-			},
-			BlightedNotableFrameCanAllocate={
-				h=76,
-				w=76,
-				x=527,
-				y=380
-			},
-			BlightedNotableFrameUnallocated={
-				h=76,
-				w=76,
-				x=527,
-				y=304
-			},
-			JewelSocketAltActive={
-				h=100,
-				w=100,
-				x=427,
-				y=100
-			},
-			JewelSocketAltCanAllocate={
-				h=100,
-				w=100,
-				x=427,
-				y=0
-			},
-			JewelSocketAltNormal={
-				h=100,
-				w=100,
-				x=300,
-				y=315
-			},
-			JewelSocketClusterAltCanAllocate1Large={
-				h=100,
-				w=100,
-				x=200,
-				y=315
-			},
-			JewelSocketClusterAltCanAllocate1Medium={
-				h=100,
-				w=100,
-				x=100,
-				y=315
-			},
-			JewelSocketClusterAltCanAllocate1Small={
-				h=100,
-				w=100,
-				x=0,
-				y=315
-			},
-			JewelSocketClusterAltNormal1Large={
-				h=100,
-				w=100,
-				x=327,
-				y=200
-			},
-			JewelSocketClusterAltNormal1Medium={
-				h=100,
-				w=100,
-				x=327,
-				y=100
-			},
-			JewelSocketClusterAltNormal1Small={
-				h=100,
-				w=100,
-				x=327,
-				y=0
-			},
-			OracleFrameAllocated={
-				h=51,
-				w=51,
-				x=229,
-				y=495
-			},
-			OracleFrameCanAllocate={
-				h=51,
-				w=51,
-				x=178,
-				y=495
-			},
-			OracleFrameNotableAllocated={
-				h=76,
-				w=76,
-				x=232,
-				y=415
-			},
-			OracleFrameNotableCanAllocate={
-				h=76,
-				w=76,
-				x=156,
-				y=415
-			},
-			OracleFrameNotableUnallocated={
-				h=76,
-				w=76,
-				x=80,
-				y=415
-			},
-			OracleFrameUnallocated={
-				h=51,
-				w=51,
-				x=127,
-				y=495
-			}
-		},
-		["mastery-effect-active.webp"]={
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEnergyShieldPattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEvasionPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackAreaofEffectPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttributesPattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAxePattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=0
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBannerPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlindPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlockPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBowPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBucklersPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChaosPattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=241
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCharmsPattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryClawsPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCriticalsPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCursePattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDazePattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=482
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDualWieldPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEnergyPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionAndEnergyShieldPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=723
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFortifyPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryGrenadePattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern2.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryInstillationsPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=964
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLinkPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMacePattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMarkPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionDefencePattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPlantPattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=1205
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReservationPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryShieldPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpearsPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStaffPattern.png"]={
-				h=241,
-				w=244,
-				x=1708,
-				y=1446
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStealthPattern.png"]={
-				h=241,
-				w=244,
-				x=0,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySwordPattern.png"]={
-				h=241,
-				w=244,
-				x=244,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryThornsPattern.png"]={
-				h=241,
-				w=244,
-				x=488,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern.png"]={
-				h=241,
-				w=244,
-				x=732,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTrapsPattern.png"]={
-				h=241,
-				w=244,
-				x=976,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTwoHandsPattern.png"]={
-				h=241,
-				w=244,
-				x=1220,
-				y=1687
-			},
-			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryWarcryPattern.png"]={
-				h=241,
-				w=244,
-				x=1464,
-				y=1687
-			}
-		},
-		["skills.webp"]={
-			["Art/2DArt/SkillIcons/ExplosiveGrenade.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/RangerShearingBolts.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/Support/UpheavalSupport.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/WitchBoneStorm.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/icongroundslam.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/2handeddamage.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaBreachFlameDoubles.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaBreachWalk.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaDarknessProtectsLonger.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamage.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageBlue.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamagePerDarkness.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosDamageRed.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaExtraChaosResistance.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaFlameSelector.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechEnergyShield.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaManaLeechInstant.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaNode.png"]={
-				h=34,
-				w=34,
-				x=170,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaReplaceSpiritWithDarkness.png"]={
-				h=69,
-				w=68,
-				x=0,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaSpecialNode.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravelling.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingCold.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingFire.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingLightning.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/AcolyteofChayula/AcolyteOfChayulaUnravellingUnallocated.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonConsumeFrenzyChargeGainElementalInstillation.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonDoubleEvasionfromGlovesBootsHelmsHalvedBodyArmour.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonElementalDamageReductionperElementalInstillation.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonExcessChancetoHitConvertedtoCritHitChance.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonGainPhysicalDamageWeaponsAccuracy.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonIncreasedLifeRecoveryRatePerMissingLife.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonLifeFlasksRecoverManaViceVersa.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonNode.png"]={
-				h=34,
-				w=34,
-				x=204,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonRareUniqueBloodlusted.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=272
-			},
-			["Art/2DArt/SkillIcons/passives/Amazon/AmazonSpeedBloodlustedEnemy.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Annihilation.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArcaneArcheryKeystone.png"]={
-				h=69,
-				w=68,
-				x=68,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/ArchonGeneric.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArchonGenericNotable.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNode.png"]={
-				h=34,
-				w=34,
-				x=272,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/ArchonofUndeathNoteble.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/AreaDmgNode.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/AreaDmgNotable.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourAndEnergyShieldNode.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourAndEvasionNode.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourBreak1BuffIcon.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourBreak2BuffIcon.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageDeflect.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/ArmourElementalDamageEnergyShieldRecharge.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Ascendants/SkillPoint.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/AspectOfTheLynx.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinAssassinationContracts.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinBloodstalker.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinDarkHunter.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadows.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode1.png"]={
-				h=34,
-				w=34,
-				x=714,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinIntoTheShadowsSubNode2.png"]={
-				h=34,
-				w=34,
-				x=748,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinMarkedForDeath.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinNode.png"]={
-				h=34,
-				w=34,
-				x=544,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinSoulCollector.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheReaper.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/Assassin/AssassinTheViper.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/AuraNotable.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=321
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkey.png"]={
-				h=34,
-				w=34,
-				x=612,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalMonkeyNotable.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwl.png"]={
-				h=34,
-				w=34,
-				x=646,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalOwlNotable.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnake.png"]={
-				h=34,
-				w=34,
-				x=680,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriPrimalSnakeNotable.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFox.png"]={
-				h=34,
-				w=34,
-				x=714,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredFoxNotable.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbit.png"]={
-				h=34,
-				w=34,
-				x=748,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriSacredRabbitNotable.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCat.png"]={
-				h=34,
-				w=34,
-				x=782,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividCatNotable.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStag.png"]={
-				h=34,
-				w=34,
-				x=816,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividStagNotable.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolf.png"]={
-				h=34,
-				w=34,
-				x=850,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriVividWolfNotable.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBear.png"]={
-				h=34,
-				w=34,
-				x=884,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBearNotable.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoar.png"]={
-				h=34,
-				w=34,
-				x=918,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildBoarNotable.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOx.png"]={
-				h=34,
-				w=34,
-				x=952,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/AzmeriWildOxNotable.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/BannerAreaNotable.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/BannerResourceAreaNode.png"]={
-				h=34,
-				w=34,
-				x=986,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/BattleRouse.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Blood2.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCritDamagePerLife.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageCurseInfiniteDuration.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageDamageLeechedLife.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageExsanguinate.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageGainLifeEnergyShield.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageHigherSpellBaseCritStrike.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLeaveBloodOrbs.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageLifeLoss.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageNode.png"]={
-				h=34,
-				w=34,
-				x=1054,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/Bloodmage/BloodMageSaguineTides.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/BowDamage.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/BucklerNode1.png"]={
-				h=34,
-				w=34,
-				x=1122,
-				y=0
-			},
-			["Art/2DArt/SkillIcons/passives/BucklersNotable1.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=370
-			},
-			["Art/2DArt/SkillIcons/passives/BulwarkKeystone.png"]={
-				h=69,
-				w=68,
-				x=136,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/BuriedBladesNode.png"]={
-				h=34,
-				w=34,
-				x=0,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/BuriedBladesNotable.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ChainingProjectiles.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ChannellingAttacksNode.png"]={
-				h=34,
-				w=34,
-				x=850,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/ChannellingDamage.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ChannellingSpeed.png"]={
-				h=34,
-				w=34,
-				x=68,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/ChaosDamage.png"]={
-				h=34,
-				w=34,
-				x=102,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/ChaosDamage2.png"]={
-				h=34,
-				w=34,
-				x=136,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/ChaosDamageOverTimeNotable.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ChaosDamagenode.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CharmNode1.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CharmNotable1.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ClawsOfTheMagpie.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ColdAndFireHybridNotable.png"]={
-				h=34,
-				w=34,
-				x=272,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/ColdDamagenode.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ColdFireNode.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/ColdLightningNode.png"]={
-				h=34,
-				w=34,
-				x=374,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/ColdResistNode.png"]={
-				h=34,
-				w=34,
-				x=408,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/CompanionsNode1.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CompanionsNotable1.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CorpseDamage.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CrimsonAssaultKeystone.png"]={
-				h=69,
-				w=68,
-				x=204,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/CriticalStrikesNotable.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CrossbowNode.png"]={
-				h=34,
-				w=34,
-				x=510,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/CrossbowNotable.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CurseEffectNode.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CurseEffectNotable.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNode.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/CursemitigationclusterNotable.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageClose.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeDealMoreProjectileDamageFarAway.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesGeneration.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeFrenzyChargesHaveMoreEffect.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeGrantsTwoAdditionalProjectiles.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeLingeringMirage.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMarkEnemiesSpread.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=419
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeMoreAccuracy.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeNode.png"]={
-				h=34,
-				w=34,
-				x=578,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeProjectileDamageChoose.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DeadEye/DeadeyeTailwind.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNode.png"]={
-				h=34,
-				w=34,
-				x=612,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityAttackAreaofEffectNotable.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNode.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityAttackDamageNotable.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityCriticalchanceNode.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode1.png"]={
-				h=34,
-				w=34,
-				x=680,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNode2.png"]={
-				h=34,
-				w=34,
-				x=714,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable1.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDamagestaffNotable2.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDazeNode.png"]={
-				h=34,
-				w=34,
-				x=748,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityDazeNotable.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode1.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityImpaleNode2.png"]={
-				h=34,
-				w=34,
-				x=918,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityImpaleNotable.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNode.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexteritySpeedrecoveryNotable.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityStealthNode.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DexterityStealthNotable.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/DjinnNode.png"]={
-				h=34,
-				w=34,
-				x=884,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/ElementalDamageTakenFromMana.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/EnergyShieldPhyDmgReduction.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnEmberSlash.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnFlameRunes.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FireDjinnMeteoricSlam.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/FocusStaff.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/MoreEnergyShieldRechargeRate.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnCorpseBeetles.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnDaggerslamSkill.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SandDjinnExplosiveTeleport.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=468
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonFireDjinn.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonSandDjinn.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/SummonWaterDjinn.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/TimelostJewelsLargerRadius.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnChiilldedGroundBurst.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnCommandOasis.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DiscipleoftheDjinn/WaterDjinnESRechargeCommand.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidAlternateEnergyShield.png"]={
-				h=69,
-				w=68,
-				x=272,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/DruidAnimism.png"]={
-				h=69,
-				w=68,
-				x=340,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNode.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidGenericShapeshiftNotable.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidRageKeystone.png"]={
-				h=69,
-				w=68,
-				x=408,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNode.png"]={
-				h=34,
-				w=34,
-				x=952,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftBearNotable.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNode.png"]={
-				h=34,
-				w=34,
-				x=986,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWolfNotable.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNode.png"]={
-				h=34,
-				w=34,
-				x=1020,
-				y=34
-			},
-			["Art/2DArt/SkillIcons/passives/DruidShapeshiftWyvernNotable.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/DruidWildsurgeIncantation.png"]={
-				h=69,
-				w=68,
-				x=476,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/ElementalDamagenode.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/ElementalDamagewithAttacks2.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/ElementalDominion2.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/ElementalResistance2.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EnduranceFrenzyPowerChargeNode.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EnergyShieldManaThreshold.png"]={
-				h=69,
-				w=68,
-				x=544,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/EnergyShieldNode.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflect.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EnergyShieldRechargeDeflectNode.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EternalYouth.png"]={
-				h=69,
-				w=68,
-				x=612,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/EvasionNode.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/EvasionandEnergyShieldNode.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/FasterBleeding2.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/FireDamagenode.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=517
-			},
-			["Art/2DArt/SkillIcons/passives/FireResistNode.png"]={
-				h=34,
-				w=34,
-				x=238,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/FireSpellsBecomeChaosSpellsKeystone.png"]={
-				h=69,
-				w=68,
-				x=680,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/FlaskNotableCritStrikeRecharge.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/FlaskNotableFlasksLastLonger.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBarrier.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingBuffSkillsReserveLessSpirit.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingHighestAttributeSatisfiesGemRequirements.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingInherentBonusesFromAttributesDouble.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelAllSkillGems.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelDexSkillGems.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelIntSkillGems.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingLevelStrSkillGems.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingMaxElementalResistanceSupportColour.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingNode.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSameSupportMultipleTimes.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Gemling/GemlingSkillsAdditionalSupport.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/GiantBloodKeystone.png"]={
-				h=69,
-				w=68,
-				x=748,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/GlancingBlows.png"]={
-				h=69,
-				w=68,
-				x=816,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/GreenAttackSmallPassive.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/GrenadeNode.png"]={
-				h=34,
-				w=34,
-				x=340,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/GrenadeNotable.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Harrier.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/HeartstopperKeystone.png"]={
-				h=69,
-				w=68,
-				x=884,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/Hearty.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/HeraldBuffEffectNode2.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/HiredKiller2.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/HollowPalmTechniqueKeystone.png"]={
-				h=69,
-				w=68,
-				x=952,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/Hunter.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNode.png"]={
-				h=34,
-				w=34,
-				x=476,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedAttackDamageNotable.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedManaCostNotable.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedMaximumLifeNotable.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedPhysicalDamage.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/IncreasedProjectileSpeedNode.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/ApocalypticVisions.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=566
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/Fireblood.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/FuryManifest.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalFamiliar.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToEnergyShield.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToMana.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistConvertLifeToSpirit.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistNode.png"]={
-				h=34,
-				w=34,
-				x=578,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon1.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/InfernalistTransformIntoDemon2.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/MoltenFury.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/ScorchTheEarth.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infernalist/ViolentEnds.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorAldursMasterwork.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorExpertPlanning.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorIzarosPrototype.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorLeaveNoTrace.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorMaligarosPerfection.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorNode.png"]={
-				h=34,
-				w=34,
-				x=612,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorPerfectCrime.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorStolenSight.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetLabyrinth.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetRunefatherForge.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorTargetThaumaturgeLaboratory.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Infiltrator/InflitratorUltimateHeist.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Inquistitor/IncreasedElementalDamageAttackCasteSpeed.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/InstillationsNode1.png"]={
-				h=34,
-				w=34,
-				x=680,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/InstillationsNotable1.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerChillChanceBasedOnDamage.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerCriticalStrikesIgnoreResistances.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEnergyDoubled.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionEnergyShieldGrantsSpirit.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=615
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerEvasionGrantsPhysicalDamageReduction.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerGrantsMeditate.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerNode.png"]={
-				h=34,
-				w=34,
-				x=714,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerShockMagnitude.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerUnboundAvatar.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Invoker/InvokerWildStrike.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneAvatarOfFire.png"]={
-				h=69,
-				w=68,
-				x=1020,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneBloodMagic.png"]={
-				h=69,
-				w=68,
-				x=1088,
-				y=1399
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneChaosInoculation.png"]={
-				h=69,
-				w=68,
-				x=0,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneConduit.png"]={
-				h=69,
-				w=68,
-				x=68,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneEldritchBattery.png"]={
-				h=69,
-				w=68,
-				x=136,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneElementalEquilibrium.png"]={
-				h=69,
-				w=68,
-				x=204,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneIronReflexes.png"]={
-				h=69,
-				w=68,
-				x=272,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystonePainAttunement.png"]={
-				h=69,
-				w=68,
-				x=340,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneResoluteTechnique.png"]={
-				h=69,
-				w=68,
-				x=408,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneUnwaveringStance.png"]={
-				h=69,
-				w=68,
-				x=476,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/KeystoneWhispersOfDoom.png"]={
-				h=69,
-				w=68,
-				x=544,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerBase.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerEzomyte.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKalguur.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerKarui.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerMaraketh.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBannerVaal.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightBlockGuardBuff.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotCharge.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeLessDamageSingleEnemy.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMoreDamageSingleEnemy.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightChariotChargeMultichoice.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightHonourableCombatant.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightMasterNode.png"]={
-				h=34,
-				w=34,
-				x=748,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightMaxHonourShrineBuff.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Knight/KnightSummonSquire.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LethalAssault.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichAbyssalApparition.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneGraft.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichBoneOffering.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/AbyssalLichNode.png"]={
-				h=34,
-				w=34,
-				x=1020,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichApplyAdditionalCurses.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichCursedEnemiesExplodeChaos.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichImprovedUnholyMight.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichLifeCannotChangeWhileES.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichManaRegenBasedOnMaxLife.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichNode.png"]={
-				h=34,
-				w=34,
-				x=782,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellCostESandMoreDMG.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichSpellsConsumePowerCharges.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/Lich/LichUnholyMight.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LifeGainOnHitNotable.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/LifeRecoupNode.png"]={
-				h=34,
-				w=34,
-				x=816,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/LifeRecoupNotable.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LifeRegenStunProtectionNode.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LifeRegenerationLowlifeBonusNotable.png"]={
-				h=34,
-				w=34,
-				x=1054,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/LifeandMana.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LightningDamagenode.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=664
-			},
-			["Art/2DArt/SkillIcons/passives/LightningResistNode.png"]={
-				h=34,
-				w=34,
-				x=918,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/ManaLeechThemedNode.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MarkNode.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAdditionalComboHit.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistAllAttacksGenerateCombo.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCarrySoectralBell.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistCoveredinStone.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistExtraRunes.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistHandWraps.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistMantraofIllusions.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistNode.png"]={
-				h=34,
-				w=34,
-				x=1020,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/MartialArtist/MartialArtistSpectralBell.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsArena1.png"]={
-				h=34,
-				w=34,
-				x=1088,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBlackguard2.png"]={
-				h=34,
-				w=34,
-				x=1122,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBow.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot1.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot2.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot3.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsBrinerot4.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCrossbow.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsCultureChoice.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDagger.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsDefence.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsKarui.png"]={
-				h=34,
-				w=34,
-				x=1054,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMace.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMaraketh.png"]={
-				h=34,
-				w=34,
-				x=1088,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind1.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind2.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind3.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsMutewind4.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=713
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsQuarterstaff.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade1.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade2.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade3.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsRedblade4.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSlums1.png"]={
-				h=34,
-				w=34,
-				x=0,
-				y=238
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSpear.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsSword.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingBlackguard.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceArena.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingChoiceSlums.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsUpbringingMainChoice.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsVaal.png"]={
-				h=34,
-				w=34,
-				x=1122,
-				y=68
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoice.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceBrinerot.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceMutewind.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/MasterAtArmsWarbandChoiceRedblade.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterMandatory.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MasterAtArms/WeaponMasterNode.png"]={
-				h=34,
-				w=34,
-				x=0,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/MasteryBlank.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MeleeAoENode.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/Meleerange.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MineManaReservationNotable.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MinionAccuracyDamage.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MinionChaosResistanceNode.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MinionElementalResistancesNode.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MinionsandManaNode.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MiracleMaker.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkAccuracyChakra.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkElementalChakra.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkEnergyShieldChakra.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkHealthChakra.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkManaChakra.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=762
-			},
-			["Art/2DArt/SkillIcons/passives/MonkStrengthChakra.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/MonkStunChakra.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/MovementSpeedandEvasion.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/MultipleBeastCompanionsKeystone.png"]={
-				h=69,
-				w=68,
-				x=612,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/NecromanticTalismanKeystone.png"]={
-				h=69,
-				w=68,
-				x=680,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/NodeDualWieldingDamage.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/OasisKeystone2.png"]={
-				h=69,
-				w=68,
-				x=748,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleDiffChoices.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleEnemiesActionsUnlucky.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleLifeManaHits.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleNode.png"]={
-				h=34,
-				w=34,
-				x=510,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OraclePassiveTreeAllocation.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRerollingCrit.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleRipFromTime.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleSpellFlux.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/Oracle/OracleTotemLimit.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderAdditionalPoints.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoction.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionBleed.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionCold.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionFire.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionLightning.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderBrewConcoctionPoison.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderCannotBeSlowed.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEnemiesMultiplePoisons.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderEvasionDmgReducVsElementalDmg.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderLifeFlasks.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMoreMovemenSpeedUsingSkills.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderMultichoicePath.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderNode.png"]={
-				h=34,
-				w=34,
-				x=544,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheSorceress.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1301
-			},
-			["Art/2DArt/SkillIcons/passives/PathFinder/PathfinderPathoftheWarrior.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1350
-			},
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageChaosNode.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageNode.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNode.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PhysicalDamageOverTimeNotable.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=811
-			},
-			["Art/2DArt/SkillIcons/passives/PlantPassiveNode1.png"]={
-				h=34,
-				w=34,
-				x=680,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/PlantPassiveNotable1.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Poison.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/PressurePoints.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistBloodBoils.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistDrainManaActivateCharms.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistIncreasedEffectOfJewellery.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistLifeLeechFromElementalOrChaos.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistNode.png"]={
-				h=34,
-				w=34,
-				x=748,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneMaxCharm.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistPlusOneRingSlot.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpse.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Primalist/PrimalistStabCorpseHand.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNode.png"]={
-				h=34,
-				w=34,
-				x=782,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/ProjectileDmgNotable.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/ProjectilesNotable.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/PuppeteerNode.png"]={
-				h=34,
-				w=34,
-				x=816,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/PuppeteerNoteble.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Rage.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/RageNotable.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/RangedTotemDamage.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/ReadyStanceNode.png"]={
-				h=34,
-				w=34,
-				x=918,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/ReadyStanceNotable.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/ReducedSkillEffectDurationNode.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Remnant.png"]={
-				h=34,
-				w=34,
-				x=986,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/RemnantNotable.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/ResonanceKeystone.png"]={
-				h=69,
-				w=68,
-				x=816,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/SandStanceNode.png"]={
-				h=34,
-				w=34,
-				x=1020,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/SandStanceNotable.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanAdaptToElements.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanEvenMoreAdaptation.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanGainSpiritEmptyCharmSlot.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=860
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanNode.png"]={
-				h=34,
-				w=34,
-				x=1054,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanPickEleDmg.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageAffectsSpells.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRageonHit.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanRunesTalismans.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/Shaman/ShamanUnleashTheElements.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/ShieldNodeOffensive.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SkillGemSlotsNode.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCanOnlyWearNormalRarityBodyArmour.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaCreateMinionMeleeWeapon.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaFireResistAppliesToColdLightning.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImbueMainHandWeapon.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaImprovedFireResistAppliesToColdLightning.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus1.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus10.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus11.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus12.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus2.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus3.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus4.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus5.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus6.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus7.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus8.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithOfKitavaNormalArmourBonus9.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=909
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaNode.png"]={
-				h=34,
-				w=34,
-				x=1122,
-				y=102
-			},
-			["Art/2DArt/SkillIcons/passives/SmithofKitava/SmithofKitavaTriggerFireSpellsMeleeWeapon.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/SorceressInvocationSpellsKeystone.png"]={
-				h=69,
-				w=68,
-				x=884,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/SpearsNode1.png"]={
-				h=34,
-				w=34,
-				x=0,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/SpearsNotable1.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/SpellMultiplyer2.png"]={
-				h=34,
-				w=34,
-				x=34,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/SpellSuppresionNode.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/SpellSupressionNotable1.png"]={
-				h=34,
-				w=34,
-				x=102,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Storm Weaver.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanChill.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/AllDamageCanShock.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ChillAddditionalTime.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsArcaneSurge.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/GrantsElementalStorm.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedArcaneSurge.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ImprovedElementalStorm.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/ShockAddditionalTime.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverNode.png"]={
-				h=34,
-				w=34,
-				x=136,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant1.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Stormweaver/StormweaverRemnant2.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/StunAvoidNotable.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1350
-			},
-			["Art/2DArt/SkillIcons/passives/SwordparryNode.png"]={
-				h=34,
-				w=34,
-				x=170,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/SwordparryNotable.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianAlliesGainAttack.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianDeathFromAboveCommand.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianEvasionArmourHigher.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianGainStunThresholdArmour.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianLessSpiritCostBuff.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianMultipleBanners.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianNode.png"]={
-				h=34,
-				w=34,
-				x=204,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianPinnedEnemiesCannotAct.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianProjectileBuildsPin.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotemAura.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=958
-			},
-			["Art/2DArt/SkillIcons/passives/Tactician/TacticianTotems.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistChanceSkillNoCooldownSkill.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistFasterRecoup.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGainMoreCastSpeed8Seconds.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsReloadCooldownsSkill.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTemporalRiftSkill.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistGrantsTimeStopSkill.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNearbyEnemiesProjectilesSlowed.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistNode.png"]={
-				h=34,
-				w=34,
-				x=238,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Temporalist/TemporalistSynchronisationofPain.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/ThornsNode1.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/ThornsNotable1.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanAdditionalInventory.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreBodyArmour.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMoreMaxLife.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanMountainSplitter.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanNode.png"]={
-				h=34,
-				w=34,
-				x=306,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsAftershock.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSlamSkillsFistOfWar.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanSmallPassiveDoubled.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Titan/TitanYourHitsCrushEnemies.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Trap.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/TrarthanRebellionTechnique.png"]={
-				h=69,
-				w=68,
-				x=952,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/VampireKnightCompanionFlask.png"]={
-				h=69,
-				w=68,
-				x=1020,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/WarCryCooldown.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/WarCryDuration.png"]={
-				h=34,
-				w=34,
-				x=340,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/WarCryEffect.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBlockChance.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerBreakEnemyArmour.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1007
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerCanBlockAllDamageShieldNotRaised.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerDamageTakenByTotems.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEncasedInJade.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerEnemyArmourBrokenBelowZero.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerNode.png"]={
-				h=34,
-				w=34,
-				x=408,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerTotemsDefendedByAncestors.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warbringer/WarbringerWarcryExplodesCorpses.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Warrior.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerBonusPerSocketedTalisman.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerCompanionDmgWeapon.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerNode.png"]={
-				h=34,
-				w=34,
-				x=442,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeatherHigherCritDmg.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerOwlFeathers.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerSacredWisp.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerTameBeastTargetUnique.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividStags.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerVividWisps.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Wildspeaker/WildspeakerWildBear.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterArmourEvasionConvertedSpellAegis.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterCullingStrike.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDamageMonsterMissingFocus.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterDrainMonsterFocus.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterMonsterHolyExplosion.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterNode.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterRemovePercentageFullLifeEnemies.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterSpecPoints.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1056
-			},
-			["Art/2DArt/SkillIcons/passives/Witchhunter/WitchunterStrongerSpellAegis.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/WitheringDisintegration.png"]={
-				h=69,
-				w=68,
-				x=1088,
-				y=1468
-			},
-			["Art/2DArt/SkillIcons/passives/accuracydex.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/accuracystr.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/areaofeffect.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/ashfrostandstorm.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/attackspeed.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/attackspeedbow.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/auraareaofeffect.png"]={
-				h=34,
-				w=34,
-				x=680,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/auraeffect.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/avoidchilling.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/axedmgspeed.png"]={
-				h=34,
-				w=34,
-				x=782,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/blankDex.png"]={
-				h=34,
-				w=34,
-				x=816,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/blankInt.png"]={
-				h=34,
-				w=34,
-				x=850,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/blankStr.png"]={
-				h=34,
-				w=34,
-				x=884,
-				y=136
-			},
-			["Art/2DArt/SkillIcons/passives/blockstr.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/bodysoul.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/bravado.png"]={
-				h=34,
-				w=34,
-				x=136,
-				y=238
-			},
-			["Art/2DArt/SkillIcons/passives/bulwark.png"]={
-				h=34,
-				w=34,
-				x=170,
-				y=238
-			},
-			["Art/2DArt/SkillIcons/passives/castspeed.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/chargedex.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/chargeint.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/chargestr.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/colddamage.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/coldresist.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/criticaldaggerint.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/criticalstrikechance2.png"]={
-				h=34,
-				w=34,
-				x=68,
-				y=170
-			},
-			["Art/2DArt/SkillIcons/passives/damage.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/damage_blue.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/damageaxe.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/damagedualwield.png"]={
-				h=34,
-				w=34,
-				x=204,
-				y=170
-			},
-			["Art/2DArt/SkillIcons/passives/damagespells.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/damagesword.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1105
-			},
-			["Art/2DArt/SkillIcons/passives/deepwisdom.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/dmgreduction.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/eagleeye.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/elementaldamage.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/energyshield.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/evade.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/executioner.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/fending.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1350
-			},
-			["Art/2DArt/SkillIcons/passives/finesse.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/firedamage.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/firedamageint.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/firedamagestr.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/fireresist.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/flameborn.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/flaskdex.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/flaskint.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/flaskstr.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/frostborn.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/heroicspirit.png"]={
-				h=69,
-				w=68,
-				x=0,
-				y=1537
-			},
-			["Art/2DArt/SkillIcons/passives/increasedrunspeeddex.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/legstrength.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/life1.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/lifeleech.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/lifepercentage.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/liferegentoenergyshield.png"]={
-				h=69,
-				w=68,
-				x=68,
-				y=1537
-			},
-			["Art/2DArt/SkillIcons/passives/lightningint.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/lightningstr.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1154
-			},
-			["Art/2DArt/SkillIcons/passives/macedmg.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/mana.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/manaregeneration.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/manastr.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/minionattackspeed.png"]={
-				h=34,
-				w=34,
-				x=1088,
-				y=170
-			},
-			["Art/2DArt/SkillIcons/passives/miniondamageBlue.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/minionlife.png"]={
-				h=49,
-				w=49,
-				x=245,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/minionstr.png"]={
-				h=49,
-				w=49,
-				x=294,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/newnewattackspeed.png"]={
-				h=49,
-				w=49,
-				x=343,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/onehanddamage.png"]={
-				h=49,
-				w=49,
-				x=392,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusattribute.png"]={
-				h=49,
-				w=49,
-				x=441,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusdexterity.png"]={
-				h=49,
-				w=49,
-				x=490,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusintelligence.png"]={
-				h=49,
-				w=49,
-				x=539,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusintelligencedexterity.png"]={
-				h=49,
-				w=49,
-				x=588,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusstrength.png"]={
-				h=49,
-				w=49,
-				x=637,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusstrengthdexterity.png"]={
-				h=49,
-				w=49,
-				x=686,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/plusstrengthintelligence.png"]={
-				h=49,
-				w=49,
-				x=735,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/prestidigitation.png"]={
-				h=49,
-				w=49,
-				x=784,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/projectilespeed.png"]={
-				h=49,
-				w=49,
-				x=833,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/recklessabandon.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1350
-			},
-			["Art/2DArt/SkillIcons/passives/shieldblock.png"]={
-				h=49,
-				w=49,
-				x=882,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/spellcritical.png"]={
-				h=49,
-				w=49,
-				x=931,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/steelspan.png"]={
-				h=49,
-				w=49,
-				x=980,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/stormborn.png"]={
-				h=49,
-				w=49,
-				x=1029,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/strongarm.png"]={
-				h=49,
-				w=49,
-				x=1078,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/stun2h.png"]={
-				h=49,
-				w=49,
-				x=1127,
-				y=1203
-			},
-			["Art/2DArt/SkillIcons/passives/stunstr.png"]={
-				h=49,
-				w=49,
-				x=0,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/tempint.png"]={
-				h=34,
-				w=34,
-				x=510,
-				y=204
-			},
-			["Art/2DArt/SkillIcons/passives/totemandbranddamage.png"]={
-				h=49,
-				w=49,
-				x=49,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/totemandbrandlife.png"]={
-				h=49,
-				w=49,
-				x=98,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/totemmax.png"]={
-				h=69,
-				w=68,
-				x=136,
-				y=1537
-			},
-			["Art/2DArt/SkillIcons/passives/trapdamage.png"]={
-				h=49,
-				w=49,
-				x=147,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/trapsmax.png"]={
-				h=49,
-				w=49,
-				x=196,
-				y=1252
-			},
-			["Art/2DArt/SkillIcons/passives/vaalpact.png"]={
-				h=69,
-				w=68,
-				x=204,
-				y=1537
-			}
 		}
 	},
 	tree="Default"
