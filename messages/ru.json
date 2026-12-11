@@ -1974,6 +1974,7 @@
   "regex_match_all": "Все (И)",
   "regex_match_any": "Любое (ИЛИ)",
   "regex_match_both": "Префикс + суффикс",
+  "regex_cross_type_title": "Если выбраны модификаторы нескольких типов предметов, подходит предмет с любым из них",
   "regex_magic_both": "Нужны префикс и суффикс",
   "regex_magic_open": "Учитывать свободный аффикс",
   "regex_seed_equipped": "Взять с надетого ({count})",

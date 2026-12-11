@@ -7,21 +7,25 @@ import type { RareMatchMode, RareModPick, RarityFilter, RegexMode } from "$lib/r
 import { game, GAMES, type Game } from "$lib/state/game.svelte";
 import { OVERLAY_KIND } from "$lib/window";
 
-export type RegexDraft = {
+export type RegexTypePicks = {
   type: string;
   base: string;
   sources: string[];
+  rarePicks: Record<string, RareModPick>;
+  magicPicks: Record<string, string[]>;
+};
+
+export type RegexDraft = RegexTypePicks & {
   mode: RegexMode;
   rareMatchMode: RareMatchMode;
   magicRequireBoth: boolean;
   magicMatchOpenAffix: boolean;
-  rarePicks: Record<string, RareModPick>;
-  magicPicks: Record<string, string[]>;
   minIlvl: number | null;
   includeBaseName: boolean;
   includeItemClass: boolean;
   rarityFilter: RarityFilter;
   customText: string;
+  others: RegexTypePicks[];
 };
 
 export type SavedRegex = { id: string; name: string; query: string; draft: RegexDraft; at: number };
@@ -49,29 +53,23 @@ export function emptyDraft(): RegexDraft {
     includeItemClass: false,
     rarityFilter: "none",
     customText: "",
+    others: [],
   };
 }
 
 const PREFIX = "pob-redux:regex:";
 
-function parseDraft(raw: unknown): RegexDraft {
-  const d = emptyDraft();
-  if (!raw || typeof raw !== "object") return d;
-  const r = raw as Record<string, unknown>;
-  const str = (v: unknown, f: string) => (typeof v === "string" ? v : f);
-  const bool = (v: unknown) => v === true;
-  const obj = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
-  d.type = str(r.type, "");
-  d.base = str(r.base, "");
-  d.sources = Array.isArray(r.sources) ? r.sources.filter((s): s is string => typeof s === "string") : [];
-  d.mode = r.mode === "magic" ? "magic" : "rare";
-  d.rareMatchMode = r.rareMatchMode === "any" || r.rareMatchMode === "prefix_and_suffix" ? r.rareMatchMode : "all";
-  d.magicRequireBoth = bool(r.magicRequireBoth);
-  d.magicMatchOpenAffix = bool(r.magicMatchOpenAffix);
+const str = (v: unknown, f: string) => (typeof v === "string" ? v : f);
+const bool = (v: unknown) => v === true;
+const obj = (v: unknown) => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : []);
+
+function parseTypePicks(r: Record<string, unknown>): RegexTypePicks {
+  const t: RegexTypePicks = { type: str(r.type, ""), base: str(r.base, ""), sources: strings(r.sources), rarePicks: {}, magicPicks: {} };
   for (const [k, v] of Object.entries(obj(r.rarePicks))) {
     const p = obj(v);
     if (p.action !== "include" && p.action !== "exclude") continue;
-    d.rarePicks[k] = {
+    t.rarePicks[k] = {
       familyId: k,
       action: p.action,
       minTier: typeof p.minTier === "number" ? p.minTier : null,
@@ -79,9 +77,28 @@ function parseDraft(raw: unknown): RegexDraft {
     };
   }
   for (const [k, v] of Object.entries(obj(r.magicPicks))) {
-    const ids = Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : [];
-    if (ids.length) d.magicPicks[k] = ids;
+    const ids = strings(v);
+    if (ids.length) t.magicPicks[k] = ids;
   }
+  return t;
+}
+
+export function hasPicks(t: Pick<RegexTypePicks, "rarePicks" | "magicPicks">): boolean {
+  return Object.keys(t.rarePicks).length > 0 || Object.keys(t.magicPicks).length > 0;
+}
+
+function parseDraft(raw: unknown): RegexDraft {
+  const d = emptyDraft();
+  if (!raw || typeof raw !== "object") return d;
+  const r = raw as Record<string, unknown>;
+  Object.assign(d, parseTypePicks(r));
+  d.mode = r.mode === "magic" ? "magic" : "rare";
+  d.rareMatchMode = r.rareMatchMode === "any" || r.rareMatchMode === "prefix_and_suffix" ? r.rareMatchMode : "all";
+  d.magicRequireBoth = bool(r.magicRequireBoth);
+  d.magicMatchOpenAffix = bool(r.magicMatchOpenAffix);
+  d.others = (Array.isArray(r.others) ? r.others : [])
+    .map((o) => parseTypePicks(obj(o)))
+    .filter((o) => o.type && o.base && o.type !== d.type && hasPicks(o));
   d.minIlvl = typeof r.minIlvl === "number" && Number.isFinite(r.minIlvl) ? r.minIlvl : null;
   d.includeBaseName = bool(r.includeBaseName);
   d.includeItemClass = bool(r.includeItemClass);

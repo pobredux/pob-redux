@@ -1940,6 +1940,7 @@
   "regex_match_all": "ทั้งหมด (AND)",
   "regex_match_any": "อย่างใดอย่างหนึ่ง (OR)",
   "regex_match_both": "พรีฟิกซ์ + ซัฟฟิกซ์",
+  "regex_cross_type_title": "เมื่อเลือกม็อดจากไอเทมหลายประเภท ไอเทมที่มีม็อดใดม็อดหนึ่งจะตรงกัน",
   "regex_magic_both": "ต้องมีทั้งพรีฟิกซ์และซัฟฟิกซ์",
   "regex_magic_open": "ตรงกับแอฟฟิกซ์ที่ว่าง",
   "regex_seed_equipped": "ดึงจากที่สวมใส่ ({count})",

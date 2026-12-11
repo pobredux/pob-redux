@@ -42,7 +42,17 @@ export interface RegexBuildInput {
   customText?: string;
 }
 
+export interface RegexPickGroup {
+  key: string;
+  pool: ItemRegexPool;
+  rarePicks: RareModPick[];
+  magicPicks: MagicModPick[];
+}
+
+export type RegexGroupsInput = Omit<RegexBuildInput, "pool" | "rarePicks" | "magicPicks"> & { groups: RegexPickGroup[] };
+
 export interface RegexFragmentDetail {
+  group: string;
   familyId: string;
   label: string;
   action: "include" | "exclude";
@@ -247,6 +257,27 @@ function getCorpus(pool: ItemRegexPool): PoolCorpus {
   return corpus;
 }
 
+const crossCache = new WeakMap<ItemRegexPool, { others: ItemRegexPool[]; corpus: PoolCorpus }>();
+
+function getCrossCorpus(pool: ItemRegexPool, others: ItemRegexPool[]): PoolCorpus {
+  if (others.length === 0) return getCorpus(pool);
+  const hit = crossCache.get(pool);
+  if (hit && hit.others.length === others.length && hit.others.every((p, i) => p === others[i])) return hit.corpus;
+
+  const own = getCorpus(pool);
+  const familySamples = new Map(own.familySamples);
+  const baseNoise = [...own.baseNoise];
+  for (const other of others) {
+    for (const [id, samples] of getCorpus(other).familySamples) {
+      if (!familySamples.has(id)) familySamples.set(id, samples);
+    }
+    baseNoise.push(other.baseName, ...other.implicits.flatMap((imp) => sampleAdvancedLines(imp)));
+  }
+  const corpus: PoolCorpus = { byFamilyId: own.byFamilyId, familySamples, baseNoise, fragmentCache: new Map() };
+  crossCache.set(pool, { others, corpus });
+  return corpus;
+}
+
 function foreignLinesFor(corpus: PoolCorpus, excludeFamilyId: string): string[] {
   const out = [...corpus.baseNoise];
   for (const [id, perLine] of corpus.familySamples) {
@@ -444,57 +475,46 @@ function quoteExclusion(term: string): string {
   return `"!${term}"`;
 }
 
-function compileRare(input: RegexBuildInput): RegexCompileOutput {
-  const corpus = getCorpus(input.pool);
-  const warnings: string[] = [];
-  const fragments: RegexFragmentDetail[] = [];
+function rareFragment(corpus: PoolCorpus, pick: RareModPick, group: string): RegexFragmentDetail | null {
+  const family = corpus.byFamilyId.get(pick.familyId);
+  if (!family) return null;
 
-  for (const pick of input.rarePicks) {
-    const family = corpus.byFamilyId.get(pick.familyId);
-    if (!family) continue;
+  const base = baseFragmentForFamily(corpus, family);
+  const bounds = familyNumericBounds(family, base.lineIndex);
 
-    const base = baseFragmentForFamily(corpus, family);
-    const bounds = familyNumericBounds(family, base.lineIndex);
-
-    let effectiveMin: number | null = null;
-    if (pick.minValue != null && Number.isFinite(pick.minValue)) {
-      effectiveMin = pick.minValue;
-    } else if (pick.minTier != null && pick.minTier >= 1 && pick.minTier < family.tiers.length) {
-      effectiveMin = tierMinBound(family, pick.minTier, base.lineIndex);
-    }
-
-    let solved: { fragment: string; collisions: number };
-    if (effectiveMin != null && bounds && effectiveMin > bounds.min) {
-      solved = buildValueThresholdFragment(corpus, family, effectiveMin, bounds.max, base.lineIndex);
-    } else {
-      solved = { fragment: base.fragment, collisions: base.collisions };
-    }
-
-    const label =
-      effectiveMin != null && bounds && effectiveMin > bounds.min
-        ? `${family.template} (>= ${effectiveMin})`
-        : family.template;
-
-    fragments.push({
-      familyId: family.id,
-      label,
-      action: pick.action,
-      fragment: solved.fragment,
-      affixType: family.affixType,
-      source: family.source,
-      collisions: solved.collisions,
-    });
+  let effectiveMin: number | null = null;
+  if (pick.minValue != null && Number.isFinite(pick.minValue)) {
+    effectiveMin = pick.minValue;
+  } else if (pick.minTier != null && pick.minTier >= 1 && pick.minTier < family.tiers.length) {
+    effectiveMin = tierMinBound(family, pick.minTier, base.lineIndex);
   }
 
+  let solved: { fragment: string; collisions: number };
+  if (effectiveMin != null && bounds && effectiveMin > bounds.min) {
+    solved = buildValueThresholdFragment(corpus, family, effectiveMin, bounds.max, base.lineIndex);
+  } else {
+    solved = { fragment: base.fragment, collisions: base.collisions };
+  }
+
+  const label =
+    effectiveMin != null && bounds && effectiveMin > bounds.min
+      ? `${family.template} (>= ${effectiveMin})`
+      : family.template;
+
+  return {
+    group,
+    familyId: family.id,
+    label,
+    action: pick.action,
+    fragment: solved.fragment,
+    affixType: family.affixType,
+    source: family.source,
+    collisions: solved.collisions,
+  };
+}
+
+function sharedFilterBlocks(input: RegexGroupsInput): string[] {
   const blocks: string[] = [];
-
-  if (input.includeItemClass) {
-    const cls = resolveItemClassName(input.pool);
-    blocks.push(quoteTerm(`item class: ${escapeRegex(cls.toLowerCase())}`));
-  }
-  if (input.includeBaseName) {
-    blocks.push(quoteTerm(escapeRegex(input.pool.baseName.toLowerCase())));
-  }
   if (input.rarityFilter !== "none") {
     blocks.push(quoteTerm(`rarity: ${input.rarityFilter}`));
   }
@@ -502,14 +522,50 @@ function compileRare(input: RegexBuildInput): RegexCompileOutput {
     const ilvlExpr = wrapIfAlternation(integerRangeRegex(input.minIlvl, 100));
     blocks.push(quoteTerm(`m level: ${ilvlExpr}`));
   }
+  return blocks;
+}
+
+function finishOutput(blocks: string[], fragments: RegexFragmentDetail[], warnings: string[]): RegexCompileOutput {
+  const query = blocks.join(" ");
+  const exceeded = query.length > POE_REGEX_LIMIT;
+  if (exceeded) {
+    warnings.unshift(`Exceeds the ${POE_REGEX_LIMIT}-character in-game search limit by ${query.length - POE_REGEX_LIMIT}.`);
+  }
+  return { query, length: query.length, limit: POE_REGEX_LIMIT, exceeded, fragments, warnings };
+}
+
+function compileRare(input: RegexGroupsInput, groups: RegexPickGroup[]): RegexCompileOutput {
+  const cross = groups.length > 1;
+  const primary = groups[0].pool;
+  const fragments: RegexFragmentDetail[] = [];
+
+  for (const g of groups) {
+    const corpus = getCrossCorpus(g.pool, groups.filter((o) => o !== g).map((o) => o.pool));
+    for (const pick of g.rarePicks) {
+      const f = rareFragment(corpus, pick, g.key);
+      if (f) fragments.push(f);
+    }
+  }
+
+  const blocks: string[] = [];
+
+  if (!cross && input.includeItemClass) {
+    const cls = resolveItemClassName(primary);
+    blocks.push(quoteTerm(`item class: ${escapeRegex(cls.toLowerCase())}`));
+  }
+  if (!cross && input.includeBaseName) {
+    blocks.push(quoteTerm(escapeRegex(primary.baseName.toLowerCase())));
+  }
+  blocks.push(...sharedFilterBlocks(input));
 
   const included = fragments.filter((f) => f.action === "include");
   const excluded = fragments.filter((f) => f.action === "exclude");
+  const matchMode: RareMatchMode = cross ? "any" : input.rareMatchMode;
 
   if (included.length > 0) {
-    if (input.rareMatchMode === "any") {
-      blocks.push(quoteTerm(compactAlternation(included.map((f) => f.fragment))));
-    } else if (input.rareMatchMode === "prefix_and_suffix") {
+    if (matchMode === "any") {
+      blocks.push(quoteTerm(compactAlternation([...new Set(included.map((f) => f.fragment))])));
+    } else if (matchMode === "prefix_and_suffix") {
       const prefixes = included.filter((f) => f.affixType === "Prefix").map((f) => f.fragment);
       const suffixes = included.filter((f) => f.affixType === "Suffix").map((f) => f.fragment);
       const implicits = included.filter((f) => f.affixType === "Implicit").map((f) => f.fragment);
@@ -524,84 +580,70 @@ function compileRare(input: RegexBuildInput): RegexCompileOutput {
   }
 
   if (excluded.length > 0) {
-    blocks.push(quoteExclusion(compactAlternation(excluded.map((f) => f.fragment))));
+    blocks.push(quoteExclusion(compactAlternation([...new Set(excluded.map((f) => f.fragment))])));
   }
 
   const custom = input.customText?.trim();
   if (custom) blocks.push(custom);
 
-  const query = blocks.join(" ");
-  const exceeded = query.length > POE_REGEX_LIMIT;
-  if (exceeded) {
-    warnings.push(`Exceeds the ${POE_REGEX_LIMIT}-character in-game search limit by ${query.length - POE_REGEX_LIMIT}.`);
-  }
+  const warnings: string[] = [];
   const collisionCount = fragments.filter((f) => f.collisions > 0).length;
   if (collisionCount > 0) {
-    warnings.push(`${collisionCount} mod fragment${collisionCount === 1 ? "" : "s"} may overlap with another stat on this base.`);
+    const where = cross ? "on these item types" : "on this base";
+    warnings.push(`${collisionCount} mod fragment${collisionCount === 1 ? "" : "s"} may overlap with another stat ${where}.`);
   }
-
-  return {
-    query,
-    length: query.length,
-    limit: POE_REGEX_LIMIT,
-    exceeded,
-    fragments,
-    warnings,
-  };
+  return finishOutput(blocks, fragments, warnings);
 }
 
-function compileMagic(input: RegexBuildInput): RegexCompileOutput {
-  const corpus = getCorpus(input.pool);
-  const warnings: string[] = [];
+function compileMagic(input: RegexGroupsInput, groups: RegexPickGroup[]): RegexCompileOutput {
+  const cross = groups.length > 1;
   const fragments: RegexFragmentDetail[] = [];
 
   const prefixNames: string[] = [];
   const suffixNames: string[] = [];
 
-  for (const pick of input.magicPicks) {
-    const family = corpus.byFamilyId.get(pick.familyId);
-    if (!family) continue;
-    const chosenTiers =
-      pick.tierModIds.length > 0
-        ? family.tiers.filter((t) => pick.tierModIds.includes(t.modId))
-        : family.tiers;
+  for (const g of groups) {
+    const corpus = getCorpus(g.pool);
+    for (const pick of g.magicPicks) {
+      const family = corpus.byFamilyId.get(pick.familyId);
+      if (!family) continue;
+      const chosenTiers =
+        pick.tierModIds.length > 0
+          ? family.tiers.filter((t) => pick.tierModIds.includes(t.modId))
+          : family.tiers;
 
-    const names = [...new Set(chosenTiers.map((t) => t.affix.trim()).filter((n) => n.length > 0))];
-    if (names.length === 0) continue;
+      const names = [...new Set(chosenTiers.map((t) => t.affix.trim()).filter((n) => n.length > 0))];
+      if (names.length === 0) continue;
 
-    const escaped = names.map((n) => escapeRegex(n.toLowerCase()));
-    if (family.affixType === "Prefix") prefixNames.push(...escaped);
-    else suffixNames.push(...escaped);
+      const escaped = names.map((n) => escapeRegex(n.toLowerCase()));
+      if (family.affixType === "Prefix") prefixNames.push(...escaped);
+      else suffixNames.push(...escaped);
 
-    const frag =
-      family.affixType === "Prefix"
-        ? `^${wrapIfAlternation(compactAlternation(escaped))}`
-        : `${wrapIfAlternation(compactAlternation(escaped))}$`;
+      const frag =
+        family.affixType === "Prefix"
+          ? `^${wrapIfAlternation(compactAlternation(escaped))}`
+          : `${wrapIfAlternation(compactAlternation(escaped))}$`;
 
-    fragments.push({
-      familyId: family.id,
-      label: `${family.template} (${names.length} tier${names.length === 1 ? "" : "s"})`,
-      action: "include",
-      fragment: frag,
-      affixType: family.affixType,
-      source: family.source,
-      collisions: 0,
-    });
+      fragments.push({
+        group: g.key,
+        familyId: family.id,
+        label: `${family.template} (${names.length} tier${names.length === 1 ? "" : "s"})`,
+        action: "include",
+        fragment: frag,
+        affixType: family.affixType,
+        source: family.source,
+        collisions: 0,
+      });
+    }
   }
 
-  const baseEsc = escapeRegex(input.pool.baseName.toLowerCase());
+  const requireBoth = !cross && input.magicRequireBoth;
+  const openAffix = !cross && input.magicMatchOpenAffix;
+  const baseEsc = escapeRegex(groups[0].pool.baseName.toLowerCase());
   const openPrefix = `^${baseEsc}`;
   const openSuffix = `${baseEsc}$`;
 
-  const blocks: string[] = [];
-
-  if (input.rarityFilter !== "none") {
-    blocks.push(quoteTerm(`rarity: ${input.rarityFilter}`));
-  }
-  if (input.minIlvl != null && input.minIlvl > 1) {
-    const ilvlExpr = wrapIfAlternation(integerRangeRegex(input.minIlvl, 100));
-    blocks.push(quoteTerm(`m level: ${ilvlExpr}`));
-  }
+  const blocks = sharedFilterBlocks(input);
 
   const uniqPre = [...new Set(prefixNames)];
   const uniqSuf = [...new Set(suffixNames)];
@@ -610,18 +652,18 @@ function compileMagic(input: RegexBuildInput): RegexCompileOutput {
     const preExpr = uniqPre.length > 0 ? wrapIfAlternation(compactAlternation(uniqPre)) : "";
     const sufExpr = uniqSuf.length > 0 ? wrapIfAlternation(compactAlternation(uniqSuf)) : "";
 
-    if (!input.magicRequireBoth && !input.magicMatchOpenAffix) {
+    if (!requireBoth && !openAffix) {
       const parts: string[] = [];
       if (preExpr) parts.push(`^${preExpr} `);
       if (sufExpr) parts.push(` ${sufExpr}$`);
       blocks.push(quoteTerm(parts.join("|")));
-    } else if (!input.magicRequireBoth && input.magicMatchOpenAffix) {
+    } else if (!requireBoth && openAffix) {
       const parts: string[] = [];
       if (preExpr) parts.push(`^${preExpr} `);
       if (sufExpr) parts.push(` ${sufExpr}$`);
       parts.push(openPrefix, openSuffix);
       blocks.push(quoteTerm(parts.join("|")));
-    } else if (input.magicRequireBoth && !input.magicMatchOpenAffix) {
+    } else if (requireBoth && !openAffix) {
       if (preExpr && sufExpr) {
         blocks.push(quoteTerm(`^${preExpr} ${baseEsc} ${sufExpr}$`));
       } else if (preExpr) {
@@ -633,31 +675,28 @@ function compileMagic(input: RegexBuildInput): RegexCompileOutput {
       if (preExpr) blocks.push(quoteTerm(`^${preExpr} ${baseEsc}|${openPrefix}`));
       if (sufExpr) blocks.push(quoteTerm(`${baseEsc} ${sufExpr}$|${openSuffix}`));
     }
-  } else if (input.includeBaseName) {
+  } else if (!cross && input.includeBaseName) {
     blocks.push(quoteTerm(baseEsc));
   }
 
   const custom = input.customText?.trim();
   if (custom) blocks.push(custom);
 
-  const query = blocks.join(" ");
-  const exceeded = query.length > POE_REGEX_LIMIT;
-  if (exceeded) {
-    warnings.push(`Exceeds the ${POE_REGEX_LIMIT}-character in-game search limit by ${query.length - POE_REGEX_LIMIT}.`);
-  }
+  return finishOutput(blocks, fragments, []);
+}
 
-  return {
-    query,
-    length: query.length,
-    limit: POE_REGEX_LIMIT,
-    exceeded,
-    fragments,
-    warnings,
-  };
+export function compileItemRegexGroups(input: RegexGroupsInput): RegexCompileOutput {
+  const picked = input.groups
+    .filter((g) => (input.mode === "magic" ? g.magicPicks : g.rarePicks).length > 0)
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  const groups = picked.length > 0 ? picked : input.groups.slice(0, 1);
+  if (groups.length === 0) return finishOutput([], [], []);
+  return input.mode === "magic" ? compileMagic(input, groups) : compileRare(input, groups);
 }
 
 export function compileItemRegex(input: RegexBuildInput): RegexCompileOutput {
-  return input.mode === "magic" ? compileMagic(input) : compileRare(input);
+  const { pool, rarePicks, magicPicks, ...rest } = input;
+  return compileItemRegexGroups({ ...rest, groups: [{ key: "", pool, rarePicks, magicPicks }] });
 }
 
 export interface RegexBlockResult {

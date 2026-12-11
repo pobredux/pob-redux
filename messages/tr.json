@@ -2339,6 +2339,7 @@
   "regex_match_all": "Tümü (VE)",
   "regex_match_any": "Herhangi biri (VEYA)",
   "regex_match_both": "Önek + Sonek",
+  "regex_cross_type_title": "Birden fazla eşya türünden değiştirici seçildiğinde, bunlardan herhangi birine sahip eşya eşleşir",
   "regex_magic_both": "Önek ve sonek zorunlu",
   "regex_magic_open": "Boş eki eşleştir",
   "regex_seed_equipped": "Kuşanılmış eşyadan al ({count})",

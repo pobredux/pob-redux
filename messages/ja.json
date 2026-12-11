@@ -1958,6 +1958,7 @@
   "regex_match_all": "すべて一致（AND）",
   "regex_match_any": "いずれか一致（OR）",
   "regex_match_both": "プレフィックス + サフィックス",
+  "regex_cross_type_title": "複数のアイテムタイプのMODを選ぶと、そのいずれか1つを持つアイテムが一致します",
   "regex_magic_both": "プレフィックスとサフィックスの両方を要求",
   "regex_magic_open": "空きアフィックスに一致させる",
   "regex_seed_equipped": "装備中から取り込む（{count}）",

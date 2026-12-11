@@ -1958,6 +1958,7 @@
   "regex_match_all": "Todos (AND)",
   "regex_match_any": "Cualquiera (OR)",
   "regex_match_both": "Prefijo + Sufijo",
+  "regex_cross_type_title": "Con modificadores de más de un tipo de objeto, un objeto coincide si tiene cualquiera de ellos",
   "regex_magic_both": "Requerir prefijo y sufijo",
   "regex_magic_open": "Coincidir con afijo libre",
   "regex_seed_equipped": "Rellenar desde equipado ({count})",

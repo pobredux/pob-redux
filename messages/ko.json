@@ -1958,6 +1958,7 @@
   "regex_match_all": "모두 일치 (AND)",
   "regex_match_any": "하나라도 일치 (OR)",
   "regex_match_both": "접두어 + 접미어",
+  "regex_cross_type_title": "여러 아이템 유형의 모드를 고르면 그중 하나라도 가진 아이템이 일치합니다",
   "regex_magic_both": "접두어 및 접미어 필수",
   "regex_magic_open": "빈 접사 포함 일치",
   "regex_seed_equipped": "장착 아이템 불러오기 ({count})",

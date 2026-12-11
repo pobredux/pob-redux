@@ -2307,6 +2307,7 @@
   "regex_match_all": "All (AND)",
   "regex_match_any": "Any (OR)",
   "regex_match_both": "Prefix + Suffix",
+  "regex_cross_type_title": "With mods from more than one item type, an item matches if it has any one of them",
   "regex_magic_both": "Require prefix & suffix",
   "regex_magic_open": "Match open affix",
   "regex_seed_equipped": "Seed from equipped ({count})",

@@ -1779,6 +1779,7 @@
   "regex_match_all": "全部（AND）",
   "regex_match_any": "任一（OR）",
   "regex_match_both": "前綴 + 後綴",
+  "regex_cross_type_title": "選擇了多個物品類型的詞綴時，物品只需具有其中任意一個即可匹配",
   "regex_magic_both": "需要前綴和後綴",
   "regex_magic_open": "比對空詞綴位",
   "regex_seed_equipped": "從已裝備物品帶入（{count}）",

@@ -1958,6 +1958,7 @@
   "regex_match_all": "Alle (UND)",
   "regex_match_any": "Beliebige (ODER)",
   "regex_match_both": "Präfix + Suffix",
+  "regex_cross_type_title": "Bei Modifikatoren aus mehreren Gegenstandstypen passt ein Gegenstand, wenn er einen davon hat",
   "regex_magic_both": "Präfix & Suffix erforderlich",
   "regex_magic_open": "Freies Affix einschließen",
   "regex_seed_equipped": "Aus angelegtem übernehmen ({count})",

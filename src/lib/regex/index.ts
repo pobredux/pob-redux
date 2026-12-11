@@ -1,6 +1,7 @@
 export {
   POE_REGEX_LIMIT,
   compileItemRegex,
+  compileItemRegexGroups,
   explainItemRegexTest,
   extractLineSpan,
   familyNumericBounds,
@@ -14,7 +15,9 @@ export {
   type RegexBuildInput,
   type RegexCompileOutput,
   type RegexFragmentDetail,
+  type RegexGroupsInput,
   type RegexMode,
+  type RegexPickGroup,
   type RegexTestLine,
   type RegexTestReport,
   type TierNumericSpan,

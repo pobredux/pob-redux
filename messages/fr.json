@@ -1958,6 +1958,7 @@
   "regex_match_all": "Tous (ET)",
   "regex_match_any": "Au moins un (OU)",
   "regex_match_both": "Préfixe + Suffixe",
+  "regex_cross_type_title": "Avec des modificateurs de plusieurs types d'objets, un objet correspond s'il en possède au moins un",
   "regex_magic_both": "Exiger préfixe et suffixe",
   "regex_magic_open": "Correspondre à un affixe libre",
   "regex_seed_equipped": "Préremplir depuis l'équipé ({count})",

@@ -4,8 +4,18 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { wheelX } from "$lib/wheel-x";
   import { engine, type CraftBase, type ItemRegexEquippedMod, type ItemRegexFamily, type ItemRegexPool } from "$lib/engine.svelte";
-  import { compileItemRegex, explainItemRegexTest, extractLineSpan, familyNumericBounds, type MagicModPick, type RareModPick } from "$lib/regex";
-  import { copyText, regexes, type RegexDraft } from "$lib/state/regex.svelte";
+  import {
+    compileItemRegexGroups,
+    explainItemRegexTest,
+    extractLineSpan,
+    familyNumericBounds,
+    type MagicModPick,
+    type RareModPick,
+    type RegexCompileOutput,
+    type RegexFragmentDetail,
+    type RegexPickGroup,
+  } from "$lib/regex";
+  import { copyText, hasPicks, regexes, type RegexDraft, type RegexTypePicks } from "$lib/state/regex.svelte";
   import SearchSelect from "./SearchSelect.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
@@ -31,6 +41,9 @@
   let error = $state<string | null>(null);
   let craftData = $state<{ types: string[]; bases: Record<string, CraftBase[]>; noRare: string[] } | null>(null);
   let pool = $state<ItemRegexPool | null>(null);
+  let poolType = $state("");
+  let otherPools = $state.raw<Record<string, ItemRegexPool>>({});
+  const pendingPools = new Set<string>();
   let expandedMagic = $state<Record<string, boolean>>({});
 
   let search = $state("");
@@ -67,6 +80,7 @@
       if (seq !== loadSeq) return;
       pool = next;
       draft.type = next.itemType;
+      poolType = next.itemType;
       draft.base = next.baseName;
       draft.sources = next.activeSources;
       if (initial) {
@@ -116,6 +130,7 @@
         for (const t of found.types) {
           if (found.bases[t]?.some((b) => b.name === pool?.baseName)) {
             draft.type = t;
+            poolType = t;
             break;
           }
         }
@@ -189,18 +204,53 @@
     return n != null && Number.isFinite(n) && n >= 1 ? Math.min(100, Math.floor(n)) : null;
   });
 
-  const compiled = $derived.by(() => {
-    if (!pool) return null;
-    const magicList: MagicModPick[] = Object.entries(draft.magicPicks)
+  const poolKey = (t: Pick<RegexTypePicks, "type" | "base" | "sources">) => `${t.type}|${t.base}|${t.sources.join(",")}`;
+
+  const magicList = (picks: Record<string, string[]>): MagicModPick[] =>
+    Object.entries(picks)
       .filter(([, ids]) => ids.length > 0)
       .map(([familyId, tierModIds]) => ({ familyId, tierModIds }));
 
-    return compileItemRegex({
-      pool,
+  $effect(() => {
+    for (const o of draft.others) {
+      const key = poolKey(o);
+      if (otherPools[key] || pendingPools.has(key)) continue;
+      pendingPools.add(key);
+      engine
+        .itemRegexPool({ type: o.type, baseName: o.base, sources: o.sources.length > 0 ? o.sources : undefined })
+        .then((p) => (otherPools = { ...otherPools, [key]: p }))
+        .catch(() => (draft.others = draft.others.filter((x) => poolKey(x) !== key)))
+        .finally(() => pendingPools.delete(key));
+    }
+  });
+
+  const groups = $derived.by((): RegexPickGroup[] => {
+    const list: RegexPickGroup[] = [];
+    if (pool && poolType === draft.type) {
+      list.push({ key: draft.type, pool, rarePicks: Object.values(draft.rarePicks), magicPicks: magicList(draft.magicPicks) });
+    }
+    for (const o of draft.others) {
+      const p = otherPools[poolKey(o)];
+      if (p) list.push({ key: o.type, pool: p, rarePicks: Object.values(o.rarePicks), magicPicks: magicList(o.magicPicks) });
+    }
+    return list;
+  });
+
+  const pickedTypes = $derived(
+    [draft, ...draft.others].filter((t) => Object.keys(draft.mode === "magic" ? t.magicPicks : t.rarePicks).length > 0).map((t) => t.type),
+  );
+  const crossType = $derived(pickedTypes.length > 1);
+  const rareMatchMode = $derived(crossType ? "any" : draft.rareMatchMode);
+
+  let lastCompiled: RegexCompileOutput | null = null;
+  const compiled = $derived.by(() => {
+    const switching = !!pool && poolType !== draft.type;
+    const waiting = draft.others.some((o) => !otherPools[poolKey(o)]);
+    if (switching || waiting || groups.length === 0) return lastCompiled;
+    lastCompiled = compileItemRegexGroups({
+      groups,
       mode: draft.mode,
-      rarePicks: Object.values(draft.rarePicks),
       rareMatchMode: draft.rareMatchMode,
-      magicPicks: magicList,
       magicRequireBoth: draft.magicRequireBoth,
       magicMatchOpenAffix: draft.magicMatchOpenAffix,
       minIlvl: parsedIlvl,
@@ -209,20 +259,23 @@
       rarityFilter: draft.rarityFilter,
       customText: draft.customText,
     });
+    return lastCompiled;
   });
 
   const entry = $derived(regexes.find(editing));
   const saved = $derived(!!entry && entry.query === (compiled?.query ?? ""));
 
+  const testPool = $derived(pool && crossType ? { ...pool, families: groups.flatMap((g) => g.pool.families) } : pool);
+
   const testReport = $derived.by(() => {
     const q = compiled?.query ?? "";
     if (!testerOpen || !q.trim() || !testText.trim()) return null;
-    return explainItemRegexTest(q, testText, pool);
+    return explainItemRegexTest(q, testText, testPool);
   });
 
   const fragmentByFamily = $derived.by(() => {
     const map = new Map<string, string>();
-    for (const f of compiled?.fragments ?? []) map.set(f.familyId, f.fragment);
+    for (const f of compiled?.fragments ?? []) if (f.group === draft.type) map.set(f.familyId, f.fragment);
     return map;
   });
 
@@ -296,12 +349,20 @@
     draft.magicPicks = next;
   }
 
-  function removeChip(familyId: string) {
-    if (draft.mode === "magic") {
-      clearMagicFamily(familyId);
+  function removeChip(f: RegexFragmentDetail) {
+    if (f.group !== draft.type) {
+      draft.others = draft.others.flatMap((o) => {
+        if (o.type !== f.group) return [o];
+        const next = { ...o, rarePicks: { ...o.rarePicks }, magicPicks: { ...o.magicPicks } };
+        if (draft.mode === "magic") delete next.magicPicks[f.familyId];
+        else delete next.rarePicks[f.familyId];
+        return hasPicks(next) ? [next] : [];
+      });
+    } else if (draft.mode === "magic") {
+      clearMagicFamily(f.familyId);
     } else {
       const next = { ...draft.rarePicks };
-      delete next[familyId];
+      delete next[f.familyId];
       draft.rarePicks = next;
     }
   }
@@ -334,6 +395,7 @@
   function resetAll() {
     draft.rarePicks = {};
     draft.magicPicks = {};
+    draft.others = [];
     draft.minIlvl = null;
     draft.includeBaseName = false;
     draft.includeItemClass = false;
@@ -354,6 +416,7 @@
     const query = compiled?.query ?? "";
     if (!query) return;
     if (entry) regexes.update(entry.id, { query, draft });
+    else if (crossType) naming = pickedTypes.map(itemTypeLabel).join(" + ");
     else naming = gameLocale.base(draft.base) || draft.base;
   }
 
@@ -380,10 +443,27 @@
   }
 
   function handleTypeChange(nextType: string) {
+    if (nextType === draft.type) return;
+    const others = draft.others.filter((o) => o.type !== draft.type && o.type !== nextType);
+    if (draft.type && draft.base && hasPicks(draft)) {
+      const stash: RegexTypePicks = {
+        type: draft.type,
+        base: draft.base,
+        sources: [...draft.sources],
+        rarePicks: draft.rarePicks,
+        magicPicks: draft.magicPicks,
+      };
+      if (pool && poolType === draft.type) otherPools = { ...otherPools, [poolKey(stash)]: pool };
+      others.push(stash);
+    }
+    const restored = draft.others.find((o) => o.type === nextType);
+    draft.others = others;
     draft.type = nextType;
-    const nextBase = craftData?.bases[nextType]?.[0]?.name ?? "";
+    draft.rarePicks = restored?.rarePicks ?? {};
+    draft.magicPicks = restored?.magicPicks ?? {};
+    const nextBase = restored?.base || craftData?.bases[nextType]?.[0]?.name || "";
     draft.base = nextBase;
-    if (nextBase) void loadPool({ type: nextType, baseName: nextBase });
+    if (nextBase) void loadPool({ type: nextType, baseName: nextBase, sources: restored?.sources });
   }
 
   function handleBaseChange(nextBase: string) {
@@ -454,7 +534,7 @@
       <button
         class="btn sm ghost"
         onclick={resetAll}
-        disabled={!compiled?.query && Object.keys(draft.rarePicks).length === 0 && Object.keys(draft.magicPicks).length === 0}
+        disabled={!compiled?.query && !hasPicks(draft) && draft.others.length === 0}
       >
         {m.regex_reset()}
       </button>
@@ -487,12 +567,15 @@
       {#each compiled?.warnings ?? [] as w}
         <span class="warn-txt">{w}</span>
       {/each}
-      {#each compiled?.fragments ?? [] as f (f.familyId + ":" + f.action)}
+      {#each compiled?.fragments ?? [] as f (f.group + ":" + f.familyId + ":" + f.action)}
         <span class="chip" class:excl={f.action === "exclude"} title={f.fragment}>
           <span class="chip-sign">{f.action === "exclude" ? "!" : "+"}</span>
+          {#if crossType || f.group !== draft.type}
+            <button type="button" class="chip-type" onclick={() => handleTypeChange(f.group)}>{itemTypeLabel(f.group)}</button>
+          {/if}
           {#if f.source !== "Explicit"}<span class="chip-src">{f.source}</span>{/if}
           <span class="chip-lbl">{f.label}</span>
-          <button class="chip-x" aria-label={m.common_remove()} onclick={() => removeChip(f.familyId)}>✕</button>
+          <button class="chip-x" aria-label={m.common_remove()} onclick={() => removeChip(f)}>✕</button>
         </span>
       {/each}
     </div>
@@ -602,18 +685,28 @@
 
     <div class="cfg-row sub">
       {#if draft.mode === "rare"}
-        <div class="seg sm">
-          <button type="button" class:on={draft.rareMatchMode === "all"} onclick={() => (draft.rareMatchMode = "all")}>{m.regex_match_all()}</button>
-          <button type="button" class:on={draft.rareMatchMode === "any"} onclick={() => (draft.rareMatchMode = "any")}>{m.regex_match_any()}</button>
-          <button type="button" class:on={draft.rareMatchMode === "prefix_and_suffix"} onclick={() => (draft.rareMatchMode = "prefix_and_suffix")}>{m.regex_match_both()}</button>
+        <div class="seg sm" title={crossType ? m.regex_cross_type_title() : undefined}>
+          <button type="button" disabled={crossType} class:on={rareMatchMode === "all"} onclick={() => (draft.rareMatchMode = "all")}>{m.regex_match_all()}</button>
+          <button type="button" disabled={crossType} class:on={rareMatchMode === "any"} onclick={() => (draft.rareMatchMode = "any")}>{m.regex_match_any()}</button>
+          <button type="button" disabled={crossType} class:on={rareMatchMode === "prefix_and_suffix"} onclick={() => (draft.rareMatchMode = "prefix_and_suffix")}>{m.regex_match_both()}</button>
         </div>
       {:else}
-        <label class="chk small">
-          <input type="checkbox" bind:checked={draft.magicRequireBoth} />
+        <label class="chk small" title={crossType ? m.regex_cross_type_title() : undefined}>
+          <input
+            type="checkbox"
+            disabled={crossType}
+            checked={!crossType && draft.magicRequireBoth}
+            onchange={(e) => (draft.magicRequireBoth = e.currentTarget.checked)}
+          />
           {m.regex_magic_both()}
         </label>
-        <label class="chk small">
-          <input type="checkbox" bind:checked={draft.magicMatchOpenAffix} />
+        <label class="chk small" title={crossType ? m.regex_cross_type_title() : undefined}>
+          <input
+            type="checkbox"
+            disabled={crossType}
+            checked={!crossType && draft.magicMatchOpenAffix}
+            onchange={(e) => (draft.magicMatchOpenAffix = e.currentTarget.checked)}
+          />
           {m.regex_magic_open()}
         </label>
       {/if}
@@ -626,12 +719,22 @@
       </label>
 
       {#if draft.mode === "rare"}
-        <label class="chk small">
-          <input type="checkbox" bind:checked={draft.includeBaseName} />
+        <label class="chk small" title={crossType ? m.regex_cross_type_title() : undefined}>
+          <input
+            type="checkbox"
+            disabled={crossType}
+            checked={!crossType && draft.includeBaseName}
+            onchange={(e) => (draft.includeBaseName = e.currentTarget.checked)}
+          />
           {m.regex_filter_base()}
         </label>
-        <label class="chk small">
-          <input type="checkbox" bind:checked={draft.includeItemClass} />
+        <label class="chk small" title={crossType ? m.regex_cross_type_title() : undefined}>
+          <input
+            type="checkbox"
+            disabled={crossType}
+            checked={!crossType && draft.includeItemClass}
+            onchange={(e) => (draft.includeItemClass = e.currentTarget.checked)}
+          />
           {m.regex_filter_class()}
         </label>
       {/if}
@@ -934,6 +1037,20 @@
     color: var(--fg-2);
     flex-shrink: 0;
   }
+  .chip-type {
+    flex-shrink: 0;
+    font-size: 10px;
+    padding: 0 4px;
+    border-radius: var(--r-1);
+    border: 1px solid var(--line-1);
+    background: var(--bg-0);
+    color: var(--fg-1);
+    cursor: pointer;
+  }
+  .chip-type:hover {
+    color: var(--fg-0);
+    border-color: var(--fg-3);
+  }
   .chip-lbl {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1136,6 +1253,14 @@
     gap: 5px;
     color: var(--fg-1);
     cursor: pointer;
+  }
+  .seg button:disabled,
+  .chk:has(input:disabled) {
+    cursor: default;
+  }
+  .seg button:disabled:not(.on),
+  .chk:has(input:disabled) {
+    opacity: var(--fade-off);
   }
   .search-row {
     display: flex;

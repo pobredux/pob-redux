@@ -449,7 +449,12 @@ Two sub-tabs: **Optimize** and **Item regex**. The tab remembers the last one us
 entry for each.
 
 **Item regex** builds the same in-game search regex as Items' **Create regex…** for any item type and
-base, without an item in a slot. The list on the left holds saved regexes, kept for every build and
+base, without an item in a slot. Picks stay with their item type when the type changes, so one regex can
+cover several types, such as movement speed on boots and melee skill levels on daggers for levelling.
+The chips under the regex list every pick: with picks on another type each chip shows its type (click the
+type to open it again), and × removes the pick from any type. With picks from more than one type the regex
+matches an item that has any one of them, so the match mode is Any and the base and class filters are off.
+The list on the left holds saved regexes, kept for every build and
 separately for each game: click one to edit it (rename it in the field above the builder), **Copy**
 puts its regex on the clipboard, and the bin deletes it after a confirmation. **New regex** starts a
 blank one, and **Save** names it and adds it to the list. Saved regexes also show on Overview's **Saved

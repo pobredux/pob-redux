@@ -5,11 +5,13 @@ import {
   POE_REGEX_LIMIT,
   compactAlternation,
   compileItemRegex,
+  compileItemRegexGroups,
   decimalRangeRegex,
   explainItemRegexTest,
   integerRangeRegex,
   resolveItemClassName,
   testItemRegex,
+  type RegexPickGroup,
 } from "./index";
 
 function makeBootsPool(): ItemRegexPool {
@@ -128,6 +130,86 @@ function makeBootsPool(): ItemRegexPool {
     ],
   };
 }
+
+function makeDaggerPool(): ItemRegexPool {
+  return {
+    game: "poe2",
+    baseName: "Glass Shank",
+    itemType: "Dagger",
+    itemClass: "Dagger",
+    itemLevel: 82,
+    magicOnly: false,
+    availableSources: [],
+    activeSources: [],
+    implicits: [],
+    equipped: null,
+    families: [
+      {
+        id: "Prefix:MeleeSkills:1200",
+        affixType: "Prefix",
+        source: "Explicit",
+        group: "MeleeSkills",
+        template: "+# to Level of all Melee Skills",
+        lines: ["+# to Level of all Melee Skills"],
+        tags: ["attack", "gem"],
+        tiers: [
+          { modId: "MeleeSkills3", tier: 1, affix: "Warlord's", level: 75, lines: ["+3 to Level of all Melee Skills"] },
+          { modId: "MeleeSkills2", tier: 2, affix: "Champion's", level: 41, lines: ["+2 to Level of all Melee Skills"] },
+          { modId: "MeleeSkills1", tier: 3, affix: "Veteran's", level: 5, lines: ["+1 to Level of all Melee Skills"] },
+        ],
+      },
+      {
+        id: "Prefix:LocalPhysicalDamagePercent:820",
+        affixType: "Prefix",
+        source: "Explicit",
+        group: "LocalPhysicalDamagePercent",
+        template: "#% increased Physical Damage",
+        lines: ["#% increased Physical Damage"],
+        tags: ["physical", "attack"],
+        tiers: [
+          { modId: "LocalPhys8", tier: 1, affix: "Tyrannical", level: 75, lines: ["(155-169)% increased Physical Damage"] },
+          { modId: "LocalPhys7", tier: 2, affix: "Merciless", level: 65, lines: ["(135-154)% increased Physical Damage"] },
+        ],
+      },
+      {
+        id: "Suffix:IncreasedAttackSpeed:950",
+        affixType: "Suffix",
+        source: "Explicit",
+        group: "IncreasedAttackSpeed",
+        template: "#% increased Attack Speed",
+        lines: ["#% increased Attack Speed"],
+        tags: ["attack", "speed"],
+        tiers: [
+          { modId: "AttackSpeed4", tier: 1, affix: "of Grandmastery", level: 77, lines: ["(17-19)% increased Attack Speed"] },
+          { modId: "AttackSpeed3", tier: 2, affix: "of Mastery", level: 60, lines: ["(14-16)% increased Attack Speed"] },
+          { modId: "AttackSpeed2", tier: 3, affix: "of Ease", level: 22, lines: ["(11-13)% increased Attack Speed"] },
+        ],
+      },
+      {
+        id: "Suffix:Strength:992",
+        affixType: "Suffix",
+        source: "Explicit",
+        group: "Strength",
+        template: "+# to Strength",
+        lines: ["+# to Strength"],
+        tags: ["attribute"],
+        tiers: [
+          { modId: "Strength8", tier: 1, affix: "of the Titan", level: 74, lines: ["+(31-33) to Strength"] },
+          { modId: "Strength7", tier: 2, affix: "of the Leviathan", level: 66, lines: ["+(28-30) to Strength"] },
+        ],
+      },
+    ],
+  };
+}
+
+const NO_FILTERS = {
+  rareMatchMode: "all",
+  magicRequireBoth: false,
+  magicMatchOpenAffix: false,
+  includeBaseName: false,
+  includeItemClass: false,
+  rarityFilter: "none",
+} as const;
 
 describe("integerRangeRegex", () => {
   const cases: [number, number][] = [
@@ -321,6 +403,96 @@ describe("compileItemRegex - Magic mode", () => {
     assert.equal(testItemRegex(bothWithOpen.query, "Athlete's Rough Greaves"), true);
     assert.equal(testItemRegex(bothWithOpen.query, "Rough Greaves of the Titan"), true);
     assert.equal(testItemRegex(bothWithOpen.query, "Athlete's Rough Greaves of the Bear"), false);
+  });
+});
+
+describe("compileItemRegexGroups - several item types", () => {
+  const boots = makeBootsPool();
+  const dagger = makeDaggerPool();
+
+  test("ORs picks from every type and keeps each fragment off the other types' lines", () => {
+    const daggerGroup: RegexPickGroup = { key: "Dagger", pool: dagger, rarePicks: [{ familyId: "Prefix:MeleeSkills:1200", action: "include", minTier: 2 }], magicPicks: [] };
+    const bootsGroup: RegexPickGroup = { key: "Boots", pool: boots, rarePicks: [{ familyId: "Prefix:MovementVelocity:900", action: "include", minTier: 2 }], magicPicks: [] };
+    const settings = { ...NO_FILTERS, mode: "rare", includeItemClass: true, includeBaseName: true } as const;
+    const res = compileItemRegexGroups({ ...settings, groups: [daggerGroup, bootsGroup] });
+    const flipped = compileItemRegexGroups({ ...settings, groups: [bootsGroup, daggerGroup] });
+
+    assert.equal(flipped.query, res.query);
+    assert.deepEqual(
+      res.fragments.map((f) => f.group),
+      ["Boots", "Dagger"],
+    );
+    assert.equal(res.query.includes("item class"), false);
+    assert.equal(res.query.includes("glass shank"), false);
+    assert.equal(res.fragments.every((f) => f.collisions === 0), true);
+
+    assert.equal(testItemRegex(res.query, "Rarity: Rare\nGlass Shank\n+2 to Level of all Melee Skills"), true);
+    assert.equal(testItemRegex(res.query, "Rarity: Rare\nRough Greaves\n30% increased Movement Speed"), true);
+    assert.equal(testItemRegex(res.query, "Rarity: Rare\nRough Greaves\n25% increased Movement Speed"), false);
+    assert.equal(testItemRegex(res.query, "Rarity: Rare\nGlass Shank\n+1 to Level of all Melee Skills"), false);
+    assert.equal(
+      testItemRegex(res.query, "Rarity: Rare\nGlass Shank\n18(17-19)% increased Attack Speed\n160(155-169)% increased Physical Damage"),
+      false,
+    );
+  });
+
+  test("a fragment that is safe on one type is widened when another type is added", () => {
+    const pick = { familyId: "Prefix:MovementVelocity:900", action: "include" } as const;
+    const alone = compileItemRegexGroups({ ...NO_FILTERS, mode: "rare", groups: [{ key: "Boots", pool: boots, rarePicks: [pick], magicPicks: [] }] });
+    const daggerLine = "14(14-16)% increased Attack Speed";
+    assert.equal(testItemRegex(alone.query, daggerLine), true);
+
+    const mixed = compileItemRegexGroups({
+      ...NO_FILTERS,
+      mode: "rare",
+      groups: [
+        { key: "Boots", pool: boots, rarePicks: [pick], magicPicks: [] },
+        { key: "Dagger", pool: dagger, rarePicks: [{ familyId: "Suffix:Strength:992", action: "include" }], magicPicks: [] },
+      ],
+    });
+    assert.equal(testItemRegex(mixed.query, daggerLine), false);
+    assert.equal(testItemRegex(mixed.query, "20% increased Movement Speed"), true);
+    assert.equal(testItemRegex(mixed.query, "+29(28-30) to Strength"), true);
+  });
+
+  test("one type with picks keeps its match mode and filters, even when it is not the open type", () => {
+    const res = compileItemRegexGroups({
+      ...NO_FILTERS,
+      mode: "rare",
+      includeItemClass: true,
+      groups: [
+        { key: "Dagger", pool: dagger, rarePicks: [], magicPicks: [] },
+        {
+          key: "Boots",
+          pool: boots,
+          rarePicks: [
+            { familyId: "Prefix:IncreasedLife:887", action: "include" },
+            { familyId: "Suffix:FireResistance:1014", action: "include" },
+          ],
+          magicPicks: [],
+        },
+      ],
+    });
+    assert.ok(res.query.startsWith('"item class: boots"'));
+    assert.equal(testItemRegex(res.query, "Item Class: Boots\n+80(70-84) to maximum Life"), false);
+    assert.equal(testItemRegex(res.query, "Item Class: Boots\n+80(70-84) to maximum Life\n+42(41-45)% to Fire Resistance"), true);
+  });
+
+  test("magic mode joins every type's affix names into one term", () => {
+    const res = compileItemRegexGroups({
+      ...NO_FILTERS,
+      mode: "magic",
+      magicRequireBoth: true,
+      magicMatchOpenAffix: true,
+      groups: [
+        { key: "Boots", pool: boots, rarePicks: [], magicPicks: [{ familyId: "Prefix:MovementVelocity:900", tierModIds: ["MovementVelocity6"] }] },
+        { key: "Dagger", pool: dagger, rarePicks: [], magicPicks: [{ familyId: "Suffix:IncreasedAttackSpeed:950", tierModIds: ["AttackSpeed4"] }] },
+      ],
+    });
+    assert.equal(res.query.includes("rough greaves"), false);
+    assert.equal(testItemRegex(res.query, "Hellion's Rough Greaves"), true);
+    assert.equal(testItemRegex(res.query, "Glass Shank of Grandmastery"), true);
+    assert.equal(testItemRegex(res.query, "Glass Shank of Mastery"), false);
   });
 });
 
