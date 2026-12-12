@@ -22,15 +22,16 @@ pub(crate) const TOPICS: &[Topic] = &[
     topic!("sustain-and-utility", "Leech, regeneration, recoup, flasks, charms, curses, marks", "poe2/05-sustain-and-utility.md"),
     topic!("tree-and-emotions", "Passive tree structure, attribute nodes, distilled emotion anoints", "poe2/06-tree-and-emotions.md"),
     topic!("advising-builds", "How to turn the library into a build recommendation; read first", "poe2/07-advising-builds.md"),
-    topic!("keywords", "Short definitions: blind, exposure, withered, impale, rage, pin", "poe2/08-keywords.md"),
+    topic!("keywords", "Short definitions: blind, exposure, withered, impale, rage, pin, primed, culling, corrupted blood, opening blow, decay, nightguard, darkness, stealth, valour, buffs, minions", "poe2/08-keywords.md"),
     topic!("buildcraft", "What 63 published builds do: tree composition, support depth, skill swaps", "poe2/09-buildcraft.md"),
     topic!("progression-curve", "Stage-by-stage targets: points, skills, supports, gear, uniques", "poe2/10-progression-curve.md"),
     topic!("gear-and-charms", "What goes in each gear slot, and why charms carry the unique budget", "poe2/11-gear-and-charms.md"),
     topic!("playstyle-and-buttons", "Button count as a design goal, automation via triggers, movement speed", "poe2/12-playstyle-and-buttons.md"),
     topic!("game-constants", "Hard numbers from PoB's engine: attribute bonuses, every cap, charges, thresholds", "poe2/13-game-constants.md"),
-    topic!("keystones", "All 33 keystones with their downsides", "poe2/14-keystones.md"),
+    topic!("keystones", "All 39 keystones with their downsides", "poe2/14-keystones.md"),
     topic!("runes-and-augments", "Runes, soul cores, augment sockets", "poe2/15-runes-and-augments.md"),
     topic!("evaluating-changes", "Guard rails for judging a change: requirements are a maximum not a sum, flat vs increased vs more damage, the sheet vs the build, dead stats, granted skills, a checklist", "poe2/16-evaluating-changes.md"),
+    topic!("crafting", "Improving one item: currency orbs, essences, omens, desecration, routes without trading, craft or buy", "poe2/17-crafting.md"),
 ];
 
 pub(crate) const TOPICS_POE1: &[Topic] = &[

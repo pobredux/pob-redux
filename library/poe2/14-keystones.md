@@ -1,11 +1,14 @@
 # Keystones
 
-All 33 keystone passives, with the downside stated. Keystones are the
+All 39 keystone passives, with the downside stated. Keystones are the
 build-defining choices on the tree, so "which keystone does this build want" is
 usually a better opening question than "which notables are good".
 
-Written against 0.5.5, from poe2db. There are also 8 timeless jewel keystones not
-listed here.
+Written against 0.5.5 from poe2db (33 keystones), then updated for 1.0 from the
+1.0.0 patch notes: six new keystones and three reworked (Pain Attunement, Dance
+with Death, Unwavering Stance). The patch notes do not always state a new
+keystone's full text; check it in the tree once the 1.0 tree is in the app.
+There are also 8 timeless jewel keystones not listed here.
 
 ## Damage and conversion
 
@@ -21,9 +24,11 @@ Ignite from fire spells deals chaos damage instead of fire.
 **Elemental Equilibrium** — Rotates infusion remnants: lightning instead of fire,
 cold instead of lightning, fire instead of cold.
 
-**Pain Attunement** — 30% more critical damage bonus on low life. *30% less on
-full life.* Low life is **35%**, not half — see
-[13-game-constants.md](13-game-constants.md).
+**Pain Attunement** (reworked in 1.0) — Deal 20% more damage for 8 seconds when
+an enemy hits you while you are on low life. *Hits against you have 50% more
+critical damage bonus.* Low life is **35%**, not half — see
+[13-game-constants.md](13-game-constants.md). Before 1.0 it gave 30% more
+critical damage bonus on low life and 30% less on full life.
 
 **Crimson Assault** — Bleeding you inflict is aggravated, 50% more bleeding
 magnitude. *Base bleeding duration is 1 second* (down from 5).
@@ -32,8 +37,22 @@ magnitude. *Base bleeding duration is 1 second* (down from 5).
 rage spent recently. *No rage effect* — rage stops granting attack damage and
 becomes pure fuel.
 
-**Dance with Death** — 25% more skill speed while your off hand is empty and a
-one-handed martial weapon is in your main hand.
+**Dance with Death** (reworked in 1.0, moved to the Duelist area) — Parry hits
+heavily stun enemies unless you have Danced with Death. Heavily stunning with
+Parry grants Danced with Death for 2 seconds per monster power. *Hits taken while
+using Parry heavily stun you unless you started the Parry in the past 0.5
+seconds, and using Parry adds 20% heavy stun buildup to you.* Before 1.0 it gave
+25% more skill speed with an empty off hand and a one-handed martial weapon.
+
+**Withering Disintegration** (new in 1.0) — Withered you inflict also makes the
+target take increased chaos hit damage. *You deal no damage over time*, so
+ignite, bleeding, poison and every other damage over time are gone.
+
+**Trarthan Ingenuity** (new in 1.0) — Grenade skills can be used with any main
+hand martial weapon. *Each grenade consumes 10 mana flask charges.*
+
+**Arcane Archery** (new in 1.0) — Equip a wand while wielding a bow. *Bonuses
+from the equipped wand are 50% reduced.*
 
 ## Resources
 
@@ -66,12 +85,29 @@ leech* — which rules out flasks, regeneration and recoup.
 
 **Oasis** — 30% more recovery from flasks. *Cannot use charms.* A direct trade
 against the charm slots that [11-gear-and-charms.md](11-gear-and-charms.md) shows
-are the most-uniqued in the game.
+are the most-uniqued in the game, and from 1.0 a character can have up to six of
+them.
+
+**Embrace the Night** (new in 1.0, near the Shadow and Monk start) — *You have no
+spirit.* Gain a nightguard pool: base maximum 100, plus 10 per character level.
+Damage taken is reserved from nightguard before life or energy shield, and the
+reservation lasts 5 seconds. No spirit means no persistent buffs, heralds,
+companions or other spirit reservations.
+
+**Emergency Aid** (new in 1.0) — Your companions use your life flasks when they
+reach low life. *The patch notes state no downside; read the keystone in the
+tree.* Companions drawing on the same flask charges leaves fewer for you.
+
+**Indomitable Will** (new in 1.0) — Modifiers that add a percentage of maximum
+energy shield to your stun or ailment threshold add a percentage of maximum mana
+instead. Only worth it on a build with more mana than energy shield.
 
 ## Defence
 
-**Unwavering Stance** — Cannot be light stunned. *Cannot dodge roll or sprint.*
-Gives up a primary avoidance layer for a stun answer.
+**Unwavering Stance** (reworked in 1.0) — Cannot be light stunned. Hits taken
+while sprinting add 35% heavy stun buildup instead of heavily stunning you.
+*Sprint bonus is halved.* Before 1.0 it also stopped dodge roll and sprint; it
+no longer does.
 
 **Iron Reflexes** — Converts all evasion rating to armour.
 
@@ -165,8 +201,40 @@ them, including when an item grants the keystone.
   recharge lines do nothing. **Eternal Youth** moves recharge from energy shield
   to life.
 
+Three 1.0 keystones change advice the same way, but `build_summary` does not
+flag them yet:
+
+- **Embrace the Night.** Spirit is 0, so spirit lines and anything that reserves
+  spirit do nothing. Nightguard takes damage first.
+- **Withering Disintegration.** No damage over time, so ignite, bleeding, poison
+  and damage over time lines do nothing. Withered pays off through chaos hits.
+- **Indomitable Will.** Energy shield threshold lines scale off mana instead.
+
+## What the app's numbers leave out
+
+PoB parses most keystone lines, but not all. Where it skips one, the sheet is
+wrong in a known direction. Say so when it matters:
+
+- **Embrace the Night** — spirit 0 is applied. Nightguard is not, so maximum hit
+  and EHP leave out the nightguard pool.
+- **Indomitable Will** — not applied. Stun and ailment threshold still use
+  energy shield.
+- **Resonance** — the charge swap is not applied. Set charge counts in the
+  configuration by hand.
+- **Ritual Cadence** — the new invocation trigger rules are not applied.
+- **Scarred Faith** — "cannot recover energy shield from regeneration" is not
+  applied.
+
+Withering Disintegration, Crimson Assault, Avatar of Fire, Chaos Inoculation and
+the other conversion keystones are applied in full.
+
 ## Sources
 
 poe2db Keystone page (33 keystone passives, 8 timeless jewel keystones), read
 2026-09-03. Numeric details cross-checked against
-[13-game-constants.md](13-game-constants.md).
+[13-game-constants.md](13-game-constants.md). The six new and three reworked
+keystones: the 1.0.0 patch notes (pathofexile2.com/community/post/683).
+
+"What the app's numbers leave out": every keystone line in PoB's 1.0 tree
+(`TreeData/1_0/tree.lua`) looked up in PoB's `Data/ModCache.lua` on 2026-12-12.
+A line PoB stores with no modifiers and leftover text is not applied.

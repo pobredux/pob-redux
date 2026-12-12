@@ -5,6 +5,10 @@ Hard numbers read out of PoB's own `data.misc`, `data.characterConstants` and
 disagrees, **this file wins for anything the app reports**.
 
 Verified against the vendored PoB at `src-tauri/resources/pob` on 2026-09-03.
+Values marked **1.0** come from the 1.0.0 patch notes. The vendored PoB now
+carries 1.0 data. Checked again against it on 2026-12-12: ailment rates and
+durations, shock, block, energy shield recharge, mana regeneration, resistance
+caps, deflection and the leech cap. Other rows date from 2026-09-03.
 
 ## Attributes
 
@@ -61,12 +65,13 @@ thing to re-check.
 | **Resistance floor** | **‑200%** |
 | Chance to evade | 95% |
 | Chance to deflect | 95% |
-| **Chance to block** | **90%** |
+| **Chance to block** | **50%** by default; **90%** hard cap with maximum block modifiers |
 | Chance to dodge | 75% |
 | Chance to avoid | 75% |
 | Temporal Chains effect | 75% |
 | Buff expiration slow | 25% |
 | Quality (default max) | 20% |
+| Quality on the item itself (hard cap) | **50%** (1.0; 40% before) |
 
 The **resistance floor of ‑200%** is the practical limit on curses and exposure
 stacking. Below that, further reduction does nothing.
@@ -90,8 +95,8 @@ stacking. Below that, further reduction does nothing.
 
 Two of these are not in any guide and change advice:
 
-**"Low life" is 35%**, not half. Every modifier that keys off low life, and Pain
-Attunement's 30% more critical damage bonus, trigger at 35%.
+**"Low life" is 35%**, not half. Every modifier that keys off low life, including
+Pain Attunement's 20% more damage when hit on low life (1.0), triggers at 35%.
 
 **Block only covers a 210-degree arc.** Attacks from behind cannot be blocked
 regardless of block chance. A block-stacking build still has a back.
@@ -112,8 +117,10 @@ it.
 
 | Constant | Value |
 |---|---|
-| Bleeding damage | **900% per minute = 15% per second** |
-| Base bleeding duration | **5 seconds** |
+| Bleeding damage | **30% per second** (1.0; 0.5 was 900% per minute = 15% per second) |
+| Base bleeding duration | **8 seconds on monsters, 5 on players and minions** (1.0; 5 for all before) |
+| Base poison duration | **4 seconds** (1.0; 2 before) |
+| Base ignite duration | **5 seconds** (1.0; 4 before) |
 | Bleeding multiplier while moving or aggravated | **×2** |
 | Bloodstained-after-bleeding duration | 6 seconds |
 | Base critical damage bonus | 100% |
@@ -126,10 +133,11 @@ it.
 | Stun-count window | 4000 ms |
 | Poise decay | 50% per second after 2 seconds |
 
-**Bleed conflict:** Mobalytics says bleed magnitude is 20% of the hit's physical
-damage per second. PoB says **15%** (`BleedingHitDamagePercentPerMinute = 900`),
-over a **5 second** base duration. Use 15% when explaining a PoB number, and
-treat the 20% figure as either outdated or a different measure.
+**Bleed magnitude:** the 1.0 patch notes set it to **30%** of the hit's
+pre-mitigation physical damage per second, and PoB's 1.0 data agrees
+(`BleedingHitDamagePercentPerMinute = 1800`). Ignite and poison are both **20%**
+per second (`IgniteHitDamagePercentPerMinute` and
+`PoisonHitDamagePercentPerMinute`, 1200 each). In 0.5 bleed was 15%.
 
 **Stun has diminishing returns nobody documents.** Each time you are stunned
 within a 4-second window, your light stun threshold rises by 50% (final). Being
@@ -151,6 +159,9 @@ another of the same type refreshes all of them.
 This is different from PoE 1, where charges carried built-in bonuses. In PoE 2 a
 build that generates charges without anything that spends or keys off them gains
 nothing.
+
+From 1.0 the passive tree has almost no maximum charge nodes: the notables that
+gave +2 now give +1, and the other maximum charge nodes were removed.
 
 ## Movement and actions
 
@@ -205,4 +216,5 @@ say which one the app uses.
 `data.misc`, `data.characterConstants` and `data.gameConstants` from the vendored
 PoB, plus `Modules/CalcPerform.lua` for the attribute bonus logic. Cross-checked
 against poe2db's Keywords page, which is where the accuracy-per-dexterity
-disagreement surfaced.
+disagreement surfaced. Values marked 1.0: the 1.0.0 patch notes
+(pathofexile2.com/community/post/683).

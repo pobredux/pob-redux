@@ -4,10 +4,15 @@ What a build should look like at each stage, measured from 324 saved stages
 across 63 guides. Use this to sanity-check whether a recommendation is the right
 size for the character asking.
 
+**These stages are from 0.5** (Acts 1–4, then interludes). 1.0 replaced the
+interludes with Acts 5 and 6, so read the "Interludes" row as "late campaign"
+and treat its point counts as approximate until 1.0 builds are measured.
+
 ## The table
 
 Medians per stage. The level column applies the quest points available at that
-point in the campaign (4 per act, 24 by the end of the interludes) to the
+point in the campaign (4 per act, 24 by the end of the interludes in 0.5 and by
+the end of Act 6 in 1.0) to the
 observed point count.
 
 | Stage | Files | Tree points | ≈ Level | Weapon-set | Skills | Supports | Gear | Uniques |

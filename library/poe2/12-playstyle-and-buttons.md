@@ -2,7 +2,8 @@
 
 Two things that drive real build decisions and do not show up in any stat block.
 The first is measured from the build files; the second is why a measured number
-looks the way it does.
+looks the way it does. The build files are from 0.5, where the campaign ended
+with the interludes; 1.0 has Acts 5 and 6 there instead.
 
 ## Button count is a design goal
 
@@ -87,7 +88,7 @@ Two mechanisms, and the lowest-button builds in the dataset use one or the other
 **Stack persistent buffs.** Push nearly everything into spirit reservation and
 leave one attack. *Supporting Fire Only Tact - One Button King* runs 9 persistent
 buffs, 1 meta gem and **1** active skill. *Djinn Sorceress* does the same with 9
-persistent buffs. This needs spirit, which caps at 100 from quests, so it is an
+persistent buffs. This needs spirit, which reaches 100 from quests before gear, so it is an
 endgame pattern.
 
 **Stack triggers and meta gems.** Let conditions fire your damage. *Ulf's Titan

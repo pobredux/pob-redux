@@ -1,6 +1,7 @@
 # Sustain and utility
 
-Written against 0.5.5.
+Written against 0.5.5 and updated for 1.0 from the 1.0.0 patch notes (flasks,
+charm slots, recoup).
 
 ## Four separate recovery mechanics
 
@@ -15,10 +16,14 @@ people chasing the wrong stat.
 | Recoup | Damage you took from hits | No | 8 seconds |
 | Recharge | Energy shield only | n/a | 12.5%/s after 4s delay |
 
+The Zealot's Oath keystone links two of them: excess life regeneration goes to
+energy shield, and energy shield no longer recharges.
+
 ### Leech
 
 Recovers a percentage of your **hit damage dealt** to a monster. Usually tied to
-physical damage by default.
+physical damage by default. Monsters have leech resistance that rises with their
+level, so leech from hits on high-level monsters is lower.
 
 - Base duration **1 second** per instance. Longer duration spreads the same
   recovery over more time; it does not add recovery.
@@ -48,8 +53,9 @@ Recovers based on **damage you took from hits**, over **8 seconds** by default.
 
 - Not stopped by a full resource, but the timer keeps running, so recovery past
   full is wasted.
-- Recoup modifiers sum: 8% from a notable plus 3% from each of two small passives
-  is 14% of damage taken recouped.
+- Recoup modifiers sum: 8% from a notable plus 4% from each of two small passives
+  is 16% of damage taken recouped. (Small recoup passives give 4% from 1.0, 3%
+  before.)
 - Calculated on damage taken **after** mitigation.
 - **Damage over time does not create recoup.**
 - "Increased speed of recoup" compresses the window: 25% faster turns 8 seconds
@@ -60,6 +66,9 @@ Recovers based on **damage you took from hits**, over **8 seconds** by default.
 Overhauled from PoE 1. **Two slots only: one life flask, one mana flask.** There
 are no utility flasks by name.
 
+Kills refill flask charges by the monster's power: half of it for a normal
+monster, all of it for a magic one, twice it for a rare or unique.
+
 - Charges are consumed per use and refilled by **killing monsters**, scaled by
   monster power, or instantly at a **Well** in town.
 - Recovery is over the flask's duration, and **stops when the resource fills**.
@@ -68,11 +77,34 @@ are no utility flasks by name.
   Life, Staunching) and suffixes on magic flasks.
 - Vaal Pact prevents life flask use entirely.
 
+**1.0 made flask investment much stronger.** GGG's stated goal is that flask
+charge sustain is as good an option as leech. Changes:
+
+- Tree bonuses that applied "during flask effect" now last a **fixed duration**
+  after use, so filling the resource no longer ends them.
+- Tree nodes for life recovery from flasks roughly doubled (most give 20%, was
+  10%). Mana flask recovery rate nodes are about 2.5 times larger (most give
+  25%, was 10%). Flask charges per second nodes are about 2.5 times larger (most
+  give 0.25, was 0.1).
+- New flask nodes in the Witch and Sorceress area (mana flasks) and the Huntress
+  and Ranger area.
+- Belts: a new prefix gives up to +0.56–0.62 flask charges per second. The Fine
+  Belt implicit gives 0.25–0.33 charges per second (was 0.17). The Rawhide and
+  Linen Belt implicits give 30–40% increased life or mana recovery from flasks
+  (was 20–30%).
+- Alchemist's Boon is now a tier 4 persistent buff gem (was tier 14), giving
+  0.40–0.67 flask charges per second.
+
+Offer flask sustain next to leech for builds that run out of life or mana in long
+fights.
+
 ## Charms
 
-**Three slots by default**, more from the 'Ancient Vows' quest. Charms trigger
-**automatically** when their condition is met — they are the ailment answer, and
-they are the thing most low-level builds are missing.
+**Up to six slots from 1.0** (three before). Belt implicits give +1 to 2 slots
+(+1 to 3 before); quest rewards such as the 'Ancient Vows' quest and other
+modifiers add more. Charms trigger **automatically** when their condition is
+met — they are the ailment answer, and they are the thing most low-level builds
+are missing.
 
 | Charm | Effect | Triggers on |
 |---|---|---|
@@ -89,8 +121,9 @@ they are the thing most low-level builds are missing.
 | Grounding | Immune to shock | Becoming shocked |
 | Golden | 15% increased item rarity | Killing a rare or unique |
 
-Charges work exactly like flask charges, refilled by kills and at Wells, but
-modifiers to one do not apply to the other.
+Charges refill from kills and at checkpoints and Wells, like flask charges, but
+a kill gives a charm half the monster's power whatever its rarity. Modifiers to
+flask charges do not apply to charms, and the other way round.
 
 Magic charms can roll prefixes granting **guard** or life/mana on use — the
 closest thing PoE 2 has to PoE 1's guard skills.
@@ -127,7 +160,7 @@ main thing to remember — a build can run one curse and one mark.
    and mitigation, not leech. Dying to chip damage needs regeneration or recoup.
 2. **Leech does nothing at full life** — it is not a defence against burst.
 3. **Check the charms** before anything else when a specific ailment is killing
-   the character. Three slots, immediate effect, cheap.
+   the character. Up to six slots from 1.0, immediate effect, cheap.
 4. **Life and energy shield regenerate nothing by default.** Do not assume a
    baseline that is not there.
 5. A build can run **one curse plus one mark** — suggesting two curses is wrong
@@ -137,3 +170,9 @@ main thing to remember — a build can run one curse and one mark.
 
 Mobalytics guides, read and condensed: leech, regeneration, recoup, flasks,
 charms, curses, mark, energy-shield.
+
+The 1.0.0 patch notes (pathofexile2.com/community/post/683): flask and charm
+changes, recoup values.
+
+poe2db's Keywords page, read 2026-12-12: flask and charm charges per kill, leech
+resistance. Zealot's Oath from the 1.0 tree data.

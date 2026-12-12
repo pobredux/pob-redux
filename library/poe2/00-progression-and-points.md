@@ -4,24 +4,28 @@ Why this file exists: asked for "a build for an up to level 21 Ranger", the assi
 never set the level and had no idea how many passive points such a character has.
 None of this is in PoB's data — PoB knows the max is 123, not how many you have earned.
 
-> **Early access, and this file has a known expiry date.** Written against 0.5.5.
-> Path of Exile 2 launches 1.0 on **11 December 2026**, and the campaign
-> structure changes: **the interludes go away and the game becomes Acts 1–6**.
-> Every quest-point total below is therefore provisional. Re-derive them after
-> launch rather than trusting this file.
+> **Updated for 1.0** (11 December 2026), which replaced the interludes with
+> **Acts 5 and 6**. The Act 5 and 6 rows come from one source, maxroll's 1.0
+> permanent stats guide (12 December 2026). When one of them decides an answer,
+> say it has one source.
 
 ## Campaign structure
 
-**Now (0.5.5):** Acts 1–4, then the Interludes.
+**1.0 (from 11 December 2026):** Acts 1–6, 24 new areas in Acts 5 and 6. The
+interludes are removed and their content moved elsewhere in the game. Also new:
+the **Duelist** and **Shadow** classes. Campaign experience was adjusted so
+characters fall behind monster level less often.
 
-**At 1.0 (11 December 2026):** Acts 1–6. The interludes are removed and their
-content becomes part of the act structure. Also announced: the **Duelist** class,
-new sword skills, and endgame additions.
+**0.5.5:** Acts 1–4, then the Interludes.
 
-PoB's data already anticipates this. `data.worldAreas` tags 23 areas as **Act 6**
-— and one of them is literally named `Interlude (Act 6)`, alongside The Refuge,
-Holten, The Khari Bazaar, Qimah and Kriar Peaks. The interlude content is sitting
-in the Act 6 slot internally. There is **no Act 5** in the data yet.
+From the 1.0 patch notes:
+
+- These interlude quests are disabled: Recruit the Ezomytes, Recruit the
+  Maraketh, Recruit the Vaal, Clearing the Way, Howling Winds and Siege of
+  Oriath.
+- The Seven Pillars bonus from Qimah is gone, including on old characters.
+- Finding the Forge (Act 1) now starts from Renly after healing the Hooded One in
+  Clearfell.
 
 Two labelling traps when reading external sources:
 
@@ -29,7 +33,8 @@ Two labelling traps when reading external sources:
   every one is a map — Precursor Tower, Lost Towers, Epitaph, Pit. poe2db's
   "Act10" quest rewards are endgame content for the same reason.
 - **poe2db's quest reward table carries PoE 1 class columns** (Marauder, Duelist,
-  Shadow, Templar) mixed with PoE 2 ones. Do not read class availability from it.
+  Shadow, Templar) mixed with PoE 2 ones. Duelist and Shadow are playable from
+  1.0; Marauder and Templar are not. Do not read class availability from it.
 
 ## Passive points
 
@@ -38,7 +43,7 @@ Two sources, and only the first is arithmetic:
 | Source | Amount |
 |---|---|
 | Character levels | **1 per level after level 1** |
-| Campaign quests | **24 across the whole campaign** |
+| Campaign quests | **24 across the whole campaign**: 4 in each of Acts 1–6 |
 
 A character starts at level 1 with **zero** points. So:
 
@@ -61,7 +66,9 @@ Quote the range and say what it assumes. Do not present one number as fact.
 
 Passive points are the headline, but the resistance, spirit and life rewards matter
 as much for whether a build works at that stage — a character who has not yet done
-Act 1 has no cold resistance from quests and starts every element at ‑50%.
+Act 1 has no cold resistance from quests. Each act also adds an elemental
+resistance penalty: 0% in Act 1, -10% more per act up to -50% in Act 6, and -60%
+in the endgame (see [01-defences.md](01-defences.md)).
 
 ### Act 1 — 4 points
 | Quest | Reward |
@@ -93,15 +100,41 @@ Act 1 has no cold resistance from quests and starts every element at ‑50%.
 | Quest | Reward |
 |---|---|
 | Omniphobia, Fear Manifest | +2 passive points |
+| Trial of the Ancestors (kill Yama the White, speak to Hinekora) | +2 passive points |
 | Silent Hall | +5% maximum mana |
 | Three Trials | three separate choices: +5 attributes **or** +5 elemental resistance each |
 | Abandoned Prison | choice: +30% mana **or** +30% life recovery from flasks |
 | The Great White One | choice: armour/evasion or hybrid defences |
 
-### Interludes — 8 points total
+### Act 5 — 4 points (one source)
+| Quest | Reward |
+|---|---|
+| The Grand Arena, Dear Veronica (Thrax, Cyclops of Thrarthus) | +2 passive points |
+| Den of Pleasure (Armando, the Showman) | +2 passive points |
+| The Blighted (Blighted Crypt, consume the Gemcrust Skull) | +40 spirit |
+| Restoring the Supply (Cisterns) | +5% maximum life |
 
-These become part of Acts 5 and 6 at 1.0. The rewards may survive the
-restructure, but where they sit and what the totals are will change.
+### Act 6 — 4 points (one source)
+| Quest | Reward |
+|---|---|
+| Oriana's Dream (Oriana, the Fractured) | +2 passive points |
+| Speak to Doryani at the Ziggurat Refuge after the campaign | +2 passive points |
+
+### Ascendancy points
+
+8 in total, 2 per trial completion.
+
+| Points | Trial | Where |
+|---|---|---|
+| 1–2 | Trial of the Sekhemas | Act 2, with Balbala's Barya from Balbala, the Traitor (area level about 22) |
+| 3–4 | Trial of Chaos | Act 3, Temple of Chaos in the Chimeral Wetlands, with the Inscribed Ultimatum from Xyclucian (area level about 40) |
+| 5–8 | Sekhemas with a Djinn Barya, or Chaos with an Inscribed Ultimatum | Late campaign and maps. Sources disagree on the levels (60 to 75) |
+
+There is no Act 4 trial in 1.0.
+
+### Interludes — 8 points total (0.5 only)
+
+Removed in 1.0. Use this table only for 0.5 characters.
 
 | Interlude | Reward |
 |---|---|
@@ -116,30 +149,40 @@ restructure, but where they sit and what the totals are will change.
 
 ## Spirit
 
-Spirit gates persistent buffs — heralds, auras, some minions. It comes almost
-entirely from quests, so a low-level character has very little:
+Spirit gates persistent buffs — heralds, auras, some minions. Quests give the
+base amount, so a low-level character has very little:
 
 | After | Spirit |
 |---|---|
 | Act 1 (The King in the Mist) | 30 |
 | Act 3 (Ignagduk) | 60 |
-| Interlude 3 (Lythara) | 100 |
+| Act 5 (The Blighted) | 100 (one source; in 0.5 the last 40 came from Lythara in Interlude 3) |
+
+Gear adds more: body armours, amulets and sceptres can roll spirit (see
+[04-skills-and-gems.md](04-skills-and-gems.md)).
 
 Recommending two heralds to a character with 30 spirit does not work. Check the
-build's Spirit before suggesting anything that reserves it.
+build's Spirit before suggesting anything that reserves it. The Embrace the Night
+keystone (1.0) sets spirit to 0.
 
 ## Using this when advising
 
 1. **Set the level.** If a level is asked for, call `set_level` — it changes every
    number PoB reports, and leaving it at 1 makes the whole answer wrong.
-2. **State the point budget** and what campaign progress it assumes.
+2. **State the point budget** and what campaign progress it assumes. For Acts 5
+   and 6, say the quest rewards have one source.
 3. **Check Spirit** before suggesting reserved buffs.
-4. **Remember starting resistances are ‑50%.** Quest rewards are the first fix
-   available, gear the second.
+4. **Remember the resistance penalty grows each act**, to -60% in the endgame.
+   Quest rewards are the first fix available, gear the second.
 
 ## Sources
 
-- Maxroll, permanent stats from the campaign:
+- Maxroll, permanent stats from the campaign (1.0, read 2026-12-12):
   <https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign>
+- Maxroll, Trials of Ascendancy (1.0, 11 December 2026), and poe2wiki's
+  Ascension trials page for the trial locations.
+- Resistance penalty by act: PoB's 1.0 config option and maxroll's 1.0 defence
+  guide.
 - Mobalytics campaign checklist (blocks plain fetching; read in a browser):
   <https://mobalytics.gg/poe-2/guides/0-5-campaign-checklist-stats-rewards-skillpoints-and-more>
+- The 1.0.0 patch notes: <https://pathofexile2.com/community/post/683>

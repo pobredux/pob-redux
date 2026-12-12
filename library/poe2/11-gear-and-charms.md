@@ -1,7 +1,9 @@
 # Gear slots and charms
 
 What experienced builds actually put in each slot. Counted from the modifier
-lines on 4,124 saved gear entries across 63 endgame builds.
+lines on 4,124 saved gear entries across 63 endgame builds. Those builds are
+from 0.5; [What 1.0 changes](#what-10-changes) lists the gear changes in the
+1.0.0 patch notes.
 
 ## Slot conventions
 
@@ -166,7 +168,8 @@ are charms and flasks.
 **Five of the top eight uniques are charms.** The pattern is deliberate: a unique
 charm gives the ailment immunity a normal charm gives *plus* a large rider, and
 it triggers automatically. Three charm slots filled with unique charms is a large
-amount of power for very little gear budget.
+amount of power for very little gear budget, and from 1.0 a character can have up
+to six.
 
 **Lavianga's Spirits at 68 uses is the single most-used unique in the dataset.**
 It converts a flask slot into a permanent buff by being unusable — a constant
@@ -187,10 +190,53 @@ Two practical rules:
 4. **Rings carry flat added damage** for attack builds, and are where rarity goes.
 5. **Assemble resistances across six slots**, and name the slot when suggesting a
    fix.
-6. **Fill all three charm slots**, and prefer unique charms at endgame.
+6. **Fill every charm slot** (up to six from 1.0), and prefer unique charms at
+   endgame.
 7. **No uniques during the campaign.** The dataset uses zero.
+
+## What 1.0 changes
+
+From the 1.0.0 patch notes. Items made before 1.0 often keep their old
+modifiers; the notes say where a Divine Orb updates them.
+
+- **Charms:** up to **six** charm slots (three before). Belt implicits give +1
+  to 2 (+1 to 3 before).
+- **Quality:** the hard cap on an item's own quality is **50%** (40% before).
+- **Caster weapons:** fewer gem levels, and they are now prefixes. Staves give up
+  to +4 to all spell gems (+6 before) and +5 to one spell type (+7). Wands give
+  +3 and +4 (+4 and +5). Foci give +1 (up to +2). Their increased spell damage
+  and damage-type prefixes become **more** damage modifiers, with smaller
+  values that GGG had not finalised when the notes came out.
+- **Crit:** martial weapon critical chance is now local increased chance (57–66%
+  at tier 1). Gloves can roll critical chance and no longer roll critical damage
+  bonus. Jewels no longer roll critical chance.
+- **Jewels:** radius jewels affect a **30% smaller** radius, including uniques
+  and existing items. Jewels no longer roll chance to bleed, blind, daze or
+  incision, and attack speed on jewels applies to all weapons. Most jewel
+  modifiers have smaller ranges.
+- **Rings and amulets:** increased elemental and chaos damage on rings is
+  35–40% at tier 1 (27–30% before); spell damage on amulets is 39–45% (27–30%);
+  cast speed on jewellery dropped to 21–24% (25–28%).
+- **Body armour:** maximum life is +225–250 at tier 1 (+200–214 before).
+- **New bases:** over 120 in the style of Acts 5 and 6, plus over 20 each of
+  one-hand swords, two-hand swords, daggers and traps for the Duelist and
+  Shadow.
+- **Traps** are a two-handed weapon class that needs dexterity and
+  intelligence. The trap limit is 5.
+- **Parry** comes from bucklers, targes and a one-handed sword in the off hand
+  (see [08-keywords.md](08-keywords.md)).
+- **Catalysts** add quality to rings and amulets that boosts one kind of
+  modifier: life, mana, a resistance, attack, caster, speed, attributes or
+  minions. Refined catalysts do the same for jewels.
+
+For changing an item with currency, see [17-crafting.md](17-crafting.md).
+- **Rite of Passage:** the animal spirits grant new buffs; for example the Cat
+  gives 60% increased evasion, 30% increased critical chance, 10% skill speed
+  and 5% movement speed.
 
 ## Sources
 
 63 endgame `.build` files, modifier lines normalised and counted. Unique item
-text resolved against PoB's `data.uniques`.
+text resolved against PoB's `data.uniques`. The 1.0 section: the 1.0.0 patch
+notes (pathofexile2.com/community/post/683). Traps, parry sources and catalysts:
+poe2db's Traps, Keywords and Currency pages, read 2026-12-12.

@@ -1,6 +1,8 @@
 # Skills and gems
 
-Written against 0.5.5. This is the file that fixes bad gem advice.
+Written against 0.5.5. This is the file that fixes bad gem advice. The 1.0.0
+patch notes add the gem reshaping below, and the spirit section is updated for
+1.0. The act labels in the gem tier tables are still the 0.5 ones.
 
 ## The problem this solves
 
@@ -83,7 +85,7 @@ they are cut from (NOT the 1–20 skill gem ladder). Their drop level thresholds
 | 2 | Level 2 | 16 (Act 2+) |
 | 3 | Level 3 | 33 (Act 3+) |
 | 4 | Level 4 | 45 (Act 4+) |
-| 5 | Level 5 | 55 (Interludes / Endgame) |
+| 5 | Level 5 | 55 (0.5: interludes / endgame; the 1.0 act is not known here) |
 
 Poison I is tier 1, Brutality II is tier 2, Poison II is tier 3, and Poison III
 / Brutality III are tier 5. At level 14 (Act 1), only **Tier 1** supports are
@@ -91,8 +93,8 @@ obtainable.
 
 **Tier 0 supports are lineage supports** — the unique ones that drop as items
 rather than being cut: Atziri's Allure, Uhtred's Omen, Kurgal's Leash, Olroth's
-Conviction. They are endgame drops (level 65+). Do not put them in a levelling
-recommendation. `list_gems`, `list_valid_supports`, and `add_gem` enforce both
+Conviction, and from 1.0 more such as Greatwolf's Bane and Ngamahu's Fire. They
+are endgame drops (level 65+). Do not put them in a levelling recommendation. `list_gems`, `list_valid_supports`, and `add_gem` enforce both
 ladders automatically against the build's character level.
 
 ## How gems actually work
@@ -100,6 +102,10 @@ ladders automatically against the build's character level.
 **Uncut skill gems** drop as items. Using one lets you pick any skill gem in the
 game that the uncut gem's level is high enough for. Finding one early does not
 unlock everything.
+
+**Reshaping (1.0).** The Hooded One turns a skill or support gem back into an
+uncut gem of the same type and level, for gold. A wrong gem choice is therefore
+recoverable. Gems that cannot be made from an uncut gem cannot be reshaped.
 
 **Every class can use every gem**, as long as it meets the requirements. Gems are
 grouped by weapon type (maces, crossbows, quarterstaves) but that grouping is
@@ -142,22 +148,41 @@ do not spend supports on it unless the build plays it.
 Persistent buffs — heralds, auras, some minion skills — **reserve spirit**
 permanently. Herald of Ash reserves 30.
 
-Spirit comes almost entirely from quests:
+Quests give the base amount, 100 by the end of the campaign:
 
 | After | Spirit |
 |---|---|
 | Act 1 | 30 |
 | Act 3 | 60 |
-| Interlude 3 | 100 |
+| Act 5 (The Blighted) | 100 (one source) |
+
+Gear and the tree add more:
+
+- **Body armours, amulets and sceptres** can roll spirit. A sceptre counts in the
+  off hand, or in the main hand with a shield. Two sceptres do not add their
+  spirit together.
+- **Uniques:** Alpha's Howl (+60), Prism Guardian (+50 on its current version),
+  Ventor's Gamble (up to +20).
+- **The tree:** Profane Commander gives 4% increased spirit. Lord of Horrors (12%
+  more efficient minion reservations) and Easy Going (25% more efficient
+  companion reservations) lower costs instead.
+- **Weapon sets:** spirit follows the set you hold. If set II gives less spirit
+  than set I, a swap can leave a reservation unpaid and switch it off. Keep the
+  spirit sources in both sets.
+
+Typical costs: most fixed reservations run from 10 to 120 spirit. A tamed
+companion reserves a percentage of maximum spirit instead of a fixed amount.
 
 **Check the build's spirit before suggesting any reserved buff.** A character
 with 30 spirit can run exactly one herald and nothing else. Recommending two is
-the single most common way this goes wrong.
+the single most common way this goes wrong. A character with the Embrace the
+Night keystone (1.0) has no spirit at all.
 
 Details worth knowing:
 
 - Persistent buffs granted by **items** (Malice on a sceptre) reserve **no
-  spirit**.
+  spirit**. A sceptre's first two Skeletal Warriors cost no spirit either; more
+  warriors do.
 - **Persistent buff supports** reserve additional spirit of their own. Vitality I
   regenerates 1% life per second but costs 20 more spirit.
 - The supported skill does **not** itself need to reserve spirit for a persistent
@@ -166,6 +191,8 @@ Details worth knowing:
   specifically state a reservation multiplier.
 - Persistent buffs are engraved from **Uncut Spirit Gems**, and must be activated
   manually in the skill panel (default G) — they are not on by default.
+- From 1.0, companions revive **15 seconds** after dying; other minions still
+  revive after 7.5 seconds.
 
 ## Meta gems
 
@@ -226,4 +253,10 @@ guidance.
 
 Mobalytics guides: meta-gems, persistent-buffs, beginner-guide. Tier-to-level
 mapping derived from PoB's gem data cross-referenced against build-planner files
-in `Documents/My Games/Path of Exile 2/BuildPlanner`.
+in `Documents/My Games/Path of Exile 2/BuildPlanner`. Reshaping, new lineage
+supports and companion revival: the 1.0.0 patch notes
+(pathofexile2.com/community/post/683).
+
+Spirit for 1.0: maxroll's Spirit Guide (maxroll.gg/poe2/resources/spirit-guide,
+updated 10 December 2026) and permanent stats guide, read 2026-12-12. Unique and
+node spirit values checked in PoB's 1.0 data.

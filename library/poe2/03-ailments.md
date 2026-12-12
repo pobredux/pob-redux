@@ -1,6 +1,9 @@
 # Ailments and status effects
 
-Written against 0.5.5.
+Written against 0.5.5 and updated for 1.0 from the 1.0.0 patch notes. 1.0 makes
+bleeding and poison **harder to inflict and stronger**: the passive tree no
+longer gives chance to bleed or poison, bleeding hits harder, and both last
+longer.
 
 ## The two kinds
 
@@ -27,7 +30,8 @@ shock, Blood Barbs lets Blood Mages bleed with elemental damage.
 
 **Ailment threshold.** For most monsters this equals maximum life. Rares and all
 unique bosses have adjusted thresholds so players can still inflict ailments on
-them. This is why trash freezes instantly and bosses take many hits.
+them. This is why trash freezes instantly and bosses take many hits. A player's
+ailment threshold is half of maximum life.
 
 **Buildup is calculated post-mitigation.** Anything that makes the target take
 more damage — shock, exposure, curses — also improves your chance to inflict
@@ -49,22 +53,27 @@ build whose damage comes from an ailment.
 
 ### Ignite
 
-- Base magnitude **20% of the hit's fire damage per second**, for **4 seconds**.
+- Base magnitude **20% of the hit's fire damage per second**, for **5 seconds**
+  (1.0; 4 seconds before).
 - Only fire damage in the hit counts.
 - **Does not stack.** Only the highest-damage ignite deals damage; the others sit
   there and take over as each expires.
 - Chance to ignite comes from **flammability**, a debuff any fire hit applies.
-  It lasts 4 seconds, stacks magnitude with each fire hit, and refreshes. Hit
-  often enough and flammability reaches 100%, at which point every fire hit
-  ignites. Flammability is **not** a curse.
+  Each fire hit adds an instance with its own 8 second timer, worth 1% chance
+  to ignite for every 5% of the target's ailment threshold dealt as fire damage.
+  Instances stack up to 100%, at which point every fire hit ignites.
+  Flammability is **not** a curse.
 - Ignited ground builds flammability and ignites at 50% magnitude.
+- Ignites that spread (Wildfire and similar) spread every **0.5 seconds** from
+  1.0 (every second before).
 
 ### Bleeding
 
-- Base magnitude **15% of the hit's physical damage per second**, over a base
-  duration of **5 seconds**. (Mobalytics states 20%; PoB's
-  `BleedingHitDamagePercentPerMinute = 900` gives 15%, and PoB is what the app
-  calculates with — see [13-game-constants.md](13-game-constants.md).)
+- Base magnitude **30% of the hit's pre-mitigation physical damage per second**
+  from 1.0. PoB's 1.0 data agrees (`BleedingHitDamagePercentPerMinute = 1800`).
+  Before 1.0 it was 15%.
+- Base duration **8 seconds on monsters** from 1.0 (5 before). Bleeding on
+  players and minions still lasts **5 seconds**.
 - Only physical damage in the hit counts.
 - **Does not stack** — same highest-wins behaviour as ignite.
 - **Deals 100% extra damage against moving monsters**, or when aggravated. Not
@@ -77,9 +86,17 @@ build whose damage comes from an ailment.
 
 - Base magnitude **20% of the hit's combined physical and chaos damage per
   second**, dealt as **chaos** damage.
+- Base duration **4 seconds** from 1.0 (2 seconds before).
 - **Limited to one stack by default.** Raising the limit (Escalating Poison) is
   the main way poison builds scale. All poisons persist; only the highest-damage
   ones up to your limit have any effect.
+- **Necrotic poison** (1.0) is poison that does not count toward that limit, and
+  otherwise works the same. Gas clouds (Gas Grenade, Gas Arrow, Decompose) now
+  inflict one necrotic poison that lasts while the target stays in the cloud,
+  so a cloud adds to hit poisons instead of competing with them. Necrotic
+  poison cannot be spread.
+- Spreading an ailment puts a new copy on another target, never back on the
+  same target twice.
 - **Bypasses energy shield entirely** — the chaos damage from poison goes
   straight to life, unlike ordinary chaos damage which drains double.
 - Some skills always poison without any chance investment (Gas Grenade).
@@ -107,6 +124,9 @@ build whose damage comes from an ailment.
   buildup reaching 100%, a flat **4 seconds**.
 - A freeze below a minimum duration is discarded — which means *increasing*
   freeze duration effectively lowers the threshold needed to freeze at all.
+- From 1.0 a freeze can be **consumed more than once** before it ends: once on
+  normal and magic enemies, twice on rares, three times on uniques. Some effects
+  raise that number. The target becomes immune only after the last consume.
 
 ### Shock
 
@@ -138,7 +158,8 @@ stuns.
 - **Player physical hits get 50% more stun effectiveness. Player melee hits get
   another 50% more.** Melee physical attacks therefore have 125% more stun
   chance — multiplicative, not additive.
-- **Any light stun chance of 15% or less is discarded.**
+- **A light stun chance below 15% counts as 0%.** Against a player the floor is
+  10%.
 - Monsters get their own bonuses: 33% more from melee, 100% more from physical.
   This is why packs of melee monsters can chain-stun you to death.
 - **Players usually cannot be heavily stunned** — but they can while raising a
@@ -153,6 +174,10 @@ stuns.
 
 - If a build's damage comes from an ailment, **100% chance to inflict it is the
   first priority.** Everything else is secondary.
+- From 1.0, chance to bleed or poison comes from skills, supports and gear only.
+  The passive tree has none, jewels no longer roll chance to bleed or poison, and
+  corruption implicits no longer give poison chance. Name the source before
+  recommending a bleed or poison build.
 - Poison and bleeding **bypass energy shield**, so an energy-shield build with no
   chaos resistance or bleed removal is exposed regardless of how large the pool
   is.
@@ -166,3 +191,7 @@ stuns.
 
 Mobalytics guides, read and condensed: ailments, ignite, bleed, poison, chill,
 freeze, shock, electrocute, stun.
+
+The 1.0.0 patch notes (pathofexile2.com/community/post/683): ignite, bleeding and
+poison durations, bleeding magnitude, necrotic poison, freeze consumption, and
+the removal of bleed and poison sources from the tree and jewels.

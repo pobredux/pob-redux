@@ -15,8 +15,9 @@ Three facts decide everything else, and two of them are not in PoB by default.
 2. **Passive point budget.** `(level - 1) + quest points`. Quest points depend on
    campaign progress, not level, so quote a range and say what it assumes. See
    [00-progression-and-points.md](00-progression-and-points.md).
-3. **Spirit.** 0 before Act 1, then 30 / 60 / 100. Check it before suggesting
-   anything that reserves.
+3. **Spirit.** 0 before Act 1, then 30 after Act 1, 60 after Act 3 and 100
+   after Act 5, plus whatever gear adds. Check it before suggesting anything
+   that reserves.
 
 State all three back to the user before recommending anything. If the user asked
 for level 21, say "20 points from levels, 24–28 total depending on quests, and
@@ -57,8 +58,9 @@ scaling axis, plus utility. Not four half-supported skills.
 
 - **`search_item_db` then `equip_from_item_db`** for real items. Do not invent
   item text — a made-up unique will not calculate correctly.
-- **Resistances first.** Characters start at ‑50% to each element. Getting fire,
-  cold and lightning to 75% beats any damage upgrade at low and mid level.
+- **Resistances first.** Each act adds -10% to every elemental resistance, to
+  -60% in the endgame. Getting fire, cold and lightning to 75% beats any damage
+  upgrade at low and mid level.
 - **Match the defence to the attribute.** Strength gear carries armour,
   dexterity carries evasion, intelligence carries energy shield.
 - **Watch local vs global** on defence modifiers — see
@@ -108,8 +110,8 @@ one rather than adding more of what is already there:
 3. Pool — life, energy shield, runic ward.
 4. Recovery — the right mechanic for the problem, per
    [05-sustain-and-utility.md](05-sustain-and-utility.md).
-5. Charms — three slots, and usually the answer when a specific ailment is
-   killing someone.
+5. Charms — up to six slots from 1.0, and usually the answer when a specific
+   ailment is killing someone.
 
 ## Things that are easy to get wrong
 
@@ -123,7 +125,8 @@ one rather than adding more of what is already there:
   where the real gains are.
 - **Forgetting the accuracy distance penalty.** Ranged attack builds take up to
   90% less accuracy at 9 metres and beyond.
-- **Ignoring the 24 weapon set passive points.** They are a separate pool.
+- **Ignoring the 24 weapon set passive points.** Points in parallel weapon sets
+  share their cost (see [06-tree-and-emotions.md](06-tree-and-emotions.md)).
 - **Suggesting electrocute without an enabler.** It cannot be inflicted by
   default.
 - **Suggesting two curses.** The limit is one; marks are separate and do not
@@ -137,13 +140,22 @@ one rather than adding more of what is already there:
   removed or replaced.
 - **Swapping a unique for a rare with better numbers.** Read the unique's text
   first; the line that changes a rule is usually why it is worn.
+- **Planning crit, bleed, poison or impale from the tree.** From 1.0 the tree
+  has almost none of these sources. Name the skill, support or item that
+  provides them.
+- **Planning a 0.5 tree path.** The 1.0 tree moved jewel sockets, removed and
+  added hundreds of nodes, and refunded every character. Read the tree in the
+  app instead.
 
 ## Saying what you do not know
 
-The game is in early access. Quest rewards, gem tiers and numbers will move at
-1.0. When a number here drives a recommendation and it matters, say where it came
-from and that it may have changed. A range with its assumptions stated is more
-useful than a confident wrong number.
+PoE2 1.0 launched on 11 December 2026. This library was updated from the 1.0
+patch notes and 1.0 guides. The Act 5 and 6 quest rewards have one source. Gem
+tiers by act and the build counts in [09-buildcraft.md](09-buildcraft.md) to
+[12-playstyle-and-buttons.md](12-playstyle-and-buttons.md) still come from 0.5.
+When one of those drives a recommendation, say where it came from and that 1.0
+may differ. A range with its assumptions stated is more useful than a confident
+wrong number.
 
 ## Reference builds
 

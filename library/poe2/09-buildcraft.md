@@ -8,6 +8,12 @@ These are what experienced players ship. They are not proofs of optimality, but
 where 63 independent authors agree, that agreement is worth treating as a
 default.
 
+**These builds are from 0.5.** The broad shapes (travel node share, support
+depth, button count) should hold in 1.0. Patterns tied to the 0.5 tree do not:
+1.0 removed almost all increased crit chance from the tree, moved jewel sockets
+behind notables, and removed bleed, poison, blind, daze, armour break and impale
+sources from the tree. The notes below mark where that matters.
+
 ## How a passive tree is actually spent
 
 Distinct main-tree allocations across the 63 endgame trees (6,397 nodes,
@@ -162,7 +168,9 @@ Non-travel clusters, by allocations across the 63 endgame trees:
 **Criticals is the largest single investment by a wide margin** — around 8 nodes
 per build. Critical scaling in PoE 2 rewards this because flat critical chance
 raises the base that every multiplier then works on
-(see [02-damage.md](02-damage.md)).
+(see [02-damage.md](02-damage.md)). **This was 0.5.** In 1.0 the tree lost almost
+all increased critical chance; its crit nodes now give damage on crit or critical
+damage bonus, so crit chance comes from the weapon, gloves and skills.
 
 **Slow mitigation at 104 allocations** is the defensive stat outsiders never
 think of. Being slowed is what gets characters killed, and experienced builds
@@ -228,6 +236,7 @@ Compare a build against the dataset shape before calling it finished.
 4. **Notables are around 19% of points.** Far fewer means the tree is wandering
    without arriving.
 5. **Some critical investment**, unless the build has an explicit reason not to.
+   In 1.0 that means the weapon's critical chance and gloves more than the tree.
 6. **Charms filled** — see [11-gear-and-charms.md](11-gear-and-charms.md).
 7. **Weapon-set points used** if this is an endgame build.
 8. **Slow mitigation present** somewhere.
@@ -237,4 +246,5 @@ Compare a build against the dataset shape before calling it finished.
 
 63 build guides, 324 `.build` files, analysed 2026-09-03. Node classification
 resolved against `TreeData/0_5/tree.json`; gem and unique names resolved against
-PoB's `data.gems` and `data.uniques`.
+PoB's `data.gems` and `data.uniques`. 1.0 notes: the 1.0.0 patch notes
+(pathofexile2.com/community/post/683).

@@ -1,6 +1,8 @@
 # Defences
 
-Written against 0.5.5. Numbers change between patches — re-check after a major one.
+Updated for 1.0 from the 1.0.0 patch notes, maxroll's 1.0 defence guide and the
+1.0 values in PoB's data. Numbers change between patches — re-check after a
+major one.
 
 ## The order damage is processed in
 
@@ -53,8 +55,10 @@ ones. Useful ratios:
 - Caps out at mitigating **one fifth of its own value** in a single hit. 20,000
   armour stops at most 4,000 damage from one hit.
 - Physical damage reduction is hard-capped at **90%** from all sources.
-- **Does nothing against damage over time.** Bleed and corrupted blood go through
-  it untouched.
+- **Does nothing against damage over time.** Bleeding goes through it untouched.
+  Corrupted blood is no longer damage over time from 1.0: it doubles life lost
+  to hits, so armour lowers its effect by lowering the hit
+  (see [08-keywords.md](08-keywords.md)).
 - Some modifiers apply armour to elemental damage (the Heatproofing notable,
   Blackbraid). When they do, armour is applied *before* resistance, and each
   damage type gets its own separate calculation.
@@ -64,13 +68,18 @@ added directly to the armour result, and unlike armour it *does* apply to
 physical damage over time. 10,000 armour against a 1,000 hit gives 50%; add 8%
 PDR from a shield and you take 58% less.
 
-**Armour break** removes a flat amount of a target's armour for 12 seconds.
+**Armour break** removes a flat amount of a target's armour for **15 seconds**
+(1.0; 12 before). Once all of it is gone the target has **fully broken armour**
+and takes **25% increased physical damage** (20% before 1.0); **sundered armour**
+adds another 25% (20% before). From 1.0 the passive tree no longer gives armour
+break, so it comes from skills, supports, gear and runes.
 
 ## Evasion
 
 Grants a chance to evade an incoming hit outright. An evaded hit is discarded and
 never enters the rest of the chain — the strongest form of mitigation there is,
-when it works.
+when it works. Evasion covers strikes and projectiles, from attacks and spells
+alike. Area damage is not evaded.
 
 ```
 Chance to Evade = (1 - (AA * 1.25) / (AA + DE * 0.3)) * 100
@@ -82,6 +91,10 @@ Chance to Evade = (1 - (AA * 1.25) / (AA + DE * 0.3)) * 100
 - **Does not interact with damage over time.** It can still prevent a bleed or
   poison indirectly, because those need a hit to land first.
 - Dodge-roll avoidance is not evasion, though both sit at step 1.
+
+**Dodge roll.** During the first 80% of a roll you avoid every strike and
+projectile. Area damage still hits. The Bulwark keystone gives up this avoidance
+for 30% less damage from hits while rolling. PoB does not model the roll.
 
 **Entropy.** Evasion is not a per-hit coin flip. The game rolls a hidden value
 0-99 once every 100 server ticks (about 3.33 seconds), then adds the attacker's
@@ -119,6 +132,10 @@ A resource that sits in front of life. Damage hits it first.
   100% faster means the delay is 2 seconds, not 4.
 - Recharge is recovery, **not regeneration**. Modifiers naming regeneration do
   not apply to it.
+- **Stun threshold is based on life**, so an energy shield build is easy to
+  stun. Raise it with "Stun Threshold is based on #% of your Energy Shield
+  instead of Life" or "Gain #% of maximum Energy Shield as additional Stun
+  Threshold".
 
 **Local vs global** is the trap. `X% increased Energy Shield` on a helmet is
 local — it scales that helmet's own energy shield. The same text on an amulet is
@@ -131,8 +148,12 @@ reading gear, check whether the item has the base stat.
   at **90%**.
 - Exist for fire, cold, lightning and chaos. Physical has no resistance — it uses
   armour and PDR instead.
-- **Characters start at -50% to each element.** The first fixes are quest rewards
-  (see [00-progression-and-points.md](00-progression-and-points.md)), then gear
+- **Each act adds an elemental resistance penalty.** It is 0% in Act 1, then
+  10% more per act: -10% in Act 2 up to -50% in Act 6, and **-60% in the
+  endgame**. Chaos resistance has no penalty. PoB's "Elemental Resistance
+  penalty" config option sets the act and defaults to the endgame. The first
+  fixes are quest rewards (see
+  [00-progression-and-points.md](00-progression-and-points.md)), then gear
   suffixes.
 - Curses and exposure can push a target below 0%, down to a floor of **‑200%**.
   **Penetration cannot** — it stops at 0%.
@@ -145,7 +166,8 @@ build, and it is the first thing to check before suggesting anything else.
 Prevents **all** of a hit's damage on a successful roll.
 
 - Base chance comes from a shield, or rarely another item.
-- **Capped at 90%.**
+- **Capped at 50% by default.** Modifiers to maximum block chance raise the cap,
+  to a hard limit of **90%**.
 - **Only covers a 210-degree arc.** Attacks from behind cannot be blocked at any
   block chance. A block-stacking build still has a back.
 - **Passive block is pure chance**, per hit, with no entropy system behind it.
@@ -161,7 +183,8 @@ Prevents **all** of a hit's damage on a successful roll.
 A temporary buff holding a pool of damage absorption, spent before life or energy
 shield. **Only one guard buff can be active at a time.** Hit damage only — it does
 nothing against damage over time. Magnitude and duration come from whatever
-granted the buff.
+granted the buff. Guard is capped at **200% of maximum life**. Gaining guard while
+you have it keeps the larger buff.
 
 ## Runic ward
 
@@ -169,6 +192,8 @@ A pool *below* life. Once life reaches 1, further damage eats runic ward; when
 both run out you die.
 
 - Regenerates at **5% per second**, independent of life.
+- Does not protect against life loss that is not damage taken, such as life
+  costs.
 - Added via the Runeforging bench. On items of **level 55 or below it is pure
   upside** — added on top of existing defences. Above 55 the item trades armour,
   evasion or energy shield for it.
@@ -183,8 +208,24 @@ attacker's cold penetration.
 
 Can only shift **once**; all such modifiers apply simultaneously.
 
+Read the wording. "Physical Damage **from Hits** taken as Lightning" shifts hits
+only. "Physical Damage taken as Fire" without "from Hits" also shifts physical
+damage over time, bleeding included.
+
 Pairs well with armour: shifting part of a physical hit to fire leaves a *smaller*
 physical hit behind, and armour's formula is better against small hits.
+
+## Reduced and less damage taken
+
+Reduced damage taken adds up: three sources of 20% reduced give 60% reduced.
+Less damage taken multiplies: three sources of 20% less give 48.8% less.
+
+## Lucky and unlucky
+
+Lucky rolls twice and keeps the better result, so a 30% chance becomes 51%.
+Unlucky keeps the worse result, so 30% becomes 9%. Lucky and unlucky together
+cancel out. The Glancing Blows keystone makes evasion unlucky and deflection
+lucky.
 
 ## Building defences
 
@@ -223,3 +264,10 @@ and "how tanky am I" are all this question.
 Mobalytics guides, read and condensed: defences-basics, armour, evasion,
 deflection, energy-shield, resistances, block, guard, runic-ward,
 damage-taken-as, damage-defence-calc-order.
+
+For 1.0: maxroll's Defence Guide (maxroll.gg/poe2/getting-started/defence-guide,
+updated 11 December 2026), read 2026-12-12. Its armour formula uses 12 times the
+hit; PoB uses 10, so this file keeps 10. Its bleed and ignite figures are from
+before 1.0. Block cap, resistance penalties and stun threshold were checked
+against PoB's 1.0 data (`Data/Misc.lua`, `Modules/ConfigOptions.lua`,
+`Modules/CalcDefence.lua`).
