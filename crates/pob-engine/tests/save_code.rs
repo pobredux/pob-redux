@@ -95,7 +95,10 @@ fn check_save(env: &str, resource: &str) {
     let kept = restore(&json!(0), true);
     assert_eq!(kept["level"], before["level"], "unsaved edits win over a changed file");
     assert_eq!(kept["unsaved"], json!(true), "restored edits stay unsaved");
+    let code = engine.call("build_file_code", &json!({ "path": out })).expect("build_file_code")["code"].as_str().expect("code").to_string();
+    assert_eq!(engine.call("load_build_code", &json!({ "code": code })).unwrap()["level"], expected["level"], "a saved file's code carries that file");
     std::fs::write(&out, "not a build").unwrap();
+    assert!(engine.call("build_file_code", &json!({ "path": out })).is_err(), "a file that is not a build has no code");
     assert_eq!(restore(&json!(0), false)["level"], before["level"], "a broken file falls back to the snapshot");
     assert!(engine.call("save_build_file", &json!({ "path": "relative.xml" })).is_err(), "relative paths are refused");
 

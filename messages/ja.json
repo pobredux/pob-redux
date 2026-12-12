@@ -2186,7 +2186,6 @@
   "builds_char_update": "開いているビルドを更新",
   "builds_planner_note": "ここで開くと新しいビルドが作成されます。元のファイルは変更されません。",
   "builds_delete_confirm": "{name} を削除しますか？ファイル自体が削除されます。",
-  "builds_select_hint": "ビルドを選択すると詳細が表示されます。",
   "builds_show": "表示",
   "import_top_level": "（最上位）",
   "import_new_folder_option": "新しいフォルダー…",

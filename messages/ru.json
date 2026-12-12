@@ -2564,7 +2564,6 @@
   "builds_char_update": "Обновить открытую сборку",
   "builds_planner_note": "При открытии здесь создаётся новая сборка. Файл не изменяется.",
   "builds_delete_confirm": "Удалить «{name}»? Файл будет удалён.",
-  "builds_select_hint": "Выберите сборку, чтобы увидеть подробности.",
   "builds_show": "Показать",
   "import_top_level": "(верхний уровень)",
   "import_new_folder_option": "Новая папка…",

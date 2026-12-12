@@ -2603,7 +2603,6 @@
   "builds_char_update": "Açık build'i güncelle",
   "builds_planner_note": "Açınca burada yeni bir build oluşturulur. Dosya değişmeden kalır.",
   "builds_delete_confirm": "{name} silinsin mi? Dosya silinecek.",
-  "builds_select_hint": "Ayrıntıları görmek için bir build seçin.",
   "builds_show": "Göster",
   "import_top_level": "(en üst düzey)",
   "import_new_folder_option": "Yeni klasör…",

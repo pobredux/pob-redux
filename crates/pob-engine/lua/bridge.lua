@@ -852,6 +852,20 @@ M.save_build_code = function()
 	return { code = encodeCode(build:SaveDB("code")) }
 end
 
+M.build_file_code = function(p)
+	if not p or type(p.path) ~= "string" then
+		error("params.path is required", 0)
+	end
+	local f = io.open(p.path, "r")
+	if not f then error("could not read " .. p.path, 0) end
+	local xml = f:read("*a")
+	f:close()
+	if not xml:find("<" .. (IS_POE2 and "PathOfBuilding2" or "PathOfBuilding") .. "[%s>]") then
+		error("that file is not a " .. (IS_POE2 and "Path of Exile 2" or "Path of Exile 1") .. " build", 0)
+	end
+	return { code = encodeCode(xml) }
+end
+
 M.save_build_file = function(p)
 	ensureBuild()
 	local path = p and p.path or build.dbFileName

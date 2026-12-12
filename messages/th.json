@@ -2152,7 +2152,6 @@
   "builds_char_update": "อัปเดตบิลด์ที่เปิดอยู่",
   "builds_planner_note": "การเปิดไฟล์นี้จะสร้างบิลด์ใหม่ที่นี่ ไฟล์เดิมจะไม่ถูกแก้ไข",
   "builds_delete_confirm": "ลบ {name} หรือไม่ การดำเนินการนี้จะลบไฟล์",
-  "builds_select_hint": "เลือกบิลด์เพื่อดูรายละเอียด",
   "builds_show": "แสดง",
   "import_top_level": "(ระดับบนสุด)",
   "import_new_folder_option": "โฟลเดอร์ใหม่…",

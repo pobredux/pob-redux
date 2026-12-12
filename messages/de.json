@@ -2186,7 +2186,6 @@
   "builds_char_update": "Geöffneten Build aktualisieren",
   "builds_planner_note": "Beim Öffnen wird hier ein neuer Build erstellt. Die Datei bleibt unverändert.",
   "builds_delete_confirm": "{name} löschen? Dadurch wird die Datei gelöscht.",
-  "builds_select_hint": "Wählen Sie einen Build aus, um seine Details zu sehen.",
   "builds_show": "Anzeigen",
   "import_top_level": "(oberste Ebene)",
   "import_new_folder_option": "Neuer Ordner…",

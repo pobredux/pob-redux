@@ -2186,7 +2186,6 @@
   "builds_char_update": "Actualizar la build abierta",
   "builds_planner_note": "Abrirlo crea una build nueva aquí. El archivo no se modifica.",
   "builds_delete_confirm": "¿Eliminar {name}? Esto elimina el archivo.",
-  "builds_select_hint": "Selecciona una build para ver sus detalles.",
   "builds_show": "Mostrar",
   "import_top_level": "(nivel superior)",
   "import_new_folder_option": "Nueva carpeta…",

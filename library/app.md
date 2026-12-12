@@ -207,7 +207,7 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   expand it in place (the arrow keys also expand and collapse), double-click or Enter opens it.
   Expanded folders are remembered. While a filter is on, only folders with matches show, already
   expanded. In a subfolder the title is a path (Builds / a / b); click a part to go back up.
-  Right-click a build for Open build, Show in folder, Rename, Move to folder, Duplicate (makes
+  Right-click a build for Open build, Copy code, Show in folder, Rename, Move to folder, Duplicate (makes
   "name copy" in the same folder and asks for a new name) and Delete. Right-click a Build Planner
   file for Open as a new build, Show in folder, Rename and Set author.
   Right-click a folder for Open folder, New build, Show in folder, Rename and Delete (only an empty
@@ -230,7 +230,9 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   **Update**, followed by **Undo**. For the "Current" character, **Update** is the main button and
   **Import as a new build** comes after it. A new build starts with default config.
 - Right: details of the selected build: Life, energy shield, effective HP and DPS as saved in the
-  file, **Open build**, **Rename**, **Move to folder**, **Duplicate**, **Show in folder** and **Delete**. A Build
+  file, **Open build**, a Share row with **Copy code** and **Link** that share the saved file without
+  opening it, then **Rename**, **Move to folder**, **Duplicate**, **Show in folder** and **Delete**. Save
+  and export need the build open. With nothing open or selected, the panel shows the Save, Share and Export rows greyed out under "Open a build to save, share or export it." A Build
   Planner file offers **Open as a new build** (the file stays unchanged), **Rename** and **Set
   author**. With no build selected, or the open build selected, it shows the current build:
   **Close build** (top right; the same as the sidebar menu item), rename, author, **Save** (Ctrl+S), **Save as…** (Ctrl+Shift+S), **Copy code**, **Link** (uploads

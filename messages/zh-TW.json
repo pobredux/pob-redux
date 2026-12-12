@@ -1991,7 +1991,6 @@
   "builds_char_update": "更新目前開啟的構築",
   "builds_planner_note": "開啟它會在這裡建立新構築，檔案本身保持不變。",
   "builds_delete_confirm": "要刪除 {name} 嗎？這會刪除檔案。",
-  "builds_select_hint": "選擇一個構築以檢視詳情。",
   "builds_show": "顯示",
   "import_top_level": "（頂層）",
   "import_new_folder_option": "新建資料夾…",

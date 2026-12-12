@@ -2440,6 +2440,7 @@ export const engine = {
   loadBuildFile: (path: string) => call<BuildInfo>("load_build_file", { path }),
   saveBuildXml: () => call<{ xml: string; fileModified: number | null; unsaved: boolean }>("save_build_xml"),
   saveBuildCode: () => call<{ code: string }>("save_build_code"),
+  buildFileCode: (path: string) => call<{ code: string }>("build_file_code", { path }),
   communityFacets: () => call<CommunityFacetsInput>("community_facets"),
   saveBuildFile: (path?: string) => call<SavedBuildFile>("save_build_file", { path, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */

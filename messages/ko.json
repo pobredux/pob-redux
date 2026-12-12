@@ -2186,7 +2186,6 @@
   "builds_char_update": "열려 있는 빌드 갱신",
   "builds_planner_note": "열면 여기서 새 빌드가 만들어지며 원본 파일은 변경되지 않습니다.",
   "builds_delete_confirm": "{name}을(를) 삭제할까요? 파일이 삭제됩니다.",
-  "builds_select_hint": "빌드를 선택하면 세부 정보가 표시됩니다.",
   "builds_show": "표시",
   "import_top_level": "(최상위 폴더)",
   "import_new_folder_option": "새 폴더…",

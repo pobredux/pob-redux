@@ -212,7 +212,7 @@
     if (!shareSites.includes(shareSite)) shareSite = "pobb.in";
   });
   let sharing = $state(false);
-  let shareUrl = $state<string | null>(null);
+  let shareUrl = $state<{ path: string | null; url: string } | null>(null);
 
   // Editing the author of a group of game builds (one input per header),
   // and the name or author of one file (in the details panel).
@@ -737,6 +737,7 @@
       const b = c.b;
       return [
         { label: m.builds_open(), disabled: build.busy > 0, onclick: () => void openBuild(b) },
+        { label: m.import_copy_code(), onclick: () => void copyCode(b.path) },
         { label: m.import_show_folder(), onclick: () => reveal(b.path) },
         { label: m.common_rename(), separator: true, onclick: () => startAct(b, "rename") },
         { label: m.import_move_title(), onclick: () => startAct(b, "move") },
@@ -1348,13 +1349,19 @@
     }
   }
 
-  async function copyCode() {
-    const r = await build.run(() => engine.saveBuildCode(), { sync: false });
+  function buildCode(path: string | null) {
+    return path
+      ? build.run(() => engine.buildFileCode(path), { sync: false, user: false })
+      : build.run(() => engine.saveBuildCode(), { sync: false });
+  }
+
+  async function copyCode(path: string | null) {
+    const r = await buildCode(path);
     if (r) await copyToClipboard(r.code, m.import_what_code());
   }
 
-  async function shareLink() {
-    const r = await build.run(() => engine.saveBuildCode(), { sync: false });
+  async function shareLink(path: string | null) {
+    const r = await buildCode(path);
     if (!r) return;
     sharing = true;
     shareUrl = null;
@@ -1363,7 +1370,7 @@
     } catch {}
     try {
       const link = await shareBuildCode(shareSite, r.code);
-      shareUrl = link.url;
+      shareUrl = { path, url: link.url };
       await copyToClipboard(link.url, `${link.site} link`);
     } catch (e) {
       build.error = m.import_share_link_failed({ error: String(e) });
@@ -1631,6 +1638,26 @@
       </button>
     {/if}
   </div>
+{/snippet}
+
+{#snippet shareRow(path: string | null)}
+  <div class="arow">
+    <span class="label">{m.import_share()}</span>
+    <button class="btn sm" onclick={() => copyCode(path)}>{m.import_copy_code()}</button>
+    <span class="joined">
+      <button class="btn sm" onclick={() => shareLink(path)} disabled={sharing} title={m.import_link_title()}>{sharing ? m.import_creating_link() : m.import_link()}</button>
+      <select class="select xs" bind:value={shareSite} disabled={sharing} aria-label={m.import_link_title()}>
+        {#each shareSites as site}<option value={site}>{site}</option>{/each}
+      </select>
+    </span>
+  </div>
+  {#if shareUrl && shareUrl.path === path}
+    {@const url = shareUrl.url}
+    <div class="arow">
+      <input class="input grow mono" readonly value={url} aria-label={m.import_what_link()} onfocus={(e) => (e.target as HTMLInputElement).select()} />
+      <button class="btn sm" onclick={() => copyToClipboard(url, m.import_what_link())}>{m.common_copy_button()}</button>
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet moreButton(target: CtxTarget)}
@@ -2197,6 +2224,7 @@
           <p class="dim small">{m.builds_no_stats()}</p>
         {/if}
         <button class="btn primary wide" onclick={() => openBuild(b)} disabled={build.busy > 0}>{m.builds_open()}</button>
+        <div class="current">{@render shareRow(b.path)}</div>
         {#if panelAct === "rename"}
           <div class="dedit">
             <label class="label" for="rename-build">{m.common_rename()}</label>
@@ -2379,16 +2407,7 @@
             <button class="btn sm" onclick={saveCurrent} title={build.info.file ?? m.import_save_title()}>{m.import_save()}</button>
             <button class="btn sm" onclick={saveAs}>{m.import_save_as()}</button>
           </div>
-          <div class="arow">
-            <span class="label">{m.import_share()}</span>
-            <button class="btn sm" onclick={copyCode}>{m.import_copy_code()}</button>
-            <span class="joined">
-              <button class="btn sm" onclick={shareLink} disabled={sharing} title={m.import_link_title()}>{sharing ? m.import_creating_link() : m.import_link()}</button>
-              <select class="select xs" bind:value={shareSite} disabled={sharing} aria-label={m.import_link_title()}>
-                {#each shareSites as site}<option value={site}>{site}</option>{/each}
-              </select>
-            </span>
-          </div>
+          {@render shareRow(null)}
           <div class="arow">
             <span class="label">{m.import_export()}</span>
             <button class="btn sm" onclick={exportXml}>{m.import_export_xml()}</button>
@@ -2396,18 +2415,29 @@
               <button class="btn sm" onclick={saveGameBuild} title={m.import_export_planner_title()}>{m.import_export_planner()}</button>
             {/if}
           </div>
-          {#if shareUrl}
-            <div class="arow">
-              <input class="input grow mono" readonly value={shareUrl} aria-label={m.import_what_link()} onfocus={(e) => (e.target as HTMLInputElement).select()} />
-              <button class="btn sm" onclick={() => copyToClipboard(shareUrl!, m.import_what_link())}>{m.common_copy_button()}</button>
-            </div>
-          {/if}
           {#if build.info.file}
             <span class="dpath mono" title={build.info.file}>{build.info.file}</span>
           {/if}
         </div>
       {:else}
-        <p class="dhint">{m.builds_select_hint()}</p>
+        <div class="current idle">
+          <p class="small">{m.builds_idle_hint()}</p>
+          <div class="arow">
+            <span class="label">{m.import_save()}</span>
+            <button class="btn sm" disabled>{m.import_save()}</button>
+            <button class="btn sm" disabled>{m.import_save_as()}</button>
+          </div>
+          <div class="arow">
+            <span class="label">{m.import_share()}</span>
+            <button class="btn sm" disabled>{m.import_copy_code()}</button>
+            <button class="btn sm" disabled>{m.import_link()}</button>
+          </div>
+          <div class="arow">
+            <span class="label">{m.import_export()}</span>
+            <button class="btn sm" disabled>{m.import_export_xml()}</button>
+            {#if game.isPoe2}<button class="btn sm" disabled>{m.import_export_planner()}</button>{/if}
+          </div>
+        </div>
       {/if}
       {#if (panel === "file" || panel === "planner") && build.loaded && build.info && !build.blank}
         <div class="backopen">
@@ -3220,11 +3250,9 @@
     font-size: var(--fs-xs);
     color: var(--warn);
   }
-  .dhint {
-    margin: auto 0;
-    text-align: center;
+  .idle .small {
+    margin: 0 0 4px;
     color: var(--fg-2);
-    font-size: var(--fs-sm);
   }
   .stats {
     display: grid;

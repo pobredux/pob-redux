@@ -1991,7 +1991,6 @@
   "builds_char_update": "更新已打开的构筑",
   "builds_planner_note": "打开它会在这里新建一个构筑。文件保持不变。",
   "builds_delete_confirm": "删除 {name}？这会删除该文件。",
-  "builds_select_hint": "选择一个构筑以查看详情。",
   "builds_show": "显示",
   "import_top_level": "（顶层）",
   "import_new_folder_option": "新建文件夹…",
