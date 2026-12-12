@@ -2591,6 +2591,7 @@
   "builds_copy_name": "{name} kopyası",
   "builds_planner_menu": "Planlayıcı dosyası işlemleri",
   "builds_details": "Build ayrıntıları",
+  "builds_idle_hint": "Kaydetmek, paylaşmak veya dışa aktarmak için bir build açın.",
   "builds_level": "Seviye {level}",
   "builds_open_hint": "Ayrıntıları görmek için tıklayın. Açmak için çift tıklayın veya Enter tuşuna basın.",
   "builds_open_mark": "Geçerli",
