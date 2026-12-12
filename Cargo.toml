@@ -15,7 +15,7 @@ exclude = ["vendor/tauri-runtime-cef"]
 tauri-runtime-cef = { path = "vendor/tauri-runtime-cef" }
 
 [workspace.package]
-version = "0.9.17"
+version = "0.9.18-beta.1"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/pobredux/pob-redux"
