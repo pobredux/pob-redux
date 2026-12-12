@@ -727,13 +727,13 @@
   "char_ascendancy": "Yükseliş",
   "char_apply": "Uygula",
   "char_new_title": "Yeni build",
-  "char_asc_title": "Yükselişi değiştir",
+  "char_asc_title": "Sınıf ve yükseliş",
   "char_start": "Başla",
   "char_choose_class": "Bir sınıf seçin",
   "char_choose_class_hint": "Yükselişlerini görmek için başlangıç sınıfını seçin.",
   "char_base_class": "Temel sınıf",
   "char_preview": "{version} önizleme",
-  "ov_asc_title": "Yükselişi değiştir. Mevcut yükselişteki puanlar iade edilir.",
+  "ov_asc_title": "Sınıfı veya yükselişi değiştir",
   "char_refund": [
     {
       "declarations": [
@@ -748,6 +748,21 @@
         "countPlural=one": "{name} içindeki {count} puan iade edilir.",
         "countPlural=*": "{name} içindeki {count} puan iade edilir."
       }
+    }
+  ],
+  "char_class_apart": "{name}, ağacın başka bir bölümünde başlar.",
+  "char_connect_path": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Başlangıcına bir yol bağla: {count} ek puan", "countPlural=*": "Başlangıcına bir yol bağla: {count} ek puan" }
+    }
+  ],
+  "char_reset_tree": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": { "countPlural=one": "Ağacı sıfırla: {count} puan iade edilir", "countPlural=*": "Ağacı sıfırla: {count} puan iade edilir" }
     }
   ],
   "view_builds": "Build'ler",
@@ -1441,6 +1456,7 @@
   "skills_enabled": "Etkin",
   "skills_count": "Sayı",
   "skills_count_title": "Bu eşyadan gelen yeteneğin kaç kopyası hesaba katılsın",
+  "skills_gem_set_by_source": "Bu yeteneğin seviyesini ve kalitesini, yeteneği veren eşya veya pasif belirler",
   "skills_delete_group": "Grubu sil",
   "skills_delete_group_title": "Bu yuva grubunu silin. Kısayol: listeden seçip Delete tuşuna basın.",
   "skills_delete_group_blocked": "Bu grup bir eşya veya mekanikle birlikte gelir ve silinemez; bunun yerine eşyayı değiştirin",
