@@ -797,6 +797,10 @@
   "titlebar_close": "Close",
 
   "status_engine": "engine {state}",
+  "status_engine_booting": "booting",
+  "status_engine_ready": "ready",
+  "status_engine_error": "error",
+  "status_engine_stopped": "stopped",
   "status_boot_ms": "{ms} ms boot",
   "status_workers_title": "Extra PoB engines that share node-power and gem-DPS scoring",
   "status_dismiss": "Dismiss",

@@ -32,6 +32,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { isMac, osKeys, shortcutLabel } from "$lib/keys";
   import { ATTRIBUTES, DEFAULT_ATTR_KEYS, TREE_KEYS, attrKeyToken, type Attribute } from "$lib/tree/attr-keys";
+  import { engineStateLabel } from "$lib/engine-text";
   import { m } from "$lib/paraglide/messages";
   import { TreeGL } from "$lib/tree/gl";
   import { layout } from "$lib/state/layout.svelte";
@@ -1360,7 +1361,7 @@
         <dl class="rows facts">
           <div class="opt">
             <dt>{m.settings_diag_engine()}</dt>
-            <dd>{app.status?.state ?? "…"}{#if app.status?.boot_ms != null}<span class="dim">{`, ${m.status_boot_ms({ ms: app.status.boot_ms })}`}</span>{/if}</dd>
+            <dd>{engineStateLabel(app.status?.state)}{#if app.status?.boot_ms != null}<span class="dim">{`, ${m.status_boot_ms({ ms: app.status.boot_ms })}`}</span>{/if}</dd>
           </div>
           {#if pool && pool.size > 0}
             <div class="opt" title={m.status_workers_title()}>

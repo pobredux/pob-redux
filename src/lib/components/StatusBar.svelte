@@ -7,6 +7,7 @@
   import { appOptions } from "$lib/state/options.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { osKeys } from "$lib/keys";
+  import { engineStateLabel } from "$lib/engine-text";
   import { m } from "$lib/paraglide/messages";
 
   let { status, paths }: { status: EngineStatus | null; paths: AppPaths | null } = $props();
@@ -42,7 +43,7 @@
   {#if engineIssue}
     <div class="seg">
       <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting"}></span>
-      <span>{m.status_engine({ state: status?.state ?? "…" })}</span>
+      <span>{m.status_engine({ state: engineStateLabel(status?.state) })}</span>
     </div>
   {/if}
   <div class="grow"></div>

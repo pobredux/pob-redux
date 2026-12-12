@@ -1,3 +1,4 @@
+import type { EngineStatus } from "$lib/engine.svelte";
 import { m } from "$lib/paraglide/messages";
 import { getLocale } from "$lib/paraglide/runtime";
 import { slotLabel, statLabel } from "$lib/pob-labels";
@@ -260,6 +261,17 @@ const FIXES: Record<string, () => string> = {
   "Usually a dead affix: the same suffix slot could carry resistance, life or an attribute, which meets the requirement and adds something. Keep it only when the item is otherwise the best available and nothing else would meet the requirement.": m.engine_fix_reduced_attr,
   "PoB sets these for a gem name it does not recognise, or a support where an active skill is needed. Fix the name, or replace the gem.": m.engine_fix_gems,
 };
+
+const ENGINE_STATES: Record<EngineStatus["state"], () => string> = {
+  booting: m.status_engine_booting,
+  ready: m.status_engine_ready,
+  error: m.status_engine_error,
+  stopped: m.status_engine_stopped,
+};
+
+export function engineStateLabel(state: EngineStatus["state"] | undefined): string {
+  return state ? ENGINE_STATES[state]() : "…";
+}
 
 /** A PoB sidebar warning; colour codes are dropped once a line is translated. */
 export function pobWarningText(text: string): string {
