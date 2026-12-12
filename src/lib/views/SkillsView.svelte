@@ -125,7 +125,8 @@
   });
 
   // gem tooltip (PoB's GemTooltip lines)
-  let tip = $state<{ tt: Tooltip; x: number; y: number; width?: number } | null>(null);
+  type TipAnchor = { left: number; right: number; top: number; bottom: number };
+  let tip = $state<{ tt: Tooltip; x: number; y: number; width?: number; anchor?: TipAnchor } | null>(null);
   let tipTimer = 0;
   const tipCache = new Map<string, Tooltip>();
 
@@ -279,25 +280,36 @@
     build.run(() => engine.addGem(sel.index, row.gemId, Math.min(row.maxLevel, 20)));
   }
 
-  function showTip(e: MouseEvent, groupIndex: number, gemIndex: number) {
+  function showTip(e: MouseEvent, key: string, load: () => Promise<Tooltip>, anchor?: TipAnchor) {
     clearTimeout(tipTimer);
     const x = Math.min(e.clientX + 16, window.innerWidth - 560);
     const y = Math.min(e.clientY + 12, window.innerHeight - 420);
-    const key = `${groupIndex}:${gemIndex}`;
     tipTimer = window.setTimeout(async () => {
       const cached = tipCache.get(key);
       if (cached) {
-        tip = { tt: cached, x, y };
+        tip = { tt: cached, x, y, anchor };
         return;
       }
       try {
-        const r = await engine.gemTooltip(groupIndex, gemIndex, true);
+        const r = await load();
         tipCache.set(key, r);
-        tip = { tt: r, x, y };
+        tip = { tt: r, x, y, anchor };
       } catch {
         tip = null;
       }
     }, 120);
+  }
+  async function pickTip(row: GemSearchRow): Promise<Tooltip> {
+    const tt = await engine.gemTooltipById(row.gemId);
+    if (row.valid) return tt;
+    const line = { text: `^xDD0022${m.skills_cannot_support()}`, size: 16, center: false, sep: false, font: null };
+    return { ...tt, lines: [...tt.lines, { ...line, text: "", sep: true }, line] };
+  }
+  // Beside the whole list at the row's height, so the tooltip never covers the rows below the pointer.
+  function besideList(e: MouseEvent): TipAnchor | undefined {
+    const row = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const list = (e.currentTarget as HTMLElement).closest(".picker")?.getBoundingClientRect();
+    return list && { left: list.left, right: list.right, top: row.top, bottom: row.bottom };
   }
   function hideTip() {
     clearTimeout(tipTimer);
@@ -752,7 +764,7 @@
                   class="gemname"
                   class:sup={gem.support}
                   role="note"
-                  onmouseenter={(e) => showTip(e, sel.index, gem.index)}
+                  onmouseenter={(e) => showTip(e, `${sel.index}:${gem.index}`, () => engine.gemTooltip(sel.index, gem.index, true))}
                   onmouseleave={hideTip}
                 >
                   <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
@@ -836,7 +848,16 @@
                   <div class="dim small pad">{m.skills_scoring()}</div>
                 {/if}
                 {#each pickerRows as row (row.gemId)}
-                  <button class="prow" class:invalid={!row.valid} onclick={() => addGem(row)} title={row.valid ? row.gemId : m.skills_cannot_support()}>
+                  <button
+                    class="prow"
+                    class:invalid={!row.valid}
+                    onclick={() => {
+                      hideTip();
+                      addGem(row);
+                    }}
+                    onmouseenter={(e) => showTip(e, `pick:${sel.index}:${row.gemId}`, () => pickTip(row), besideList(e))}
+                    onmouseleave={hideTip}
+                  >
                     <span class="pname"><PobText text={row.color + gameLocale.gem(row.name)} /></span>
                     <span class="ptags dim">{gameLocale.gemTagList(row.tags)}</span>
                     {#if pickerDps}
@@ -869,7 +890,7 @@
   </DialogPortal>
 
   {#if tip}
-    <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} x={tip.x} y={tip.y} width={tip.width} />
+    <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} x={tip.x} y={tip.y} width={tip.width} anchor={tip.anchor} />
   {/if}
 </div>
 

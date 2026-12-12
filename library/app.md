@@ -371,8 +371,9 @@ from the left list, remove them from the right, then **Save**. A gem can only us
 in the library. The gem adder
 ("Add a gem…") lists every gem that matches, with a **Valid only** toggle (on by default) that hides
 supports that cannot apply to the group's skill, and a **DPS** button that scores each support for
-the selected skill. The toolbar's support filters (support type, legacy gems) also apply to it. It
-lists the supports that can apply to the group's skill first, then active gems (for meta gems and
+the selected skill. Hovering a gem in the list shows its tooltip at the level and quality it would
+be added at; a support that cannot apply says so at the bottom. The toolbar's support filters
+(support type, legacy gems) also apply to it. It lists the supports that can apply to the group's skill first, then active gems (for meta gems and
 gem swaps), then supports that cannot apply; an empty group lists active gems first. In a group with a
 meta skill, the skills it can hold sort with the supports, and "Valid only" hides the rest. A group
 granted by an item or a passive lists supports only, unless its skill is a meta skill such as the
