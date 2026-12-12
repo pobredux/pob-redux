@@ -41,6 +41,8 @@ export interface TNode {
   masteryEffects: { effect: number; stats: string[] }[] | null;
   links: number[];
   flavour: string | null;
+  /** PoE2 1.0 campaign rewards: where the reward is earned. */
+  reminder: string[] | null;
   switchable: boolean;
   isAttribute: boolean;
   isVariant: boolean;
@@ -156,6 +158,7 @@ interface RawNode {
   ascendancyName?: string;
   classesStart?: string[];
   flavourText?: string;
+  reminderText?: string[];
   aliasPassiveSocket?: string;
   nodeOverlay?: NodeOverlay;
   activeEffectImage?: string;
@@ -458,6 +461,7 @@ export function parseTree(version: string, json: string): TreeModel {
       masteryEffects: kind === "mastery" && rn.masteryEffects?.length ? rn.masteryEffects.map((e) => ({ effect: e.effect, stats: e.stats ?? [] })) : null,
       links: [],
       flavour: rn.flavourText ?? null,
+      reminder: rn.reminderText?.length ? rn.reminderText : null,
       switchable: rn.isSwitchable === true,
       isAttribute: rn.isAttribute === true,
       isVariant: rn.isMultipleChoiceVariant === true,
@@ -679,6 +683,7 @@ export function withDynamicNodes(base: TreeModel, dyn: DynamicNode[], dynGroups:
       masteryEffects: null,
       links: [],
       flavour: null,
+      reminder: null,
       switchable: false,
       isAttribute: false,
       isVariant: false,

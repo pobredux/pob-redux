@@ -105,6 +105,9 @@
       {/each}
     </div>
   {/if}
+  {#if node.reminder}
+    <div class="tip-reminder">{#each node.reminder as r (r)}<div>{r}</div>{/each}</div>
+  {/if}
   {#if node.flavour}
     <div class="tip-flav">{gameLocale.passiveFlavour(node.flavour).replaceAll("\\n", "\n")}</div>
   {/if}
@@ -238,6 +241,11 @@
   }
   .tip-stat .rarity[data-rarity="MAGIC"] {
     color: var(--c-magic);
+  }
+  .tip-reminder {
+    margin-top: 6px;
+    color: var(--fg-3);
+    font-size: var(--fs-xs);
   }
   .tip-flav {
     margin-top: 6px;

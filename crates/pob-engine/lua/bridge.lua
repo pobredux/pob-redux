@@ -2416,7 +2416,7 @@ M.node_hover = function(p)
 		end
 		path = (ok and path) or node.path or {}
 		for i, n in ipairs(path) do out.path[i] = n.id end
-		out.cost = #path
+		out.cost = node.isCampaignReward and 0 or #path
 	end
 	return out
 end
@@ -3436,7 +3436,7 @@ end
 
 M.reset_tree = function()
 	ensureBuild()
-	build.spec:ResetNodes()
+	build.spec:ResetNodes(true)
 	build.spec:AddUndoState()
 	refresh()
 	return M.get_tree_state()

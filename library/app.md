@@ -334,6 +334,11 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   A choose-one node on the path to another node takes its first option. Nodes that belong to one option
   (the Master at Arms Warband notables after Lessons in War) show only when that option is picked;
   before a pick, blank placeholder nodes stand in for them.
+- Campaign rewards (PoE2 1.0): the rewards the campaign gives sit around the class start as free nodes,
+  as in the game. Click one to take it; it costs no passive point, and its tooltip says where the game
+  gives it. A reward with a choice (the tattoos, Venom Draught, the Clan Relics and others) opens the
+  same option menu as a choose-one node. **Reset** keeps the rewards. A build saved before this takes
+  the rewards its Quest Rewards config had on, once; on a 1.0 tree those config options are hidden.
 - Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
   (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
   to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The

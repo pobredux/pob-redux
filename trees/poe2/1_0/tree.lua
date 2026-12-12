@@ -4205,6 +4205,176 @@ return {
 			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=458,
 			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=459
 		},
+		["skills-disabled_168_168_BC7.dds.zst"]={
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1candlemass.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=1
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=2
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1wolfhead.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=3
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altar.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=6
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarleft.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=4
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarright.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=5
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2shrine.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=7
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3flamecore.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=8
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potion.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=12
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionblue.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=9
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potiongreen.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=10
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionred.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=11
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=13
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddess.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=16
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessleft.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=14
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessright.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=15
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4hinekora.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=17
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4sharkfin.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=18
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoodex.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=19
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattooint.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=20
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoostr.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=21
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=22
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5vial.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=23
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/unknown.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=24
+			}
+		},
 		["skills-disabled_172_172_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/passives/MasteryBlank.dds"]=1
 		},
@@ -4872,6 +5042,176 @@ return {
 			["Art/2DArt/SkillIcons/passives/strongarm.dds"]=457,
 			["Art/2DArt/SkillIcons/passives/totemmax.dds"]=458,
 			["Art/2DArt/SkillIcons/passives/vaalpact.dds"]=459
+		},
+		["skills_168_168_BC7.dds.zst"]={
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1candlemass.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=1
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=2
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1wolfhead.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=3
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altar.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=4
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarleft.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=5
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarright.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=6
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2shrine.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=7
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3flamecore.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=8
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potion.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=9
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionblue.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=10
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potiongreen.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=11
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionred.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=12
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=13
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddess.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=14
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessleft.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=15
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessright.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=16
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4hinekora.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=17
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4sharkfin.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=18
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoodex.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=19
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattooint.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=20
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoostr.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=21
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5skull.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=22
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5vial.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=23
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/unknown.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=159,
+				[4]=159,
+				[5]=24
+			}
 		},
 		["skills_172_172_BC1.dds.zst"]={
 			["Art/2DArt/SkillIcons/passives/MasteryBlank.dds"]=1
@@ -15959,6 +16299,26 @@ return {
 			x=-1626.68,
 			y=7851.58
 		},
+		[895]={
+			nodes={
+				[1]=55625
+			},
+			orbits={
+				[1]=0
+			},
+			x=-1616.71,
+			y=-149.62
+		},
+		[896]={
+			nodes={
+				[1]=48343
+			},
+			orbits={
+				[1]=0
+			},
+			x=-1614.47,
+			y=111.38
+		},
 		[897]={
 			nodes={
 				[1]=10169
@@ -16364,6 +16724,16 @@ return {
 			x=-1182.97,
 			y=10327.71
 		},
+		[930]={
+			nodes={
+				[1]=7855
+			},
+			orbits={
+				[1]=0
+			},
+			x=-1175.11,
+			y=1120.83
+		},
 		[931]={
 			nodes={
 				[1]=315,
@@ -16492,6 +16862,16 @@ return {
 			x=-1051.9,
 			y=-10395.75
 		},
+		[941]={
+			nodes={
+				[1]=61559
+			},
+			orbits={
+				[1]=0
+			},
+			x=-1034.7,
+			y=1248.2
+		},
 		[942]={
 			nodes={
 				[1]=24087
@@ -16521,6 +16901,16 @@ return {
 			},
 			x=-1019.1,
 			y=10442.29
+		},
+		[945]={
+			nodes={
+				[1]=44745
+			},
+			orbits={
+				[1]=0
+			},
+			x=-1018.34,
+			y=-1251.36
 		},
 		[946]={
 			nodes={
@@ -16630,6 +17020,26 @@ return {
 			x=-890.85,
 			y=10315.71
 		},
+		[955]={
+			nodes={
+				[1]=30762
+			},
+			orbits={
+				[1]=0
+			},
+			x=-880.41,
+			y=1357.35
+		},
+		[956]={
+			nodes={
+				[1]=7753
+			},
+			orbits={
+				[1]=0
+			},
+			x=-813.67,
+			y=-1404.54
+		},
 		[957]={
 			nodes={
 				[1]=10694
@@ -16679,6 +17089,16 @@ return {
 			},
 			x=-752.96,
 			y=-2537.92
+		},
+		[962]={
+			nodes={
+				[1]=9654
+			},
+			orbits={
+				[1]=0
+			},
+			x=-716.2,
+			y=1450.93
 		},
 		[963]={
 			nodes={
@@ -16778,6 +17198,16 @@ return {
 			x=-612.8,
 			y=-8637.76
 		},
+		[971]={
+			nodes={
+				[1]=57906
+			},
+			orbits={
+				[1]=0
+			},
+			x=-590.27,
+			y=-1514.71
+		},
 		[972]={
 			nodes={
 				[1]=8875
@@ -16787,6 +17217,16 @@ return {
 			},
 			x=-572.85,
 			y=9167.83
+		},
+		[973]={
+			nodes={
+				[1]=61963
+			},
+			orbits={
+				[1]=0
+			},
+			x=-541.87,
+			y=1523.95
 		},
 		[974]={
 			nodes={
@@ -17074,6 +17514,16 @@ return {
 			},
 			x=-374.23,
 			y=-2574.13
+		},
+		[996]={
+			nodes={
+				[1]=64768
+			},
+			orbits={
+				[1]=0
+			},
+			x=-361.07,
+			y=1578.99
 		},
 		[997]={
 			nodes={
@@ -18212,6 +18662,26 @@ return {
 			x=5526.8380036412,
 			y=14554.434021955
 		},
+		[1088]={
+			nodes={
+				[1]=34570
+			},
+			orbits={
+				[1]=0
+			},
+			x=583.59,
+			y=-1512.56
+		},
+		[1089]={
+			nodes={
+				[1]=14354
+			},
+			orbits={
+				[1]=0
+			},
+			x=586.66,
+			y=1502.59
+		},
 		[1090]={
 			nodes={
 				[1]=143
@@ -18411,6 +18881,26 @@ return {
 			x=787.35,
 			y=-5929.12
 		},
+		[1105]={
+			nodes={
+				[1]=49123
+			},
+			orbits={
+				[1]=0
+			},
+			x=814.33,
+			y=1392.07
+		},
+		[1106]={
+			nodes={
+				[1]=46213
+			},
+			orbits={
+				[1]=0
+			},
+			x=817.38,
+			y=-1413.27
+		},
 		[1107]={
 			nodes={
 				[1]=42818
@@ -18536,6 +19026,26 @@ return {
 			},
 			x=1012.53,
 			y=11379.02
+		},
+		[1116]={
+			nodes={
+				[1]=17386
+			},
+			orbits={
+				[1]=0
+			},
+			x=1022.23,
+			y=-1267.47
+		},
+		[1117]={
+			nodes={
+				[1]=52660
+			},
+			orbits={
+				[1]=0
+			},
+			x=1029.72,
+			y=1257.45
 		},
 		[1118]={
 			nodes={
@@ -19244,6 +19754,16 @@ return {
 			x=1600.36,
 			y=-3445.28
 		},
+		[1180]={
+			nodes={
+				[1]=22820
+			},
+			orbits={
+				[1]=0
+			},
+			x=1607.27,
+			y=-149.62
+		},
 		[1181]={
 			nodes={
 				[1]=54783
@@ -19253,6 +19773,16 @@ return {
 			},
 			x=1609.09,
 			y=-3526.5
+		},
+		[1182]={
+			nodes={
+				[1]=49308
+			},
+			orbits={
+				[1]=0
+			},
+			x=1612.32,
+			y=117.86
 		},
 		[1183]={
 			nodes={
@@ -44569,6 +45099,26 @@ return {
 			},
 			stringId="dexterity26"
 		},
+		[7753]={
+			connections={
+			},
+			group=956,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/unknown.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Uhtred's Boon",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Expedition Remnant encounters",
+				[2]="Unlocked near the Ruins of Kingsmarch"
+			},
+			skill=7753,
+			stats={
+				[1]="+10 to Spirit"
+			},
+			stringId="QuestFlagRewardPassiveLogbookQuestRune3Used"
+		},
 		[7777]={
 			connections={
 				[1]={
@@ -44687,6 +45237,52 @@ return {
 				[3]="Skills have 10% chance to not remove Charges but still count as consuming them"
 			},
 			stringId="azmerianimals18"
+		},
+		[7855]={
+			connections={
+			},
+			group=930,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoostr.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Tattoo of Ngamahu",
+			options={
+				[1]={
+					effectId=28411,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoostr.dds",
+					name="Strength Tattoo of Ngamahu",
+					reminderText={
+						[1]="Complete Ngamahu's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5 to Strength"
+					}
+				},
+				[2]={
+					effectId=47471,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoostr.dds",
+					name="Fire Tattoo of Ngamahu",
+					reminderText={
+						[1]="Complete Ngamahu's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5% to Fire Resistance"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Ngamahu's trial in the Halls of the Dead",
+				[2]="Unlocked in Act 4"
+			},
+			skill=7855,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveTattoo3"
 		},
 		[7878]={
 			connections={
@@ -48256,6 +48852,26 @@ return {
 				[2]="20% of Damage taken from Deflected Hits Recouped as Life"
 			},
 			stringId="deflect66"
+		},
+		[9654]={
+			connections={
+			},
+			group=962,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4hinekora.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Eye of Hinekora",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find Navali in the Eye of Hinekora",
+				[2]="Unlocked in Act 4"
+			},
+			skill=9654,
+			stats={
+				[1]="5% increased maximum Mana"
+			},
+			stringId="QuestFlagRewardPassiveNavaliCorpseActivated"
 		},
 		[9663]={
 			connections={
@@ -57463,6 +58079,26 @@ return {
 			},
 			stringId="ailments17"
 		},
+		[14354]={
+			connections={
+			},
+			group=1089,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3skull.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Gemrot Skull",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find Ignagduk in the Azak Bog",
+				[2]="Unlocked in Act 3"
+			},
+			skill=14354,
+			stats={
+				[1]="+30 to Spirit"
+			},
+			stringId="QuestFlagRewardPassiveSpiritDraught2Used"
+		},
 		[14355]={
 			connections={
 				[1]={
@@ -63360,6 +63996,26 @@ return {
 			stats={
 			},
 			stringId="mastery_cold58"
+		},
+		[17386]={
+			connections={
+			},
+			group=1116,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1candlemass.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Candlemass' Essence",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find Candlemass in Ogham Manor",
+				[2]="Unlocked in Act 1"
+			},
+			skill=17386,
+			stats={
+				[1]="+20 to maximum Life"
+			},
+			stringId="QuestFlagRewardPassiveManorGargoyleUsed"
 		},
 		[17394]={
 			connections={
@@ -73341,6 +73997,54 @@ return {
 				[1]="Bleeding you inflict deals damage 12% faster"
 			},
 			stringId="bleed31"
+		},
+		[22820]={
+			connections={
+			},
+			group=1180,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altar.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Clan Relics",
+			options={
+				[1]={
+					effectId=59392,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarleft.dds",
+					name="Kabala Clan Relic",
+					reminderText={
+						[1]="Find the Kabala Clan Relic in Keth",
+						[2]="Unlocked in Act 2"
+					},
+					stats={
+						[1]="+1 Charm Slot",
+						[2]="30% increased Charm Charges gained"
+					}
+				},
+				[2]={
+					effectId=53229,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2altarright.dds",
+					name="Sun Clan Relic",
+					reminderText={
+						[1]="Find the Sun Clan Relic in the Bone Pits",
+						[2]="Unlocked in Act 2"
+					},
+					stats={
+						[1]="30% increased Charm Effect Duration",
+						[2]="+1 Charm Slot"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find the Kabala Clan Relic in Keth or Sun Clan Relic in the Bone Pits",
+				[2]="Unlocked in Act 2"
+			},
+			skill=22820,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveMedallion"
 		},
 		[22821]={
 			connections={
@@ -88539,6 +89243,52 @@ return {
 			},
 			stringId="deflect57_"
 		},
+		[30762]={
+			connections={
+			},
+			group=955,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoodex.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Tattoo of Tawhoa",
+			options={
+				[1]={
+					effectId=27836,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoodex.dds",
+					name="Dexterity Tattoo of Tawhoa",
+					reminderText={
+						[1]="Complete Tawhoa's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5 to Dexterity"
+					}
+				},
+				[2]={
+					effectId=24890,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattoodex.dds",
+					name="Lightning Tattoo of Tawhoa",
+					reminderText={
+						[1]="Complete Tawhoa's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5% to Lightning Resistance"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Tawhoa's trial in the Halls of the Dead",
+				[2]="Unlocked in Act 4"
+			},
+			skill=30762,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveTattoo1_"
+		},
 		[30780]={
 			connections={
 				[1]={
@@ -96711,6 +97461,26 @@ return {
 				[1]="Grants Skill: Archon of Chayula"
 			},
 			stringId="AscendancyMonk3Notable10"
+		},
+		[34570]={
+			connections={
+			},
+			group=1088,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1wolfhead.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Head of the Winter Wolf",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find Beira in Clearfell",
+				[2]="Unlocked in Act 1"
+			},
+			skill=34570,
+			stats={
+				[1]="+10% to Cold Resistance"
+			},
+			stringId="QuestFlagRewardPassiveCroneDropUsed"
 		},
 		[34612]={
 			connections={
@@ -116697,6 +117467,26 @@ return {
 			},
 			stringId="intelligence2"
 		},
+		[44745]={
+			connections={
+			},
+			group=945,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/unknown.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Vorana's Boon",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Expedition Remnant encounters",
+				[2]="Unlocked near the Ruins of Kingsmarch"
+			},
+			skill=44745,
+			stats={
+				[1]="+5% to all Elemental Resistances"
+			},
+			stringId="QuestFlagRewardPassiveLogbookQuestRune2Used_"
+		},
 		[44746]={
 			ascendancyName="Tactician",
 			connections={
@@ -119659,6 +120449,26 @@ return {
 				[1]="15% increased Totem Damage"
 			},
 			stringId="totems2"
+		},
+		[46213]={
+			connections={
+			},
+			group=1106,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a1skull.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Gembloom Skull",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find the King in the Mists in Freythorn",
+				[2]="Unlocked in Act 1"
+			},
+			skill=46213,
+			stats={
+				[1]="+30 to Spirit"
+			},
+			stringId="QuestFlagRewardPassiveSpiritDraught1Used"
 		},
 		[46224]={
 			connections={
@@ -123375,6 +124185,26 @@ return {
 			},
 			stringId="wolf5"
 		},
+		[48343]={
+			connections={
+			},
+			group=896,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5vial.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Mysterious Vial",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Clear the blockage in the Cisterns",
+				[2]="Unlocked in Act 5"
+			},
+			skill=48343,
+			stats={
+				[1]="5% increased maximum Life"
+			},
+			stringId="QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed"
+		},
 		[48387]={
 			connections={
 				[1]={
@@ -125049,6 +125879,26 @@ return {
 			},
 			stringId="AscendancyDuelist1Style1Choice1Notable3"
 		},
+		[49123]={
+			connections={
+			},
+			group=1105,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3flamecore.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="The Flame Core",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find Blackjaw in Jiquani's Machinarium",
+				[2]="Unlocked in Act 3"
+			},
+			skill=49123,
+			stats={
+				[1]="+10% to Fire Resistance"
+			},
+			stringId="QuestFlagRewardPassiveSoulCoreConsumableUsed"
+		},
 		[49130]={
 			connections={
 			},
@@ -125449,6 +126299,26 @@ return {
 				[1]="20% increased Life Recovery from Flasks"
 			},
 			stringId="life_flasks8"
+		},
+		[49308]={
+			connections={
+			},
+			group=1182,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a2shrine.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Sisters of Garukhan",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find the Sisters of Garukhan shrine in the Spires of Deshar",
+				[2]="Unlocked in Act 2"
+			},
+			skill=49308,
+			stats={
+				[1]="+10% to Lightning Resistance"
+			},
+			stringId="QuestFlagRewardPassiveKinarhaShrineActivated"
 		},
 		[49320]={
 			connections={
@@ -132234,6 +133104,64 @@ return {
 			},
 			stringId="life_regeneration2"
 		},
+		[52660]={
+			connections={
+			},
+			group=1117,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potion.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Venom Draught",
+			options={
+				[1]={
+					effectId=51539,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionred.dds",
+					name="Venom Draught of Stone",
+					reminderText={
+						[1]="Find the source of the Orok poison in the Venom Crypts",
+						[2]="Unlocked in Act 3"
+					},
+					stats={
+						[1]="25% increased Stun Threshold"
+					}
+				},
+				[2]={
+					effectId=1322,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potiongreen.dds",
+					name="Venom Draught of the Veil",
+					reminderText={
+						[1]="Find the source of the Orok poison in the Venom Crypts",
+						[2]="Unlocked in Act 3"
+					},
+					stats={
+						[1]="30% increased Elemental Ailment Threshold"
+					}
+				},
+				[3]={
+					effectId=23584,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a3potionblue.dds",
+					name="Venom Draught of Clarity",
+					reminderText={
+						[1]="Find the source of the Orok poison in the Venom Crypts",
+						[2]="Unlocked in Act 3"
+					},
+					stats={
+						[1]="25% increased Mana Regeneration Rate"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find the source of the Orok poison in the Venom Crypts",
+				[2]="Unlocked in Act 3"
+			},
+			skill=52660,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveSnakeLadyPotion_"
+		},
 		[52669]={
 			connections={
 				[1]={
@@ -138205,6 +139133,26 @@ return {
 			},
 			stringId="being_surrounded18"
 		},
+		[55625]={
+			connections={
+			},
+			group=895,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a5skull.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Gemcrust Skull",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Explore the Blighted Crypt",
+				[2]="Unlocked in Act 5"
+			},
+			skill=55625,
+			stats={
+				[1]="+40 to Spirit"
+			},
+			stringId="QuestFlagRewardPassiveGemcrustSkullUsed"
+		},
 		[55635]={
 			connections={
 				[1]={
@@ -142658,6 +143606,27 @@ return {
 				[1]="12% increased Damage with Axes"
 			},
 			stringId="axe3"
+		},
+		[57906]={
+			connections={
+			},
+			group=971,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/unknown.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			name="Medved's Boon",
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Expedition Remnant encounters",
+				[2]="Unlocked near the Ruins of Kingsmarch"
+			},
+			skill=57906,
+			stats={
+				[1]="5% increased maximum Life",
+				[2]="5% increased maximum Mana"
+			},
+			stringId="QuestFlagRewardPassiveLogbookQuestRune4Used__"
 		},
 		[57917]={
 			connections={
@@ -149607,6 +150576,52 @@ return {
 			},
 			stringId="life_regeneration20"
 		},
+		[61559]={
+			connections={
+			},
+			group=941,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattooint.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Tattoo of Tasalio",
+			options={
+				[1]={
+					effectId=29191,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattooint.dds",
+					name="Intelligence Tattoo of Tasalio",
+					reminderText={
+						[1]="Complete Tasalio's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5 to Intelligence"
+					}
+				},
+				[2]={
+					effectId=37405,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4tattooint.dds",
+					name="Cold Tattoo of Tasalio",
+					reminderText={
+						[1]="Complete Tasalio's trial in the Halls of the Dead",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+5% to Cold Resistance"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Complete Tasalio's trial in the Halls of the Dead",
+				[2]="Unlocked in Act 4"
+			},
+			skill=61559,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveTattoo2"
+		},
 		[61586]={
 			ascendancyName="Martial Artist",
 			connections={
@@ -150245,6 +151260,54 @@ return {
 				[3]="Non-Minion Skills have 50% less Reservation Efficiency"
 			},
 			stringId="passive_keystone_lord_of_the_wilds"
+		},
+		[61963]={
+			connections={
+			},
+			group=973,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4sharkfin.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Karui Lesson",
+			options={
+				[1]={
+					effectId=53541,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4sharkfin.dds",
+					name="Kaom's Lesson",
+					reminderText={
+						[1]="Hunt the Great White One on Whakapanu Island",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="30% increased Armour, Evasion and Energy Shield"
+					}
+				},
+				[2]={
+					effectId=28333,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4sharkfin.dds",
+					name="Rakiata's Lesson",
+					reminderText={
+						[1]="Hunt the Great White One on Whakapanu Island",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="+15% of Armour also applies to Elemental Damage",
+						[2]="Gain Deflection Rating equal to 12% of Evasion Rating",
+						[3]="12% faster start of Energy Shield Recharge"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Hunt the Great White One on Whakapanu Island",
+				[2]="Unlocked in Act 4"
+			},
+			skill=61963,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveAct4Totem"
 		},
 		[61973]={
 			ascendancyName="Witchhunter",
@@ -155419,6 +156482,52 @@ return {
 				[1]="20% increased Life Recovery from Flasks"
 			},
 			stringId="duelist68"
+		},
+		[64768]={
+			connections={
+			},
+			group=996,
+			icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddess.dds",
+			isCampaignReward=true,
+			isFreeAllocate=true,
+			isMultipleChoiceVariant=true,
+			name="Goddess of Justice",
+			options={
+				[1]={
+					effectId=37114,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessright.dds",
+					name="Goddess of Justice",
+					reminderText={
+						[1]="Find the Goddess of Justice in Solitary Confinement",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="30% increased Life Recovery from Flasks"
+					}
+				},
+				[2]={
+					effectId=57480,
+					icon="art/textures/interface/2d/2dart/uiimages/ingame/passivetree/bonusicons/a4goddessleft.dds",
+					name="Goddess of Justice",
+					reminderText={
+						[1]="Find the Goddess of Justice in Solitary Confinement",
+						[2]="Unlocked in Act 4"
+					},
+					stats={
+						[1]="30% increased Mana Recovery from Flasks"
+					}
+				}
+			},
+			orbit=0,
+			orbitIndex=0,
+			reminderText={
+				[1]="Find the Goddess of Justice in Solitary Confinement",
+				[2]="Unlocked in Act 4"
+			},
+			skill=64768,
+			stats={
+			},
+			stringId="QuestFlagRewardPassiveJusticeScaleActive"
 		},
 		[64770]={
 			connections={
