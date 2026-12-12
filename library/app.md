@@ -511,7 +511,9 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
   the app").
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
-  Harvest, Wildwood, Kingsmarch), cursor, contrast, interface scale (Ctrl+= and Ctrl+- change it,
+  Harvest, Wildwood, Kingsmarch), cursor, contrast, **Font** (Figtree, the default; the system font;
+  or a custom font: choose a .ttf, .otf, .woff or .woff2 file under **Font file**, and **Remove**
+  goes back to Figtree; numbers always stay in Figtree), interface scale (Ctrl+= and Ctrl+- change it,
   Ctrl+0 resets it), "Always show tabs as icons", **Tabs** (which tabs the bar shows; **Pages** while
   the custom layout is on), and **Custom layout** (pages of views side by side, with **Reset pages**,
   then **Snap dividers** while it is on; see Custom layout under Tabs).

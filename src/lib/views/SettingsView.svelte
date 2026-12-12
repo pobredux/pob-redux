@@ -6,7 +6,7 @@
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { getVersion } from "@tauri-apps/api/app";
   import { appUpdate } from "$lib/state/update.svelte";
-  import { ui, type Theme } from "$lib/state/ui.svelte";
+  import { FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
@@ -179,6 +179,11 @@
   async function pickReference() {
     const path = await openDialog({ multiple: false, directory: false, filters: [{ name: "WAV", extensions: ["wav"] }] });
     if (typeof path === "string") handsfree.setServer({ reference: path });
+  }
+  const FONT_LABELS: Record<UiFont, () => string> = { figtree: m.settings_font_figtree, system: m.settings_font_system, custom: m.settings_font_custom };
+  async function pickFont() {
+    const path = await openDialog({ multiple: false, directory: false, filters: [{ name: m.settings_font_file(), extensions: ["ttf", "otf", "woff", "woff2"] }] });
+    if (typeof path === "string") await ui.importFont(path);
   }
   const WHISPER_NAMES: Record<string, string> = { tiny: "Tiny", base: "Base", small: "Small", "large-v3-turbo": "Large v3 Turbo" };
   const modelSize = (x: VoiceModel | undefined) => m.voice_size({ size: Math.round((x?.bytes ?? 0) / 1e6) });
@@ -557,6 +562,32 @@
               <span class="num ctval">{ui.contrastEffective}%</span>
             </div>
           </div>
+          <label class="opt">
+            <span>
+              {m.settings_font()}
+              <span class="hint">{m.settings_font_hint()}</span>
+            </span>
+            <select class="select" value={ui.font} onchange={(e) => ui.setFont((e.target as HTMLSelectElement).value as UiFont)}>
+              {#each FONTS as f (f)}
+                <option value={f}>{FONT_LABELS[f]()}</option>
+              {/each}
+            </select>
+          </label>
+          {#if ui.font === "custom"}
+            <div class="opt">
+              <span>
+                {m.settings_font_file()}
+                <span class="hint">{ui.fontName ?? m.settings_font_file_none()}</span>
+                {#if ui.fontError}<span class="hint bad">{ui.fontError}</span>{/if}
+              </span>
+              <div class="row">
+                {#if ui.fontCopy}
+                  <button class="btn sm ghost" onclick={() => ui.removeFont()}>{m.common_remove()}</button>
+                {/if}
+                <button class="btn sm" onclick={pickFont}>{m.settings_font_file_pick()}</button>
+              </div>
+            </div>
+          {/if}
           <label class="opt">
             <span>
               {m.settings_scale()}
@@ -1880,6 +1911,9 @@
   }
   .hint.warn {
     color: var(--warn);
+  }
+  .hint.bad {
+    color: var(--bad);
   }
   .link {
     display: block;

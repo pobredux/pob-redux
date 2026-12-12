@@ -1,8 +1,10 @@
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
 import { renamedView } from "$lib/layout";
+import { m } from "$lib/paraglide/messages";
 import type { ToolTab } from "$lib/state/tools.svelte";
 import { defaultAttrKeys, parseAttrKeys, withAttrKey, type Attribute, type AttrKeys } from "$lib/tree/attr-keys";
 
@@ -28,6 +30,11 @@ export const SCALE_MIN = 0.75;
 export const SCALE_MAX = 2;
 export const SCALE_STEP = 0.1;
 export const CONTRAST_MAX = 100;
+export const FONTS = ["figtree", "system", "custom"] as const;
+export type UiFont = (typeof FONTS)[number];
+const SYSTEM_FONT = 'ui-sans-serif, system-ui, "Segoe UI", var(--font-cjk), sans-serif';
+const CUSTOM_FAMILY = "PoB Redux Custom";
+const CUSTOM_FONT = `"${CUSTOM_FAMILY}", "Figtree", ${SYSTEM_FONT}`;
 /** How far each grey may travel toward --fg-0 at full lift, so the ramp keeps its order. */
 const CONTRAST_REACH = [0.8, 0.7, 0.65, 0.6];
 /** What the OS asking for more contrast is worth, matching the old More step. */
@@ -58,6 +65,12 @@ class UiStore {
   mercenaryPreview = $state(false);
   startEmpty = $state(false);
   cursor = $state("system");
+  font = $state<UiFont>("figtree");
+  fontCopy = $state<string | null>(null);
+  fontName = $state<string | null>(null);
+  fontError = $state<string | null>(null);
+  private fontFace: FontFace | null = null;
+  private fontFaceFile: string | null = null;
   paletteOpen = $state(false);
   newBuildOpen = $state(false);
   newBuildFolder = $state<string | null>(null);
@@ -70,12 +83,14 @@ class UiStore {
     this.load();
     this.applyTheme();
     this.applyCursor();
+    void this.applyFont();
     // Another window saved its settings: theme, scale and the rest follow in this one.
     window.addEventListener("storage", (e) => {
       if (e.key !== KEY) return;
       this.load();
       this.applyTheme();
       this.applyCursor();
+      void this.applyFont();
       void this.applyScale();
     });
     this.systemLight.addEventListener("change", () => this.applyTheme());
@@ -118,6 +133,9 @@ class UiStore {
       if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
       if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
+      if ((FONTS as readonly string[]).includes(saved.font)) this.font = saved.font;
+      this.fontCopy = typeof saved.fontCopy === "string" ? saved.fontCopy : null;
+      this.fontName = typeof saved.fontName === "string" ? saved.fontName : null;
     } catch {}
   }
 
@@ -273,6 +291,80 @@ class UiStore {
     this.save();
   }
 
+  setFont(font: UiFont) {
+    this.font = font;
+    this.fontError = null;
+    void this.applyFont();
+    this.save();
+  }
+
+  async importFont(path: string) {
+    this.fontError = null;
+    let file: string;
+    try {
+      file = await invoke<string>("font_import", { path });
+    } catch (e) {
+      this.fontError = String(e);
+      return;
+    }
+    try {
+      await this.loadFontFace(file);
+    } catch {
+      this.fontError = m.settings_font_unreadable();
+      void invoke("font_delete", { file }).catch(() => {});
+      return;
+    }
+    const old = this.fontCopy;
+    this.font = "custom";
+    this.fontCopy = file;
+    this.fontName = path.split(/[\\/]/).pop() ?? path;
+    this.save();
+    await this.applyFont();
+    if (old && old !== file) void invoke("font_delete", { file: old }).catch(() => {});
+  }
+
+  removeFont() {
+    const old = this.fontCopy;
+    this.font = "figtree";
+    this.fontCopy = null;
+    this.fontName = null;
+    this.fontError = null;
+    void this.applyFont();
+    this.save();
+    if (old) void invoke("font_delete", { file: old }).catch(() => {});
+  }
+
+  private async loadFontFace(file: string) {
+    if (this.fontFaceFile === file) return;
+    const bytes = await invoke<ArrayBuffer>("font_read", { file });
+    const face = new FontFace(CUSTOM_FAMILY, bytes);
+    await face.load();
+    if (this.fontFace) document.fonts.delete(this.fontFace);
+    document.fonts.add(face);
+    this.fontFace = face;
+    this.fontFaceFile = file;
+  }
+
+  private async applyFont() {
+    const el = document.documentElement;
+    const file = this.font === "custom" ? this.fontCopy : null;
+    if (!file && this.fontFace) {
+      document.fonts.delete(this.fontFace);
+      this.fontFace = null;
+      this.fontFaceFile = null;
+    }
+    if (file) {
+      try {
+        await this.loadFontFace(file);
+      } catch (e) {
+        if (this.fontCopy === file) this.fontError = String(e);
+      }
+    }
+    if (this.font === "system") el.style.setProperty("--font-ui", SYSTEM_FONT);
+    else if (this.font === "custom" && this.fontCopy && this.fontFaceFile === this.fontCopy) el.style.setProperty("--font-ui", CUSTOM_FONT);
+    else el.style.removeProperty("--font-ui");
+  }
+
   private applyCursor() {
     const el = document.documentElement;
     const values = {
@@ -352,6 +444,9 @@ class UiStore {
           mercenaryPreview: this.mercenaryPreview,
           startEmpty: this.startEmpty,
           cursor: this.cursor,
+          font: this.font,
+          fontCopy: this.fontCopy,
+          fontName: this.fontName,
         }),
       );
     } catch {}

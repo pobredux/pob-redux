@@ -4,6 +4,7 @@ use std::time::UNIX_EPOCH;
 mod art;
 mod build_index;
 mod downloads;
+mod fonts;
 mod game_data;
 mod game_locale;
 mod tree_art;
@@ -1608,6 +1609,9 @@ pub fn run() {
             tab_window::tab_window_min_size,
             layout::layout_load,
             layout::layout_save,
+            fonts::font_import,
+            fonts::font_read,
+            fonts::font_delete,
             threads::threads_list,
             threads::thread_load,
             threads::thread_save,
