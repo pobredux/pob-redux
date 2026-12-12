@@ -4,23 +4,60 @@
   import { gameData } from "$lib/state/game-data.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
   import { appOptions } from "$lib/state/options.svelte";
+  import { webview } from "$lib/state/webview.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { m } from "$lib/paraglide/messages";
 
   void treeArt.init();
   void gameData.init();
 
-  type Toast = { key: string; kind: "downloading" | "failed" | "done" | "restart"; title: string; done?: number; total?: number; detail?: string };
+  type Toast = {
+    key: string;
+    kind: "downloading" | "failed" | "done" | "restart" | "warn";
+    title: string;
+    done?: number;
+    total?: number;
+    detail?: string;
+    action?: { label: string; run: () => void };
+    close?: () => void;
+  };
+
+  const openDiagnostics = () => {
+    appOptions.section = "about";
+    appOptions.open = true;
+    webview.crash = null;
+  };
 
   const toast = $derived.by((): Toast | null => {
     const art = treeArt.status;
     const data = gameData.status;
+    const crash = webview.crash;
+    if (crash) {
+      const file = crash.module?.split(/[\\/]/).pop();
+      return {
+        key: "webview-crash",
+        kind: "warn",
+        title: m.webview_crash_title(),
+        detail: file ? m.webview_crash_blocked({ file }) : m.webview_crash_detail(),
+        action: { label: m.webview_crash_report(), run: openDiagnostics },
+        close: () => (webview.crash = null),
+      };
+    }
     if (art?.state === "downloading") return { key: "art", kind: "downloading", title: m.download_tree_art(), done: art.done, total: art.total };
     if (art?.state === "failed") return { key: "art-failed", kind: "failed", title: m.download_tree_art_failed(), detail: m.download_tree_art_failed_detail() };
     if (data?.state === "downloading") return { key: "data", kind: "downloading", title: m.download_game_data(), done: data.done, total: data.total };
     if (data?.state === "failed") return { key: "data-failed", kind: "failed", title: m.download_game_data_failed(), detail: m.download_game_data_failed_detail() };
     if (gpu.needsRestart && gpu.status && !(appOptions.open && appOptions.section === "general"))
       return { key: `restart-${gpu.status.mode}-${JSON.stringify(gpu.status.options)}`, kind: "restart", title: m.graphics_restart_toast() };
+    if (webview.old)
+      return {
+        key: `webview-old-${webview.old}`,
+        kind: "warn",
+        title: m.webview_old_title(),
+        detail: m.webview_old_detail({ version: webview.old }),
+        action: { label: m.webview_old_get(), run: () => webview.getRuntime() },
+        close: () => webview.dismissOld(),
+      };
     if (gameData.justDone) return { key: "data-done", kind: "done", title: m.download_game_data_done() };
     if (treeArt.justDone) return { key: "art-done", kind: "done", title: m.download_tree_art_done() };
     return null;
@@ -31,14 +68,17 @@
 </script>
 
 {#if toast && toast.key !== dismissed}
-  <div class="toast" class:failed={toast.kind === "failed"} role="status" aria-live="polite" transition:fade={{ duration: 150 }}>
+  <div class="toast" class:failed={toast.kind === "failed" || toast.kind === "warn"} role="status" aria-live="polite" transition:fade={{ duration: 150 }}>
     <div class="head">
       {#if toast.kind === "done"}<span class="ok"><Icon name="check" size={13} /></span>{/if}
       <span class="title">{toast.title}</span>
       {#if toast.kind === "downloading" && toast.total}
         <span class="num">{mb(toast.done ?? 0)} / {mb(toast.total)} MB</span>
       {/if}
-      <button class="close" aria-label={m.download_dismiss()} title={m.download_dismiss()} onclick={() => (dismissed = toast.key)}>
+      <button class="close" aria-label={m.download_dismiss()} title={m.download_dismiss()} onclick={() => {
+          toast.close?.();
+          dismissed = toast.key;
+        }}>
         <Icon name="x" size={12} />
       </button>
     </div>
@@ -56,6 +96,11 @@
           }}>{m.download_retry()}</button
         >
       </div>
+    {:else if toast.kind === "warn"}
+      <div class="detail">{toast.detail}</div>
+      {#if toast.action}
+        <div class="actions"><button class="btn sm" onclick={toast.action.run}>{toast.action.label}</button></div>
+      {/if}
     {:else if toast.kind === "restart"}
       <div class="actions">
         <button class="btn sm" onclick={() => gpu.restart()}>{m.update_restart()}</button>

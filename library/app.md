@@ -37,6 +37,12 @@ macOS.
   puts it back, and it reopens on the next start if it was open.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
+- **Toasts** at the bottom right. On Windows, if the window's web view crashes, the window reloads
+  itself with the build still open and says "The window crashed and was reloaded", with **Open
+  diagnostics** for a report (when Windows blocked a file from loading into the window, the toast
+  names it); a second crash within two minutes stays on the error page. When Microsoft WebView2 has
+  stopped updating, "WebView2 is out of date" offers **Get WebView2**; closing it hides it until
+  the version changes.
 - **Search** (Ctrl+K) finds commands, passives, items, skills, config options, calculations and
   saved builds. Its last entry sends the typed text to the assistant.
 

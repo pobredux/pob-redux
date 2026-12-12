@@ -25,6 +25,7 @@ import { emit } from "@tauri-apps/api/event";
 import { IS_MAIN_WINDOW, WINDOW_LABEL } from "$lib/window";
 
 const AUTOSAVE_KEY = "pob-redux:autosave";
+const BLANK_KEY = "pob-redux:blank";
 
 /** One snapshot per game; PoE2 keeps the key from before there were two. */
 export function autosaveKey() {
@@ -136,6 +137,14 @@ class BuildStore {
   /** Boot's blank fallback is not autosaved until it changes, so an untouched start greets the user again. */
   markBlank(blank: boolean) {
     this.blankAt = blank && this.info ? { generation: this.info.generation, rev: this.info.rev } : null;
+    sessionStorage.setItem(BLANK_KEY, JSON.stringify(this.blankAt));
+  }
+
+  /** After a renderer crash the engine still holds the build: bring back whether it is the untouched blank. */
+  resumeBlank() {
+    try {
+      this.blankAt = JSON.parse(sessionStorage.getItem(BLANK_KEY) ?? "null");
+    } catch {}
   }
 
   /** The untouched blank from boot or from closing a build: nothing to close or save. */

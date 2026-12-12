@@ -9,6 +9,7 @@ import { game, type Game } from "$lib/state/game.svelte";
 import { plugins } from "$lib/state/plugins.svelte";
 import { links } from "$lib/state/links.svelte";
 import { ui } from "$lib/state/ui.svelte";
+import { webview } from "$lib/state/webview.svelte";
 import { SHARED_ITEMS_KEY } from "$lib/shared-items";
 import { m } from "$lib/paraglide/messages";
 
@@ -56,6 +57,8 @@ class AppStore {
 
     const first = !this.booted;
     this.booted = true;
+    const crash = first ? await webview.takeCrash() : null;
+    if (first) void webview.checkRuntime();
     this.paths = await appPaths().catch(() => null);
     await appOptions.init().catch(() => {});
     // A conversation about the other game's build does not carry over.
@@ -67,15 +70,21 @@ class AppStore {
     if (first) appUpdate.init();
     // shared items added in this app are ours to restore (PoB's own
     // settings file, which also holds shared items, is never written)
-    try {
-      const raws: string[] = JSON.parse(localStorage.getItem(SHARED_ITEMS_KEY) ?? "[]");
-      for (const raw of raws) await engine.addSharedItem({ raw }).catch(() => {});
-    } catch {}
+    if (!crash) {
+      try {
+        const raws: string[] = JSON.parse(localStorage.getItem(SHARED_ITEMS_KEY) ?? "[]");
+        for (const raw of raws) await engine.addSharedItem({ raw }).catch(() => {});
+      } catch {}
+    }
     const session = first ? await sessionInfo().catch(() => null) : null;
     const linked = first ? await links.init().catch(() => false) : false;
     let opened = true;
     let nothingSaved = false;
-    if (linked) {
+    if (crash) {
+      await build.run(async () => {}, { sync: true });
+      build.resumeBlank();
+      opened = !build.blank;
+    } else if (linked) {
       // the build from the link the app was opened with is loaded
     } else if (first && this.paths?.open_on_start) {
       await build.loadFile(this.paths.open_on_start);
@@ -96,7 +105,7 @@ class AppStore {
       opened = false;
       nothingSaved = true;
     }
-    build.markBlank(nothingSaved);
+    if (!crash) build.markBlank(nothingSaved);
     this.welcome = opened
       ? null
       : { firstRun: game.firstRun || !!this.welcome?.firstRun, generation: build.info?.generation };
@@ -105,7 +114,7 @@ class AppStore {
     if (first) {
       if (this.paths?.chat_allow) chat.allowWrites = true;
       if (this.paths?.chat_log) chat.logPath = this.paths.chat_log;
-      if (this.paths?.chat_ask) {
+      if (this.paths?.chat_ask && !crash) {
         const ask = this.paths.chat_ask;
         void chatReady.then(async () => {
           // A fresh thread, not the one reopened from last time.

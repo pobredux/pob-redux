@@ -296,6 +296,16 @@ export function sessionInfo(): Promise<{ uncleanExit: boolean; safeMode: boolean
   return invoke<{ uncleanExit: boolean; safeMode: boolean }>("session_info");
 }
 
+export type WebviewCrash = { reason: string; module: string | null };
+
+export function takeWebviewCrash(): Promise<WebviewCrash | null> {
+  return invoke<WebviewCrash | null>("take_webview_crash");
+}
+
+export function webviewRuntime(): Promise<{ version: string; old: boolean }> {
+  return invoke<{ version: string; old: boolean }>("webview_runtime");
+}
+
 export function exportDiagnostics(path: string): Promise<void> {
   return invoke<void>("export_diagnostics", { path });
 }
