@@ -16,7 +16,7 @@ default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "=3.0.0-alpha.4", features = [] }
 
 [dependencies]
 pob-engine = { path = "../crates/pob-engine", default-features = false }
@@ -25,11 +25,10 @@ pobredux-plugin-atlas = { path = "../plugins/atlas/native" }
 pobredux-plugin-loot-filter = { path = "../plugins/loot-filter/native" }
 mimalloc.workspace = true
 libmimalloc-sys = "0.1"
-tauri = { version = "2", features = [] }
-tauri-plugin-opener = "2"
-tauri-plugin-dialog = "2"
-tauri-plugin-clipboard-manager = "2"
-tauri-plugin-process = "2"
+tauri = { version = "=3.0.0-alpha.6", features = [] }
+tauri-plugin-opener = "=3.0.0-alpha.3"
+tauri-plugin-clipboard-manager = "=3.0.0-alpha.3"
+tauri-plugin-process = "=3.0.0-alpha.3"
 keyring = { version = "3", features = ["apple-native", "windows-native", "sync-secret-service"] }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy", "gzip"] }
 serde.workspace = true
@@ -43,7 +42,7 @@ base64 = "0.23"
 regex = "1"
 sha2 = "0.11"
 zstd = "0.14"
-tauri-plugin-log = "2"
+tauri-plugin-log = "=3.0.0-alpha.3"
 tokio = { version = "1", features = ["net", "rt", "sync", "macros", "process", "io-util", "time"] }
 cpal = "0.18"
 whisper-rs = { version = "0.16", features = ["log_backend"] }
@@ -54,16 +53,23 @@ trash = "5.4"
 
 # The updater has no mobile target, so it is scoped to desktop.
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
-tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
-tauri-plugin-deep-link = "2"
-tauri-plugin-global-shortcut = "2"
-tauri-plugin-window-state = "2"
+tauri-plugin-updater = { version = "=3.0.0-alpha.3", default-features = false, features = ["rustls-tls", "system-proxy"] }
+tauri-plugin-deep-link = "=3.0.0-alpha.3"
+tauri-plugin-global-shortcut = "=3.0.0-alpha.3"
+tauri-plugin-window-state = "=3.0.0-alpha.2"
 
 [target."cfg(unix)".dependencies]
 libc = "0.2"
 
 [target."cfg(target_os = \"linux\")".dependencies]
 open = "5"
+tauri-runtime-cef = { version = "=3.0.0-alpha.7", features = ["devtools"] }
+glib-sys = "0.22"
+tauri-plugin-dialog = { version = "=3.0.0-alpha.4", default-features = false, features = ["xdg-portal"] }
+
+[target."cfg(not(target_os = \"linux\"))".dependencies]
+tauri-runtime-wry = "=3.0.0-alpha.6"
+tauri-plugin-dialog = "=3.0.0-alpha.4"
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }

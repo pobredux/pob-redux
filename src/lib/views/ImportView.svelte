@@ -47,7 +47,7 @@
     type MaxrollGuide,
     type MaxrollPobLink,
   } from "$lib/engine.svelte";
-  import { revealItemInDir } from "@tauri-apps/plugin-opener";
+  import { revealItemsInDir } from "@tauri-apps/plugin-opener";
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -822,7 +822,7 @@
   }
 
   function reveal(path: string) {
-    revealItemInDir(path).catch((e) => say(String(e)));
+    revealItemsInDir(path).catch((e) => say(String(e)));
   }
 
   async function importGameBuildFile(path: string, name: string) {

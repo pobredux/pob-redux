@@ -54,6 +54,10 @@ impl AppWebview {
     })
   }
 
+  pub(crate) fn focus_x11(&self) {
+    focus_when_viewable(self.host.clone(), 40);
+  }
+
   fn xid(&self) -> xlib::Window {
     let xid = self.host.window_handle();
     assert_ne!(xid, 0, "failed to get XID");
@@ -166,5 +170,53 @@ impl AppWebview {
       // `with_cef_display` issues an `XFlush` once the closure returns, so a
       // blocking `XSync` round-trip here just stalls every resize frame.
     });
+  }
+}
+
+// Chromium maps its window after the toplevel takes focus, so wait for it, and only pass on focus already inside this window.
+fn focus_when_viewable(host: cef::BrowserHost, tries: u32) {
+  let xid = host.window_handle() as xlib::Window;
+  let viewable = xid != 0
+    && with_cef_display(false, |xlib, display| unsafe {
+      let mut attributes = std::mem::MaybeUninit::<xlib::XWindowAttributes>::uninit();
+      (xlib.XGetWindowAttributes)(display, xid, attributes.as_mut_ptr()) != 0
+        && attributes.assume_init().map_state == xlib::IsViewable
+    });
+  if !viewable {
+    if tries > 0 {
+      gtk::glib::timeout_add_local_once(std::time::Duration::from_millis(50), move || {
+        focus_when_viewable(host, tries - 1)
+      });
+    }
+    return;
+  }
+
+  with_cef_display((), |xlib, display| unsafe {
+    let (mut focus, mut revert) = (0, 0);
+    (xlib.XGetInputFocus)(display, &mut focus, &mut revert);
+    if focus <= 1 || focus == xid || top_window(xlib, display, focus) != top_window(xlib, display, xid) {
+      return;
+    }
+    (xlib.XSetInputFocus)(display, xid, xlib::RevertToParent, xlib::CurrentTime);
+  });
+}
+
+unsafe fn top_window(
+  xlib: &xlib::Xlib,
+  display: *mut xlib::Display,
+  mut window: xlib::Window,
+) -> xlib::Window {
+  loop {
+    let (mut root, mut parent, mut children, mut count) = (0, 0, std::ptr::null_mut(), 0);
+    if unsafe { (xlib.XQueryTree)(display, window, &mut root, &mut parent, &mut children, &mut count) } == 0 {
+      return 0;
+    }
+    if !children.is_null() {
+      unsafe { (xlib.XFree)(children.cast()) };
+    }
+    if parent == root || parent == 0 {
+      return window;
+    }
+    window = parent;
   }
 }

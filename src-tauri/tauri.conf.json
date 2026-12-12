@@ -7,6 +7,7 @@
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
     "beforeBuildCommand": "bun run build",
+    "beforeBundleCommand": "bun scripts/cef-stubs.ts",
     "frontendDist": "../dist"
   },
   "plugins": {
@@ -66,8 +67,8 @@
     },
     "linux": {
       "appimage": { "bundleMediaFramework": false },
-      "deb": { "depends": ["libasound2"] },
-      "rpm": { "depends": ["alsa-lib"] }
+      "deb": { "depends": ["libasound2", "libgtk-4-1"] },
+      "rpm": { "depends": ["alsa-lib", "gtk4"] }
     },
     "macOS": {
       "minimumSystemVersion": "11.0",

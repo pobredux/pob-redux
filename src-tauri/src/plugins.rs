@@ -6,7 +6,7 @@ use pobredux_plugin_api as api;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use tauri::http::{header, Request, Response, StatusCode};
-use tauri::{AppHandle, Emitter, Manager, UriSchemeContext, UriSchemeResponder, Wry};
+use tauri::{AppHandle, DynRuntime, Emitter, Manager, UriSchemeContext, UriSchemeResponder};
 
 use crate::downloads::{self, Job};
 use crate::game::Game;
@@ -297,7 +297,7 @@ pub(crate) async fn plugin_data_ensure(app: AppHandle, plugin: String, data: Dat
 }
 
 /// Serves a plugin's downloaded files as `pobplugin://localhost/<plugin>/<hash>.<ext>` (Windows: `http://pobplugin.localhost/...`).
-pub(crate) fn serve(ctx: UriSchemeContext<'_, Wry>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
+pub(crate) fn serve(ctx: UriSchemeContext<'_, DynRuntime>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
     let app = ctx.app_handle().clone();
     let path = crate::percent_decode(request.uri().path().trim_start_matches('/'));
     tauri::async_runtime::spawn_blocking(move || {

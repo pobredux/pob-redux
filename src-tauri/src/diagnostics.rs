@@ -239,21 +239,18 @@ pub fn graphics_facts(app: &AppHandle) -> Vec<(&'static str, String)> {
     } else if cfg!(target_os = "macos") {
         "WKWebView"
     } else {
-        "WebKitGTK"
+        "Chromium (CEF)"
     };
     let facts = vec![
-        ("Webview", format!("{engine} {}", tauri::webview_version().unwrap_or_else(|_| "unknown".into()))),
+        ("Webview", format!("{engine} {}", app.webview_version().unwrap_or_else(|_| "unknown".into()))),
         ("Processor threads", std::thread::available_parallelism().map(|n| n.to_string()).unwrap_or_else(|_| "unknown".into())),
     ];
     #[cfg(target_os = "linux")]
     let facts = {
         let mut facts = facts;
         linux_facts(&mut facts);
-        facts.extend(crate::gpu::facts(app));
         facts
     };
-    #[cfg(not(target_os = "linux"))]
-    let _ = app;
     facts
 }
 

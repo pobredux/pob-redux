@@ -1,4 +1,5 @@
 export const isMac = /mac/i.test(navigator.userAgent);
+export const isLinux = /linux/i.test(navigator.userAgent) && !/android/i.test(navigator.userAgent);
 
 /** Ctrl, or Cmd on macOS. */
 export function modKey(e: KeyboardEvent | MouseEvent): boolean {

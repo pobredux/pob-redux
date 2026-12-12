@@ -470,6 +470,18 @@ pub(crate) enum WebviewMessage {
   IsDevToolsOpen(Sender<bool>),
   SendDevToolsMessage(Vec<u8>, Sender<Result<()>>),
   OnDevToolsProtocol(Arc<DevToolsProtocolHandler>, Sender<Result<()>>),
+  #[cfg(target_os = "linux")]
+  DragRegions(Vec<DragRegion>),
+}
+
+/// One `app-region` box of a page, in CSS pixels of the webview.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct DragRegion {
+  pub(crate) x: i32,
+  pub(crate) y: i32,
+  pub(crate) width: i32,
+  pub(crate) height: i32,
+  pub(crate) draggable: bool,
 }
 
 /// A webview's bounds expressed as a fraction of its parent window, used to
@@ -512,6 +524,8 @@ pub(crate) struct AppWebview {
   pub(crate) bounds_rate: Option<BoundsRate>,
   pub(crate) offscreen: Option<crate::OffscreenView>,
   pub(crate) page_fullscreen: PageFullscreen,
+  #[cfg(target_os = "linux")]
+  pub(crate) drag_regions: Vec<DragRegion>,
 }
 
 /// Whether the page shows an element through the HTML Fullscreen API, as CEF reports it to
@@ -972,6 +986,8 @@ impl<T: UserEvent> WinitCefApp<T> {
             bounds_rate,
             offscreen,
             page_fullscreen: Default::default(),
+            #[cfg(target_os = "linux")]
+            drag_regions: Vec::new(),
           })
           .expect("failed to send initialized CEF browser");
       }
@@ -1028,6 +1044,20 @@ impl<T: UserEvent> WinitCefApp<T> {
       | WebviewMessage::WithWebview(_)
       | WebviewMessage::Reparent(_, _) => {
         self.handle_window_dependent_webview_message(window_id, webview_id, message);
+      }
+      #[cfg(target_os = "linux")]
+      WebviewMessage::DragRegions(regions) => {
+        let Some(appwindow) = self.state.windows.get_mut(&window_id) else {
+          return;
+        };
+        if let Some(child) = appwindow
+          .children
+          .iter_mut()
+          .find(|child| child.webview_id == webview_id)
+        {
+          child.drag_regions = regions;
+          appwindow.update_caption();
+        }
       }
       message => {
         let Some(appwindow) = self.state.windows.get_mut(&window_id) else {
@@ -1280,7 +1310,11 @@ impl<T: UserEvent> WinitCefApp<T> {
       WebviewMessage::GoForward => child.browser.go_forward(),
       WebviewMessage::CanGoForward(tx) => _ = tx.send(Ok(child.browser.can_go_forward() == 1)),
       WebviewMessage::Close => child.host.close_browser(0),
-      WebviewMessage::SetFocus => child.host.set_focus(1),
+      WebviewMessage::SetFocus => {
+        child.host.set_focus(1);
+        #[cfg(target_os = "linux")]
+        child.focus_x11();
+      }
       WebviewMessage::Url(tx) => {
         let url = child.url().unwrap_or_default();
         let _ = tx.send(Ok(url));
@@ -1405,6 +1439,10 @@ impl<T: UserEvent> WinitCefApp<T> {
       | WebviewMessage::Size(_)
       | WebviewMessage::SetAutoResize(_)
       | WebviewMessage::Reparent(_, _) => {
+        unreachable!("window-dependent message routed to window-independent handler")
+      }
+      #[cfg(target_os = "linux")]
+      WebviewMessage::DragRegions(_) => {
         unreachable!("window-dependent message routed to window-independent handler")
       }
     }
@@ -2079,6 +2117,8 @@ pub(crate) fn layout_app_window(appwindow: &AppWindow) {
     child.resize(scale, x, y, w, h);
     child.host.was_resized();
   }
+  #[cfg(target_os = "linux")]
+  appwindow.update_caption();
 }
 
 /// Compute the bounds rate of a child webview relative to its parent window.

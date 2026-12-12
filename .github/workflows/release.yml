@@ -6,7 +6,7 @@ name: release
 # updater reads the latest release's latest.json from the public repo.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-beta.*"]
   workflow_dispatch:
     inputs:
       tag:

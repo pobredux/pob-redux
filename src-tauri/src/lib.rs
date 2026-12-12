@@ -3,6 +3,8 @@ use std::time::UNIX_EPOCH;
 
 mod art;
 mod build_index;
+#[cfg(target_os = "linux")]
+mod cef;
 mod downloads;
 mod fonts;
 mod game_data;
@@ -26,7 +28,6 @@ mod links;
 mod link_handler;
 mod diagnostics;
 mod game;
-mod gpu;
 mod trade;
 mod assistant;
 mod item_window;
@@ -1270,7 +1271,7 @@ fn percent_decode(s: &str) -> String {
 /// `pobasset://localhost/<relative path>` (Windows: `http://pobasset.localhost/...`).
 /// Used for tree sprite sheets, which are too large to ship over IPC.
 fn serve_pob_asset(
-    ctx: tauri::UriSchemeContext<'_, tauri::Wry>,
+    ctx: tauri::UriSchemeContext<'_, tauri::DynRuntime>,
     request: tauri::http::Request<Vec<u8>>,
     responder: tauri::UriSchemeResponder,
 ) {
@@ -1367,9 +1368,6 @@ fn take_open_link(state: State<'_, AppState>) -> Option<links::Link> {
     state.pending_link.lock().unwrap().take()
 }
 
-#[cfg(target_os = "linux")]
-pub use gpu::prepare as prepare_gpu;
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if link_handler::installer_step() {
@@ -1384,7 +1382,12 @@ pub fn run() {
     diagnostics::install_panic_hook();
     pob_engine::install_tls_provider();
 
+    #[cfg(target_os = "linux")]
+    let runtime = cef::runtime();
+    #[cfg(not(target_os = "linux"))]
+    let runtime = tauri_runtime_wry::Wry::default();
     let builder = tauri::Builder::default()
+        .runtime(runtime)
         .plugin(diagnostics::log_plugin())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -1407,6 +1410,8 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .register_asynchronous_uri_scheme_protocol("pobplugin", plugins::serve)
         .setup(|app| {
+            #[cfg(target_os = "linux")]
+            log::info!("dropped {} Chromium idle source(s)", cef::drop_idle_spin());
             if let Some(main) = app.get_webview_window("main") {
                 webview_keys::disable_browser_keys(&main);
             }
@@ -1477,9 +1482,6 @@ pub fn run() {
             gem_dps_parallel,
             app_paths,
             set_builds_dir,
-            gpu::gpu_status,
-            gpu::set_graphics,
-            gpu::end_gpu_trial,
             update_method,
             take_open_link,
             link_handler::link_handlers,

@@ -10,6 +10,10 @@ import ItemWindow from "./ItemWindow.svelte";
 import OverlayWindow from "./OverlayWindow.svelte";
 import TabWindow from "./TabWindow.svelte";
 import { IS_ASSISTANT_WINDOW, IS_ITEM_WINDOW, OVERLAY_KIND, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW } from "$lib/window";
+import { isLinux } from "$lib/keys";
+
+// The Linux runtime moves windows from the page's app-region boxes, because Chromium keeps the press from the window manager.
+if (isLinux) document.documentElement.dataset.nativeDrag = "";
 
 const logError = (message: string) => void invoke("log_frontend", { level: "error", message }).catch(() => {});
 let observerLoops = 0;

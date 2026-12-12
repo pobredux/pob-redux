@@ -15,7 +15,7 @@ use winit::platform::gtk4::WindowExtGtk4;
 
 use crate::window::AppWindow;
 
-use super::{taskbar, utils::set_wm_state};
+use super::{caption, taskbar, utils::set_wm_state};
 
 /// 24-bit X11 parent for CEF browser children.
 ///
@@ -44,6 +44,7 @@ pub(crate) struct CefX11Host {
   background_color_provider: RefCell<Option<gtk::CssProvider>>,
   /// Whether the host is mapped; created mapped, unmapped while it only hosts offscreen webviews.
   mapped: Cell<bool>,
+  caption: caption::Caption,
 }
 
 /// Geometry of the X11 host, shared with the GTK `layout` handler that keeps it up to date.
@@ -106,6 +107,7 @@ impl CefX11Host {
       geometry,
       background_color_provider: RefCell::new(None),
       mapped: Cell::new(true),
+      caption: caption::Caption::new(xid, parent_xid),
     })
   }
 
@@ -177,6 +179,34 @@ impl AppWindow {
 
   pub(crate) fn raise_native(&self) {
     super::utils::activate_window(self.xid());
+  }
+
+  pub(crate) fn update_caption(&self) {
+    let parent_size = self.safe_surface_size();
+    let scale = self.window.scale_factor();
+    let drags: Vec<[i32; 4]> = self
+      .children
+      .iter()
+      .filter(|child| child.offscreen.is_none())
+      .flat_map(|child| {
+        let offset = child.bounds_rate.map_or((0, 0), |rate| {
+          (
+            (rate.x * parent_size.width as f32).round() as i32,
+            (rate.y * parent_size.height as f32).round() as i32,
+          )
+        });
+        caption::drag_rects(&child.drag_regions, scale, offset)
+      })
+      .collect();
+    let resizable = self.window.is_resizable();
+    let edges = !self.window.is_decorated()
+      && resizable
+      && !self.window.is_maximized()
+      && self.window.fullscreen().is_none();
+    self
+      .cef_host
+      .caption
+      .update(self.cef_host.size(), scale, edges, resizable, &drags);
   }
 
   /// Applies the transient parent recorded by the window builder, if any.

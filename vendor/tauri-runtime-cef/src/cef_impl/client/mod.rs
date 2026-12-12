@@ -110,9 +110,29 @@ wrap_with_args! {
     }
 
     fn drag_handler(&self) -> Option<DragHandler> {
-      self
-        .drag_drop_handler_enabled
-        .then(|| TauriCefDragHandler::new(self.drag_drop_state.clone()))
+      #[cfg(target_os = "linux")]
+      let on_drag_regions: Option<drag::DragRegionsCallback> = Some(Arc::new({
+        let context = self.context.clone();
+        let window_id = self.window_id;
+        let webview_id = self.webview_id;
+        move |regions| {
+          let _ = context.send_message(Message::Webview {
+            window_id,
+            webview_id,
+            message: crate::webview::WebviewMessage::DragRegions(regions),
+          });
+        }
+      }));
+      #[cfg(not(target_os = "linux"))]
+      let on_drag_regions: Option<drag::DragRegionsCallback> = None;
+
+      (self.drag_drop_handler_enabled || on_drag_regions.is_some()).then(|| {
+        TauriCefDragHandler::new(
+          self.drag_drop_state.clone(),
+          self.drag_drop_handler_enabled,
+          on_drag_regions,
+        )
+      })
     }
 
     fn request_handler(&self) -> Option<RequestHandler> {

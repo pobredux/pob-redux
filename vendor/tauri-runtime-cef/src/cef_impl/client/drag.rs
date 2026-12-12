@@ -141,9 +141,13 @@ fn collect_drag_data_paths(drag_data: &mut DragData) -> Vec<PathBuf> {
   }
 }
 
+pub(crate) type DragRegionsCallback = Arc<dyn Fn(Vec<crate::webview::DragRegion>) + Send + Sync>;
+
 wrap_drag_handler! {
   pub struct TauriCefDragHandler {
     drag_drop_state: Arc<Mutex<DragDropState>>,
+    drag_drop_enabled: bool,
+    on_drag_regions: Option<DragRegionsCallback>,
   }
 
   impl DragHandler {
@@ -153,6 +157,9 @@ wrap_drag_handler! {
       drag_data: Option<&mut DragData>,
       _mask: DragOperationsMask,
     ) -> ::std::os::raw::c_int {
+      if !self.drag_drop_enabled {
+        return 0;
+      }
       let mut state = self.drag_drop_state.lock().unwrap();
       state.entered = false;
       state.paths = drag_data
@@ -163,6 +170,29 @@ wrap_drag_handler! {
       // Let Chromium continue with the drag operation so the injected script can
       // report over/drop/leave with accurate viewport positions.
       0
+    }
+
+    fn on_draggable_regions_changed(
+      &self,
+      _browser: Option<&mut Browser>,
+      _frame: Option<&mut Frame>,
+      regions: Option<&[DraggableRegion]>,
+    ) {
+      let Some(on_drag_regions) = &self.on_drag_regions else {
+        return;
+      };
+      let regions = regions
+        .unwrap_or_default()
+        .iter()
+        .map(|region| crate::webview::DragRegion {
+          x: region.bounds.x,
+          y: region.bounds.y,
+          width: region.bounds.width,
+          height: region.bounds.height,
+          draggable: region.draggable != 0,
+        })
+        .collect();
+      on_drag_regions(regions);
     }
   }
 }

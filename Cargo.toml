@@ -8,6 +8,11 @@ members = [
     "plugins/loot-filter/native",
     "src-tauri",
 ]
+exclude = ["vendor/tauri-runtime-cef"]
+
+# tauri-runtime-cef 3.0.0-alpha.7 with tauri-apps/tauri#16772 (Linux keyboard focus) and X11 caption windows that hand window moves and resizes to the window manager; drop once upstream does both.
+[patch.crates-io]
+tauri-runtime-cef = { path = "vendor/tauri-runtime-cef" }
 
 [workspace.package]
 version = "0.9.17"

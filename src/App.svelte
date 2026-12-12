@@ -29,7 +29,6 @@
   import { chat } from "$lib/state/chat.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
   import { game, GAMES, GAME_LABEL } from "$lib/state/game.svelte";
-  import { gpu } from "$lib/state/gpu.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { overlays } from "$lib/state/overlays.svelte";
@@ -115,7 +114,6 @@
     const regexOpen = regexes.listen();
     const offHistory = navHistory.init();
     void app.boot();
-    void gpu.init();
     void handsfree.init();
     return () => {
       window.removeEventListener("keydown", onKey);

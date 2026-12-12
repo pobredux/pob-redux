@@ -62,11 +62,9 @@ fn preload_host_wayland() {
     eprintln!("could not restart with the host's wayland libraries preloaded: {err}");
 }
 
+#[cfg_attr(target_os = "linux", tauri_runtime_cef::cef_entry_point)]
 fn main() {
     #[cfg(target_os = "linux")]
-    {
-        preload_host_wayland();
-        pob_redux_lib::prepare_gpu();
-    }
+    preload_host_wayland();
     pob_redux_lib::run()
 }

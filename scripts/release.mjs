@@ -6,6 +6,7 @@
  *   bun run release:tag minor        # 0.1.0 -> 0.2.0
  *   bun run release:tag major        # 0.1.0 -> 1.0.0
  *   bun run release:tag 0.4.2        # explicit version
+ *   bun run release:tag beta         # 0.1.0 -> 0.1.1-beta.1, 0.1.1-beta.1 -> 0.1.1-beta.2
  *   bun run release:tag patch --no-push   # bump + commit + tag locally, don't push
  *
  * Pushing the tag triggers .github/workflows/release.yml, which builds, signs,
@@ -49,16 +50,18 @@ function git(argv, opts = {}) {
 
 // ── Compute the next version ────────────────────────────────────────────────
 const current = JSON.parse(readFileSync(PKG, "utf8")).version;
-const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(current);
-if (!m) die(`Current version "${current}" is not x.y.z`);
-const [maj, min, pat] = m.slice(1).map(Number);
+const m = /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?$/.exec(current);
+if (!m) die(`Current version "${current}" is not x.y.z or x.y.z-beta.n`);
+const [maj, min, pat] = m.slice(1, 4).map(Number);
+const beta = m[4] === undefined ? undefined : Number(m[4]);
 
 let next;
-if (bump === "patch") next = `${maj}.${min}.${pat + 1}`;
+if (bump === "patch") next = beta === undefined ? `${maj}.${min}.${pat + 1}` : `${maj}.${min}.${pat}`;
 else if (bump === "minor") next = `${maj}.${min + 1}.0`;
 else if (bump === "major") next = `${maj + 1}.0.0`;
-else if (/^\d+\.\d+\.\d+$/.test(bump)) next = bump;
-else die(`Invalid version "${bump}". Use patch|minor|major or x.y.z`);
+else if (bump === "beta") next = beta === undefined ? `${maj}.${min}.${pat + 1}-beta.1` : `${maj}.${min}.${pat}-beta.${beta + 1}`;
+else if (/^\d+\.\d+\.\d+(?:-beta\.\d+)?$/.test(bump)) next = bump;
+else die(`Invalid version "${bump}". Use patch|minor|major|beta, x.y.z or x.y.z-beta.n`);
 
 const tag = `v${next}`;
 
@@ -138,5 +141,6 @@ if (noPush) {
   // Push the branch and the tag explicitly. Pushing the tag by name is more
   // reliable than --follow-tags, which skips tags when the branch is unchanged.
   git(["push", "origin", "HEAD", tag], { stdio: "inherit" });
-  console.log(`\n\x1b[32m✓ pushed ${tag}\x1b[0m — the release workflow will build and publish.`);
+  const workflow = next.includes("-beta.") ? "linux-beta" : "release";
+  console.log(`\n\x1b[32m✓ pushed ${tag}\x1b[0m — the ${workflow} workflow will build and publish.`);
 }

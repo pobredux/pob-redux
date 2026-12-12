@@ -9,7 +9,6 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use tauri::Manager;
 
-use crate::gpu::{GpuMode, GpuTrial, GraphicsOptions};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -125,14 +124,8 @@ pub struct Settings {
     pub game: Option<Game>,
     #[serde(default)]
     pub builds_dirs: BuildsDirs,
-    #[serde(default, skip_serializing_if = "GpuMode::is_auto")]
-    pub gpu: GpuMode,
-    #[serde(default, skip_serializing_if = "GraphicsOptions::is_default")]
-    pub graphics: GraphicsOptions,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub gpu_trial: Option<GpuTrial>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub gpu_rule: Option<u32>,
+    #[serde(flatten)]
+    pub other: serde_json::Map<String, serde_json::Value>,
 }
 
 fn settings_path(app: &tauri::AppHandle) -> Option<PathBuf> {

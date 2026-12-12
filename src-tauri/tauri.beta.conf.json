@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "createUpdaterArtifacts": false
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://github.com/pobredux/pob-redux/releases/download/linux-beta/latest.json"]
+    }
+  }
+}

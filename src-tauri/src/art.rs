@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use tauri::http::{header, HeaderValue, Request, Response, StatusCode};
-use tauri::{Manager, UriSchemeContext, UriSchemeResponder, Wry};
+use tauri::{DynRuntime, Manager, UriSchemeContext, UriSchemeResponder};
 
 const ART_BASE: &str = "https://art.pobredux.com";
 const MAP_REVALIDATE_TIMEOUT: Duration = Duration::from_secs(5);
@@ -137,7 +137,7 @@ async fn route(cache: &Path, rel: &str) -> Response<Vec<u8>> {
 }
 
 /// `pobart://localhost/maps/<game>.json` and `/<game>/<tag>/<Art path>`, cached from art.pobredux.com.
-pub fn serve(ctx: UriSchemeContext<'_, Wry>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
+pub fn serve(ctx: UriSchemeContext<'_, DynRuntime>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
     let cache = ctx.app_handle().path().app_cache_dir().ok().map(|dir| dir.join("art"));
     let rel = crate::percent_decode(request.uri().path().trim_start_matches('/'));
     tauri::async_runtime::spawn(async move {

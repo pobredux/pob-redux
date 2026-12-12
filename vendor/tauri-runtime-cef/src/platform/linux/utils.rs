@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-  cell::RefCell,
+  cell::{Cell, RefCell},
   ffi::CString,
-  os::raw::{c_long, c_ulong},
+  os::raw::{c_int, c_long, c_ulong},
   sync::LazyLock,
 };
 use x11_dl::xlib;
@@ -13,6 +13,9 @@ use x11_dl::xlib;
 const NET_WM_STATE_REMOVE: c_long = 0;
 const NET_WM_STATE_ADD: c_long = 1;
 const NET_ACTIVE_WINDOW_SOURCE_PAGER: c_long = 2;
+const NET_WM_MOVERESIZE_SOURCE_APPLICATION: c_long = 1;
+const NET_WM_STATE_TOGGLE: c_long = 2;
+const VIRTUAL_CORE_POINTER: c_long = 2;
 const CURRENT_TIME: c_long = 0;
 const CLIENT_MESSAGE: i32 = 33;
 const SUBSTRUCTURE_REDIRECT_MASK: c_long = 1 << 20;
@@ -24,6 +27,7 @@ struct Display(*mut xlib::Display);
 
 thread_local! {
   static DISPLAY: RefCell<Option<Display>> = const { RefCell::new(None) };
+  static PUMP_QUEUED: Cell<bool> = const { Cell::new(false) };
 }
 
 pub(super) fn with_cef_display<R>(
@@ -64,6 +68,16 @@ pub(super) fn with_x11<R>(default: R, f: impl FnOnce(&xlib::Xlib, *mut xlib::Dis
     let result = f(xlib, display);
     unsafe {
       (xlib.XFlush)(display);
+      // A reply read for `f` can pull events into Xlib's queue, and the socket then stays quiet about them.
+      if super::caption::is_watching()
+        && (xlib.XEventsQueued)(display, 0) > 0
+        && !PUMP_QUEUED.replace(true)
+      {
+        gtk::glib::idle_add_local_once(|| {
+          PUMP_QUEUED.set(false);
+          super::caption::pump();
+        });
+      }
     }
     result
   })
@@ -116,6 +130,80 @@ pub(super) fn activate_window(xid: c_ulong) {
       );
     }
   });
+}
+
+/// Starts an EWMH `_NET_WM_MOVERESIZE` for a press at `x`, `y` on the root window.
+pub(super) fn start_move_resize(xid: c_ulong, action: c_long, x: c_int, y: c_int) {
+  with_x11((), |xlib, display| unsafe {
+    (xlib.XUngrabPointer)(display, xlib::CurrentTime);
+    let message = atom(xlib, display, "_NET_WM_MOVERESIZE");
+    send_to_root(xlib, display, xid, message, [
+      x as c_long,
+      y as c_long,
+      action,
+      1,
+      NET_WM_MOVERESIZE_SOURCE_APPLICATION,
+    ]);
+  });
+}
+
+pub(super) fn toggle_maximized(xid: c_ulong) {
+  with_x11((), |xlib, display| unsafe {
+    let message = atom(xlib, display, "_NET_WM_STATE");
+    let vertical = atom(xlib, display, "_NET_WM_STATE_MAXIMIZED_VERT");
+    let horizontal = atom(xlib, display, "_NET_WM_STATE_MAXIMIZED_HORZ");
+    send_to_root(xlib, display, xid, message, [
+      NET_WM_STATE_TOGGLE,
+      vertical as c_long,
+      horizontal as c_long,
+      1,
+      0,
+    ]);
+  });
+}
+
+pub(super) fn show_window_menu(xid: c_ulong, x: c_int, y: c_int) {
+  with_x11((), |xlib, display| unsafe {
+    (xlib.XUngrabPointer)(display, xlib::CurrentTime);
+    let message = atom(xlib, display, "_GTK_SHOW_WINDOW_MENU");
+    send_to_root(xlib, display, xid, message, [
+      VIRTUAL_CORE_POINTER,
+      x as c_long,
+      y as c_long,
+      0,
+      0,
+    ]);
+  });
+}
+
+unsafe fn send_to_root(
+  xlib: &xlib::Xlib,
+  display: *mut xlib::Display,
+  xid: c_ulong,
+  message_type: c_ulong,
+  data: [c_long; 5],
+) {
+  unsafe {
+    let root = (xlib.XDefaultRootWindow)(display);
+    let mut event: xlib::XEvent = std::mem::zeroed();
+    event.client_message = xlib::XClientMessageEvent {
+      type_: CLIENT_MESSAGE,
+      serial: 0,
+      send_event: 1,
+      display,
+      window: xid,
+      message_type,
+      format: 32,
+      data: xlib::ClientMessageData::from(data),
+    };
+    (xlib.XSendEvent)(
+      display,
+      root,
+      0,
+      SUBSTRUCTURE_REDIRECT_MASK | SUBSTRUCTURE_NOTIFY_MASK,
+      &mut event,
+    );
+  }
 }
 
 pub(super) fn set_wm_state(xid: c_ulong, add: bool, atom1: &str, atom2: Option<&str>) {

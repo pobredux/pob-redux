@@ -109,6 +109,7 @@ pub(crate) fn winit_theme_to_tauri_theme(theme: winit::window::Theme) -> Theme {
   }
 }
 
+#[cfg(not(target_os = "linux"))]
 fn tauri_resize_direction_to_winit(
   direction: tauri_runtime::ResizeDirection,
 ) -> winit::window::ResizeDirection {
@@ -412,7 +413,7 @@ pub(crate) enum WindowMessage {
   SetTheme(Option<Theme>),
   SetBackgroundColor(Option<Color>),
   StartDragging,
-  StartResizeDragging(tauri_runtime::ResizeDirection),
+  StartResizeDragging(#[cfg_attr(target_os = "linux", allow(dead_code))] tauri_runtime::ResizeDirection),
 }
 
 #[cfg(windows)]
@@ -1279,7 +1280,14 @@ impl<T: UserEvent> WinitCefApp<T> {
         #[cfg(windows)]
         appwindow.set_overlay_icon(_icon);
       }
-      WindowMessage::StartDragging => _ = window.drag_window(),
+      // A page press leaves Chromium holding the pointer, so on Linux the caption windows start moves instead.
+      #[cfg(target_os = "linux")]
+      WindowMessage::StartDragging | WindowMessage::StartResizeDragging(_) => {}
+      #[cfg(not(target_os = "linux"))]
+      WindowMessage::StartDragging => {
+        let _ = window.drag_window();
+      }
+      #[cfg(not(target_os = "linux"))]
       WindowMessage::StartResizeDragging(direction) => {
         let _ = window.drag_resize_window(tauri_resize_direction_to_winit(direction));
       }

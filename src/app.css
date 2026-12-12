@@ -1082,3 +1082,14 @@ kbd {
   opacity: var(--fade-off);
   cursor: var(--cursor-arrow, default);
 }
+
+:root[data-native-drag] [data-tauri-drag-region]:not([data-tauri-drag-region="false"]) {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+:root[data-native-drag]
+  [data-tauri-drag-region]
+  :is(button, a, input, select, textarea, label, summary, [role="button"], [role="dialog"], [tabindex], [data-tauri-drag-region="false"]) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}

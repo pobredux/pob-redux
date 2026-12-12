@@ -1,0 +1,202 @@
+name: linux-beta
+
+# A v*-beta.* tag builds the Linux Chromium (CEF) beta, publishes it as a prerelease once the smoke test passes, and points the beta update feed at it.
+on:
+  push:
+    tags: ["v*-beta.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Beta tag to build (must already exist)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  FEED: linux-beta
+
+jobs:
+  # The AppImage step runs quick-sharun.sh from another repo's main branch, so this job gets no write token and no updater key.
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # tauri-winit-gtk4 needs GTK 4.14, which ubuntu-22.04 lacks.
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+
+      - name: Check the tag matches the app version
+        run: |
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::$TAG does not match the version $version in tauri.conf.json"
+            exit 1
+          fi
+
+      - name: Read pinned PoB commits
+        id: pin
+        run: |
+          pin() { awk -v s="[$1]" '$0 == s {f=1; next} /^\[/ {f=0} f && /^commit/' pob-sync.toml | cut -d'"' -f2; }
+          echo "commit=$(pin poe2)" >> "$GITHUB_OUTPUT"
+          echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache vendored Path of Building
+        id: pob
+        uses: actions/cache@v6
+        with:
+          path: |
+            src-tauri/resources/pob
+            src-tauri/resources/pob1
+            src-tauri/resources/pob1-data
+          key: pob-${{ runner.os }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.commit1 }}-${{ hashFiles('crates/pob-sync/**/*.rs', 'crates/pob-sync/Cargo.toml', 'pob-sync.toml', 'patches/**', 'trees/**') }}
+
+      - name: Checkout PathOfBuilding-PoE2
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding-PoE2
+          ref: ${{ steps.pin.outputs.commit }}
+          path: upstream/PathOfBuilding-PoE2
+          persist-credentials: false
+
+      - name: Checkout PathOfBuilding (PoE1)
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding
+          ref: ${{ steps.pin.outputs.commit1 }}
+          path: upstream/PathOfBuilding
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Cache bun packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
+      - uses: dtolnay/rust-toolchain@stable
+      # A tag's cache only serves reruns of that tag, and saving one would evict the caches stable releases warm on main.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          shared-key: pob-redux-cef-${{ runner.arch }}
+          save-if: false
+
+      - name: Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libdbus-1-dev libasound2-dev libclang-dev cmake ninja-build patchelf libfuse2t64 file strace xvfb imagemagick xdotool
+
+      - run: bun install --frozen-lockfile
+
+      - name: Vendor Path of Building
+        if: steps.pob.outputs.cache-hit != 'true'
+        run: |
+          cargo run -p pob-sync -- --source upstream/PathOfBuilding-PoE2
+          cargo run -p pob-sync -- --game poe1 --source upstream/PathOfBuilding
+
+      - name: Check the downloadable files are on R2
+        run: bun scripts/downloads.ts check
+
+      - name: Build the bundles
+        env:
+          CEF_PATH: ${{ runner.temp }}/cef
+          # quick-sharun's default URLs for these went away upstream; pinned to the last commit that had them.
+          ANYLINUX_LIB_SOURCE: https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/df9cd3246ccbcf61eb22fc321a52277351047b4b/useful-tools/lib/anylinux.c
+          GTK_CLASS_FIX_SOURCE: https://raw.githubusercontent.com/pkgforge-dev/Anylinux-AppImages/df9cd3246ccbcf61eb22fc321a52277351047b4b/useful-tools/lib/gtk-class-fix.c
+        run: bun run tauri build --config src-tauri/tauri.beta.conf.json --bundles deb,rpm,appimage
+
+      - name: Smoke-test the AppImage
+        env:
+          POB_REDUX_GAME: poe2
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          app=$(ls target/release/bundle/appimage/*.AppImage | head -1)
+          xvfb-run -a -s "-screen 0 2560x1440x24" bash scripts/smoke-appimage.sh "$app"
+
+      - name: Upload the smoke screenshot
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-beta-smoke-${{ runner.arch }}
+          path: smoke.png
+          if-no-files-found: ignore
+
+      - name: Hand the bundles to the publish job
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-beta-bundles-${{ runner.arch }}
+          path: |
+            target/release/bundle/appimage/*.AppImage
+            target/release/bundle/deb/*.deb
+            target/release/bundle/rpm/*.rpm
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: linux-beta-bundles-*
+          path: bundles
+          merge-multiple: true
+
+      - name: Sign the bundles for the updater
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          cli=$(jq -r '.devDependencies["@tauri-apps/cli"]' package.json)
+          for f in bundles/*/*; do
+            npx --yes "@tauri-apps/cli@$cli" signer sign --app-version "${TAG#v}" "$f"
+          done
+
+      - name: Create the draft prerelease, or reuse the one a rerun left
+        id: draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq ".[] | select(.tag_name == \"$TAG\") | .id" | head -n 1)
+          if [ -z "$id" ]; then
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$TAG" -f name="PoB Redux $TAG (Linux beta)" -F body=@.github/linux-beta-notes.md -F draft=true -F prerelease=true -f make_latest=false --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the bundles and signatures
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" bundles/*/* -R "$GITHUB_REPOSITORY" --clobber
+
+      # Send tag_name with the PATCH: without it GitHub turns the release's tag into untagged-<id>.
+      - name: Publish the prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/${{ steps.draft.outputs.id }}" -f tag_name="$TAG" -F draft=false -F prerelease=true -f make_latest=false --jq .html_url
+
+      - name: Point the beta feed at it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/beta-feed.mjs "$TAG" "$GITHUB_REPOSITORY" "$FEED"
