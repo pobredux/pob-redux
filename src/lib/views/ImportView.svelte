@@ -1178,6 +1178,26 @@
   const charsShown = $derived((shownList?.rows ?? []).filter(charMatches).sort((a, b) => b.when - a.when || b.level - a.level || a.name.localeCompare(b.name)));
   const leagueCharacters = $derived(charSource === null ? [] : charsShown.filter((c) => c.league === charSource));
 
+  let linkCheck = $state(0);
+  let openCharacter = $state<string | null>(null);
+  $effect(() => {
+    const names = shownList?.rows.map((c) => c.name) ?? [];
+    const realm = charRealm;
+    void linkCheck;
+    void build.info?.generation;
+    if (!build.info?.characterLinked || names.length === 0) {
+      openCharacter = null;
+      return;
+    }
+    let live = true;
+    engine.linkedCharacter({ names }).then(
+      // PoE2 builds record the realm as "PoE2"; character names are unique per realm.
+      (r) => live && (openCharacter = game.isPoe2 || r.realm === realm ? r.name : null),
+      () => live && (openCharacter = null),
+    );
+    return () => (live = false);
+  });
+
   // The saved list shows without a request; only a missing list is fetched on open.
   let charFetched = "";
   $effect(() => {
@@ -1231,18 +1251,15 @@
 
   async function reimportCharacter(c: CharRow) {
     const list = shownList;
-    if (!list || charBusy || !build.info) return;
-    charBusy = c.key;
-    try {
-      const data = await gggCharacter(charRealm, c.name);
-      const r = await build.run(() => engine.importCharacterInto({ data, ...reimport, realm: charRealm, account: list.account }));
-      if (r) build.say(m.import_reimported({ name: c.name }));
-    } catch (e) {
-      build.error = String(e);
-      await ggg.sync();
-    } finally {
-      charBusy = null;
-    }
+    if (!list || charBusy) return;
+    const realm = charRealm;
+    await characterSync.update(async () => ({ name: c.name, data: await gggCharacter(realm, c.name), realm, account: list.account }));
+    linkCheck++;
+  }
+
+  function takeCharacter(c: CharRow) {
+    if (c.name === openCharacter) void reimportCharacter(c);
+    else void importCharacter(c);
   }
 
   // A Maxroll guide with more than one PoB link: the user picks which to load.
@@ -1547,23 +1564,27 @@
 {#snippet charRow(c: CharRow)}
   {@const w = charWho(c)}
   {@const id = `char:${c.key}`}
+  {@const open = c.name === openCharacter}
   <div class="row" class:sel={selected === id}>
     <button
       class="name"
       aria-pressed={selected === id}
-      title={m.builds_char_hint()}
+      title={open ? m.builds_char_hint_open() : m.builds_char_hint()}
       onclick={() => select(id)}
-      ondblclick={() => importCharacter(c)}
+      ondblclick={() => takeCharacter(c)}
       onkeydown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          importCharacter(c);
+          takeCharacter(c);
         }
       }}
     >
       {@render art(w.cls, w.asc, 24)}
       <span class="ntext">
-        <span class="nname"><span class="ntrunc">{c.name}</span>{#if charBusy === c.key}<span class="openmark">{m.import_importing()}</span>{/if}</span>
+        <span class="nname"
+          ><span class="ntrunc">{c.name}</span>{#if charBusy === c.key}<span class="openmark">{m.import_importing()}</span
+            >{:else if open}<span class="openmark">{m.builds_open_mark()}</span>{/if}</span
+        >
         {@render whoLine(w, c.level)}
       </span>
     </button>
@@ -2112,6 +2133,12 @@
       {#if panel === "character" && selCharacter}
         {@const c = selCharacter}
         {@const w = charWho(c)}
+        {@const open = c.name === openCharacter}
+        {#snippet importNew()}
+          <button class="btn wide" class:primary={!open} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
+            {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
+          </button>
+        {/snippet}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2120,9 +2147,7 @@
             <span class="dpath">{c.league}</span>
           </div>
         </div>
-        <button class="btn primary wide" onclick={() => importCharacter(c)} disabled={charBusy !== null || build.busy > 0}>
-          {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
-        </button>
+        {#if !open}{@render importNew()}{/if}
         {#if build.info}
           <div class="dedit">
             <span class="label">{m.builds_char_update()}</span>
@@ -2140,13 +2165,21 @@
               <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
               <button
                 class="btn sm"
+                class:primary={open}
                 title={m.import_update_open_title()}
                 onclick={() => reimportCharacter(c)}
-                disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || build.busy > 0}
-              >{charBusy === c.key ? m.import_updating() : m.import_update()}</button>
+                disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || characterSync.busy || build.busy > 0}
+              >{characterSync.busy ? m.import_updating() : m.import_update()}</button>
             </div>
+            {#if characterSync.done?.name === c.name}
+              <div class="rgo">
+                <span class="small">{m.import_sync_done_line({ name: c.name })}</span>
+                <button class="btn sm" onclick={() => characterSync.undo()} disabled={build.busy > 0}>{m.import_sync_undo()}</button>
+              </div>
+            {/if}
           </div>
         {/if}
+        {#if open}{@render importNew()}{/if}
       {:else if panel === "file" && selEntry}
         {@const b = selEntry}
         {@const w = whoOf(b.class_name, b.ascend_class_name)}

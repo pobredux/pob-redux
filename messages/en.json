@@ -2572,6 +2572,7 @@
   "builds_no_characters": "No characters on this account.",
   "builds_no_match_characters": "No characters match these filters.",
   "builds_char_hint": "Click to see the details. Double-click or press Enter to import it as a new build.",
+  "builds_char_hint_open": "The open build came from this character. Double-click or press Enter to update it and keep its config.",
   "builds_char_import": "Import as a new build",
   "builds_char_importing": "Importing…",
   "builds_char_update": "Update the open build",

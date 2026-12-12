@@ -1,4 +1,4 @@
-import { engine, gggLinkedCharacter, type ReimportOptions } from "$lib/engine.svelte";
+import { engine, gggLinkedCharacter, type CharacterSource, type ReimportOptions } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
 import { ggg } from "$lib/state/ggg.svelte";
@@ -7,6 +7,7 @@ import { m } from "$lib/paraglide/messages";
 const CHECKPOINT = "account update";
 
 type Update = { name: string; generation: number; edits: number };
+type Source = { name: string; data: string } & CharacterSource;
 
 class CharacterSync {
   options = $state<ReimportOptions>({ tree: true, gear: true, deleteJewels: true, deleteEquipment: true, deleteSkills: true, ignoreWeaponSwap: false });
@@ -23,8 +24,9 @@ class CharacterSync {
     return l && build.info?.generation === l.generation ? l : null;
   }
 
-  async update() {
-    if (!this.available || this.busy || build.busy > 0) return;
+  /** Updates the open build from its own character, or from `from` when a character is picked by hand. */
+  async update(from?: () => Promise<Source>) {
+    if (!(from ? build.info : this.available) || this.busy || build.busy > 0) return;
     if (!this.options.tree && !this.options.gear) return;
     if (build.info?.unsaved) {
       const ok = await confirm.ask({
@@ -37,9 +39,9 @@ class CharacterSync {
     }
     this.busy = true;
     try {
-      const { name, data } = await gggLinkedCharacter();
+      const { name, data, realm, account }: Source = await (from ?? gggLinkedCharacter)();
       await engine.checkpoint(CHECKPOINT);
-      const info = await build.run(() => engine.importCharacterInto({ data, ...this.options }));
+      const info = await build.run(() => engine.importCharacterInto({ data, ...this.options, realm, account }));
       if (info) {
         this.last = { name, generation: info.generation, edits: build.userEdits };
         build.say(m.import_reimported({ name }));
