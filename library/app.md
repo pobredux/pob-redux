@@ -337,7 +337,8 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Campaign rewards (PoE2 1.0): the rewards the campaign gives sit around the class start as free nodes,
   as in the game. Click one to take it; it costs no passive point, and its tooltip says where the game
   gives it. A reward with a choice (the tattoos, Venom Draught, the Clan Relics and others) opens the
-  same option menu as a choose-one node. **Reset** keeps the rewards. A build saved before this takes
+  same option menu as a choose-one node; right-click a taken one to change its choice. Importing a character
+  takes the rewards and choices it earned. **Reset** keeps the rewards. A build saved before this takes
   the rewards its Quest Rewards config had on, once; on a 1.0 tree those config options are hidden.
 - Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
   (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or

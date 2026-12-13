@@ -9,18 +9,19 @@ start, with the reward choices as its options. On a tree that carries these node
 mode, and the Quest Rewards config options hide and stop applying. A spec on such
 a tree takes its rewards from the build's config once, so builds saved before keep
 their numbers, and records that in the Spec's campaignRewards attribute. Character
-import allocates the rewards it reads from quest_stats. Reset Tree keeps them.
+import picks the reward nodes and options whose lines best add up to the
+character's quest_stats, since that list carries no quest names. Reset Tree keeps them.
 ---
- src/Classes/ConfigTab.lua     |  5 ++
- src/Classes/ImportTab.lua     |  4 ++
- src/Classes/PassiveSpec.lua   | 97 +++++++++++++++++++++++++++++++++--
- src/Classes/PassiveTree.lua   |  4 ++
- src/Classes/TreeTab.lua       | 17 +++++-
- src/Modules/ConfigOptions.lua | 19 +++++--
- 6 files changed, 135 insertions(+), 11 deletions(-)
+ src/Classes/ConfigTab.lua     |   5 +
+ src/Classes/ImportTab.lua     |   8 ++
+ src/Classes/PassiveSpec.lua   | 197 +++++++++++++++++++++++++++++++++-
+ src/Classes/PassiveTree.lua   |   4 +
+ src/Classes/TreeTab.lua       |  17 ++-
+ src/Modules/ConfigOptions.lua |  19 +++-
+ 6 files changed, 239 insertions(+), 11 deletions(-)
 
 diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
-index 7f7c9a15a..4ae4b9a5f 100644
+index 59e23523d..e85089cbc 100644
 --- a/src/Classes/ConfigTab.lua
 +++ b/src/Classes/ConfigTab.lua
 @@ -407,6 +407,11 @@ function ConfigTabClass:ConfigTab(build)
@@ -36,22 +37,26 @@ index 7f7c9a15a..4ae4b9a5f 100644
  				t_insert(shownFuncs, listOrSingleIfOption(varData.ifNode, function(ifOption)
  					if self.build.spec.allocNodes[ifOption] then
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index 2e5a68974..589a8d7ea 100644
+index c0ff97bd1..9ac6802b4 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
-@@ -974,6 +974,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
+@@ -974,6 +974,14 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
  
  	self.build.spec:AddUndoState()
  	self:ImportQuestRewardConfig(charPassiveData.quest_stats)
 +	if self.build.spec.tree.campaignRewards then
-+		self.build.spec:AllocCampaignRewardsFromConfig(self.build.configTab.input)
++		if charPassiveData.quest_stats and #charPassiveData.quest_stats > 0 then
++			self.build.spec:AllocCampaignRewardsFromStats(charPassiveData.quest_stats)
++		else
++			self.build.spec:AllocCampaignRewardsFromConfig(self.build.configTab.input)
++		end
 +		self.build.spec:AddUndoState()
 +	end
  	if not self.lastLeague then
  		self.lastLeague = charSelectLeague and charSelectLeague:GetSelValueByKey("league")
  	end
 diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
-index a256726d0..c14eb7cf1 100644
+index a256726d0..8ac4c0b0e 100644
 --- a/src/Classes/PassiveSpec.lua
 +++ b/src/Classes/PassiveSpec.lua
 @@ -210,6 +210,7 @@ function PassiveSpecClass:Load(xml, dbFileName)
@@ -97,7 +102,7 @@ index a256726d0..c14eb7cf1 100644
  			-- set path attribute nodes to latest chosen attribute or default to Strength if allocating before choosing an attribute
  			if pathNode.isAttribute then 
  				self:SwitchAttributeNode(pathNode.id, self.attributeIndex or 1)
-@@ -2235,6 +2237,89 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+@@ -2235,6 +2237,189 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
  		alternateClassStartNodesArray[#alternateClassStartNodesArray + 1] = node
  	end
  	self:BuildNodePathsToRootNodes(alternateClassStartNodesArray)
@@ -184,10 +189,110 @@ index a256726d0..c14eb7cf1 100644
 +		end
 +	end
 +	self:BuildAllDependsAndPaths()
++end
++
++-- Matched by totals: quest_stats may list a reward's lines apart or summed, and two rewards can share a line.
++function PassiveSpecClass:AllocCampaignRewardsFromStats(questStats)
++	self.campaignRewardsOnTree = true
++	if not self.tree.campaignRewards then
++		return
++	end
++	local function statKey(text)
++		text = escapeGGGString(tostring(text)):lower():gsub("^%s+", ""):gsub("%s+$", "")
++		return (text:gsub("%d+%.?%d*", "#")), tonumber(text:match("%d+%.?%d*")) or 0
++	end
++	local totals = { }
++	for _, line in ipairs(questStats or { }) do
++		for part in tostring(line):gmatch("[^\r\n]+") do
++			local key, value = statKey(part)
++			totals[key] = (totals[key] or 0) + value
++		end
++	end
++	local rewards = copyTable(self.tree.campaignRewards, true)
++	table.sort(rewards, function(a, b) return a.id < b.id end)
++	local choices = { }
++	for i, node in ipairs(rewards) do
++		choices[i] = { }
++		for _, option in ipairs(node.options or { node }) do
++			local need, known = { }, true
++			for _, line in ipairs(option.sd or option.stats or { }) do
++				local key, value = statKey(line)
++				need[key] = (need[key] or 0) + value
++				known = known and totals[key] ~= nil
++			end
++			if known and next(need) then
++				t_insert(choices[i], { option = node.options and option, need = need })
++			end
++		end
++	end
++	local picks, best, bestLeft = { }, { }, math.huge
++	local needed = { }
++	for _, list in ipairs(choices) do
++		for _, choice in ipairs(list) do
++			for key in pairs(choice.need) do needed[key] = true end
++		end
++	end
++	local all, floor = 0, 0
++	for key, value in pairs(totals) do
++		all = all + value
++		if not needed[key] then floor = floor + value end
++	end
++	local reach = { [#rewards + 1] = 0 }
++	for i = #rewards, 1, -1 do
++		local most = 0
++		for _, choice in ipairs(choices[i]) do
++			local used = 0
++			for _, value in pairs(choice.need) do used = used + value end
++			most = m_max(most, used)
++		end
++		reach[i] = reach[i + 1] + most
++	end
++	local function search(i, left)
++		if m_max(floor, left - reach[i]) >= bestLeft - 0.001 then
++			return
++		end
++		if i > #rewards then
++			if left < bestLeft then
++				bestLeft, best = left, copyTable(picks, true)
++			end
++			return
++		end
++		for _, choice in ipairs(choices[i]) do
++			local fits, used = true, 0
++			for key, value in pairs(choice.need) do
++				if totals[key] < value - 0.001 then
++					fits = false
++					break
++				end
++				used = used + value
++			end
++			if fits then
++				for key, value in pairs(choice.need) do totals[key] = totals[key] - value end
++				picks[i] = choice
++				search(i + 1, left - used)
++				picks[i] = nil
++				for key, value in pairs(choice.need) do totals[key] = totals[key] + value end
++			end
++		end
++		search(i + 1, left)
++	end
++	search(1, all)
++	for i, node in ipairs(rewards) do
++		local pick = best[i]
++		if pick then
++			if pick.option then
++				self:SwitchVariantNode(node.id, pick.option.effectId)
++			end
++			local specNode = self.nodes[node.id]
++			specNode.alloc = true
++			self.allocNodes[node.id] = specNode
++		end
++	end
++	self:BuildAllDependsAndPaths()
  end
  
  function PassiveSpecClass:ReplaceNode(old, newNode)
-@@ -2785,7 +2870,8 @@ function PassiveSpecClass:CreateUndoState()
+@@ -2785,7 +2970,8 @@ function PassiveSpecClass:CreateUndoState()
  		hashOverrides = copyTable(self.hashOverrides, true),
  		masteryEffects = selections,
  		nodeNotes = copyTable(self.nodeNotes),
@@ -197,7 +302,7 @@ index a256726d0..c14eb7cf1 100644
  	}
  end
  
-@@ -2802,6 +2888,7 @@ function PassiveSpecClass:RestoreUndoState(state, treeVersion)
+@@ -2802,6 +2988,7 @@ function PassiveSpecClass:RestoreUndoState(state, treeVersion)
  	end
  	self:ImportFromNodeList(nil, classId, ascendClassId, state.secondaryAscendClassId, state.hashList, state.weaponSets, state.hashOverrides, state.masteryEffects, treeVersion or state.treeVersion)
  	self.nodeNotes = copyTable(state.nodeNotes or {})
@@ -256,7 +361,7 @@ index 3108a0388..7f1bcaa92 100644
  	self.build.spec:SetWindowTitleWithBuildClass()
  	self.build:UpdateClassDropdowns(curSpec.treeVersion)
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 407b1adb7..4fb48482c 100644
+index 508f74744..f3a14f391 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
 @@ -56,6 +56,11 @@ end
