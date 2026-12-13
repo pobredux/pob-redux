@@ -1,0 +1,138 @@
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+
+const args = process.argv.slice(2);
+const at = args.indexOf("--poe2");
+const TABLES = "WorldAreas,MonsterVarieties,MonsterTypes,MonsterResistances,ResistancePenaltyPerAreaLevel";
+if (at < 0 || !args[at + 1]) throw new Error(`usage: bun scripts/bosses.ts --poe2 <dir from ggpk-explorer export-tables --poe2 --only ${TABLES}>`);
+const dir = args[at + 1];
+
+type Row = Record<string, any>;
+const table = (name: string): Row[] => {
+  const j = JSON.parse(readFileSync(join(dir, `${name}.json`), "utf8"));
+  return Array.isArray(j) ? j : (j.rows ?? j.data);
+};
+const ids = (ref: any): string[] => ref?.Ids ?? [];
+
+const areas = table("WorldAreas");
+const varieties = new Map(table("MonsterVarieties").map((r) => [r.Id as string, r]));
+const types = new Map(table("MonsterTypes").map((r) => [r.Id as string, r]));
+const resistRows = new Map(table("MonsterResistances").map((r) => [r.Id as string, r]));
+const version = existsSync(join(dir, "version.txt")) ? readFileSync(join(dir, "version.txt"), "utf8").trim() : "";
+
+const ELEMENTS = ["Fire", "Cold", "Lightning", "Chaos"] as const;
+// Lists 1-3 are what a player's spectre or companion of this type gets; list 4 is the monster's own, by the levels in list 5.
+function resistAt(type: Row, element: (typeof ELEMENTS)[number], level: number): number {
+  let sum = 0;
+  for (const id of ids(type.MonsterResistances)) {
+    const row = resistRows.get(id);
+    if (!row) continue;
+    const values: number[] = row[`${element}4`] ?? [];
+    const levels: number[] = row[`${element}5`] ?? [];
+    let value = values[0] ?? 0;
+    levels.forEach((from, i) => {
+      if (level >= from && values[i] !== undefined) value = values[i];
+    });
+    sum += value;
+  }
+  return sum;
+}
+
+const penalties: [number, number][] = [];
+for (const row of table("ResistancePenaltyPerAreaLevel").sort((a, b) => a.AreaLevel - b.AreaLevel)) {
+  if (penalties.at(-1)?.[1] !== row.Penalty) penalties.push([row.AreaLevel, row.Penalty]);
+}
+
+// Endgame areas at the base map level take the level of the map or logbook that opens them.
+const ENDGAME_BASE = 65;
+const skipArea = (a: Row) =>
+  /\[DNT/.test(a.Name) ||
+  /^(Design|Programming|DomesFilming)/.test(a.Id) ||
+  (/^Map/.test(a.Id) && !/^MapUberBoss_/.test(a.Id)) ||
+  (a.Act === 10 && a.AreaLevel <= ENDGAME_BASE);
+
+const CONTENT: [RegExp, string][] = [
+  [/^BreachDomain/, "breach"],
+  [/^MapUberBoss_Delirium/, "delirium"],
+  [/^Expedition/, "expedition"],
+  [/^RitualLeagueBoss/, "king-in-the-mists"],
+  [/^MapUberBoss_Ritual/, "ritual"],
+];
+
+interface Boss {
+  id: string;
+  content?: string;
+  name: string;
+  area: string;
+  act: number;
+  level: number;
+  pinnacle: boolean;
+  armour: number;
+  evasion: number;
+  fire: number;
+  cold: number;
+  lightning: number;
+  chaos: number;
+}
+
+const bosses: Boss[] = [];
+const seen = new Set<string>();
+// A quest copy of an arena holds the same fight; keep the arena's own name.
+for (const area of [...areas].sort((a, b) => Number(/_Quest$/.test(a.Id)) - Number(/_Quest$/.test(b.Id)))) {
+  const list = ids(area.Bosses_MonsterVarietiesKeys);
+  if (!list.length || skipArea(area)) continue;
+  const level: number = area.AreaLevel;
+  const named = new Map<string, number>();
+  for (const vid of new Set(list)) {
+    const v = varieties.get(vid);
+    const type = v && types.get(ids(v.MonsterType)[0] ?? v.MonsterType?.Id ?? v.MonsterType);
+    if (!v || !type || !v.BossHealthBar || !v.Name) continue;
+    const boss: Boss = {
+      id: `${area.Id}/${vid.replace(/^Metadata\/Monsters\//, "")}`,
+      content: CONTENT.find(([re]) => re.test(area.Id))?.[1],
+      name: v.Name,
+      area: area.Name,
+      act: area.Act,
+      level,
+      pinnacle: ids(v.Mods).includes("PinnacleAtlasBoss"),
+      armour: type.Armour ?? 0,
+      evasion: type.Evasion ?? 0,
+      fire: resistAt(type, "Fire", level),
+      cold: resistAt(type, "Cold", level),
+      lightning: resistAt(type, "Lightning", level),
+      chaos: resistAt(type, "Chaos", level),
+    };
+    const key = JSON.stringify({ ...boss, id: "", area: "" });
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const form = (named.get(boss.name) ?? 0) + 1;
+    named.set(boss.name, form);
+    if (form > 1) boss.name = `${boss.name} (${form})`;
+    bosses.push(boss);
+  }
+}
+bosses.sort((a, b) => a.act - b.act || a.level - b.level || a.area.localeCompare(b.area) || a.name.localeCompare(b.name));
+
+const lua = (s: string) => JSON.stringify(s);
+const lines = bosses.map(
+  (b) =>
+    `\t\t\t{ id = ${lua(b.id)}, name = ${lua(b.name)}, area = ${lua(b.area)}, act = ${b.act}, level = ${b.level}, pinnacle = ${b.pinnacle}, ` +
+    `armour = ${b.armour}, evasion = ${b.evasion}, fire = ${b.fire}, cold = ${b.cold}, lightning = ${b.lightning}, chaos = ${b.chaos}` +
+    (b.content ? `, content = ${lua(b.content)}` : "") +
+    " },",
+);
+const out = [
+  "-- Generated by scripts/bosses.ts; do not edit.",
+  "return {",
+  "\tpoe2 = {",
+  `\t\tversion = ${lua(version)},`,
+  `\t\tpenalties = { ${penalties.map(([level, penalty]) => `{ ${level}, ${penalty} }`).join(", ")} },`,
+  "\t\tbosses = {",
+  ...lines,
+  "\t\t},",
+  "\t},",
+  "}",
+  "",
+].join("\n");
+writeFileSync("crates/pob-engine/lua/bosses.lua", out);
+console.log(`${bosses.length} bosses from ${version || dir}`);

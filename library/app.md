@@ -28,8 +28,12 @@ macOS.
   that triggers it most often, or a skill you pick; the build saves the pick)
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), the enemy picker (the enemy the damage is measured against, PoB's default a level 82
-  pinnacle boss, and your resistance penalty by act; a character at campaign level still on those defaults
-  gets **Use Act N settings**, which picks a normal monster at their level and that act's penalty), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
+  pinnacle boss; clicking it opens the **Enemy** dialog with the enemy type, your resistance penalty by act and,
+  in PoE 2, a searchable list of every boss with its level, armour, evasion and resistances from the game files,
+  opened at the current act's bosses; for a character at campaign level the dialog offers **Use Act N settings**,
+  which picks a normal monster at their level and that act's penalty. Picking a boss sets "Is the enemy a Boss?",
+  the enemy level, armour, evasion and resistances on the Config tab and the penalty of its area; editing any of
+  those by hand drops the boss name, and picking an enemy type resets them to PoB's defaults), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
   order" restores them. Hover a stat for its breakdown; click to pin the breakdown, and click the
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its

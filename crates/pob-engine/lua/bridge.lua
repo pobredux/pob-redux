@@ -1182,6 +1182,48 @@ M._enemy = {
 		end
 		return { act = act, penalty = IS_POE2 and (1 - act) * 10 or (act <= 5 and 0 or -30) }
 	end,
+	library = function()
+		local self = M._enemy
+		if not self.lib then
+			local d = (__bosses or {})[IS_POE2 and "poe2" or "poe1"] or {}
+			self.lib = { list = d.bosses or {}, byId = {}, penalties = d.penalties or {}, version = d.version }
+			for _, b in ipairs(self.lib.list) do self.lib.byId[b.id] = b end
+		end
+		return self.lib
+	end,
+	defences = function(b)
+		return {
+			enemyLevel = b.level,
+			enemyArmour = round((data.monsterArmourTable[b.level] or 0) * (1 + b.armour / 100)),
+			enemyEvasion = round((data.monsterEvasionTable[b.level] or 0) * (1 + b.evasion / 100)),
+			enemyFireResist = math.min(b.fire, data.misc.EnemyMaxResist),
+			enemyColdResist = math.min(b.cold, data.misc.EnemyMaxResist),
+			enemyLightningResist = math.min(b.lightning, data.misc.EnemyMaxResist),
+			enemyChaosResist = math.min(b.chaos, data.misc.EnemyMaxResist),
+		}
+	end,
+	tier = function(b) return b.pinnacle and "Pinnacle" or "Boss" end,
+	inputs = { "enemyLevel", "enemyArmour", "enemyEvasion", "enemyFireResist", "enemyColdResist", "enemyLightningResist", "enemyChaosResist" },
+	areaPenalty = function(level)
+		local penalty
+		for _, step in ipairs(M._enemy.library().penalties) do
+			if level >= step[1] then penalty = step[2] end
+		end
+		return penalty
+	end,
+	-- The pick is not stored: the boss is whichever one the config inputs still describe, so a hand edit drops it.
+	matched = function(input)
+		local self = M._enemy
+		for _, b in ipairs(self.library().list) do
+			local same = input.enemyIsBoss == self.tier(b)
+			if same then
+				for var, value in pairs(self.defences(b)) do
+					if input[var] ~= value then same = false break end
+				end
+			end
+			if same then return b end
+		end
+	end,
 	sync = function(var)
 		local configTab = build.configTab
 		local control = configTab.varControls and configTab.varControls[var]
@@ -1204,15 +1246,20 @@ M._enemy = {
 		local boss = input.enemyIsBoss or bossDefault
 		local penalty = tonumber(input.resistancePenalty) or penaltyDefault
 		local camp = self.campaign(build.characterLevel)
+		local picked = self.matched(input)
 		-- PoB writes list defaults into input on load, so "untouched" can only mean "still at the defaults".
-		local offer = camp and boss == bossDefault and penalty == penaltyDefault and (boss ~= "None" or penalty ~= camp.penalty) or false
+		local untouched = camp and not picked and boss == bossDefault and penalty == penaltyDefault
+		local act = picked and picked.act or untouched and camp.act or IS_POE2 and (penalty <= -60 and 10 or 1 - penalty / 10) or nil
 		return {
 			boss = boss,
+			monster = picked and { id = picked.id, name = picked.name, area = picked.area, act = picked.act, pinnacle = picked.pinnacle, content = picked.content or null } or null,
+			hasMonsters = #self.library().list > 0,
+			act = act or null,
 			level = configTab.enemyLevel or build.characterLevel,
 			penalty = penalty,
 			bosses = choices(bossOpt),
 			penalties = choices(penaltyOpt),
-			campaign = camp and { act = camp.act, penalty = camp.penalty, offer = offer } or null,
+			campaign = camp and { act = camp.act, penalty = camp.penalty } or null,
 		}
 	end,
 }
@@ -1223,6 +1270,16 @@ M.set_enemy = function(p)
 	p = p or {}
 	local configTab = build.configTab
 	local input = configTab.configSets[configTab.activeConfigSetId].input
+	local E = M._enemy
+	if p.monster ~= nil then
+		local b = E.library().byId[p.monster]
+		if not b then error("no boss " .. tostring(p.monster), 0) end
+		p.boss = E.tier(b)
+		if p.penalty == nil and IS_POE2 then p.penalty = E.areaPenalty(b.level) end
+		for var, value in pairs(E.defences(b)) do input[var] = value end
+	elseif p.boss ~= nil then
+		for _, var in ipairs(E.inputs) do input[var] = nil end
+	end
 	for var, value in pairs({ enemyIsBoss = p.boss, resistancePenalty = p.penalty }) do
 		if value ~= nil then
 			local o = M._enemy.option(var)
@@ -1239,6 +1296,19 @@ M.set_enemy = function(p)
 	configTab.modFlag = true
 	refresh()
 	return M._enemy.summary()
+end
+
+M.list_bosses = function()
+	local lib = M._enemy.library()
+	local out = array({})
+	for _, b in ipairs(lib.list) do
+		local d = M._enemy.defences(b)
+		out[#out + 1] = {
+			id = b.id, name = b.name, area = b.area, act = b.act, level = b.level, pinnacle = b.pinnacle, content = b.content or null,
+			armour = d.enemyArmour, evasion = d.enemyEvasion, fire = d.enemyFireResist, cold = d.enemyColdResist, lightning = d.enemyLightningResist, chaos = d.enemyChaosResist,
+		}
+	end
+	return { version = lib.version or null, bosses = out }
 end
 
 -- The sidebar exactly as PoB renders it: rows carry PoB colour escapes
@@ -16669,13 +16739,13 @@ M.sanity_check = function()
 
 	local input = build.configTab and build.configTab.input or {}
 	local camp = M._enemy.campaign(s.characterLevel)
-	local campaignPenaltyMismatch = (IS_POE2 and camp ~= nil or not IS_POE2 and s.characterLevel < 40) and (tonumber(input.resistancePenalty) or -60) == -60
-	if camp then
-		local enemy = M._enemy.summary()
+	local enemy = M._enemy.summary()
+	local campaignPenaltyMismatch = enemy.monster == null and (IS_POE2 and camp ~= nil or not IS_POE2 and s.characterLevel < 40) and (tonumber(input.resistancePenalty) or -60) == -60
+	if camp and enemy.monster == null then
 		if enemy.boss == "Pinnacle" or enemy.boss == "Uber" then
 			add("enemy.campaign", "low", "enemy",
 				string.format("damage is measured against a level %d pinnacle boss, but a level %d character is likely in Act %d", enemy.level, s.characterLevel, camp.act),
-				"PoB's default enemy is an endgame boss with high resistances, armour and evasion, so campaign DPS looks far below the in-game skill panel. Pick a normal monster with the enemy picker under the main skill in the sidebar, or set \"Is the enemy a Boss?\" on the Config tab.")
+				string.format("PoB's default enemy is an endgame boss with high resistances, armour and evasion, so campaign DPS looks far below the in-game skill panel. Open the enemy picker under the main skill in the sidebar and choose Use Act %d settings, or set \"Is the enemy a Boss?\" on the Config tab.", camp.act))
 		end
 	end
 	local uncapped, dotOnlyLow = {}, {}
