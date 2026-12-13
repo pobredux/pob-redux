@@ -9702,13 +9702,14 @@ function plannerUtil.apply(dat, level, problems)
 	-- become set-specific (PoB allocMode 1/2). Getting this wrong severs the
 	-- base tree and PoB prunes everything downstream.
 	local hashList, weaponSets, missing, seen = {}, {}, {}, {}
-	local inBase, inSet = {}, {}
+	local inBase, inSet, passiveText = {}, {}, {}
 	for i, pass in ipairs(dat.passives or {}) do
 		local pid, entry = entryId(pass, "passives[" .. i .. "]")
 		if pid and not activeAtTarget(entry) then pid = nil end
 		if pid then
 			local nid = byString[pid]
 			if nid then
+				passiveText[nid] = passiveText[nid] or entry.additional_text
 				if not seen[nid] then
 					seen[nid] = true
 					hashList[#hashList + 1] = nid
@@ -9844,6 +9845,24 @@ function plannerUtil.apply(dat, level, problems)
 		build.characterLevelAutoMode = true
 		build:EstimatePlayerProgress()
 	end
+	-- the format has no field for an attribute choice; nodes neither a note nor their id names wait for the requirements
+	local attrById, attrOpen = { Strength = 0, Dexterity = 0, Intelligence = 0 }, {}
+	for _, nid in ipairs(hashList) do
+		local node = spec.allocNodes[nid]
+		if node and node.isAttribute then
+			local hint = plannerUtil.attributeHint(passiveText[nid])
+			local pick = hint or plannerUtil.attributeFromId(spec.tree.nodes[nid].stringId)
+			local index = pick and spec:GetAttributeIndexForNodeId(nid, pick) or 0
+			if index > 0 then
+				spec:SwitchAttributeNode(nid, index)
+				if not hint then attrById[pick] = attrById[pick] + 1 end
+			else
+				attrOpen[#attrOpen + 1] = nid
+			end
+		end
+	end
+	plannerUtil.allocCampaignRewards(spec, build.characterLevel or 1)
+	spec:BuildAllDependsAndPaths()
 	-- skills: one socket group per entry. The game references BaseItemTypes
 	-- ids; PoB keys some gems (notably supports) under internal ids with the
 	-- game's id in `gameId`, so resolve through both.
@@ -9951,6 +9970,7 @@ function plannerUtil.apply(dat, level, problems)
 		Ring2 = "Ring 2",
 	}
 	local gearAdded, gearHints = 0, {}
+	local hintReport = { items = 0, wanted = 0, resolved = 0, skipped = {}, seen = {} }
 	local uniqueByTitle
 	local function findUnique(title)
 		if main.uniqueDB.loading then return nil end
@@ -9979,19 +9999,25 @@ function plannerUtil.apply(dat, level, problems)
 			-- `<rgb(1,2,3)>{<b>{name}}`) and pad it with headings and `#`
 			-- placeholder lines; only plain "base name, then one mod per line"
 			-- is something PoB's item parser can take.
-			local lines = {}
+			local lines, numbered = {}, false
 			for line in (text .. "\n"):gmatch("(.-)\n") do
 				-- older PoB Redux exports wrote <b>name</b>
 				line = line:gsub("<[^<>]*>{", ""):gsub("}", ""):gsub("</?%a+>", ""):gsub("\r", "")
 				line = line:match("^%s*(.-)%s*$")
-				if line ~= "" and not line:find("#", 1, true) and not line:match("^%-+$") and not line:match(":$") then
+				if line ~= "" and not line:match("^%-+$") and not line:match(":$") then
+					if #lines > 0 and line:match("^%d+[%.%)]%s") then numbered = true end
 					lines[#lines + 1] = line
 				end
 			end
 			local baseName = lines[1]
-			local mods = {}
+			-- Maxroll puts headings such as "Stat Priority" between the base and its numbered list
+			local mods, valued = {}, {}
 			for j = 2, #lines do
-				mods[#mods + 1] = (lines[j]:gsub("^%d+[%.%)]%s*", ""))
+				if not numbered or lines[j]:match("^%d+[%.%)]%s") then
+					local mod = lines[j]:gsub("^%d+[%.%)]%s+", "")
+					mods[#mods + 1] = mod
+					if not mod:find("#", 1, true) then valued[#valued + 1] = mod end
+				end
 			end
 			local function makeItem(raw)
 				local ok, made = pcall(function() return new("Item"):Item(raw) end)
@@ -10004,14 +10030,18 @@ function plannerUtil.apply(dat, level, problems)
 				if dbItem then
 					item = makeItem(dbItem:BuildRaw())
 				elseif baseName then
-					item = makeItem("Rarity: UNIQUE\n" .. uniqueName .. "\n" .. baseName .. "\n" .. table.concat(mods, "\n"))
+					item = makeItem("Rarity: UNIQUE\n" .. uniqueName .. "\n" .. baseName .. "\n" .. table.concat(valued, "\n"))
 				end
 			elseif baseName then
-				item = makeItem("Rarity: RARE\nImported " .. baseName .. "\n" .. baseName .. "\n" .. table.concat(mods, "\n"))
+				local ok, made = pcall(plannerUtil.rareFromHints, baseName, mods, math.max(1, build.characterLevel or 1), hintReport)
+				item = ok and made or nil
+				if not item then
+					item = makeItem("Rarity: RARE\nImported " .. baseName .. "\n" .. baseName .. "\n" .. table.concat(valued, "\n"))
+				end
 				if not (item and item.base) and baseName:find("%(") then
 					-- "Kamasan Tiara (Int Base)": the note after the base name is the author's
 					local bare = baseName:gsub("%s*%b()%s*$", "")
-					item = makeItem("Rarity: RARE\nImported " .. bare .. "\n" .. bare .. "\n" .. table.concat(mods, "\n"))
+					item = makeItem("Rarity: RARE\nImported " .. bare .. "\n" .. bare .. "\n" .. table.concat(valued, "\n"))
 				end
 			end
 			if item and item.base then
@@ -10028,6 +10058,58 @@ function plannerUtil.apply(dat, level, problems)
 	if gearAdded > 0 then
 		build.itemsTab:PopulateSlots()
 		build.itemsTab:AddUndoState()
+	end
+	if hintReport.wanted > 0 then
+		local skipped = {}
+		for i = 1, math.min(#hintReport.skipped, 5) do skipped[i] = hintReport.skipped[i] end
+		problems[#problems + 1] = string.format(
+			"The gear lists stats without values, so its %d items are example rares: %d of %d listed stats, each at its best tier for item level %d and rolled in the middle%s",
+			hintReport.items, hintReport.resolved, hintReport.wanted, math.max(1, build.characterLevel or 1),
+			#skipped > 0 and (". Not matched: " .. table.concat(skipped, ", ") .. (#hintReport.skipped > #skipped and ", …" or "")) or "")
+	end
+	local attrGiven = { Strength = 0, Dexterity = 0, Intelligence = 0 }
+	if #attrOpen > 0 then
+		build.buildFlag = true
+		frame()
+		local o = build.calcsTab.mainOutput or {}
+		local short, fallback = {}, nil
+		for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+			local abbr = name:sub(1, 3)
+			short[name] = (o["Req" .. abbr] or 0) - (o[abbr] or 0)
+			if not fallback or attrById[name] > attrById[fallback]
+				or (attrById[name] == attrById[fallback] and (o[abbr] or 0) > (o[fallback:sub(1, 3)] or 0)) then
+				fallback = name
+			end
+		end
+		for _, nid in ipairs(attrOpen) do
+			local pick, gap = fallback, 0
+			for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+				if short[name] > gap then pick, gap = name, short[name] end
+			end
+			local index = spec:GetAttributeIndexForNodeId(nid, pick)
+			if index > 0 then
+				spec:SwitchAttributeNode(nid, index)
+				short[pick] = short[pick] - 5
+				attrGiven[pick] = attrGiven[pick] + 1
+			end
+		end
+		spec:BuildAllDependsAndPaths()
+		build.buildFlag = true
+		frame()
+	end
+	local function attrCounts(counts)
+		local parts = {}
+		for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+			if counts[name] > 0 then parts[#parts + 1] = counts[name] .. " " .. name end
+		end
+		return table.concat(parts, ", ")
+	end
+	local byId, given = attrCounts(attrById), attrCounts(attrGiven)
+	if byId ~= "" or given ~= "" then
+		problems[#problems + 1] = "The file does not say which attribute its \"+5 to any Attribute\" passives take, so "
+			.. (byId ~= "" and (byId .. " follow their node names") or "")
+			.. (byId ~= "" and given ~= "" and " and " or "")
+			.. (given ~= "" and (given .. " go to the gems' and gear's attribute requirements") or "")
 	end
 	if addedGroups > 0 then gemUtil.mergeGranted() end
 	if #prunedIds > 0 then
@@ -10248,6 +10330,103 @@ end
 
 function plannerUtil.plain(s)
 	return (tostring(s or ""):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("\r", ""):gsub("[{}]", ""))
+end
+
+plannerUtil.ATTRIBUTES = { "Strength", "Dexterity", "Intelligence" }
+
+-- Maxroll's step notes say "Next node: X", which names the next node, not this one's attribute.
+function plannerUtil.attributeHint(text)
+	if type(text) ~= "string" then return nil end
+	local plain = plannerUtil.plain(text):gsub("<[^<>]*>", ""):gsub("[Nn]ext node:[^\n]*", "")
+	local found
+	for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+		if plain:find(name, 1, true) then
+			if found then return nil end
+			found = name
+		end
+	end
+	return found
+end
+
+function plannerUtil.attributeFromId(stringId)
+	local stem = type(stringId) == "string" and stringId:match("^(%a+)")
+	for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+		if stem == name:lower() then return name end
+	end
+end
+
+-- A new build takes every fixed campaign reward; a planner stage takes those whose area its level has reached.
+function plannerUtil.allocCampaignRewards(spec, level)
+	if not spec.tree.campaignRewards then return end
+	local input = copyTable(build.configTab.input, true)
+	for _, quest in ipairs(data.questRewards or {}) do
+		if quest.useConfig ~= false and (quest.AreaLevel or 0) > level then
+			input["quest" .. quest.Description .. quest.Area .. quest.Info] = quest.Options and "None" or false
+		end
+	end
+	spec:AllocCampaignRewardsFromConfig(input)
+end
+
+function plannerUtil.statKey(line)
+	local s = line:lower():gsub("%(local%)", ""):gsub("^%s*pseudo%s+", ""):gsub("%b()", "#"):gsub("%d+%.?%d*", "#"):gsub("%+", ""):gsub("%s+", " ")
+	return s:match("^%s*(.-)%s*$")
+end
+
+-- Planner gear lists stats as "#" placeholders; each becomes its best tier at the item level, rolled in the middle.
+function plannerUtil.rareFromHints(baseName, lines, itemLevel, report)
+	local base = data.getItemBase(baseName)
+	if not base then return nil end
+	local ok, item = pcall(itemUtil.makeCraftedItem, { name = base.name, base = base }, "RARE", "Imported " .. base.name, 0.5)
+	if not ok or not item.affixes then return nil end
+	item.itemLevel = itemLevel
+	local usedFamilies, usedTags = {}, itemUtil.clusterTags(item) or {}
+	local filled = { Prefix = 0, Suffix = 0 }
+	local custom = {}
+	for _, line in ipairs(lines) do
+		local key = plannerUtil.statKey(line)
+		local bareLine = line:gsub("%s*%(local%)%s*$", "")
+		if line:lower():match("^%s*pseudo") or (bareLine:match("^[%w_]+$") and bareLine:find("_", 1, true)) then
+			if not report.seen[line] then
+				report.seen[line] = true
+				report.skipped[#report.skipped + 1] = line
+			end
+		elseif not line:find("#", 1, true) then
+			custom[#custom + 1] = { line = line:match("^[%d%.]+ to %a") and ("+" .. line) or line, custom = true }
+		else
+			report.wanted = report.wanted + 1
+			local bestId, bestMod, bestScore
+			for modId, mod in pairs(item.affixes) do
+				local slot = mod.type == "Prefix" or mod.type == "Suffix"
+				if slot and (mod.level or 1) <= itemLevel and not M._affix.blocked(usedFamilies, mod, modId)
+					and item:GetModSpawnWeight(mod, usedTags) > 0 then
+					for _, modLine in ipairs(mod) do
+						if plannerUtil.statKey(modLine) == key then
+							local score = (#mod == 1 and 1000 or 0) + (mod.level or 0)
+							if not bestScore or score > bestScore then bestId, bestMod, bestScore = modId, mod, score end
+							break
+						end
+					end
+				end
+			end
+			local tableName = bestMod and (bestMod.type == "Prefix" and "prefixes" or "suffixes")
+			local limit = tableName and (item[tableName].limit or (item.affixLimit / 2))
+			if bestMod and filled[bestMod.type] < limit then
+				filled[bestMod.type] = filled[bestMod.type] + 1
+				item[tableName][filled[bestMod.type]] = { modId = bestId, range = 0.5 }
+				M._affix.use(usedFamilies, bestMod, bestId)
+				for _, tag in ipairs(bestMod.tags or {}) do usedTags[tag] = true end
+				report.resolved = report.resolved + 1
+			elseif not bestMod and not report.seen[line] then
+				report.seen[line] = true
+				report.skipped[#report.skipped + 1] = line
+			end
+		end
+	end
+	for _, l in ipairs(custom) do item.explicitModLines[#item.explicitModLines + 1] = l end
+	item:Craft()
+	item:BuildAndParseRaw()
+	report.items = report.items + 1
+	return item
 end
 
 function plannerUtil.cells(line)

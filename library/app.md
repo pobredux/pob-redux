@@ -180,6 +180,11 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
   which one; a Mobalytics build offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
+- A PoE2 `.build` planner file has no item values and no attribute choices, so opening one fills them in
+  and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
+  rares with each listed stat at its best tier for the build's level, rolled in the middle; "+5 to any
+  Attribute" passives follow their node names, then the gems' and gear's attribute requirements; campaign
+  rewards are taken up to the build's level.
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
