@@ -925,6 +925,8 @@
 
   "calcs_player": "Player",
   "calcs_minion": "Minion",
+  "calcs_both": "Both",
+  "calcs_both_title": "Show the player and the minion side by side",
   "calcs_socket_group": "Group",
   "calcs_active_skill": "Active",
   "calcs_assuming": "Mode",

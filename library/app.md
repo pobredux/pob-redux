@@ -446,8 +446,10 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 ### Calcs
 
 Every calculation PoB makes, in collapsible cards grouped under Offence, Defence and Other, with
-search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). Hover a value for its
-breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
+search (Ctrl+F) and a mode (Unbuffed, Buffed, In combat, Effective DPS). When the skill has a
+minion, the toolbar switches between **Player**, **Minion** and **Both**; Both shows the player's
+cards and the minion's cards side by side (stacked in a narrow pane), each column with its own
+buffs and its own breakdowns. Hover a value for its breakdown; click to pin it. In any pinned breakdown (here, on Overview and in the sidebar), hover
 an item or passive name in the source column for its tooltip; click it to open the item on Items
 or the passive on the tree. A table wider than its card, such as Skill Hit Damage with its damage
 type columns, scrolls sideways with its row names kept in place: drag the thin bar under it, or

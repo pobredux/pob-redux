@@ -8,15 +8,20 @@ import { m } from "$lib/paraglide/messages";
 import { CHARGE_ART, sectionTitle } from "./format";
 
 export type CalcActor = "player" | "minion";
+export type CalcView = CalcActor | "both";
 
 class CalcsData {
-  actor = $state<CalcActor>("player");
+  view = $state<CalcView>("player");
+  get actor(): CalcActor {
+    return this.view === "minion" ? "minion" : "player";
+  }
   // Which buffs these numbers assume. PoB keeps the sidebar on EFFECTIVE whatever this says.
   mode = $state("EFFECTIVE");
   modes = $state<string[]>(["UNBUFFED", "BUFFED", "COMBAT", "EFFECTIVE"]);
   skill = $state<CalcSkillSelection>({ group: null, groups: [], activeSkill: null, activeSkills: [], hasMinion: false });
   sections = $state<CalcSection[]>([]);
   effects = $state<CalcEffect[]>([]);
+  minion = $state<{ sections: CalcSection[]; effects: CalcEffect[] }>({ sections: [], effects: [] });
   effectArt = $state<Record<string, string>>({});
   loaded = $state(false);
 
@@ -26,7 +31,7 @@ class CalcsData {
 
   use() {
     $effect(() => {
-      const key = `${build.info?.generation}:${build.rev}:${this.actor}:${game.current}`;
+      const key = `${build.info?.generation}:${build.rev}:${this.view}:${game.current}`;
       if (!build.loaded) return;
       untrack(() => this.load(key));
     });
@@ -51,7 +56,7 @@ class CalcsData {
     build.run(() => engine.calcSkill(patch)).then((r) => {
       if (!r) return;
       this.skill = r;
-      if (!r.hasMinion) this.actor = "player";
+      if (!r.hasMinion) this.view = "player";
     });
   }
 
@@ -60,20 +65,30 @@ class CalcsData {
     this.key = key;
     const seq = ++this.seq;
     const actor = this.actor;
+    const both = this.view === "both";
     const current = game.current;
-    Promise.all([engine.calcMode(), engine.calcSkill(), engine.calcSections(actor), engine.calcEffects(actor)])
-      .then(async ([mode, skill, calc, status]) => {
+    Promise.all([
+      engine.calcMode(),
+      engine.calcSkill(),
+      engine.calcSections(actor),
+      engine.calcEffects(actor),
+      both ? engine.calcSections("minion").catch(() => null) : null,
+      both ? engine.calcEffects("minion").catch(() => null) : null,
+    ])
+      .then(async ([mode, skill, calc, status, minionCalc, minionStatus]) => {
         if (seq !== this.seq) return;
         this.mode = mode.mode;
         this.modes = mode.modes;
         this.skill = skill;
-        if (!skill.hasMinion) this.actor = "player";
+        if (!skill.hasMinion) this.view = "player";
         this.sections = calc.sections;
         this.effects = status.effects;
+        this.minion = { sections: minionCalc?.sections ?? [], effects: minionStatus?.effects ?? [] };
         this.effectArt = {};
         this.loaded = true;
         this.register(calc.sections);
-        const art = await statusEffectArtUrls(current, [...status.effects.map((effect) => effect.artName), ...CHARGE_ART]);
+        const artNames = [...status.effects, ...this.minion.effects].map((effect) => effect.artName);
+        const art = await statusEffectArtUrls(current, [...artNames, ...CHARGE_ART]);
         if (seq === this.seq) this.effectArt = art;
       })
       .catch(() => {

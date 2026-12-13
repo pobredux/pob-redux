@@ -16,7 +16,7 @@
   import CalcBreakdownWindows from "$lib/components/CalcBreakdownWindows.svelte";
   import { calcLabel } from "$lib/pob-labels";
   import { m } from "$lib/paraglide/messages";
-  import { calcsData as data } from "$lib/calcs/data.svelte";
+  import { calcsData as data, type CalcActor } from "$lib/calcs/data.svelte";
   import { provideCalcsUi } from "$lib/calcs/ui.svelte";
   import { cardHeaderExtra, matcher, sectionHasContent, sectionIsRelevant } from "$lib/calcs/format";
   import CalcsToolbar from "$lib/calcs/CalcsToolbar.svelte";
@@ -88,8 +88,8 @@
     });
   }
 
-  const sectionBands = $derived.by(() => {
-    const visible = data.sections.filter((section) => sectionHasContent(section) && (!needle || section.subSections.some((sub) => match.subHit(section, sub))));
+  function bandsOf(sections: CalcSection[]) {
+    const visible = sections.filter((section) => sectionHasContent(section) && (!needle || section.subSections.some((sub) => match.subHit(section, sub))));
     const offence = visible.filter((section) => section.group === 1 && section.id !== "DamageTaken");
     const defence = visible.filter((section) => section.group === 3 || section.id === "DamageTaken" || DEFENCE_RESOURCE_IDS.has(section.id));
     const assigned = new Set([...offence, ...defence]);
@@ -106,19 +106,27 @@
     ]
       .map((band) => ({ ...band, sections: calcsOrder[band.id].sort(band.sections, (s) => s.id) }))
       .filter((band) => band.sections.length > 0);
-  });
+  }
+  const sectionBands = $derived(bandsOf(data.sections));
+  const minionBands = $derived(data.view === "both" ? bandsOf(data.minion.sections) : []);
+  const columns = $derived([
+    { actor: "player" as const, label: m.calcs_player(), effects: data.effects, bands: sectionBands },
+    { actor: "minion" as const, label: m.calcs_minion(), effects: data.minion.effects, bands: minionBands },
+  ]);
+  type Band = (typeof sectionBands)[number];
 
   let cardsEl = $state<HTMLDivElement>();
   const gridEls = $state<Record<string, HTMLDivElement | undefined>>({});
   let sorting = $state<string | null>(null);
-  const shownIds = (band: string) => sectionBands.find((b) => b.id === band)?.sections.map((s) => s.id) ?? [];
+  const bandsFor = (actor: CalcActor) => (data.view === "both" && actor === "minion" ? minionBands : sectionBands);
+  const shownIds = (actor: CalcActor, band: string) => bandsFor(actor).find((b) => b.id === band)?.sections.map((s) => s.id) ?? [];
 
-  function startSort(e: PointerEvent, band: string, id: string) {
+  function startSort(e: PointerEvent, actor: CalcActor, band: string, id: string) {
     sortDrag(e, {
       id,
-      zones: () => [{ column: band, el: gridEls[band], grid: true }],
+      zones: () => [{ column: band, el: gridEls[`${actor}:${band}`], grid: true }],
       scroller: () => cardsEl,
-      move: (_column, index) => calcsOrder[band].move(id, shownIds(band), index),
+      move: (_column, index) => calcsOrder[band].move(id, shownIds(actor, band), index),
       onstart: () => {
         sorting = id;
         ui.leave();
@@ -130,15 +138,15 @@
     });
   }
 
-  async function nudgeSection(e: KeyboardEvent, band: string, id: string) {
+  async function nudgeSection(e: KeyboardEvent, actor: CalcActor, band: string, id: string) {
     if (!e.altKey || !e.key.startsWith("Arrow")) return;
     e.preventDefault();
-    const shown = shownIds(band);
+    const shown = shownIds(actor, band);
     const step = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1;
     if (!calcsOrder[band].move(id, shown, shown.indexOf(id) + step)) return;
     calcsOrder[band].save();
     await tick();
-    gridEls[band]?.querySelector<HTMLElement>(`[data-sort="${id}"] > .cardhead`)?.focus();
+    gridEls[`${actor}:${band}`]?.querySelector<HTMLElement>(`[data-sort="${id}"] > .cardhead`)?.focus();
   }
 
   // Measure cards because the desktop webview lacks CSS masonry rows.
@@ -191,15 +199,14 @@
   </CalcsToolbar>
 
   <div class="body">
-    <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
-      <CalcEffects />
-      {#each sectionBands as band (band.id)}
+    {#snippet bandList(bands: Band[], actor: CalcActor)}
+      {#each bands as band (band.id)}
         <div class="sectionband">
           <div class="section-title">
             <span>{band.label}</span>
             {#if calcsOrder[band.id].changed}<button class="reset" onclick={() => calcsOrder[band.id].reset()}>{m.common_reset_order()}</button>{/if}
           </div>
-          <div class="sectiongrid" bind:this={gridEls[band.id]}>
+          <div class="sectiongrid" bind:this={gridEls[`${actor}:${band.id}`]}>
             {#each band.sections as sec (sec.id)}
               {@const table = sec.subSections.some((s) => s.rows.some((r) => r.cells.length >= 4))}
               {@const head = sec.subSections[0]!}
@@ -211,19 +218,35 @@
                   {open}
                   sortable
                   onclick={() => toggleSection(sec)}
-                  onpointerdown={(e) => startSort(e, band.id, sec.id)}
-                  onkeydown={(e) => nudgeSection(e, band.id, sec.id)}
+                  onpointerdown={(e) => startSort(e, actor, band.id, sec.id)}
+                  onkeydown={(e) => nudgeSection(e, actor, band.id, sec.id)}
                   extra={headerExtra && (!open || sec.id !== "HitDamage") ? extraText : undefined}
                 >
                   {#snippet name()}<PobText text={calcLabel(head.label)} />{/snippet}
                 </CardHead>
-                {#if open}<CalcCardBody {sec} {needle} />{/if}
+                {#if open}<CalcCardBody {sec} {needle} {actor} />{/if}
               </section>
             {/each}
           </div>
         </div>
       {/each}
-      {#if needle && sectionBands.length === 0}
+    {/snippet}
+    <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
+      {#if data.view === "both"}
+        <div class="pair">
+          {#each columns as col (col.actor)}
+            <section class="col" aria-label={col.label}>
+              <h2 class="colhead">{col.label}</h2>
+              <CalcEffects effects={col.effects} />
+              {@render bandList(col.bands, col.actor)}
+            </section>
+          {/each}
+        </div>
+      {:else}
+        <CalcEffects />
+        {@render bandList(sectionBands, data.actor)}
+      {/if}
+      {#if needle && sectionBands.length === 0 && minionBands.length === 0}
         <p class="dim small nomatch">{m.calcs_no_match()}</p>
       {/if}
     </div>
@@ -252,6 +275,36 @@
     flex-direction: column;
     gap: 14px;
     padding: 14px;
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+  @container (width < 900px) {
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .col {
+    min-width: 0;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .colhead {
+    position: sticky;
+    top: -14px;
+    z-index: 5;
+    margin: -14px 0 0;
+    padding: 14px 0 6px;
+    border-bottom: 1px solid var(--line-1);
+    background: var(--bg-0);
+    color: var(--fg-0);
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
   .sectiongrid {
     position: relative;

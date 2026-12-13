@@ -6,7 +6,7 @@
   import { sideHint } from "$lib/side-hint";
   import { calcLabel } from "$lib/pob-labels";
   import { m } from "$lib/paraglide/messages";
-  import { calcsData as data } from "./data.svelte";
+  import { calcsData as data, type CalcActor } from "./data.svelte";
   import { calcsUi } from "./ui.svelte";
   import CalcEffectChip from "./CalcEffectChip.svelte";
   import {
@@ -26,7 +26,7 @@
     subsectionHasContent,
   } from "./format";
 
-  let { sec, needle = "" }: { sec: CalcSection; needle?: string } = $props();
+  let { sec, needle = "", actor }: { sec: CalcSection; needle?: string; actor?: CalcActor } = $props();
 
   const ui = calcsUi();
   const match = $derived(matcher(needle));
@@ -44,16 +44,16 @@
         {#each sub.rows.filter((row) => isHitDamageHero(sec, row) && match.rowShown(sec, sub, row)) as row (row.index)}
           {@const cell = row.cells[0]}
           {#if cell}
-            {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index)}
+            {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index, actor)}
             <button
               class="stat-hero"
               class:link={cell.hasBreakdown}
               class:pinned
               aria-pressed={pinned}
               disabled={!cell.hasBreakdown}
-              onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(calcLabel(row.label ?? "")), false)}
+              onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(calcLabel(row.label ?? "")), false, actor)}
               onmouseleave={() => ui.leave()}
-              onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(calcLabel(row.label ?? "")), true)}
+              onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(calcLabel(row.label ?? "")), true, actor)}
             >
               {#if pinned}<span class="pinmark hero-pin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}
               <span class="stat-hero-label"><PobText text={calcLabel(row.label ?? "")} /></span>
@@ -67,16 +67,16 @@
   {#if damageHeroes.length > 0}
     <div class="damage-heroes">
       {#each damageHeroes as hero (hero.key)}
-        {@const pinned = ui.pinned(sec, hero.sub, hero.row, hero.col)}
+        {@const pinned = ui.pinned(sec, hero.sub, hero.row, hero.col, actor)}
         <button
           class="stat-hero"
           class:link={hero.hasBreakdown}
           class:pinned
           aria-pressed={pinned}
           disabled={!hero.hasBreakdown}
-          onmouseenter={(e) => hero.hasBreakdown && ui.show(e.currentTarget, sec, hero.sub, hero.row, hero.col, stripPobText(hero.label), false)}
+          onmouseenter={(e) => hero.hasBreakdown && ui.show(e.currentTarget, sec, hero.sub, hero.row, hero.col, stripPobText(hero.label), false, actor)}
           onmouseleave={() => ui.leave()}
-          onclick={(e) => ui.show(e.currentTarget, sec, hero.sub, hero.row, hero.col, stripPobText(hero.label), true)}
+          onclick={(e) => ui.show(e.currentTarget, sec, hero.sub, hero.row, hero.col, stripPobText(hero.label), true, actor)}
         >
           {#if pinned}<span class="pinmark hero-pin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}
           <span class="stat-hero-label"><PobText text={hero.label} /></span>
@@ -104,7 +104,7 @@
               <span class="rlabel">{#if row.label}<PobText text={calcRowLabel(sec, row.label)} />{/if}</span>
               {#each row.cells as cell, i (cell.index)}
                 {@const span = cols > 1 && i === row.cells.length - 1 && row.cells.length < cols}
-                {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index)}
+                {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index, actor)}
                 <button
                   class="cell num"
                   class:link={cell.hasBreakdown}
@@ -114,9 +114,9 @@
                   disabled={!cell.hasBreakdown}
                   title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}
                   style:grid-column={span ? `${i + 2} / -1` : null}
-                  onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false)}
+                  onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), false, actor)}
                   onmouseleave={() => ui.leave()}
-                  onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true)}
+                  onclick={(e) => ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(`${calcLabel(sub.label)}: ${calcLabel(row.label ?? "")}`), true, actor)}
                 >
                   <span class="ct">
                     {#if cell.text}
