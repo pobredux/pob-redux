@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sat, 12 Dec 2026 16:39:54 -0800
+Subject: [PATCH] Add a skill's own attack speed final to the gem's attack
+ speed multiplier (upstream PR #2772)
+
+The game feeds a gem level's attack speed multiplier into active_skill_attack_speed_+%_final, so a skill's own value of that stat adds to it instead of multiplying. Blade of Night's Ambushing set (-20 and +40) gives 20% more attack speed, as in game, instead of 0.8 times 1.4. From PathOfBuilding-PoE2 PR #2772 (commit 2828c788c), without its spec.
+---
+ src/Data/SkillStatMap.lua   | 2 +-
+ src/Modules/CalcOffence.lua | 6 ++++--
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 838f704cf..072400b45 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2191,7 +2191,7 @@ return function(mod, flag, skill)
+ 	mod("Speed", "INC", nil, ModFlag.Attack),
+ },
+ ["active_skill_attack_speed_+%_final"] = {
+-	mod("Speed", "MORE", nil, ModFlag.Attack),
++	skill("attackSpeedFinal", nil),
+ },
+ ["base_attack_speed_+%_per_frenzy_charge"] = {
+ 	mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "Multiplier", var = "FrenzyCharge" }),
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 4a7c2d1a6..131fa39ec 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3025,8 +3025,10 @@ function calcs.offence(env, actor, activeSkill)
+ 		else
+ 			local baseTime
+ 			if isAttack then
+-				if skillData.attackSpeedMultiplier and source.AttackRate then
+-					source.AttackRate = source.AttackRate * (1 + skillData.attackSpeedMultiplier / 100)
++				-- The game feeds the gem's attack speed multiplier into active_skill_attack_speed_+%_final, so the two add
++				local attackSpeedMultiplier = (skillData.attackSpeedMultiplier or 0) + (skillData.attackSpeedFinal or 0)
++				if attackSpeedMultiplier ~= 0 and source.AttackRate then
++					source.AttackRate = source.AttackRate * (1 + attackSpeedMultiplier / 100)
+ 				end
+ 				if skillData.castTimeOverridesAttackTime then
+ 					-- Skill is overriding weapon attack speed
+-- 
+2.56.1.windows.1
+

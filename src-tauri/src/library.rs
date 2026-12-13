@@ -16,7 +16,7 @@ pub(crate) const TOPICS: &[Topic] = &[
     topic!("app", "Using this app: where each tab, setting and shortcut is", "app.md"),
     topic!("progression-and-points", "Levels, the passive point budget, quest rewards, spirit", "poe2/00-progression-and-points.md"),
     topic!("defences", "Armour, evasion, energy shield, block, resistances, the damage calculation order", "poe2/01-defences.md"),
-    topic!("damage", "Damage types, conversion, crit, accuracy, penetration, skill speed", "poe2/02-damage.md"),
+    topic!("damage", "Damage types, conversion, crit, accuracy, penetration, skill speed, why PoB DPS differs from the in-game skill panel", "poe2/02-damage.md"),
     topic!("ailments", "Ignite, shock, freeze, chill, bleed, poison, stun, electrocute", "poe2/03-ailments.md"),
     topic!("skills-and-gems", "Gem tier to character level, support rules, meta gems, spirit costs", "poe2/04-skills-and-gems.md"),
     topic!("sustain-and-utility", "Leech, regeneration, recoup, flasks, charms, curses, marks", "poe2/05-sustain-and-utility.md"),

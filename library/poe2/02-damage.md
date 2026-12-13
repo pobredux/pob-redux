@@ -253,6 +253,33 @@ It also cuts the other way: a utility support that adds area of effect can beat 
 raw damage support when the extra overlaps let a skill hit a single target more
 than once.
 
+## PoB's DPS and the in-game skill panel
+
+PoB measures damage against the enemy in Config. PoE2 PoB's default is a
+pinnacle boss: level 82, 50% elemental resistance and about 8,000 armour and
+1,200 evasion. The in-game skill panel shows damage before any enemy defence.
+A campaign character can show a quarter of its panel DPS in PoB for this reason,
+mostly from the boss's armour against small hits.
+
+To compare a skill with the panel:
+
+1. `set_config` `enemyIsBoss` to `None`, and `enemyArmour`, `enemyEvasion` and
+   the four `enemy...Resist` options to 0.
+2. Compare the average hit, each hand's damage ranges and the attacks per
+   second. They match the panel.
+3. A skill whose weapons "Hit separately" while dual wielding (Viper Strike,
+   Blade of Night's Ambushing, many mace skills) makes two hits per use. PoB
+   counts both, so its DPS is twice the panel's DPS, which counts one.
+
+The character sheet shows resistances after the current act's penalty. PoB
+defaults to the endgame penalty (-60%), so a campaign character shows lower
+resistances until `resistancePenalty` is set to its act. PoB also measures
+evade chance against the boss's accuracy, not a monster of the character's
+level.
+
+Checked on 2026-12-13 against a level 17 Shadow's skill panels and character
+sheet on patch 1.0.0.3.3.
+
 ## Sources
 
 Mobalytics guides, read and condensed: damage-types, damage-conversion,
