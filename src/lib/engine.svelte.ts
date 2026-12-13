@@ -944,10 +944,21 @@ export interface NotCounted {
   nodes: { id: number; name: string | null; lines: string[] }[];
 }
 
+export interface SidebarEnemy {
+  boss: string;
+  level: number;
+  penalty: number;
+  bosses: { val: string; label: string }[];
+  penalties: { val: number; label: string }[];
+  /** Set when the character's level falls in the campaign; `offer` while both settings are still PoB's endgame defaults. */
+  campaign: { act: number; penalty: number; offer: boolean } | null;
+}
+
 export interface Sidebar {
   rows: SidebarRow[];
   warnings: string[];
   notCounted?: NotCounted;
+  enemy?: SidebarEnemy;
   rev: number;
 }
 
@@ -2460,6 +2471,7 @@ export const engine = {
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),
   getBuild: () => call<BuildInfo>("get_build"),
   getSidebar: () => call<Sidebar>("get_sidebar"),
+  setEnemy: (p: { boss?: string; penalty?: number }) => call<SidebarEnemy>("set_enemy", p),
   sidebarBreakdown: (rowIndex: number) => call<{ sections: BreakdownSection[]; rev: number }>("sidebar_breakdown", { rowIndex }),
   statBreakdown: (stat: string, actor?: "player" | "minion") => call<{ sections: BreakdownSection[]; rev: number }>("stat_breakdown", { stat, actor }),
   calcSections: (actor?: "player" | "minion") => call<{ sections: CalcSection[]; rev: number }>("calc_sections", { actor }),

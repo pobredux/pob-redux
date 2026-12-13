@@ -1156,6 +1156,91 @@ M.overview_stat_catalog = function()
 	return { stats = out }
 end
 
+M._enemy = {
+	option = function(var)
+		for _, o in ipairs(M.list_config_options().options) do
+			if o.var == var then return o end
+		end
+	end,
+	campaign = function(level)
+		local self = M._enemy
+		if not self.acts then
+			local starts, last = {}, 0
+			for id, a in pairs(data.worldAreas or {}) do
+				-- Story areas only: PoE2 names them G<act>_, PoE1 <part>_<act>_; a town carries its act's last level.
+				if (id:match("^G%d+_") or id:match("^%d+_%d+_")) and not id:find("town", 1, true) and a.act and a.act <= 10 and (a.level or 0) > 1 then
+					starts[a.act] = math.min(starts[a.act] or a.level, a.level)
+					last = math.max(last, a.level)
+				end
+			end
+			self.acts = { starts = starts, last = last }
+		end
+		if not level or level > self.acts.last then return nil end
+		local act = 1
+		for n, start in pairs(self.acts.starts) do
+			if start <= level and n > act then act = n end
+		end
+		return { act = act, penalty = IS_POE2 and (1 - act) * 10 or (act <= 5 and 0 or -30) }
+	end,
+	sync = function(var)
+		local configTab = build.configTab
+		local control = configTab.varControls and configTab.varControls[var]
+		if control and control._className == "DropDownControl" then
+			control:SelByValue(configTab.configSets[configTab.activeConfigSetId].input[var] or configTab:GetDefaultState(var), "val")
+		end
+	end,
+	summary = function()
+		local self = M._enemy
+		local configTab = build.configTab
+		local input = configTab.configSets[configTab.activeConfigSetId].input
+		local function choices(o)
+			local out = array({})
+			for _, e in ipairs(o and o.list or {}) do out[#out + 1] = { val = e.val, label = e.label } end
+			return out
+		end
+		local bossOpt, penaltyOpt = self.option("enemyIsBoss"), self.option("resistancePenalty")
+		local bossDefault = bossOpt and bossOpt.defaultState ~= null and bossOpt.defaultState or "None"
+		local penaltyDefault = penaltyOpt and tonumber(penaltyOpt.defaultState) or -60
+		local boss = input.enemyIsBoss or bossDefault
+		local penalty = tonumber(input.resistancePenalty) or penaltyDefault
+		local camp = self.campaign(build.characterLevel)
+		-- PoB writes list defaults into input on load, so "untouched" can only mean "still at the defaults".
+		local offer = camp and boss == bossDefault and penalty == penaltyDefault and (boss ~= "None" or penalty ~= camp.penalty) or false
+		return {
+			boss = boss,
+			level = configTab.enemyLevel or build.characterLevel,
+			penalty = penalty,
+			bosses = choices(bossOpt),
+			penalties = choices(penaltyOpt),
+			campaign = camp and { act = camp.act, penalty = camp.penalty, offer = offer } or null,
+		}
+	end,
+}
+
+-- Sets "Is the enemy a Boss?" and the resistance penalty together, so a campaign character recalculates once.
+M.set_enemy = function(p)
+	ensureBuild()
+	p = p or {}
+	local configTab = build.configTab
+	local input = configTab.configSets[configTab.activeConfigSetId].input
+	for var, value in pairs({ enemyIsBoss = p.boss, resistancePenalty = p.penalty }) do
+		if value ~= nil then
+			local o = M._enemy.option(var)
+			local match
+			for _, e in ipairs(o and o.list or {}) do
+				if tostring(e.val) == tostring(value) then match = e break end
+			end
+			if not match then error(string.format("%s has no choice %s", var, tostring(value)), 0) end
+			input[var] = match.val ~= null and match.val or nil
+			M._enemy.sync(var)
+		end
+	end
+	configTab:BuildModList()
+	configTab.modFlag = true
+	refresh()
+	return M._enemy.summary()
+end
+
 -- The sidebar exactly as PoB renders it: rows carry PoB colour escapes
 -- (^7, ^xRRGGBB) which the UI parses. `h` is PoB's row height (6 = spacer).
 -- Rows with `hasBreakdown` accept `sidebar_breakdown { rowIndex }`.
@@ -1175,7 +1260,7 @@ M.get_sidebar = function()
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
-	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), rev = build.outputRevision }
+	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = build.outputRevision }
 end
 
 M.build_warnings = function()
@@ -11189,6 +11274,8 @@ M.set_config = function(p)
 		end
 	end
 	input[p.var] = value
+	-- Boss skill presets read the enemyIsBoss dropdown's selection, not the input.
+	M._enemy.sync(p.var)
 	if p.var == "pantheonMajorGod" or p.var == "pantheonMinorGod" then
 		build[p.var] = value or "None"
 	end
@@ -16581,7 +16668,16 @@ M.sanity_check = function()
 	end
 
 	local input = build.configTab and build.configTab.input or {}
-	local campaignPenaltyMismatch = not IS_POE2 and s.characterLevel < 40 and (tonumber(input.resistancePenalty) or -60) == -60
+	local camp = M._enemy.campaign(s.characterLevel)
+	local campaignPenaltyMismatch = (IS_POE2 and camp ~= nil or not IS_POE2 and s.characterLevel < 40) and (tonumber(input.resistancePenalty) or -60) == -60
+	if camp then
+		local enemy = M._enemy.summary()
+		if enemy.boss == "Pinnacle" or enemy.boss == "Uber" then
+			add("enemy.campaign", "low", "enemy",
+				string.format("damage is measured against a level %d pinnacle boss, but a level %d character is likely in Act %d", enemy.level, s.characterLevel, camp.act),
+				"PoB's default enemy is an endgame boss with high resistances, armour and evasion, so campaign DPS looks far below the in-game skill panel. Pick a normal monster with the enemy picker under the main skill in the sidebar, or set \"Is the enemy a Boss?\" on the Config tab.")
+		end
+	end
 	local uncapped, dotOnlyLow = {}, {}
 	local worstGap, minHitKeep, anyLowerCap = 0, 100, false
 	for _, r in ipairs({
@@ -16621,7 +16717,9 @@ M.sanity_check = function()
 				and "Your fire resistance also raises cold and lightning resistance. Stack fire resistance on gear or a Ruby Flask to cap all three."
 				or "The campaign leaves -60% after Act 10. Resistance suffixes on rings, amulet, belt, boots, gloves and helmet close it; a Purity aura or a resistance flask covers a gap.")
 		if campaignPenaltyMismatch then
-			fix = fix .. " Note: PoB defaults to the Act 10 -60% penalty; lower it on the Config tab if still in the campaign."
+			fix = fix .. (IS_POE2 and camp
+				and string.format(" Note: PoB defaults to the endgame -60%% penalty. At level %d the character is likely in Act %d (%d%%); set it with the enemy picker in the sidebar or on the Config tab.", s.characterLevel, camp.act, camp.penalty)
+				or " Note: PoB defaults to the Act 10 -60% penalty; lower it on the Config tab if still in the campaign.")
 		end
 		local msg = anyLowerCap
 			and string.format("below cap: %s", table.concat(uncapped, ", "))

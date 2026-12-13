@@ -8,6 +8,7 @@
   import PobText from "./PobText.svelte";
   import MoreMenu, { type MenuItem } from "./MoreMenu.svelte";
   import SkillSwitcher from "./SkillSwitcher.svelte";
+  import EnemyPicker from "./EnemyPicker.svelte";
   import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -236,6 +237,7 @@
     </section>
     <div class="charwrap">
       <SkillSwitcher />
+      <EnemyPicker />
     </div>
 
     <div class="stats scroll-hint" {@attach scrollHint} class:busy={build.busy > 0} class:sorting={sorting !== null} bind:this={statsEl}>

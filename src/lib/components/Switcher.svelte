@@ -11,6 +11,7 @@
     dim?: boolean;
     title?: string;
     action?: boolean;
+    plain?: boolean;
     onpick: () => void;
   }
 
@@ -24,17 +25,18 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { tick } from "svelte";
-  import Icon from "./Icon.svelte";
+  import Icon, { type IconName } from "./Icon.svelte";
 
   let {
     title,
     detail,
     art,
+    icon,
     label,
     sections,
     disabled = false,
     onactivate,
-  }: { title: string; detail: string; art?: string; label: string; sections: SwitcherSection[]; disabled?: boolean; onactivate?: () => void } = $props();
+  }: { title: string; detail: string; art?: string; icon?: IconName; label: string; sections: SwitcherSection[]; disabled?: boolean; onactivate?: () => void } = $props();
 
   const initials = (name: string) =>
     name
@@ -116,7 +118,11 @@
     show();
   }}
 >
-  {@render tile(art, title, 34)}
+  {#if icon}
+    <span class="tile icontile" style:width="34px" style:height="34px"><Icon name={icon} size={18} /></span>
+  {:else}
+    {@render tile(art, title, 34)}
+  {/if}
   <span class="txt">
     <span class="t1">{title}</span>
     <span class="t2">{detail}</span>
@@ -151,7 +157,7 @@
         >
           {#if option.action}
             <span class="tile plus"><Icon name="plus" size={12} /></span>
-          {:else}
+          {:else if !option.plain}
             {@render tile(option.art, option.label, 24, option.number)}
           {/if}
           <span class="ml">{option.label}</span>
@@ -221,6 +227,9 @@
   .plus {
     color: var(--fg-2);
     background: transparent;
+  }
+  .icontile {
+    color: var(--fg-2);
   }
   .txt {
     flex: 1;
