@@ -2007,6 +2007,20 @@ M.get_tree_state = function()
 			}
 		end
 	end
+	local coins = array({})
+	for _, slot in ipairs(build.itemsTab.orderedSlots or {}) do
+		if slot.slotName:match("^Prospero's Coin %d+$") then
+			local ok, shown = pcall(slot.shown)
+			local item = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId] or nil
+			coins[#coins + 1] = {
+				slot = slot.slotName,
+				shown = ok and shown and true or false,
+				itemId = item and item.id or 0,
+				name = item and item.name or null,
+				rarity = item and opt(item.rarity) or null,
+			}
+		end
+	end
 	-- Cluster jewel subgraphs (PoE1): nodes PoB generates from the socketed
 	-- jewel, absent from tree.json. Their ids start at 65536.
 	local dynamic = array({})
@@ -2122,6 +2136,7 @@ M.get_tree_state = function()
 		overrides = overrides,
 		variantHidden = variantHidden,
 		sockets = sockets,
+		coins = coins,
 		dynamicNodes = dynamic,
 		dynamicGroups = dynamicGroups,
 		rev = build.outputRevision,

@@ -138,7 +138,7 @@
   {/if}
   <div class="tip-foot num">
     {@render foot?.()}
-    <span class="dim">#{node.id}</span>
+    {#if node.id > 0}<span class="dim">#{node.id}</span>{/if}
   </div>
 </div>
 

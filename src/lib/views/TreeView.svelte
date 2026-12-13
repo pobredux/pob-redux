@@ -2,7 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
+  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type ItemInfo, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
@@ -35,6 +35,8 @@
   import { attrKeyToken, attributeFor, type Attribute } from "$lib/tree/attr-keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
   import { m } from "$lib/paraglide/messages";
+  import { goTo } from "$lib/state/tabs.svelte";
+  import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
 
   let timelessOpen = $state(false);
@@ -195,6 +197,17 @@
   let heldAttr: 1 | 2 | 3 | null = null;
   const attrCap = (a: Attribute) => (ui.treeAttrKeys[a].find((k) => k) ?? "").toUpperCase();
   let masteryMenu = $state<{ id: number; name: string; x: number; y: number; effects: MasteryEffect[]; selected: number | null } | null>(null);
+  let coinMenu = $state<{ slot: string; x: number; y: number; items: ItemInfo[]; current: number } | null>(null);
+  async function openCoinMenu(slot: string, x: number, y: number) {
+    const r = await engine.getItems().catch(() => null);
+    coinMenu = { slot, x, y, items: (r?.items ?? []).filter((i) => i.compatibleSlots.includes(slot)), current: coinSlots.get(slot)?.itemId ?? 0 };
+  }
+  async function pickCoin(itemId: number) {
+    if (!coinMenu) return;
+    const slot = coinMenu.slot;
+    coinMenu = null;
+    await build.run(() => engine.equipItem(slot, itemId));
+  }
   let optionMenu = $state<{ id: number; name: string; x: number; y: number; options: NodeOption[]; selected: number | null } | null>(null);
   // PoE1 tattoos replace a node's modifier; reached by right-clicking the node.
   let tattooMenu = $state<{ id: number; x: number; y: number; info: NodeTattoos } | null>(null);
@@ -257,7 +270,17 @@
   const wsMode = $derived<WeaponSetMode>(game.isPoe2 ? ui.treeWeaponSet : 0);
   const wsMax = $derived(build.info?.points.weaponSetMax ?? 0);
   const overrides = $derived(build.tree?.overrides ?? {});
-  const sockets = $derived(new Map((build.tree?.sockets ?? []).map((s) => [s.nodeId, s])));
+  const coinNodes = $derived(model ? [...model.nodes.values()].filter((n) => n.coin && !n.hidden) : []);
+  const coinSlots = $derived(new Map((build.tree?.coins ?? []).map((c) => [c.slot, c])));
+  const coinLit = $derived(new Set(coinNodes.filter((n) => coinSlots.get(n.coin!.slot)?.shown).map((n) => n.id)));
+  const sockets = $derived.by(() => {
+    const out = new Map<number, SocketedJewel>((build.tree?.sockets ?? []).map((s) => [s.nodeId, s]));
+    for (const n of coinNodes) {
+      const c = coinSlots.get(n.coin!.slot);
+      if (c?.shown && c.itemId) out.set(n.id, { nodeId: n.id, itemId: c.itemId, name: c.name ?? "", title: null, baseName: n.coin!.art, rarity: c.rarity, radiusIndex: null, radiusLabel: null, conqueror: null, radiusKeystones: null });
+    }
+    return out;
+  });
 
   // spec compare overlay (green = allocate to match, red = remove to match)
   let compareIdx = $state(0);
@@ -323,7 +346,7 @@
   }
 
   function nodeState(n: TNode, S: Scene): "alloc" | "path" | "unalloc" {
-    if (S.alloc.has(n.id) || S.granted.has(n.id) || S.hover?.id === n.id) return "alloc";
+    if (S.alloc.has(n.id) || S.granted.has(n.id) || S.coinLit.has(n.id) || S.hover?.id === n.id) return "alloc";
     if (S.path.has(n.id)) return "path";
     return "unalloc";
   }
@@ -600,6 +623,7 @@
     ov: typeof overrides;
     ovAny: boolean;
     sockets: typeof sockets;
+    coinLit: Set<number>;
     asc: string | null;
     ascNodes: string | null;
     cls: string | null;
@@ -634,6 +658,7 @@
       ov: ovPlain.copy,
       ovAny: ovPlain.any,
       sockets,
+      coinLit,
       asc: currentAsc,
       ascNodes: currentAscNodes,
       cls: currentClass,
@@ -650,7 +675,7 @@
   const UNALLOC_ALPHA: Record<TreeUnalloc, number> = { show: 1, fade: 0.25, hide: 0 };
   const UNALLOC_LABEL: Record<TreeUnalloc, () => string> = { show: m.tree_unalloc_show, fade: m.tree_unalloc_fade, hide: m.tree_unalloc_hide };
   function kept(id: number, S: Scene): boolean {
-    return S.alloc.has(id) || S.granted.has(id) || (S.cmp?.has(id) ?? false);
+    return S.alloc.has(id) || S.granted.has(id) || S.coinLit.has(id) || (S.cmp?.has(id) ?? false);
   }
   function keptGroups(M: TreeModel, S: Scene): Set<number> {
     const out = new Set<number>();
@@ -722,7 +747,7 @@
   // Blitting tiles magnified past this looks soft, so they are redrawn.
   const ZOOM_BAND = 1.7;
   function layerKey(S: Scene): unknown[] {
-    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.asc, S.cls, S.cmp, S.heat, S.unalloc];
+    return [dpr, model, S.alloc, S.granted, S.ws, S.mode, overrides, S.sockets, S.coinLit, S.asc, S.cls, S.cmp, S.heat, S.unalloc];
   }
   // Zooming back by the same steps lands a rounding error away from the scale the old tiles were drawn at.
   function snapScale(s: number): number {
@@ -1221,7 +1246,7 @@
       const keep = kept(n.id, S);
       if (!keep && S.unalloc === 0) continue;
       const fade = keep ? 1 : S.unalloc;
-      const lit = S.alloc.has(n.id) || S.granted.has(n.id);
+      const lit = S.alloc.has(n.id) || S.granted.has(n.id) || S.coinLit.has(n.id);
       const st = nodeState(n, S);
       const alpha = (n.asc !== null && n.asc !== S.ascNodes ? 0.6 : 1) * (otherSet(n.id, S) ? OTHER_SET_ALPHA : 1) * fade;
       if (n.kind === "socket") {
@@ -1665,7 +1690,7 @@
       const sy = ty(n.y);
       const isAlloc = S.alloc.has(n.id);
       const isGranted = S.granted.has(n.id);
-      const lit = isAlloc || isGranted;
+      const lit = isAlloc || isGranted || S.coinLit.has(n.id);
       const st = nodeState(n, S);
       const onPath = S.path.has(n.id);
       const dimAsc = n.asc !== null && n.asc !== S.ascNodes;
@@ -2026,7 +2051,7 @@
       for (const c of centers) rings.push({ x: c.x, y: c.y, rad: radius, art: parts && { id: `${nodeId}:${c.x}:${c.y}`, parts }, color: "#e6e6ea", alpha: 0.25, width: 1 });
     }
     // Hovered socket: the socketed jewel's radius, or every radius when empty.
-    if (S.hover?.kind === "socket") {
+    if (S.hover?.kind === "socket" && !S.hover.coin) {
       const socketed = S.sockets.get(S.hover.id);
       const own = socketed?.radiusIndex ? S.radii[socketed.radiusIndex - 1] : null;
       if (own) {
@@ -2244,6 +2269,7 @@
     attrMenu = null;
     masteryMenu = null;
     optionMenu = null;
+    coinMenu = null;
     tattooMenu = null;
     if (e.button !== 0 && e.button !== 1 && e.button !== 2) return;
     canvas!.setPointerCapture(e.pointerId);
@@ -2336,7 +2362,7 @@
           .catch(() => {});
       }
     }
-    if (n) {
+    if (n && !n.coin) {
       hoverTimer = window.setTimeout(async () => {
         try {
           const r = await engine.nodeHover(n.id, wsMode);
@@ -2382,11 +2408,11 @@
     mouse = { x: sx, y: sy };
     if (!index) return;
     const [wx, wy] = toWorld(sx, sy);
-    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => allocated.has(n.id) || granted.has(n.id) || !!compareAlloc?.has(n.id) : undefined));
+    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => allocated.has(n.id) || granted.has(n.id) || coinLit.has(n.id) || !!compareAlloc?.has(n.id) : undefined));
   }
 
   async function extendTrace(n: TNode) {
-    if (!model || allocated.has(n.id)) return;
+    if (!model || allocated.has(n.id) || n.coin) return;
     if (trace.length === 0) {
       try {
         const r = await engine.nodeHover(n.id, wsMode);
@@ -2427,6 +2453,10 @@
     else invalidate();
     if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
+    if (n.coin) {
+      if (coinLit.has(n.id)) await openCoinMenu(n.coin.slot, mouse.x, mouse.y);
+      return;
+    }
     const attribute = heldAttr ?? undefined;
     if (button === 0 && shiftDown && trace.length) {
       const ids = trace;
@@ -3170,6 +3200,22 @@
       </div>
     {/if}
 
+    {#if coinMenu}
+      <div class="menu mastery" style:left={`${Math.min(coinMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(coinMenu.y, h - 40 * (coinMenu.items.length + 3)))}px`}>
+        <div class="label">{slotLabel(coinMenu.slot)}</div>
+        {#each coinMenu.items as it (it.id)}
+          <button class="mi coin" class:on={it.id === coinMenu.current} onclick={() => pickCoin(it.id)}>
+            <span class="rarity" data-rarity={it.rarity ?? ""}>{gameLocale.itemName(it.title ?? it.name, it.rarity)}</span>
+          </button>
+        {:else}
+          <div class="mi dim">{m.tree_coin_none()}</div>
+        {/each}
+        {#if coinMenu.current}<button class="mi" onclick={() => pickCoin(0)}>{m.tree_coin_remove()}</button>{/if}
+        <button class="mi" onclick={() => { coinMenu = null; goTo("items"); }}>{m.tree_coin_items()}</button>
+        <button class="mi dim" onclick={() => (coinMenu = null)}>{m.common_cancel()}</button>
+      </div>
+    {/if}
+
     {#if tattooMenu}
       <div class="menu mastery" style:left={`${Math.min(tattooMenu.x, w - 380)}px`} style:top={`${Math.min(tattooMenu.y, Math.max(h - 320, 10))}px`}>
         <div class="label">
@@ -3228,7 +3274,7 @@
       {/if}
     </DialogPortal>
   
-    {#if hover && !attrMenu && !masteryMenu && !optionMenu}
+    {#if hover && !attrMenu && !masteryMenu && !optionMenu && !coinMenu}
       {@const ov = overrides[String(hover.id)]}
       {@const socketed = hover.kind === "socket" ? sockets.get(hover.id) : undefined}
       {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
@@ -3248,7 +3294,7 @@
         onpeek={(id, el) => peekKeyword(0, id, el)}
         onleave={cancelPeek}
         onpin={pinKeyword}
-        override={ov}
+        override={hover.coin ? { name: slotLabel(hover.coin.slot) } : ov}
         {socketed}
         grant={hoverGrant}
         {notCalc}
@@ -3261,7 +3307,9 @@
         {#snippet foot()}
           {@const node = hover!}
           {@const set = allocated.has(node.id) ? weaponSets.get(node.id) : undefined}
-          {#if set}
+          {#if node.coin}
+            <span>{coinLit.has(node.id) ? m.tree_coin_hint() : m.tree_coin_locked()}</span>
+          {:else if set}
             <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" })}</span>
           {:else if !allocated.has(node.id) && hoverCost != null}
             <span>{m.tree_point_cost({ count: hoverCost })}</span>
@@ -3804,6 +3852,18 @@
   .mi.dim {
     color: var(--fg-3);
     font-size: var(--fs-xs);
+  }
+  .mi.coin.on {
+    background: var(--bg-active);
+  }
+  .mi [data-rarity="UNIQUE"] {
+    color: var(--c-unique);
+  }
+  .mi [data-rarity="RARE"] {
+    color: var(--c-rare);
+  }
+  .mi [data-rarity="MAGIC"] {
+    color: var(--c-magic);
   }
   .modal {
     position: absolute;

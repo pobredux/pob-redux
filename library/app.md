@@ -340,6 +340,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   same option menu as a choose-one node; right-click a taken one to change its choice. Importing a character
   takes the rewards and choices it earned. **Reset** keeps the rewards. A build saved before this takes
   the rewards its Quest Rewards config had on, once; on a 1.0 tree those config options are hidden.
+- Prospero's Coin sockets (PoE2 Assassin): two coin sockets sit under Prospero's Blade, as in the game. They
+  light up once the Blade is allocated. Click one to pick a coin from the build's items, remove the one in it,
+  or go to Items to add one; hovering shows the socketed coin. They are the Items view's Prospero's Coin slots.
 - Attribute keys (as in Path of Building): hold 1 or I (Intelligence), 2 or S (Strength) or 3 or D
   (Dexterity) while clicking or right-clicking an attribute node to allocate it as that attribute, or
   to switch an allocated one. Attribute nodes along the traced path get the held attribute too. The

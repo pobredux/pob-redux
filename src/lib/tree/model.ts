@@ -56,6 +56,8 @@ export interface TNode {
   hidden: boolean;
   /** The three oils (PoE1) or emotions (PoE2) that anoint this notable. */
   recipe: string[] | null;
+  /** A Prospero's Coin socket: the item slot it shows and the art of a coin in it. */
+  coin?: { slot: string; art: string };
 }
 
 export interface Arc {
@@ -476,6 +478,8 @@ export function parseTree(version: string, json: string): TreeModel {
     });
   }
 
+  if (!poe1) addCoinSockets(nodes);
+
   const edges: TEdge[] = [];
   const seen = new Set<string>();
   for (const rn of Object.values(raw.nodes)) {
@@ -576,6 +580,52 @@ export function parseTree(version: string, json: string): TreeModel {
     bounds: { minX: raw.min_x, minY: raw.min_y, maxX: raw.max_x, maxY: raw.max_y },
     ascOnHub: false,
   };
+}
+
+const COIN_ART = "art/textures/interface/2d/2dart/uiimages/ingame/";
+// The game's passive screen draws these sockets itself, so the spacing is measured from it, in tree units.
+const COIN_STEP = { x: 162, y: 160 };
+
+function addCoinSockets(nodes: Map<number, TNode>) {
+  for (const anchor of [...nodes.values()]) {
+    const count = Number(anchor.stats.map((s) => /^You can equip up to (\d+) Prospero's Coins$/.exec(s)?.[1]).find(Boolean) ?? 0);
+    for (let i = 1; i <= count; i++) {
+      const id = -(anchor.id * 10 + i);
+      nodes.set(id, {
+        id,
+        name: `Prospero's Coin ${i}`,
+        stats: [],
+        x: anchor.x + (i - (count + 1) / 2) * COIN_STEP.x,
+        y: anchor.y + COIN_STEP.y,
+        kind: "socket",
+        asc: anchor.asc,
+        classesStart: null,
+        group: anchor.group,
+        orbit: anchor.orbit,
+        icon: "",
+        activeIcon: null,
+        masteryEffects: null,
+        links: [],
+        flavour: null,
+        reminder: null,
+        switchable: false,
+        isAttribute: false,
+        isVariant: false,
+        options: null,
+        overlay: {
+          alloc: `${COIN_ART}assassincoinpassiveskillscreenjewelsocketnormal.dds`,
+          path: `${COIN_ART}assassincoinpassiveskillscreenjewelsocketcanallocate.dds`,
+          unalloc: `${COIN_ART}assassincoinpassiveskillscreenjewelsocketnormal.dds`,
+        },
+        effect: null,
+        size: { base: 76, overlay: 76, effect: 0 },
+        r: 76,
+        hidden: false,
+        recipe: null,
+        coin: { slot: `Prospero's Coin ${i}`, art: `${COIN_ART}socketedshadowprosperoscoin${i}.dds` },
+      });
+    }
+  }
 }
 
 /** An ascendancy's plate, preferring the one under `className` when two share a name. */
