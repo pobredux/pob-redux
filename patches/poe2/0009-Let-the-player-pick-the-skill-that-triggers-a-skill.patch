@@ -1,0 +1,115 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sun, 13 Dec 2026 11:40:31 -0800
+Subject: [PATCH] Let the player pick the skill that triggers a skill
+
+A triggered skill such as Elemental Expression, or a meta gem such as
+Thundergod's Wrath, takes the source that triggers it most often. That is
+often the weapon's default attack, which the player never uses. The trigger
+calculation now records the skills that can trigger it (triggerSources on the
+active skill), and a socket group's triggerSource, a granted effect id, limits
+the source to that skill. A pick that can no longer trigger it, such as a
+removed skill, is ignored. The Skill element saves it as triggerSource.
+---
+ src/Classes/SkillsTab.lua    |  2 ++
+ src/Modules/CalcTriggers.lua | 41 ++++++++++++++++++++++++++++++++++++
+ 2 files changed, 43 insertions(+)
+
+diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
+index 19099f4f5..cbb42090f 100644
+--- a/src/Classes/SkillsTab.lua
++++ b/src/Classes/SkillsTab.lua
+@@ -322,6 +322,7 @@ function SkillsTabClass:LoadSkill(node, skillSetId)
+ 	end
+ 	socketGroup.mainActiveSkill = tonumber(node.attrib.mainActiveSkill) or 1
+ 	socketGroup.mainActiveSkillCalcs = tonumber(node.attrib.mainActiveSkillCalcs) or 1
++	socketGroup.triggerSource = node.attrib.triggerSource
+ 	socketGroup.gemList = { }
+ 	for _, child in ipairs(node) do
+ 		local gemInstance = { }
+@@ -509,6 +510,7 @@ function SkillsTabClass:Save(xml)
+ 				set3 = tostring(socketGroup.set3 ~= false),
+ 				mainActiveSkill = tostring(socketGroup.mainActiveSkill),
+ 				mainActiveSkillCalcs = tostring(socketGroup.mainActiveSkillCalcs),
++				triggerSource = socketGroup.triggerSource,
+ 				removed = entry.removed and "true" or nil,
+ 				removedSource = entry.source,
+ 				removedSlot = entry.slot,
+diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
+index 6533f3821..a2c232f66 100644
+--- a/src/Modules/CalcTriggers.lua
++++ b/src/Modules/CalcTriggers.lua
+@@ -293,6 +293,33 @@ local function isHitSource(env, skill, sourceCond, allowFakeHit, allowTriggered)
+ 	return canHit(skill) and (allowFakeHit or not getSkillFlags(env, skill).fakeHit) and isUseSource(env, skill, sourceCond, allowTriggered)
+ end
+ 
++-- Records which skills can trigger this one, and returns the one picked in its socket group while it still can
++---@param skill ActiveSkill
++---@param candidates ActiveSkill[]
++---@return string?
++local function pickTriggerSource(skill, candidates)
++	local picked = skill.socketGroup and skill.socketGroup.triggerSource
++	local sources, seen, found = { }, { }, nil
++	for _, candidate in ipairs(candidates) do
++		local grantedEffect = candidate.activeEffect.grantedEffect
++		if not seen[grantedEffect.id] then
++			seen[grantedEffect.id] = true
++			t_insert(sources, { id = grantedEffect.id, name = grantedEffect.name })
++		end
++		if grantedEffect.id == picked then
++			found = picked
++		end
++	end
++	skill.triggerSources = sources
++	return found
++end
++
++---@param candidate ActiveSkill
++---@param picked string?
++local function isPickedSource(candidate, picked)
++	return not picked or candidate.activeEffect.grantedEffect.id == picked
++end
++
+ -- Source skill calculations, shared by one calculator override's passes
+ ---@param env Env
+ ---@param skill ActiveSkill
+@@ -325,8 +352,15 @@ end
+ ---@type MetaGemEnergyFunc
+ local function hitEnergy(env, actor, metaData, energyMult, maxEnergy, config, capacity)
+ 	local source, bestEnergy, bestRate, bestTriggerRate, bestBreakdown, bestSourceMult = nil, 0, 0, 0, nil, 1
++	local candidates = { }
+ 	for _, skill in ipairs(env.player.activeSkillList) do
+ 		if isHitSource(env, skill, config.sourceCond, config.allowFakeHit) then
++			t_insert(candidates, skill)
++		end
++	end
++	local picked = pickTriggerSource(actor.mainSkill, candidates)
++	for _, skill in ipairs(candidates) do
++		if isPickedSource(skill, picked) then
+ 			local cachedData = getSourceData(env, skill)
+ 			if cachedData then
+ 				local sourceSkill = cachedData.ActiveSkill
+@@ -729,6 +763,7 @@ local function defaultTriggerHandler(env, actor, config)
+ 	local triggerName = skill.activeEffect.grantedEffect.name
+ 
+ 	local source, sourceData
++	local candidates = { }
+ 	for _, candidate in ipairs(env.player.activeSkillList) do
+ 		local isSource
+ 		-- Skills that trigger on use don't need to Hit, such as Curses and Warcries
+@@ -738,6 +773,12 @@ local function defaultTriggerHandler(env, actor, config)
+ 			isSource = isHitSource(env, candidate, config.sourceCond, nil, config.allowTriggered)
+ 		end
+ 		if candidate ~= skill and isSource and (not config.fromSupport or isSupportedBy(candidate, skill.activeEffect.srcInstance)) then
++			t_insert(candidates, candidate)
++		end
++	end
++	local picked = pickTriggerSource(skill, candidates)
++	for _, candidate in ipairs(candidates) do
++		if isPickedSource(candidate, picked) then
+ 			source, sourceData = findTriggerSkill(env, candidate, source, sourceData, config.comparer or defaultComparer)
+ 		end
+ 	end
+-- 
+2.56.1.windows.1
+

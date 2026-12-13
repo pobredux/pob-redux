@@ -109,6 +109,24 @@
         })),
       });
     }
+    const sources = skill?.triggerSources ?? [];
+    if (sources.length > 1) {
+      const picked = sources.some((s) => s.id === skill?.triggerSource) ? skill?.triggerSource : "";
+      out.push({
+        key: "trigger",
+        title: m.skills_triggered_by(),
+        options: [
+          { key: "", label: m.skills_trigger_auto(), title: m.skills_trigger_auto_title(), checked: !picked, onpick: () => patch({ triggerSource: "" }) },
+          ...sources.map((s) => ({
+            key: s.id,
+            label: gameLocale.gem(s.name),
+            art: art[s.name],
+            checked: s.id === picked,
+            onpick: () => patch({ triggerSource: s.id }),
+          })),
+        ],
+      });
+    }
     return out;
   });
 

@@ -23,7 +23,9 @@ macOS.
 - **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
-  a blank build; the next start does not reopen a closed build), the main-skill switcher
+  a blank build; the next start does not reopen a closed build), the main-skill switcher (a triggered
+  skill such as Elemental Expression or a meta gem's spell lists **Triggered by**: **Automatic**, the skill
+  that triggers it most often, or a skill you pick; the build saves the pick)
   and, for a minion skill, the minion switcher (its last entry is **Manage spectres…** or **Manage
   beasts…**), then stat cards (Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc, Full DPS,
   Warnings, Not counted). Cards collapse, can be dragged or moved with Alt+Up/Down, and "Reset
@@ -374,7 +376,8 @@ mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of g
 one lists the items, passives and skills that grant it, in place of the gem table; such a group
 takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
 granted mark, and selecting it names the weapon. The right side edits the selected group: label,
-Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill), and
+Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill, and
+**Triggered by** for the main skill when it is triggered), and
 the gem table, with each gem's icon. In a group an item or a passive grants, the skill's own level and quality
 boxes are locked: the source sets them, and an item passes its quality to the skill it grants. For Raise Spectre (and Companion in PoE2) the **Minion**
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters

@@ -658,6 +658,18 @@
                 </select>
               </label>
             {/if}
+            {#if selSkill?.triggerSources && selSkill.triggerSources.length > 1}
+              {@const sources = selSkill.triggerSources}
+              <label class="fld">
+                <span class="label">{m.skills_triggered_by()}</span>
+                <select class="select sm wide" value={sources.some((s) => s.id === selSkill.triggerSource) ? selSkill.triggerSource : ""} onchange={(e) => patchSkill({ triggerSource: (e.target as HTMLSelectElement).value })}>
+                  <option value="" title={m.skills_trigger_auto_title()}>{m.skills_trigger_auto()}</option>
+                  {#each sources as source}
+                    <option value={source.id}>{gameLocale.gem(source.name)}</option>
+                  {/each}
+                </select>
+              </label>
+            {/if}
             {#if selSkill?.parts?.length}
               <label class="fld">
                 <span class="label">{m.skills_part()}</span>

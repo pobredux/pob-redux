@@ -1248,6 +1248,9 @@ export interface SkillEntry {
   minionLibrary?: "spectre" | "beast";
   minionSkills?: string[];
   minionSkill?: number;
+  /** Skills PoB lets trigger this one, by granted effect id; only on the build's main skill. */
+  triggerSources?: { id: string; name: string }[];
+  triggerSource?: string | null;
 }
 
 export interface SocketGroup {
@@ -2519,7 +2522,7 @@ export const engine = {
   setMainSkill: (index: number) => call<Skills>("set_main_skill", { index }),
   setMainSkillOptions: (
     groupIndex: number,
-    patch: { mainActiveSkill?: number; part?: number; statSet?: number; stageCount?: number; mineCount?: number; minionId?: string; minionSkill?: number; minionItemSet?: number },
+    patch: { mainActiveSkill?: number; part?: number; statSet?: number; stageCount?: number; mineCount?: number; minionId?: string; minionSkill?: number; minionItemSet?: number; triggerSource?: string },
   ) => call<Skills>("set_main_skill_options", { groupIndex, ...patch }),
   addSocketGroup: (label?: string) => call<{ ok: boolean; groupIndex: number }>("add_socket_group", { label }),
   removeSocketGroup: (index: number) => call<Skills>("remove_socket_group", { index }),

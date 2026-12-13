@@ -4234,6 +4234,17 @@ local function groupSkills(group)
 				entry.minionSkills = ms
 				entry.minionSkill = src.skillMinionSkill or 1
 			end
+			-- Only the main skill's trigger is calculated, and on the main calc's own copy of the skill
+			local mainSkill = build.calcsTab.mainEnv and build.calcsTab.mainEnv.player.mainSkill
+			local triggerSources = mainSkill and mainSkill.socketGroup == group and mainSkill.triggerSources
+			if triggerSources and triggerSources[1] then
+				local sources = array({})
+				for _, source in ipairs(triggerSources) do
+					sources[#sources + 1] = { id = source.id, name = source.name }
+				end
+				entry.triggerSources = sources
+				entry.triggerSource = opt(group.triggerSource)
+			end
 		end
 		skills[#skills + 1] = entry
 	end
@@ -4578,6 +4589,9 @@ M.set_main_skill_options = function(p)
 	ensureBuild()
 	local group = requireGroup(p and p.groupIndex)
 	if p.mainActiveSkill ~= nil then calcsSelection.setMainActiveSkill(group, tonumber(p.mainActiveSkill)) end
+	if p.triggerSource ~= nil then
+		group.triggerSource = type(p.triggerSource) == "string" and p.triggerSource ~= "" and p.triggerSource or nil
+	end
 	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local ae = activeSkill and activeSkill.activeEffect
 	local src = ae and ae.srcInstance
