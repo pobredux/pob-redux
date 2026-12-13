@@ -2965,147 +2965,182 @@ return {
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=16
+				[5]=19
 			},
 			["Controlled Metamorphosis"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=4
+				[5]=7
 			},
 			Diamond={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=6
+				[5]=9
 			},
 			Emerald={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=8
+				[5]=11
 			},
 			["Flesh Crucible"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=19
+				[5]=22
 			},
 			["From Nothing"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=11
+				[5]=14
 			},
 			["Heart of the Well"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=3
+				[5]=6
 			},
 			["Heroic Tragedy"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=9
+				[5]=12
 			},
 			Megalomaniac={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=5
+				[5]=8
 			},
 			["Pale Sovereign's Demand"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=10
+				[5]=13
 			},
 			["Prism of Belief"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=13
+				[5]=16
 			},
 			Ruby={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=12
+				[5]=15
 			},
 			Sapphire={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=1
+				[5]=4
 			},
 			["The Adorned"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=18
+				[5]=21
 			},
 			["Time-Lost Diamond"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=7
+				[5]=10
 			},
 			["Time-Lost Emerald"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=14
+				[5]=17
 			},
 			["Time-Lost Ruby"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=15
+				[5]=18
 			},
 			["Time-Lost Sapphire"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=17
+				[5]=20
 			},
 			["Timeless Jewel"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=16
+				[5]=19
 			},
 			["Undying Hate"]={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=2
+				[5]=5
 			},
 			Voices={
 				[1]=0,
 				[2]=0,
 				[3]=151,
 				[4]=152,
-				[5]=5
+				[5]=8
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketactive.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=1
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketcanallocate.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=2
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketnormal.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=3
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/socketedshadowprosperoscoin1.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=23
+			},
+			["art/textures/interface/2d/2dart/uiimages/ingame/socketedshadowprosperoscoin2.dds"]={
+				[1]=0,
+				[2]=0,
+				[3]=151,
+				[4]=152,
+				[5]=24
 			}
 		},
 		["legion_1032_1032_BC7.dds.zst"]={

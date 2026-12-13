@@ -234,8 +234,8 @@
       "size": 76356
     },
     "jewel-sockets_160_164_BC7.webp": {
-      "hash": "f7bc9646b4f6d42453f167b4d0ee888809a4a6e5b8681b075aab4bf5997cb774",
-      "size": 251644
+      "hash": "14d54bca8959f97ded10cc52839ca53913d1579f5f28530f065e2b9b74580854",
+      "size": 350154
     },
     "legion_1032_1032_BC7/0.webp": {
       "hash": "4248f5edabaa8a96d3edf7c79e5158107fa7f10195aeb2bdf288e3f2992e1d89",
@@ -1526,7 +1526,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 0,
+        "x": 480,
         "y": 492
       },
       "AmazonFrameLargeAllocated": {
@@ -9719,8 +9719,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 480,
-        "y": 0
+        "x": 160,
+        "y": 164
       },
       "DeadeyeFrameLargeAllocated": {
         "file": "TreeData/1_0/web/group-background_216_216_BC7.webp",
@@ -9791,7 +9791,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 0,
+        "x": 480,
         "y": 164
       },
       "Disciple of VarashtaFrameLargeAllocated": {
@@ -9863,8 +9863,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 320,
-        "y": 164
+        "x": 0,
+        "y": 328
       },
       "Envy": {
         "file": "TreeData/1_0/web/oils_108_108_RGBA.webp",
@@ -9899,8 +9899,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 480,
-        "y": 492
+        "x": 160,
+        "y": 656
       },
       "From Nothing": {
         "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
@@ -9908,7 +9908,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 0,
+        "x": 480,
         "y": 328
       },
       "Gemling LegionnaireFrameLargeAllocated": {
@@ -9989,8 +9989,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 320,
-        "y": 0
+        "x": 0,
+        "y": 164
       },
       "Heroic Tragedy": {
         "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
@@ -9998,8 +9998,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 480,
-        "y": 164
+        "x": 160,
+        "y": 328
       },
       "InfernalistFrameLargeAllocated": {
         "file": "TreeData/1_0/web/group-background_216_216_BC7.webp",
@@ -10466,8 +10466,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 640,
-        "y": 0
+        "x": 320,
+        "y": 164
       },
       "Melancholy": {
         "file": "TreeData/1_0/web/oils_108_108_RGBA.webp",
@@ -10655,8 +10655,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 640,
-        "y": 164
+        "x": 320,
+        "y": 328
       },
       "Paranoia": {
         "file": "TreeData/1_0/web/oils_108_108_RGBA.webp",
@@ -10727,8 +10727,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 320,
-        "y": 328
+        "x": 0,
+        "y": 492
       },
       "RitualistFrameLargeAllocated": {
         "file": "TreeData/1_0/web/group-background_216_216_BC7.webp",
@@ -10790,7 +10790,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 160,
+        "x": 640,
         "y": 328
       },
       "Sapphire": {
@@ -10799,7 +10799,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 0,
+        "x": 480,
         "y": 0
       },
       "ShadedInnerRing": {
@@ -11123,8 +11123,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 320,
-        "y": 492
+        "x": 0,
+        "y": 656
       },
       "Time-Lost Diamond": {
         "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
@@ -11132,7 +11132,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 160,
+        "x": 640,
         "y": 164
       },
       "Time-Lost Emerald": {
@@ -11141,8 +11141,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 480,
-        "y": 328
+        "x": 160,
+        "y": 492
       },
       "Time-Lost Ruby": {
         "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
@@ -11150,8 +11150,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 640,
-        "y": 328
+        "x": 320,
+        "y": 492
       },
       "Time-Lost Sapphire": {
         "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
@@ -11159,7 +11159,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 160,
+        "x": 640,
         "y": 492
       },
       "Timeless Jewel": {
@@ -11168,7 +11168,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 0,
+        "x": 480,
         "y": 492
       },
       "TitanFrameLargeAllocated": {
@@ -11231,7 +11231,7 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 160,
+        "x": 640,
         "y": 0
       },
       "Voices": {
@@ -11240,8 +11240,8 @@
         "oh": 152,
         "ow": 151,
         "w": 151,
-        "x": 640,
-        "y": 0
+        "x": 320,
+        "y": 164
       },
       "WarbringerFrameLargeAllocated": {
         "file": "TreeData/1_0/web/group-background_216_216_BC7.webp",
@@ -11413,6 +11413,33 @@
         "w": 159,
         "x": 0,
         "y": 168
+      },
+      "art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketactive.dds": {
+        "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
+        "h": 152,
+        "oh": 152,
+        "ow": 151,
+        "w": 151,
+        "x": 0,
+        "y": 0
+      },
+      "art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketcanallocate.dds": {
+        "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
+        "h": 152,
+        "oh": 152,
+        "ow": 151,
+        "w": 151,
+        "x": 160,
+        "y": 0
+      },
+      "art/textures/interface/2d/2dart/uiimages/ingame/assassincoinpassiveskillscreenjewelsocketnormal.dds": {
+        "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
+        "h": 152,
+        "oh": 152,
+        "ow": 151,
+        "w": 151,
+        "x": 320,
+        "y": 0
       },
       "art/textures/interface/2d/2dart/uiimages/ingame/delirium/voicesjewel/voicesjewelframe.dds": {
         "file": "TreeData/1_0/web/group-background_164_164_BC7.webp",
@@ -11878,6 +11905,24 @@
         "w": 159,
         "x": 504,
         "y": 672
+      },
+      "art/textures/interface/2d/2dart/uiimages/ingame/socketedshadowprosperoscoin1.dds": {
+        "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
+        "h": 152,
+        "oh": 152,
+        "ow": 151,
+        "w": 151,
+        "x": 320,
+        "y": 656
+      },
+      "art/textures/interface/2d/2dart/uiimages/ingame/socketedshadowprosperoscoin2.dds": {
+        "file": "TreeData/1_0/web/jewel-sockets_160_164_BC7.webp",
+        "h": 152,
+        "oh": 152,
+        "ow": 151,
+        "w": 151,
+        "x": 480,
+        "y": 656
       }
     },
     "disabled": {
