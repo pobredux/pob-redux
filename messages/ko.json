@@ -1177,8 +1177,6 @@
   "skills_menu": "스킬 작업",
   "skills_enable_effect": "{name} 활성화",
   "skills_add_gem": "젬 추가… (이름 또는 'projectile' 같은 태그)",
-  "skills_dps": "DPS",
-  "skills_dps_title": "유효한 모든 보조 젬의 DPS 기여도를 계산해 정렬합니다 (처음 실행 시 잠시 걸립니다)",
   "skills_valid_only": "유효한 것만",
   "skills_valid_only_title": "이 그룹의 액티브 스킬을 보조할 수 없는 보조 젬 숨기기",
   "skills_scoring": "이 그룹에 대한 젬 효과 계산 중…",

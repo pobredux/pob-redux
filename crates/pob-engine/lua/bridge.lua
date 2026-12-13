@@ -5028,20 +5028,34 @@ end
 
 -- PoB's own gem tooltip (GemTooltip.lua), returned as sized, colour-coded lines.
 -- PoB's gem enable-checkbox tooltip (SkillsTab): the sidebar stats that switching this gem would change.
-function gemUtil.addToggleCompare(tt, gem)
+function gemUtil.addCompare(tt, header, change)
 	local calcFunc, calcBase = build.calcsTab:GetMiscCalculator(build)
 	if not calcFunc then return end
-	local enabled = gem.enabled
-	gem.enabled = enabled == false
+	local undo = change()
 	local ok, output = pcall(calcFunc)
-	gem.enabled = enabled
+	undo()
 	if not ok or not output then return end
 	local at = #tt.lines
 	tt:AddSeparator(10)
-	local header = enabled == false and "^7Enabling this gem will give you:" or "^7Disabling this gem will give you:"
 	if build:AddStatComparesToTooltip(tt, calcBase, output, header) == 0 then
 		while #tt.lines > at do table.remove(tt.lines) end
 	end
+end
+
+function gemUtil.addToggleCompare(tt, gem)
+	local enabled = gem.enabled
+	gemUtil.addCompare(tt, enabled == false and "^7Enabling this gem will give you:" or "^7Disabling this gem will give you:", function()
+		gem.enabled = enabled == false
+		return function() gem.enabled = enabled end
+	end)
+end
+
+function gemUtil.addCandidateCompare(tt, group, gem)
+	gemUtil.addCompare(tt, "^7Selecting this gem will give you:", function()
+		local slot = #group.gemList + 1
+		group.gemList[slot] = copyTable(gem, true)
+		return function() group.gemList[slot] = nil end
+	end)
 end
 
 M.gem_tooltip = function(p)
@@ -5051,7 +5065,11 @@ M.gem_tooltip = function(p)
 	local tt = new("Tooltip"):Tooltip()
 	local ok, err = pcall(gemUtil.gemTooltipModule.AddGemTooltip, tt, build, gem)
 	if not ok then error("tooltip failed: " .. tostring(err), 0) end
-	if p.compare and not p.gemId then gemUtil.addToggleCompare(tt, gem) end
+	if p.compare and not p.gemId then
+		gemUtil.addToggleCompare(tt, gem)
+	elseif p.compare and p.groupIndex then
+		gemUtil.addCandidateCompare(tt, requireGroup(p.groupIndex), gem)
+	end
 	local out = tooltipPayload(tt)
 	-- A minion build puts the "Minion:" caption in the compare header line itself.
 	local NL = string.char(10)

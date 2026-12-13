@@ -1055,8 +1055,6 @@
   "skills_menu": "技能操作",
   "skills_enable_effect": "啟用 {name}",
   "skills_add_gem": "新增寶石…（名稱，或如 'projectile' 的標籤）",
-  "skills_dps": "DPS",
-  "skills_dps_title": "按 DPS 影響為每個可用輔助評分並據此排序（首次執行需要一點時間）",
   "skills_valid_only": "僅可用",
   "skills_valid_only_title": "隱藏無法輔助該組主動技能的輔助",
   "skills_scoring": "正在為該組評估寶石…",

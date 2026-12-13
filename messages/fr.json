@@ -1177,8 +1177,6 @@
   "skills_menu": "Actions de compétence",
   "skills_enable_effect": "Activer {name}",
   "skills_add_gem": "Ajouter une gemme… (nom ou étiquette comme « projectile »)",
-  "skills_dps": "DPS",
-  "skills_dps_title": "Évaluer l'impact sur le DPS de chaque gemme de soutien valide et trier selon ce résultat (le premier calcul prend un instant)",
   "skills_valid_only": "Valides uniquement",
   "skills_valid_only_title": "Masquer les gemmes de soutien qui ne peuvent pas soutenir la compétence active de ce groupe",
   "skills_scoring": "Évaluation des gemmes pour ce groupe…",

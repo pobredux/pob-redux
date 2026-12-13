@@ -47,6 +47,7 @@
 
   let pickerQuery = $state("");
   let pickerRows = $state<GemSearchRow[]>([]);
+  let pickerBase = $state<number | null>(null);
   let pickerOpen = $state(false);
   let pickerDps = $state(false);
   let pickerScoring = $state(false);
@@ -86,6 +87,7 @@
 
   const sortField = $derived(options?.sortGemsByDPSField ?? "FullDPS");
   let worth = $state(new Map<number, number>());
+  let worthBase = $state<number | null>(null);
   $effect(() => {
     const g = sel?.index;
     sortField;
@@ -95,7 +97,9 @@
     engine
       .gemToggleDps(g)
       .then((r) => {
-        if (live) worth = new Map(r.gems.map((x) => [x.index, x.worth]));
+        if (!live) return;
+        worth = new Map(r.gems.map((x) => [x.index, x.worth]));
+        worthBase = r.base;
       })
       .catch(() => {
         if (live) worth = new Map();
@@ -145,6 +149,7 @@
     pickerRetry;
     options?.showSupportGemTypes;
     options?.showLegacyGems;
+    options?.sortGemsByDPSField;
     untrack(() => {
       if (!open || g == null) return;
       const stamp = ++pickerStamp;
@@ -158,6 +163,7 @@
         .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
         .then((r) => {
           if (stamp !== pickerStamp) return;
+          pickerBase = r.baseDps;
           if (!localFilter) {
             pickerRows = r.gems;
             return;
@@ -185,6 +191,15 @@
     if (Math.abs(d) >= 100000) return `${sign}${(d / 1000).toFixed(0)}k`;
     if (Math.abs(d) >= 1000) return `${sign}${(d / 1000).toFixed(1)}k`;
     return `${sign}${d.toFixed(Math.abs(d) < 10 ? 1 : 0)}`;
+  }
+  function fmtPct(d: number | undefined, base: number | null): string {
+    if (d == null || !base || base <= 0 || d === 0) return "";
+    const pct = (d / base) * 100;
+    return `${pct > 0 ? "+" : ""}${pct.toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
+  }
+  function setRanking(field: string) {
+    pickerDps = field !== "";
+    if (field && field !== sortField) setOptions({ sortGemsByDPSField: field });
   }
 
   async function copyGroup() {
@@ -300,7 +315,7 @@
     }, 120);
   }
   async function pickTip(row: GemSearchRow): Promise<Tooltip> {
-    const tt = await engine.gemTooltipById(row.gemId);
+    const tt = await engine.gemTooltipById(row.gemId, sel?.index);
     if (row.valid) return tt;
     const line = { text: `^xDD0022${m.skills_cannot_support()}`, size: 16, center: false, sep: false, font: null };
     return { ...tt, lines: [...tt.lines, { ...line, text: "", sep: true }, line] };
@@ -784,7 +799,7 @@
                   <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
                   {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
                 </span>
-                <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}</span>
+                <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
                 <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
                 <input class="input sm num r" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
                 {#if gem.countable}
@@ -850,7 +865,12 @@
               />
               {#if pickerOpen}
                 <button class="btn sm" class:on={ui.gemValidOnly} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
-                <button class="btn sm" class:on={pickerDps} aria-pressed={pickerDps} onclick={() => (pickerDps = !pickerDps)} title={m.skills_dps_title()}>{m.skills_dps()}</button>
+                <select class="select sm rank" aria-label={m.skills_rank_label()} title={m.skills_rank_title()} value={pickerDps ? sortField : ""} onchange={(e) => setRanking(e.currentTarget.value)}>
+                  <option value="">{m.skills_rank_name()}</option>
+                  {#each options?.sortFields ?? [] as f (f)}
+                    <option value={f}>{m.skills_rank_by({ stat: SORT_LABELS[f] ?? f })}</option>
+                  {/each}
+                </select>
                 <button class="btn sm ghost" onclick={() => (pickerOpen = false)}>{m.common_close()}</button>
               {/if}
             </div>
@@ -873,7 +893,7 @@
                     <span class="pname"><PobText text={row.color + gameLocale.gem(row.name)} /></span>
                     <span class="ptags dim">{gameLocale.gemTagList(row.tags)}</span>
                     {#if pickerDps}
-                      <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}</span>
+                      <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}{#if fmtPct(row.dpsDiff, pickerBase)}<span class="pct">{fmtPct(row.dpsDiff, pickerBase)}</span>{/if}</span>
                     {/if}
                     <span class="pkind dim">{row.support ? (row.valid ? m.skills_kind_support() : m.skills_kind_support_invalid()) : m.skills_kind_active()}</span>
                   </button>
@@ -1338,6 +1358,13 @@
   .pdps {
     text-align: right;
     font-size: var(--fs-2xs);
+  }
+  .pct {
+    margin-left: 5px;
+    opacity: 0.7;
+  }
+  .select.rank {
+    width: auto;
   }
   .prow {
     appearance: none;

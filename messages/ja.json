@@ -1177,8 +1177,6 @@
   "skills_menu": "スキルの操作",
   "skills_enable_effect": "{name} を有効化",
   "skills_add_gem": "ジェムを追加…（名前、または 'projectile' などのタグ）",
-  "skills_dps": "DPS",
-  "skills_dps_title": "有効なすべてのサポートジェムのDPSへの影響を計算し、その順に並べます（初回は少し時間がかかります）",
   "skills_valid_only": "有効のみ",
   "skills_valid_only_title": "このグループのアクティブスキルをサポートできないサポートジェムを隠す",
   "skills_scoring": "このグループに対するジェムを評価中…",

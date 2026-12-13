@@ -1177,8 +1177,6 @@
   "skills_menu": "Ações da habilidade",
   "skills_enable_effect": "Ativar {name}",
   "skills_add_gem": "Adicionar uma gema… (nome ou tag como 'projectile')",
-  "skills_dps": "DPS",
-  "skills_dps_title": "Pontuar cada suporte válido pelo impacto no DPS e ordenar por ele (a primeira execução leva um instante)",
   "skills_valid_only": "Só válidos",
   "skills_valid_only_title": "Ocultar suportes que não podem dar suporte à habilidade ativa deste grupo",
   "skills_scoring": "Pontuando gemas para este grupo…",

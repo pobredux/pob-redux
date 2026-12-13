@@ -1055,8 +1055,6 @@
   "skills_menu": "技能操作",
   "skills_enable_effect": "启用 {name}",
   "skills_add_gem": "添加技能石…（名称，或如 'projectile' 的标签）",
-  "skills_dps": "DPS",
-  "skills_dps_title": "按 DPS 影响为每个可用辅助评分并据此排序（首次运行需要一点时间）",
   "skills_valid_only": "仅可用",
   "skills_valid_only_title": "隐藏无法辅助该组主动技能的辅助",
   "skills_scoring": "正在为该组评估技能石…",

@@ -1177,8 +1177,6 @@
   "skills_menu": "Fertigkeitsaktionen",
   "skills_enable_effect": "{name} aktivieren",
   "skills_add_gem": "Gemme hinzufügen… (Name oder Tag wie 'projectile')",
-  "skills_dps": "DPS",
-  "skills_dps_title": "Jede gültige Unterstützung nach ihrem DPS-Einfluss bewerten und danach sortieren (erster Durchlauf dauert einen Moment)",
   "skills_valid_only": "Nur gültige",
   "skills_valid_only_title": "Unterstützungen ausblenden, die die aktive Fertigkeit dieser Gruppe nicht unterstützen können",
   "skills_scoring": "Gemmen werden für diese Gruppe bewertet…",

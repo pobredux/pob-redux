@@ -1483,8 +1483,6 @@
   "skills_menu": "Yetenek işlemleri",
   "skills_enable_effect": "{name} etkin olsun",
   "skills_add_gem": "Taş ekle… (ad veya 'projectile' gibi bir etiket)",
-  "skills_dps": "DPS",
-  "skills_dps_title": "Geçerli her desteği DPS katkısına göre puanlayıp sıralayın (ilk çalıştırma biraz sürer)",
   "skills_valid_only": "Yalnızca geçerli",
   "skills_valid_only_title": "Bu grubun yeteneğine uygulanamayan taşları gizle",
   "skills_scoring": "Bu gruptaki taşlar puanlanıyor…",
