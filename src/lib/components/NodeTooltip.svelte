@@ -99,7 +99,7 @@
   {:else if node.isVariant && node.options && showMastery}
     <div class="tip-opts">
       <div class="dim">{m.tree_option_choices()}</div>
-      {#each node.options as o (o.name)}
+      {#each node.options as o, i (i)}
         <div class="tip-opt">{gameLocale.passive(o.name)}</div>
         {#each o.stats as s}<div class="tip-stat">{@render line(s)}</div>{/each}
       {/each}
