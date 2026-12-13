@@ -101,7 +101,7 @@ const ITEM_CLASS_BY_BASE_TYPE: Record<string, string> = {
   Staff: "Staves",
   Talisman: "Talismans",
   Tincture: "Tinctures",
-  TrapTool: "Traps",
+  Trap: "Traps",
   "Two Hand Axe": "Two Hand Axes",
   "Two Handed Axe": "Two Hand Axes",
   "Two Hand Mace": "Two Hand Maces",

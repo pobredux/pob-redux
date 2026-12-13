@@ -22,7 +22,7 @@ export function defaultStats(column: OverviewColumnId, opts: { minion: boolean; 
         stat("Mana"),
         ...(opts.poe2 ? [stat("Spirit")] : []),
         stat("Rage", true, "MaximumRage"),
-        stat("Darkness", true),
+        stat("Nightguard", true),
         stat("Ward", true),
       ];
     case "resists":

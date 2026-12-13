@@ -10,7 +10,7 @@ Weapon default attacks (Sword Slash, Dagger Stab, Axe Slash, Claw Stab, Flail St
 
 1.0's CharacterMeleeSkills keys a hand with no row of its own as "Any", and lists shields under an "Any" main hand. The lookup now falls back to "Any" and adds the off hand's skill, so bows, two-hand weapons and shields get their default attacks again. Shields resolve to their wieldable class (Buckler, Targe, CrestShield, TowerShield).
 
-Trap tools load as two-hand weapons with their own TrapTool mod flag.
+Trap tools, which load with upstream's Trap mod flag, count as weapons in ModFlag.WeaponMask.
 
 Uniques follow the 1.0 game names and bases: Kingsguard, Infernoclasp, The Dancing Mirage, Horns of Bynden and Aerisvane's Wings take their 1.0 names (The Biting Gale, Molten Tenet, Vow of Naoma, Horns of Brynden, Pledge of Absolution); Nebuloch, Nightfall, Prism Guardian and Silks of Veneration move to their 1.0 bases; The Master's Reach is added. Living Bomb is a gem again, so the gem picker offers it.
 
@@ -19,8 +19,8 @@ Frozen Spite's Ice Fragments reads its 1.0 stat name, ice_fragments_%_enemy_maxi
 ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Skill: Navira's Oasis" no longer stay cached as unparsed.
 ---
  src/Data/Gems.lua           | 1614 +++++++++++++++++-
- src/Data/Global.lua         |    3 +-
- src/Data/ModCache.lua       |   86 +-
+ src/Data/Global.lua         |    2 +-
+ src/Data/ModCache.lua       |   82 +-
  src/Data/Skills/act_dex.lua |  307 ++++
  src/Data/Skills/act_int.lua | 2664 +++++++++++++++++++++++++++++-
  src/Data/Skills/act_str.lua |  312 ++++
@@ -36,8 +36,7 @@ ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Sk
  src/Data/Uniques/shield.lua |    5 +-
  src/Modules/CalcOffence.lua |    7 +-
  src/Modules/CalcSetup.lua   |   31 +-
- src/Modules/Data.lua        |    2 +
- 19 files changed, 9533 insertions(+), 164 deletions(-)
+ 18 files changed, 9526 insertions(+), 164 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
 index 7390ed155..4044a3ae0 100644
@@ -2075,16 +2074,10 @@ index 7390ed155..4044a3ae0 100644
  		name = "Mountain's Wake",
  		baseTypeName = "Mountain's Wake",
 diff --git a/src/Data/Global.lua b/src/Data/Global.lua
-index 012a48c43..c84682591 100644
+index cb6b7ae88..715f1c4ea 100644
 --- a/src/Data/Global.lua
 +++ b/src/Data/Global.lua
-@@ -264,12 +264,13 @@ ModFlag.Flail =		 0x0000000008000000
- ModFlag.Spear =		 0x0000000010000000
- ModFlag.Warstaff =	 0x0000000020000000
- ModFlag.Talisman =	 0x0000000040000000
-+ModFlag.TrapTool =	 0x0000000080000000
- -- Weapon classes
- ModFlag.WeaponMelee =0x0000000100000000
+@@ -270,7 +270,7 @@ ModFlag.WeaponMelee =0x0000000100000000
  ModFlag.WeaponRanged=0x0000000200000000
  ModFlag.Weapon1H =	 0x0000000400000000
  ModFlag.Weapon2H =	 0x0000000800000000
@@ -2094,10 +2087,10 @@ index 012a48c43..c84682591 100644
  KeywordFlag = { }
  -- Skill keywords
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 0ec76dcac..be8e518a1 100644
+index 4565e7213..2b50cbc96 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
-@@ -253,7 +253,7 @@ c["+10% Chance to Block Attack Damage during Effect"]={{[1]={[1]={type="Conditio
+@@ -251,7 +251,7 @@ c["+10% Chance to Block Attack Damage during Effect"]={{[1]={[1]={type="Conditio
  c["+10% Chance to Block Attack Damage while Dual Wielding"]={{[1]={[1]={type="Condition",var="DualWielding"},flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=10}},nil}
  c["+10% Chance to Block Attack Damage while holding a Shield"]={{[1]={[1]={type="Condition",varList={[1]="UsingShield"}},flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=10}},nil}
  c["+10% Chance to Block Attack Damage while not Cursed"]={{[1]={[1]={neg=true,type="Condition",var="Cursed"},flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=10}},nil}
@@ -2106,7 +2099,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+10% of Armour also applies to Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=10}},nil}
  c["+10% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=10},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=10},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=10}},nil}
  c["+10% of Armour also applies to Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=10}},nil}
-@@ -294,8 +294,7 @@ c["+100 to maximum Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShi
+@@ -292,8 +292,7 @@ c["+100 to maximum Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShi
  c["+100 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=100}},nil}
  c["+100 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=100}},nil}
  c["+100 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=100}},nil}
@@ -2116,7 +2109,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+100% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=100},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=100},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=100}},nil}
  c["+100% of Armour also applies to Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=100}},nil}
  c["+100% of Armour applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=100},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=100},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=100}},nil}
-@@ -408,7 +407,7 @@ c["+15 to all Attributes"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",
+@@ -406,7 +405,7 @@ c["+15 to all Attributes"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",
  c["+15 to maximum Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=15}},nil}
  c["+15 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=15}},nil}
  c["+15 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=15}},nil}
@@ -2125,7 +2118,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+15% of Armour also applies to Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToChaosDamageTaken",type="BASE",value=15}},nil}
  c["+15% of Armour also applies to Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=15}},nil}
  c["+15% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=15},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=15},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=15}},nil}
-@@ -575,7 +574,7 @@ c["+20 to all Attributes"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",
+@@ -573,7 +572,7 @@ c["+20 to all Attributes"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",
  c["+20 to maximum Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=20}},nil}
  c["+20 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=20}},nil}
  c["+20 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=20}},nil}
@@ -2134,7 +2127,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+20% chance to be Shocked"]={{}," to be Shocked "}
  c["+20% of Armour also applies to Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToChaosDamageTaken",type="BASE",value=20}},nil}
  c["+20% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=20},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=20},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=20}},nil}
-@@ -645,8 +644,7 @@ c["+25 to Strength and Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Str",t
+@@ -643,8 +642,7 @@ c["+25 to Strength and Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Str",t
  c["+25 to maximum Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=25}},nil}
  c["+25 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=25}},nil}
  c["+25 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=25}},nil}
@@ -2144,7 +2137,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+25% chance to Block Projectile Attack Damage"]={{[1]={flags=0,keywordFlags=0,name="ProjectileBlockChance",type="BASE",value=25}},nil}
  c["+25% chance to be Ignited"]={{}," to be Ignited "}
  c["+25% chance to be Poisoned"]={{}," to be Poisoned "}
-@@ -685,6 +683,7 @@ c["+29 to Strength, Dexterity or Intelligence"]={{[1]={flags=0,keywordFlags=0,na
+@@ -683,6 +681,7 @@ c["+29 to Strength, Dexterity or Intelligence"]={{[1]={flags=0,keywordFlags=0,na
  c["+29% to Chaos Resistance"]={{[1]={flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=29}},nil}
  c["+3 to Buried Blade Limit"]={{},"Limit "}
  c["+3 to Level of Socketed Curse Gems"]={{}," Level of Socketed Curse Gems "}
@@ -2152,7 +2145,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Alchemist's Boon Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="alchemist's boon",value=3}}},nil}
  c["+3 to Level of all Ancestral Cry Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ancestral cry",value=3}}},nil}
  c["+3 to Level of all Ancestral Warrior Totem Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ancestral warrior totem",value=3}}},nil}
-@@ -712,6 +711,7 @@ c["+3 to Level of all Bastion of Light Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -710,6 +709,7 @@ c["+3 to Level of all Bastion of Light Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Batwing Brume Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="batwing brume",value=3}}},nil}
  c["+3 to Level of all Beetle Swarm Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="beetle swarm",value=3}}},nil}
  c["+3 to Level of all Berserk Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="berserk",value=3}}},nil}
@@ -2160,7 +2153,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Bitter Dead Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="bitter dead",value=3}}},nil}
  c["+3 to Level of all Blade Conduit Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="blade conduit",value=3}}},nil}
  c["+3 to Level of all Blade Plunge Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="blade plunge",value=3}}},nil}
-@@ -748,9 +748,16 @@ c["+3 to Level of all Cackling Companions Skills"]={{[1]={flags=0,keywordFlags=0
+@@ -746,9 +746,16 @@ c["+3 to Level of all Cackling Companions Skills"]={{[1]={flags=0,keywordFlags=0
  c["+3 to Level of all Cadigan's Masterwork Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="cadigan's masterwork",value=3}}},nil}
  c["+3 to Level of all Candlemaker's Incinerate Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="candlemaker's incinerate",value=3}}},nil}
  c["+3 to Level of all Cast on Critical Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="cast on critical",value=3}}},nil}
@@ -2177,7 +2170,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Charge Regulation Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="charge regulation",value=3}}},nil}
  c["+3 to Level of all Charged Slash Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="charged slash",value=3}}},nil}
  c["+3 to Level of all Charged Staff Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="charged staff",value=3}}},nil}
-@@ -766,6 +773,7 @@ c["+3 to Level of all Combat Frenzy Skills"]={{[1]={flags=0,keywordFlags=0,name=
+@@ -764,6 +771,7 @@ c["+3 to Level of all Combat Frenzy Skills"]={{[1]={flags=0,keywordFlags=0,name=
  c["+3 to Level of all Comet Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="comet",value=3}}},nil}
  c["+3 to Level of all Concussive Trap Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="concussive trap",value=3}}},nil}
  c["+3 to Level of all Conductive Runes Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="conductive runes",value=3}}},nil}
@@ -2185,7 +2178,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Conduit Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="conduit",value=3}}},nil}
  c["+3 to Level of all Conduit of the Stormy Seas Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="conduit of the stormy seas",value=3}}},nil}
  c["+3 to Level of all Contagion Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="contagion",value=3}}},nil}
-@@ -779,9 +787,9 @@ c["+3 to Level of all Crushing Earth Skills"]={{[1]={flags=0,keywordFlags=0,name
+@@ -777,9 +785,9 @@ c["+3 to Level of all Crushing Earth Skills"]={{[1]={flags=0,keywordFlags=0,name
  c["+3 to Level of all Cull The Weak Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="cull the weak",value=3}}},nil}
  c["+3 to Level of all Curtain Call Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="curtain call",value=3}}},nil}
  c["+3 to Level of all Cyclone Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="cyclone",value=3}}},nil}
@@ -2196,7 +2189,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Dart Traps Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="dart traps",value=3}}},nil}
  c["+3 to Level of all Dead Ringer Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="dead ringer",value=3}}},nil}
  c["+3 to Level of all Defiance Banner Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="defiance banner",value=3}}},nil}
-@@ -806,6 +814,7 @@ c["+3 to Level of all Electrocuting Arrow Skills"]={{[1]={flags=0,keywordFlags=0
+@@ -804,6 +812,7 @@ c["+3 to Level of all Electrocuting Arrow Skills"]={{[1]={flags=0,keywordFlags=0
  c["+3 to Level of all Electrocution Trap Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="electrocution trap",value=3}}},nil}
  c["+3 to Level of all Elemental Conflux Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="elemental conflux",value=3}}},nil}
  c["+3 to Level of all Elemental Invocation Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="elemental invocation",value=3}}},nil}
@@ -2204,7 +2197,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Elemental Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="elemental",value=3}}},nil}
  c["+3 to Level of all Elemental Sundering Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="elemental sundering",value=3}}},nil}
  c["+3 to Level of all Elemental Weakness Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="elemental weakness",value=3}}},nil}
-@@ -846,6 +855,7 @@ c["+3 to Level of all Flame Breath Skills"]={{[1]={flags=0,keywordFlags=0,name="
+@@ -844,6 +853,7 @@ c["+3 to Level of all Flame Breath Skills"]={{[1]={flags=0,keywordFlags=0,name="
  c["+3 to Level of all Flame Wall Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flame wall",value=3}}},nil}
  c["+3 to Level of all Flameblast Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flameblast",value=3}}},nil}
  c["+3 to Level of all Flamewalker Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flamewalker",value=3}}},nil}
@@ -2212,7 +2205,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Flash Grenade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flash grenade",value=3}}},nil}
  c["+3 to Level of all Flesh Chunks Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flesh chunks",value=3}}},nil}
  c["+3 to Level of all Flicker Strike Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="flicker strike",value=3}}},nil}
-@@ -894,9 +904,12 @@ c["+3 to Level of all Herald of Plague Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -892,9 +902,12 @@ c["+3 to Level of all Herald of Plague Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Herald of Thunder Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="herald of thunder",value=3}}},nil}
  c["+3 to Level of all Hexblast Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="hexblast",value=3}}},nil}
  c["+3 to Level of all High Velocity Rounds Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="high velocity rounds",value=3}}},nil}
@@ -2225,7 +2218,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Ice Nova Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice nova",value=3}}},nil}
  c["+3 to Level of all Ice Shards Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice shards",value=3}}},nil}
  c["+3 to Level of all Ice Shot Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice shot",value=3}}},nil}
-@@ -930,6 +943,7 @@ c["+3 to Level of all Lightning Spear Skills"]={{[1]={flags=0,keywordFlags=0,nam
+@@ -928,6 +941,7 @@ c["+3 to Level of all Lightning Spear Skills"]={{[1]={flags=0,keywordFlags=0,nam
  c["+3 to Level of all Lightning Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keywordList={[1]="lightning",[2]="spell"},value=3}}},nil}
  c["+3 to Level of all Lightning Warp Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lightning warp",value=3}}},nil}
  c["+3 to Level of all Lingering Illusion Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lingering illusion",value=3}}},nil}
@@ -2233,7 +2226,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Lunar Assault Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lunar assault",value=3}}},nil}
  c["+3 to Level of all Lunar Blessing Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lunar blessing",value=3}}},nil}
  c["+3 to Level of all Magma Barrier Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="magma barrier",value=3}}},nil}
-@@ -970,11 +984,13 @@ c["+3 to Level of all Poisonburst Arrow Skills"]={{[1]={flags=0,keywordFlags=0,n
+@@ -968,11 +982,13 @@ c["+3 to Level of all Poisonburst Arrow Skills"]={{[1]={flags=0,keywordFlags=0,n
  c["+3 to Level of all Pounce Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="pounce",value=3}}},nil}
  c["+3 to Level of all Power Leylines Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="power leylines",value=3}}},nil}
  c["+3 to Level of all Powered by Verisium Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="powered by verisium",value=3}}},nil}
@@ -2247,7 +2240,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Radiance Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="radiance",value=3}}},nil}
  c["+3 to Level of all Raging Spirits Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="raging spirits",value=3}}},nil}
  c["+3 to Level of all Rain of Arrows Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="rain of arrows",value=3}}},nil}
-@@ -1028,7 +1044,6 @@ c["+3 to Level of all Shock and Awe Skills"]={{[1]={flags=0,keywordFlags=0,name=
+@@ -1026,7 +1042,6 @@ c["+3 to Level of all Shock and Awe Skills"]={{[1]={flags=0,keywordFlags=0,name=
  c["+3 to Level of all Shockburst Shards Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockburst shards",value=3}}},nil}
  c["+3 to Level of all Shockchain Arrow Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockchain arrow",value=3}}},nil}
  c["+3 to Level of all Shockwave Totem Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockwave totem",value=3}}},nil}
@@ -2255,7 +2248,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Shroud Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shroud",value=3}}},nil}
  c["+3 to Level of all Siege Ballista Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="siege ballista",value=3}}},nil}
  c["+3 to Level of all Siege Cascade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="siege cascade",value=3}}},nil}
-@@ -1062,6 +1077,7 @@ c["+3 to Level of all Spear of Solaris Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -1060,6 +1075,7 @@ c["+3 to Level of all Spear of Solaris Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Spearfield Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spearfield",value=3}}},nil}
  c["+3 to Level of all Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=3}}},nil}
  c["+3 to Level of all Spell Totem Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell totem",value=3}}},nil}
@@ -2263,7 +2256,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Spiral Volley Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spiral volley",value=3}}},nil}
  c["+3 to Level of all Spirit of Ngamahu Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spirit of ngamahu",value=3}}},nil}
  c["+3 to Level of all Spirits of Solerai Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spirits of solerai",value=3}}},nil}
-@@ -1075,12 +1091,12 @@ c["+3 to Level of all Stormblast Bolts Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -1073,12 +1089,12 @@ c["+3 to Level of all Stormblast Bolts Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Stormcaller Arrow Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="stormcaller arrow",value=3}}},nil}
  c["+3 to Level of all Stormhunt Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="stormhunt",value=3}}},nil}
  c["+3 to Level of all Sulphite Grenade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="sulphite grenade",value=3}}},nil}
@@ -2277,7 +2270,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Tame Beast Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tame beast",value=3}}},nil}
  c["+3 to Level of all Tamed Companion Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tamed companion",value=3}}},nil}
  c["+3 to Level of all Tasalio's Charge Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tasalio's charge",value=3}}},nil}
-@@ -1105,6 +1121,7 @@ c["+3 to Level of all Trinity Skills"]={{[1]={flags=0,keywordFlags=0,name="GemPr
+@@ -1103,6 +1119,7 @@ c["+3 to Level of all Trinity Skills"]={{[1]={flags=0,keywordFlags=0,name="GemPr
  c["+3 to Level of all Triskelion Cascade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="triskelion cascade",value=3}}},nil}
  c["+3 to Level of all Twister Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="twister",value=3}}},nil}
  c["+3 to Level of all Unearth Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="unearth",value=3}}},nil}
@@ -2285,7 +2278,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+3 to Level of all Vaal Standard Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="vaal standard",value=3}}},nil}
  c["+3 to Level of all Vaulting Impact Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="vaulting impact",value=3}}},nil}
  c["+3 to Level of all Verisium Manifestations Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="verisium manifestations",value=3}}},nil}
-@@ -1280,7 +1297,7 @@ c["+40 to maximum Life per Charm"]={{[1]={flags=0,keywordFlags=0,name="Life",typ
+@@ -1278,7 +1295,7 @@ c["+40 to maximum Life per Charm"]={{[1]={flags=0,keywordFlags=0,name="Life",typ
  c["+40 to maximum Life per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="Life",type="BASE",value=40}},nil}
  c["+40 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=40}},nil}
  c["+40 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=40}},nil}
@@ -2294,7 +2287,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+40% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=40},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=40},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=40}},nil}
  c["+40% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=40}},nil}
  c["+40% to Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=40}},nil}
-@@ -1361,8 +1378,7 @@ c["+50 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",v
+@@ -1360,8 +1377,7 @@ c["+50 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",v
  c["+50 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=50}},nil}
  c["+50 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=50}},nil}
  c["+50% Global Critical Damage Bonus while you have no Frenzy Charges"]={{[1]={[1]={type="Global"},[2]={stat="FrenzyCharges",threshold=0,type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=50}},nil}
@@ -2304,7 +2297,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+50% chance to be Shocked"]={{}," to be Shocked "}
  c["+50% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=50},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=50},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=50}},nil}
  c["+50% to Chaos Resistance during any Flask Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=50}},nil}
-@@ -1415,7 +1431,7 @@ c["+60 to maximum Mana per Socket filled"]={{[1]={[1]={type="Multiplier",var="Ru
+@@ -1414,7 +1430,7 @@ c["+60 to maximum Mana per Socket filled"]={{[1]={[1]={type="Multiplier",var="Ru
  c["+60 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=60}},nil}
  c["+600 Strength Requirement"]={{[1]={flags=0,keywordFlags=0,name="StrRequirement",type="BASE",value=600}},nil}
  c["+600 Strength and Intelligence Requirement"]={{[1]={flags=0,keywordFlags=0,name="StrRequirement",type="BASE",value=600},[2]={flags=0,keywordFlags=0,name="IntRequirement",type="BASE",value=600}},nil}
@@ -2313,7 +2306,7 @@ index 0ec76dcac..be8e518a1 100644
  c["+63% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=63}},nil}
  c["+63% to Fire Resistance"]={{[1]={flags=0,keywordFlags=0,name="FireResist",type="BASE",value=63}},nil}
  c["+63% to Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="LightningResist",type="BASE",value=63}},nil}
-@@ -2166,6 +2182,7 @@ c["100% of Lightning Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFla
+@@ -2165,6 +2181,7 @@ c["100% of Lightning Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFla
  c["100% of Parry Physical Damage Converted to Cold Damage"]={{[1]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
  c["100% of Physical Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
  c["100% of Physical Damage Converted to Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToFire",type="BASE",value=100}},nil}
@@ -2321,23 +2314,23 @@ index 0ec76dcac..be8e518a1 100644
  c["100% reduced Duration of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you "}
  c["100% reduced Duration of Curses on you 50% increased Runic Ward Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you 50% increased Runic Ward Regeneration Rate "}
  c["100% reduced Duration of Curses on you Curses you inflict spread to enemies within 3 metres when Cursed enemy dies"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you Curses you inflict spread to enemies within 3 metres when Cursed enemy dies "}
-@@ -4984,6 +5001,7 @@ c["5% increased Attributes per Socket filled"]={{[1]={[1]={type="Multiplier",var
- c["5% increased Bleeding Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyBleedDuration",type="INC",value=5}},nil}
+@@ -4984,6 +5001,7 @@ c["5% increased Bleeding Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyBle
  c["5% increased Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=5}},nil}
  c["5% increased Block chance per 100 total Item Armour on Equipped Armour Items"]={{[1]={[1]={div=100,stat="ArmourOnAllArmourItems",type="PerStat"},flags=0,keywordFlags=0,name="BlockChance",type="INC",value=5}},nil}
-+end)();(function()
  c["5% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=5}},nil}
++end)();(function()
  c["5% increased Cast Speed for each different Non-Instant Spell you've Cast Recently"]={{[1]={[1]={type="Multiplier",var="NonInstantSpellCastRecently"},flags=16,keywordFlags=0,name="Speed",type="INC",value=5}},nil}
  c["5% increased Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamage",type="INC",value=5}},nil}
-@@ -5001,7 +5019,6 @@ c["5% increased Experience gain"]={{}," Experience gain "}
- c["5% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="FlaskDuration",type="INC",value=5}},nil}
+ c["5% increased Cooldown Recovery Rate"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=5}},nil}
+@@ -5001,7 +5019,6 @@ c["5% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Flas
  c["5% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Armour",type="INC",value=5},[2]={[1]={type="Global"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=5},[3]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=5}},nil}
  c["5% increased Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Int",type="INC",value=5}},nil}
--end)();(function()
  c["5% increased Life Regeneration rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5}},nil}
+-end)();(function()
  c["5% increased Life and Mana Regeneration Rate for each Minion in your Presence, up to a maximum of 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5},[2]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
  c["5% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=5}},nil}
-@@ -7017,7 +7034,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
+ c["5% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=5}},nil}
+@@ -7013,7 +7030,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
  c["Companions have a 10% chance to Poison on Hit"]={{[1]={[1]={skillType=219,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=10}}}},nil}
  c["Companions in your Presence have Onslaught while you are Shapeshifted"]={nil,"in your Presence have Onslaught while you are Shapeshifted "}
  c["Completing a Heist generates 3 additional Reveals"]={nil,"Completing a Heist generates 3 additional Reveals "}
@@ -2346,7 +2339,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Conduit"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Conduit"},[2]={flags=0,keywordFlags=0,name="Condition:HaveConduit",type="FLAG",value=true}},nil}
  c["Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within the its radius"]={nil,"also Triggers Brinerot Arc when you use a Strike within the its radius "}
  c["Conduit of the Stormy Seas creates two Conduits"]={nil,"creates two Conduits "}
-@@ -7095,7 +7112,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
+@@ -7091,7 +7108,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
  c["Currently Tempered with the Soulflame of 1"]={nil,"Currently Tempered with the Soulflame of 1 "}
  c["Currently Tempered with the Soulflame of Captain Oran"]={nil,"Currently Tempered with the Soulflame of Captain Oran "}
  c["Curse Enemies with Enfeeble on Block"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="EnfeeblePlayer",triggered=true}}},nil}
@@ -2355,7 +2348,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Curse Enemies with Temporal Chains on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="TemporalChainsPlayer",triggered=true}}},nil}
  c["Curse Enemies with Vulnerability on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="VulnerabilityPlayer",triggered=true}}},nil}
  c["Curse Reflection"]={nil,"Curse Reflection "}
-@@ -7298,6 +7315,7 @@ c["During Effect, Damage Penetrates 7% Resistance of each Element for which your
+@@ -7294,6 +7311,7 @@ c["During Effect, Damage Penetrates 7% Resistance of each Element for which your
  c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow"]={nil,"Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow "}
  c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]={nil,"Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds "}
  c["Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness "}
@@ -2363,7 +2356,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Echoed Spells have 25% increased Area of Effect"]={nil,"Echoed Spells have 25% increased Area of Effect "}
  c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
  c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
-@@ -7575,7 +7593,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
+@@ -7571,7 +7589,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
  c["Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures"]={nil,"Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures "}
  c["Flammability Magnitude is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="EnemyIgniteChanceDoubledLimit",type="Multiplier",var="EnemyIgniteChanceDoubled"},flags=0,keywordFlags=0,name="EnemyIgniteChance",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:EnemyIgniteChanceDoubled",type="OVERRIDE",value=1}},nil}
  c["Flammability cannot be inflicted on you"]={nil,"Flammability cannot be inflicted on you "}
@@ -2372,7 +2365,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Flasks applied to you have 8% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="FlaskEffect",type="INC",value=8}},nil}
  c["Flasks do not apply to you"]={{[1]={flags=0,keywordFlags=0,name="FlasksDoNotApplyToPlayer",type="FLAG",value=true}},nil}
  c["Flasks do not recover Life"]={nil,"Flasks do not recover Life "}
-@@ -8224,8 +8242,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -8220,8 +8238,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Kalguuran Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKalguurPlayer"}}},nil}
  c["Grants Skill: Karui Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKaruiPlayer"}}},nil}
  c["Grants Skill: Keeper of the Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ChayulaClonePlayer"}}},nil}
@@ -2383,7 +2376,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Grants Skill: Kelari's Malediction"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CorpseBeetlesPlayer"}}},nil}
  c["Grants Skill: Kelari, the Tainted Sands"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonSandDjinnPlayer"}}},nil}
  c["Grants Skill: Level 11 Azmerian Swarms"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AzmerianSwarmPlayer"}}},nil}
-@@ -8287,6 +8305,7 @@ c["Grants Skill: Level 11 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
+@@ -8283,6 +8301,7 @@ c["Grants Skill: Level 11 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
  c["Grants Skill: Level 11 Starborn Onslaught"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="StarbornOnslaughtPlayer"}}},nil}
  c["Grants Skill: Level 11 The Stars Answer"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="TheStarsAnswerPlayer"}}},nil}
  c["Grants Skill: Level 11 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="MetaCastLightningSpellOnHitPlayer"}}},nil}
@@ -2391,7 +2384,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Grants Skill: Level 11 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 11 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 11 Wildwood's Gifts"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AncientGiftsPlayer"}}},nil}
-@@ -8322,8 +8341,7 @@ c["Grants Skill: Level 20 Herald of the Royal Queen"]={{[1]={flags=0,keywordFlag
+@@ -8318,8 +8337,7 @@ c["Grants Skill: Level 20 Herald of the Royal Queen"]={{[1]={flags=0,keywordFlag
  c["Grants Skill: Level 20 His Dark Horizon"]={nil,nil}
  c["Grants Skill: Level 20 His Dark Horizon Grants Skill: Level 20 His Foul Emergence"]={nil,nil}
  c["Grants Skill: Level 20 His Foul Emergence"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisFoulEmergencePlayer"}}},nil}
@@ -2401,7 +2394,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Grants Skill: Level 20 His Scattering Calamity"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ScatteringCalamityPlayer"}}},nil}
  c["Grants Skill: Level 20 His Vile Intrusion"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VileDisruptionPlayer"}}},nil}
  c["Grants Skill: Level 20 His Winnowing Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisWinnowingFlamePlayer"}}},nil}
-@@ -8358,6 +8376,7 @@ c["Grants Skill: Level 20 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
+@@ -8354,6 +8372,7 @@ c["Grants Skill: Level 20 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
  c["Grants Skill: Level 20 Starborn Onslaught"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="StarbornOnslaughtPlayer"}}},nil}
  c["Grants Skill: Level 20 The Stars Answer"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="TheStarsAnswerPlayer"}}},nil}
  c["Grants Skill: Level 20 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="MetaCastLightningSpellOnHitPlayer"}}},nil}
@@ -2409,7 +2402,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Grants Skill: Level 20 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 20 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 20 Wildwood's Gifts"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="AncientGiftsPlayer"}}},nil}
-@@ -8370,19 +8389,21 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -8366,21 +8385,21 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Meditate"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MeditatePlayer"}}},nil}
  c["Grants Skill: Mirage Deadeye"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaMirageDeadeyePlayer"}}},nil}
  c["Grants Skill: Moment of Vulnerability"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MomentOfVulnerabilityPlayer"}}},nil}
@@ -2420,13 +2413,13 @@ index 0ec76dcac..be8e518a1 100644
 +c["Grants Skill: Navira's Oasis"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CommandWaterDjinnOasisPlayer"}}},nil}
 +c["Grants Skill: Navira's Well"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CommandWaterDjinnESRechargePlayer"}}},nil}
  c["Grants Skill: Navira, the Last Mirage"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonWaterDjinnPlayer"}}},nil}
-+c["Grants Skill: Parry"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ParrySwordTwoHandPlayer"}}},nil}
+ c["Grants Skill: Parry"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ParrySwordTwoHandPlayer"}}},nil}
  c["Grants Skill: Pinnacle of Power"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PinnacleOfPowerPlayer"}}},nil}
  c["Grants Skill: Primal Bounty"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PrimalBountyPlayer"}}},nil}
  c["Grants Skill: Pyromantic Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PyromanticPactPlayer"}}},nil}
 -c["Grants Skill: Queen's Procession"]={nil,nil}
 +c["Grants Skill: Queen's Procession"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="QueensProcessionReservationPlayer"}}},nil}
-+c["Grants Skill: Raise Shield"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ShieldBlockPlayer"}}},nil}
+ c["Grants Skill: Raise Shield"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ShieldBlockPlayer"}}},nil}
  c["Grants Skill: Remnants of Kalguur"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaRemnantsOfKalguurPlayer"}}},nil}
  c["Grants Skill: Ritual Sacrifice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="RitualSacrificePlayer"}}},nil}
 -c["Grants Skill: Ruzhan's Fury"]={nil,nil}
@@ -2438,7 +2431,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Grants Skill: Ruzhan, the Blazing Sword"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonFireDjinnPlayer"}}},nil}
  c["Grants Skill: Sand of the Dunes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SandDiskPlayer"}}},nil}
  c["Grants Skill: Scapegoat"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ScapegoatPlayer"}}},nil}
-@@ -9778,6 +9799,7 @@ c["Resolute Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST
+@@ -9776,6 +9795,7 @@ c["Resolute Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST
  c["Resonance"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Resonance"},[2]={flags=0,keywordFlags=0,name="Condition:HaveResonance",type="FLAG",value=true}},nil}
  c["Reveal Weaknesses against Rare and Unique enemies"]={nil,"Reveal Weaknesses against Rare and Unique enemies "}
  c["Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness"]={nil,"Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness "}
@@ -2446,25 +2439,11 @@ index 0ec76dcac..be8e518a1 100644
  c["Right ring slot: Projectiles from Spells Chain +1 times"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="ChainCountMax",type="BASE",value=1}},nil}
  c["Right ring slot: Projectiles from Spells cannot Fork"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="CannotFork",type="FLAG",value=true}},nil}
  c["Right ring slot: Regenerate 6% of maximum Energy Shield per second"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=6}},nil}
-@@ -9799,7 +9821,9 @@ c["Sacrifice 300 Life to not consume the last bolt when firing"]={{[1]={[1]={inc
- c["Sacrifice 5% of maximum Energy Shield when you Cast a Spell"]={{[1]={[1]={includeTransfigured=true,skillName="Sacrifice",type="SkillName"},flags=2,keywordFlags=0,name="EnergyShield",type="BASE",value=5}},"  when you Cast a  "}
- c["Sacrifice 5% of maximum Energy Shield when you Cast a Spell Spells for which this Sacrifice was fully made deal 30% more Damage"]={{[1]={[1]={includeTransfigured=true,skillName="Sacrifice",type="SkillName"},flags=2,keywordFlags=0,name="EnergyShield",type="BASE",value=5}},"  when you Cast a  Spells for which this Sacrifice was fully made deal 30% more Damage "}
- c["Sacrificing Energy Shield does not interrupt Recharge"]={nil,"Sacrificing Energy Shield does not interrupt Recharge "}
-+c["Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell"]={nil,"Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell "}
- c["Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell\nSpells for which this Sacrifice was fully made deal 30% more Damage"]={nil,"Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell\nSpells for which this Sacrifice was fully made deal 30% more Damage "}
-+c["Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell Spells for which this Sacrifice was fully made deal 30% more Damage"]={nil,"Sacrificing Energy Shield does not interrupt Recharge Sacrifice 5% of maximum Energy Shield when you Cast a Spell Spells for which this Sacrifice was fully made deal 30% more Damage "}
- c["Sand Disks have 20% increased Area of Effect"]={nil,"Sand Disks have 20% increased Area of Effect "}
- c["Sand Disks have 20% increased Area of Effect 30% reduced Sand Disk Travel Distance"]={nil,"Sand Disks have 20% increased Area of Effect 30% reduced Sand Disk Travel Distance "}
- c["Sand Disks have 20% increased Area of Effect 30% reduced Sand Disk Travel Distance 10% increased Physical Damage"]={nil,"Sand Disks have 20% increased Area of Effect 30% reduced Sand Disk Travel Distance 10% increased Physical Damage "}
-@@ -9979,6 +10003,7 @@ c["Socketed Gems are Supported by Level 10 Inspiration"]={nil,nil}
- c["Socketed Gems are Supported by Level 10 Intensify"]={nil,nil}
- c["Socketed Gems are Supported by Level 10 Knockback"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=10,skillId="SupportKnockbackPlayer"}}},nil}
- c["Socketed Gems are Supported by Level 12 Faster Attacks"]={nil,nil}
-+end)();(function()
- c["Socketed Gems are Supported by Level 12 Fortify"]={nil,nil}
+@@ -9983,10 +10003,11 @@ c["Socketed Gems are Supported by Level 12 Fortify"]={nil,nil}
  c["Socketed Gems are Supported by Level 13 Faster Attacks"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Added Chaos Damage"]={nil,nil}
-@@ -9986,7 +10011,7 @@ c["Socketed Gems are Supported by Level 15 Added Cold Damage"]={nil,nil}
+ c["Socketed Gems are Supported by Level 15 Added Cold Damage"]={nil,nil}
++end)();(function()
  c["Socketed Gems are Supported by Level 15 Cold Penetration"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Concentrated Effect"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Faster Attacks"]={nil,nil}
@@ -2473,7 +2452,7 @@ index 0ec76dcac..be8e518a1 100644
  c["Socketed Gems are Supported by Level 15 Ice Bite"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Innervate"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=15,skillId="SupportInnervatePlayer"}}},nil}
  c["Socketed Gems are Supported by Level 15 Inspiration"]={nil,nil}
-@@ -10003,7 +10028,6 @@ c["Socketed Gems are Supported by Level 20 Blasphemy"]={{[1]={[1]={slotName="{Sl
+@@ -10003,7 +10024,6 @@ c["Socketed Gems are Supported by Level 20 Blasphemy"]={{[1]={[1]={slotName="{Sl
  c["Socketed Gems are Supported by Level 20 Concentrated Effect"]={nil,nil}
  c["Socketed Gems are Supported by Level 20 Elemental Proliferation"]={nil,nil}
  c["Socketed Gems are Supported by Level 20 Endurance Charge on Melee Stun"]={nil,nil}
@@ -10800,19 +10779,19 @@ index 9c638a7a8..cb4669cec 100644
  Implicits: 1
  Breaks (15-25) Armour on Hit
 diff --git a/src/Data/Uniques/shield.lua b/src/Data/Uniques/shield.lua
-index 5f49601ec..6ebdc6ce5 100644
+index ce6db1a1d..89db3b286 100644
 --- a/src/Data/Uniques/shield.lua
 +++ b/src/Data/Uniques/shield.lua
-@@ -49,7 +49,7 @@ Accuracy Rating is Doubled
+@@ -57,7 +57,7 @@ Accuracy Rating is Doubled
  {variant:2,3}Blocking Damage Poisons the Enemy as though dealing 200 Base Chaos Damage
  ]],[[
  Nightfall
 -Fortress Tower Shield
 +Glacial Fortress
  League: Runes of Aldur
- +150 Strength Requirement
- (10-20)% increased Block chance
-@@ -348,7 +348,8 @@ Sigil Crest Shield
+ Implicits: 1
+ Grants Skill: Raise Shield
+@@ -401,7 +401,8 @@ Grants Skill: Raise Shield
  {variant:2,3}50% increased Life Regeneration rate
  ]],[[
  Prism Guardian
@@ -10842,7 +10821,7 @@ index 7098223c3..d3c75787f 100644
  	if skillFlags.monsterExplode then
  		for _, damageType in ipairs(dmgTypeList) do
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 31a4524e8..4bf152b23 100644
+index 785c07436..0eab1b97a 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
 @@ -709,6 +709,12 @@ local function getCharacterMeleeSkillClass(item)
@@ -10890,26 +10869,6 @@ index 31a4524e8..4bf152b23 100644
  					end
  				end
  			end
-diff --git a/src/Modules/Data.lua b/src/Modules/Data.lua
-index 34b8a2339..f02ed6ff9 100644
---- a/src/Modules/Data.lua
-+++ b/src/Modules/Data.lua
-@@ -39,6 +39,7 @@ local itemTypes = {
- 	"sceptre",
- 	"sword",
- 	"talisman",
-+	"traptool",
- 	"wand",
- 	"body",
- 	"gloves",
-@@ -632,6 +633,7 @@ data.weaponTypeInfo = {
- 	["Two Hand Mace"] = { oneHand = false, melee = true, flag = "Mace" },
- 	["Two Hand Sword"] = { oneHand = false, melee = true, flag = "Sword" },
- 	["Talisman"] = { oneHand = false, melee = true, flag = "Talisman" },
-+	["TrapTool"] = { oneHand = false, melee = false, flag = "TrapTool", label = "Trap" },
- }
- data.unarmedWeaponData = {
- 	[0] = { type = "None", AttackRate = 1.65, CritChance = data.characterConstants["unarmed_base_critical_strike_chance"] / 100, PhysicalMin = 2, PhysicalMax = 6 }, -- Scion
 -- 
 2.56.1.windows.1
 

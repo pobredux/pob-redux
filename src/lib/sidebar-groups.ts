@@ -43,7 +43,7 @@ const KEYS: Record<StatGroup, string[]> = {
   ],
   attributes: ["Str", "ReqStr", "Dex", "ReqDex", "Int", "ReqInt", "Devotion", "Tribute"],
   resources: [
-    "Darkness", "ReservedDarkness",
+    "Nightguard", "ReservedNightguard",
     "Spirit", "SpiritUnreserved", "SpiritUnreservedPercent",
     "Life", "Spec:LifeInc", "LifeUnreserved", "LifeRecoverable", "LifeUnreservedPercent",
     "LifeRegenRecovery", "LifeLeechGainRate", "LifeLeechGainPerHit",

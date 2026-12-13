@@ -1051,11 +1051,12 @@ M.list_stat_keys = function()
 end
 
 -- PoB ignores the <OverviewStats> section and drops it when it saves the build.
-M._overview = { COLUMNS = { "offence", "resources", "resists", "defences" }, MAX = 6 }
+M._overview = { COLUMNS = { "offence", "resources", "resists", "defences" }, MAX = 6, RENAMED = IS_POE2 and { Darkness = "Nightguard", ReservedDarkness = "ReservedNightguard" } or {} }
 
 function M._overview.clean(list)
 	local out, seen = {}, {}
 	for _, key in ipairs(type(list) == "table" and list or {}) do
+		key = M._overview.RENAMED[key] or key
 		if type(key) == "string" and (key:match("^[%w_]+$") or key:match("^Minion%.[%w_]+$")) then
 			if not seen[key] and #out < M._overview.MAX then
 				seen[key] = true

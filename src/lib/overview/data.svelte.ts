@@ -28,7 +28,7 @@ const FIELDS = [
   "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken",
   "Armour", "Evasion", "MeleeEvadeChance", "EffectiveBlockChance", "EffectiveSpellBlockChance", "EffectiveSpellSuppressionChance",
   "LifeRegenRecovery", "ManaRegenRecovery", "EnergyShieldRegenRecovery", "EffectiveMovementSpeedMod",
-  "Rage", "MaximumRage", "Darkness", "Ward",
+  "Rage", "MaximumRage", "Nightguard", "Ward",
   "Minion.CombinedDPS", "Minion.TotalDPS", "Minion.Speed", "Minion.CritChance", "Minion.CritMultiplier", "Minion.HitChance",
 ];
 const MINION_DPS = ["Minion.CombinedDPS", "Minion.TotalDPS"] as const;

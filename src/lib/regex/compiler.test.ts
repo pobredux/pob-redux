@@ -503,7 +503,7 @@ describe("resolveItemClassName", () => {
     assert.equal(resolveItemClassName({ ...pool, itemClass: "One Handed Axe" }), "One Hand Axes");
     assert.equal(resolveItemClassName({ ...pool, itemClass: "Focus" }), "Foci");
     assert.equal(resolveItemClassName({ ...pool, itemClass: "Flask", itemType: "Life Flask" }), "Life Flasks");
-    assert.equal(resolveItemClassName({ ...pool, itemClass: "TrapTool", baseName: "Dart Trap" }), "Traps");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Trap", baseName: "Dart Trap" }), "Traps");
   });
 
   test("splits PoE2 shields by base name", () => {
