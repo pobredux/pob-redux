@@ -184,7 +184,8 @@ changes a page. The sidebar stays on the left unless the page holds the whole si
   and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
   rares with each listed stat at its best tier for the build's level, rolled in the middle; "+5 to any
   Attribute" passives follow their node names, then the gems' and gear's attribute requirements; campaign
-  rewards are taken up to the build's level.
+  rewards are taken up to the build's level. A file made on an older tree can skip a passive the new tree put
+  between two of its own; the import adds it (up to two in a row) and lists it in the messages.
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,

@@ -9829,6 +9829,18 @@ function plannerUtil.apply(dat, level, problems)
 		end
 	end
 	spec:ImportFromNodeList(nil, classId, ascendClassId, 0, hashList, weaponSets, {}, {}, latestTreeVersion)
+	-- a planner made on an older tree skips the nodes a later tree put between two of its passives
+	local connectors = plannerUtil.connectors(spec, seen)
+	local treeList = hashList
+	if #connectors > 0 then
+		treeList = copyTable(hashList, true)
+		for _, nid in ipairs(connectors) do treeList[#treeList + 1] = nid end
+		spec:ImportFromNodeList(nil, classId, ascendClassId, 0, treeList, weaponSets, {}, {}, latestTreeVersion)
+		local names = {}
+		for i = 1, math.min(#connectors, 5) do names[i] = spec.nodes[connectors[i]].dn end
+		problems[#problems + 1] = string.format("Added %d passive%s the file skips between its own (%s%s), as the tree has changed since it was made",
+			#connectors, #connectors == 1 and "" or "s", table.concat(names, ", "), #connectors > #names and ", …" or "")
+	end
 	spec:AddUndoState()
 	-- PoB prunes nodes it cannot connect to the class start; report rather
 	-- than pretend they were allocated
@@ -9847,7 +9859,7 @@ function plannerUtil.apply(dat, level, problems)
 	end
 	-- the format has no field for an attribute choice; nodes neither a note nor their id names wait for the requirements
 	local attrById, attrOpen = { Strength = 0, Dexterity = 0, Intelligence = 0 }, {}
-	for _, nid in ipairs(hashList) do
+	for _, nid in ipairs(treeList) do
 		local node = spec.allocNodes[nid]
 		if node and node.isAttribute then
 			local hint = plannerUtil.attributeHint(passiveText[nid])
@@ -9969,7 +9981,7 @@ function plannerUtil.apply(dat, level, problems)
 		Ring1 = "Ring 1",
 		Ring2 = "Ring 2",
 	}
-	local gearAdded, gearHints = 0, {}
+	local gearAdded, gearHints, offhands = 0, {}, {}
 	local hintReport = { items = 0, wanted = 0, resolved = 0, skipped = {}, seen = {} }
 	local uniqueByTitle
 	local function findUnique(title)
@@ -10046,12 +10058,28 @@ function plannerUtil.apply(dat, level, problems)
 			end
 			if item and item.base then
 				build.itemsTab:AddItem(item, true)
-				if slotName and build.itemsTab.slots[slotName] and build.itemsTab:IsItemValidForSlot(item, slotName) then
+				if slotName == "Weapon 2" or slotName == "Weapon 2 Swap" then
+					offhands[#offhands + 1] = { item = item, slot = slotName }
+				elseif slotName and build.itemsTab.slots[slotName] and build.itemsTab:IsItemValidForSlot(item, slotName) then
 					build.itemsTab.slots[slotName]:SetSelItemId(item.id)
 				end
 				gearAdded = gearAdded + 1
 			elseif #lines > 0 or uniqueName then
 				gearHints[#gearHints + 1] = { id = iid, unique = uniqueName, text = text }
+			end
+		end
+	end
+	if #offhands > 0 then
+		-- an off-hand is valid only beside its main hand, and Giant's Blood comes from this tree's calculation
+		build.itemsTab:PopulateSlots()
+		frame()
+		for _, o in ipairs(offhands) do
+			if build.itemsTab:IsItemValidForSlot(o.item, o.slot) then
+				build.itemsTab.slots[o.slot]:SetSelItemId(o.item.id)
+			else
+				local main = build.itemsTab.items[build.itemsTab.slots[o.slot == "Weapon 2" and "Weapon 1" or "Weapon 1 Swap"].selItemId]
+				problems[#problems + 1] = string.format("%s cannot be held beside %s, so it is in your items but not equipped",
+					o.item.name, main and main.name or "an empty main hand")
 			end
 		end
 	end
@@ -10129,19 +10157,21 @@ function plannerUtil.apply(dat, level, problems)
 		end
 		-- an anoint or a jewel in the imported gear grants these passives
 		local granted = build.calcsTab.mainEnv and build.calcsTab.mainEnv.grantedPassives or {}
-		local names, pruned = {}, 0
+		local names, pruned, grantable = {}, 0, false
 		for _, nid in ipairs(prunedIds) do
 			if granted[nid] then
 				allocatedCount = allocatedCount + 1
 			else
 				pruned = pruned + 1
+				grantable = grantable or (spec.nodes[nid] and spec.nodes[nid].type ~= "Socket")
 				if #names < 5 then names[#names + 1] = (spec.nodes[nid] and spec.nodes[nid].dn) or tostring(nid) end
 			end
 		end
 		if pruned > 0 then
 			problems[#problems + 1] = string.format(
-				"%d of %d passives could not be connected to the tree from the %s start and were dropped by PoB (%s%s). An anoint or a jewel such as Megalomaniac may grant them; add that item to get them back.",
-				pruned, #hashList, className(classId), table.concat(names, ", "), pruned > #names and ", …" or "")
+				"%d of %d passives could not be connected to the tree from the %s start and were dropped by PoB (%s%s).%s",
+				pruned, #hashList, className(classId), table.concat(names, ", "), pruned > #names and ", …" or "",
+				grantable and " An anoint or a jewel such as Megalomaniac may grant them; add that item to get them back." or "")
 		end
 	end
 	-- the format has no "main skill"; pick the socket group PoB rates highest
@@ -10365,6 +10395,54 @@ function plannerUtil.allocCampaignRewards(spec, level)
 		end
 	end
 	spec:AllocCampaignRewardsFromConfig(input)
+end
+
+function plannerUtil.connectors(spec, listed)
+	local have, added = {}, {}
+	for id in pairs(spec.allocNodes) do have[id] = true end
+	for _ = 1, 50 do
+		local queue = {}
+		for id in pairs(have) do queue[#queue + 1] = id end
+		table.sort(queue)
+		local head = 1
+		while head <= #queue do
+			local id = queue[head]
+			head = head + 1
+			for _, o in ipairs(spec.nodes[id].linked or {}) do
+				if not have[o.id] and listed[o.id] and not o.ascendancyName then
+					have[o.id] = true
+					queue[#queue + 1] = o.id
+				end
+			end
+		end
+		local depth, prev, from = {}, {}, nil
+		for _, id in ipairs(queue) do depth[id] = 0 end
+		head = 1
+		while head <= #queue and not from do
+			local id = queue[head]
+			head = head + 1
+			for _, o in ipairs(spec.nodes[id].linked or {}) do
+				if not have[o.id] and listed[o.id] and not o.ascendancyName then
+					if depth[id] > 0 then
+						from = id
+						break
+					end
+				elseif depth[o.id] == nil and depth[id] < 2 and not listed[o.id] and not o.ascendancyName
+					and not o.isCampaignReward and (o.type == "Normal" or o.type == "Notable") then
+					depth[o.id] = depth[id] + 1
+					prev[o.id] = id
+					queue[#queue + 1] = o.id
+				end
+			end
+		end
+		if not from then break end
+		while depth[from] > 0 do
+			have[from] = true
+			added[#added + 1] = from
+			from = prev[from]
+		end
+	end
+	return added
 end
 
 function plannerUtil.statKey(line)
