@@ -270,18 +270,32 @@ async fn send(app: &AppHandle, state: &GggState, policy: &str, request: impl Fn(
     }
 }
 
-async fn api_get(app: &AppHandle, state: &GggState, policy: &str, path: &str) -> Result<Value, String> {
+async fn api_reply(app: &AppHandle, state: &GggState, policy: &str, path: &str) -> Result<Reply, String> {
     if let Some(wait) = state.wait(policy) {
         return Err(limited(wait));
     }
-    let reply = send(app, state, policy, |client| client.get(format!("{API}{path}"))).await?;
+    send(app, state, policy, |client| client.get(format!("{API}{path}"))).await
+}
+
+fn reply_json(reply: Reply) -> Result<Value, String> {
     match reply.status {
         200..=299 => serde_json::from_str(&reply.body).map_err(|_| "pathofexile.com sent a reply this app could not read".to_string()),
         403 => Err("pathofexile.com refused the request. Sign out, then sign in again.".into()),
         404 => Err("pathofexile.com has no such character.".into()),
         429 => Err(limited(reply.wait.max(1))),
+        status @ 500..=599 => Err(format!("pathofexile.com had a server error (HTTP {status}). Try again later.")),
         status => Err(format!("pathofexile.com returned HTTP {status}")),
     }
+}
+
+async fn api_get(app: &AppHandle, state: &GggState, policy: &str, path: &str) -> Result<Value, String> {
+    reply_json(api_reply(app, state, policy, path).await?)
+}
+
+fn character_server_error(status: u16) -> String {
+    format!(
+        "pathofexile.com could not send this character (server error {status}). The fault is on GGG's side, and since 1.0 it happens to Master at Arms characters. Other characters on the account can still import."
+    )
 }
 
 async fn bind() -> Result<(TcpListener, u16), String> {
@@ -471,7 +485,11 @@ async fn characters(app: &AppHandle, state: &GggState, game: Game, realm: &str) 
 
 async fn character(app: &AppHandle, state: &GggState, game: Game, realm: &str, name: &str) -> Result<String, String> {
     let realm = realm_path(game, realm)?;
-    let reply = api_get(app, state, &format!("character{realm}"), &format!("/character{realm}/{}", query_value(name))).await?;
+    let reply = api_reply(app, state, &format!("character{realm}"), &format!("/character{realm}/{}", query_value(name))).await?;
+    if (500..=599).contains(&reply.status) {
+        return Err(character_server_error(reply.status));
+    }
+    let reply = reply_json(reply)?;
     match reply.get("character") {
         Some(character) if character.is_object() => Ok(character.to_string()),
         _ => Err("pathofexile.com has no such character.".into()),
@@ -595,6 +613,15 @@ mod tests {
         let restricted = [("x-rate-limit-rules", "account"), ("x-rate-limit-account", "5:10:60"), ("x-rate-limit-account-state", "6:10:60"), ("retry-after", "45")];
         assert_eq!(wait_from(&headers(&restricted)), 60);
         assert_eq!(wait_from(&headers(&[("retry-after", "7")])), 7);
+    }
+
+    #[test]
+    fn server_errors_say_the_fault_is_upstream() {
+        let reply = |status| Reply { status, wait: 0, body: String::new() };
+        assert_eq!(reply_json(reply(503)).unwrap_err(), "pathofexile.com had a server error (HTTP 503). Try again later.");
+        assert_eq!(reply_json(reply(418)).unwrap_err(), "pathofexile.com returned HTTP 418");
+        assert!(character_server_error(500).contains("server error 500"));
+        assert_eq!(reply_json(Reply { status: 200, wait: 0, body: r#"{"a":1}"#.into() }).unwrap()["a"], 1);
     }
 
     #[test]
