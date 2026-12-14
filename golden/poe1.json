@@ -1,5 +1,5 @@
 {
-"pob": {"commit":"55021d35f0c4c60a34a5abc3408966fe219a4174","game":"poe1","patches":["0001-Parse-the-current-wording-of-the-trigger-on-skill-use-craft.patch","0002-Fix-Node-Power-giving-nodes-another-node-s-score.patch","0003-Include-tattoos-in-the-Node-Power-cache-key.patch","0004-Use-the-game-s-socket-in-a-medium-cluster-in-a-large-socket.patch","0005-Add-Mercenary-support-by-treating-it-as-a-minion-like-actor.patch"],"version":"2.69.1"},
+"pob": {"commit":"55021d35f0c4c60a34a5abc3408966fe219a4174","game":"poe1","patches":["0001-Parse-the-current-wording-of-the-trigger-on-skill-use-craft.patch","0002-Fix-Node-Power-giving-nodes-another-node-s-score.patch","0003-Include-tattoos-in-the-Node-Power-cache-key.patch","0004-Use-the-game-s-socket-in-a-medium-cluster-in-a-large-socket.patch","0005-Add-Mercenary-support-by-treating-it-as-a-minion-like-actor.patch","0006-Match-mercenary-hidden-stats-and-ailment-damage-to-the-game.patch"],"version":"2.69.1"},
 "corpus": "aaf8bd5d466cc41ad0a7d2ce60f629abb1c20042",
 "stats": "curated",
 "builds": {

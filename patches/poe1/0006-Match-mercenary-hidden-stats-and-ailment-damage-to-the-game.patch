@@ -1,0 +1,40 @@
+From 5258966f3b59cdd3978244c90b015ccb9dd94088 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 14 Dec 2026 11:10:36 -0800
+Subject: [PATCH] Match mercenary hidden stats and ailment damage to the game
+
+The game's mercenary panel takes the higher of the mercenary level and
+the area level capped at 68 before it interpolates the hidden stats of
+the mercenary type. PoB used the mercenary level alone, so a low level
+mercenary in a high level area got too little.
+
+Monsters get 72% less ignite damage, 86% less bleeding damage and 50%
+less poison damage. The game skips these only for player minions, and a
+hired mercenary is not one. PoB never applies them to minions, and the
+mercenary goes through the minion path, so its ailment damage was too
+high. They now apply to the mercenary. Its own minions are unchanged.
+---
+ src/Modules/CalcPerform.lua | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index ba8d27480..f75422fb9 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1278,10 +1278,14 @@ local function initMinionModDB(env, activeSkill, output, itemsLoaded)
+ 		for _, resist in ipairs({ "FireResist", "ColdResist", "LightningResist", "ChaosResist" }) do
+ 			minion.modDB:NewMod(resist, "BASE", resistPenalty, "Mercenary Area Level Penalty")
+ 		end
++		-- The game only spares player minions from the monster ailment damage cuts, and a hired mercenary isn't one
++		minion.modDB:NewMod("Damage", "MORE", env.data.monsterConstants["monster_ignite_damage_+%_final"], "Base", 0, KeywordFlag.Ignite)
++		minion.modDB:NewMod("Damage", "MORE", env.data.monsterConstants["monster_bleeding_damage_+%_final"], "Base", 0, KeywordFlag.Bleed)
++		minion.modDB:NewMod("Damage", "MORE", env.data.monsterConstants["monster_poison_damage_+%_final"], "Base", 0, KeywordFlag.Poison)
+ 		local mercenaryBuild = env.data.mercenaryBuildById[activeSkill.skillData.mercenaryBuild]
+ 		if mercenaryBuild then
+-			-- Hidden stats are given for levels 24, 68 and 84, and interpolated linearly between them
+-			local level = m_min(m_max(minion.level, 24), 84)
++			-- Hidden stats are given for levels 24, 68 and 84, and interpolated linearly between them from the mercenary or area level, whichever is higher, with the area level capped at 68
++			local level = m_min(m_max(minion.level, m_min(env.enemyLevel, 68), 24), 84)
+ 			local lower, upper, lowerLevel, upperLevel = 2, 3, 24, 68
+ 			if level > 68 then
+ 				lower, upper, lowerLevel, upperLevel = 3, 4, 68, 84
