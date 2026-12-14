@@ -541,6 +541,9 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
 
 ## Settings (Ctrl+,)
 
+Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and the sidebar
+toggle and Ctrl+B do nothing until it closes.
+
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
   starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
   (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic keeps

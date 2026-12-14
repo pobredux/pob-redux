@@ -227,7 +227,7 @@
   const labels = $derived<{ id: string; label: string }[]>(pages ?? shownTabs);
 
   let sideMenu = $state<{ x: number; y: number } | null>(null);
-  const sideShown = $derived(!ui.sidebarCollapsed && !sidebarWindow.open);
+  const sideShown = $derived(!ui.sidebarCollapsed && !sidebarWindow.open && !appOptions.open);
   const sideItems = $derived<MenuItem[]>([
     { label: sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show(), onclick: toggleSidebar },
     sidebarWindow.open
@@ -317,7 +317,7 @@
           build.redo();
           e.preventDefault();
         }
-        if (key === "b") {
+        if (key === "b" && !appOptions.open) {
           toggleSidebar();
           e.preventDefault();
         }
@@ -380,6 +380,7 @@
     <button
       class="sb"
       class:on={sideShown}
+      disabled={appOptions.open}
       aria-label={sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show()}
       aria-expanded={sideShown}
       title={osKeys(sideShown ? m.titlebar_sidebar_hide_title() : m.titlebar_sidebar_show_title())}
@@ -667,9 +668,13 @@
     cursor: var(--cursor-pointer, pointer);
     -webkit-app-region: no-drag;
   }
-  .sb:hover {
+  .sb:hover:not(:disabled) {
     color: var(--fg-0);
     background: var(--bg-hover);
+  }
+  .sb:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .sb.on {
     color: var(--fg-2);

@@ -131,7 +131,7 @@
   <TitleBar />
   <UpdateBanner />
   <div class="body">
-    {#if !ui.sidebarCollapsed && !sidebarWindow.open && !pageHasSidebar}<Sidebar />{/if}
+    {#if !ui.sidebarCollapsed && !sidebarWindow.open && !pageHasSidebar && !appOptions.open}<Sidebar />{/if}
     <main class="view">
       {#if appOptions.open}
         <SettingsView />

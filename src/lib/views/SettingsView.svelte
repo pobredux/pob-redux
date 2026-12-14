@@ -1433,16 +1433,21 @@
     display: flex;
     min-height: 0;
   }
+  /* Spare width splits between the nav's left and the body's right (1152px = .sinner's max plus padding), centring the pair. */
   .snav {
-    width: 210px;
-    flex: none;
+    flex: 1 0 210px;
     display: flex;
     flex-direction: column;
+    align-items: flex-end;
     gap: 2px;
     padding: 14px 10px 10px 14px;
     border-right: 1px solid var(--line-1);
     background-color: var(--bg-1);
     overflow-y: auto;
+  }
+  .snav > * {
+    width: 186px;
+    flex: none;
   }
   .ntitle {
     padding: 0 10px 8px;
@@ -1501,7 +1506,7 @@
   }
   .sbody {
     position: relative;
-    flex: 1;
+    flex: 1 1 1152px;
     min-width: 0;
     overflow-y: auto;
     background-color: var(--bg-0);
