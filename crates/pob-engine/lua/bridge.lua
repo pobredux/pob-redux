@@ -4131,8 +4131,9 @@ end
 
 function itemUtil.squireState()
 	local state = build.__reduxSquire
-	if not state then
-		state = { slots = {} }
+	-- PoB reuses the build table across loads; Build:Init gives each load a new xmlSectionList.
+	if not state or state.sections ~= build.xmlSectionList then
+		state = { slots = {}, sections = build.xmlSectionList }
 		for _, node in ipairs(build.xmlSectionList or {}) do
 			if type(node) == "table" and node.elem == "Squire" then
 				for _, child in ipairs(node) do
