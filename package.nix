@@ -14,6 +14,7 @@
   librsvg,
   libsoup_3,
   webkitgtk_4_1,
+  xdg-utils,
   release,
 }:
 
@@ -52,6 +53,10 @@ stdenv.mkDerivation {
     mkdir -p $out
     cp -r usr/* $out/
     runHook postInstall
+  '';
+
+  preFixup = ''
+    gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ xdg-utils ]})
   '';
 
   meta = {
