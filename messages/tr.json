@@ -65,6 +65,8 @@
   "settings_gfx_timer_hint": "Kareleri ekranın yenileme sinyali yerine bir zamanlayıcıyla düzenler.",
   "settings_gfx_x11": "XWayland üzerinden çalıştır",
   "settings_gfx_x11_hint": "Wayland yerine X11 kullanır.",
+  "settings_gfx_legacy_compositor": "Eski birleştiriciyi kullan",
+  "settings_gfx_legacy_compositor_hint": "WebKitGTK 2.54 ve sonraki sürümlerde Skia yerine TextureMapper kullanır. Görseller bulanık veya düşük çözünürlüklü görünüyorsa bunu deneyin.",
   "settings_gfx_note": "Her seferinde tek bir ayarı değiştirin, ardından karşılaştırmak için Build ve ağaç bölümündeki ağaç hız testini çalıştırın.",
   "graphics_restart_toast": "Grafik ayarlarını uygulamak için yeniden başlatın",
   "graphics_trial_title": "Bu grafik ayarları korunsun mu?",
