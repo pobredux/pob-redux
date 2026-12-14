@@ -603,7 +603,8 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
 - **Plugins**: optional features, each off until switched on. Switching one on downloads its files
   for the open game and adds its sub-tabs to Tools, such as Atlas for the Atlas planner; switching it
   off removes those files and sub-tabs but keeps the plans or other work it saved.
-- **Experimental**: decision models, the Squire panel and the Mercenary panel.
+- **Experimental**: decision models (TypeSafe Jev, Cloudflare Clef, OpenRouter, Kev on your own GPU, or a chat
+  model on any OpenAI-compatible server such as llama.cpp, Ollama or vLLM), the Squire panel and the Mercenary panel.
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
   the PoB version and commit, the MCP address when the server is on, the last engine call, the build

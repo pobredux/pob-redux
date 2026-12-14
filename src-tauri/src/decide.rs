@@ -1,4 +1,5 @@
-//! Decision models that speak TypeSafe's System One API (Jev, Kev, Cloudflare Clef), for the experimental features.
+//! Decision models for the experimental features: TypeSafe's System One API (Jev, Kev, Cloudflare Clef) or a chat
+//! model on an OpenAI-compatible server.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -25,6 +26,14 @@ const CLOUDFLARE_MODELS: &[ModelInfo] = &[
     ModelInfo { id: "clef-omni", label: "Clef Omni", context_tokens: 64_000, input_usd_per_million: 0.15 },
 ];
 
+#[derive(PartialEq)]
+pub enum Api {
+    SystemOne,
+    /// Workers AI puts the account and the model in the path and wraps the answer in `result`.
+    WorkersAi,
+    Chat,
+}
+
 pub struct Backend {
     pub id: &'static str,
     /// Credential slot. OpenRouter's keeps the id the old chat provider used, so a stored key still works.
@@ -34,8 +43,7 @@ pub struct Backend {
     pub default_model: &'static str,
     pub needs_key: bool,
     pub keys_url: Option<&'static str>,
-    /// Workers AI puts the account and the model in the path and wraps the answer in `result`.
-    pub workers_ai: bool,
+    pub api: Api,
     /// A fixed list the user picks from; empty where the model is free text.
     pub models: &'static [ModelInfo],
 }
@@ -49,7 +57,7 @@ pub const BACKENDS: &[Backend] = &[
         default_model: "jev-latest",
         needs_key: true,
         keys_url: Some("https://console.typesafe.ai/keys"),
-        workers_ai: false,
+        api: Api::SystemOne,
         models: &[],
     },
     Backend {
@@ -60,7 +68,7 @@ pub const BACKENDS: &[Backend] = &[
         default_model: "clef",
         needs_key: true,
         keys_url: Some("https://dash.cloudflare.com/profile/api-tokens"),
-        workers_ai: true,
+        api: Api::WorkersAi,
         models: CLOUDFLARE_MODELS,
     },
     Backend {
@@ -71,7 +79,7 @@ pub const BACKENDS: &[Backend] = &[
         default_model: "jaredpalmer/kev-4b",
         needs_key: true,
         keys_url: Some("https://openrouter.ai/keys"),
-        workers_ai: false,
+        api: Api::SystemOne,
         models: &[],
     },
     Backend {
@@ -82,7 +90,18 @@ pub const BACKENDS: &[Backend] = &[
         default_model: "kev-latest",
         needs_key: false,
         keys_url: None,
-        workers_ai: false,
+        api: Api::SystemOne,
+        models: &[],
+    },
+    Backend {
+        id: "openai",
+        key_id: "openai",
+        label: "OpenAI-compatible",
+        default_base: "http://127.0.0.1:8080/v1",
+        default_model: "",
+        needs_key: false,
+        keys_url: None,
+        api: Api::Chat,
         models: &[],
     },
 ];
@@ -162,11 +181,128 @@ fn set_or_reset(map: &mut HashMap<String, String>, id: &str, value: String, defa
 
 fn endpoint(b: &Backend, base: &str, account: Option<&str>, model: &str) -> Result<String, String> {
     let base = base.trim_end_matches('/');
-    if !b.workers_ai {
-        return Ok(format!("{base}/v1/systemone").replace("/v1/v1/", "/v1/"));
+    match b.api {
+        Api::SystemOne => Ok(format!("{base}/v1/systemone").replace("/v1/v1/", "/v1/")),
+        Api::Chat if versioned(base) => Ok(format!("{base}/chat/completions")),
+        Api::Chat => Ok(format!("{base}/v1/chat/completions")),
+        Api::WorkersAi => {
+            let account = account.ok_or_else(|| format!("{} needs an account ID.", b.label))?;
+            Ok(format!("{base}/accounts/{account}/ai/run/@cf/cloudflare/{model}"))
+        }
     }
-    let account = account.ok_or_else(|| format!("{} needs an account ID.", b.label))?;
-    Ok(format!("{base}/accounts/{account}/ai/run/@cf/cloudflare/{model}"))
+}
+
+fn versioned(base: &str) -> bool {
+    let last = base.rsplit('/').next().unwrap_or_default();
+    last.len() > 1 && last.starts_with('v') && last[1..].chars().all(|c| c.is_ascii_digit())
+}
+
+const CHAT_SYSTEM: &str =
+    "You answer decision questions about the given state. Reply with one JSON object and nothing else.";
+
+fn chat_body(model: &str, state: &Value, questions: &Value, constrained: bool) -> Result<Value, String> {
+    let questions = questions.as_object().ok_or("questions must be an object")?;
+    let mut prompt = format!("State:\n{state}\n\nQuestions:");
+    let mut props = serde_json::Map::new();
+    let mut example = serde_json::Map::new();
+    for (id, q) in questions {
+        let instructions = q["instructions"].as_str().unwrap_or_default();
+        match q["type"].as_str() {
+            Some("choice") => {
+                let criteria = q["criteria"].as_object().ok_or_else(|| format!("question {id} has no options"))?;
+                prompt.push_str(&format!("\n\n{id}: {instructions}\nPick one option key:"));
+                for (key, about) in criteria {
+                    match about.as_str().filter(|s| !s.is_empty()) {
+                        Some(about) => prompt.push_str(&format!("\n- {key}: {about}")),
+                        None => prompt.push_str(&format!("\n- {key}")),
+                    }
+                }
+                let keys: Vec<&String> = criteria.keys().collect();
+                props.insert(id.clone(), serde_json::json!({
+                    "type": "object",
+                    "properties": { "choice": { "type": "string", "enum": keys }, "confidence": { "type": "number" } },
+                    "required": ["choice", "confidence"],
+                    "additionalProperties": false,
+                }));
+                example.insert(id.clone(), serde_json::json!({ "choice": "<option key>", "confidence": 0.8 }));
+            }
+            Some("noul") => {
+                prompt.push_str(&format!("\n\n{id}: {instructions}\nGive the probability, from 0 to 1, that the answer is yes."));
+                props.insert(id.clone(), serde_json::json!({
+                    "type": "object",
+                    "properties": { "probability": { "type": "number" } },
+                    "required": ["probability"],
+                    "additionalProperties": false,
+                }));
+                example.insert(id.clone(), serde_json::json!({ "probability": 0.5 }));
+            }
+            _ => return Err(format!("An OpenAI-compatible server answers choice and yes/no questions only; {id} is neither.")),
+        }
+    }
+    prompt.push_str(&format!("\n\nReply with JSON shaped like {}. confidence runs from 0 to 1.", Value::Object(example)));
+    let mut body = serde_json::json!({
+        "model": model,
+        "temperature": 0,
+        "stream": false,
+        "messages": [{ "role": "system", "content": CHAT_SYSTEM }, { "role": "user", "content": prompt }],
+    });
+    if constrained {
+        body["reasoning_effort"] = "none".into();
+        body["chat_template_kwargs"] = serde_json::json!({ "enable_thinking": false });
+        body["response_format"] = serde_json::json!({
+            "type": "json_schema",
+            "json_schema": {
+                "name": "answers",
+                "strict": true,
+                "schema": { "type": "object", "properties": props, "required": questions.keys().collect::<Vec<_>>(), "additionalProperties": false },
+            },
+        });
+    }
+    Ok(body)
+}
+
+fn unit(v: &Value) -> Option<f64> {
+    let x = v.as_f64().or_else(|| v.as_str()?.trim().trim_end_matches('%').parse().ok())?;
+    x.is_finite().then(|| (if x > 1.0 { x / 100.0 } else { x }).clamp(0.0, 1.0))
+}
+
+fn reply_object(content: &str) -> Option<Value> {
+    let content = content.rsplit("</think>").next().unwrap_or(content);
+    let (start, end) = (content.find('{')?, content.rfind('}')?);
+    serde_json::from_str(content.get(start..=end)?).ok().filter(Value::is_object)
+}
+
+/// The chat model states its own confidence, so the pick carries it and the other options get no probability.
+fn chat_answers(text: &str, questions: &Value, model: &str) -> Result<Value, String> {
+    let res: Value = serde_json::from_str(text).map_err(|e| format!("Unexpected answer from the server: {e}"))?;
+    let content = res["choices"][0]["message"]["content"].as_str().ok_or("The server sent no message content.")?;
+    let reply = reply_object(content)
+        .ok_or_else(|| format!("The model did not reply with JSON: {}", content.chars().take(200).collect::<String>()))?;
+    let mut answers = serde_json::Map::new();
+    for (id, q) in questions.as_object().into_iter().flatten() {
+        let a = &reply[id];
+        let answer = match q["type"].as_str() {
+            Some("choice") => a["choice"].as_str().filter(|c| q["criteria"].get(c).is_some()).map(|c| {
+                let confidence = unit(&a["confidence"]).unwrap_or(1.0);
+                let mut probabilities = serde_json::Map::new();
+                probabilities.insert(c.to_string(), confidence.into());
+                serde_json::json!({ "type": "choice", "choice": c, "confidence": confidence, "probabilities": probabilities })
+            }),
+            Some("noul") => unit(&a["probability"]).map(|p| serde_json::json!({ "type": "noul", "noul": p })),
+            _ => None,
+        };
+        if let Some(answer) = answer {
+            answers.insert(id.clone(), answer);
+        }
+    }
+    Ok(serde_json::json!({
+        "model": res["model"].as_str().filter(|m| !m.is_empty()).unwrap_or(model),
+        "answers": answers,
+        "usage": {
+            "input_tokens": res["usage"]["prompt_tokens"].as_u64().unwrap_or(0),
+            "output_tokens": res["usage"]["completion_tokens"].as_u64().unwrap_or(0),
+        },
+    }))
 }
 
 fn path_safe(value: &str) -> bool {
@@ -223,8 +359,10 @@ pub async fn decide_status(app: AppHandle) -> Result<DecideStatus, String> {
                         label: b.label,
                         needs_key: b.needs_key,
                         keys_url: b.keys_url,
-                        needs_account: b.workers_ai,
-                        ready: (!b.needs_key || key.is_some()) && (!b.workers_ai || account.is_some()),
+                        needs_account: b.api == Api::WorkersAi,
+                        ready: (!b.needs_key || key.is_some())
+                            && (b.api != Api::WorkersAi || account.is_some())
+                            && !c.model(b).is_empty(),
                         account,
                         base_url: c.base(b),
                         default_base: b.default_base,
@@ -259,7 +397,7 @@ pub fn decide_configure(
 ) -> Result<(), String> {
     let b = find(&backend)?;
     let account = account.unwrap_or_default().trim().to_string();
-    if b.workers_ai && !account.is_empty() && !path_safe(&account) {
+    if b.api == Api::WorkersAi && !account.is_empty() && !path_safe(&account) {
         return Err("the account ID is the 32-character ID from the Cloudflare dashboard".into());
     }
     let url = base_url.trim().trim_end_matches('/').to_string();
@@ -273,7 +411,7 @@ pub fn decide_configure(
     update(&app, |c| {
         set_or_reset(&mut c.bases, b.id, url, b.default_base);
         set_or_reset(&mut c.models, b.id, model, b.default_model);
-        if b.workers_ai {
+        if b.api == Api::WorkersAi {
             set_or_reset(&mut c.accounts, b.id, account, "");
         }
     })
@@ -296,12 +434,45 @@ pub async fn decide_ask(app: AppHandle, state: Value, questions: Value, timeout_
         .timeout(Duration::from_millis(timeout_ms.unwrap_or(15_000).clamp(500, 60_000)))
         .build()
         .map_err(|e| e.to_string())?;
-    let body = serde_json::json!({ "state": state, "model": model, "questions": questions });
+    if b.api == Api::Chat && model.is_empty() {
+        return Err(format!("{} needs the name of a model the server serves.", b.label));
+    }
+    let body = |constrained: bool| match b.api {
+        Api::Chat => chat_body(&model, &state, &questions, constrained),
+        _ => Ok(serde_json::json!({ "state": state, "model": model, "questions": questions })),
+    };
+    let t0 = Instant::now();
+    let (mut status, mut text) = send(&client, &url, key.as_deref(), &body(true)?, b, &base).await?;
+    // Strict servers reject the schema or the thinking switches; the prompt alone still asks for JSON.
+    if b.api == Api::Chat && matches!(status, 400 | 422 | 500 | 501) {
+        (status, text) = send(&client, &url, key.as_deref(), &body(false)?, b, &base).await?;
+    }
+    if !(200..300).contains(&status) {
+        return Err(explain(b, status, &text));
+    }
+    let mut out = match b.api {
+        Api::Chat => chat_answers(&text, &questions, &model)?,
+        _ => unwrap_result(serde_json::from_str(&text).map_err(|e| format!("Unexpected answer from {}: {e}", b.label))?),
+    };
+    if let Some(o) = out.as_object_mut() {
+        o.insert("elapsed_ms".into(), (t0.elapsed().as_millis() as u64).into());
+        o.insert("backend".into(), b.id.into());
+    }
+    Ok(out)
+}
+
+async fn send(
+    client: &reqwest::Client,
+    url: &str,
+    key: Option<&str>,
+    body: &Value,
+    b: &Backend,
+    base: &str,
+) -> Result<(u16, String), String> {
     let mut req = client.post(url).header("content-type", "application/json").body(body.to_string());
     if let Some(k) = key {
         req = req.header("authorization", format!("Bearer {k}"));
     }
-    let t0 = Instant::now();
     let res = req.send().await.map_err(|e| {
         if e.is_timeout() {
             format!("{} did not answer in time.", b.label)
@@ -310,24 +481,15 @@ pub async fn decide_ask(app: AppHandle, state: Value, questions: Value, timeout_
         }
     })?;
     let status = res.status().as_u16();
-    let text = res.text().await.map_err(|e| e.to_string())?;
-    if !(200..300).contains(&status) {
-        return Err(explain(b, status, &text));
-    }
-    let mut out: Value =
-        unwrap_result(serde_json::from_str(&text).map_err(|e| format!("Unexpected answer from {}: {e}", b.label))?);
-    if let Some(o) = out.as_object_mut() {
-        o.insert("elapsed_ms".into(), (t0.elapsed().as_millis() as u64).into());
-        o.insert("backend".into(), b.id.into());
-    }
-    Ok(out)
+    Ok((status, res.text().await.map_err(|e| e.to_string())?))
 }
 
 fn explain(b: &Backend, status: u16, body: &str) -> String {
     let detail: String = body.chars().take(300).collect();
     match status {
         401 | 403 => format!("{} rejected the key.", b.label),
-        404 if b.workers_ai => format!("{} did not find this account or model: {detail}", b.label),
+        404 if b.api == Api::WorkersAi => format!("{} did not find this account or model: {detail}", b.label),
+        404 if b.api == Api::Chat => format!("{} found no chat completions route or no such model: {detail}", b.label),
         404 => format!("{} has no System One endpoint at this address.", b.label),
         422 => format!("{} rejected the request: {detail}", b.label),
         429 => format!("{} is rate limiting this key. Wait a moment and try again. {detail}", b.label),
@@ -402,6 +564,55 @@ mod tests {
         assert_eq!(map.get("kev").map(String::as_str), Some("http://gpu-box:8009"));
         set_or_reset(&mut map, "kev", "http://127.0.0.1:8009".into(), "http://127.0.0.1:8009");
         assert!(map.is_empty());
+    }
+
+    #[test]
+    fn chat_reaches_chat_completions_with_or_without_v1() {
+        let b = find("openai").unwrap();
+        assert_eq!(endpoint(b, b.default_base, None, "x").unwrap(), "http://127.0.0.1:8080/v1/chat/completions");
+        assert_eq!(endpoint(b, "http://127.0.0.1:11434", None, "x").unwrap(), "http://127.0.0.1:11434/v1/chat/completions");
+        assert_eq!(endpoint(b, "https://openrouter.ai/api/v1/", None, "x").unwrap(), "https://openrouter.ai/api/v1/chat/completions");
+        assert_eq!(endpoint(b, "http://box:8000/v", None, "x").unwrap(), "http://box:8000/v/v1/chat/completions");
+    }
+
+    fn routing_questions() -> Value {
+        serde_json::json!({
+            "tool": { "type": "choice", "instructions": "Which tool?", "criteria": { "get_gear": "Reads gear.", "none": null } },
+            "build": { "type": "noul", "instructions": "Is this about a build?" },
+        })
+    }
+
+    #[test]
+    fn chat_prompt_lists_options_and_constrains_the_answer() {
+        let body = chat_body("qwen3", &serde_json::json!({ "request": "my boots?" }), &routing_questions(), true).unwrap();
+        let prompt = body["messages"][1]["content"].as_str().unwrap();
+        assert!(prompt.contains("- get_gear: Reads gear.") && prompt.contains("\n- none") && prompt.contains("my boots?"));
+        let schema = &body["response_format"]["json_schema"]["schema"];
+        assert_eq!(schema["properties"]["tool"]["properties"]["choice"]["enum"], serde_json::json!(["get_gear", "none"]));
+        assert_eq!(schema["required"], serde_json::json!(["build", "tool"]));
+        assert_eq!(body["reasoning_effort"], "none");
+        let plain = chat_body("qwen3", &Value::Null, &routing_questions(), false).unwrap();
+        assert!(plain.get("response_format").is_none() && plain.get("reasoning_effort").is_none());
+        let score = serde_json::json!({ "s": { "type": "score", "instructions": "x", "criteria": ["a"] } });
+        assert!(chat_body("qwen3", &Value::Null, &score, true).is_err());
+    }
+
+    #[test]
+    fn chat_reply_becomes_system_one_answers() {
+        let content = "<think>boots are gear</think>```json\n{\"tool\": {\"choice\": \"get_gear\", \"confidence\": 80}, \"build\": {\"probability\": \"0.9\"}}\n```";
+        let res = serde_json::json!({ "model": "qwen3:8b", "choices": [{ "message": { "content": content } }], "usage": { "prompt_tokens": 120, "completion_tokens": 20 } });
+        let out = chat_answers(&res.to_string(), &routing_questions(), "fallback").unwrap();
+        assert_eq!(out["model"], "qwen3:8b");
+        assert_eq!(out["answers"]["tool"]["choice"], "get_gear");
+        assert_eq!(out["answers"]["tool"]["probabilities"]["get_gear"], 0.8);
+        assert_eq!(out["answers"]["build"]["noul"], 0.9);
+        assert_eq!(out["usage"]["input_tokens"], 120);
+        let wrong = serde_json::json!({ "choices": [{ "message": { "content": "{\"tool\": {\"choice\": \"get_tree\"}}" } }] });
+        let out = chat_answers(&wrong.to_string(), &routing_questions(), "fallback").unwrap();
+        assert_eq!(out["model"], "fallback");
+        assert!(out["answers"].as_object().unwrap().is_empty());
+        let prose = serde_json::json!({ "choices": [{ "message": { "content": "I think get_gear." } }] });
+        assert!(chat_answers(&prose.to_string(), &routing_questions(), "x").is_err());
     }
 
     #[test]

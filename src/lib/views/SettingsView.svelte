@@ -1097,7 +1097,7 @@
                   <span class="hint mono">···{dm.hint}</span>
                 {/if}
                 {#if !dm.has_key && !dm.needs_key}
-                  <span class="hint">{m.experimental_key_optional()}</span>
+                  <span class="hint">{dm.id === "openai" ? m.experimental_openai_key_optional() : m.experimental_key_optional()}</span>
                 {/if}
                 {#if dm.keys_url}
                   <button class="link" onclick={() => openUrl(dm.keys_url!)}>{m.provider_get_key()}</button>
@@ -1140,7 +1140,7 @@
                 {#if modelInfo}
                   <span class="hint">{m.experimental_model_info({ context: modelInfo.context_tokens.toLocaleString("en-US"), price: String(modelInfo.input_usd_per_million) })}</span>
                 {:else}
-                  <span class="hint">{dm.id === "openrouter" ? m.experimental_openrouter_models() : m.experimental_address_hint()}</span>
+                  <span class="hint">{dm.id === "openrouter" ? m.experimental_openrouter_models() : dm.id === "openai" ? m.experimental_openai_hint() : m.experimental_address_hint()}</span>
                 {/if}
               </span>
               <div class="row">
@@ -1163,7 +1163,7 @@
                 {#if decider.test}
                   <span class="hint mono" style:color={decider.test.ok ? "var(--ok)" : "var(--bad)"}>{decider.test.text}</span>
                 {:else if !decider.ready}
-                  <span class="hint warn">{dm.needs_account ? m.experimental_not_ready_account() : m.experimental_not_ready()}</span>
+                  <span class="hint warn">{dm.needs_account ? m.experimental_not_ready_account() : !dm.model ? m.experimental_not_ready_model() : m.experimental_not_ready()}</span>
                 {/if}
               </span>
               <button class="btn sm ghost" disabled={decider.testing || decider.busy || !decider.ready} onclick={() => decider.runTest()}>
