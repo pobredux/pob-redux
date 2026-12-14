@@ -109,13 +109,19 @@ async fn fetch(client: &reqwest::Client, url: &str, hash: &str) -> Result<Vec<u8
     Ok(bytes.to_vec())
 }
 
-/// Reports progress about once per percent.
 pub fn throttled(total: u64, report: impl Fn(u64) + Send + Sync + 'static) -> Arc<dyn Fn(u64) + Send + Sync> {
     let last = AtomicU64::new(0);
+    let step = total / 100;
     Arc::new(move |done| {
-        if done - last.load(Ordering::Relaxed) >= total / 100 || done == total {
-            last.store(done, Ordering::Relaxed);
-            report(done);
+        loop {
+            let prev = last.load(Ordering::Acquire);
+            if done < prev || (done != total && done.saturating_sub(prev) < step) {
+                return;
+            }
+            if last.compare_exchange_weak(prev, done, Ordering::AcqRel, Ordering::Acquire).is_ok() {
+                report(done);
+                return;
+            }
         }
     })
 }

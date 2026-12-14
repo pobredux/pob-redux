@@ -157,6 +157,10 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
 }
 
 impl AppState {
+    pub(crate) fn runtime(&self) -> (Game, EngineHandle, Arc<EnginePool>, PathBuf) {
+        let rt = self.rt.read().unwrap();
+        (rt.game, rt.engine.clone(), rt.pool.clone(), rt.pob_root.clone())
+    }
     pub(crate) fn engine(&self) -> EngineHandle {
         self.rt.read().unwrap().engine.clone()
     }
@@ -203,6 +207,12 @@ const POOL_REAP_EVERY: std::time::Duration = std::time::Duration::from_secs(30);
 /// process grows by a poolful on every scan cycle. `mi_collect` reclaims those
 /// segments. It runs a tick after the release because the threads wind down on
 /// their own time, and there is nothing to reclaim until they have.
+static NEEDS_MI_COLLECT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub(crate) fn request_heap_reclaim() {
+    NEEDS_MI_COLLECT.store(true, std::sync::atomic::Ordering::Release);
+}
+
 fn spawn_pool_reaper(app: tauri::AppHandle) {
     // libmimalloc-sys re-exports only the allocation entry points; the symbol
     // itself is in the static library mimalloc links.
@@ -213,7 +223,8 @@ fn spawn_pool_reaper(app: tauri::AppHandle) {
         let mut collect_next = false;
         loop {
             std::thread::sleep(POOL_REAP_EVERY);
-            if std::mem::take(&mut collect_next) {
+            let pending = NEEDS_MI_COLLECT.swap(false, std::sync::atomic::Ordering::AcqRel);
+            if std::mem::take(&mut collect_next) || pending {
                 // SAFETY: mi_collect takes no pointers and is safe to call from
                 // any thread at any time.
                 unsafe { mi_collect(true) };
@@ -224,22 +235,21 @@ fn spawn_pool_reaper(app: tauri::AppHandle) {
     });
 }
 
-/// Give back the worker engines once scanning has stopped. Each holds ~240 MB
-/// whatever its garbage collector does, so trimming alone does not get it back.
 #[tauri::command]
 async fn pool_release(state: State<'_, AppState>) -> Result<usize, String> {
     let pool = state.pool();
-    tauri::async_runtime::spawn_blocking(move || pool.shrink_if_idle(POOL_IDLE_RELEASE))
+    let n = tauri::async_runtime::spawn_blocking(move || pool.shrink_if_idle(POOL_IDLE_RELEASE))
         .await
-        .map_err(|e| e.to_string())
+        .map_err(|e| e.to_string())?;
+    if n > 0 {
+        request_heap_reclaim();
+    }
+    Ok(n)
 }
 
-/// Push the current build to the workers while the user is idle, so the
-/// next parallel scan skips its sync. Fire-and-forget from the frontend.
 #[tauri::command]
 async fn pool_presync(state: State<'_, AppState>) -> Result<(), String> {
-    let engine = state.engine();
-    let pool = state.pool();
+    let (_, engine, pool, _) = state.runtime();
     if pool.status().ready < pool.size() {
         return Ok(());
     }
@@ -248,13 +258,9 @@ async fn pool_presync(state: State<'_, AppState>) -> Result<(), String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Collect garbage in every engine once the user has been idle for a while.
-/// A scan leaves each worker holding a few hundred MB of dead calc state,
-/// and only freed memory goes back to the OS.
 #[tauri::command]
 async fn pool_trim(state: State<'_, AppState>) -> Result<(), String> {
-    let engine = state.engine();
-    let pool = state.pool();
+    let (_, engine, pool, _) = state.runtime();
     tauri::async_runtime::spawn_blocking(move || {
         pool.trim();
         engine.call("gc", Value::Null).map(|_| ()).map_err(|e| e.to_string())
@@ -263,8 +269,6 @@ async fn pool_trim(state: State<'_, AppState>) -> Result<(), String> {
     .map_err(|e| e.to_string())?
 }
 
-/// Node power scored across the worker pool; falls back to PoB's own
-/// sequential PowerBuilder if the pool is unavailable.
 #[tauri::command]
 async fn power_scan_parallel(
     state: State<'_, AppState>,
@@ -273,8 +277,7 @@ async fn power_scan_parallel(
     on_progress: tauri::ipc::Channel<u32>,
     on_partial: tauri::ipc::Channel<Value>,
 ) -> Result<CallResult, String> {
-    let engine = state.engine();
-    let pool = state.pool();
+    let (_, engine, pool, _) = state.runtime();
     tauri::async_runtime::spawn_blocking(move || {
         let t0 = std::time::Instant::now();
         let progress = |done: usize, total: usize| {
@@ -301,8 +304,7 @@ async fn power_scan_parallel(
 
 #[tauri::command]
 async fn plan_points_parallel(state: State<'_, AppState>, stat: String, budget: u32) -> Result<CallResult, String> {
-    let engine = state.engine();
-    let pool = state.pool();
+    let (_, engine, pool, _) = state.runtime();
     tauri::async_runtime::spawn_blocking(move || {
         let t0 = std::time::Instant::now();
         let result = pob_engine::pool::plan_points(&engine, &pool, &stat, budget.clamp(1, 120)).map_err(|e| e.to_string())?;
@@ -312,13 +314,9 @@ async fn plan_points_parallel(state: State<'_, AppState>, stat: String, budget: 
     .map_err(|e| e.to_string())?
 }
 
-/// Fill the gem DPS cache for a socket group across the pool so the next
-/// DPS-sorted gem search is instant. Best effort: errors leave the
-/// sequential path in place.
 #[tauri::command]
 async fn gem_dps_parallel(state: State<'_, AppState>, group_index: u32) -> Result<CallResult, String> {
-    let engine = state.engine();
-    let pool = state.pool();
+    let (_, engine, pool, _) = state.runtime();
     tauri::async_runtime::spawn_blocking(move || {
         let t0 = std::time::Instant::now();
         let result = pob_engine::pool::gem_dps_fill(&engine, &pool, group_index).map_err(|e| e.to_string())?;
@@ -502,8 +500,11 @@ pub(crate) struct BuildEntry {
 }
 
 #[tauri::command]
-fn list_builds(state: State<'_, AppState>) -> Result<Vec<BuildEntry>, String> {
-    scan_builds(&state.builds_dir())
+async fn list_builds(state: State<'_, AppState>) -> Result<Vec<BuildEntry>, String> {
+    let dir = state.builds_dir();
+    tauri::async_runtime::spawn_blocking(move || scan_builds(&dir))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -715,28 +716,45 @@ fn save_game_build_files(state: State<'_, AppState>, dir: Option<String>, files:
 }
 
 pub(crate) async fn fetch_code(url: &str) -> Result<FetchedCode, String> {
+    fetch_code_depth(url, 0).await
+}
+
+fn fetch_client() -> Result<reqwest::Client, String> {
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    if let Some(c) = CLIENT.get() {
+        return Ok(c.clone());
+    }
+    let built = reqwest::Client::builder()
+        .user_agent("pob-redux/0.1 Path of Building")
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let _ = CLIENT.set(built.clone());
+    Ok(built)
+}
+
+async fn fetch_code_depth(url: &str, depth: u8) -> Result<FetchedCode, String> {
+    if depth >= 3 {
+        return Err("too many redirects while resolving build link".into());
+    }
     if mobalytics::build_slug(url).is_some() {
         let r = mobalytics::resolve(url).await?;
         let code = r.pob_code.ok_or_else(|| {
             format!("That Mobalytics build has no Path of Building code, only {} Build Planner files (use the Builds tab to import those)", r.variants.len())
         })?;
         if code.starts_with("http://") || code.starts_with("https://") {
-            return Box::pin(fetch_code(&code)).await;
+            return Box::pin(fetch_code_depth(&code, depth + 1)).await;
         }
         return Ok(FetchedCode { site: "Mobalytics".into(), code });
     }
     if maxroll::page(url).is_some() {
         let r = maxroll::resolve(url).await?;
         let first = r.links.first().ok_or_else(|| format!("The Maxroll page {} has no Path of Building link", r.url))?;
-        return Box::pin(fetch_code(&first.url)).await;
+        return Box::pin(fetch_code_depth(&first.url, depth + 1)).await;
     }
     let (site, download) =
         sites::download_url(url).ok_or_else(|| format!("Unrecognised build link. Supported sites: {}.", sites::SUPPORTED))?;
-    let client = reqwest::Client::builder()
-        .user_agent("pob-redux/0.1 Path of Building")
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = fetch_client()?;
     let resp = client.get(&download).send().await.map_err(|e| format!("{site}: {e}"))?;
     let status = resp.status();
     if !status.is_success() {
@@ -767,11 +785,28 @@ pub(crate) fn ensure_build_target_in_builds(root: &Path, path: &Path) -> Result<
     if !path.is_absolute() || path.components().any(|c| c == std::path::Component::ParentDir) {
         return Err(format!("{}: give a full path without ..", path.display()));
     }
-    if path.exists() {
+    if let Ok(md) = std::fs::symlink_metadata(path) {
+        if md.file_type().is_symlink() {
+            return Err("build target cannot be a symlink".into());
+        }
         return ensure_in_builds(root, path);
     }
     let existing = path.ancestors().skip(1).find(|a| a.exists()).ok_or_else(|| format!("{}: no such folder", path.display()))?;
     ensure_in_builds(root, existing)
+}
+
+pub(crate) fn ensure_build_file_allowed(builds_root: &Path, planner_root: &Path, path: &Path) -> Result<(), String> {
+    if path.components().any(|c| c == std::path::Component::ParentDir) {
+        return Err("path cannot contain ..".into());
+    }
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    if ext.eq_ignore_ascii_case("xml") {
+        ensure_in_builds(builds_root, path)
+    } else if ext.eq_ignore_ascii_case("build") {
+        ensure_in_builds(planner_root, path)
+    } else {
+        Err("only .xml and .build files can be opened".into())
+    }
 }
 
 fn safe_name(name: &str) -> Result<&str, String> {
@@ -795,7 +830,7 @@ fn rename_build(state: State<'_, AppState>, path: String, new_name: String) -> R
     let src = PathBuf::from(&path);
     ensure_in_builds(&state.builds_dir(), &src)?;
     let dst = src.with_file_name(format!("{}.xml", safe_name(&new_name)?));
-    if dst.exists() {
+    if dst.exists() && dst.canonicalize().ok() != src.canonicalize().ok() {
         return Err(format!("{} already exists", dst.display()));
     }
     std::fs::rename(&src, &dst).map_err(|e| e.to_string())?;
@@ -901,21 +936,25 @@ fn rename_build_folder(state: State<'_, AppState>, folder: String, new_name: Str
 }
 
 #[tauri::command]
-fn list_build_folders(state: State<'_, AppState>) -> Result<Vec<String>, String> {
+async fn list_build_folders(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     let root = state.builds_dir();
-    let mut out = Vec::new();
-    if !root.is_dir() {
-        return Ok(out);
-    }
-    for entry in walkdir::WalkDir::new(&root).min_depth(1).into_iter().flatten() {
-        if entry.file_type().is_dir() {
-            if let Ok(rel) = entry.path().strip_prefix(&root) {
-                out.push(rel.to_string_lossy().replace('\\', "/"));
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut out = Vec::new();
+        if !root.is_dir() {
+            return Ok(out);
+        }
+        for entry in walkdir::WalkDir::new(&root).min_depth(1).into_iter().flatten() {
+            if entry.file_type().is_dir() {
+                if let Ok(rel) = entry.path().strip_prefix(&root) {
+                    out.push(rel.to_string_lossy().replace('\\', "/"));
+                }
             }
         }
-    }
-    out.sort();
-    Ok(out)
+        out.sort();
+        Ok(out)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[derive(Serialize)]
@@ -937,7 +976,7 @@ struct GameBuildEntry {
 }
 
 /// The game's Build Planner folder, or the user's override of it.
-fn planner_dir(state: &AppState, dir: Option<String>) -> PathBuf {
+pub(crate) fn planner_dir(state: &AppState, dir: Option<String>) -> PathBuf {
     dir.filter(|d| !d.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| {
         // user_dir is the Documents folder (PoB appends its own subdir)
         state.user_dir.join("My Games").join("Path of Exile 2").join("BuildPlanner")
@@ -947,8 +986,14 @@ fn planner_dir(state: &AppState, dir: Option<String>) -> PathBuf {
 /// List the game's Build Planner files (*.build). `dir` overrides the default
 /// `Documents\My Games\Path of Exile 2\BuildPlanner`.
 #[tauri::command]
-fn list_game_builds(state: State<'_, AppState>, dir: Option<String>) -> Result<GameBuildList, String> {
+async fn list_game_builds(state: State<'_, AppState>, dir: Option<String>) -> Result<GameBuildList, String> {
     let dir = planner_dir(&state, dir);
+    tauri::async_runtime::spawn_blocking(move || scan_game_builds(dir))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn scan_game_builds(dir: PathBuf) -> Result<GameBuildList, String> {
     let mut builds = Vec::new();
     let exists = dir.is_dir();
     if exists {
@@ -996,8 +1041,14 @@ fn list_game_builds(state: State<'_, AppState>, dir: Option<String>) -> Result<G
 /// the game shows the name inside the JSON.
 #[tauri::command]
 fn set_game_build_meta(path: String, name: Option<String>, author: Option<String>) -> Result<(), String> {
-    if Path::new(&path).extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("build")) != Some(true) {
+    let p = Path::new(&path);
+    if p.components().any(|c| c == std::path::Component::ParentDir)
+        || p.extension().and_then(|e| e.to_str()).map(|e| e.eq_ignore_ascii_case("build")) != Some(true)
+    {
         return Err("not a .build file".into());
+    }
+    if std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err("refusing to modify symlink".into());
     }
     let text = read_text_lossy(&path)?;
     let mut v: Value = serde_json::from_str(&text).map_err(|e| format!("{path}: not a valid .build file: {e}"))?;
@@ -1018,7 +1069,10 @@ fn set_game_build_meta(path: String, name: Option<String>, author: Option<String
         }
     }
     let out = serde_json::to_string(&v).map_err(|e| e.to_string())?;
-    std::fs::write(&path, out).map_err(|e| format!("{path}: {e}"))
+    if !art::write_atomic(p, out.as_bytes()) {
+        return Err(format!("{path}: could not write file"));
+    }
+    Ok(())
 }
 
 /// Read a text file tolerantly: UTF-16 (either BOM) is converted, a UTF-8 BOM
@@ -1038,34 +1092,63 @@ pub(crate) fn read_text_lossy(path: &str) -> Result<String, String> {
     Ok(text)
 }
 
+fn check_text_path(path: &Path, exts: &[&str]) -> Result<(), String> {
+    if !path.is_absolute() || path.components().any(|c| c == std::path::Component::ParentDir) {
+        return Err("path must be absolute without ..".into());
+    }
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+    if !exts.iter().any(|e| ext.eq_ignore_ascii_case(e)) {
+        return Err(format!("unsupported file type: .{ext}"));
+    }
+    if std::fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink()) {
+        return Err("symlinks are not allowed".into());
+    }
+    Ok(())
+}
+
 #[tauri::command]
 fn read_text_file(path: String) -> Result<String, String> {
+    let p = Path::new(&path);
+    check_text_path(p, &["build", "xml", "json", "txt"])?;
+    let meta = std::fs::metadata(p).map_err(|e| format!("{path}: {e}"))?;
+    if meta.len() > 32 * 1024 * 1024 {
+        return Err("file is larger than 32 MB".into());
+    }
     read_text_lossy(&path)
 }
 
 // The webview names the paths, so only .build files directly in `dir` may be recycled.
 #[tauri::command]
-fn trash_planner_files(dir: String, paths: Vec<String>) -> Result<usize, String> {
-    let Ok(dir) = std::fs::canonicalize(&dir) else { return Ok(0) };
-    let doomed: Vec<PathBuf> = paths
-        .iter()
-        .filter_map(|p| std::fs::canonicalize(p).ok())
-        .filter(|p| p.is_file() && p.parent() == Some(dir.as_path()))
-        .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("build")))
-        .collect();
-    if doomed.is_empty() {
-        return Ok(0);
-    }
-    trash::delete_all(&doomed).map_err(|e| e.to_string())?;
-    Ok(doomed.len())
+async fn trash_planner_files(dir: String, paths: Vec<String>) -> Result<usize, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let Ok(dir) = std::fs::canonicalize(&dir) else { return Ok(0) };
+        let doomed: Vec<PathBuf> = paths
+            .iter()
+            .filter_map(|p| std::fs::canonicalize(p).ok())
+            .filter(|p| p.is_file() && p.parent() == Some(dir.as_path()))
+            .filter(|p| p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("build")))
+            .collect();
+        if doomed.is_empty() {
+            return Ok(0);
+        }
+        trash::delete_all(&doomed).map_err(|e| e.to_string())?;
+        Ok(doomed.len())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 fn write_text_file(path: String, contents: String) -> Result<(), String> {
-    if let Some(parent) = Path::new(&path).parent() {
+    let p = Path::new(&path);
+    check_text_path(p, &["xml", "build", "json"])?;
+    if let Some(parent) = p.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
     }
-    std::fs::write(&path, contents).map_err(|e| format!("{path}: {e}"))
+    if !art::write_atomic(p, contents.as_bytes()) {
+        return Err(format!("{path}: could not write file"));
+    }
+    Ok(())
 }
 
 /// The assistant's log file: one JSON line per run, written by the panel so
@@ -1093,14 +1176,17 @@ fn ai_log_append(app: tauri::AppHandle, line: String) -> Result<String, String> 
 
 /// Show the assistant log in the file manager.
 #[tauri::command]
-fn ai_log_reveal(app: tauri::AppHandle) -> Result<String, String> {
-    use tauri_plugin_opener::OpenerExt;
-    let path = ai_log_path(&app)?;
-    if !path.is_file() {
-        std::fs::write(&path, "").map_err(|e| e.to_string())?;
-    }
-    app.opener().reveal_item_in_dir(&path).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().to_string())
+async fn ai_log_reveal(app: tauri::AppHandle) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = ai_log_path(&app)?;
+        if !path.is_file() {
+            std::fs::write(&path, "").map_err(|e| e.to_string())?;
+        }
+        browser::reveal(&app, &path)?;
+        Ok(path.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// The system instructions for the chat panel: the same text the MCP server
@@ -1211,20 +1297,27 @@ fn game_status(state: State<'_, AppState>) -> GameStatus {
 /// other PoB; the caller polls `engine_status` until it is ready. The choice
 /// is saved for the next start.
 #[tauri::command]
-fn set_game(app: tauri::AppHandle, state: State<'_, AppState>, game: Game) -> Result<GameStatus, String> {
+async fn set_game(app: tauri::AppHandle, state: State<'_, AppState>, game: Game) -> Result<GameStatus, String> {
+    static SWITCH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _switch = SWITCH.lock().await;
     state.first_run.store(false, std::sync::atomic::Ordering::Relaxed);
+    let switching = state.game() != game;
+    if switching && find_pob_root(&app, game).is_none() {
+        return Err(format!("{} data is missing: run pob-sync --game {}", game.user_subdir(), game.id()));
+    }
     let mut settings = game::load_settings(&app);
     settings.game = Some(game);
     game::save_settings(&app, &settings)?;
-    if state.game() != game {
-        if find_pob_root(&app, game).is_none() {
-            return Err(format!("{} data is missing: run pob-sync --game {}", game.user_subdir(), game.id()));
-        }
+    if switching {
         let fresh = boot_runtime(&app, game, &state.user_dir);
+        let root = fresh.pob_root.clone();
         let old = std::mem::replace(&mut *state.rt.write().unwrap(), fresh);
-        old.pool.release();
-        old.engine.shutdown();
-        downloads::start(&app, game, state.pob_root());
+        downloads::start(&app, game, root);
+        tauri::async_runtime::spawn_blocking(move || {
+            old.pool.release();
+            old.engine.shutdown();
+            request_heap_reclaim();
+        });
     }
     Ok(game_status_of(&state))
 }
@@ -1250,14 +1343,23 @@ fn find_user_dir(app: &tauri::AppHandle) -> PathBuf {
         .unwrap_or_else(|_| std::env::temp_dir().join("pob-redux"))
 }
 
+fn hex_nibble(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
+
 fn percent_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'%' && i + 2 < b.len() {
-            if let Ok(v) = u8::from_str_radix(&s[i + 1..i + 3], 16) {
-                out.push(v);
+            if let (Some(hi), Some(lo)) = (hex_nibble(b[i + 1]), hex_nibble(b[i + 2])) {
+                out.push((hi << 4) | lo);
                 i += 3;
                 continue;
             }
@@ -1266,6 +1368,13 @@ fn percent_decode(s: &str) -> String {
         i += 1;
     }
     String::from_utf8_lossy(&out).to_string()
+}
+
+fn is_safe_asset_rel(rel: &str) -> bool {
+    !rel.is_empty()
+        && !rel.starts_with('/')
+        && !rel.contains(['\\', ':', '\0'])
+        && Path::new(rel).components().all(|c| matches!(c, std::path::Component::Normal(_)))
 }
 
 /// Serves files from the vendored PoB directory to the webview as
@@ -1288,7 +1397,7 @@ fn serve_pob_asset(
             .unwrap()
     };
     let rel = percent_decode(request.uri().path().trim_start_matches('/'));
-    if rel.contains("..") {
+    if !is_safe_asset_rel(&rel) {
         responder.respond(respond(StatusCode::FORBIDDEN, Vec::new(), "text/plain"));
         return;
     }
@@ -1349,9 +1458,12 @@ fn watch_links(app: &tauri::AppHandle) {
         // An AppImage has no installer to register the schemes.
         #[cfg(target_os = "linux")]
         if std::env::var_os("APPIMAGE").is_some() {
-            if let Err(e) = app.deep_link().register_all() {
-                log::warn!("links: could not register the pob schemes: {e}");
-            }
+            let reg_handle = app.clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                if let Err(e) = reg_handle.deep_link().register_all() {
+                    log::warn!("links: could not register the pob schemes: {e}");
+                }
+            });
         }
         let handle = app.clone();
         app.deep_link().on_open_url(move |event| {
@@ -1372,16 +1484,23 @@ fn take_open_link(state: State<'_, AppState>) -> Option<links::Link> {
 #[cfg(target_os = "linux")]
 pub use gpu::prepare as prepare_gpu;
 
-#[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
+/// Returns true when the process handled an installer step or handed a deep link to an existing instance.
+pub fn pre_start() -> bool {
     if link_handler::installer_step() {
-        return;
+        return true;
     }
-    // A link clicked while an instance runs goes to that instance, and this process stops.
     if let Some(raw) = std::env::args().skip(1).find(|a| links::parse(a).is_some()) {
         if links::hand_off(&raw) {
-            return;
+            return true;
         }
+    }
+    false
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    if pre_start() {
+        return;
     }
     diagnostics::install_panic_hook();
     pob_engine::install_tls_provider();
@@ -1651,6 +1770,7 @@ pub fn run() {
             if let tauri::RunEvent::Exit = event {
                 app.state::<agent::AgentState>().shutdown();
                 voxcpm::shutdown(app);
+                links::cleanup();
                 if let Some(marker) = session_marker(app) {
                     let _ = std::fs::remove_file(marker);
                 }
@@ -1719,5 +1839,16 @@ mod tests {
         assert!(ensure_build_target_in_builds(&root, Path::new("Builds/relative.xml")).is_err());
         assert!(!root.join("new.xml").exists() && !root.join("leagues").exists());
         std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn asset_paths_reject_traversal_and_roots() {
+        assert!(super::is_safe_asset_rel("TreeData/0_1/web/manifest.json"));
+        assert!(!super::is_safe_asset_rel(&super::percent_decode("%2fetc%2fpasswd")));
+        assert!(!super::is_safe_asset_rel("C:/Windows/win.ini"));
+        assert!(!super::is_safe_asset_rel(&super::percent_decode("%5cWindows%5cwin.ini")));
+        assert!(!super::is_safe_asset_rel("../secret.txt"));
+        assert_eq!(super::percent_decode("%€"), "%€");
+        assert_eq!(super::percent_decode("%a€"), "%a€");
     }
 }

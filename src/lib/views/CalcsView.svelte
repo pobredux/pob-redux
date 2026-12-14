@@ -149,29 +149,47 @@
     gridEls[`${actor}:${band}`]?.querySelector<HTMLElement>(`[data-sort="${id}"] > .cardhead`)?.focus();
   }
 
-  // Measure cards because the desktop webview lacks CSS masonry rows.
-  function masonryCard(node: HTMLElement) {
-    let frame = 0;
-    const observer = new ResizeObserver(([entry]) => {
-      // The layout size: getBoundingClientRect includes flip's scale while cards reorder.
-      const height = entry.borderBoxSize[0].blockSize;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const grid = node.parentElement;
-        if (!grid) return;
+  const masonryHeights = new Map<HTMLElement, number>();
+  let masonryFrame = 0;
+  function flushMasonry() {
+    masonryFrame = 0;
+    const gridMetrics = new Map<HTMLElement, [number, number] | null>();
+    const writes: [HTMLElement, string][] = [];
+    for (const [node, height] of masonryHeights) {
+      const grid = node.parentElement;
+      if (!grid) continue;
+      let metrics = gridMetrics.get(grid);
+      if (metrics === undefined) {
         const style = getComputedStyle(grid);
         const rowHeight = Number.parseFloat(style.gridAutoRows);
         const rowGap = Number.parseFloat(style.rowGap);
-        if (!Number.isFinite(rowHeight) || !Number.isFinite(rowGap)) return;
-        const span = Math.ceil((height + rowGap) / (rowHeight + rowGap));
-        node.style.gridRowEnd = `span ${Math.max(1, span)}`;
-      });
-    });
-    observer.observe(node);
+        metrics = Number.isFinite(rowHeight) && Number.isFinite(rowGap) ? [rowHeight, rowGap] : null;
+        gridMetrics.set(grid, metrics);
+      }
+      if (!metrics) continue;
+      const [rowHeight, rowGap] = metrics;
+      const span = Math.ceil((height + rowGap) / (rowHeight + rowGap));
+      writes.push([node, `span ${Math.max(1, span)}`]);
+    }
+    masonryHeights.clear();
+    for (const [node, value] of writes) node.style.gridRowEnd = value;
+  }
+  const sharedMasonryObserver =
+    typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            masonryHeights.set(entry.target as HTMLElement, entry.borderBoxSize[0].blockSize);
+          }
+          if (!masonryFrame) masonryFrame = requestAnimationFrame(flushMasonry);
+        });
+
+  function masonryCard(node: HTMLElement) {
+    sharedMasonryObserver?.observe(node);
     return {
       destroy() {
-        observer.disconnect();
-        cancelAnimationFrame(frame);
+        sharedMasonryObserver?.unobserve(node);
+        masonryHeights.delete(node);
       },
     };
   }

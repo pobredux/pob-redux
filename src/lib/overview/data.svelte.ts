@@ -40,18 +40,18 @@ export type OverviewPart = "stats" | "gear" | "summary" | "sanity" | "model";
 const ORDER: Record<string, number> = { active: 0, trigger: 1, meta: 2, persistent: 3, granted: 4 };
 
 class OverviewData {
-  stats = $state<Record<string, number>>({});
-  columns = $state<OverviewColumns | null>(null);
+  stats = $state.raw<Record<string, number>>({});
+  columns = $state.raw<OverviewColumns | null>(null);
   minion = $state(false);
-  catalog = $state<Map<string, OverviewStatEntry>>(new Map());
+  catalog = $state.raw<Map<string, OverviewStatEntry>>(new Map());
   private catalogFor = "";
   private statsKey = "";
-  summary = $state<BuildSummary | null>(null);
-  sanity = $state<SanityCheck | null>(null);
-  slots = $state<SlotInfo[]>([]);
+  summary = $state.raw<BuildSummary | null>(null);
+  sanity = $state.raw<SanityCheck | null>(null);
+  slots = $state.raw<SlotInfo[]>([]);
   useSecondWeaponSet = $state(false);
-  items = $state<ItemInfo[]>([]);
-  model = $state<TreeModel | null>(null);
+  items = $state.raw<ItemInfo[]>([]);
+  model = $state.raw<TreeModel | null>(null);
   art = $state<Record<string, string>>({});
 
   private loaded: Partial<Record<OverviewPart, string>> = {};
@@ -96,7 +96,7 @@ class OverviewData {
 
   use(...parts: OverviewPart[]) {
     $effect(() => {
-      const key = `${build.info?.generation}:${build.rev}`;
+      const key = `${game.current}:${build.info?.generation}:${build.rev}`;
       const sanityKey = `${key}:${build.info?.findingsRev}`;
       if (!build.loaded) return;
       untrack(() => {
@@ -107,7 +107,7 @@ class OverviewData {
       $effect(() => {
         const version = build.tree?.treeVersion;
         if (!version) return;
-        untrack(() => this.loadModel(version));
+        untrack(() => this.loadModel(`${game.current}:${version}`, version));
       });
     }
   }
@@ -167,10 +167,7 @@ class OverviewData {
   setColumns(patch: Partial<Record<OverviewColumnId, string[] | "default">>) {
     return build.run(async () => {
       this.columns = (await engine.setOverviewStats(patch)).columns;
-      if (this.statsKey) {
-        this.loaded.stats = undefined;
-        this.load("stats", this.statsKey);
-      }
+      this.loaded.stats = undefined;
     });
   }
 
@@ -241,15 +238,34 @@ class OverviewData {
     }
   }
 
-  private loadModel(version: string) {
-    if (this.modelVersion === version) return;
-    this.modelVersion = version;
+  reset() {
+    this.loaded = {};
+    for (const k of Object.keys(this.seq) as OverviewPart[]) this.seq[k] = (this.seq[k] ?? 0) + 1;
+    this.statsKey = "";
+    this.catalogFor = "";
+    this.modelVersion = "";
+    this.stats = {};
+    this.columns = null;
+    this.minion = false;
+    this.catalog = new Map();
+    this.summary = null;
+    this.sanity = null;
+    this.slots = [];
+    this.useSecondWeaponSet = false;
+    this.items = [];
+    this.model = null;
+    this.art = {};
+  }
+
+  private loadModel(key: string, version: string) {
+    if (this.modelVersion === key) return;
+    this.modelVersion = key;
     loadTree(version)
       .then((t) => {
-        if (this.modelVersion !== version) return;
+        if (this.modelVersion !== key) return;
         this.model = t.model;
         const store = t.assets;
-        if (store) window.setTimeout(() => this.modelVersion === version && warmTreeArt(t.model, store, build.info?.className, build.info?.ascendClassName), 150);
+        if (store) window.setTimeout(() => this.modelVersion === key && warmTreeArt(t.model, store, build.info?.className, build.info?.ascendClassName), 150);
       })
       .catch(() => (this.modelVersion = ""));
   }

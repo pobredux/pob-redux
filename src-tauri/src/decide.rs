@@ -207,35 +207,39 @@ pub struct DecideStatus {
 }
 
 #[tauri::command]
-pub fn decide_status(app: AppHandle) -> DecideStatus {
-    let c = app.state::<DecideState>().config.lock().unwrap().clone();
-    DecideStatus {
-        backend: c.active().id,
-        backends: BACKENDS
-            .iter()
-            .map(|b| {
-                let key = ai::stored_key(&app, b.key_id);
-                let account = c.account(b);
-                BackendStatus {
-                    id: b.id,
-                    key_id: b.key_id,
-                    label: b.label,
-                    needs_key: b.needs_key,
-                    keys_url: b.keys_url,
-                    needs_account: b.workers_ai,
-                    ready: (!b.needs_key || key.is_some()) && (!b.workers_ai || account.is_some()),
-                    account,
-                    base_url: c.base(b),
-                    default_base: b.default_base,
-                    model: c.model(b),
-                    default_model: b.default_model,
-                    models: b.models,
-                    has_key: key.is_some(),
-                    hint: key.as_deref().map(ai::hint),
-                }
-            })
-            .collect(),
-    }
+pub async fn decide_status(app: AppHandle) -> Result<DecideStatus, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let c = app.state::<DecideState>().config.lock().unwrap().clone();
+        DecideStatus {
+            backend: c.active().id,
+            backends: BACKENDS
+                .iter()
+                .map(|b| {
+                    let key = ai::stored_key(&app, b.key_id);
+                    let account = c.account(b);
+                    BackendStatus {
+                        id: b.id,
+                        key_id: b.key_id,
+                        label: b.label,
+                        needs_key: b.needs_key,
+                        keys_url: b.keys_url,
+                        needs_account: b.workers_ai,
+                        ready: (!b.needs_key || key.is_some()) && (!b.workers_ai || account.is_some()),
+                        account,
+                        base_url: c.base(b),
+                        default_base: b.default_base,
+                        model: c.model(b),
+                        default_model: b.default_model,
+                        models: b.models,
+                        has_key: key.is_some(),
+                        hint: key.as_deref().map(ai::hint),
+                    }
+                })
+                .collect(),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 #[tauri::command]

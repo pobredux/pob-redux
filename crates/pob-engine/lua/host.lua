@@ -11,13 +11,25 @@
 local root, userDir, dataDir, native = __pob_root, __user_dir, __data_dir, __native
 local cache = native.cache
 
+local function norm(p)
+	return (p:gsub("\\", "/"))
+end
+
+root = norm(root):gsub("/+$", "")
+userDir = norm(userDir):gsub("/+$", "")
+if dataDir then dataDir = norm(dataDir):gsub("/+$", "") end
+
 local function isAbsolute(p)
 	local c = p:sub(1, 1)
 	return c == "/" or c == "\\" or p:match("^%a:[/\\]") ~= nil
 end
 
 local function resolve(p)
-	if type(p) ~= "string" or p == "" or isAbsolute(p) then
+	if type(p) ~= "string" or p == "" then
+		return p
+	end
+	p = norm(p)
+	if isAbsolute(p) then
 		return p
 	end
 	return root .. "/" .. p
@@ -31,12 +43,19 @@ end
 do
 	local io_open, io_lines, os_remove, os_rename = io.open, io.lines, os.remove, os.rename
 	local l_loadfile, l_dofile = loadfile, dofile
-	local cacheDir = userDir .. "/pob-redux-cache"
+	local rootTag = root:match("([^/]+)$") or "pob"
+	local cacheDir = userDir .. "/pob-redux-cache/" .. rootTag
 	local function underRoot(abs)
-		return abs:sub(1, #root) == root
+		return type(abs) == "string" and abs:sub(1, #root) == root and (#abs == #root or abs:sub(#root + 1, #root + 1) == "/")
 	end
 	local function cachePath(abs)
 		return cacheDir .. abs:sub(#root + 1)
+	end
+	local function dataPath(abs)
+		return dataDir and (dataDir .. abs:sub(#root + 1)) or nil
+	end
+	local function preferOverlay(abs)
+		return abs:sub(-4) == ".bin" or abs:sub(-14) == "/QueryMods.lua" or abs:sub(-19) == "/TradeSiteStats.lua"
 	end
 	-- The C runtime words an open failure in the process locale (GTK sets it
 	-- from the desktop), and PoB matches the English text to tell a missing
@@ -56,12 +75,16 @@ do
 				native.make_dir(cp:match("^(.*)[/\\][^/\\]*$") or cacheDir)
 				return io_open(cp, mode, ...)
 			end
+			if preferOverlay(abs) then
+				local cf = io_open(cachePath(abs), mode, ...)
+				if cf then return cf end
+			end
 			local f, err = io_open(abs, mode, ...)
 			if f then return f end
 			local cf = io_open(cachePath(abs), mode, ...)
 			if cf then return cf end
-			-- Files the app downloads instead of shipping (PoE1's timeless jewel archives).
-			local df = dataDir and io_open(dataDir .. abs:sub(#root + 1), mode, ...)
+			local dp = dataPath(abs)
+			local df = dp and io_open(dp, mode, ...)
 			if df then return df end
 			return nil, openError(abs, err)
 		end
@@ -72,6 +95,10 @@ do
 	io.lines = function(p, ...)
 		local abs = resolve(p)
 		if underRoot(abs) then
+			if preferOverlay(abs) then
+				local ok, it = pcall(io_lines, cachePath(abs), ...)
+				if ok then return it end
+			end
 			local ok, it = pcall(io_lines, abs, ...)
 			if ok then return it end
 			return io_lines(cachePath(abs), ...)
@@ -102,6 +129,10 @@ do
 	end
 	loadfile = function(p, ...)
 		local abs = resolve(p)
+		if underRoot(abs) and preferOverlay(abs) then
+			local cf = l_loadfile(cachePath(abs), ...)
+			if cf then return cf end
+		end
 		local f, err = compile(abs, ...)
 		if f == nil and underRoot(abs) then
 			local cf = l_loadfile(cachePath(abs), ...)
@@ -109,6 +140,9 @@ do
 		end
 		return f, err
 	end
+	__host_under_root = underRoot
+	__host_cache_path = cachePath
+	__host_data_path = dataPath
 	dofile = function(p)
 		local f, err = loadfile(p)
 		if not f then error(err, 2) end
@@ -331,7 +365,19 @@ function fileSearchClass:GetFileName() return self.list[self.i].name end
 function fileSearchClass:GetFileSize() return self.list[self.i].size end
 function fileSearchClass:GetFileModifiedTime() return self.list[self.i].mtime end
 function NewFileSearch(spec, findDirectories)
-	local list = native.file_search(resolve(spec), findDirectories and true or false)
+	local abs = resolve(spec)
+	local dirs = findDirectories and true or false
+	local list = nil
+	if __host_under_root and __host_under_root(abs) then
+		list = native.file_search(__host_cache_path(abs), dirs)
+		if not list then list = native.file_search(abs, dirs) end
+		if not list then
+			local dp = __host_data_path(abs)
+			if dp then list = native.file_search(dp, dirs) end
+		end
+	else
+		list = native.file_search(abs, dirs)
+	end
 	if not list then return nil end
 	return setmetatable({ list = list, i = 1 }, fileSearchClass)
 end

@@ -133,8 +133,16 @@ fn appimage_mount() -> Option<PathBuf> {
     std::env::var_os("APPDIR").filter(|_| cfg!(target_os = "linux")).map(PathBuf::from)
 }
 
-/// The AppImage's mount paths and main.rs's wayland preload must not reach the programs we start.
+/// The AppImage's mount paths, wayland preload, and gpu.rs overrides must not reach child programs.
 pub(crate) fn restore_host_env(cmd: &mut std::process::Command) {
+    if let Some(ours) = std::env::var_os("POB_REDUX_DMABUF_OFF") {
+        let ours = ours.to_string_lossy();
+        let names = if ours == "1" { "WEBKIT_DISABLE_DMABUF_RENDERER" } else { ours.as_ref() };
+        for name in names.split(',').filter(|n| !n.is_empty()) {
+            cmd.env_remove(name);
+        }
+        cmd.env_remove("POB_REDUX_DMABUF_OFF");
+    }
     let Some(mount) = appimage_mount() else {
         return;
     };

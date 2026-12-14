@@ -31,11 +31,10 @@
     max-height: 60vh;
     display: flex;
     flex-direction: column;
-    background: color-mix(in srgb, var(--bg-1) 96%, transparent);
+    background: var(--bg-1);
     border: 1px solid var(--line-1);
     border-radius: var(--r-2);
     box-shadow: var(--shadow-tooltip);
-    backdrop-filter: blur(8px);
     z-index: 20;
     pointer-events: none;
     visibility: hidden;

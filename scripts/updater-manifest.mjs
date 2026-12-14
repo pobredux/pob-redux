@@ -37,7 +37,7 @@ for (const { suffix, keys } of BUNDLES) {
     missing.push(...keys);
     continue;
   }
-  const entry = { signature: readFileSync(join(dir, sig.name), "utf8"), url: bundle.apiUrl };
+  const entry = { signature: readFileSync(join(dir, sig.name), "utf8"), url: bundle.url };
   for (const key of keys) platforms[key] = entry;
 }
 if (missing.length) {

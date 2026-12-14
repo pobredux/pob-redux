@@ -34,54 +34,70 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn threads_list(app: AppHandle, game: String) -> Result<Vec<String>, String> {
-    let dir = dir(&app, &game)?;
-    let mut out = Vec::new();
-    for entry in std::fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten() {
-        if entry.file_name().to_string_lossy().ends_with(".meta.json") {
-            if let Ok(text) = std::fs::read_to_string(entry.path()) {
-                out.push(text);
+pub async fn threads_list(app: AppHandle, game: String) -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = dir(&app, &game)?;
+        let mut out = Vec::new();
+        for entry in std::fs::read_dir(&dir).map_err(|e| e.to_string())?.flatten() {
+            if entry.file_name().to_string_lossy().ends_with(".meta.json") {
+                if let Ok(text) = std::fs::read_to_string(entry.path()) {
+                    out.push(text);
+                }
             }
         }
-    }
-    Ok(out)
+        Ok(out)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn thread_load(app: AppHandle, game: String, id: String) -> Result<Option<String>, String> {
-    let path = dir(&app, &game)?.join(format!("{}.json", checked(&id)?));
-    match std::fs::read_to_string(&path) {
-        Ok(text) => Ok(Some(text)),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+pub async fn thread_load(app: AppHandle, game: String, id: String) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = dir(&app, &game)?.join(format!("{}.json", checked(&id)?));
+        match std::fs::read_to_string(&path) {
+            Ok(text) => Ok(Some(text)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(format!("{}: {e}", path.display())),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// `data` is left alone when absent, so a rename or pin rewrites only the list entry.
 #[tauri::command]
-pub fn thread_save(app: AppHandle, game: String, id: String, meta: String, data: Option<String>) -> Result<(), String> {
-    let dir = dir(&app, &game)?;
-    let id = checked(&id)?;
-    if let Some(data) = data {
-        write(&dir.join(format!("{id}.json")), &data)?;
-    }
-    write(&dir.join(format!("{id}.meta.json")), &meta)
+pub async fn thread_save(app: AppHandle, game: String, id: String, meta: String, data: Option<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = dir(&app, &game)?;
+        let id = checked(&id)?;
+        if let Some(data) = data {
+            write(&dir.join(format!("{id}.json")), &data)?;
+        }
+        write(&dir.join(format!("{id}.meta.json")), &meta)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn thread_delete(app: AppHandle, game: String, id: String) -> Result<(), String> {
-    let dir = dir(&app, &game)?;
-    let id = checked(&id)?;
-    for suffix in [".meta.json", ".json"] {
-        let path = dir.join(format!("{id}{suffix}"));
-        match std::fs::remove_file(&path) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("could not delete {}: {e}", path.display())),
+pub async fn thread_delete(app: AppHandle, game: String, id: String) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = dir(&app, &game)?;
+        let id = checked(&id)?;
+        for suffix in [".meta.json", ".json"] {
+            let path = dir.join(format!("{id}{suffix}"));
+            match std::fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(format!("could not delete {}: {e}", path.display())),
+            }
         }
-    }
-    if let Ok(base) = app.path().app_local_data_dir() {
-        crate::agent::remove_later(base.join("agent").join(format!("t-{id}")));
-    }
-    Ok(())
+        if let Ok(base) = app.path().app_local_data_dir() {
+            crate::agent::remove_later(base.join("agent").join(format!("t-{id}")));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }

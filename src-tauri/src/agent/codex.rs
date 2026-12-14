@@ -68,7 +68,11 @@ pub(crate) async fn auth(launch: &Launch, status: &mut AgentStatus) {
             status.api_key = account["type"].as_str() == Some("apiKey");
             status.account = match account["type"].as_str() {
                 Some("chatgpt") => Some(match account["planType"].as_str().filter(|p| !p.is_empty() && *p != "unknown") {
-                    Some(plan) => format!("ChatGPT {}{}", plan[..1].to_uppercase(), &plan[1..]),
+                    Some(plan) => {
+                        let mut chars = plan.chars();
+                        let first = chars.next().map(|c| c.to_uppercase().collect::<String>()).unwrap_or_default();
+                        format!("ChatGPT {first}{}", chars.as_str())
+                    }
                     None => "ChatGPT".into(),
                 }),
                 Some("apiKey") => Some("API key".into()),

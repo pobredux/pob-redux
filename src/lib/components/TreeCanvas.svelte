@@ -12,7 +12,8 @@
 </script>
 
 <script lang="ts">
-  import { untrack, type Snippet } from "svelte";
+  import { onDestroy, untrack, type Snippet } from "svelte";
+  import { zoomDelta } from "$lib/wheel-x";
   import { TreeGL, cssColor, type RGBA } from "$lib/tree/gl";
   import { m } from "$lib/paraglide/messages";
 
@@ -58,8 +59,21 @@
   let scale = 0;
   let fitted = false;
   let frame = 0;
+  let glEpoch = $state(0);
+  let recoverTimer: ReturnType<typeof setTimeout> | undefined;
+  let disposed = false;
   const images = new Map<string, { img: ImageBitmap | null; failed: boolean }>();
   const applied = new Map<Slot, DrawList | null>();
+
+  onDestroy(() => {
+    disposed = true;
+    clearTimeout(recoverTimer);
+    for (const entry of images.values()) {
+      entry.img?.close();
+      entry.img = null;
+    }
+    images.clear();
+  });
 
   const grid = $derived.by(() => {
     const cells = new Map<string, number[]>();
@@ -108,6 +122,10 @@
       .then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" }))
       .then(
         (img) => {
+          if (disposed) {
+            img.close();
+            return;
+          }
           entry.img = img;
           schedule();
         },
@@ -173,6 +191,12 @@
 
   function applyLayers() {
     if (!gl) return;
+    for (const slot of [...applied.keys()]) {
+      if (!(slot in layers)) {
+        gl.set(slot, null);
+        applied.delete(slot);
+      }
+    }
     for (const [slot, list] of Object.entries(layers) as [Slot, DrawList | null][]) {
       if (applied.get(slot) === list) continue;
       gl.set(slot, list);
@@ -189,7 +213,10 @@
       resolve,
       () => {
         gl = null;
-        setTimeout(() => canvas && start(canvas), 500);
+        clearTimeout(recoverTimer);
+        recoverTimer = setTimeout(() => {
+          if (!disposed) glEpoch++;
+        }, 500);
       },
       true,
     );
@@ -307,8 +334,7 @@
   function onwheel(e: WheelEvent) {
     e.preventDefault();
     const [x, y] = local(e);
-    const delta = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-    zoomAt(x, y, Math.exp(-delta * 0.0015));
+    zoomAt(x, y, Math.exp(-zoomDelta(e) * 0.0015));
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -330,19 +356,21 @@
   {#if unsupported}
     <p class="none">{m.tree_canvas_no_webgl()}</p>
   {/if}
-  <canvas
-    bind:this={canvas}
-    tabindex="0"
-    aria-label={label}
-    class:grab={dragging}
-    {onpointerdown}
-    {onpointermove}
-    {onpointerup}
-    onpointercancel={() => ((press = null), (dragging = false))}
-    {onpointerleave}
-    {onwheel}
-    {onkeydown}
-  ></canvas>
+  {#key glEpoch}
+    <canvas
+      bind:this={canvas}
+      tabindex="0"
+      aria-label={label}
+      class:grab={dragging}
+      {onpointerdown}
+      {onpointermove}
+      {onpointerup}
+      onpointercancel={() => ((press = null), (dragging = false))}
+      {onpointerleave}
+      {onwheel}
+      {onkeydown}
+    ></canvas>
+  {/key}
   {#if tip && tooltip}
     <div class="tip" style:left="{tipLeft}px" style:top="{tipTop}px" bind:clientWidth={tipW} bind:clientHeight={tipH}>
       {@render tooltip(tip.id)}

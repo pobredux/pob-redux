@@ -30,7 +30,7 @@ pub const DEFAULT_PORT: u16 = 7315;
 
 /// The tool table only changes when the binary does, so clients may hold it for
 /// a whole session. Deterministic order plus a TTL is what SEP-2549 asks for.
-const TOOL_LIST_TTL_MS: u64 = 3_600_000;
+const TOOL_LIST_TTL_MS: u64 = 10_000;
 const TASK_TTL_MS: u64 = 600_000;
 const CONFIRM_KEY: &str = "confirm";
 
@@ -48,10 +48,7 @@ fn versions() -> Cow<'static, [ProtocolVersion]> {
 /// the chat panel's `ai_call_tool`, so both drive the same build.
 pub(crate) fn tool_context(app: &AppHandle) -> Arc<ToolContext> {
     let state = app.state::<AppState>();
-    Arc::new(ToolContext {
-        app: app.clone(),
-        calls: state.mcp.calls.clone(),
-    })
+    Arc::new(ToolContext::new(app.clone(), state.mcp.calls.clone()))
 }
 
 // ---------------------------------------------------------------------------
@@ -191,13 +188,17 @@ impl McpState {
     }
 
     async fn start(&self, ctx: Arc<ToolContext>, port: u16, token: String) -> Result<(), String> {
+        static START_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+        let _guard = START_LOCK.lock().await;
         self.stop();
         *self.port.lock().unwrap() = port;
         let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
             .await
             .map_err(|e| format!("cannot listen on 127.0.0.1:{port}: {e}"))?;
         let task = serve(ctx, listener, token.clone(), None);
-        *self.running.lock().unwrap() = Some(Running { port, task });
+        if let Some(prev) = self.running.lock().unwrap().replace(Running { port, task }) {
+            prev.task.abort();
+        }
         *self.token.lock().unwrap() = Some(token);
         *self.error.lock().unwrap() = None;
         log::info!("mcp server listening on http://127.0.0.1:{port}/mcp");

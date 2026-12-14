@@ -43,14 +43,20 @@ pub async fn tab_window_open(app: AppHandle, view: String, bounds: Option<Bounds
         .min_inner_size(min.0, min.1)
         .inner_size(width, height)
         .background_color(tauri::window::Color(11, 11, 12, 255));
-    let cursor = if at_cursor == Some(true) { cursor_logical(&app) } else { None };
-    let builder = match (cursor, bounds) {
-        // The pointer lands on the new window's title bar, where the tab was held.
-        (Some((x, y)), _) => builder.position(x - 80.0, y - 16.0),
-        (None, Some(b)) if on_screen(&app, b.x, b.y) => builder.position(b.x, b.y),
+    let cursor_pos = if at_cursor == Some(true) {
+        crate::window_frame::cursor_physical_pos(&app, width, height, 80.0, 16.0)
+    } else {
+        None
+    };
+    let builder = match (cursor_pos, bounds) {
+        (Some(_), _) => builder,
+        (None, Some(b)) if crate::window_frame::on_screen(&app, b.x, b.y, 80.0, 10.0) => builder.position(b.x, b.y),
         _ => builder.center(),
     };
     let window = builder.build().map_err(|e| e.to_string())?;
+    if let Some(pos) = cursor_pos {
+        let _ = window.set_position(pos);
+    }
     crate::webview_keys::disable_browser_keys(&window);
     Ok(())
 }
@@ -93,24 +99,6 @@ pub fn close_all(app: &AppHandle) {
             let _ = window.destroy();
         }
     }
-}
-
-fn cursor_logical(app: &AppHandle) -> Option<(f64, f64)> {
-    let at = app.cursor_position().ok()?;
-    let scale = app.monitor_from_point(at.x, at.y).ok().flatten().map_or(1.0, |m| m.scale_factor());
-    Some((at.x / scale, at.y / scale))
-}
-
-/// A monitor unplugged since the window was saved would otherwise leave it out of reach.
-fn on_screen(app: &AppHandle, x: f64, y: f64) -> bool {
-    let Ok(monitors) = app.available_monitors() else { return false };
-    monitors.iter().any(|m| {
-        let scale = m.scale_factor();
-        let pos = m.position().to_logical::<f64>(scale);
-        let size = m.size().to_logical::<f64>(scale);
-        let (gx, gy) = (x + 80.0, y + 10.0);
-        gx >= pos.x && gx < pos.x + size.width && gy >= pos.y && gy < pos.y + size.height
-    })
 }
 
 #[cfg(test)]

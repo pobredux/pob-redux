@@ -3,7 +3,7 @@
 //! it through a channel and the UI thread never blocks on Lua.
 
 use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, Sender, SyncSender, TryRecvError};
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -53,8 +53,8 @@ pub struct CallOutcome {
 #[derive(Clone)]
 pub struct EngineHandle {
     tx: Sender<Job>,
-    status: Arc<Mutex<EngineStatus>>,
-    _thread: Arc<Option<JoinHandle<()>>>,
+    status: Arc<(Mutex<EngineStatus>, Condvar)>,
+    thread: Arc<Mutex<Option<JoinHandle<()>>>>,
 }
 
 /// The queue must stay empty this long before background work runs, so it never sits between the calls of one burst.
@@ -73,13 +73,16 @@ impl EngineHandle {
 
     fn start(cfg: EngineConfig, idle_work: bool) -> Self {
         let (tx, rx) = mpsc::channel::<Job>();
-        let status = Arc::new(Mutex::new(EngineStatus {
-            state: EngineState::Booting,
-            message: None,
-            boot_ms: None,
-            pob_root: cfg.pob_root.to_string_lossy().to_string(),
-            user_dir: cfg.user_dir.to_string_lossy().to_string(),
-        }));
+        let status = Arc::new((
+            Mutex::new(EngineStatus {
+                state: EngineState::Booting,
+                message: None,
+                boot_ms: None,
+                pob_root: cfg.pob_root.to_string_lossy().to_string(),
+                user_dir: cfg.user_dir.to_string_lossy().to_string(),
+            }),
+            Condvar::new(),
+        ));
         let status2 = status.clone();
         let thread = std::thread::Builder::new()
             .name("pob-engine".into())
@@ -87,25 +90,30 @@ impl EngineHandle {
             .stack_size(64 * 1024 * 1024)
             .spawn(move || run(cfg, rx, status2, idle_work))
             .expect("spawn pob-engine thread");
-        Self { tx, status, _thread: Arc::new(Some(thread)) }
+        Self { tx, status, thread: Arc::new(Mutex::new(Some(thread))) }
     }
 
     pub fn status(&self) -> EngineStatus {
-        self.status.lock().unwrap().clone()
+        self.status.0.lock().unwrap().clone()
     }
 
     /// Blocks until the engine has finished booting (or failed).
     pub fn wait_ready(&self) -> Result<()> {
-        loop {
-            let st = self.status();
-            match st.state {
-                EngineState::Booting => std::thread::sleep(std::time::Duration::from_millis(20)),
-                EngineState::Ready => return Ok(()),
-                EngineState::Error | EngineState::Stopped => {
-                    return Err(Error::NotRunning(st.message.unwrap_or_default()))
-                }
+        let mut st = self.status.0.lock().unwrap();
+        while st.state == EngineState::Booting {
+            st = self.status.1.wait(st).unwrap();
+        }
+        match st.state {
+            EngineState::Ready => Ok(()),
+            EngineState::Error | EngineState::Stopped | EngineState::Booting => {
+                Err(Error::NotRunning(st.message.clone().unwrap_or_default()))
             }
         }
+    }
+
+    fn stopped_err(&self, fallback: &str) -> Error {
+        let st = self.status.0.lock().unwrap();
+        Error::NotRunning(st.message.clone().unwrap_or_else(|| fallback.into()))
     }
 
     /// Blocking call; safe to invoke from any thread. Use inside `spawn_blocking`
@@ -114,22 +122,31 @@ impl EngineHandle {
         let (reply, rx) = sync_channel(1);
         self.tx
             .send(Job::Call { method: method.to_string(), params, reply })
-            .map_err(|_| Error::NotRunning("engine thread is gone".into()))?;
+            .map_err(|_| self.stopped_err("engine thread is gone"))?;
         rx.recv()
-            .map_err(|_| Error::NotRunning("engine thread dropped the request".into()))?
+            .map_err(|_| self.stopped_err("engine thread dropped the request"))?
     }
 
     pub fn eval(&self, code: &str) -> Result<Value> {
         let (reply, rx) = sync_channel(1);
         self.tx
             .send(Job::Eval { code: code.to_string(), reply })
-            .map_err(|_| Error::NotRunning("engine thread is gone".into()))?;
+            .map_err(|_| self.stopped_err("engine thread is gone"))?;
         rx.recv()
-            .map_err(|_| Error::NotRunning("engine thread dropped the request".into()))?
+            .map_err(|_| self.stopped_err("engine thread dropped the request"))?
     }
 
     pub fn shutdown(&self) {
         let _ = self.tx.send(Job::Shutdown);
+    }
+
+    pub fn shutdown_and_join(&self) {
+        let _ = self.tx.send(Job::Shutdown);
+        if let Some(handle) = self.thread.lock().unwrap().take() {
+            if handle.thread().id() != std::thread::current().id() {
+                let _ = handle.join();
+            }
+        }
     }
 }
 
@@ -157,24 +174,25 @@ fn next(rx: &Receiver<Job>, work_left: bool, quiet: bool) -> Next {
     }
 }
 
-fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<Mutex<EngineStatus>>, idle_work: bool) {
+fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, Condvar)>, idle_work: bool) {
     let engine = match Engine::boot(cfg) {
         Ok(e) => {
-            let mut st = status.lock().unwrap();
+            let mut st = status.0.lock().unwrap();
             st.state = EngineState::Ready;
             st.boot_ms = Some(e.boot_ms);
+            status.1.notify_all();
             drop(st);
             e
         }
         Err(e) => {
             let msg = e.to_string();
             log::error!("pob-engine boot failed: {msg}");
-            let mut st = status.lock().unwrap();
+            let mut st = status.0.lock().unwrap();
             st.state = EngineState::Error;
             st.message = Some(msg.clone());
+            status.1.notify_all();
             drop(st);
-            // Drain requests so callers get a clear error instead of a hang.
-            for job in rx {
+            while let Ok(job) = rx.try_recv() {
                 match job {
                     Job::Call { reply, .. } => {
                         let _ = reply.send(Err(Error::NotRunning(msg.clone())));
@@ -189,7 +207,8 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<Mutex<EngineStatus>>, i
         }
     };
 
-    let mut work_left = idle_work && engine.hold_idle_work();
+    let held = engine.hold_idle_work();
+    let mut work_left = idle_work && held;
     let mut quiet = false;
     let mut spent = Duration::ZERO;
     loop {
@@ -226,5 +245,6 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<Mutex<EngineStatus>>, i
             Job::Shutdown => break,
         }
     }
-    status.lock().unwrap().state = EngineState::Stopped;
+    status.0.lock().unwrap().state = EngineState::Stopped;
+    status.1.notify_all();
 }

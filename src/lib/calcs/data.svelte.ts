@@ -19,9 +19,9 @@ class CalcsData {
   mode = $state("EFFECTIVE");
   modes = $state<string[]>(["UNBUFFED", "BUFFED", "COMBAT", "EFFECTIVE"]);
   skill = $state<CalcSkillSelection>({ group: null, groups: [], activeSkill: null, activeSkills: [], hasMinion: false });
-  sections = $state<CalcSection[]>([]);
-  effects = $state<CalcEffect[]>([]);
-  minion = $state<{ sections: CalcSection[]; effects: CalcEffect[] }>({ sections: [], effects: [] });
+  sections = $state.raw<CalcSection[]>([]);
+  effects = $state.raw<CalcEffect[]>([]);
+  minion = $state.raw<{ sections: CalcSection[]; effects: CalcEffect[] }>({ sections: [], effects: [] });
   effectArt = $state<Record<string, string>>({});
   loaded = $state(false);
 

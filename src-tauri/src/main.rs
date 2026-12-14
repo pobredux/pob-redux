@@ -23,10 +23,17 @@ fn preload_host_wayland() {
     {
         return;
     }
-    const DIRS: [&str; 6] = [
+    #[cfg(target_arch = "aarch64")]
+    const DIRS: [&str; 4] = [
+        "/usr/lib64",
+        "/usr/lib/aarch64-linux-gnu",
+        "/usr/lib",
+        "/lib/aarch64-linux-gnu",
+    ];
+    #[cfg(not(target_arch = "aarch64"))]
+    const DIRS: [&str; 5] = [
         "/usr/lib64",
         "/usr/lib/x86_64-linux-gnu",
-        "/usr/lib/aarch64-linux-gnu",
         "/usr/lib",
         "/lib64",
         "/lib/x86_64-linux-gnu",
@@ -63,6 +70,9 @@ fn preload_host_wayland() {
 }
 
 fn main() {
+    if pob_redux_lib::pre_start() {
+        return;
+    }
     #[cfg(target_os = "linux")]
     {
         preload_host_wayland();

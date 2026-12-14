@@ -42,7 +42,10 @@ pub async fn assistant_window_open(app: AppHandle, bounds: Option<Bounds>) -> Re
         .min_inner_size(360.0, 420.0)
         .background_color(tauri::window::Color(11, 11, 12, 255));
     let builder = match bounds {
-        Some(b) => builder.inner_size(b.width.max(360.0), b.height.max(420.0)).position(b.x, b.y),
+        Some(b) if crate::window_frame::on_screen(&app, b.x, b.y, 80.0, 10.0) => {
+            builder.inner_size(b.width.max(360.0), b.height.max(420.0)).position(b.x, b.y)
+        }
+        Some(b) => builder.inner_size(b.width.max(360.0), b.height.max(420.0)).center(),
         None => builder.inner_size(460.0, 820.0).center(),
     };
     let window = builder.build().map_err(|e| e.to_string())?;

@@ -146,7 +146,18 @@ fn now() -> u64 {
 }
 
 fn client() -> Result<reqwest::Client, String> {
-    reqwest::Client::builder().user_agent(UA).timeout(Duration::from_secs(20)).build().map_err(|e| e.to_string())
+    static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
+    if let Some(c) = CLIENT.get() {
+        return Ok(c.clone());
+    }
+    let built = reqwest::Client::builder()
+        .user_agent(UA)
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let _ = CLIENT.set(built.clone());
+    Ok(built)
 }
 
 #[derive(Deserialize)]
@@ -446,8 +457,8 @@ pub fn ggg_sign_in_cancel(state: State<'_, GggState>) {
 
 #[tauri::command]
 pub async fn ggg_sign_out(app: AppHandle, state: State<'_, GggState>) -> Result<(), String> {
-    crate::community::forget(&app).await;
     state.store(&app).await.clear(&app);
+    crate::community::forget(&app).await;
     Ok(())
 }
 
@@ -550,7 +561,38 @@ pub async fn ggg_linked_character(app: AppHandle) -> Result<LinkedCharacter, Str
 }
 
 fn trade_policy(url: &str) -> Result<&'static str, String> {
-    TRADE_API.iter().copied().find(|prefix| url.starts_with(prefix)).ok_or_else(|| "not a pathofexile.com trade request".to_string())
+    let lower = url.to_ascii_lowercase();
+    if lower.contains("..") || lower.contains("%2e") || lower.contains('\\') {
+        return Err("not a pathofexile.com trade request".into());
+    }
+    let parsed = Url::parse(url).map_err(|_| "not a pathofexile.com trade request".to_string())?;
+    if parsed.scheme() != "https"
+        || parsed.host_str() != Some("www.pathofexile.com")
+        || parsed.port().is_some()
+        || !parsed.username().is_empty()
+        || parsed.password().is_some()
+    {
+        return Err("not a pathofexile.com trade request".into());
+    }
+    let path = parsed.path();
+    const EXACT: [(&str, &str); 2] = [
+        ("/api/trade2/data/leagues", TRADE_API[4]),
+        ("/api/trade/data/leagues", TRADE_API[5]),
+    ];
+    if let Some((_, policy)) = EXACT.iter().find(|(p, _)| *p == path) {
+        return Ok(policy);
+    }
+    const PREFIXES: [(&str, &str); 4] = [
+        ("/api/trade2/search/", TRADE_API[0]),
+        ("/api/trade2/fetch/", TRADE_API[1]),
+        ("/api/trade/search/", TRADE_API[2]),
+        ("/api/trade/fetch/", TRADE_API[3]),
+    ];
+    PREFIXES
+        .iter()
+        .find(|(p, _)| path.starts_with(*p))
+        .map(|(_, policy)| *policy)
+        .ok_or_else(|| "not a pathofexile.com trade request".to_string())
 }
 
 #[derive(Serialize)]
@@ -677,5 +719,14 @@ mod tests {
         assert!(reply.starts_with("HTTP/1.1 200") && reply.contains("Signed in."));
         assert_eq!(waiter.await.unwrap(), Ok("c0de".into()));
         drop(idle);
+    }
+
+    #[test]
+    fn trade_policy_rejects_traversal_and_suffixes() {
+        assert!(trade_policy("https://www.pathofexile.com/api/trade2/search/Standard").is_ok());
+        assert!(trade_policy("https://www.pathofexile.com/api/trade2/data/leagues").is_ok());
+        assert!(trade_policy("https://www.pathofexile.com/api/trade/fetch/../../profile").is_err());
+        assert!(trade_policy("https://www.pathofexile.com/api/trade2/data/leagues/extra").is_err());
+        assert!(trade_policy("https://www.pathofexile.com/api/trade/fetch/%2e%2e/profile").is_err());
     }
 }

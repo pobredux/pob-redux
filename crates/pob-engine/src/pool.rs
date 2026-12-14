@@ -22,6 +22,17 @@ pub struct EnginePool {
     /// sync so a second caller with the same build waits and then skips.
     synced_xml: Mutex<Option<String>>,
     last_used: Mutex<Instant>,
+    in_flight: AtomicUsize,
+    scan_lock: Mutex<()>,
+}
+
+struct InFlightGuard<'a>(&'a EnginePool);
+
+impl Drop for InFlightGuard<'_> {
+    fn drop(&mut self) {
+        *self.0.last_used.lock().unwrap() = Instant::now();
+        self.0.in_flight.fetch_sub(1, Ordering::Release);
+    }
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -39,7 +50,15 @@ impl EnginePool {
             workers: Mutex::new(Vec::new()),
             synced_xml: Mutex::new(None),
             last_used: Mutex::new(Instant::now()),
+            in_flight: AtomicUsize::new(0),
+            scan_lock: Mutex::new(()),
         }
+    }
+
+    fn enter_flight(&self) -> InFlightGuard<'_> {
+        self.in_flight.fetch_add(1, Ordering::AcqRel);
+        *self.last_used.lock().unwrap() = Instant::now();
+        InFlightGuard(self)
     }
 
     pub fn size(&self) -> usize {
@@ -53,10 +72,16 @@ impl EnginePool {
 
     /// Spawn every worker now; boots run concurrently on their own threads.
     pub fn warm(&self) {
+        self.warm_fresh();
+    }
+
+    fn warm_fresh(&self) -> bool {
         let mut ws = self.workers.lock().unwrap();
+        let before = ws.len();
         while ws.len() < self.size {
             ws.push(EngineHandle::spawn(self.cfg.clone()));
         }
+        ws.len() > before
     }
 
     pub fn status(&self) -> PoolStatus {
@@ -70,8 +95,7 @@ impl EnginePool {
     /// replacement holds no build, so the caller is told to load one.
     fn workers(&self) -> Result<(Vec<EngineHandle>, bool)> {
         *self.last_used.lock().unwrap() = Instant::now();
-        self.warm();
-        let mut respawned = false;
+        let mut respawned = self.warm_fresh();
         let ws = {
             let mut ws = self.workers.lock().unwrap();
             for w in ws.iter_mut() {
@@ -150,11 +174,20 @@ impl EnginePool {
 
     /// Evaluate `code` on every worker, in worker order.
     pub fn eval_all(&self, code: &str) -> Result<Vec<Value>> {
-        self.workers()?.0.iter().map(|w| w.eval(code)).collect()
+        let _flight = self.enter_flight();
+        let (ws, respawned) = self.workers()?;
+        if respawned {
+            *self.synced_xml.lock().unwrap() = None;
+        }
+        ws.iter().map(|w| w.eval(code)).collect()
     }
 
     pub fn call_all(&self, method: &str, params: Value) -> Result<Vec<Value>> {
-        let (ws, _) = self.workers()?;
+        let _flight = self.enter_flight();
+        let (ws, respawned) = self.workers()?;
+        if respawned {
+            *self.synced_xml.lock().unwrap() = None;
+        }
         std::thread::scope(|s| {
             let handles: Vec<_> = ws
                 .iter()
@@ -200,8 +233,13 @@ impl EnginePool {
     /// `trim` collects each worker's garbage; only this returns the ~240 MB a
     /// live worker holds regardless.
     pub fn shrink_if_idle(&self, min_idle: Duration) -> usize {
-        let mut held = self.synced_xml.lock().unwrap();
-        if self.last_used.lock().unwrap().elapsed() < min_idle {
+        if self.in_flight.load(Ordering::Acquire) > 0 {
+            return 0;
+        }
+        let Ok(mut held) = self.synced_xml.try_lock() else {
+            return 0;
+        };
+        if self.in_flight.load(Ordering::Acquire) > 0 || self.last_used.lock().unwrap().elapsed() < min_idle {
             return 0;
         }
         let mut ws = self.workers.lock().unwrap();
@@ -234,6 +272,18 @@ impl EnginePool {
 
     /// `scatter`, calling `finished(index)` as each chunk finishes.
     pub fn scatter_with(&self, method: &str, chunks: Vec<Value>, finished: &(dyn Fn(usize) + Sync)) -> Result<Vec<Value>> {
+        self.scatter_inner(method, chunks, true, finished)
+    }
+
+    fn scatter_mutated(&self, method: &str, chunks: Vec<Value>) -> Result<Vec<Value>> {
+        self.scatter_inner(method, chunks, false, &|_| {})
+    }
+
+    fn scatter_inner(&self, method: &str, chunks: Vec<Value>, require_sync: bool, finished: &(dyn Fn(usize) + Sync)) -> Result<Vec<Value>> {
+        let _flight = self.enter_flight();
+        if require_sync && self.synced_xml.lock().unwrap().is_none() {
+            return Err(Error::NotRunning("pool is not synced to a build".into()));
+        }
         let (ws, respawned) = self.workers()?;
         if respawned {
             *self.synced_xml.lock().unwrap() = None;
@@ -318,13 +368,20 @@ pub fn power_scan_with(
     if ids.is_empty() {
         return Ok(engine.call("tree_power_apply", serde_json::json!({ "nodes": [] }))?.result);
     }
+    let _scan = pool.scan_lock.lock().unwrap();
+    let _flight = pool.enter_flight();
     sync_from(engine, pool)?;
     let chunk = |idx: &[usize], phase: &str| -> Vec<Value> {
+        let include_paths = phase == "path";
         chunk_ranges(idx.len(), POWER_CHUNK)
             .into_iter()
             .map(|(a, b)| {
                 let take = |list: &[Value]| idx[a..b].iter().map(|&i| list.get(i).cloned().unwrap_or(Value::Null)).collect::<Vec<_>>();
-                serde_json::json!({ "ids": take(&ids), "dists": take(&dists), "paths": take(&paths), "stat": stat_name, "phase": phase })
+                if include_paths {
+                    serde_json::json!({ "ids": take(&ids), "dists": take(&dists), "paths": take(&paths), "stat": stat_name, "phase": phase })
+                } else {
+                    serde_json::json!({ "ids": take(&ids), "dists": take(&dists), "stat": stat_name, "phase": phase })
+                }
             })
             .collect()
     };
@@ -399,6 +456,8 @@ pub fn gem_dps_fill(engine: &EngineHandle, pool: &EnginePool, group_index: u32) 
     let gem_ids = cands.get("gemIds").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let key = cands.get("key").cloned().unwrap_or(Value::Null);
     let dps_field = cands.get("dpsField").cloned().unwrap_or(Value::Null);
+    let _scan = pool.scan_lock.lock().unwrap();
+    let _flight = pool.enter_flight();
     sync_from(engine, pool)?;
     let chunks: Vec<Value> = chunk_ranges(gem_ids.len(), 12)
         .into_iter()
@@ -426,13 +485,13 @@ pub fn gem_dps_fill(engine: &EngineHandle, pool: &EnginePool, group_index: u32) 
 /// the main engine (`jewel_finish`), so the result matches the one-engine
 /// `suggest_unique_jewels`.
 pub fn jewel_scan(engine: &EngineHandle, pool: &EnginePool, params: Value) -> Result<Value> {
+    let _scan = pool.scan_lock.lock().unwrap();
+    let _flight = pool.enter_flight();
     let plan = engine.call("jewel_plan", params)?.result;
     let jobs = plan.get("jobs").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let mut results: Vec<Value> = Vec::new();
     if !jobs.is_empty() {
         sync_from(engine, pool)?;
-        // a job with many variants (a notable per variant) is split so no
-        // worker holds the whole of it
         let mut chunks: Vec<Value> = Vec::new();
         for job in &jobs {
             match job.get("idx").and_then(|v| v.as_array()) {
@@ -446,7 +505,13 @@ pub fn jewel_scan(engine: &EngineHandle, pool: &EnginePool, params: Value) -> Re
                 _ => chunks.push(job.clone()),
             }
         }
-        results = pool.scatter("score_jewel_variants", chunks)?;
+        match pool.scatter("score_jewel_variants", chunks) {
+            Ok(r) => results = r,
+            Err(e) => {
+                let _ = engine.call("jewel_finish", serde_json::json!({ "abort": true }));
+                return Err(e);
+            }
+        }
     }
     Ok(engine.call("jewel_finish", serde_json::json!({ "results": results }))?.result)
 }
@@ -481,17 +546,25 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     let mut candidates: Vec<i64> = rows.iter().filter_map(|r| node_id(r.get("id"))).collect();
     let describe = |id: i64| report.iter().find(|r| node_id(r.get("id")) == Some(id));
 
+    let _scan = pool.scan_lock.lock().unwrap();
+    let _flight = pool.enter_flight();
     let planned = (|| -> Result<(Vec<Value>, f64, i64)> {
         let mut remaining = budget as i64;
         let mut picks = Vec::new();
         let mut total = 0.0;
+        let mut mutated = false;
         while remaining > 0 && !candidates.is_empty() {
             let chunks: Vec<Value> = chunk_ranges(candidates.len(), 6)
                 .into_iter()
                 .map(|(a, b)| serde_json::json!({ "ids": &candidates[a..b], "stat": stat, "moves": true }))
                 .collect();
             let mut best: Option<(i64, f64, i64)> = None;
-            for r in pool.scatter("score_nodes", chunks)? {
+            let scored = if mutated {
+                pool.scatter_mutated("score_nodes", chunks)?
+            } else {
+                pool.scatter("score_nodes", chunks)?
+            };
+            for r in scored {
                 for n in r.get("nodes").and_then(Value::as_array).into_iter().flatten() {
                     let (Some(id), Some(gain), Some(dist)) = (node_id(n.get("id")), n.get("p").and_then(Value::as_f64), node_id(n.get("dist"))) else { continue };
                     // A route through weapon set passives costs more main tree points than `dist` says.
@@ -508,6 +581,10 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
                 }
             }
             let Some((id, gain, dist)) = best else { break };
+            if !mutated {
+                pool.forget_sync();
+                mutated = true;
+            }
             let added = pool.call_all("plan_alloc", serde_json::json!({ "id": id }))?;
             let added: Vec<i64> = added
                 .first()

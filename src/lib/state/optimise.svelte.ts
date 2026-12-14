@@ -296,9 +296,16 @@ class OptimiseStore {
 
   applyAll = async () => {
     if (!this.result) return;
-    for (const p of this.result.proposals) {
-      if (!this.applied.has(p.slot)) await this.apply(p);
-    }
+    const pending = this.result.proposals.filter((p) => !this.applied.has(p.slot));
+    if (!pending.length) return;
+    await build.run(async () => {
+      const done = new Set(this.applied);
+      for (const p of pending) {
+        await engine.equipItemRaw(p.raw, p.slot);
+        done.add(p.slot);
+      }
+      this.applied = done;
+    });
   };
 
   runSkills = async (summary: BuildSummary | null = null) => {
@@ -482,9 +489,13 @@ class OptimiseStore {
 
   applyPlan = async () => {
     if (!this.plan) return;
-    for (const p of this.plan.picks) {
-      if (!(await build.allocNode(p.id))) break;
-    }
+    const picks = this.plan.picks;
+    if (!picks.length) return;
+    await build.run(async () => {
+      for (const p of picks) {
+        await engine.allocNode(p.id);
+      }
+    });
     this.planStale = this.treeStale = true;
   };
 }

@@ -399,16 +399,24 @@ export class TreeGL {
   private edgeIdx: Uint32Array[] = [];
   private lists: Record<Slot, DrawList | null> = { below: null, hoverBelow: null, nodes: null, hoverNodes: null, marks: null, rings: null };
   private textures = new Map<Img, { tex: WebGLTexture; bytes: number; used: number }>();
-  private partial = new Map<Img, { tex: WebGLTexture; y: number }>();
+  private partial = new Map<Img, { tex: WebGLTexture; y: number; bytes: number; used: number }>();
   private shown = new Map<string, { img: Img; w: number; h: number }>();
   private bytes = 0;
   private frame = 0;
+  private maxTex: number;
+  private textureBudget: number;
+  private abort = new AbortController();
   lost = false;
 
   private constructor(
     private gl: WebGL2RenderingContext,
     private resolve: SheetResolver,
   ) {
+    this.maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+    const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "").toLowerCase() : "";
+    const isSoftware = /llvmpipe|swiftshader|softpipe|microsoft basic render|software/.test(renderer);
+    this.textureBudget = isSoftware ? 64 << 20 : TEXTURE_BUDGET;
     const p = (vs: string, fs: string, names: string[]) => this.program(vs, fs, ["uCenter", "uScale", "uView", "uPx", ...names]);
     this.progs = {
       sprite: p(SPRITE_VS, SPRITE_FS, ["uTex", "uSheet"]),
@@ -447,7 +455,7 @@ export class TreeGL {
           t.lost = true;
           onLost();
         },
-        { once: true },
+        { once: true, signal: t.abort.signal },
       );
       return t;
     } catch (e) {
@@ -462,14 +470,27 @@ export class TreeGL {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
       gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        const err = gl.getShaderInfoLog(s) ?? "shader";
+        gl.deleteShader(s);
+        throw new Error(err);
+      }
       return s;
     };
+    const v = shader(gl.VERTEX_SHADER, vs);
+    const f = shader(gl.FRAGMENT_SHADER, fs);
     const prog = gl.createProgram()!;
-    gl.attachShader(prog, shader(gl.VERTEX_SHADER, vs));
-    gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, fs));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
+    try {
+      gl.attachShader(prog, v);
+      gl.attachShader(prog, f);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
+    } finally {
+      gl.detachShader(prog, v);
+      gl.detachShader(prog, f);
+      gl.deleteShader(v);
+      gl.deleteShader(f);
+    }
     const u: Program["u"] = {};
     for (const n of names) u[n] = gl.getUniformLocation(prog, n);
     return { prog, u };
@@ -566,6 +587,7 @@ export class TreeGL {
   /** Row bands until `deadline`, since one call for a large sheet stalls the frame; true once every band is in. */
   private texture(img: Img, deadline: number): boolean {
     if (this.textures.has(img)) return true;
+    if (img.width <= 0 || img.height <= 0 || img.width > this.maxTex || img.height > this.maxTex) return false;
     if (performance.now() >= deadline) return false;
     const gl = this.gl;
     const isBitmap = typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap;
@@ -578,16 +600,19 @@ export class TreeGL {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const bytes = (img.width * img.height * 16) / 3;
       if (img.width * img.height <= BAND_PIXELS) {
         gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
         gl.generateMipmap(gl.TEXTURE_2D);
-        const bytes = (img.width * img.height * 16) / 3;
         this.textures.set(img, { tex, bytes, used: this.frame });
         this.bytes += bytes;
         return true;
       }
-      this.partial.set(img, (p = { tex, y: 0 }));
+      this.bytes += bytes;
+      this.partial.set(img, (p = { tex, y: 0, bytes, used: this.frame }));
+    } else {
+      p.used = this.frame;
     }
     gl.bindTexture(gl.TEXTURE_2D, p.tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
@@ -602,17 +627,22 @@ export class TreeGL {
     if (p.y < img.height) return false;
     gl.generateMipmap(gl.TEXTURE_2D);
     this.partial.delete(img);
-    const bytes = (img.width * img.height * 16) / 3;
-    this.textures.set(img, { tex: p.tex, bytes, used: this.frame });
-    this.bytes += bytes;
+    this.textures.set(img, { tex: p.tex, bytes: p.bytes, used: this.frame });
     return true;
   }
 
   private evict() {
-    if (this.bytes <= TEXTURE_BUDGET) return;
+    for (const [img, p] of this.partial) {
+      if (this.frame - p.used > 120) {
+        this.gl.deleteTexture(p.tex);
+        this.partial.delete(img);
+        this.bytes -= p.bytes;
+      }
+    }
+    if (this.bytes <= this.textureBudget) return;
     const idle = [...this.textures].filter(([, t]) => t.used < this.frame).sort((a, b) => a[1].used - b[1].used);
     for (const [img, t] of idle) {
-      if (this.bytes <= TEXTURE_BUDGET) break;
+      if (this.bytes <= this.textureBudget) break;
       this.gl.deleteTexture(t.tex);
       this.textures.delete(img);
       this.bytes -= t.bytes;
@@ -740,8 +770,16 @@ export class TreeGL {
   }
 
   destroy() {
+    this.abort.abort();
     for (const s of SLOTS) this.set(s, null);
     this.dropTextures();
+    for (const p of Object.values(this.progs)) this.gl.deleteProgram(p.prog);
+    this.gl.deleteBuffer(this.corner);
+    this.gl.deleteVertexArray(this.quadVao);
+    if (this.edgeVbo) {
+      this.gl.deleteBuffer(this.edgeVbo);
+      this.edgeVbo = null;
+    }
     this.lost = true;
     this.gl.getExtension("WEBGL_lose_context")?.loseContext();
   }

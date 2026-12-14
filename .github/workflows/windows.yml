@@ -186,6 +186,7 @@ jobs:
           echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
 
       - name: Restore vendored Path of Building
+        id: pob
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -193,7 +194,22 @@ jobs:
             src-tauri/resources/pob1
             src-tauri/resources/pob1-data
           key: pob-${{ runner.os }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.commit1 }}-${{ hashFiles('crates/pob-sync/**/*.rs', 'crates/pob-sync/Cargo.toml', 'pob-sync.toml', 'patches/**', 'trees/**') }}
-          fail-on-cache-miss: true
+
+      - name: Checkout PathOfBuilding-PoE2
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding-PoE2
+          ref: ${{ steps.pin.outputs.commit }}
+          path: upstream/PathOfBuilding-PoE2
+
+      - name: Checkout PathOfBuilding (PoE1)
+        if: steps.pob.outputs.cache-hit != 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: PathOfBuildingCommunity/PathOfBuilding
+          ref: ${{ steps.pin.outputs.commit1 }}
+          path: upstream/PathOfBuilding
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -207,6 +223,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - run: bun install --frozen-lockfile
+
+      - name: Vendor Path of Building
+        if: steps.pob.outputs.cache-hit != 'true'
+        run: |
+          cargo run -p pob-sync -- --source upstream/PathOfBuilding-PoE2
+          cargo run -p pob-sync -- --game poe1 --source upstream/PathOfBuilding
 
       - name: Use the signed app
         if: env.POLICY != ''

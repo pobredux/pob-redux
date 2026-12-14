@@ -40,6 +40,7 @@ interface Slot {
 export class AssetStore {
   private slots = new Map<string, Slot>();
   private tinted = new Map<string, HTMLCanvasElement>();
+  private disposed = false;
   onReady: () => void = () => {};
   private listeners = new Set<() => void>();
 
@@ -84,6 +85,10 @@ export class AssetStore {
         for (const fn of this.listeners) fn();
       };
       const done = (img: ImageBitmap | HTMLImageElement) => {
+        if (this.disposed) {
+          if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) img.close();
+          return;
+        }
         slot.img = img;
         slot.ready = true;
         settled();
@@ -109,6 +114,24 @@ export class AssetStore {
       s = slot;
     }
     return s.ready ? s.img : null;
+  }
+
+  dispose() {
+    this.disposed = true;
+    for (const slot of this.slots.values()) {
+      if (slot.img && typeof ImageBitmap !== "undefined" && slot.img instanceof ImageBitmap) {
+        slot.img.close();
+      }
+      slot.img = null;
+    }
+    this.slots.clear();
+    for (const c of this.tinted.values()) {
+      c.width = 0;
+      c.height = 0;
+    }
+    this.tinted.clear();
+    this.listeners.clear();
+    this.onReady = () => {};
   }
 
   retryFailed() {

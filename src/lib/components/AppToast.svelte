@@ -1,5 +1,6 @@
 <script lang="ts">
   import { fade } from "svelte/transition";
+  import { listen } from "@tauri-apps/api/event";
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { gameData } from "$lib/state/game-data.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
@@ -28,10 +29,35 @@
     webview.crash = null;
   };
 
+  let keychainWarning = $state<string | null>(null);
+  $effect(() => {
+    let off: (() => void) | null = null;
+    let live = true;
+    void listen<string>("keychain:warning", (e) => {
+      if (live) keychainWarning = e.payload;
+    }).then((unlisten) => {
+      if (live) off = unlisten;
+      else unlisten();
+    });
+    return () => {
+      live = false;
+      off?.();
+    };
+  });
+
   const toast = $derived.by((): Toast | null => {
     const art = treeArt.status;
     const data = gameData.status;
     const crash = webview.crash;
+    if (keychainWarning) {
+      return {
+        key: "keychain-warning",
+        kind: "warn",
+        title: "Keychain access blocked",
+        detail: keychainWarning,
+        close: () => (keychainWarning = null),
+      };
+    }
     if (crash) {
       const file = crash.module?.split(/[\\/]/).pop();
       return {

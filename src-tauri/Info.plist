@@ -4,5 +4,7 @@
 <dict>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Voice input turns what you say to the assistant into text on this Mac.</string>
+	<key>NSAppSleepDisabled</key>
+	<true/>
 </dict>
 </plist>

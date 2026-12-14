@@ -4,7 +4,7 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use pob_engine::{EngineHandle, EnginePool};
 use serde::Serialize;
@@ -122,9 +122,16 @@ const HEADLINE: &[&str] = &[
     "Int",
 ];
 
+struct PinnedRuntime {
+    game: Game,
+    engine: EngineHandle,
+    pool: Arc<EnginePool>,
+}
+
 pub struct ToolContext {
     pub(crate) app: AppHandle,
     pub(crate) calls: Arc<AtomicU64>,
+    pinned: Option<PinnedRuntime>,
 }
 
 pub(crate) enum ToolError {
@@ -135,12 +142,30 @@ pub(crate) enum ToolError {
 }
 
 impl ToolContext {
-    // Read per call: switching game replaces the engine under a running server.
+    pub(crate) fn new(app: AppHandle, calls: Arc<AtomicU64>) -> Self {
+        Self { app, calls, pinned: None }
+    }
+
+    fn pin(&self) -> Self {
+        let (game, engine, pool, _) = tauri::Manager::state::<crate::AppState>(&self.app).runtime();
+        Self {
+            app: self.app.clone(),
+            calls: self.calls.clone(),
+            pinned: Some(PinnedRuntime { game, engine, pool }),
+        }
+    }
+
     fn engine(&self) -> EngineHandle {
+        if let Some(r) = &self.pinned {
+            return r.engine.clone();
+        }
         tauri::Manager::state::<crate::AppState>(&self.app).engine()
     }
 
     fn pool(&self) -> Arc<EnginePool> {
+        if let Some(r) = &self.pinned {
+            return r.pool.clone();
+        }
         tauri::Manager::state::<crate::AppState>(&self.app).pool()
     }
 
@@ -152,6 +177,9 @@ impl ToolContext {
     }
 
     pub(crate) fn game(&self) -> Game {
+        if let Some(r) = &self.pinned {
+            return r.game;
+        }
         tauri::Manager::state::<crate::AppState>(&self.app).game()
     }
 
@@ -232,8 +260,32 @@ fn with_game(ctx: &ToolContext, mut v: Value) -> Value {
     v
 }
 
+fn core_defs(game: Game) -> &'static [ToolDef] {
+    static POE2: OnceLock<Vec<ToolDef>> = OnceLock::new();
+    static POE1: OnceLock<Vec<ToolDef>> = OnceLock::new();
+    match game {
+        Game::Poe2 => POE2.get_or_init(defs_poe2),
+        Game::Poe1 => POE1.get_or_init(|| {
+            let mut all = defs_poe2();
+            adapt_for_poe1(&mut all);
+            all
+        }),
+    }
+}
+
 fn is_read_only(name: &str) -> bool {
-    [Game::Poe2, Game::Poe1].into_iter().any(|g| defs(g).iter().any(|d| d.name == name && d.read_only))
+    for g in [Game::Poe2, Game::Poe1] {
+        if core_defs(g).iter().any(|d| d.name == name && d.read_only) {
+            return true;
+        }
+        if crate::web::defs(g).iter().any(|d| d.name == name && d.read_only) {
+            return true;
+        }
+        if crate::plugins::defs(g).iter().any(|d| d.name == name && d.read_only) {
+            return true;
+        }
+    }
+    false
 }
 
 // ---------------------------------------------------------------------------
@@ -314,10 +366,7 @@ fn write_output() -> Value {
 }
 
 pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
-    let mut all = defs_poe2();
-    if game == Game::Poe1 {
-        adapt_for_poe1(&mut all);
-    }
+    let mut all = core_defs(game).to_vec();
     all.extend(crate::web::defs(game));
     all.extend(crate::plugins::defs(game));
     all
@@ -408,7 +457,7 @@ fn defs_poe2() -> Vec<ToolDef> {
         ),
         ro(
             "build_summary",
-            "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill group as `skills` (group index, skill, `press` = active/persistent/trigger/meta/granted, support count, enabled, main, `granted` when the game hands the skill out with a weapon or item such as Mace Strike or Raise Shield, `grantedBy` for an item's own copy and `duplicateOf` pointing at the socketed group that carries its supports), how many skills need a keypress (`activeSkills`, which leaves granted skills out; they are in `grantedSkills`), passive points used against the budget available at that level, ascendancy and weapon set points, life, energy shield, mana, spirit and its reservation, charm slots, resistances, attributes, `requirements` (per attribute: need, have, met, and the one item, gem or support-gem source that sets it; requirements are the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter, such as life fixed at 1, energy shield becoming mana, mana taking damage first, no mana, or evasion becoming armour. Follow keystoneRules before recommending a line. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build.",
+            "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill group as `skills` (group index, skill, `press` = active/persistent/trigger/meta/granted, support count, enabled, main, `granted` when the game hands the skill out with a weapon or item such as Mace Strike or Raise Shield, `grantedBy` for an item's own copy and `duplicateOf` pointing at the socketed group that carries its supports), how many skills need a keypress (`activeSkills`, which leaves granted skills out; they are in `grantedSkills`), passive points used against the budget available at that level, ascendancy and weapon set points, life, energy shield, mana, spirit and its reservation, charm slots, resistances, attributes, `requirements` (per attribute: need, have, met, and the one item, gem or support-gem source that sets it; requirements are the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter, such as life fixed at 1, energy shield becoming mana, mana taking damage first, no mana, or evasion becoming armour. Follow keystoneRules before recommending a line. `identity` says what the build is: `pool` (life, es, life+es or mana), `defence` (the armour, evasion and energy shield layers that matter, judged from `evadeChance` and `armourReduction` against a fixed enemy at the character's level and from energy shield bases, or null for none), `avoidance` (block, deflect), `stacks` (a stat PoB shows the damage scaling with, and the damage gained from 10% more of it), `damage` (attack, spell, minion or other, over time, main element, crit), `tags` and `rules`. Follow identity rules as you follow keystoneRules: keep the defence family and stacked stats unless the user asks to change them. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build.",
             none(),
         ),
         ro(
@@ -842,7 +891,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
 const POE1_TEXT: &[(&str, &str)] = &[
     ("load_build", "Open a build in the app, replacing the one that is open. `source` may be a PoB share code, a pobb.in / Maxroll / Mobalytics / poe.ninja / Pastebin / Rentry link (a Mobalytics build page loads the PoB code its author attached), a local path to a .xml build, or raw PoB build XML."),
     ("sanity_check", "Review the open build and return ranked findings, each with `severity` (high/medium/low), `area`, `message` and a suggested `fix`. Respects build mechanics from PoB's resolved calculations: damage-taken-as conversions (e.g. Sublime Vision, Tempered by War, Divine Flesh, Mahuxotl's Machination), ignored or overridden resistances (Doryani's Prototype, Veil of the Night), lowered max-res caps (Transcendence, Replica Loreweave), Chaos Inoculation, Mind Over Matter, Eldritch Battery, Ward, The Traitor, Micro-Distillery Belt, pseudo-link Elder/Shaper/Essence items, dual-skill setups (e.g. Righteous Fire + Fire Trap), Righteous Fire net regen sustain, and Crystallised Omniscience. Covers resistances, passive and level-gated ascendancy points, effective supports on the main skill, reservation and skill cost warnings, usable flask slots, pantheon gods, defensive pools, movement speed, unmet attribute or Omniscience requirements, dead reduced-attribute-requirement rare affixes, and active gem errors. A finding with `ignored: true` is one the user chose to ignore for this build: leave it alone unless they ask about it. The `high`/`medium`/`low` counts leave ignored findings out. Run it again after a change: it is the cheapest check that the change did not break something else. An empty list is not proof the build is sound, and a finding is about numbers only: it cannot see how skills interact in play."),
-    ("build_summary", "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill as `skills` (group index, skill, `press` = active/persistent/trigger/granted/mercenary, support count, enabled, main, `grantedBy` for an item's skill and `duplicateOf` pointing at a socketed copy); a link can hold several skills and each is listed. `persistent` means it reserves mana or life (auras, heralds, golems, spectres, stances); `trigger` means a trigger support, a skill or an item fires it; `mercenary` means the Mercenary uses it (get_mercenary). Also: how many skills need a keypress (`activeSkills`), passive points used against the budget available at that level, ascendancy points, life, energy shield, mana, mana and life reservation (`manaReserved`, `manaReservedPercent`, `manaUnreserved` and the life equivalents), flasks equipped and active, bandit and pantheon gods, resistances, attributes, `requirements` (per attribute: need, have, met, and the item or gem that sets it; the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter. Follow keystoneRules before recommending a line. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build."),
+    ("build_summary", "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill as `skills` (group index, skill, `press` = active/persistent/trigger/granted/mercenary, support count, enabled, main, `grantedBy` for an item's skill and `duplicateOf` pointing at a socketed copy); a link can hold several skills and each is listed. `persistent` means it reserves mana or life (auras, heralds, golems, spectres, stances); `trigger` means a trigger support, a skill or an item fires it; `mercenary` means the Mercenary uses it (get_mercenary). Also: how many skills need a keypress (`activeSkills`), passive points used against the budget available at that level, ascendancy points, life, energy shield, mana, mana and life reservation (`manaReserved`, `manaReservedPercent`, `manaUnreserved` and the life equivalents), flasks equipped and active, bandit and pantheon gods, resistances, attributes, `requirements` (per attribute: need, have, met, and the item or gem that sets it; the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter. Follow keystoneRules before recommending a line. `identity` says what the build is: `pool` (life, es, life+es or mana), `defence` (the armour, evasion and energy shield layers that matter, judged from `evadeChance` and `armourReduction` against a fixed enemy at the character's level and from energy shield bases, or null for none), `avoidance` (block, suppress), `stacks` (a stat PoB shows the damage scaling with, and the damage gained from 10% more of it), `damage` (attack, spell, minion or other, over time, main element, crit), `tags` and `rules`. Follow identity rules as you follow keystoneRules: keep the defence family and stacked stats unless the user asks to change them. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build."),
     ("get_tree_state", "Allocated passive nodes of the active tree: node ids, class ids, and node overrides, plus the point accounting — points used, ascendancy points, jewel sockets, and the budget available at the character's level. The budget is a range because quest points depend on campaign progress rather than level. Use node_info for details on any id."),
     ("path_plan", "Plan a route from the allocated tree to a node, preferring intermediate nodes that serve an objective. `objective` is \"short\" (fewest points, the default), \"defence\", \"damage\", \"speed\", \"attributes\", or any stat substring such as \"mana\". `max_extra` permits that many points beyond the shortest route when they buy more of the objective — 3 to 5 is usually where a route starts picking up real nodes. Changes nothing; pass the returned node ids to alloc_path."),
     ("node_path_cost", "How many points allocating a node would cost from the current tree, and the path PoB would take. Does not allocate."),
@@ -1308,7 +1357,12 @@ pub(crate) async fn dispatch(
         args.insert("character".into(), Value::String(linked.name));
         args.insert("data".into(), Value::String(linked.data));
     }
-    let run_ctx = ctx.clone();
+    let run_ctx = ctx.pin();
+    if run_ctx.game() != game {
+        return Err(ToolError::Failed(format!(
+            "The app switched games while preparing {name}. Try again."
+        )));
+    }
     let tool = name.clone();
     let out = tokio::task::spawn_blocking(move || run_tool(&run_ctx, &tool, &args))
         .await
@@ -1461,9 +1515,21 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 if ctx.game() == Game::Poe1 {
                     return Err(ToolError::Failed("A GGG .build planner file is a PoE2 build. Open a PoE1 build as a PoB code, a link or an .xml file.".into()));
                 }
+                let (builds_root, planner_root) = {
+                    use tauri::Manager;
+                    let s = ctx.app.state::<crate::AppState>();
+                    (s.builds_dir(), crate::planner_dir(&s, None))
+                };
+                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src)).map_err(ToolError::Failed)?;
                 let json = crate::read_text_lossy(src).map_err(ToolError::Failed)?;
                 ctx.call("import_game_build", json!({ "json": json, "name": name }))?
             } else if is_path {
+                let (builds_root, planner_root) = {
+                    use tauri::Manager;
+                    let s = ctx.app.state::<crate::AppState>();
+                    (s.builds_dir(), crate::planner_dir(&s, None))
+                };
+                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src)).map_err(ToolError::Failed)?;
                 ctx.call("load_build_file", json!({ "path": src }))?
             } else {
                 ctx.call("load_build_code", json!({ "code": src, "name": name }))?
@@ -1487,16 +1553,22 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }))
         }
         "save_build" => {
+            let root = {
+                use tauri::Manager;
+                ctx.app.state::<crate::AppState>().builds_dir()
+            };
             let params = match arg_str(args, "path") {
                 Some(p) => {
-                    let root = {
-                        use tauri::Manager;
-                        ctx.app.state::<crate::AppState>().builds_dir()
-                    };
                     crate::ensure_build_target_in_builds(&root, Path::new(p.trim())).map_err(ToolError::Failed)?;
                     json!({ "path": p.trim() })
                 }
-                None => Value::Null,
+                None => {
+                    let info = ctx.call("get_build", Value::Null)?;
+                    if let Some(fp) = info.get("filePath").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+                        crate::ensure_build_target_in_builds(&root, Path::new(fp)).map_err(ToolError::Failed)?;
+                    }
+                    Value::Null
+                }
             };
             Ok((ctx.call("save_build_file", params)?, true))
         }
@@ -1609,7 +1681,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(json!({ "rows": rows, "warnings": warnings, "notCounted": raw.get("notCounted").cloned().unwrap_or(Value::Null) }))
         }
         "sanity_check" => read(ctx.call("sanity_check", Value::Null)?),
-        "build_summary" => read(with_game(ctx, ctx.call("build_summary", Value::Null)?)),
+        "build_summary" => read(with_game(ctx, ctx.call("build_summary", json!({ "identity": true }))?)),
         "library" => {
             let topic = arg_str(args, "topic").filter(|t| !t.trim().is_empty());
             match topic {

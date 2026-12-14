@@ -94,7 +94,7 @@ jobs:
         run: bun run check
 
       - name: Test frontend helpers
-        run: bun test scripts
+        run: bun test scripts src plugins
 
       # tauri::generate_context! reads frontendDist at compile time, so the
       # bundle has to exist before anything touches the Rust side. `tauri build`

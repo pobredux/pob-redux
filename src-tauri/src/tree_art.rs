@@ -68,26 +68,50 @@ fn file_list(pob_root: &Path) -> Option<ArtList> {
     Some(found)
 }
 
-/// The file behind a PoB root path, or `None` when downloaded art is not in the store yet.
+fn inside(base: &Path, candidate: &Path) -> Option<PathBuf> {
+    let base = base.canonicalize().ok()?;
+    let canon = candidate.canonicalize().ok()?;
+    canon.starts_with(&base).then_some(canon)
+}
+
 pub fn locate(app: &AppHandle, pob_root: &Path, rel: &str) -> Option<PathBuf> {
+    if rel.is_empty()
+        || rel.starts_with('/')
+        || rel.contains(['\\', ':', '\0'])
+        || !Path::new(rel).components().all(|c| matches!(c, std::path::Component::Normal(_)))
+    {
+        return None;
+    }
     let bundled = pob_root.join(rel);
-    let Some((version, inner)) = rel.strip_prefix("TreeData/").and_then(|r| r.split_once("/web/")) else { return Some(bundled) };
-    let Some((art_version, list)) = file_list(pob_root) else { return Some(bundled) };
-    let Some(file) = list.files.get(inner).filter(|_| art_version == version) else { return Some(bundled) };
+    let Some((version, inner)) = rel.strip_prefix("TreeData/").and_then(|r| r.split_once("/web/")) else {
+        return inside(pob_root, &bundled);
+    };
+    let Some((art_version, list)) = file_list(pob_root) else { return inside(pob_root, &bundled) };
+    let Some(file) = list.files.get(inner).filter(|_| art_version == version) else {
+        return inside(pob_root, &bundled);
+    };
     if list.offline.contains(inner) {
-        return Some(bundled);
+        return inside(pob_root, &bundled);
     }
     // An update leaves the previous version's art in the install folder, under the same names.
     let key = key(inner, file);
-    store_dir(app).into_iter().chain(dev_store()).map(|d| d.join(&key)).find(|p| p.is_file())
+    store_dir(app)
+        .into_iter()
+        .chain(dev_store())
+        .find_map(|d| inside(&d, &d.join(&key)).filter(|p| p.is_file()))
 }
 
 /// Downloads the game's missing tree art, reporting progress as `tree-art` events.
 pub async fn ensure(app: &AppHandle, game: Game, pob_root: &Path) {
-    if matches!(statuses().lock().unwrap().get(game.id()).map(|s| s.state), Some("checking" | "downloading")) {
-        return;
+    let checking = Status::new(game, "checking");
+    {
+        let mut map = statuses().lock().unwrap();
+        if matches!(map.get(game.id()).map(|s| s.state), Some("checking" | "downloading")) {
+            return;
+        }
+        map.insert(game.id(), checking.clone());
     }
-    publish(app, Status::new(game, "checking"));
+    let _ = app.emit("tree-art", checking);
     let status = download(app, game, pob_root).await;
     let ready = status.state == "ready";
     if let Some(e) = &status.error {

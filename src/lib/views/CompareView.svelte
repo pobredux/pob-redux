@@ -45,7 +45,6 @@
   onDestroy(() => {
     remember("compare:pane", memoryScope, pane);
   });
-  let busy = $state(false);
   let note = $state("");
 
   let summary = $state<CompareSummary | null>(null);
@@ -62,19 +61,24 @@
   let pickQuery = $state("");
   let codeText = $state("");
 
+  let busyCount = $state(0);
+  const busy = $derived(busyCount > 0);
+  let paneSeq = 0;
+
   async function guard<T>(fn: () => Promise<T>): Promise<T | null> {
-    busy = true;
+    busyCount++;
     try {
       return await fn();
     } catch (e) {
       build.error = String(e).split("\n")[0];
       return null;
     } finally {
-      busy = false;
+      busyCount--;
     }
   }
 
-  async function refreshPane() {
+  async function refreshPane(skipLoadouts = false) {
+    const seq = ++paneSeq;
     if (!active) {
       summary = null;
       items = [];
@@ -85,12 +89,20 @@
       return;
     }
     await guard(async () => {
-      if (pane === "summary") summary = await engine.compareSummary(onlyDiff);
-      else if (pane === "items") items = (await engine.compareItems(onlyDiff)).rows;
-      else if (pane === "skills") skills = (await engine.compareSkills(onlyDiff)).rows;
-      else if (pane === "config") config = (await engine.compareConfig(onlyDiff)).rows;
-      else if (pane === "tree") tree = await engine.compareTree();
-      loadouts = await engine.compareLoadouts();
+      const fetchPane = () => {
+        if (pane === "summary") return engine.compareSummary(onlyDiff).then((r) => seq === paneSeq && (summary = r));
+        if (pane === "items") return engine.compareItems(onlyDiff).then((r) => seq === paneSeq && (items = r.rows));
+        if (pane === "skills") return engine.compareSkills(onlyDiff).then((r) => seq === paneSeq && (skills = r.rows));
+        if (pane === "config") return engine.compareConfig(onlyDiff).then((r) => seq === paneSeq && (config = r.rows));
+        if (pane === "tree") return engine.compareTree().then((r) => seq === paneSeq && (tree = r));
+        return Promise.resolve();
+      };
+      const fetchLoadouts = skipLoadouts
+        ? Promise.resolve()
+        : engine.compareLoadouts().then((r) => {
+            if (seq === paneSeq) loadouts = r;
+          });
+      await Promise.all([fetchPane(), fetchLoadouts]);
     });
   }
 
@@ -172,7 +184,7 @@
     const r = await guard(() => engine.compareSetLoadout(p));
     if (r) {
       loadouts = r;
-      await refreshPane();
+      await refreshPane(true);
     }
   }
 

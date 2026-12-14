@@ -38,6 +38,7 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
+  import { zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
   let ascOpen = $state(false);
@@ -94,14 +95,20 @@
   const jewelTipW = 540;
   const tipGap = 12;
   const jewelTipCache = new Map<string, Tooltip>();
+  let jewelTipRev = -1;
   $effect(() => {
     const h = hover;
+    const rev = build.rev;
+    if (jewelTipRev !== rev) {
+      jewelTipCache.clear();
+      jewelTipRev = rev;
+    }
     const j = h?.kind === "socket" ? sockets.get(h.id) : undefined;
     if (!j) {
       jewelTip = null;
       return;
     }
-    const key = `${build.rev}:${j.itemId}`;
+    const key = `${rev}:${j.itemId}`;
     const cached = jewelTipCache.get(key);
     if (cached) {
       jewelTip = cached;
@@ -291,8 +298,9 @@
   let shiftDown = $state(false);
   let trace = $state<number[]>([]);
 
-  // nodes inside a socketed jewel's radius, fetched lazily per socket
-  const socketRadius = new Map<number, Set<number>>();
+  // nodes inside a socketed jewel's radius, fetched lazily per socket and radius
+  const socketRadius = new Map<string, Set<number>>();
+  const socketRadiusKey = (nodeId: number, radiusIndex: number) => `${model?.version ?? ""}:${nodeId}:${radiusIndex}`;
   const currentAsc = $derived(build.info?.ascendClassName && build.info.ascendClassName !== "None" ? build.info.ascendClassName : null);
   /** The ascendancy the current one's nodes are tagged with; a variant borrows those of the one it replaces. */
   const currentAscNodes = $derived(model?.classes.flatMap((c) => c.ascendancies).find((a) => a.name === currentAsc)?.replace ?? currentAsc);
@@ -951,16 +959,17 @@
     probe.frames++;
   }
 
+  let overlayDirty = false;
   function paint() {
     raf = 0;
     if (!dirty || !canvas || !model) return;
     dirty = false;
     spinning = false;
     queueMicrotask(() => {
-      if (!spinning || !animate || spinTimer || drag?.moved || zooming) return;
+      if (!spinning || !animate || spinTimer || drag?.moved || zooming || document.hidden) return;
       spinTimer = window.setTimeout(() => {
         spinTimer = 0;
-        invalidate();
+        if (!document.hidden) invalidate();
       }, 50);
     });
     if (gl === undefined) startGL();
@@ -973,11 +982,14 @@
       const { inView } = viewMath(V);
       spinning = glSpinRings.some((r) => inView(r.x, r.y, r.rad.outer));
       const uploading = gl.draw({ cx, cy, scale, w, h, dpr }, cssColor(palette.bg));
-      ctx.clearRect(0, 0, w, h);
-      // Marks and jewel rings draw in GL: WebKitGTK can show this overlay a frame after the GL canvas.
-      if (drawFocus(ctx, V) || uploading) invalidate();
+      const hasFocus = focusNode !== null && model.nodes.has(focusNode);
+      if (overlayDirty || hasFocus) ctx.clearRect(0, 0, w, h);
+      const pulsing = hasFocus ? drawFocus(ctx, V) : false;
+      overlayDirty = hasFocus;
+      if (pulsing || uploading) invalidate();
       return;
     }
+    overlayDirty = true;
     // Snapped to device pixels so tiles at the view's scale blit unscaled.
     let V: View = { cx, cy, w, h };
     if (!zooming) {
@@ -1048,6 +1060,7 @@
           )
         : null;
     glActive = gl !== null;
+    if (glActive) spare.length = 0;
     resize();
   }
 
@@ -1067,6 +1080,7 @@
     dropSet(tileSet);
     dropSet(fallbackSet);
     dropSet(overviewSet);
+    spare.length = 0;
     tileSet = fallbackSet = overviewSet = null;
     overviewReady = false;
     invalidate();
@@ -1094,7 +1108,8 @@
       glMarkKey = null;
       glRingKey = null;
     }
-    const hk = [S.hover, S.path, S.dep, S.hover?.kind === "socket" ? socketRadius.get(S.hover.id) : undefined];
+    const hoverJewel = S.hover?.kind === "socket" ? S.sockets.get(S.hover.id) : undefined;
+    const hk = [S.hover, S.path, S.dep, hoverJewel?.radiusIndex ? socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) : undefined];
     if (!glHoverKey || hk.some((v, i) => v !== glHoverKey![i])) {
       const H = hoverParts(S, EVERYWHERE);
       G.set("hoverBelow", H ? glHoverBelow(H) : null);
@@ -1677,7 +1692,7 @@
     const drawEffects = scale > 0.045;
     const heat = S.heat !== null;
     const hoverJewel = S.hover?.kind === "socket" ? S.sockets.get(S.hover.id) : undefined;
-    const hoverSocketSet = hoverJewel?.radiusIndex ? (socketRadius.get(S.hover!.id) ?? null) : null;
+    const hoverSocketSet = hoverJewel?.radiusIndex ? (socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) ?? null) : null;
     const hoverSocketColor = hoverJewel?.radiusIndex ? pobColor(S.radii[hoverJewel.radiusIndex - 1]?.color ?? "") : palette.search;
     for (const d of dots) d.length = 0;
     for (const n of nodesNear(M, bounds, gridOf(M).reach)) {
@@ -1808,7 +1823,7 @@
     const M = model;
     if (!M) return null;
     const hoverJewel = S.hover?.kind === "socket" ? S.sockets.get(S.hover.id) : undefined;
-    const socketSet = hoverJewel?.radiusIndex ? (socketRadius.get(S.hover!.id) ?? null) : null;
+    const socketSet = hoverJewel?.radiusIndex ? (socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) ?? null) : null;
     if (!S.hover && S.path.size === 0 && S.dep.size === 0 && !socketSet) return null;
     const base = baseScene(S);
     const { boxInView } = viewMath(V);
@@ -2163,11 +2178,19 @@
     ctx.stroke();
   }
 
+  let wrapRect = $state({ left: 0, top: 0 });
+  function syncWrapRect() {
+    if (!wrap) return;
+    const r = wrap.getBoundingClientRect();
+    wrapRect = { left: r.left, top: r.top };
+  }
+
   function resize() {
     if (!canvas || !wrap) return;
     dpr = window.devicePixelRatio || 1;
     w = wrap.clientWidth;
     h = wrap.clientHeight;
+    syncWrapRect();
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     canvas.style.width = `${w}px`;
@@ -2178,6 +2201,7 @@
       glCanvas.style.width = `${w}px`;
       glCanvas.style.height = `${h}px`;
     }
+    overlayDirty = true;
     invalidate();
   }
 
@@ -2244,8 +2268,8 @@
       if (e.deltaY) setWeaponSet(Math.max(0, Math.min(2, wsMode + (e.deltaY < 0 ? 1 : -1))) as WeaponSetMode);
       return;
     }
-    const rect = canvas!.getBoundingClientRect();
-    zoomAround(e.clientX - rect.left, e.clientY - rect.top, Math.exp(-e.deltaY * 0.0015));
+    syncWrapRect();
+    zoomAround(e.clientX - wrapRect.left, e.clientY - wrapRect.top, Math.exp(-zoomDelta(e) * 0.0015));
   }
 
   function zoomAround(sx: number, sy: number, factor: number) {
@@ -2352,21 +2376,26 @@
     clearTimeout(hoverTimer);
     if (n?.kind === "socket") {
       const j = sockets.get(n.id);
-      if (j?.radiusIndex && !socketRadius.has(n.id)) {
-        engine
-          .socketNodes(n.id, j.radiusIndex)
-          .then((r) => {
-            socketRadius.set(n.id, new Set(r.nodes));
-            invalidate();
-          })
-          .catch(() => {});
+      if (j?.radiusIndex) {
+        const key = socketRadiusKey(n.id, j.radiusIndex);
+        if (!socketRadius.has(key)) {
+          engine
+            .socketNodes(n.id, j.radiusIndex)
+            .then((r) => {
+              socketRadius.set(key, new Set(r.nodes));
+              invalidate();
+            })
+            .catch(() => {});
+        }
       }
     }
     if (n && !n.coin) {
+      const reqWs = wsMode;
+      const reqRev = build.rev;
       hoverTimer = window.setTimeout(async () => {
         try {
-          const r = await engine.nodeHover(n.id, wsMode);
-          if (hover?.id === n.id) {
+          const r = await engine.nodeHover(n.id, reqWs);
+          if (hover?.id === n.id && wsMode === reqWs && build.rev === reqRev) {
             hoverPath = new Set(r.blocked ? [] : r.path);
             hoverDep = new Set(r.blocked ? [] : r.depends);
             hoverCost = r.cost ?? null;
@@ -2398,8 +2427,7 @@
       }
       return;
     }
-    const rect = canvas!.getBoundingClientRect();
-    hoverAt(e.clientX - rect.left, e.clientY - rect.top);
+    hoverAt(e.clientX - wrapRect.left, e.clientY - wrapRect.top);
     if (index && altHeld) holdTip();
   }
 
@@ -2689,8 +2717,9 @@
   $effect(() => {
     // Fetch the compare spec's allocation; refetch after any build change.
     const idx = compareIdx;
-    build.rev;
+    const rev = build.rev;
     const valid = idx > 0 && build.specs.some((s) => s.index === idx && !s.active);
+    let live = true;
     untrack(() => {
       if (!valid) {
         if (compareAlloc) {
@@ -2703,7 +2732,7 @@
       engine
         .specAlloc(idx)
         .then((r) => {
-          if (compareIdx === idx) {
+          if (live && compareIdx === idx && build.rev === rev) {
             compareAlloc = new Set(r.allocatedNodes);
             compareMasteries = new Map((r.masteries ?? []).map((x) => [x.id, x.effect]));
             invalidate();
@@ -2711,6 +2740,9 @@
         })
         .catch(() => {});
     });
+    return () => {
+      live = false;
+    };
   });
 
   $effect(() => {
@@ -2788,13 +2820,14 @@
     if (!v || (v === loadedVersion && art === loadedArt)) return;
     loadedVersion = v;
     loadedArt = art;
+    let live = true;
     if (keywordsFor !== v) {
       keywordsFor = v;
       keywords = null;
       pins = [];
       releaseTip();
       loadKeywords(v).then((k) => {
-        if (keywordsFor === v) keywords = k;
+        if (live && keywordsFor === v) keywords = k;
       });
     }
     (async () => {
@@ -2802,7 +2835,7 @@
         engine
           .jewelRadii()
           .then((r) => {
-            if (v !== loadedVersion) return;
+            if (!live || v !== loadedVersion) return;
             jewelRadii = r.radii;
             invalidate();
           })
@@ -2810,12 +2843,12 @@
         engine
           .powerStats()
           .then((r) => {
-            if (v !== loadedVersion) return;
+            if (!live || v !== loadedVersion) return;
             powerStats = r.stats;
           })
           .catch(() => {});
         const tree = await loadTree(v);
-        if (v !== loadedVersion) return;
+        if (!live || v !== loadedVersion || art !== loadedArt) return;
         const store = tree.assets;
         if (assets && assets !== store) assets.onReady = () => {};
         if (store) {
@@ -2842,9 +2875,12 @@
           focusClass();
         }
       } catch (e) {
-        loadError = String(e);
+        if (live) loadError = String(e);
       }
     })();
+    return () => {
+      live = false;
+    };
   });
 
   onMount(() => {
@@ -2890,12 +2926,17 @@
     window.addEventListener("keyup", onAlt);
     window.addEventListener("keydown", onAttrKey);
     window.addEventListener("keyup", onAttrKey);
+    const onVis = () => {
+      if (!document.hidden && spinning) invalidate();
+    };
+    document.addEventListener("visibilitychange", onVis);
     window.addEventListener("blur", onBlur);
     return () => {
       speedAbort?.abort();
       endSpeed();
       if (model && !resumeCamera) remember("tree:camera", buildScope(), { version: loadedVersion, spec: activeSpec?.index, cx, cy, scale } satisfies TreeCamera);
       ro.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keydown", onShift);
       window.removeEventListener("keyup", onShift);
@@ -2907,7 +2948,14 @@
       if (raf) cancelAnimationFrame(raf);
       if (spinTimer) clearTimeout(spinTimer);
       if (zoomTimer) clearTimeout(zoomTimer);
+      clearTimeout(hoverTimer);
+      clearTimeout(peekTimer);
       if (assets) assets.onReady = () => {};
+      dropSet(tileSet);
+      dropSet(fallbackSet);
+      dropSet(overviewSet);
+      spare.length = 0;
+      tileSet = fallbackSet = overviewSet = null;
       gl?.destroy();
     };
   });
@@ -3066,6 +3114,7 @@
         bind:this={canvas}
         class:panning
         onwheel={onWheel}
+        onpointerenter={syncWrapRect}
         onpointerdown={onPointerDown}
         onpointermove={onPointerMove}
         onpointerup={onPointerUp}
@@ -3321,8 +3370,7 @@
         {/snippet}
       </NodeTooltip>
       {#if socketed && jewelTip && place.showJewel}
-        {@const r = wrap?.getBoundingClientRect()}
-        <PobTooltip lines={jewelTip.lines} header={jewelTip.header} itemArt={jewelTip.itemArt} x={(r?.left ?? 0) + place.jewel} y={(r?.top ?? 0) + (held ? held.top : Math.min(mouse.y + 18, h - 60))} width={jewelTipW} />
+        <PobTooltip lines={jewelTip.lines} header={jewelTip.header} itemArt={jewelTip.itemArt} x={wrapRect.left + place.jewel} y={wrapRect.top + (held ? held.top : Math.min(mouse.y + 18, h - 60))} width={jewelTipW} />
       {/if}
     {/if}
     {#if keywords}
