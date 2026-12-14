@@ -1,4 +1,4 @@
-From 3a88ef1c01e897bf0acb034a477a98e5460adaa2 Mon Sep 17 00:00:00 2001
+From b5fddef44291337b7d4f5d6f5312c707d80078d4 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 11 Oct 2026 17:15:00 -0700
 Subject: [PATCH] Fix the Trader scoring every Megalomaniac as no change

@@ -1,4 +1,4 @@
-From a11e074e70df7578b85a9e02eb2d8d77c903f0f6 Mon Sep 17 00:00:00 2001
+From c639c4a436d83f7dbe2cfe1509270702abe7b106 Mon Sep 17 00:00:00 2001
 From: lyy26299 <2629900951@qq.com>
 Date: Sun, 1 Nov 2026 19:59:27 +0800
 Subject: [PATCH] Apply item quality to skills granted by items (upstream PR
