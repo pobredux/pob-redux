@@ -5,9 +5,10 @@ never set the level and had no idea how many passive points such a character has
 None of this is in PoB's data — PoB knows the max is 123, not how many you have earned.
 
 > **Updated for 1.0** (11 December 2026), which replaced the interludes with
-> **Acts 5 and 6**. The Act 5 and 6 rows come from one source, maxroll's 1.0
-> permanent stats guide (12 December 2026). When one of them decides an answer,
-> say it has one source.
+> **Acts 5 and 6**. The passive point quests and their area levels are checked
+> against the 1.0 game files. The other Act 5 and 6 rows come from one source,
+> maxroll's 1.0 permanent stats guide (12 December 2026). When one of them
+> decides an answer, say it has one source.
 
 ## Campaign structure
 
@@ -62,6 +63,19 @@ Act 2, which means Act 1 is done (4 points) and Act 2 is partly done (0–4):
 
 Quote the range and say what it assumes. Do not present one number as fact.
 
+Each point quest gives a Book of Specialisation: right-click it for 2 passive
+points, which are also weapon set points. The 12 books by area level, from the
+1.0 game files: 10 and 12 (Act 1), 21 and 28 (Act 2), 34 and 44 (Act 3), 47 and
+51 (Act 4), 56 and 59 (Act 5), 63 and 64 (Act 6). Players often run a few levels
+above or below an area's level.
+
+Optional single points after the campaign: Olroth's Boon from an Expedition
+remnant (+1 passive point, maxroll; the game files list +1 passive and +1 weapon
+set point for an Expedition logbook rune), and Martyr of the First Edict (+1
+passive point; maxroll only). The game files
+also list +1 passive point for a fish caught in Act 5; whether that is the Martyr
+point is not confirmed. Few ladder characters have these points.
+
 ## Quest rewards by act
 
 Passive points are the headline, but the resistance, spirit and life rewards matter
@@ -106,7 +120,7 @@ in the endgame (see [01-defences.md](01-defences.md)).
 | Abandoned Prison | choice: +30% mana **or** +30% life recovery from flasks |
 | The Great White One | choice: armour/evasion or hybrid defences |
 
-### Act 5 — 4 points (one source)
+### Act 5 — 4 points
 | Quest | Reward |
 |---|---|
 | The Grand Arena, Dear Veronica (Thrax, Cyclops of Thrarthus) | +2 passive points |
@@ -114,11 +128,11 @@ in the endgame (see [01-defences.md](01-defences.md)).
 | The Blighted (Blighted Crypt, consume the Gemcrust Skull) | +40 spirit |
 | Restoring the Supply (Cisterns) | +5% maximum life |
 
-### Act 6 — 4 points (one source)
+### Act 6 — 4 points
 | Quest | Reward |
 |---|---|
 | Oriana's Dream (Oriana, the Fractured) | +2 passive points |
-| Speak to Doryani at the Ziggurat Refuge after the campaign | +2 passive points |
+| Domain of the Beast (kill the Beast; maxroll says Doryani hands over the book at the Ziggurat Refuge) | +2 passive points |
 
 ### Ascendancy points
 

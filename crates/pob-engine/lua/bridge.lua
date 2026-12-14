@@ -559,11 +559,8 @@ function gemUtil.gemPressClass(gemData, activeSkill)
 end
 
 -- Quest passive points are campaign progress, not level, so this is the total
--- available once an act is finished. PoE2 0.5.5: 4 per act plus 8 across the
--- interludes; acts 5 and 6 replace the interludes at 1.0. PoE1: PoB's own act
--- table (Build.lua), 23 points over ten acts; killing the bandits adds 1 through ExtraPoints.
-local QUEST_POINTS_BY_ACT = { 4, 8, 12, 16 }
-local QUEST_POINTS_MAX = 24
+-- available once an act is finished. PoE1: PoB's own act table (Build.lua),
+-- 23 points over ten acts; killing the bandits adds 1 through ExtraPoints.
 local POE1_ACTS = {
 	{ level = 1, questPoints = 0 }, { level = 12, questPoints = 2 }, { level = 22, questPoints = 4 },
 	{ level = 32, questPoints = 6 }, { level = 40, questPoints = 7 }, { level = 44, questPoints = 9 },
@@ -584,13 +581,14 @@ local function questPointsForLevel(level, extra)
 		local high = math.min(act + 1, #POE1_ACTS)
 		return POE1_ACTS[act].questPoints, POE1_ACTS[high].questPoints, extraAt(act), extraAt(high)
 	end
-	-- Act boundaries by level, used only to bracket the budget when the caller
-	-- has not said how far through the campaign they are.
-	local act = 0
-	if level >= 60 then return QUEST_POINTS_MAX, QUEST_POINTS_MAX, extra, extra end
-	if level >= 45 then act = 4 elseif level >= 32 then act = 3 elseif level >= 20 then act = 2 elseif level >= 12 then act = 1 end
-	local low = act > 0 and QUEST_POINTS_BY_ACT[act] or 0
-	local high = QUEST_POINTS_BY_ACT[math.min(act + 1, 4)] or QUEST_POINTS_MAX
+	-- Players run a few levels either side of a quest's area level, so a level only brackets the points.
+	local low, high = 0, 0
+	for _, quest in ipairs(data.questRewards) do
+		if quest.questPoints then
+			if quest.AreaLevel <= level - 3 then low = low + quest.questPoints end
+			if quest.AreaLevel <= level + 3 then high = high + quest.questPoints end
+		end
+	end
 	return low, high, extra, extra
 end
 
