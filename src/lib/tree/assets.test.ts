@@ -172,4 +172,23 @@ describe("AssetStore", () => {
 
     assert.equal(store.image("TreeData/1_0/web/skills.webp")?.width, 1024);
   });
+
+  test("loaded and hasFailed inspect slots without starting fetches", async () => {
+    const env = installEnv({
+      responses: {
+        "TreeData/1_0/web/skills.webp": { ok: true, w: 512, h: 512 },
+        "TreeData/1_0/web/lod8/skills.webp": { ok: false, w: 0, h: 0 },
+      },
+    });
+    const store = new AssetStore(manifest);
+    assert.equal(store.loaded("TreeData/1_0/web/skills.webp"), null);
+    assert.equal(store.hasFailed("TreeData/1_0/web/lod8/skills.webp"), false);
+
+    store.image("TreeData/1_0/web/skills.webp", true);
+    store.image("TreeData/1_0/web/lod8/skills.webp", true);
+    await env.flush();
+
+    assert.equal(store.loaded("TreeData/1_0/web/skills.webp")?.width, 512);
+    assert.equal(store.hasFailed("TreeData/1_0/web/lod8/skills.webp"), true);
+  });
 });

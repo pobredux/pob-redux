@@ -59,6 +59,15 @@ export class AssetStore {
     return this.disposed;
   }
 
+  loaded(file: string): ImageBitmap | HTMLImageElement | null {
+    const s = this.slots.get(file);
+    return s?.ready ? s.img : null;
+  }
+
+  hasFailed(file: string): boolean {
+    return !!this.slots.get(file)?.failed;
+  }
+
   static async load(version: string): Promise<AssetStore | null> {
     try {
       const res = await fetch(convertFileSrc(`TreeData/${version}/web/manifest.json`, "pobasset"));

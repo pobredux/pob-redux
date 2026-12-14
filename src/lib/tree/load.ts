@@ -56,7 +56,11 @@ async function loadArt(version: string): Promise<AssetStore | null> {
   return store;
 }
 
-const warmed = new WeakSet<AssetStore>();
+const warmed = new WeakMap<AssetStore, string[]>();
+
+export function warmedFiles(store: AssetStore): readonly string[] {
+  return warmed.get(store) ?? [];
+}
 
 function scheduleIdle(fn: () => void) {
   const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
@@ -116,7 +120,6 @@ export function warmTreeArt(model: TreeModel, store: AssetStore, className?: str
     if (seen.size >= 8) break;
   }
   if (warmed.has(store)) return;
-  warmed.add(store);
   const sharp: string[] = [];
   for (const file of bgFiles) {
     const lod2 = store.manifest.lods?.[file]?.find((l) => l.scale === 2);
@@ -127,5 +130,6 @@ export function warmTreeArt(model: TreeModel, store: AssetStore, className?: str
     if (lod2) sharp.push(lod2.file);
     sharp.push(file);
   }
+  warmed.set(store, sharp);
   preloadQuiet(store, sharp);
 }

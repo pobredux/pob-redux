@@ -13,7 +13,7 @@
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
-  import { loadTree, warmTreeArt } from "$lib/tree/load";
+  import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
@@ -1047,13 +1047,73 @@
   const EVERYWHERE: View = { cx: 0, cy: 0, w: 1e12, h: 1e12 };
   const EFFECT_SCALE = 0.045;
 
+  let gpuWarmTimer = 0;
+  let gpuWarmIdle = 0;
+  let gpuWarmPolls = 0;
+  let unmounted = false;
+
+  function cancelGpuWarm() {
+    if (gpuWarmTimer) {
+      clearTimeout(gpuWarmTimer);
+      gpuWarmTimer = 0;
+    }
+    if (gpuWarmIdle) {
+      const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+      cic?.(gpuWarmIdle);
+      gpuWarmIdle = 0;
+    }
+  }
+
+  function scheduleGpuWarm(delay = 80) {
+    if (unmounted || gpuWarmTimer || gpuWarmIdle || !gl || gl.lost || !assets) return;
+    if (treeArt.busy) {
+      void treeArt.settled().then(() => scheduleGpuWarm(80));
+      return;
+    }
+    if (treeArt.status?.state === "failed") return;
+    const run = () => {
+      gpuWarmTimer = 0;
+      gpuWarmIdle = 0;
+      if (unmounted || !gl || gl.lost || !assets) return;
+      if (document.hidden || drag?.moved || zooming || speedAbort) {
+        scheduleGpuWarm(250);
+        return;
+      }
+      const files = warmedFiles(assets);
+      if (!files.length) return;
+      const ready: (ImageBitmap | HTMLImageElement)[] = [];
+      let decoding = false;
+      for (const f of files) {
+        const img = assets.loaded(f);
+        if (img) ready.push(img);
+        else if (!assets.hasFailed(f)) decoding = true;
+      }
+      const more = ready.length > 0 && gl.warm(ready, 3);
+      if (more) {
+        gpuWarmPolls = 0;
+        scheduleGpuWarm(24);
+      } else if (decoding && ++gpuWarmPolls < 60) {
+        scheduleGpuWarm(150);
+      }
+    };
+    const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+    if (delay <= 24 && typeof ric === "function") {
+      gpuWarmIdle = ric(run, { timeout: 120 });
+    } else {
+      gpuWarmTimer = window.setTimeout(run, delay);
+    }
+  }
+
   function startGL() {
+    cancelGpuWarm();
+    gpuWarmPolls = 0;
     gl =
       glCanvas && ui.treeGpu
         ? TreeGL.create(
             glCanvas,
             (file, fmax, maxDim) => assets?.sheet(file, fmax, maxDim) ?? null,
             () => {
+              cancelGpuWarm();
               gl = null;
               glActive = false;
               invalidate();
@@ -1061,7 +1121,10 @@
           )
         : null;
     glActive = gl !== null;
-    if (glActive) spare.length = 0;
+    if (glActive) {
+      spare.length = 0;
+      scheduleGpuWarm();
+    }
     resize();
   }
 
@@ -1069,6 +1132,7 @@
   $effect(() => {
     if (ui.treeGpu === gpuChosen) return;
     gpuChosen = ui.treeGpu;
+    cancelGpuWarm();
     gl?.destroy();
     gl = undefined;
     glActive = false;
@@ -1090,9 +1154,12 @@
   function syncGL(G: TreeGL, S: Scene) {
     const M = model!;
     if (glArt !== assets) {
+      cancelGpuWarm();
+      gpuWarmPolls = 0;
       G.dropTextures();
       glArt = assets;
       glKey = null;
+      scheduleGpuWarm();
     }
     if (glModel !== M) {
       G.setModel(M);
@@ -2863,7 +2930,11 @@
         deriveModel();
         assets = store;
         assetsMissing = !store;
-        if (store) warmTreeArt(tree.model, store, build.info?.className, build.info?.ascendClassName);
+        if (store) {
+          warmTreeArt(tree.model, store, build.info?.className, build.info?.ascendClassName);
+          gpuWarmPolls = 0;
+          scheduleGpuWarm();
+        }
         loadError = null;
         resize();
         const cam = resumeCamera ? recall<TreeCamera>("tree:camera", buildScope()) : undefined;
@@ -2934,6 +3005,8 @@
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("blur", onBlur);
     return () => {
+      unmounted = true;
+      cancelGpuWarm();
       speedAbort?.abort();
       endSpeed();
       if (model && !resumeCamera) remember("tree:camera", buildScope(), { version: loadedVersion, spec: activeSpec?.index, cx, cy, scale } satisfies TreeCamera);

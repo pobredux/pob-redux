@@ -667,6 +667,23 @@ export class TreeGL {
     for (const [file, s] of this.shown) if (!this.textures.has(s.img)) this.shown.delete(file);
   }
 
+  /** Uploads already-decoded sheets in small idle slices, stopping once `budgetMs` elapses or the warm cap is reached. */
+  warm(images: Iterable<Img>, budgetMs = 3): boolean {
+    if (this.lost) return false;
+    const deadline = performance.now() + budgetMs;
+    const cap = this.textureBudget * 0.75;
+    for (const img of images) {
+      if (this.textures.has(img) || this.unusable.has(img)) continue;
+      if (img.width <= 0 || img.height <= 0 || img.width > this.maxTex || img.height > this.maxTex) continue;
+      if (!this.partial.has(img)) {
+        const est = (img.width * img.height * 16) / 3;
+        if (this.bytes + est > cap) continue;
+      }
+      if (this.texture(img, deadline) === "pending") return true;
+    }
+    return false;
+  }
+
   dropTextures() {
     for (const t of this.textures.values()) this.gl.deleteTexture(t.tex);
     for (const p of this.partial.values()) this.gl.deleteTexture(p.tex);
