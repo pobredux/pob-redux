@@ -62,14 +62,14 @@
   let glEpoch = $state(0);
   let recoverTimer: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
-  const images = new Map<string, { img: ImageBitmap | null; failed: boolean }>();
+  const images = new Map<string, { img: ImageBitmap | HTMLImageElement | null; failed: boolean }>();
   const applied = new Map<Slot, DrawList | null>();
 
   onDestroy(() => {
     disposed = true;
     clearTimeout(recoverTimer);
     for (const entry of images.values()) {
-      entry.img?.close();
+      if (entry.img && typeof ImageBitmap !== "undefined" && entry.img instanceof ImageBitmap) entry.img.close();
       entry.img = null;
     }
     images.clear();
@@ -110,30 +110,42 @@
   }
 
   function load(file: string) {
-    const entry = { img: null as ImageBitmap | null, failed: false };
+    const entry = { img: null as ImageBitmap | HTMLImageElement | null, failed: false };
     images.set(file, entry);
     const url = sheet(file);
     if (!url) {
       entry.failed = true;
       return;
     }
-    fetch(url)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status}`))))
-      .then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" }))
-      .then(
-        (img) => {
-          if (disposed) {
-            img.close();
-            return;
-          }
-          entry.img = img;
-          schedule();
-        },
-        () => (entry.failed = true),
-      );
+    const done = (img: ImageBitmap | HTMLImageElement) => {
+      if (disposed) {
+        if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) img.close();
+        return;
+      }
+      entry.img = img;
+      schedule();
+    };
+    const fail = () => {
+      entry.failed = true;
+    };
+    const element = () => {
+      if (disposed) return;
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => done(img);
+      img.onerror = fail;
+      img.src = url;
+    };
+    if (typeof createImageBitmap === "function") {
+      fetch(url)
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => (b ? createImageBitmap(b, { premultiplyAlpha: "premultiply" }).then(done, element) : fail()), fail);
+    } else {
+      element();
+    }
   }
 
-  function resolve(file: string): [ImageBitmap, number] | null {
+  function resolve(file: string): [ImageBitmap | HTMLImageElement, number] | null {
     const entry = images.get(file);
     if (!entry) load(file);
     return entry?.img ? [entry.img, 1] : null;

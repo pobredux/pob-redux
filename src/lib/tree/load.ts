@@ -56,15 +56,41 @@ async function loadArt(version: string): Promise<AssetStore | null> {
   return store;
 }
 
+const warmed = new WeakSet<AssetStore>();
+
+function scheduleIdle(fn: () => void) {
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback;
+  if (typeof ric === "function") ric(fn, { timeout: 250 });
+  else window.setTimeout(fn, 80);
+}
+
+function preloadQuiet(store: AssetStore, files: string[]) {
+  let i = 0;
+  const next = () => {
+    if (store.isDisposed || i >= files.length) return;
+    store.image(files[i++]!, true);
+    if (i < files.length) scheduleIdle(next);
+  };
+  void treeArt.settled().then(() => {
+    if (!store.isDisposed && files.length) scheduleIdle(next);
+  });
+}
+
 export function warmTreeArt(model: TreeModel, store: AssetStore, className?: string | null, ascendancy?: string | null) {
   const scale = 0.13;
   const dpr = window.devicePixelRatio || 1;
   const px = (half: number) => 2 * half * scale * dpr;
   store.prefetch("Background2", false, 100 * dpr);
   const cls = model.classes.find((c) => c.name === className) ?? model.classes.find((c) => c.startNode != null);
+  const bgFiles = new Set<string>();
   if (cls) {
     const ascBg = ascendancy && cls.hubAsc ? cls.ascendancies.find((a) => a.name === ascendancy)?.bg : null;
-    if (ascBg ?? cls.bg) store.prefetch(ascBg ?? cls.bg, false, px(cls.bgHalf));
+    const bgName = ascBg ?? cls.bg;
+    if (bgName) {
+      store.prefetch(bgName, false, px(cls.bgHalf));
+      const r = store.rect(bgName, false);
+      if (r) bgFiles.add(r.file);
+    }
     if (cls.activeHalf > 0) store.prefetch("BGTreeActive", false, px(cls.activeHalf));
     if (cls.ringHalf > 0) store.prefetch("BGTree", false, px(cls.ringHalf));
   }
@@ -89,4 +115,17 @@ export function warmTreeArt(model: TreeModel, store: AssetStore, className?: str
     }
     if (seen.size >= 8) break;
   }
+  if (warmed.has(store)) return;
+  warmed.add(store);
+  const sharp: string[] = [];
+  for (const file of bgFiles) {
+    const lod2 = store.manifest.lods?.[file]?.find((l) => l.scale === 2);
+    if (lod2) sharp.push(lod2.file);
+  }
+  for (const file of seen) {
+    const lod2 = store.manifest.lods?.[file]?.find((l) => l.scale === 2);
+    if (lod2) sharp.push(lod2.file);
+    sharp.push(file);
+  }
+  preloadQuiet(store, sharp);
 }

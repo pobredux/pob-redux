@@ -13,7 +13,7 @@
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
-  import { loadTree } from "$lib/tree/load";
+  import { loadTree, warmTreeArt } from "$lib/tree/load";
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
@@ -1052,7 +1052,7 @@
       glCanvas && ui.treeGpu
         ? TreeGL.create(
             glCanvas,
-            (file, fmax) => assets?.sheet(file, fmax) ?? null,
+            (file, fmax, maxDim) => assets?.sheet(file, fmax, maxDim) ?? null,
             () => {
               gl = null;
               glActive = false;
@@ -2863,6 +2863,7 @@
         deriveModel();
         assets = store;
         assetsMissing = !store;
+        if (store) warmTreeArt(tree.model, store, build.info?.className, build.info?.ascendClassName);
         loadError = null;
         resize();
         const cam = resumeCamera ? recall<TreeCamera>("tree:camera", buildScope()) : undefined;

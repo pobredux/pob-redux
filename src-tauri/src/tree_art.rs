@@ -46,8 +46,8 @@ fn dev_store() -> Option<PathBuf> {
     downloads::dev_files().then(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/tree-art/store"))
 }
 
-fn present(store: &Path, key: &str) -> bool {
-    store.join(key).is_file() || dev_store().is_some_and(|d| d.join(key).is_file())
+fn present(store: &Path, key: &str, size: u64) -> bool {
+    downloads::present(&store.join(key), size) || dev_store().is_some_and(|d| downloads::present(&d.join(key), size))
 }
 
 type ArtList = (String, Arc<FileList>);
@@ -98,7 +98,7 @@ pub fn locate(app: &AppHandle, pob_root: &Path, rel: &str) -> Option<PathBuf> {
     store_dir(app)
         .into_iter()
         .chain(dev_store())
-        .find_map(|d| inside(&d, &d.join(&key)).filter(|p| p.is_file()))
+        .find_map(|d| inside(&d, &d.join(&key)).filter(|p| downloads::present(p, file.size)))
 }
 
 /// Downloads the game's missing tree art, reporting progress as `tree-art` events.
@@ -123,20 +123,25 @@ pub async fn ensure(app: &AppHandle, game: Game, pob_root: &Path) {
     }
 }
 
+fn collect_jobs(list: &FileList, store: &Path, base: &str) -> Vec<Job> {
+    let mut seen = HashSet::new();
+    list.files
+        .iter()
+        .filter(|(rel, _)| !list.offline.contains(rel.as_str()))
+        .map(|(rel, f)| (key(rel, f), f))
+        .filter(|(key, _)| seen.insert(key.clone()))
+        .filter(|(key, f)| !present(store, key, f.size))
+        .map(|(key, f)| Job { url: format!("{base}/tree/{key}"), hash: f.hash.clone(), size: f.size, dest: store.join(&key) })
+        .collect()
+}
+
 async fn download(app: &AppHandle, game: Game, pob_root: &Path) -> Status {
     let Some((_, list)) = file_list(pob_root) else { return Status::new(game, "none") };
     let Some(store) = store_dir(app) else {
         return Status { error: Some("no app data folder".into()), ..Status::new(game, "failed") };
     };
     let base = downloads::base_url();
-    let jobs: Vec<Job> = list
-        .files
-        .iter()
-        .filter(|(rel, _)| !list.offline.contains(rel.as_str()))
-        .map(|(rel, f)| (key(rel, f), f))
-        .filter(|(key, _)| !present(&store, key))
-        .map(|(key, f)| Job { url: format!("{base}/tree/{key}"), hash: f.hash.clone(), size: f.size, dest: store.join(&key) })
-        .collect();
+    let jobs = collect_jobs(&list, &store, &base);
     let total: u64 = jobs.iter().map(|j| j.size).sum();
     if jobs.is_empty() {
         return Status::new(game, "ready");
@@ -174,4 +179,33 @@ pub fn tree_art_status(state: State<'_, AppState>) -> Status {
 #[tauri::command]
 pub fn tree_art_retry(app: AppHandle, state: State<'_, AppState>) {
     downloads::start(&app, state.game(), state.pob_root());
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn collect_jobs_dedupes_hashes_and_requeues_truncated_files() {
+        let dir = std::env::temp_dir().join(format!("pob-redux-tree-art-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("aaa.webp"), b"1234").unwrap();
+        std::fs::write(dir.join("bbb.webp"), b"12").unwrap();
+
+        let mut files = BTreeMap::new();
+        files.insert("ok.webp".into(), ArtFile { hash: "aaa".into(), size: 4 });
+        files.insert("truncated.webp".into(), ArtFile { hash: "bbb".into(), size: 4 });
+        files.insert("dup1.webp".into(), ArtFile { hash: "ccc".into(), size: 10 });
+        files.insert("dup2.webp".into(), ArtFile { hash: "ccc".into(), size: 10 });
+        files.insert("bundled.webp".into(), ArtFile { hash: "ddd".into(), size: 8 });
+        let offline = HashSet::from(["bundled.webp".to_string()]);
+        let list = FileList { files, offline };
+
+        let jobs = collect_jobs(&list, &dir, "https://art.pobredux.com");
+        let keys: Vec<&str> = jobs.iter().map(|j| j.hash.as_str()).collect();
+        assert_eq!(keys, vec!["ccc", "bbb"]);
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

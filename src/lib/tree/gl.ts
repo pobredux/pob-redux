@@ -10,7 +10,7 @@ export type RGBA = [number, number, number, number];
 type Img = ImageBitmap | HTMLImageElement;
 type Sheet = [Img, number];
 /** The loaded copy of a sheet to draw from, at most `fmax` times smaller than the full sheet. */
-export type SheetResolver = (file: string, fmax: number) => Sheet | null;
+export type SheetResolver = (file: string, fmax: number, maxDim: number) => Sheet | null;
 
 export interface Rect {
   x: number;
@@ -401,6 +401,7 @@ export class TreeGL {
   private textures = new Map<Img, { tex: WebGLTexture; bytes: number; used: number }>();
   private partial = new Map<Img, { tex: WebGLTexture; y: number; bytes: number; used: number }>();
   private shown = new Map<string, { img: Img; w: number; h: number }>();
+  private unusable = new WeakSet<Img>();
   private bytes = 0;
   private frame = 0;
   private maxTex: number;
@@ -584,16 +585,17 @@ export class TreeGL {
     g.vao = null;
   }
 
-  /** Row bands until `deadline`, since one call for a large sheet stalls the frame; true once every band is in. */
-  private texture(img: Img, deadline: number): boolean {
-    if (this.textures.has(img)) return true;
-    if (img.width <= 0 || img.height <= 0 || img.width > this.maxTex || img.height > this.maxTex) return false;
-    if (performance.now() >= deadline) return false;
+  /** Row bands until `deadline`, since one call for a large sheet stalls the frame; "ready" once every band is in. */
+  private texture(img: Img, deadline: number): "ready" | "pending" | "skip" {
+    if (this.textures.has(img)) return "ready";
+    if (this.unusable.has(img) || img.width <= 0 || img.height <= 0 || img.width > this.maxTex || img.height > this.maxTex) return "skip";
+    if (performance.now() >= deadline) return "pending";
     const gl = this.gl;
     const isBitmap = typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap;
     let p = this.partial.get(img);
     if (!p) {
-      const tex = gl.createTexture()!;
+      const tex = gl.createTexture();
+      if (!tex) return "skip";
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(img.width, img.height))), gl.RGBA8, img.width, img.height);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
@@ -602,12 +604,18 @@ export class TreeGL {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       const bytes = (img.width * img.height * 16) / 3;
       if (img.width * img.height <= BAND_PIXELS) {
-        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
-        gl.generateMipmap(gl.TEXTURE_2D);
+        try {
+          gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, img);
+          gl.generateMipmap(gl.TEXTURE_2D);
+        } catch {
+          gl.deleteTexture(tex);
+          this.unusable.add(img);
+          return "skip";
+        }
         this.textures.set(img, { tex, bytes, used: this.frame });
         this.bytes += bytes;
-        return true;
+        return "ready";
       }
       this.bytes += bytes;
       this.partial.set(img, (p = { tex, y: 0, bytes, used: this.frame }));
@@ -617,18 +625,27 @@ export class TreeGL {
     gl.bindTexture(gl.TEXTURE_2D, p.tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !isBitmap);
     const rows = Math.max(1, Math.floor(BAND_PIXELS / img.width));
-    while (p.y < img.height && performance.now() < deadline) {
-      const h = Math.min(rows, img.height - p.y);
-      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, p.y);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, p.y, img.width, h, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      p.y += h;
+    try {
+      while (p.y < img.height && performance.now() < deadline) {
+        const h = Math.min(rows, img.height - p.y);
+        gl.pixelStorei(gl.UNPACK_SKIP_ROWS, p.y);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, p.y, img.width, h, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        p.y += h;
+      }
+    } catch {
+      gl.deleteTexture(p.tex);
+      this.partial.delete(img);
+      this.bytes -= p.bytes;
+      this.unusable.add(img);
+      return "skip";
+    } finally {
+      gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
     }
-    gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
-    if (p.y < img.height) return false;
+    if (p.y < img.height) return "pending";
     gl.generateMipmap(gl.TEXTURE_2D);
     this.partial.delete(img);
     this.textures.set(img, { tex: p.tex, bytes: p.bytes, used: this.frame });
-    return true;
+    return "ready";
   }
 
   private evict() {
@@ -693,12 +710,13 @@ export class TreeGL {
       }
     }
     for (const [file, fmax] of needed) {
-      const sheet = this.resolve(file, fmax);
+      const sheet = this.resolve(file, fmax, this.maxTex);
       if (!sheet) continue;
       const [img, f] = sheet;
       const limit = this.shown.has(file) ? deadline : initialDeadline;
-      if (this.texture(img, limit)) this.shown.set(file, { img, w: img.width * f, h: img.height * f });
-      else waiting = true;
+      const status = this.texture(img, limit);
+      if (status === "ready") this.shown.set(file, { img, w: img.width * f, h: img.height * f });
+      else if (status === "pending") waiting = true;
     }
 
     const canvas = gl.canvas as HTMLCanvasElement;

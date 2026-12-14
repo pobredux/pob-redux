@@ -63,13 +63,7 @@ pub async fn fetch_all(jobs: Vec<Job>, progress: Arc<dyn Fn(u64) + Send + Sync>)
         let (client, permits, done, progress) = (client.clone(), permits.clone(), done.clone(), progress.clone());
         tasks.spawn(async move {
             let _permit = permits.acquire_owned().await.map_err(|e| e.to_string())?;
-            let bytes = match fetch(&client, &job.url, &job.hash).await {
-                Ok(bytes) => bytes,
-                Err(_) => {
-                    tokio::time::sleep(Duration::from_secs(1)).await;
-                    fetch(&client, &job.url, &job.hash).await?
-                }
-            };
+            let bytes = fetch_with_retry(&client, &job.url, &job.hash).await?;
             if !crate::art::write_atomic(&job.dest, &bytes) {
                 return Err(format!("could not write {}", job.dest.display()));
             }
@@ -96,15 +90,47 @@ pub async fn fetch_all(jobs: Vec<Job>, progress: Arc<dyn Fn(u64) + Send + Sync>)
     error.map_or(Ok(()), Err)
 }
 
-async fn fetch(client: &reqwest::Client, url: &str, hash: &str) -> Result<Vec<u8>, String> {
-    let res = client.get(url).send().await.map_err(|e| e.to_string())?;
-    if !res.status().is_success() {
-        return Err(format!("{url}: {}", res.status()));
+enum FetchErr {
+    Permanent(String),
+    Connect(String),
+    Transient(String),
+}
+
+async fn fetch_with_retry(client: &reqwest::Client, url: &str, hash: &str) -> Result<Vec<u8>, String> {
+    const BACKOFF_MS: [u64; 3] = [500, 1500, 3000];
+    let mut attempt = 0;
+    loop {
+        match fetch(client, url, hash).await {
+            Ok(bytes) => return Ok(bytes),
+            Err(FetchErr::Permanent(e)) => return Err(e),
+            Err(FetchErr::Connect(e)) if attempt >= 1 => return Err(e),
+            Err(FetchErr::Transient(e) | FetchErr::Connect(e)) if attempt >= BACKOFF_MS.len() => return Err(e),
+            Err(_) => {
+                tokio::time::sleep(Duration::from_millis(BACKOFF_MS[attempt])).await;
+                attempt += 1;
+            }
+        }
     }
-    let bytes = res.bytes().await.map_err(|e| e.to_string())?;
+}
+
+async fn fetch(client: &reqwest::Client, url: &str, hash: &str) -> Result<Vec<u8>, FetchErr> {
+    let res = client.get(url).send().await.map_err(|e| {
+        if e.is_connect() {
+            FetchErr::Connect(e.to_string())
+        } else {
+            FetchErr::Transient(e.to_string())
+        }
+    })?;
+    let status = res.status();
+    if !status.is_success() {
+        let msg = format!("{url}: {status}");
+        let retryable = status.is_server_error() || status.as_u16() == 408 || status.as_u16() == 429;
+        return Err(if retryable { FetchErr::Transient(msg) } else { FetchErr::Permanent(msg) });
+    }
+    let bytes = res.bytes().await.map_err(|e| FetchErr::Transient(e.to_string()))?;
     let actual: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
     if actual != hash {
-        return Err(format!("{url} does not match its hash"));
+        return Err(FetchErr::Transient(format!("{url} does not match its hash")));
     }
     Ok(bytes.to_vec())
 }
@@ -136,5 +162,5 @@ pub fn start(app: &AppHandle, game: Game, pob_root: PathBuf) {
 }
 
 pub fn present(path: &Path, size: u64) -> bool {
-    std::fs::metadata(path).is_ok_and(|m| m.len() == size)
+    std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() == size)
 }

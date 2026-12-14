@@ -40,11 +40,24 @@ interface Slot {
 export class AssetStore {
   private slots = new Map<string, Slot>();
   private tinted = new Map<string, HTMLCanvasElement>();
+  private sheetExtents = new Map<string, number>();
+  private retryEpoch = 0;
   private disposed = false;
   onReady: () => void = () => {};
   private listeners = new Set<() => void>();
 
-  constructor(readonly manifest: AssetManifest) {}
+  constructor(readonly manifest: AssetManifest) {
+    for (const section of [manifest.assets, manifest.disabled]) {
+      for (const r of Object.values(section)) {
+        const ext = Math.max(r.x + r.w, r.y + r.h);
+        if (ext > (this.sheetExtents.get(r.file) ?? 0)) this.sheetExtents.set(r.file, ext);
+      }
+    }
+  }
+
+  get isDisposed(): boolean {
+    return this.disposed;
+  }
 
   static async load(version: string): Promise<AssetStore | null> {
     try {
@@ -78,14 +91,15 @@ export class AssetStore {
     if (!s) {
       const slot: Slot = { img: null, ready: false, failed: false, wanted: !quiet };
       this.slots.set(file, slot);
+      const epoch = this.retryEpoch;
       const url = convertFileSrc(file, "pobasset");
       const settled = () => {
-        if (!slot.wanted) return;
+        if (!slot.wanted || this.disposed) return;
         this.onReady();
         for (const fn of this.listeners) fn();
       };
       const done = (img: ImageBitmap | HTMLImageElement) => {
-        if (this.disposed) {
+        if (this.disposed || this.slots.get(file) !== slot) {
           if (typeof ImageBitmap !== "undefined" && img instanceof ImageBitmap) img.close();
           return;
         }
@@ -94,11 +108,19 @@ export class AssetStore {
         settled();
       };
       const fail = () => {
+        if (this.disposed || this.slots.get(file) !== slot) return;
+        if (epoch !== this.retryEpoch) {
+          this.slots.delete(file);
+          settled();
+          return;
+        }
         slot.failed = true;
         settled();
       };
       const element = () => {
+        if (this.disposed || this.slots.get(file) !== slot) return;
         const img = new Image();
+        img.crossOrigin = "anonymous";
         img.onload = () => done(img);
         img.onerror = fail;
         img.src = url;
@@ -135,6 +157,7 @@ export class AssetStore {
   }
 
   retryFailed() {
+    this.retryEpoch++;
     let cleared = false;
     for (const [file, slot] of this.slots) {
       if (!slot.failed) continue;
@@ -170,22 +193,46 @@ export class AssetStore {
   }
 
   /** The smallest copy of `file` shrunk at most `fmax` times; until it loads, the nearest loaded one. */
-  sheet(file: string, fmax: number): [ImageBitmap | HTMLImageElement, number] | null {
+  sheet(file: string, fmax: number, maxDim = Infinity): [ImageBitmap | HTMLImageElement, number] | null {
+    const fitsImg = (img: ImageBitmap | HTMLImageElement) => img.width > 0 && img.height > 0 && img.width <= maxDim && img.height <= maxDim;
     const lods = this.manifest.lods?.[file];
     if (!lods) {
       const img = this.image(file);
-      return img ? [img, 1] : null;
+      return img && fitsImg(img) ? [img, 1] : null;
     }
+    const baseExt = this.sheetExtents.get(file) ?? 0;
     const all = [{ file, scale: 1 }, ...lods];
+    const fitsLod = (l: Lod) => {
+      const s = this.slots.get(l.file);
+      if (s?.ready && s.img) return fitsImg(s.img);
+      return baseExt === 0 || Math.ceil(baseExt / l.scale) <= maxDim;
+    };
     let want = 0;
     for (let i = 1; i < all.length; i++) if (all[i].scale <= fmax) want = i;
-    // Without the downloaded art only the offline copies exist, so a missing file falls back to a smaller one.
-    while (want < all.length - 1 && this.slots.get(all[want].file)?.failed) want++;
-    const img = this.image(all[want].file);
-    if (img) return [img, all[want].scale];
-    for (const l of [...all.slice(0, want).reverse(), ...all.slice(want + 1)]) {
+    let pick = -1;
+    for (let i = want; i < all.length; i++) {
+      if (!this.slots.get(all[i].file)?.failed && fitsLod(all[i])) {
+        pick = i;
+        break;
+      }
+    }
+    // Offline copies live at lod4 while zoomed-out requests start at lod8/lod16, so walk back when smaller LODs 404.
+    if (pick < 0) {
+      for (let i = want - 1; i >= 0; i--) {
+        if (!this.slots.get(all[i].file)?.failed && fitsLod(all[i])) {
+          pick = i;
+          break;
+        }
+      }
+    }
+    if (pick >= 0) {
+      const img = this.image(all[pick].file);
+      if (img && fitsImg(img)) return [img, all[pick].scale];
+    }
+    const anchor = pick >= 0 ? pick : want;
+    for (const l of [...all.slice(0, anchor).reverse(), ...all.slice(anchor + 1)]) {
       const s = this.slots.get(l.file);
-      if (s?.ready && s.img) return [s.img, l.scale];
+      if (s?.ready && s.img && fitsImg(s.img)) return [s.img, l.scale];
     }
     return null;
   }
