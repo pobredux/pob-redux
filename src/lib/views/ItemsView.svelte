@@ -81,7 +81,7 @@
   onDestroy(() => remember("items:selected", memoryScope, selectedItem));
   let squire = $state<SquireState | null>(null);
   let doll = $state<"character" | "squire" | "wickerman" | "mercenary">("character");
-  const squireOffered = $derived(game.current === "poe2" && (ui.squirePreview || !!squire?.present));
+  const squireOffered = $derived(game.current === "poe2" && (build.info?.ascendClassName === "Knight" || !!squire?.present));
   const squireOpen = $derived(squireOffered && doll === "squire");
   const squireLabels = $derived<Record<string, string>>({
     "Weapon 1": m.squire_slot_weapon(),
@@ -94,7 +94,7 @@
   const squireSlots = $derived<SquireSlot[]>((squire?.slots ?? []).map((s) => ({ ...s, label: squireLabels[s.slot] ?? s.slot })));
   const squireHeld = $derived(new Set(squireSlots.filter((s) => s.itemId !== 0).map((s) => s.itemId)));
   let merc = $state<MercenaryState | null>(null);
-  const mercOffered = $derived(game.current === "poe1" && (ui.mercenaryPreview || !!merc?.available));
+  const mercOffered = $derived(game.current === "poe1");
   const mercOpen = $derived(mercOffered && doll === "mercenary");
   const mercHeld = $derived(new Set(merc && !merc.sharesItemSet ? merc.slots.filter((s) => s.itemId !== 0).map((s) => s.itemId) : []));
   let buySimilarFor = $state<number | null>(null);

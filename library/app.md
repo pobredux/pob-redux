@@ -430,8 +430,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
   the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
-  Item regex and on Overview. Sub-tabs Squire (PoE2), Mercenary
-  (PoE1) and Wickerman appear only when the build uses them. The Mercenary sub-tab sets the
+  Item regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
+  (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (**Give it its own set** when it still wears the
   character's), equips its gear from items the character does not wear (uniques only in slots a
   Luminary passive unlocks), and adds its skills and their supports; the star makes a Mercenary
@@ -604,7 +604,7 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
   for the open game and adds its sub-tabs to Tools, such as Atlas for the Atlas planner; switching it
   off removes those files and sub-tabs but keeps the plans or other work it saved.
 - **Experimental**: decision models (TypeSafe Jev, Cloudflare Clef, OpenRouter, Kev on your own GPU, or a chat
-  model on any OpenAI-compatible server such as llama.cpp, Ollama or vLLM), the Squire panel and the Mercenary panel.
+  model on any OpenAI-compatible server such as llama.cpp, Ollama or vLLM).
 - **About**: **Updates** (version, **Check for updates**, then Update and Restart; the app also
   checks once shortly after start) and **Diagnostics** (engine state and boot time, scoring workers,
   the PoB version and commit, the MCP address when the server is on, the last engine call, the build

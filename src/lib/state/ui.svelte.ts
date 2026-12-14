@@ -61,8 +61,6 @@ class UiStore {
   snapDividers = $state(true);
   /** Tabs left out of the tab bar when custom layout is off. */
   hiddenTabs = $state<string[]>([]);
-  squirePreview = $state(false);
-  mercenaryPreview = $state(false);
   startEmpty = $state(false);
   cursor = $state("system");
   font = $state<UiFont>("figtree");
@@ -129,8 +127,6 @@ class UiStore {
       if (typeof saved.customLayout === "boolean") this.customLayout = saved.customLayout;
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
       if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.map(renamedView).filter((v: unknown): v is string => typeof v === "string");
-      if (typeof saved.squirePreview === "boolean") this.squirePreview = saved.squirePreview;
-      if (typeof saved.mercenaryPreview === "boolean") this.mercenaryPreview = saved.mercenaryPreview;
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
       if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
       if ((FONTS as readonly string[]).includes(saved.font)) this.font = saved.font;
@@ -229,16 +225,6 @@ class UiStore {
 
   showAllTabs() {
     this.hiddenTabs = [];
-    this.save();
-  }
-
-  setSquirePreview(show: boolean) {
-    this.squirePreview = show;
-    this.save();
-  }
-
-  setMercenaryPreview(show: boolean) {
-    this.mercenaryPreview = show;
     this.save();
   }
 
@@ -440,8 +426,6 @@ class UiStore {
           customLayout: this.customLayout,
           snapDividers: this.snapDividers,
           hiddenTabs: this.hiddenTabs,
-          squirePreview: this.squirePreview,
-          mercenaryPreview: this.mercenaryPreview,
           startEmpty: this.startEmpty,
           cursor: this.cursor,
           font: this.font,
