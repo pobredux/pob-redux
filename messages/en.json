@@ -12,6 +12,8 @@
   "status_on": "On",
   "status_off": "Off",
   "status_needs_setup": "Needs setup",
+  "keychain_blocked_title": "Keychain access blocked",
+  "keychain_blocked_detail": "macOS Keychain blocked access to saved keys (common after an ad-hoc app update). Re-enter your keys or allow access in Keychain Access.",
 
   "settings_title": "Settings",
   "settings_sections": "Settings sections",

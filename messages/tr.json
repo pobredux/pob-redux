@@ -11,6 +11,8 @@
   "status_on": "Açık",
   "status_off": "Kapalı",
   "status_needs_setup": "Kurulum gerekiyor",
+  "keychain_blocked_title": "Anahtar zincirine erişim engellendi",
+  "keychain_blocked_detail": "macOS Anahtar Zinciri, kayıtlı anahtarlara erişimi engelledi (geçici imzayla dağıtılan uygulama güncellemelerinden sonra sık görülür). Anahtarlarınızı yeniden girin veya Anahtar Zinciri Erişimi uygulamasından erişime izin verin.",
   "settings_title": "Ayarlar",
   "settings_sections": "Ayar bölümleri",
   "settings_general": "Genel",
