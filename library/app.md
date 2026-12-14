@@ -523,7 +523,7 @@ regex** panel.
 
 "Compare with" another build (**Add build…** takes a code, link or saved build), then the Summary,
 Tree, Items, Skills and Config panes with **Only differences**. The Tree pane can copy their tree
-into this build; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
+into this build, and the Config pane their config into this build's active config set; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
 jewel socket row shows where that socket sits on your tree.
 
 ### Atlas

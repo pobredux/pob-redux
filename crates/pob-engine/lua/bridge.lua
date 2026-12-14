@@ -13424,6 +13424,34 @@ M.compare_config = function(p)
 	return { rows = rows }
 end
 
+M.compare_copy_config = function()
+	ensureBuild()
+	local entry = cmpUtil.compareEntry()
+	local configTab = build.configTab
+	local mine = configTab.configSets[configTab.activeConfigSetId].input
+	local theirs = entry.configTab.input
+	local keys = {}
+	for k, v in pairs(mine) do if isScalar(v) then keys[k] = true end end
+	for k, v in pairs(theirs) do if isScalar(v) then keys[k] = true end end
+	local changed = 0
+	for k in pairs(keys) do
+		if mine[k] ~= theirs[k] then
+			mine[k] = theirs[k]
+			changed = changed + 1
+			M._enemy.sync(k)
+			if k == "pantheonMajorGod" or k == "pantheonMinorGod" then
+				build[k] = theirs[k] or "None"
+			end
+		end
+	end
+	if changed > 0 then
+		configTab:BuildModList()
+		configTab.modFlag = true
+		refresh()
+	end
+	return { changed = changed }
+end
+
 --- What the two trees allocate, and the keystones each side has that the
 --- other does not.
 M.compare_tree = function()

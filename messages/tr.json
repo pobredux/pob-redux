@@ -1418,6 +1418,8 @@
   "compare_same_skills": "İki build'de de aynı yetenekler kullanılıyor.",
   "compare_col_option": "Seçenek",
   "compare_same_config": "İki build'in koşul ayarları aynı.",
+  "compare_copy_config": "Onların koşullarını build'ime kopyala",
+  "compare_config_copied": "Koşul ayarlarınız artık onlarınkiyle aynı.",
   "compare_added": "{name} ile karşılaştırılıyor",
   "compare_linked_build": "Bağlantılı build",
   "compare_pasted_build": "Yapıştırılan build",

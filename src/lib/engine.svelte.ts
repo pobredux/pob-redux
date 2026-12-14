@@ -2771,6 +2771,7 @@ export const engine = {
   buySimilarUrl: (p: BuySimilarTarget & BuySimilarChoices) => call<{ url: string }>("buy_similar_url", p),
   compareSkills: (onlyDifferences?: boolean) => call<{ rows: CompareSkillRow[] }>("compare_skills", { onlyDifferences }),
   compareConfig: (onlyDifferences?: boolean) => call<{ rows: CompareConfigRow[] }>("compare_config", { onlyDifferences }),
+  compareCopyConfig: () => call<{ changed: number }>("compare_copy_config"),
   compareTree: () => call<CompareTree>("compare_tree"),
   compareCopyTree: () => call<{ ok: boolean; index: number; title: string }>("compare_copy_tree"),
   timelessInfo: (jewelType?: number, socket?: number) => call<TimelessInfo>("timeless_info", { jewelType, socket }),

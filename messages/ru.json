@@ -1406,6 +1406,8 @@
   "compare_same_skills": "В обеих сборках используются одинаковые умения.",
   "compare_col_option": "Параметр",
   "compare_same_config": "Обе сборки настроены одинаково.",
+  "compare_copy_config": "Скопировать их настройки в мою сборку",
+  "compare_config_copied": "Ваши настройки теперь совпадают с их настройками.",
   "compare_added": "Сравнение с «{name}»",
   "compare_linked_build": "Сборка по ссылке",
   "compare_pasted_build": "Вставленная сборка",

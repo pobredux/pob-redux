@@ -1089,6 +1089,8 @@
   "compare_same_skills": "Beide Builds nutzen dieselben Fertigkeiten.",
   "compare_col_option": "Option",
   "compare_same_config": "Beide Builds sind identisch konfiguriert.",
+  "compare_copy_config": "Vergleichskonfiguration in meinen Build kopieren",
+  "compare_config_copied": "Ihre Konfiguration entspricht jetzt der des Vergleichsbuilds.",
   "compare_added": "Vergleich mit {name}",
   "compare_linked_build": "Verlinkter Build",
   "compare_pasted_build": "Eingefügter Build",

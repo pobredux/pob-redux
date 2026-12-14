@@ -206,6 +206,14 @@
     }
   }
 
+  async function takeConfig() {
+    const r = await guard(() => engine.compareCopyConfig());
+    if (r) {
+      note = m.compare_config_copied();
+      await build.sync();
+    }
+  }
+
   const shownBuilds = $derived.by(() => {
     const q = pickQuery.trim().toLowerCase();
     return saved.filter((b) => !q || b.name.toLowerCase().includes(q) || (b.folder ?? "").toLowerCase().includes(q));
@@ -450,6 +458,9 @@
           {:else}
             <div class="dim small pad">{m.compare_same_config()}</div>
           {/each}
+        </div>
+        <div class="tsum">
+          <button class="btn sm" onclick={takeConfig} disabled={busy || !config.some((r) => !r.same)}>{m.compare_copy_config()}</button>
         </div>
       {/if}
     </div>

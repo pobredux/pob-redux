@@ -1427,6 +1427,8 @@
   "compare_same_skills": "Both builds use the same skills.",
   "compare_col_option": "Option",
   "compare_same_config": "Both builds are configured the same way.",
+  "compare_copy_config": "Copy their config into my build",
+  "compare_config_copied": "Your config now matches theirs.",
   "compare_added": "Comparing against {name}",
   "compare_linked_build": "Linked build",
   "compare_pasted_build": "Pasted build",

@@ -1089,6 +1089,8 @@
   "compare_same_skills": "両方のビルドが同じスキルを使用しています。",
   "compare_col_option": "設定項目",
   "compare_same_config": "両方のビルドの設定は同じです。",
+  "compare_copy_config": "相手の設定を自分のビルドにコピー",
+  "compare_config_copied": "設定が相手と同じになりました。",
   "compare_added": "{name} と比較中",
   "compare_linked_build": "リンクされたビルド",
   "compare_pasted_build": "貼り付けたビルド",

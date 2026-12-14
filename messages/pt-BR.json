@@ -1089,6 +1089,8 @@
   "compare_same_skills": "Ambas as builds usam as mesmas habilidades.",
   "compare_col_option": "Opção",
   "compare_same_config": "Ambas as builds estão configuradas do mesmo modo.",
+  "compare_copy_config": "Copiar a outra configuração para minha build",
+  "compare_config_copied": "Sua configuração agora é igual à outra.",
   "compare_added": "Comparando com {name}",
   "compare_linked_build": "Build do link",
   "compare_pasted_build": "Build colada",

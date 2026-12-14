@@ -1089,6 +1089,8 @@
   "compare_same_skills": "두 빌드가 동일한 스킬을 사용합니다.",
   "compare_col_option": "옵션",
   "compare_same_config": "두 빌드의 구성이 동일합니다.",
+  "compare_copy_config": "상대 구성을 내 빌드로 복사",
+  "compare_config_copied": "내 구성이 상대와 같아졌습니다.",
   "compare_added": "{name} 빌드와 비교 중",
   "compare_linked_build": "링크된 빌드",
   "compare_pasted_build": "붙여넣은 빌드",

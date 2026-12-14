@@ -1089,6 +1089,8 @@
   "compare_same_skills": "ทั้งสองบิลด์ใช้สกิลเหมือนกัน",
   "compare_col_option": "ตัวเลือก",
   "compare_same_config": "ทั้งสองบิลด์ตั้งค่าเหมือนกัน",
+  "compare_copy_config": "คัดลอกการตั้งค่าของอีกฝั่งเข้าในบิลด์ของฉัน",
+  "compare_config_copied": "การตั้งค่าของคุณตรงกับอีกฝั่งแล้ว",
   "compare_added": "กำลังเปรียบเทียบกับ {name}",
   "compare_linked_build": "บิลด์จากลิงก์",
   "compare_pasted_build": "บิลด์ที่วาง",

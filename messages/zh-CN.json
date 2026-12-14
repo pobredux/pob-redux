@@ -967,6 +967,8 @@
   "compare_same_skills": "两个构筑使用的技能相同。",
   "compare_col_option": "选项",
   "compare_same_config": "两个构筑的配置相同。",
+  "compare_copy_config": "将对方的配置复制到我的构筑",
+  "compare_config_copied": "你的配置现在与对方相同。",
   "compare_added": "正在与 {name} 对比",
   "compare_linked_build": "链接的构筑",
   "compare_pasted_build": "粘贴的构筑",
