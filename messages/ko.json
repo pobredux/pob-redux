@@ -12,6 +12,8 @@
   "status_on": "켜짐",
   "status_off": "꺼짐",
   "status_needs_setup": "설정 필요",
+  "keychain_blocked_title": "키체인 접근이 차단됨",
+  "keychain_blocked_detail": "macOS 키체인이 저장된 키에 대한 접근을 차단했습니다(임시 서명된 앱을 업데이트한 후 자주 발생합니다). 키를 다시 입력하거나 키체인 접근에서 접근을 허용하세요.",
 
   "settings_title": "설정",
   "settings_sections": "설정 항목",

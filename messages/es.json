@@ -12,6 +12,8 @@
   "status_on": "Act.",
   "status_off": "Desact.",
   "status_needs_setup": "Requiere configuración",
+  "keychain_blocked_title": "Acceso al llavero bloqueado",
+  "keychain_blocked_detail": "El llavero de macOS bloqueó el acceso a las claves guardadas (es habitual tras actualizar una app firmada ad hoc). Vuelve a introducir tus claves o permite el acceso en Acceso a Llaveros.",
 
   "settings_title": "Ajustes",
   "settings_sections": "Secciones de ajustes",

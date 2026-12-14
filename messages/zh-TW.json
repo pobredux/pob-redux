@@ -12,6 +12,8 @@
   "status_on": "開啟",
   "status_off": "關閉",
   "status_needs_setup": "需要設定",
+  "keychain_blocked_title": "已封鎖鑰匙圈存取",
+  "keychain_blocked_detail": "macOS 鑰匙圈封鎖了對已儲存金鑰的存取（常見於更新臨時簽署的 App 之後）。請重新輸入金鑰，或在「鑰匙圈存取」中允許存取。",
 
   "settings_title": "設定",
   "settings_sections": "設定分區",

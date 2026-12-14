@@ -54,7 +54,7 @@
         key: "keychain-warning",
         kind: "warn",
         title: m.keychain_blocked_title(),
-        detail: keychainWarning === m.keychain_blocked_detail({}, { locale: "en" }) ? m.keychain_blocked_detail() : keychainWarning,
+        detail: m.keychain_blocked_detail(),
         close: () => (keychainWarning = null),
       };
     }

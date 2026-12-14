@@ -12,6 +12,8 @@
   "status_on": "Ligado",
   "status_off": "Desligado",
   "status_needs_setup": "Precisa configurar",
+  "keychain_blocked_title": "Acesso às Chaves do macOS bloqueado",
+  "keychain_blocked_detail": "O macOS bloqueou o acesso às chaves salvas nas Chaves (comum após atualizar um app com assinatura ad hoc). Digite suas chaves de novo ou permita o acesso no app Acesso às Chaves.",
 
   "settings_title": "Configurações",
   "settings_sections": "Seções das configurações",

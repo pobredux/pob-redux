@@ -12,6 +12,8 @@
   "status_on": "オン",
   "status_off": "オフ",
   "status_needs_setup": "要セットアップ",
+  "keychain_blocked_title": "キーチェーンへのアクセスがブロックされました",
+  "keychain_blocked_detail": "macOS のキーチェーンが保存済みのキーへのアクセスをブロックしました（アドホック署名のアプリを更新した後によく起こります）。キーを入力し直すか、キーチェーンアクセスでアクセスを許可してください。",
 
   "settings_title": "設定",
   "settings_sections": "設定のセクション",

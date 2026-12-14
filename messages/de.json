@@ -12,6 +12,8 @@
   "status_on": "Ein",
   "status_off": "Aus",
   "status_needs_setup": "Einrichtung erforderlich",
+  "keychain_blocked_title": "Zugriff auf den Schlüsselbund blockiert",
+  "keychain_blocked_detail": "Der macOS-Schlüsselbund hat den Zugriff auf gespeicherte Schlüssel blockiert (häufig nach dem Update einer ad hoc signierten App). Geben Sie Ihre Schlüssel erneut ein oder erlauben Sie den Zugriff in der Schlüsselbundverwaltung.",
 
   "settings_title": "Einstellungen",
   "settings_sections": "Abschnitte der Einstellungen",

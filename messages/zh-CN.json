@@ -12,6 +12,8 @@
   "status_on": "开启",
   "status_off": "关闭",
   "status_needs_setup": "需要设置",
+  "keychain_blocked_title": "已阻止访问钥匙串",
+  "keychain_blocked_detail": "macOS 钥匙串阻止了对已保存密钥的访问（常见于更新临时签名的应用之后）。请重新输入密钥，或在“钥匙串访问”中允许访问。",
 
   "settings_title": "设置",
   "settings_sections": "设置分区",

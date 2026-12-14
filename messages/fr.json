@@ -12,6 +12,8 @@
   "status_on": "Activé",
   "status_off": "Désactivé",
   "status_needs_setup": "À configurer",
+  "keychain_blocked_title": "Accès au trousseau bloqué",
+  "keychain_blocked_detail": "Le trousseau macOS a bloqué l'accès aux clés enregistrées (fréquent après la mise à jour d'une app signée ad hoc). Saisissez de nouveau vos clés ou autorisez l'accès dans Trousseaux d'accès.",
 
   "settings_title": "Paramètres",
   "settings_sections": "Sections des paramètres",
