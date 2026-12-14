@@ -14191,7 +14191,7 @@ function identityUtil.words(label)
 	return table.concat(parts, " and ")
 end
 
-identityUtil.CUTS = { poe2 = { evade = 24, armour = 43 }, poe1 = { evade = 36, armour = 44 } }
+identityUtil.CUTS = { poe2 = { evade = 24, armour = 31 }, poe1 = { evade = 36, armour = 44 } }
 
 -- A fixed enemy at the character's level keeps the label the same whichever enemy the sidebar measures against.
 function identityUtil.layers(o)
@@ -14199,7 +14199,7 @@ function identityUtil.layers(o)
 	local level = math.max(1, math.min(build.characterLevel or 1, IS_POE2 and 82 or 83))
 	local hitChance = IS_POE2 and calcs.monsterHitChance or calcs.hitChance
 	local evasion, armour = tonumber(o.Evasion) or 0, tonumber(o.Armour) or 0
-	local hit = (data.monsterDamageTable[level] or 0) * 1.5 * (data.misc.normalEnemyDPSMult or 1)
+	local hit = (data.monsterDamageTable[level] or 0) * 1.5
 	return {
 		evade = evasion > 0 and 100 - hitChance(evasion, data.monsterAccuracyTable[level] or 0) or 0,
 		armour = armour > 0 and math.floor(calcs.armourReductionF(armour, hit) + 0.5) or 0,
@@ -14226,11 +14226,22 @@ function identityUtil.defence(k, o, layers)
 	local cut = identityUtil.CUTS[IS_POE2 and "poe2" or "poe1"]
 	local es, pool = tonumber(o.EnergyShield) or 0, (tonumber(o.Life) or 0) + (tonumber(o.EnergyShield) or 0)
 	local worn = identityUtil.esWorn(k)
-	return identityUtil.label({
-		armour = layers.armour >= cut.armour or nil,
-		evasion = layers.evade >= cut.evade or nil,
-		es = (es >= pool * 0.5 or (worn and (es >= pool * 0.25 or k.esToMana > 0))) or nil,
-	})
+	local esCut = worn and 0.25 or 0.5
+	local margin = {
+		armour = layers.armour / cut.armour,
+		evasion = layers.evade / cut.evade,
+		es = (worn and k.esToMana > 0) and math.huge or pool > 0 and es / pool / esCut or 0,
+	}
+	local set, count, weakest = {}, 0, nil
+	for key, m in pairs(margin) do
+		if m >= 1 then
+			set[key], count = true, count + 1
+			if not weakest or m < margin[weakest] then weakest = key end
+		end
+	end
+	-- No build invests in all three; the weakest one comes from gear worn for its other lines.
+	if count == 3 then set[weakest] = nil end
+	return identityUtil.label(set)
 end
 
 function identityUtil.region()
