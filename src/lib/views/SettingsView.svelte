@@ -463,6 +463,21 @@
                 <input class="switch" type="checkbox" role="switch" checked={gpu.status.options.x11} onchange={(e) => gpu.setOption("x11", (e.target as HTMLInputElement).checked)} />
               </label>
             {/if}
+            {#if gpu.status.skia_compositor || gpu.status.options.legacy_compositor}
+              <label class="opt">
+                <span>
+                  {m.settings_gfx_legacy_compositor()}
+                  <span class="hint">{m.settings_gfx_legacy_compositor_hint()}</span>
+                </span>
+                <input
+                  class="switch"
+                  type="checkbox"
+                  role="switch"
+                  checked={gpu.status.options.legacy_compositor}
+                  onchange={(e) => gpu.setOption("legacy_compositor", (e.target as HTMLInputElement).checked)}
+                />
+              </label>
+            {/if}
             {#if gpu.needsRestart}
               <div class="opt">
                 <span class="hint warn">{m.settings_gpu_restart()}</span>

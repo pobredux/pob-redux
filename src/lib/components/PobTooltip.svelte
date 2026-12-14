@@ -144,6 +144,8 @@
     overflow: hidden;
     pointer-events: none;
     box-shadow: var(--shadow-pop);
+    contain: layout style;
+    will-change: transform;
     z-index: 10;
   }
   .game {

@@ -186,15 +186,15 @@
 <div class="equipment" class:framed={useFrame} class:scope-dark={useFrame}>
   {#if useFrame}
     <div class="stage" role="group" aria-label={m.items_equipment()} style:aspect-ratio={`${panel.width} / ${panel.height}`}>
-      <img class="backdrop" src={panelArt.bg} alt="" draggable="false" />
+      <img class="backdrop" src={panelArt.bg} alt="" decoding="sync" draggable="false" />
       {#if hasRing3}
-        <img class="overlay" src={panelArt.ring3} alt="" draggable="false" style={rectStyle(panel.ring3Frame)} />
+        <img class="overlay" src={panelArt.ring3} alt="" decoding="sync" draggable="false" style={rectStyle(panel.ring3Frame)} />
       {/if}
       {#if panelArt.charmBlocker}
         {#each blockedCharms as name (name)}
           {@const rect = panel.slots[name]}
           {#if rect}
-            <img class="overlay" src={panelArt.charmBlocker} alt="" draggable="false" style={rectStyle(rect)} />
+            <img class="overlay" src={panelArt.charmBlocker} alt="" decoding="sync" draggable="false" style={rectStyle(rect)} />
           {/if}
         {/each}
       {/if}
@@ -257,7 +257,7 @@
 <style>
   .equipment { padding: 16px 12px 10px; border-bottom: 1px solid var(--line-0); background: radial-gradient(ellipse at 50% 35%, var(--bg-2), transparent 75%); }
   .equipment.framed { padding: 0; border-bottom: 0; background: #09090b; }
-  .stage { position: relative; width: 100%; max-width: 560px; margin: 0 auto; user-select: none; }
+  .stage { position: relative; width: 100%; max-width: 560px; margin: 0 auto; user-select: none; isolation: isolate; contain: layout style; }
   .backdrop { display: block; width: 100%; height: 100%; pointer-events: none; }
   .overlay { position: absolute; object-fit: fill; pointer-events: none; }
   .wswap { position: absolute; display: flex; z-index: 2; }
@@ -305,8 +305,8 @@
   .act:hover { border-color: var(--fg-2); }
   .act.on:hover { border-color: var(--ok); }
   .act:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
-  .socket-overlay { opacity: 0; visibility: hidden; pointer-events: none; }
-  .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { opacity: 1; visibility: visible; }
+  .socket-overlay { visibility: hidden; pointer-events: none; }
+  .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }
   .sockets { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(64px, calc(100% - 6px)); width: min(calc(100cqw - 6px), calc((100cqh - 6px) * 48 / var(--h))); aspect-ratio: 48 / var(--h); filter: drop-shadow(0 1px 2px #000); }
   .socket, .link { position: absolute; transform: translate(-50%, -50%); background-size: contain; background-position: center; background-repeat: no-repeat; }
   .socket { width: 37.5%; aspect-ratio: 1; }

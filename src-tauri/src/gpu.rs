@@ -13,6 +13,7 @@ const FORCE_DMABUF: &str = "WEBKIT_FORCE_DMABUF_RENDERER";
 const NV_EXPLICIT_SYNC: &str = "__NV_DISABLE_EXPLICIT_SYNC";
 const CPU_PAINT: &str = "WEBKIT_SKIA_ENABLE_CPU_RENDERING";
 const VBLANK_TIMER: &str = "WEBKIT_FORCE_VBLANK_TIMER";
+const SKIA_COMPOSITION: &str = "WEBKIT_USE_SKIA_FOR_COMPOSITION";
 const GDK_BACKEND: &str = "GDK_BACKEND";
 #[cfg(target_os = "linux")]
 const OURS: &str = "POB_REDUX_DMABUF_OFF";
@@ -70,6 +71,7 @@ pub struct GraphicsOptions {
     pub cpu_paint: bool,
     pub timer: bool,
     pub x11: bool,
+    pub legacy_compositor: bool,
 }
 
 impl GraphicsOptions {
@@ -101,6 +103,7 @@ pub struct GpuStatus {
     auto_trial: bool,
     restart: bool,
     wayland: bool,
+    skia_compositor: bool,
 }
 
 #[cfg(any(target_os = "linux", test))]
@@ -176,6 +179,9 @@ fn vars(mode: GpuMode, options: GraphicsOptions, host: &Host) -> Vars {
     if options.x11 {
         vars.push((GDK_BACKEND, "x11"));
     }
+    if options.legacy_compositor {
+        vars.push((SKIA_COMPOSITION, "0"));
+    }
     vars
 }
 
@@ -208,6 +214,7 @@ fn status(settings: &Settings) -> GpuStatus {
         auto_trial: trial.is_some_and(|t| t.auto),
         restart: start.is_some_and(|s| s.vars != vars(settings.gpu, settings.graphics, &host)),
         wayland: host.wayland,
+        skia_compositor: host.webkit >= (2, 54, 0),
     }
 }
 
@@ -315,6 +322,7 @@ const REPORTED: &[&str] = &[
     NV_EXPLICIT_SYNC,
     CPU_PAINT,
     VBLANK_TIMER,
+    SKIA_COMPOSITION,
     "WEBKIT_DISABLE_COMPOSITING_MODE",
     "WEBKIT_FORCE_COMPOSITING_MODE",
     "WEBKIT_DMABUF_RENDERER_DISABLE_GBM",
@@ -351,7 +359,12 @@ pub fn facts(app: &AppHandle) -> Vec<(&'static str, String)> {
     if s.mode.is_auto() && nvidia {
         chosen[0].push_str(" for NVIDIA");
     }
-    for (on, name) in [(s.options.cpu_paint, "CPU painting"), (s.options.timer, "timer"), (s.options.x11, "XWayland")] {
+    for (on, name) in [
+        (s.options.cpu_paint, "CPU painting"),
+        (s.options.timer, "timer"),
+        (s.options.x11, "XWayland"),
+        (s.options.legacy_compositor, "legacy compositor"),
+    ] {
         if on {
             chosen.push(name.into());
         }
@@ -440,8 +453,11 @@ mod tests {
         let forced = Host { forced: true, nvidia: true, ..Host::default() };
         assert_eq!(vars(GpuMode::Off, none, &forced), []);
         assert_eq!(vars(GpuMode::Auto, none, &forced), []);
-        let all = GraphicsOptions { cpu_paint: true, timer: true, x11: true };
-        assert_eq!(vars(GpuMode::On, all, &forced), [(CPU_PAINT, "1"), (VBLANK_TIMER, "1"), (GDK_BACKEND, "x11")]);
+        let all = GraphicsOptions { cpu_paint: true, timer: true, x11: true, legacy_compositor: true };
+        assert_eq!(
+            vars(GpuMode::On, all, &forced),
+            [(CPU_PAINT, "1"), (VBLANK_TIMER, "1"), (GDK_BACKEND, "x11"), (SKIA_COMPOSITION, "0")]
+        );
     }
 
     #[test]

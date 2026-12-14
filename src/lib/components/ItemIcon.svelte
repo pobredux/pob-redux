@@ -32,6 +32,7 @@
     <img
       src={src}
       alt=""
+      decoding="sync"
       class:loaded
       onload={() => {
         loadedUrls.add(src);

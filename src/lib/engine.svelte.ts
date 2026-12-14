@@ -336,6 +336,7 @@ export interface GraphicsOptions {
   cpu_paint: boolean;
   timer: boolean;
   x11: boolean;
+  legacy_compositor: boolean;
 }
 
 export interface GpuStatus {
@@ -348,6 +349,7 @@ export interface GpuStatus {
   auto_trial: boolean;
   restart: boolean;
   wayland: boolean;
+  skia_compositor: boolean;
 }
 
 /** Null outside Linux, where the webview always draws on the GPU. */

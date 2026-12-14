@@ -67,6 +67,8 @@
   "settings_gfx_timer_hint": "Paces frames with a timer in place of the display's refresh signal.",
   "settings_gfx_x11": "Run through XWayland",
   "settings_gfx_x11_hint": "Uses X11 in place of Wayland.",
+  "settings_gfx_legacy_compositor": "Use legacy compositor",
+  "settings_gfx_legacy_compositor_hint": "Switches WebKitGTK 2.54+ from Skia back to TextureMapper. Try this if images look blurry or low-resolution.",
   "settings_gfx_note": "Change one setting at a time, then run the tree speed test under Build and tree to compare.",
   "graphics_restart_toast": "Restart to apply your graphics settings",
   "graphics_trial_title": "Keep these graphics settings?",
