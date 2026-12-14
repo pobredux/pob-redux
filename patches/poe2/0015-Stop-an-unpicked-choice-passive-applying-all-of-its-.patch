@@ -1,0 +1,78 @@
+From 2283859baf544e6b09e7639e38f3ffe6d6e5be36 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sun, 13 Dec 2026 22:12:06 -0800
+Subject: [PATCH] Stop an unpicked choice passive applying all of its options
+ (upstream PR #2817)
+
+The node's sd also lists every option for display, and re-processing an allocated ascendancy node parsed those lines too, so a choice node without a pick got every option's stats. Re-processing now parses only the node's own stats and lists the options again afterwards.
+---
+ src/Classes/PassiveTree.lua | 39 +++++++++++++++++++++++++------------
+ 1 file changed, 27 insertions(+), 12 deletions(-)
+
+diff --git a/src/Classes/PassiveTree.lua b/src/Classes/PassiveTree.lua
+index 3c47617e6..bac3dc5d4 100644
+--- a/src/Classes/PassiveTree.lua
++++ b/src/Classes/PassiveTree.lua
+@@ -469,8 +469,15 @@ function PassiveTreeClass:PassiveTree(treeVersion)
+ 	return self
+ end
+ 
++-- sd tables that also list every option of a choice node, for display only
++local choiceListings = setmetatable({ }, { __mode = "k" })
++
+ function PassiveTreeClass:ProcessStats(node, startIndex)
+ 	startIndex = startIndex or 1
++	local listsChoices = startIndex == 1 and node.sd and choiceListings[node.sd]
++	if listsChoices then
++		node.sd = copyTable(node.stats)
++	end
+ 	if startIndex == 1 then
+ 		node.modKey = ""
+ 		node.mods = { }
+@@ -546,6 +553,25 @@ function PassiveTreeClass:ProcessStats(node, startIndex)
+ 	if node.type == "Keystone" then
+ 		node.keystoneMod = modLib.createMod("Keystone", "LIST", node.dn, "Tree"..node.id)
+ 	end
++	if listsChoices then
++		self:ListChoices(node)
++	end
++end
++
++-- Cache all choices for display and search without adding their effects to modList.
++function PassiveTreeClass:ListChoices(node)
++	node.sd = copyTable(node.stats)
++	for _, option in ipairs(node.options) do
++		t_insert(node.sd, option.dn)
++		t_insert(node.mods, { isVariantName = true })
++		for i, line in ipairs(option.sd) do
++			if not isValueInArray(node.stats, line) then
++				t_insert(node.sd, line)
++				t_insert(node.mods, option.mods[i])
++			end
++		end
++	end
++	choiceListings[node.sd] = true
+ end
+ 
+ -- Common processing code for nodes (used for both real tree nodes and subgraph nodes)
+@@ -617,19 +643,8 @@ function PassiveTreeClass:ProcessNode(node)
+ 		end
+ 	end
+ 
+-	-- Cache all choices for display and search without adding their effects to modList.
+ 	if node.isMultipleChoiceVariant then
+-		node.sd = copyTable(node.stats)
+-		for _, option in ipairs(node.options) do
+-			t_insert(node.sd, option.dn)
+-			t_insert(node.mods, { isVariantName = true })
+-			for i, line in ipairs(option.sd) do
+-				if not isValueInArray(node.stats, line) then
+-					t_insert(node.sd, line)
+-					t_insert(node.mods, option.mods[i])
+-				end
+-			end
+-		end
++		self:ListChoices(node)
+ 	end
+ end
+ 

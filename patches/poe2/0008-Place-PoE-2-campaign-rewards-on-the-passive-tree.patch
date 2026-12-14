@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 03583a15680ca0e3329b8bc83d3d84b2dbe6f34d Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 14:43:09 -0800
 Subject: [PATCH] Place PoE 2 campaign rewards on the passive tree
@@ -311,7 +311,7 @@ index a256726d0..8ac4c0b0e 100644
  end
  
 diff --git a/src/Classes/PassiveTree.lua b/src/Classes/PassiveTree.lua
-index 2172a5fc7..5a4af1034 100644
+index 901bf54f1..3c47617e6 100644
 --- a/src/Classes/PassiveTree.lua
 +++ b/src/Classes/PassiveTree.lua
 @@ -222,6 +222,10 @@ function PassiveTreeClass:PassiveTree(treeVersion)
@@ -361,7 +361,7 @@ index 3108a0388..7f1bcaa92 100644
  	self.build.spec:SetWindowTitleWithBuildClass()
  	self.build:UpdateClassDropdowns(curSpec.treeVersion)
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 508f74744..f3a14f391 100644
+index a81a2d31f..298062627 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
 @@ -56,6 +56,11 @@ end
@@ -404,6 +404,3 @@ index 508f74744..f3a14f391 100644
  					return
  				end
  				applyModsFromString(source, val, modList)
--- 
-2.56.1.windows.1
-

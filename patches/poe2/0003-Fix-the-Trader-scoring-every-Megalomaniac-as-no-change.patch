@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From e6b25320b1cc9d4dd533d0fe52117a2abe4be084 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 11 Oct 2026 17:15:00 -0700
 Subject: [PATCH] Fix the Trader scoring every Megalomaniac as no change
@@ -15,7 +15,7 @@ Check `recipe`, the field the tree sets.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/Classes/TradeQuery.lua b/src/Classes/TradeQuery.lua
-index bf67e9c..7b158d0 100644
+index 017900ef3..f185aced3 100644
 --- a/src/Classes/TradeQuery.lua
 +++ b/src/Classes/TradeQuery.lua
 @@ -909,7 +909,7 @@ function TradeQueryClass:GetResultEvaluation(row_idx, result_index, calcFunc, ba
@@ -27,6 +27,3 @@ index bf67e9c..7b158d0 100644
  				addedNodes[node] = true
  			end
  		end
--- 
-2.55.0.windows.5
-

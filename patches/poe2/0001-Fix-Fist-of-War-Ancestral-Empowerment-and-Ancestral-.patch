@@ -1,4 +1,4 @@
-From 4536ebe8e3e5ce5c52d23733a430025f56cdea15 Mon Sep 17 00:00:00 2001
+From fd2155b568a0a2922eb4b1caf257112d058074f4 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 9 Sep 2026 00:52:54 -0700
 Subject: [PATCH] Fix Fist of War, Ancestral Empowerment and Ancestral Call not
@@ -17,10 +17,10 @@ Pass the per-pass output table into both helpers explicitly.
  1 file changed, 11 insertions(+), 11 deletions(-)
 
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 960a5e16d..1109cc035 100644
+index 135828ef0..f39d4bcc7 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -3348,7 +3348,7 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3510,7 +3510,7 @@ function calcs.offence(env, actor, activeSkill)
  	-- dynamic way of calculating the Ancestral Boost from a single source without duplicating the code
  	-- uptimeOverride: Ancestral Empowerment
  	-- combinedCalcs: ignore INC AoE as we will run that in calcCombinedAncestralBoost
@@ -29,7 +29,7 @@ index 960a5e16d..1109cc035 100644
  		globalOutput.CreateWarcryOffensiveCalcSection = true -- labels for the CalcSection
  		local skillNameVar = skillName:gsub(" ", "")   -- Fist Of War -> FistOfWar
  		local skillNameLabel = skillName:lower()
-@@ -3373,9 +3373,9 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3535,9 +3535,9 @@ function calcs.offence(env, actor, activeSkill)
  		end
  		globalOutput["Max" .. skillNameVar .. "DamageEffect"] = 1 + globalOutput[skillNameVar .. "DamageMultiplier"]
  		if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
@@ -41,7 +41,7 @@ index 960a5e16d..1109cc035 100644
  		end
  		calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, globalOutput, globalBreakdown)
  		globalOutput.TheoreticalOffensiveWarcryEffect = globalOutput.TheoreticalOffensiveWarcryEffect * globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
-@@ -3383,7 +3383,7 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3545,7 +3545,7 @@ function calcs.offence(env, actor, activeSkill)
  	end
  
  	-- combine Ancestral Empowerment with other sources of Slam Ancestral Boost, namely Fist of War, when both active
@@ -50,7 +50,7 @@ index 960a5e16d..1109cc035 100644
  		globalOutput.CreateWarcryOffensiveCalcSection = true -- labels for the CalcSection
  		local skillNameVar = skillName:gsub(" ", "")   -- Fist Of War -> FistOfWar
  		local skillNameLabel = skillName:lower()
-@@ -3419,9 +3419,9 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3581,9 +3581,9 @@ function calcs.offence(env, actor, activeSkill)
  		end
  		globalOutput["Max" .. skillNameVar .. "DamageEffect"] = 1 + globalOutput[skillNameVar .. "DamageMultiplier"]
  		if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
@@ -62,7 +62,7 @@ index 960a5e16d..1109cc035 100644
  		end
  		calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, globalOutput, globalBreakdown)
  		globalOutput.TheoreticalOffensiveWarcryEffect = globalOutput.TheoreticalOffensiveWarcryEffect * globalOutput["Avg" .. skillNameVar .. "DamageEffect"]
-@@ -3694,19 +3694,19 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3856,19 +3856,19 @@ function calcs.offence(env, actor, activeSkill)
  			globalOutput.FistOfWarCooldown = skillModList:Sum("BASE", cfg, "FistOfWarCooldown") or 0
  			if skillModList:Flag(cfg, "AncestralEmpowerment") and activeSkill.skillTypes[SkillType.Slam] and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] then
  				if globalOutput.FistOfWarCooldown ~= 0 then -- get the fist of war calcs in output to use in Empowerment
@@ -86,7 +86,7 @@ index 960a5e16d..1109cc035 100644
  			else
  				output.FistOfWarDamageEffect = 1
  			end
-@@ -3714,7 +3714,7 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3876,7 +3876,7 @@ function calcs.offence(env, actor, activeSkill)
  			globalOutput.AncestralCallCooldown = skillModList:Sum("BASE", cfg, "AncestralCallCooldown") or 0
  			-- If Ancestral Call & Active Skill is NOT a Vaal Skill & NOT used by mirage or other & NOT a Channel Skill
  			if globalOutput.AncestralCallCooldown ~= 0 and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] and not activeSkill.skillTypes[SkillType.Channel] then

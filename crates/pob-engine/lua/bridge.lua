@@ -3061,7 +3061,9 @@ M.tree_power_partition = function(p)
 					end
 				end
 				node.power.distance = dist
-				if (not calcsTab.nodePowerMaxDepth) or dist <= calcsTab.nodePowerMaxDepth then
+				-- PoE2 PowerBuilder skips an ascendancy node with no path; PoE1's still scores it
+				local unreachable = IS_POE2 and dist == 1000 and node.ascendancyName
+				if not unreachable and ((not calcsTab.nodePowerMaxDepth) or dist <= calcsTab.nodePowerMaxDepth) then
 					list[#list + 1] = { id = nodeId, dist = dist, modKey = nodeUtil.powerKey(node) }
 				end
 			end
