@@ -391,7 +391,9 @@ granted mark, and selecting it names the weapon. The right side edits the select
 Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill, and
 **Triggered by** for the main skill when it is triggered), and
 the gem table, with each gem's icon. In a group an item or a passive grants, the skill's own level and quality
-boxes are locked: the source sets them, and an item passes its quality to the skill it grants. For Raise Spectre (and Companion in PoE2) the **Minion**
+boxes are locked: the source sets them, and an item passes its quality to the skill it grants. PoE2 lowers an
+item's skill to the highest level the character level and attributes allow; the level then shows in the warning
+colour as the level in use over the level the item grants (such as 1/11), and its tooltip lists what the granted level needs. For Raise Spectre (and Companion in PoE2) the **Minion**
 row has **Manage spectres…** (or **Manage beasts…**), which opens the build's library: add monsters
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder

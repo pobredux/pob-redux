@@ -397,6 +397,25 @@ function gemUtil.isGenerated(group, index)
 	return index == 1 and (group.source or group.sourceItem or group.sourceNode) ~= nil
 end
 
+-- CalcSetup's getGrantedSkillLevel lowers an item's skill to the level the character level and attributes allow.
+function gemUtil.levelCap(gem)
+	local gd = gem.gemData
+	local grants = tonumber(gem.sourceLevel)
+	if not (gem.fromItem and grants and gd and gd.grantedEffect) or (tonumber(gem.level) or grants) >= grants then return null end
+	local levelData = gd.grantedEffect.levels[grants]
+	local reqLevel = levelData and levelData.levelRequirement or 0
+	local output = build.calcsTab.mainOutput or {}
+	local charLevel = build.characterLevel or 1
+	local needs = array({})
+	if reqLevel > charLevel then needs[#needs + 1] = { stat = "level", need = reqLevel, have = charLevel } end
+	for _, attr in ipairs({ "Str", "Dex", "Int" }) do
+		local need = calcLib.getGemStatRequirement(reqLevel, gd["req" .. attr], false)
+		local have = math.max(math.floor((tonumber(output[attr]) or 0) + 0.5), 0)
+		if need > have then needs[#needs + 1] = { stat = attr, need = need, have = have } end
+	end
+	return { grants = grants, needs = needs }
+end
+
 function gemUtil.sourceOf(src)
 	src = tostring(src or "")
 	local id, name = src:match("^Item:(%d+):(.+)$")
@@ -4668,6 +4687,7 @@ M.get_skills = function()
 				gemId = opt(gem.gemId),
 				skillId = opt(gem.skillId),
 				level = opt(gem.level),
+				levelCap = gi == 1 and gemUtil.levelCap(gem) or null,
 				maxLevel = gd and gd.naturalMaxLevel or 20,
 				quality = opt(gem.quality),
 				enabled = gem.enabled ~= false,

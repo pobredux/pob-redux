@@ -374,6 +374,15 @@
   const corruptTag = (gem: GemInfo) =>
     gem.corrupted ? ` ^xDD0022C${gem.corruptLevel ? `${gem.corruptLevel > 0 ? "+" : ""}${gem.corruptLevel}` : ""}` : "";
 
+  const ATTR_NAMES = { Str: m.engine_attr_strength, Dex: m.engine_attr_dexterity, Int: m.engine_attr_intelligence };
+  const levelCapTitle = (gem: GemInfo, cap: NonNullable<GemInfo["levelCap"]>, source: string) =>
+    [
+      m.skills_gem_level_capped({ source, grants: cap.grants, level: gem.level ?? 1 }),
+      ...cap.needs.map((n) =>
+        n.stat === "level" ? m.skills_gem_need_level({ need: n.need, have: n.have }) : m.skills_gem_need_attr({ need: n.need, attr: ATTR_NAMES[n.stat](), have: n.have }),
+      ),
+    ].join("\n");
+
   const gemColour = (gem: GemInfo) => parsePobText(`${gem.color ?? "^7"}.`)[0]?.color ?? "var(--fg-2)";
   const groupSlot = (g: SocketGroup) => (g.slot && !g.grantedBy ? slotLabel(g.slot) : null);
 
@@ -827,7 +836,11 @@
                   {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
                 </span>
                 <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
-                <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
+                {#if fromSource && gem.levelCap}
+                  <span class="capped num r" title={levelCapTitle(gem, gem.levelCap, sel.grantedBy?.item ?? gem.name ?? "")}>{gem.level ?? 1}<span class="of">/{gem.levelCap.grants}</span></span>
+                {:else}
+                  <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
+                {/if}
                 <input class="input sm num r" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
                 {#if gem.countable}
                   <input
@@ -1334,6 +1347,14 @@
     border-color: transparent;
     background: transparent;
     color: var(--fg-2);
+  }
+  .capped {
+    padding-right: 9px;
+    color: var(--warn);
+    cursor: help;
+  }
+  .capped .of {
+    color: var(--fg-3);
   }
   .gemname {
     display: flex;

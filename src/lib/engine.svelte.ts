@@ -1227,6 +1227,8 @@ export interface GemInfo {
   gemId: string | null;
   skillId: string | null;
   level: number | null;
+  /** An item's skill held below the level the item grants by the character's level or attributes. */
+  levelCap?: { grants: number; needs: { stat: "level" | "Str" | "Dex" | "Int"; need: number; have: number }[] } | null;
   maxLevel: number;
   quality: number | null;
   enabled: boolean;
