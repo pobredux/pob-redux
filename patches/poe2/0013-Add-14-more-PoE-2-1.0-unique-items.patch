@@ -1,0 +1,267 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 14 Dec 2026 15:35:30 -0800
+Subject: [PATCH] Add 14 more PoE 2 1.0 unique items
+
+Adds the 1.0 uniques that the game's unique list has and the item data
+still lacked: Winter's Bite, Viper's Pledge, Grasp of Undeath, Bluetongue,
+Makoto, Redbeak, Sable Edge, The Sands of Time, Ancestral Arbalest,
+Penance, Cradle of Blood, Hinekora's Will, Reins of the Lord and
+Belmund's Bandolier.
+
+Each unique's base type, level requirement and lines come from its poe2db
+page. Each line is matched by stat ids and ranges to a unique mod in the
+1.0.0.4 game files, and the unique export (uModsToText) wrote the text from
+those mods. Penance grants the Graven Stakes gem, whose skill loads Graven
+Stakes ammunition. Grasp of Undeath keeps the Galvanic Field skill that
+the game's item skill table gives its Galvanic Wand base.
+---
+ src/Data/Uniques/amulet.lua   | 23 ++++++++++++++++++++++
+ src/Data/Uniques/belt.lua     | 11 +++++++++++
+ src/Data/Uniques/crossbow.lua | 23 ++++++++++++++++++++++
+ src/Data/Uniques/dagger.lua   | 22 ++++++++++++++++++++++
+ src/Data/Uniques/flask.lua    |  8 ++++++++
+ src/Data/Uniques/sceptre.lua  | 11 +++++++++++
+ src/Data/Uniques/sword.lua    | 44 +++++++++++++++++++++++++++++++++++++++++++
+ src/Data/Uniques/wand.lua     | 12 ++++++++++++
+ 8 files changed, 154 insertions(+)
+
+diff --git a/src/Data/Uniques/amulet.lua b/src/Data/Uniques/amulet.lua
+index 542b646eb..fbb9ecd9d 100644
+--- a/src/Data/Uniques/amulet.lua
++++ b/src/Data/Uniques/amulet.lua
+@@ -372,5 +372,28 @@ Mana Flasks gain 0.5 charges per Second
+ {tags:chaos}When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50%
+ {tags:chaos}That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way
+ Consume all Power Charges every 8 seconds to cause Mana Flasks to gain 20 Flask Charges per Power Charge Consumed
++]],[[
++Hinekora's Will
++Stellar Amulet
++Requires Level 44
++Implicits: 2
++Grants Skill: Level (1-20) Future-Past
++{tags:attribute}+(5-7) to all Attributes
++{tags:caster}+1 to Level of all Spell Skills
++{tags:life}(20-30)% of Damage taken Recouped as Life
++{tags:life,mana}(20-30)% of Damage taken Recouped as Mana
++Skills have 33% chance to not expend their Cooldowns when used
++33% chance for Recouped Life or Mana to have 1000% increased Recoup Speed
++]],[[
++Reins of the Lord
++Scarlet Pendant
++Implicits: 1
++{tags:life}(15-25)% of Skill Mana Costs Converted to Life Costs
++{tags:defences}(25-50)% increased Armour
++{tags:life}+(175-225) to maximum Life
++{tags:physical,attack}(20-30)% increased Magnitude of Bleeding you inflict
++{tags:life,physical}Losing Life causes you to gain that much Corrupted Blood
++{tags:life}(25-100)% reduced additional Life Loss from Corrupted Blood
++When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood
+ ]],
+ }
+diff --git a/src/Data/Uniques/belt.lua b/src/Data/Uniques/belt.lua
+index aa8796691..ecad5aee1 100644
+--- a/src/Data/Uniques/belt.lua
++++ b/src/Data/Uniques/belt.lua
+@@ -325,5 +325,16 @@ Has (1-3) Charm Slot
+ (10-20)% increased Light Radius
+ Ignites you inflict on Blinded targets deal Damage (80-100)% faster
+ Targets Blinded by you cannot inflict Damaging Ailments
++]],[[
++Belmund's Bandolier
++Loaded Belt
++Implicits: 3
++Has (1-3) Charm Slot
++Grenade Skills have +1 Cooldown Use
++Ammunition Skills load (100-150)% increased number of Bolts
+++(15-25) to Strength and Dexterity
+++(200-300) to Armour and Evasion Rating
++25% chance when you Reload an empty clip for that Crossbow skill to not expend Ammunition for 4 seconds
++(50-75)% increased Crossbow Reload speed
+ ]],
+ }
+diff --git a/src/Data/Uniques/crossbow.lua b/src/Data/Uniques/crossbow.lua
+index 00e3d088d..a4892b302 100644
+--- a/src/Data/Uniques/crossbow.lua
++++ b/src/Data/Uniques/crossbow.lua
+@@ -61,5 +61,28 @@ Hits with this Weapon have no Critical Damage Bonus
+ (20-40)% reduced Cooldown Recovery Rate
+ Gain 1 Explosive Rhythm every (1-2) time you use a Grenade Skill
+ Remove all Explosive Rhythm on reaching 10 to gain Explosive Fervour for 10 Seconds
++]],[[
++Ancestral Arbalest
++Piercing Crossbow
++Implicits: 1
++Bolts Pierce 1 additional target
++(75-110)% increased Physical Damage
+++(30-50) to Spirit
++(25-50)% increased Totem Life
++Hits with this weapon have (1-2) to (3-4) Added Physical Damage per 10 Spirit
++100% increased Reservation Efficiency of Totem Skills
++Place up to your Totem Limit when placing a Ballista Totem
++Ancestral Bond
++]],[[
++Penance
++Conscripted Instrument
++Implicits: 1
++Grants Skill: Level (1-20) Graven Stakes
++(250-300)% increased Physical Damage
++(30-50)% increased Projectile Speed
++(20-30)% reduced Attack Speed
++You can apply +(10-15) Maximum Impales on targets
++Inactive Ammunition Skills Overload a bolt every second
++Enemies killed with this Weapon explode, dealing 1% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres
+ ]],
+ }
+diff --git a/src/Data/Uniques/dagger.lua b/src/Data/Uniques/dagger.lua
+index 288469cfc..cf7ae2308 100644
+--- a/src/Data/Uniques/dagger.lua
++++ b/src/Data/Uniques/dagger.lua
+@@ -22,6 +22,28 @@ Adds (6-9) to (11-16) Physical Damage
+ 100% increased Critical Hit chance with Ambushing Skills
+ Hits Daze enemies that are on full life
+ Recover (22-33) Mana when you Kill an Enemy with a Critical Hit
++]],[[
++Viper's Pledge
++Bloodletting Dagger
++Implicits: 3
++Grants Skill: Level (1-20) Blood Sacrifice
++Ambushing Hits with this Weapon inflict Corrupted Blood on
++Hit equal to (21-37)% of Damage dealt
++(120-140)% increased Physical Damage
+++(3-6)% to Critical Hit Chance
++Regenerate 0.33 Life per second per 10 Corrupted Blood removed by your Hits Recently
++(30-60)% increased Presence Area of Effect
++50% chance to inflict Bleeding on Hit
++Projectiles from Dagger Skills can Chain from any number of Bleeding targets
++]],[[
++Winter's Bite
++Glass Shank
++No Physical Damage
++Adds (8-10) to (15-18) Cold Damage
++Hits with this Weapon Impale Frozen Enemies 5 times
++Treat Cold Damage as though it was Physical for determining Impale Magnitude
++Freezes targets with Opening Blows
++(40-50)% less Freeze Duration on Enemies
+ ]],
+ 
+ }
+diff --git a/src/Data/Uniques/flask.lua b/src/Data/Uniques/flask.lua
+index 45b48a490..0dab9c131 100644
+--- a/src/Data/Uniques/flask.lua
++++ b/src/Data/Uniques/flask.lua
+@@ -178,5 +178,13 @@ Implicits: 1
+ Used when you take Lightning damage from a Hit
+ (30-40)% increased Charges gained
+ Grants a Frenzy Charge on use
++]],[[
++Cradle of Blood
++Anemic Flask
++No Mana Recovery
++Gains (2-5) Charges when you use a skill per 1% of maximum Life in that Skill's Upfront Cost
++(200-400)% increased maximum Charges
++Requires no charge to use
++Consumes all charges when used to grant Bloodwell for (8-12) seconds
+ ]],
+ }
+diff --git a/src/Data/Uniques/sceptre.lua b/src/Data/Uniques/sceptre.lua
+index 19c12dbca..8e8f55726 100644
+--- a/src/Data/Uniques/sceptre.lua
++++ b/src/Data/Uniques/sceptre.lua
+@@ -146,5 +146,16 @@ Raise Zombie does not Consume a Corpse or Power Charge
+ Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie
+ Raised Zombies are always empowered
+ Raised Zombies have infinite Duration
++]],[[
++The Sands of Time
++Chronal Sceptre
++Implicits: 2
++Grants Skill: Level (1-20) Transience
++Grants Skill: Level (1-20) Suspend in Time
++70% reduced Spirit
++(4-6)% increased Cast Speed for each different Non-Instant Spell you've Cast Recently
++(3-4)% increased Mana Regeneration Rate per 10 Reserved Spirit
++10% increased Spell Damage per 10 Unreserved Spirit
++Trigger Suspend in Time on casting a Spell
+ ]],
+ }
+diff --git a/src/Data/Uniques/sword.lua b/src/Data/Uniques/sword.lua
+index 7721f1327..af238e207 100644
+--- a/src/Data/Uniques/sword.lua
++++ b/src/Data/Uniques/sword.lua
+@@ -92,6 +92,50 @@ Adds (15-20) to (30-40) Cold Damage
+ Leeches (8-10)% of Physical Damage as Mana
+ 50% increased Freeze Buildup
+ Cannot be Frozen
++]],[[
++Bluetongue
++Shortsword
++Implicits: 1
++Grants Skill: Parry
++Adds (6-8) to (10-12) Physical Damage
+++10% to Critical Hit Chance
++10% increased Attack Speed
++Insufficient Mana doesn't prevent your Sword Skills
++100% increased Damage while on Low Mana
++]],[[
++Makoto
++Cursed Blade
++Implicits: 2
++Grants Skill: Level (1-20) Perfect Draw
++(10-20)% increased Parried Debuff Magnitude
++(300-350)% increased Physical Damage
++(13-23)% increased Attack Speed
++Take 100 Chaos Damage per second per Entropic Wasting while not on Low Life
++Gain 1 Entropic Wasting every 1 seconds if you haven't Perfectly Timed a Skill Recently
++Lose all Entropic Wasting when you Perfectly Time a Skill
++Sword Skills Convert 73% of Physical Damage to Chaos Damage
++]],[[
++Redbeak
++Shortsword
++Implicits: 1
++Grants Skill: Parry
++Adds (13-16) to (21-24) Physical Damage
+++5% to Critical Hit Chance
++10% increased Attack Speed
++You count as on Low Life if you reached Low Life in the past 20 seconds
++100% increased Damage while on Low Life
++]],[[
++Sable Edge
++Covetous Blade
++Implicits: 2
++Grants Skill: Level (1-20) Feasting Blade
++Leeches (15-20)% of Physical Damage as Life
++(250-350)% increased Physical Damage
+++(2-3) to Level of all Melee Skills
+++(20-30) to Strength and Dexterity
++Bleeding you inflict deals damage 100% faster
++25% increased Attack Speed while Leeching
++Life Leech effects are not removed when Unreserved Life is Filled
+ ]],
+ 
+ }
+diff --git a/src/Data/Uniques/wand.lua b/src/Data/Uniques/wand.lua
+index 7871397f8..661beba6c 100644
+--- a/src/Data/Uniques/wand.lua
++++ b/src/Data/Uniques/wand.lua
+@@ -115,5 +115,17 @@ Grants Skill: Level (1-20) Chaos Bolt
+ +(60-100) to maximum Mana
+ +(7-13)% to Chaos Resistance
+ Spells have a 25% chance to inflict Withered for 4 seconds on Hit
++]],[[
++Grasp of Undeath
++Galvanic Wand
++Implicits: 2
++Grants Skill: Level (1-20) Galvanic Field
++Grants Skill: Level (1-20) Raise Husk
+++2 to Level of all Spell Skills
++15% increased Cast Speed
++Minions have 50% reduced maximum Life
++Spells you cast remove 100% of your maximum Life from a nearby 
++Minion to deal (40-60)% more Damage
++Trigger Raise Husk if a Minion is killed this way
+ ]],
+ }
+-- 
+2.56.1.windows.1
+
