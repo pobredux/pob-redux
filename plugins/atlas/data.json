@@ -25,8 +25,8 @@
       "size": 148690
     },
     "poe1/atlas.json": {
-      "hash": "efba6f0b79e77222c09167a88885e47878a3f15d7beecf2fc68cc528f9fb9cde",
-      "size": 430128
+      "hash": "ded2a7beafafb0bbe47ab16eaeff444055f1ecc97e4bd6d943a70298a1b76b34",
+      "size": 430130
     },
     "poe1/background-4.png": {
       "hash": "e072134f8f8596f774386d05600cf497684d46bc29c03f7227c900ee6f349033",
@@ -35,12 +35,12 @@
   },
   "poe2": {
     "poe2/atlas-background.webp": {
-      "hash": "eab7a98d0517a97cb81292016d3c524ac0cfdb2bbba88c6b2ca37ec911f6d9dc",
-      "size": 652074
+      "hash": "bba4e4e9ce52cb239c64a290361fbbfc47544ff70364cc8ed3c65fb67a043c6a",
+      "size": 587918
     },
     "poe2/atlas.json": {
-      "hash": "e8855329d981be5a410820f4235709124f9992cfff1fe3ce1a9f477de73c5bf7",
-      "size": 138632
+      "hash": "b2c2fb92a400b986a2cb92f123e1d14bacc50840133f10d3a57b236163a091e6",
+      "size": 138638
     },
     "poe2/background.webp": {
       "hash": "79806ca016820634a53f830a29f803f272bb47ce2a89aa88c7caeac5bb2983a5",
