@@ -37,7 +37,9 @@ for (const { suffix, keys } of BUNDLES) {
     missing.push(...keys);
     continue;
   }
-  const entry = { signature: readFileSync(join(dir, sig.name), "utf8"), url: bundle.url };
+  // A draft asset's url is an untagged-... address that stops working once the release is published.
+  const url = `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(bundle.name)}`;
+  const entry = { signature: readFileSync(join(dir, sig.name), "utf8"), url };
   for (const key of keys) platforms[key] = entry;
 }
 if (missing.length) {
