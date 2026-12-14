@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { zstdDecompressSync } from "node:zlib";
 import type { TooltipLine } from "$lib/engine.svelte";
 import { CompiledGameLocale, matchesBilingual, mergeGameLocaleOverride, type GameLocalePack } from "./game-locale";
 
+const packPath = (game: "poe1" | "poe2", locale: string) => `target/locales/${game}/${locale}.json.zst`;
+const hasPacks = (game: "poe1" | "poe2", locales: string[]) => locales.every((l) => existsSync(packPath(game, l)));
+
 function loadPack(game: "poe1" | "poe2", locale: string): CompiledGameLocale {
-  const bytes = readFileSync(`target/locales/${game}/${locale}.json.zst`);
+  const bytes = readFileSync(packPath(game, locale));
   const pack = JSON.parse(zstdDecompressSync(bytes).toString("utf8")) as GameLocalePack;
   return new CompiledGameLocale(pack);
 }
@@ -15,6 +18,28 @@ function line(text: string, size = 16, opts: Partial<TooltipLine> = {}): Tooltip
   return { text, size, center: false, sep: false, font: null, ...opts };
 }
 
+describe("CompiledGameLocale (offline)", () => {
+  test("bilingual search matches both English and localized names", () => {
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "kopf"), true);
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "head"), true);
+    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "mageblood"), false);
+  });
+
+  test("builds standalone locale pack from plain-JSON overrides", () => {
+    const standalone = mergeGameLocaleOverride(
+      null,
+      { classes: { Witch: "Cadı" }, statTemplates: { "+{0} to maximum Life": "+{0} maksimum Can" } },
+      "poe2",
+      "tr",
+    );
+    assert.ok(standalone);
+    const tr = new CompiledGameLocale(standalone);
+    assert.equal(tr.className("Witch"), "Cadı");
+    assert.equal(tr.statLine("+50 to maximum Life"), "+50 maksimum Can");
+  });
+});
+
+if (hasPacks("poe2", ["de", "ja", "ko", "zh-CN"])) {
 describe("CompiledGameLocale (PoE 2 live packs)", () => {
   const de = loadPack("poe2", "de");
   const ja = loadPack("poe2", "ja");
@@ -192,32 +217,17 @@ describe("CompiledGameLocale (PoE 2 live packs)", () => {
     assert.ok(jaEn.includes("Corrupted"));
   });
 
-  test("bilingual search matches both English and localized names", () => {
-    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "kopf"), true);
-    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "head"), true);
-    assert.equal(matchesBilingual("Headhunter", "Kopfjäger", "mageblood"), false);
-  });
-
-  test("merges plain-JSON git overrides on top of R2 packs or standalone", () => {
+  test("merges plain-JSON git overrides on top of R2 packs", () => {
     const patched = mergeGameLocaleOverride(de.pack, { uniques: { Headhunter: "Custom Kopfjäger" } }, "poe2", "de");
     assert.ok(patched);
     const compiledPatched = new CompiledGameLocale(patched);
     assert.equal(compiledPatched.unique("Headhunter"), "Custom Kopfjäger");
     assert.equal(compiledPatched.unique("Lifesprig"), "Lebenszweiglein");
-
-    const standalone = mergeGameLocaleOverride(
-      null,
-      { classes: { Witch: "Cadı" }, statTemplates: { "+{0} to maximum Life": "+{0} maksimum Can" } },
-      "poe2",
-      "tr",
-    );
-    assert.ok(standalone);
-    const tr = new CompiledGameLocale(standalone);
-    assert.equal(tr.className("Witch"), "Cadı");
-    assert.equal(tr.statLine("+50 to maximum Life"), "+50 maksimum Can");
   });
 });
+}
 
+if (hasPacks("poe1", ["ru", "zh-TW"])) {
 describe("CompiledGameLocale (PoE 1 live packs)", () => {
   const ru = loadPack("poe1", "ru");
   const zhTw = loadPack("poe1", "zh-TW");
@@ -230,3 +240,4 @@ describe("CompiledGameLocale (PoE 1 live packs)", () => {
     assert.notEqual(zhTw.gem("Lightning Arrow"), "Lightning Arrow");
   });
 });
+}
