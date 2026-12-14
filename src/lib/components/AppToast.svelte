@@ -53,8 +53,8 @@
       return {
         key: "keychain-warning",
         kind: "warn",
-        title: "Keychain access blocked",
-        detail: keychainWarning,
+        title: m.keychain_blocked_title(),
+        detail: keychainWarning === m.keychain_blocked_detail({}, { locale: "en" }) ? m.keychain_blocked_detail() : keychainWarning,
         close: () => (keychainWarning = null),
       };
     }
