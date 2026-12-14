@@ -81,7 +81,7 @@
 </script>
 
 {#if info}
-  <div class="page scroll-hint" {@attach scrollHint} {@attach keepScroll("overview")} class:sorting={dragging !== null} bind:this={pageEl}>
+  <div class="page scroll-hint" {@attach scrollHint} {@attach keepScroll("overview")} class:sorting={dragging !== null} class:resettable={overviewLayout.changed} bind:this={pageEl}>
     <div class="col" bind:this={colEls.left}>
       <section class="panel"><OvHero /></section>
 
@@ -181,9 +181,15 @@
   .sorting .pb {
     pointer-events: none;
   }
+  .page.resettable {
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
   @container (max-width: 820px) {
     .page {
       grid-template-columns: minmax(0, 1fr);
+    }
+    .page.resettable {
+      grid-template-rows: auto auto minmax(min-content, 1fr);
     }
   }
   .col {
@@ -219,6 +225,7 @@
   .reset {
     grid-column: 1 / -1;
     justify-self: end;
+    align-self: end;
     appearance: none;
     padding: 0;
     border: 0;

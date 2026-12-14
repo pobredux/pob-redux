@@ -296,8 +296,8 @@ edits the four lists: remove a stat with its x, drag it by its name to reorder o
 list (Alt+arrow keys with the name focused), **Add stat** picks from PoB's sidebar stats that this build has (at most six
 per list), **Reset** returns a list to the default, and **Done** ends editing. A picked stat shows even at 0. The choice
 is saved in the build file and travels with its share code; PoB itself drops it if the build is saved there.
-Hover any number for its breakdown; click to pin it. Then movable panels Gear, Skills, Build health, Defences, Passives and
-Saved regex. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above
+Hover any number for its breakdown; click to pin it. Then movable panels: by default Skills and Build health under it,
+and Gear, Passives, Defences and Saved regex in the right column. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above
 the weapons; right-click an equipped item for **Create regex…**, which opens the same dialog as on Items. Saved regex
 appears once a regex is saved in Tools: each row has **Copy**, and clicking its name opens it in Tools to edit.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
@@ -309,7 +309,7 @@ health lists problems with an "Open <tab>" link to the tab that fixes them. Hove
 to hide it for this build; it is saved in the build file and shows again if it gets worse. Ignored
 problems collect under "<n> ignored" at the bottom of the panel, where **Show again** brings one back. Click a panel's header to collapse or expand it; the
 app remembers which are collapsed. To move a panel, drag its header, or focus the header and press Alt with an arrow key.
-"Reset layout" restores the panel order.
+"Reset layout" at the bottom right restores the default order.
 
 ### Tree
 

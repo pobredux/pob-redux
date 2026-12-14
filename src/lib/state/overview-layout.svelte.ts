@@ -5,7 +5,11 @@ export type Layout = Record<Column, PanelId[]>;
 const KEY = "pob-redux:overview-layout";
 const COLLAPSED_KEY = "pob-redux:overview-collapsed";
 const COLUMNS: Column[] = ["left", "right"];
-const DEFAULT: Layout = { left: ["gear", "skills"], right: ["health", "defences", "passives", "regex"] };
+const DEFAULT: Layout = { left: ["skills", "health"], right: ["gear", "passives", "defences", "regex"] };
+// Reset used to save the default it restored, so a saved copy of an old default is not a customisation.
+const OLD_DEFAULTS: Layout[] = [{ left: ["gear", "skills"], right: ["health", "defences", "passives", "regex"] }];
+const same = (a: Layout, b: Layout) => COLUMNS.every((c) => a[c].join() === b[c].join());
+const fresh = (): Layout => ({ left: [...DEFAULT.left], right: [...DEFAULT.right] });
 
 function load(): Layout {
   let saved: Partial<Layout> = {};
@@ -24,7 +28,7 @@ function load(): Layout {
     }
   }
   for (const c of COLUMNS) for (const id of DEFAULT[c]) if (!seen.has(id)) out[c].push(id);
-  return out;
+  return OLD_DEFAULTS.some((d) => same(d, out)) ? fresh() : out;
 }
 
 function loadCollapsed(): PanelId[] {
@@ -53,7 +57,7 @@ class OverviewLayout {
   }
 
   get changed(): boolean {
-    return COLUMNS.some((c) => this.columns[c].join() !== DEFAULT[c].join());
+    return !same(this.columns, DEFAULT);
   }
 
   where(id: PanelId): { column: Column; index: number } {
@@ -92,8 +96,10 @@ class OverviewLayout {
   }
 
   reset() {
-    this.columns = { left: [...DEFAULT.left], right: [...DEFAULT.right] };
-    this.save();
+    this.columns = fresh();
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
   }
 }
 

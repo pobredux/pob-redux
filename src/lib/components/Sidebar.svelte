@@ -425,7 +425,8 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 8px 8px 16px;
+    /* The scroll fade is the last flex item, so the gap before it is the bottom inset. */
+    padding: 8px 8px 0;
     background-color: var(--bg-0);
     transition: opacity 120ms;
   }
@@ -453,7 +454,7 @@
   .reset {
     align-self: flex-end;
     appearance: none;
-    margin-top: 2px;
+    margin-top: auto;
     padding: 0 4px;
     border: 0;
     background: none;
