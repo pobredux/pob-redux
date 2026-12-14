@@ -339,21 +339,22 @@ struct Stamp {
     len: u64,
 }
 
+type TreeSlot = Arc<std::sync::OnceLock<Option<Arc<NodeNames>>>>;
+
 #[derive(Default)]
 pub(crate) struct BuildIndex {
     files: Mutex<HashMap<PathBuf, (Stamp, BuildDetail)>>,
-    trees: Mutex<HashMap<PathBuf, Arc<NodeNames>>>,
+    trees: Mutex<HashMap<PathBuf, TreeSlot>>,
 }
 
 impl BuildIndex {
     fn node_names(&self, pob_root: &Path, version: &str) -> Option<Arc<NodeNames>> {
         let path = pob_root.join("TreeData").join(version).join("tree.json");
-        if let Some(hit) = self.trees.lock().unwrap().get(&path) {
-            return Some(hit.clone());
-        }
-        let names = Arc::new(read_node_names(&path)?);
-        self.trees.lock().unwrap().insert(path, names.clone());
-        Some(names)
+        let cell = {
+            let mut map = self.trees.lock().unwrap();
+            map.entry(path.clone()).or_insert_with(|| Arc::new(std::sync::OnceLock::new())).clone()
+        };
+        cell.get_or_init(|| read_node_names(&path).map(Arc::new)).clone()
     }
 
     fn read(&self, path: &Path, pob_root: &Path) -> BuildDetail {

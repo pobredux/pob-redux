@@ -129,20 +129,26 @@ fn exit_name(code: i32) -> String {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn failed<R: Runtime>(app: &AppHandle<R>, label: &str, kind: i32, reason: i32, code: i32, module: Option<String>) -> bool {
     let now = Instant::now();
-    let mut health = HEALTH.lock().unwrap();
-    if kind == KIND_UNRESPONSIVE {
-        if health.hangs.get(label).is_none_or(|t| now.duration_since(*t) >= HANG_LOG) {
-            health.hangs.insert(label.to_string(), now);
-            log::warn!("webview {label}: the page is not responding");
-        }
-        return false;
-    }
     if reason == REASON_NORMAL_EXIT && kind != KIND_RENDERER {
         log::debug!("webview {label}: {} process exited normally", kind_name(kind));
         return false;
     }
     let renderer = kind == KIND_RENDERER;
-    let reload = renderer && health.exits.insert(label.to_string(), now).is_none_or(|t| now.duration_since(t) > CRASH_LOOP);
+    let reload = {
+        let mut health = HEALTH.lock().unwrap();
+        if kind == KIND_UNRESPONSIVE {
+            if health.hangs.get(label).is_none_or(|t| now.duration_since(*t) >= HANG_LOG) {
+                health.hangs.insert(label.to_string(), now);
+                log::warn!("webview {label}: the page is not responding");
+            }
+            return false;
+        }
+        let reload = renderer && health.exits.insert(label.to_string(), now).is_none_or(|t| now.duration_since(t) > CRASH_LOOP);
+        if renderer && label == "main" {
+            health.pending.insert(label.to_string(), Crash { reason: reason_name(reason), module: module.clone() });
+        }
+        reload
+    };
     let blocked = module.as_ref().map(|m| format!(", blocked {m}")).unwrap_or_default();
     let line = format!("{label} {} process {}, exit code {}{blocked}", kind_name(kind), reason_name(reason), exit_name(code));
     log::error!("webview {line}{}", if reload { "; reloading" } else { "" });
@@ -150,9 +156,6 @@ fn failed<R: Runtime>(app: &AppHandle<R>, label: &str, kind: i32, reason: i32, c
     if let Ok(dir) = app.path().app_log_dir() {
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::write(dir.join(CRASH_FILE), format!("unix {at}: {line}"));
-    }
-    if renderer && label == "main" {
-        health.pending.insert(label.to_string(), Crash { reason: reason_name(reason), module });
     }
     reload
 }

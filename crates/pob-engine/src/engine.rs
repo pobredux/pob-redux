@@ -136,12 +136,26 @@ impl Engine {
 
     /// Takes the bridge's background work off PoB's frames, to be done by `idle_step`. True when there is any.
     pub fn hold_idle_work(&self) -> bool {
-        matches!(self.call("idle_step", &serde_json::json!({ "hold": true })), Ok(Value::Bool(true)))
+        match self.call("idle_step", &serde_json::json!({ "hold": true })) {
+            Ok(Value::Bool(b)) => b,
+            Ok(_) => false,
+            Err(e) => {
+                log::warn!("engine.idle_step(hold) failed: {e}");
+                false
+            }
+        }
     }
 
     /// One step of the bridge's background work. True while more remains.
     pub fn idle_step(&self) -> bool {
-        matches!(self.call("idle_step", &Value::Null), Ok(Value::Bool(true)))
+        match self.call("idle_step", &Value::Null) {
+            Ok(Value::Bool(b)) => b,
+            Ok(_) => false,
+            Err(e) => {
+                log::warn!("engine.idle_step failed: {e}");
+                false
+            }
+        }
     }
 
     /// Run a raw Lua chunk. Debug/REPL use only.

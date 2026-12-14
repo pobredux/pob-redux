@@ -40,8 +40,8 @@ pub(crate) fn plan<'a>(held: Option<&str>, want: &'a str) -> SyncPlan<'a> {
         return SyncPlan::Nothing;
     }
     match (split_tree(held), split_tree(want)) {
-        (Some((hb, _, ha)), Some((wb, tree, wa))) if same_outside_tree(hb, wb) && same_outside_tree(ha, wa) => {
-            SyncPlan::Tree(tree)
+        (Some((hb, ht, ha)), Some((wb, tree, wa))) if same_outside_tree(hb, wb) && same_outside_tree(ha, wa) => {
+            if ht == tree { SyncPlan::Nothing } else { SyncPlan::Tree(tree) }
         }
         _ => SyncPlan::Full,
     }
@@ -53,7 +53,11 @@ pub(crate) fn plan<'a>(held: Option<&str>, want: &'a str) -> SyncPlan<'a> {
 fn same_outside_tree(a: &str, b: &str) -> bool {
     let keep = |line: &&str| {
         let l = line.trim_start();
-        !(l.starts_with("<PlayerStat ") || l.starts_with("<MinionStat ") || l.starts_with("<FullDPSSkill "))
+        !(l.starts_with("<PlayerStat ")
+            || l.starts_with("<MinionStat ")
+            || l.starts_with("<FullDPSSkill ")
+            || l.starts_with("<Buffs ")
+            || l == "<Buffs/>")
     };
     a.lines().filter(keep).eq(b.lines().filter(keep))
 }
@@ -91,5 +95,10 @@ mod tests {
     #[test]
     fn stat_snapshot_lines_do_not_force_a_full_load() {
         assert_eq!(plan(Some(A_STATS), B_STATS), SyncPlan::Tree(split_tree(B_STATS).unwrap().1));
+        let a_buff = "<PathOfBuilding2>\n\t<Build level=\"1\">\n\t\t<Buffs buffList=\"Onslaught\"/>\n\t</Build>\n\t<Tree activeSpec=\"1\"><Spec nodes=\"1\"/></Tree>\n</PathOfBuilding2>";
+        let b_buff = "<PathOfBuilding2>\n\t<Build level=\"1\">\n\t\t<Buffs buffList=\"\"/>\n\t</Build>\n\t<Tree activeSpec=\"1\"><Spec nodes=\"1,2\"/></Tree>\n</PathOfBuilding2>";
+        assert_eq!(plan(Some(a_buff), b_buff), SyncPlan::Tree(split_tree(b_buff).unwrap().1));
+        let same_tree_diff_stat = "<PathOfBuilding2>\n\t<Build level=\"1\">\n\t\t<PlayerStat stat=\"Life\" value=\"999\"/>\n\t</Build>\n\t<TreeView zoomX=\"0\"/>\n\t<Tree activeSpec=\"1\">\n\t\t<Spec nodes=\"1,2\"/>\n\t</Tree>\n\t<Items/>\n</PathOfBuilding2>";
+        assert_eq!(plan(Some(A_STATS), same_tree_diff_stat), SyncPlan::Nothing);
     }
 }

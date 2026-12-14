@@ -147,11 +147,13 @@ pub fn read_settings(path: &Path) -> Settings {
 }
 
 pub fn write_settings(path: &Path, settings: &Settings) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
+    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let text = serde_json::to_string_pretty(settings).map_err(|e| e.to_string())?;
-    std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
+    if !crate::art::write_atomic(path, text.as_bytes()) {
+        return Err(format!("{}: could not write settings", path.display()));
+    }
+    Ok(())
 }
 
 pub fn load_settings(app: &tauri::AppHandle) -> Settings {

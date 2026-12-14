@@ -9,17 +9,33 @@ export interface LoadedTree {
   assets: AssetStore | null;
 }
 
-// The tree view unmounts on every tab switch; the last tree outlives it.
+let lastModel: { version: string; model: Promise<TreeModel> } | null = null;
 let last: { key: string; tree: Promise<LoadedTree> } | null = null;
 let unsubArt: (() => void) | null = null;
+
+function loadModel(version: string): Promise<TreeModel> {
+  if (lastModel?.version !== version) {
+    const model = readTreeJson(version).then((json) => parseTree(version, json));
+    const entry = { version, model };
+    model.catch(() => {
+      if (lastModel === entry) lastModel = null;
+    });
+    lastModel = entry;
+  }
+  return lastModel.model;
+}
 
 export function loadTree(version: string): Promise<LoadedTree> {
   const key = `${version}#${treeArt.generation}`;
   if (last?.key !== key) {
+    const prev = last;
     unsubArt?.();
     unsubArt = null;
-    const tree = Promise.all([readTreeJson(version), loadArt(version)]).then(([json, assets]) => ({ model: parseTree(version, json), assets }));
+    const tree = Promise.all([loadModel(version), loadArt(version)]).then(([model, assets]) => ({ model, assets }));
     const entry = { key, tree };
+    if (prev) {
+      prev.tree.then((t) => t.assets?.dispose()).catch(() => {});
+    }
     tree.catch(() => {
       if (last === entry) last = null;
     });

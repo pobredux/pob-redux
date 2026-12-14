@@ -46,6 +46,7 @@ class McpStore {
   busy = $state(false);
 
   private syncTimer: ReturnType<typeof setTimeout> | undefined;
+  private listening = false;
 
   /** Called once the engine is ready. */
   async init() {
@@ -56,19 +57,22 @@ class McpStore {
       if (typeof saved.confirm === "boolean") this.confirm = saved.confirm;
     } catch {}
     if (!this.confirm) await invoke("mcp_set_confirm", { confirm: false }).catch(() => {});
-    await listen<{ tool: string }>("mcp:changed", () => {
-      // a client changed the build; re-pull so every view shows PoB's new state
-      clearTimeout(this.syncTimer);
-      this.syncTimer = setTimeout(() => {
-        build.run(async () => {}, { user: false }).then(() => {
-          if (build.view === "import" && build.loaded) build.view = "tree";
-        });
-      }, 60);
-    });
-    await listen<McpStatus>("mcp:status", (e) => {
-      this.status = e.payload;
-      this.enabled = e.payload.running;
-    });
+    if (!this.listening) {
+      this.listening = true;
+      await listen<{ tool: string }>("mcp:changed", () => {
+        // a client changed the build; re-pull so every view shows PoB's new state
+        clearTimeout(this.syncTimer);
+        this.syncTimer = setTimeout(() => {
+          build.run(async () => {}, { user: false }).then(() => {
+            if (build.view === "import" && build.loaded) build.view = "tree";
+          });
+        }, 60);
+      });
+      await listen<McpStatus>("mcp:status", (e) => {
+        this.status = e.payload;
+        this.enabled = e.payload.running;
+      });
+    }
     if (this.enabled) await this.start();
     else await this.refresh();
     // POB_REDUX_MCP may have started it before the UI was up

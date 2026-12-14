@@ -153,8 +153,17 @@ fn vars(mode: GpuMode, options: GraphicsOptions, host: &Host) -> Vars {
     if !host.forced {
         match mode {
             GpuMode::Auto => vars = auto_vars(host, options.x11),
-            GpuMode::On => {}
-            GpuMode::Shm => vars.push((FORCE_SHM, "1")),
+            GpuMode::On => {
+                if host.nvidia {
+                    vars.push((FORCE_DMABUF, "1"));
+                }
+            }
+            GpuMode::Shm => {
+                if host.nvidia {
+                    vars.push((FORCE_DMABUF, "1"));
+                }
+                vars.push((FORCE_SHM, "1"));
+            }
             GpuMode::Off => vars.push((DISABLE, "1")),
         }
     }
@@ -262,30 +271,32 @@ pub fn prepare() {
     let path = settings_file();
     let mut settings = path.as_deref().map(game::read_settings).unwrap_or_default();
     let mut changed = false;
-    if let Some(trial) = settings.gpu_trial {
-        if trial.started {
-            settings.gpu = trial.previous;
-            settings.graphics = trial.previous_options;
-            settings.gpu_trial = None;
-        } else {
-            settings.gpu_trial = Some(GpuTrial { started: true, ..trial });
+    if !crate::links::instance_running() {
+        if let Some(trial) = settings.gpu_trial {
+            if trial.started {
+                settings.gpu = trial.previous;
+                settings.graphics = trial.previous_options;
+                settings.gpu_trial = None;
+            } else {
+                settings.gpu_trial = Some(GpuTrial { started: true, ..trial });
+            }
+            changed = true;
         }
-        changed = true;
-    }
-    if let Some(trial) = auto_trial(&settings, &host, std::path::Path::new("/sys/module/nvidia").exists()) {
-        settings.gpu_trial = Some(trial);
-        settings.gpu_rule = Some(AUTO_RULE);
-        changed = true;
-    }
-    if changed {
-        if let Some(path) = &path {
-            let _ = game::write_settings(path, &settings);
+        if let Some(trial) = auto_trial(&settings, &host, std::path::Path::new("/sys/module/nvidia").exists()) {
+            settings.gpu_trial = Some(trial);
+            settings.gpu_rule = Some(AUTO_RULE);
+            changed = true;
+        }
+        if changed {
+            if let Some(path) = &path {
+                let _ = game::write_settings(path, &settings);
+            }
         }
     }
     let wanted = vars(settings.gpu, settings.graphics, &host);
     let mut set = Vec::new();
     for (name, value) in &wanted {
-        if std::env::var_os(name).is_none() {
+        if std::env::var_os(name).is_none() || (*name == GDK_BACKEND && settings.graphics.x11) {
             std::env::set_var(name, value);
             set.push(*name);
         }
@@ -445,7 +456,8 @@ mod tests {
         assert_eq!(vars(GpuMode::Auto, none, &appimage), [(FORCE_DMABUF, "1"), (FORCE_SHM, "1")]);
         let x11 = Host { nvidia: true, ..Host::default() };
         assert_eq!(vars(GpuMode::Auto, none, &x11), [(FORCE_DMABUF, "1"), (FORCE_SHM, "1")]);
-        assert_eq!(vars(GpuMode::On, none, &x11), []);
+        assert_eq!(vars(GpuMode::On, none, &x11), [(FORCE_DMABUF, "1")]);
+        assert_eq!(vars(GpuMode::Shm, none, &x11), [(FORCE_DMABUF, "1"), (FORCE_SHM, "1")]);
         assert_eq!(vars(GpuMode::Auto, none, &Host { appimage: true, ..Host::default() }), [(DISABLE, "1")]);
     }
 

@@ -64,6 +64,14 @@ fn write_atomic(path: &Path, parts: &[&[u8]]) -> std::io::Result<()> {
     replace_file(path, parts, false)
 }
 
+fn cache_dir_lock(dir: &Path) -> std::sync::Arc<std::sync::Mutex<()>> {
+    static LOCKS: std::sync::OnceLock<std::sync::Mutex<HashMap<PathBuf, std::sync::Arc<std::sync::Mutex<()>>>>> =
+        std::sync::OnceLock::new();
+    let map = LOCKS.get_or_init(Default::default);
+    let mut guard = map.lock().unwrap();
+    guard.entry(dir.to_path_buf()).or_insert_with(|| std::sync::Arc::new(std::sync::Mutex::new(()))).clone()
+}
+
 pub(crate) fn replace_file(path: &Path, parts: &[&[u8]], durable: bool) -> std::io::Result<()> {
     let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
     let tmp = path.with_extension(format!("tmp{}-{seq}", std::process::id()));
@@ -86,7 +94,21 @@ pub(crate) fn replace_file(path: &Path, parts: &[&[u8]], durable: bool) -> std::
         if durable { file.sync_all() } else { Ok(()) }
     })();
     drop(file);
-    written.and_then(|()| std::fs::rename(&tmp, path)).inspect_err(|_| {
+    let renamed = written.and_then(|()| {
+        let mut last = Ok(());
+        for attempt in 0..5u32 {
+            match std::fs::rename(&tmp, path) {
+                Ok(()) => return Ok(()),
+                Err(e) if cfg!(windows) && (e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)) && attempt < 4 => {
+                    last = Err(e);
+                    std::thread::sleep(std::time::Duration::from_millis(15 * (attempt as u64 + 1)));
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        last
+    });
+    renamed.inspect_err(|_| {
         let _ = std::fs::remove_file(&tmp);
     })
 }
@@ -212,6 +234,8 @@ impl LuaCache {
             let mut parts: Vec<&[u8]> = vec![head.as_bytes()];
             parts.extend(kept.iter().map(|(_, p)| &self.pack[p.start..p.start + p.len]));
             parts.extend(self.compiled.values().map(|(_, code)| code.as_slice()));
+            let lock = cache_dir_lock(&self.dir);
+            let _guard = lock.lock().unwrap();
             match write_atomic(&self.dir.join(PACK), &parts) {
                 Ok(()) => self.prune(),
                 Err(e) => log::warn!("lua cache: {} not written, so the next boot compiles again: {e}", self.dir.join(PACK).display()),

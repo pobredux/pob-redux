@@ -125,10 +125,30 @@ fn entry(id: &str) -> Result<keyring::Entry, String> {
     keyring::Entry::new(SERVICE, id).map_err(|e| e.to_string())
 }
 
-/// The fallback file wins: it only exists when the store refused the newer key,
-/// so any copy still in the store is older.
+static KEYCHAIN_WARNED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 pub(crate) fn stored_key(app: &AppHandle, id: &str) -> Option<String> {
-    key_file::read(app, id).or_else(|| entry(id).ok().and_then(|e| e.get_password().ok()))
+    if let Some(k) = key_file::read(app, id) {
+        return Some(k);
+    }
+    let e = entry(id).ok()?;
+    match e.get_password() {
+        Ok(k) => Some(k),
+        Err(keyring::Error::NoEntry) => None,
+        Err(err) => {
+            log::warn!("ai: could not read {id} key from OS store: {err}");
+            #[cfg(target_os = "macos")]
+            if !KEYCHAIN_WARNED.swap(true, std::sync::atomic::Ordering::AcqRel) {
+                use tauri::Emitter;
+                let _ = app.emit(
+                    "keychain:warning",
+                    "macOS Keychain blocked access to saved keys (common after an ad-hoc app update). Re-enter your keys or allow access in Keychain Access.",
+                );
+            }
+            let _ = (&KEYCHAIN_WARNED, app);
+            None
+        }
+    }
 }
 
 pub(crate) fn stored_keys(app: &AppHandle) -> Vec<String> {
@@ -278,13 +298,15 @@ pub async fn ai_providers(app: AppHandle, refresh: Option<bool>, only: Option<St
 }
 
 #[tauri::command]
-pub fn ai_key_set(app: AppHandle, provider: String, key: String) -> Result<(), String> {
-    let key = key.trim();
+pub async fn ai_key_set(app: AppHandle, provider: String, key: String) -> Result<(), String> {
+    let key = key.trim().to_string();
     if key.is_empty() {
         return Err("key is empty".into());
     }
     known(&provider)?;
-    store_secret(&app, &provider, key)
+    tauri::async_runtime::spawn_blocking(move || store_secret(&app, &provider, &key))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 pub(crate) fn store_secret(app: &AppHandle, id: &str, secret: &str) -> Result<(), String> {
@@ -326,9 +348,11 @@ fn keyring_error(e: keyring::Error) -> String {
 }
 
 #[tauri::command]
-pub fn ai_key_clear(app: AppHandle, provider: String) -> Result<(), String> {
+pub async fn ai_key_clear(app: AppHandle, provider: String) -> Result<(), String> {
     known(&provider)?;
-    clear_secret(&app, &provider)
+    tauri::async_runtime::spawn_blocking(move || clear_secret(&app, &provider))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 pub(crate) fn clear_secret(app: &AppHandle, id: &str) -> Result<(), String> {
@@ -550,25 +574,45 @@ pub async fn ai_chat_stream(
         .send(StreamEvent::Head { status: res.status().as_u16() })
         .map_err(|e| e.to_string())?;
 
-    // Chunk boundaries can land mid-character, so hold the tail until it completes.
     let mut pending: Vec<u8> = Vec::new();
     loop {
         match res.chunk().await {
             Ok(Some(bytes)) => {
                 pending.extend_from_slice(&bytes);
-                let valid = match std::str::from_utf8(&pending) {
-                    Ok(s) => s.len(),
-                    Err(e) => e.valid_up_to(),
-                };
-                if valid > 0 {
-                    let text = String::from_utf8_lossy(&pending[..valid]).into_owned();
-                    pending.drain(..valid);
-                    if on_event.send(StreamEvent::Chunk { text }).is_err() {
-                        return Ok(()); // receiver dropped: the user navigated away
+                let mut text = String::new();
+                loop {
+                    match std::str::from_utf8(&pending) {
+                        Ok(s) => {
+                            text.push_str(s);
+                            pending.clear();
+                            break;
+                        }
+                        Err(e) => {
+                            let valid = e.valid_up_to();
+                            if valid > 0 {
+                                text.push_str(&String::from_utf8_lossy(&pending[..valid]));
+                                pending.drain(..valid);
+                            }
+                            if let Some(bad) = e.error_len() {
+                                text.push('\u{FFFD}');
+                                pending.drain(..bad);
+                            } else {
+                                break;
+                            }
+                        }
                     }
                 }
+                if !text.is_empty() && on_event.send(StreamEvent::Chunk { text }).is_err() {
+                    return Ok(());
+                }
             }
-            Ok(None) => break,
+            Ok(None) => {
+                if !pending.is_empty() {
+                    let text = String::from_utf8_lossy(&pending).into_owned();
+                    let _ = on_event.send(StreamEvent::Chunk { text });
+                }
+                break;
+            }
             Err(e) => {
                 let _ = on_event.send(StreamEvent::Error { message: e.to_string() });
                 return Ok(());

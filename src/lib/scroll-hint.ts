@@ -30,17 +30,11 @@ function watchTheme(listener: () => void) {
 /** Drives the `.scroll-hint` fade: `--scroll-more` is 1 while more is below and eases to 0 over the last 48px. */
 export const scrollHint: Attachment<HTMLElement> = (node) => {
   let frame = 0;
-  let childrenDirty = true;
   let colourDirty = true;
+  let lastMore = "";
   const resize = new ResizeObserver(() => schedule());
   const update = () => {
     frame = 0;
-    if (childrenDirty) {
-      childrenDirty = false;
-      resize.disconnect();
-      resize.observe(node);
-      for (const child of node.children) resize.observe(child);
-    }
     if (colourDirty) {
       colourDirty = false;
       const colour = panelBackground(node);
@@ -49,15 +43,17 @@ export const scrollHint: Attachment<HTMLElement> = (node) => {
       node.style.setProperty("--scroll-pad", getComputedStyle(node).paddingBottom);
     }
     const remaining = node.scrollHeight - node.clientHeight - node.scrollTop;
-    node.style.setProperty("--scroll-more", remaining > 1 ? String(Math.min(1, remaining / FADE_PX)) : "0");
+    const next = remaining > 1 ? String(Math.min(1, remaining / FADE_PX)) : "0";
+    if (next !== lastMore) {
+      lastMore = next;
+      node.style.setProperty("--scroll-more", next);
+    }
   };
   const schedule = () => {
     if (!frame) frame = requestAnimationFrame(update);
   };
-  const mutations = new MutationObserver(() => {
-    childrenDirty = true;
-    schedule();
-  });
+  resize.observe(node);
+  const mutations = new MutationObserver(() => schedule());
   mutations.observe(node, { childList: true, subtree: true });
   node.addEventListener("scroll", schedule, { passive: true });
   const unwatchTheme = watchTheme(() => {

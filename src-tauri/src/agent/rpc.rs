@@ -114,8 +114,8 @@ pub(super) fn drain(mut err: ChildStderr) -> Arc<Mutex<String>> {
 
 /// A running child: requests go out through `rpc`, notifications come back on `events`.
 pub(super) struct Conn {
-    _child: Child,
     _tree: Option<super::which::Tree>,
+    _child: Child,
     pub rpc: Arc<Rpc>,
     pub events: mpsc::UnboundedReceiver<Value>,
     stderr: Arc<Mutex<String>>,

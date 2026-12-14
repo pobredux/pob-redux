@@ -392,7 +392,15 @@ impl AgentState {
     }
 
     pub fn shutdown(&self) {
-        self.sessions.lock().unwrap().clear();
+        let sessions: Vec<Arc<Session>> = self.sessions.lock().unwrap().drain().map(|(_, s)| s).collect();
+        for s in sessions {
+            s.gate.decline_all();
+            s.stop.send_modify(|n| *n += 1);
+            s.server.abort();
+            if let Ok(mut proc) = s.proc.try_lock() {
+                drop(proc.take());
+            }
+        }
     }
 }
 

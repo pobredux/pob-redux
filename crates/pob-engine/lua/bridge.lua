@@ -7,7 +7,11 @@
 -- The method set started from pob-mcp's lua/pob_bridge.lua (same author, MIT).
 
 local native = __native
-local array, null = native.array, native.null
+local null = native.null
+local ARRAY_MT = debug.getmetatable(native.array({}))
+local function array(t)
+	return setmetatable(t, ARRAY_MT)
+end
 local dkjson = require("dkjson")
 
 local main = launch.main
@@ -191,7 +195,7 @@ local GAME = (tostring(APP_NAME or ""):find("PoE2", 1, true) or tostring(liveTar
 local IS_POE2 = GAME == "poe2"
 
 -- Tables, not locals: the main chunk is at LuaJIT's 200-local limit.
-local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil, plannerUtil = {}, {}, {}, {}, {}, {}, {}, {}, {}
+local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil, plannerUtil, identityUtil = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 
 -- CalcSetup's addExtraSupports sets fromItem on the shared data.skills support, so it leaks into
 -- every later build; PoB resets its caches through wipeGlobalCache, so restore the shipped flags there.
@@ -1381,10 +1385,16 @@ M._nc = {
 }
 
 function M._nc.nodeLines(node)
-	local out = {}
-	for i, line in ipairs(node.sd or {}) do
-		local mod = node.mods and node.mods[i]
-		if mod and line ~= " " and (mod.extra or not mod.list) then out[#out + 1] = line end
+	local sd = node.sd
+	local mods = node.mods
+	if not sd or not mods then return nil end
+	local out
+	for i = 1, #sd do
+		local line = sd[i]
+		local mod = mods[i]
+		if mod and line ~= " " and (mod.extra or not mod.list) then
+			if not out then out = { line } else out[#out + 1] = line end
+		end
 	end
 	return out
 end
@@ -1424,7 +1434,7 @@ function M._nc.list()
 	for _, id in ipairs(ids) do
 		local node = env.allocNodes[id]
 		local lines = M._nc.nodeLines(node)
-		if #lines > 0 then
+		if lines then
 			out.nodes[#out.nodes + 1] = { id = id, name = opt(node.dn), lines = strArray(lines) }
 			out.count = out.count + #lines
 		end
@@ -2108,7 +2118,7 @@ M.get_tree_state = function()
 	for id, node in pairs(spec.nodes) do
 		local tnode = spec.tree.nodes[id]
 		local nc = M._nc.nodeLines(node)
-		if #nc > 0 then unsupported[tostring(id)] = strArray(nc) end
+		if nc then unsupported[tostring(id)] = strArray(nc) end
 		if nodeUtil.variantHidden(spec, node) then variantHidden[#variantHidden + 1] = id end
 		if node.alloc then
 			alloc[#alloc + 1] = id
@@ -2945,7 +2955,7 @@ local function powerResult()
 	local nodes = {}
 	for id, node in pairs(build.spec.nodes) do
 		local pw = node.power
-		if pw and (pw.singleStat or pw.offence or pw.defence) then
+		if pw and (pw.singleStat or pw.offence or pw.defence) and not nodeUtil.variantHidden(build.spec, node) then
 			nodes[tostring(id)] = {
 				s = opt(pw.singleStat),
 				o = opt(pw.offence),
@@ -3065,19 +3075,22 @@ M.tree_power_partition = function(p)
 	-- shortest paths can tie; ship this engine's choice so workers score the
 	-- same path PowerBuilder would here (pathPower depends on it)
 	local ids, dists, paths, fresh = array({}), array({}), array({}), array({})
+	local needPaths = calcsTab.powerStat and calcsTab.powerStat.stat ~= nil
 	for i, e in ipairs(list) do
 		ids[i] = e.id
 		dists[i] = e.dist
 		fresh[i] = i == 1 or e.modKey ~= list[i - 1].modKey
-		local node = build.spec.nodes[e.id]
-		local pathIds = array({})
-		if node then
-			local src = (not node.alloc) and node.path or node.depends
-			for _, pn in pairs(src or {}) do
-				if type(pn) == "table" and pn.id then pathIds[#pathIds + 1] = pn.id end
+		if needPaths then
+			local node = build.spec.nodes[e.id]
+			local pathIds = array({})
+			if node then
+				local src = (not node.alloc) and node.path or node.depends
+				for _, pn in pairs(src or {}) do
+					if type(pn) == "table" and pn.id then pathIds[#pathIds + 1] = pn.id end
+				end
 			end
+			paths[i] = pathIds
 		end
-		paths[i] = pathIds
 	end
 	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = build.outputRevision }
 end
@@ -6274,9 +6287,11 @@ function itemUtil.holdItemDb()
 	return itemUtil.loader ~= nil
 end
 
+local detachUniqueIndex
 function itemUtil.stepItemDb()
 	if not itemUtil.holdItemDb() then return false end
 	local ok, err = pcall(itemUtil.loader)
+	if not main.uniqueDB.loading and detachUniqueIndex then detachUniqueIndex() end
 	if ok and itemUtil.itemDbLoading() then return true end
 	itemUtil.loader = nil
 	if not ok then native.log("warn", "item database: " .. tostring(err)) end
@@ -6289,6 +6304,7 @@ end
 
 function itemUtil.ensureItemDb()
 	while itemUtil.stepItemDb() do end
+	if not main.uniqueDB.loading and detachUniqueIndex then detachUniqueIndex() end
 	if itemUtil.itemDbLoading() then
 		error("item databases are still loading", 0)
 	end
@@ -6297,8 +6313,17 @@ end
 -- PoB reads a unique's natural level from the DB as it parses one; until the DB loads, the entry asked for is built the way Main.lua's loader builds it.
 if IS_POE2 then
 	local rawsByTitle, busy
+	detachUniqueIndex = function()
+		rawsByTitle = nil
+		setmetatable(main.uniqueDB.list, nil)
+		detachUniqueIndex = nil
+	end
 	setmetatable(main.uniqueDB.list, { __index = function(list, name)
-		if busy or not main.uniqueDB.loading or type(name) ~= "string" then return nil end
+		if not main.uniqueDB.loading then
+			if detachUniqueIndex then detachUniqueIndex() end
+			return nil
+		end
+		if busy or type(name) ~= "string" then return nil end
 		-- PoB's own loader runs on a coroutine and must find nothing here, as it would without this.
 		local co, isMain = coroutine.running()
 		if co and not isMain then return nil end
@@ -6441,7 +6466,7 @@ M.preview_item = function(p)
 	if not build.itemsTab:IsItemValidForSlot(item, slotName) then error(item.name .. " does not fit " .. slotName, 0) end
 	local slot = build.itemsTab.slots[slotName]
 	local before = build.calcsTab.mainOutput or {}
-	local after = withoutFullDPS(build.calcsTab:GetMiscCalculator(), { repSlotName = slotName, repItem = item })
+	local after = withoutFullDPS(build.calcsTab:GetMiscCalculator(), { repSlotName = slotName, repItem = item }, false)
 	local delta = {}
 	for _, k in ipairs({ "Life", "EnergyShield", "Mana", "Spirit", "TotalEHP", "CombinedDPS", "TotalDPS", "Armour", "Evasion",
 		"FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "EffectiveMovementSpeedMod" }) do
@@ -6481,7 +6506,7 @@ M.item_db_list = function(p)
 		local o = build.calcsTab.mainOutput
 		attrs = { str = o.Str or 0, dex = o.Dex or 0, int = o.Int or 0 }
 	end
-	local rows = {}
+	local matched = {}
 	local types = {}
 	local hiddenByLevel = 0
 	for name, item in pairs(db.list) do
@@ -6497,48 +6522,49 @@ M.item_db_list = function(p)
 		local match = fits and (q == "" or name:lower():find(q, 1, true) ~= nil or (item.baseName or ""):lower():find(q, 1, true) ~= nil)
 			and (not wantType or itype == wantType)
 		if match then
-			local implicits = array({})
-			for _, ml in ipairs(item.implicitModLines or {}) do
-				if item:CheckModLineVariant(ml) then implicits[#implicits + 1] = ml.line end
-			end
-			-- The first variant names give the model something to pick by; a
-			-- long list (a notable per variant) is cut and counted.
-			local variantNames = array({})
-			for i = 1, math.min(40, item.variantList and #item.variantList or 0) do variantNames[i] = item.variantList[i] end
-			local shortBy = null
-			if attrs and req then
-				local miss = {}
-				if (tonumber(req.str) or 0) > attrs.str then miss[#miss + 1] = string.format("Str %d/%d", attrs.str, tonumber(req.str)) end
-				if (tonumber(req.dex) or 0) > attrs.dex then miss[#miss + 1] = string.format("Dex %d/%d", attrs.dex, tonumber(req.dex)) end
-				if (tonumber(req.int) or 0) > attrs.int then miss[#miss + 1] = string.format("Int %d/%d", attrs.int, tonumber(req.int)) end
-				if #miss > 0 then shortBy = table.concat(miss, ", ") end
-			end
-			rows[#rows + 1] = {
-				name = name,
-				rarity = opt(item.rarity),
-				type = itype,
-				baseName = opt(item.baseName),
-				slot = opt(item:GetPrimarySlot()),
-				league = opt(item.league),
-				req = req and { level = opt(tonumber(req.level)), str = opt(tonumber(req.str)), dex = opt(tonumber(req.dex)), int = opt(tonumber(req.int)) } or null,
-				short_by = shortBy,
-				implicits = implicits,
-				mods = itemUtil.activeModLines(item),
-				variants = item.variantList and #item.variantList or 0,
-				variantPicks = itemUtil.variantPickCount(item),
-				variantNames = variantNames,
-				selectedVariants = item.variantList and itemUtil.pickNamesOf(item) or array({}),
-				upgrade = item.upgradePaths and true or false,
-			}
+			matched[#matched + 1] = { name = name, item = item, itype = itype }
 		end
 	end
-	table.sort(rows, function(a, b) return a.name < b.name end)
-	local total = #rows
+	table.sort(matched, function(a, b) return a.name < b.name end)
+	local total = #matched
 	local offset = tonumber(p.offset) or 0
 	local limit = tonumber(p.limit) or 100
 	local page = array({})
 	for i = offset + 1, math.min(offset + limit, total) do
-		page[#page + 1] = rows[i]
+		local entry = matched[i]
+		local name, item, itype = entry.name, entry.item, entry.itype
+		local req = item.requirements
+		local implicits = array({})
+		for _, ml in ipairs(item.implicitModLines or {}) do
+			if item:CheckModLineVariant(ml) then implicits[#implicits + 1] = ml.line end
+		end
+		local variantNames = array({})
+		for vi = 1, math.min(40, item.variantList and #item.variantList or 0) do variantNames[vi] = item.variantList[vi] end
+		local shortBy = null
+		if attrs and req then
+			local miss = {}
+			if (tonumber(req.str) or 0) > attrs.str then miss[#miss + 1] = string.format("Str %d/%d", attrs.str, tonumber(req.str)) end
+			if (tonumber(req.dex) or 0) > attrs.dex then miss[#miss + 1] = string.format("Dex %d/%d", attrs.dex, tonumber(req.dex)) end
+			if (tonumber(req.int) or 0) > attrs.int then miss[#miss + 1] = string.format("Int %d/%d", attrs.int, tonumber(req.int)) end
+			if #miss > 0 then shortBy = table.concat(miss, ", ") end
+		end
+		page[#page + 1] = {
+			name = name,
+			rarity = opt(item.rarity),
+			type = itype,
+			baseName = opt(item.baseName),
+			slot = opt(item:GetPrimarySlot()),
+			league = opt(item.league),
+			req = req and { level = opt(tonumber(req.level)), str = opt(tonumber(req.str)), dex = opt(tonumber(req.dex)), int = opt(tonumber(req.int)) } or null,
+			short_by = shortBy,
+			implicits = implicits,
+			mods = itemUtil.activeModLines(item),
+			variants = item.variantList and #item.variantList or 0,
+			variantPicks = itemUtil.variantPickCount(item),
+			variantNames = variantNames,
+			selectedVariants = item.variantList and itemUtil.pickNamesOf(item) or array({}),
+			upgrade = item.upgradePaths and true or false,
+		}
 	end
 	local typeList = array({})
 	for t, n in pairs(types) do typeList[#typeList + 1] = { type = t, count = n } end
@@ -12222,8 +12248,9 @@ end
 -- Until the app has downloaded the timeless jewel archives, a timeless jewel changes no passives instead of failing the build load.
 if data.readLUT then
 	local readLUT = data.readLUT
-	data.readLUT = function(...)
-		local ok, result = pcall(readLUT, ...)
+	timelessUtil.rawReadLUT = readLUT
+	data.readLUT = function(seed, nodeId, jewelType)
+		local ok, result = pcall(readLUT, seed, nodeId, jewelType)
 		if ok then return result end
 		ConPrintf("Timeless jewel data unavailable: %s", tostring(result))
 		return { }
@@ -12391,31 +12418,31 @@ end
 
 --- Score one seed. Returns the per-node weights and the seed total, or nil if
 --- the seed is invalid for this search.
-function timelessUtil.timelessScore(t, seed)
+local function timelessCredit(hits, id, amount, targetName)
+	if not hits then hits = {} end
+	local hit = hits[id]
+	if not hit then
+		hit = { weight = 0, targets = {} }
+		hits[id] = hit
+	end
+	hit.weight = hit.weight + amount
+	hit.targets[#hit.targets + 1] = targetName
+	return hits
+end
+
+function timelessUtil.timelessScore(t, seed, readFn)
 	local legionNodes, legionAdditions = t.tree.legion.nodes, t.tree.legion.additions
 	local desired, protect = t.desired, t.protect
-	local hits, weight = {}, 0
-
-	local function credit(id, amount, targetName)
-		local hit = hits[id]
-		if not hit then
-			hit = { weight = 0, targets = {} }
-			hits[id] = hit
-		end
-		hit.weight = hit.weight + amount
-		hit.targets[#hit.targets + 1] = targetName
-		weight = weight + amount
-	end
+	local hits, weight = nil, 0
+	readFn = readFn or data.readLUT
 
 	for _, targetId in ipairs(t.targets) do
-		local lut = data.readLUT(seed, targetId, t.jewelType)
+		local lut = readFn(seed, targetId, t.jewelType)
 		if next(lut) then
 			local targetNode = t.tree.nodes[targetId]
 			local node, id
 			local protected = t.jewelType == 4 and protect[targetNode.dn]
 			if protected then
-				-- Militant Faith cannot keep a protected keystone that the seed
-				-- replaces, so such a seed is no use.
 				if lut[1] >= data.timelessJewelAdditions then return nil end
 				if not desired.totalStat then
 					desired.totalStat = { weight = 0.1, weight2 = 0, name = "Devotion", order = 99 }
@@ -12440,7 +12467,8 @@ function timelessUtil.timelessScore(t, seed)
 						local amount = want.weight * (lut[first.index + 1] or 0)
 						local second = node.stats[node.sortedStats[2]]
 						if second then amount = amount + want.weight2 * (lut[second.index + 1] or 0) end
-						credit(id, amount, targetNode.name)
+						hits = timelessCredit(hits, id, amount, targetNode.name)
+						weight = weight + amount
 					end
 				elseif size == 6 or size == 8 then
 					for i = 1, size / 2 do
@@ -12448,17 +12476,22 @@ function timelessUtil.timelessScore(t, seed)
 						local addId = addition and addition.id or nil
 						local want = addId and desired[addId]
 						if want then
-							credit(addId, want.weight * (lut[i + size / 2] or 0), targetNode.name)
+							local amount = want.weight * (lut[i + size / 2] or 0)
+							hits = timelessCredit(hits, addId, amount, targetNode.name)
+							weight = weight + amount
 						end
 					end
 				end
 			elseif id and desired[id] then
-				credit(id, desired[id].weight, targetNode.name)
+				local amount = desired[id].weight
+				hits = timelessCredit(hits, id, amount, targetNode.name)
+				weight = weight + amount
 			end
 		end
 	end
 
 	if desired.totalStat then
+		if not hits then hits = {} end
 		local hit = hits.totalStat
 		if not hit then
 			hit = { weight = 0, targets = {} }
@@ -12476,19 +12509,30 @@ function timelessUtil.timelessScore(t, seed)
 	end
 
 	for _, min in ipairs(t.minimums) do
-		if (hits[min.id] and hits[min.id].weight or 0) < min.weight then return nil end
+		if (hits and hits[min.id] and hits[min.id].weight or 0) < min.weight then return nil end
 	end
-	if weight <= 0 or weight < t.totalMinWeight then return nil end
+	if not hits or weight <= 0 or weight < t.totalMinWeight then return nil end
 	return hits, weight
 end
 
 function timelessUtil.scan(t, budget)
+	local readFn = timelessUtil.rawReadLUT or data.readLUT
+	if not t.lutChecked then
+		t.lutChecked = true
+		if t.targets[1] and not pcall(readFn, t.seed, t.targets[1], t.jewelType) then
+			t.seed = t.seedMax + 1
+			return
+		end
+	end
 	local t0 = GetTime()
-	while t.seed <= t.seedMax and (not budget or GetTime() - t0 < budget) do
-		local hits, weight = timelessUtil.timelessScore(t, t.seed)
+	local n = 0
+	while t.seed <= t.seedMax do
+		if budget and n > 0 and n % 256 == 0 and GetTime() - t0 >= budget then break end
+		local hits, weight = timelessUtil.timelessScore(t, t.seed, readFn)
 		if hits then t.results[#t.results + 1] = { seed = t.seed, weight = weight, hits = hits } end
 		t.seed = t.seed + t.step
 		t.checked = t.checked + 1
+		n = n + 1
 	end
 end
 
@@ -14129,6 +14173,209 @@ function keystone.rules(k)
 	return rules
 end
 
+identityUtil.DEFENCES = { { "Armour", "armour" }, { "Evasion", "evasion" }, { "EnergyShield", "es" } }
+identityUtil.DEFENCE_WORDS = { armour = "armour", evasion = "evasion", es = "energy shield" }
+identityUtil.STAT_WORDS = { Str = "Strength", Dex = "Dexterity", Int = "Intelligence", Mana = "maximum mana" }
+
+function identityUtil.label(set)
+	local parts = {}
+	for _, d in ipairs(identityUtil.DEFENCES) do
+		if set[d[2]] then parts[#parts + 1] = d[2] end
+	end
+	return #parts > 0 and table.concat(parts, "/") or nil
+end
+
+function identityUtil.words(label)
+	local parts = {}
+	for part in label:gmatch("[^/]+") do parts[#parts + 1] = identityUtil.DEFENCE_WORDS[part] or part end
+	return table.concat(parts, " and ")
+end
+
+identityUtil.CUTS = { poe2 = { evade = 24, armour = 43 }, poe1 = { evade = 36, armour = 44 } }
+
+-- A fixed enemy at the character's level keeps the label the same whichever enemy the sidebar measures against.
+function identityUtil.layers(o)
+	local calcs = build.calcsTab.calcs
+	local level = math.max(1, math.min(build.characterLevel or 1, IS_POE2 and 82 or 83))
+	local hitChance = IS_POE2 and calcs.monsterHitChance or calcs.hitChance
+	local evasion, armour = tonumber(o.Evasion) or 0, tonumber(o.Armour) or 0
+	local hit = (data.monsterDamageTable[level] or 0) * 1.5 * (data.misc.normalEnemyDPSMult or 1)
+	return {
+		evade = evasion > 0 and 100 - hitChance(evasion, data.monsterAccuracyTable[level] or 0) or 0,
+		armour = armour > 0 and math.floor(calcs.armourReductionF(armour, hit) + 0.5) or 0,
+	}
+end
+
+function identityUtil.esWorn(k)
+	local pieces, es = 0, 0
+	for _, slotName in ipairs({ "Helmet", "Body Armour", "Gloves", "Boots", "Weapon 2" }) do
+		local slot = build.itemsTab.slots[slotName]
+		local item = slot and not k.disabledSlots[slotName] and slot.selItemId and build.itemsTab.items[slot.selItemId]
+		local a = item and item.base and item.base.armour
+		local function base(key) return a and tonumber(a[key] or a[key .. "BaseMax"]) or 0 end
+		if base("Armour") + base("Evasion") + base("EnergyShield") > 0 then
+			pieces = pieces + 1
+			if base("EnergyShield") > 0 then es = es + 1 end
+		end
+	end
+	return pieces > 0 and es * 2 >= pieces
+end
+
+-- Energy shield bases count as well as the total, since Eldritch Battery leaves energy shield gear at 0.
+function identityUtil.defence(k, o, layers)
+	local cut = identityUtil.CUTS[IS_POE2 and "poe2" or "poe1"]
+	local es, pool = tonumber(o.EnergyShield) or 0, (tonumber(o.Life) or 0) + (tonumber(o.EnergyShield) or 0)
+	local worn = identityUtil.esWorn(k)
+	return identityUtil.label({
+		armour = layers.armour >= cut.armour or nil,
+		evasion = layers.evade >= cut.evade or nil,
+		es = (es >= pool * 0.5 or (worn and (es >= pool * 0.25 or k.esToMana > 0))) or nil,
+	})
+end
+
+function identityUtil.region()
+	local c = build.spec and build.spec.curClass
+	if not c then return nil end
+	local attrs = { armour = c.base_str or 0, evasion = c.base_dex or 0, es = c.base_int or 0 }
+	local top = math.max(attrs.armour, attrs.evasion, attrs.es)
+	local set = {}
+	for key, v in pairs(attrs) do
+		if v == top then set[key] = true end
+	end
+	return identityUtil.label(set)
+end
+
+identityUtil.STAT_LINES = { { "Str", "%+d to Strength" }, { "Dex", "%+d to Dexterity" }, { "Int", "%+d to Intelligence" }, { "Mana", "%+d to maximum Mana" } }
+
+-- PoB measures each stat both ways; a one-sided move is a condition or threshold, not scaling.
+function identityUtil.stacking(o, minion)
+	local cache = identityUtil.stackCache
+	if cache and cache.gen == main.__reduxBuildGeneration and cache.rev == build.outputRevision then return cache.stacks end
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local function dps(x) return tonumber(minion and gearUtil.optMinionDps(x) or x.CombinedDPS) or 0 end
+	local before = dps(base)
+	local req = gemUtil.requirementSummary()
+	local stacks = {}
+	for _, s in ipairs(before > 0 and identityUtil.STAT_LINES or {}) do
+		local have = tonumber(o[s[1]]) or 0
+		if have > 0 then
+			local delta = math.max(10, math.floor(have * 0.1 + 0.5))
+			local function change(sign)
+				local node = { id = -90001, type = "Normal", name = "identity", dn = "identity", sd = { string.format(s[2], sign * delta) } }
+				build.spec.tree:ProcessStats(node)
+				return (dps(withoutFullDPS(calcFunc, { addNodes = { [node] = true } }, false, nil, true)) - before) / before * have / delta
+			end
+			local gain = change(1)
+			local value = gain >= 0.3 and math.min(gain, -change(-1)) or 0
+			if value >= 0.3 then
+				local r = req[s[1]:lower()]
+				stacks[#stacks + 1] = { stat = s[1], have = have, need = opt(r and tonumber(r.need)), damage = math.floor(value * 100 + 0.5) / 10 }
+			end
+		end
+	end
+	identityUtil.stackCache = { gen = main.__reduxBuildGeneration, rev = build.outputRevision, stacks = stacks }
+	return stacks
+end
+
+function identityUtil.element(out)
+	local hits, total = {}, 0
+	for _, t in ipairs({ "Physical", "Lightning", "Cold", "Fire", "Chaos" }) do
+		local v = 0
+		for _, pass in ipairs({ out.MainHand or out, out.OffHand or {} }) do
+			v = v + (tonumber(pass[t .. "HitAverage"]) or 0)
+		end
+		hits[t], total = v, total + v
+	end
+	if total <= 0 then return nil end
+	local best
+	for t, v in pairs(hits) do
+		if not best or v > hits[best] then best = t end
+	end
+	return hits[best] >= total * 0.6 and best or "Mixed"
+end
+
+function identityUtil.damage(o)
+	local env = build.calcsTab.mainEnv
+	local skill = env and env.player and env.player.mainSkill
+	local types = skill and skill.skillTypes or {}
+	local function has(name) return SkillType[name] ~= nil and types[SkillType[name]] == true end
+	local minion = has("Minion") or has("CreatesMinion")
+	local kind = minion and "minion" or has("Attack") and "attack" or has("Spell") and "spell" or "other"
+	local out = minion and o.Minion or o
+	local dps = tonumber(out.CombinedDPS) or tonumber(out.TotalDPS) or 0
+	local dot = tonumber(out.TotalDotDPS) or 0
+	return {
+		kind = kind,
+		overTime = has("DamageOverTime") or (dps > 0 and dot >= dps * 0.5),
+		element = opt(identityUtil.element(out)),
+		crit = (tonumber(out.CritChance) or 0) >= 40,
+	}
+end
+
+function identityUtil.read(k)
+	local o = build.calcsTab.mainOutput or {}
+	local life, es = tonumber(o.Life) or 0, tonumber(o.EnergyShield) or 0
+	local pool = (k.chaosImmune or es >= life * 1.5) and "es"
+		or k.manaFirst >= 40 and "mana"
+		or es >= life * 0.3 and "life+es"
+		or "life"
+	local lowLife = (tonumber(o.LifeReservedPercent) or 0) >= 100 - (tonumber(o.LowLifePercentage) or 35)
+	local layers = identityUtil.layers(o)
+	local defence = identityUtil.defence(k, o, layers)
+	local region = identityUtil.region()
+	local avoidance = array({})
+	if (tonumber(o.EffectiveBlockChance) or 0) >= 25 then avoidance[#avoidance + 1] = "block" end
+	if IS_POE2 and (tonumber(o.DeflectChance) or 0) >= 20 then avoidance[#avoidance + 1] = "deflect" end
+	if not IS_POE2 and (tonumber(o.SpellSuppressionChance) or 0) >= 50 then avoidance[#avoidance + 1] = "suppress" end
+	local damage = identityUtil.damage(o)
+	local stacks = identityUtil.stacking(o, damage.kind == "minion")
+
+	local tags = array({ "pool:" .. pool })
+	local function tag(t) tags[#tags + 1] = t end
+	if k.chaosImmune then tag("ci") end
+	if lowLife then tag("low-life") end
+	if k.manaFirst >= 20 then tag("mind-over-matter") end
+	if k.esToMana > 0 or k.esProtectsMana then tag("eldritch-battery") end
+	tag("defence:" .. (defence or "none"))
+	for _, a in ipairs(avoidance) do tag(a) end
+	for _, s in ipairs(stacks) do tag("stack:" .. s.stat:lower()) end
+	tag(damage.kind)
+	if damage.overTime then tag("dot") end
+	if damage.element ~= null then tag(damage.element:lower()) end
+	if damage.crit then tag("crit") end
+
+	local rules = array({})
+	for _, s in ipairs(stacks) do
+		local word = identityUtil.STAT_WORDS[s.stat]
+		rules[#rules + 1] = string.format("The build scales from %s: in PoB, 10%% more %s gives about %.1f%% more damage. Count %s%s as a gain when judging gear and passives.", word, word, s.damage, word, s.need ~= null and " past the requirement" or "")
+	end
+	if pool == "es" and not k.chaosImmune then
+		rules[#rules + 1] = "Energy shield is the main pool (more energy shield than life): judge defensive changes by energy shield before life."
+	end
+	if lowLife then
+		rules[#rules + 1] = string.format("The build runs on low life (%d%% of life reserved): \"while on Low Life\" lines apply and \"while on Full Life\" lines never do.", math.floor((tonumber(o.LifeReservedPercent) or 0) + 0.5))
+	end
+	if defence then
+		rules[#rules + 1] = string.format("The build defends with %s: keep bases of that family when replacing a piece unless the user asks to change defences.", identityUtil.words(defence))
+	end
+
+	return {
+		pool = pool,
+		lowLife = lowLife,
+		manaFirst = k.manaFirst,
+		esToMana = k.esToMana,
+		defence = opt(defence),
+		evadeChance = layers.evade,
+		armourReduction = layers.armour,
+		region = opt(region),
+		avoidance = avoidance,
+		stacks = array(stacks),
+		damage = damage,
+		tags = tags,
+		rules = rules,
+	}
+end
+
 -- Log-ratio gains against the starting build, minus the cost of breaking a
 -- constraint. Log ratios keep DPS in the hundreds of thousands and life in
 -- the thousands on one scale; the penalties are sized so ten missing points
@@ -14487,7 +14734,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local useFullDPS = cfg.dpsStat == "FullDPS"
 	local function evalRaw(arg)
 		if useFullDPS then return calcFunc(arg, true) end
-		return withoutFullDPS(calcFunc, arg)
+		return withoutFullDPS(calcFunc, arg, false)
 	end
 	local function evaluate()
 		item.sockets = copyTable(baseSockets)
@@ -15197,8 +15444,9 @@ function gemUtil.runSkillOpt(p)
 						local curId = curGem.gemData and curGem.gemData.id or nil
 						local curIsLineage = IS_POE2 and curGem.gemData and curGem.gemData.grantedEffect and curGem.gemData.grantedEffect.isLineage == true
 						if curIsLineage and curId then globalLineage[curId] = math.max(0, (globalLineage[curId] or 1) - 1) end
-						local fastOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = cfg.metric ~= "TotalEHP", fullDPSOnly = useFullDPS }
-						local fullOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = false, fullDPSOnly = useFullDPS }
+						local needBudget = cfg.respectAttributes or cfg.keepSustainable or cfg.maxCostIncreasePct ~= nil
+						local fastOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = cfg.metric ~= "TotalEHP", fullDPSOnly = useFullDPS and not needBudget }
+						local fullOpts = { nodeAlloc = true, requirementsItems = true, requirementsGems = true, skipEHP = false, fullDPSOnly = false }
 						local calcFunc = build.calcsTab:GetMiscCalculator(build)
 						local function evalOnce(opts)
 							local cok, cout
@@ -15491,15 +15739,17 @@ function jewelUtil.pickNames(item, picks)
 	return names
 end
 
-function jewelUtil.dbJewelItem(dbItem, range)
-	local item = new("Item"):Item(dbItem:BuildRaw())
-	-- Every line, not rangeLineList: that holds only the lines active under
-	-- the default variant, and the scorer switches variants afterwards.
+function jewelUtil.rawJewelItem(raw, range)
+	local item = new("Item"):Item(raw)
 	if range then
 		for _, ml in ipairs(item.explicitModLines or {}) do ml.range = range end
 	end
 	item:BuildAndParseRaw()
 	return item
+end
+
+function jewelUtil.dbJewelItem(dbItem, range)
+	return jewelUtil.rawJewelItem(dbItem:BuildRaw(), range)
 end
 
 function jewelUtil.activeJewelSockets()
@@ -15688,7 +15938,7 @@ end
 function jewelUtil.round3(x) return math.floor(x * 1000 + 0.5) / 1000 end
 
 function jewelUtil.jewelHeadline(calcFunc, slotName, item)
-	return gearUtil.optHeadline(withoutFullDPS(calcFunc, { repSlotName = slotName, repItem = item }))
+	return gearUtil.optHeadline(withoutFullDPS(calcFunc, { repSlotName = slotName, repItem = item }, false))
 end
 
 -- Step 1: what to score. Keeps the run's state for jewel_finish.
@@ -15781,8 +16031,9 @@ M.jewel_plan = function(p)
 			local ruleMaker = jewelUtil.JEWEL_PICK_RULES[item.title or ""]
 			run.items[cand.name] = { item = item, radius = radius, rules = ruleMaker and ruleMaker() or nil, variantIdx = variantIdx }
 			local slots = radius and run.sockets or { run.sockets[1] }
+			local raw = cand.dbItem:BuildRaw()
 			for _, sk in ipairs(slots) do
-				local job = { name = cand.name, slot = sk.slot.slotName, range = range, idx = null }
+				local job = { name = cand.name, slot = sk.slot.slotName, range = range, raw = raw, idx = null }
 				if #variantIdx > 0 then
 					job.idx = array({})
 					for i, v in ipairs(variantIdx) do job.idx[i] = v end
@@ -15799,11 +16050,16 @@ end
 -- Step 2: score one job's variants, singly. Any engine holding the build.
 M.score_jewel_variants = function(chunk)
 	ensureBuild()
-	itemUtil.ensureItemDb()
 	if not chunk or not chunk.name or not chunk.slot then error("params.name and params.slot are required", 0) end
-	local dbItem = main.uniqueDB.list[chunk.name]
-	if not dbItem then error("unknown unique " .. tostring(chunk.name), 0) end
-	local item = jewelUtil.dbJewelItem(dbItem, tonumber(chunk.range))
+	local item
+	if type(chunk.raw) == "string" and chunk.raw ~= "" then
+		item = jewelUtil.rawJewelItem(chunk.raw, tonumber(chunk.range))
+	else
+		itemUtil.ensureItemDb()
+		local dbItem = main.uniqueDB.list[chunk.name]
+		if not dbItem then error("unknown unique " .. tostring(chunk.name), 0) end
+		item = jewelUtil.dbJewelItem(dbItem, tonumber(chunk.range))
+	end
 	local calcFunc = build.calcsTab:GetMiscCalculator()
 	local results = array({})
 	local idx = chunk.idx
@@ -15822,6 +16078,10 @@ end
 -- Step 3: rank, fill partner picks, try stacks. Main engine only.
 M.jewel_finish = function(p)
 	ensureBuild()
+	if p and p.abort then
+		jewelUtil.jewelRun = nil
+		return { aborted = true }
+	end
 	local run = jewelUtil.jewelRun
 	if not run then error("call jewel_plan first", 0) end
 	jewelUtil.jewelRun = nil
@@ -15833,7 +16093,7 @@ M.jewel_finish = function(p)
 		}
 	end
 	local calcFunc = build.calcsTab:GetMiscCalculator()
-	local base = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}))
+	local base = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}, false))
 	local w, cfg = run.w, run.cfg
 	local baseScore = gearUtil.optScore(base, base, w, cfg)
 	local function scoreOf(out) return gearUtil.optScore(out, base, w, cfg) - baseScore end
@@ -16196,7 +16456,7 @@ M.suggest_cluster_jewels = function(p)
 		return { summary = "No empty cluster jewel socket is allocated or reachable on this tree.", suggestions = array({}), sockets = array({}), evaluations = 0, ms = 0 }
 	end
 	local calcFunc = build.calcsTab:GetMiscCalculator()
-	local base = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}))
+	local base = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}, false))
 	local baseScore = gearUtil.optScore(base, base, w, cfg)
 	local evals = 0
 	local function scoreOf(out)
@@ -16212,7 +16472,7 @@ M.suggest_cluster_jewels = function(p)
 	end
 	table.sort(notables, function(a, b) return a.name < b.name end)
 	local function singleScore(n)
-		if single[n.name] == nil then single[n.name] = scoreOf(gearUtil.optHeadline(withoutFullDPS(calcFunc, { addNodes = { [n.node] = true } }))) end
+		if single[n.name] == nil then single[n.name] = scoreOf(gearUtil.optHeadline(withoutFullDPS(calcFunc, { addNodes = { [n.node] = true } }, false))) end
 		return single[n.name]
 	end
 
@@ -16266,7 +16526,7 @@ M.suggest_cluster_jewels = function(p)
 		for _, n in ipairs(c.chosen) do names[#names + 1] = n.name end
 		local raw = M._cluster.raw(c.def, c.skill, names)
 		local ok, res = pcall(M._cluster.trial, c.socket.id, raw, names, function(added)
-			local out = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}))
+			local out = gearUtil.optHeadline(withoutFullDPS(calcFunc, {}, false))
 			return { out = out, score = scoreOf(out), nodes = added }
 		end)
 		if not ok then
@@ -16388,9 +16648,10 @@ M.list_checkpoints = function()
 	return { checkpoints = out }
 end
 
-M.build_summary = function()
+M.build_summary = function(p)
 	ensureBuild()
 	local o = build.calcsTab.mainOutput or {}
+	local keys = keystone.profile()
 	local spec = build.spec
 	local used, ascUsed, _, socketCount, ws1, ws2 = countAllocNodes(spec)
 	local level = build.characterLevel or 1
@@ -16531,7 +16792,8 @@ M.build_summary = function()
 		-- A minion skill's damage is the minions', not the player's.
 		minionDPS = o.Minion and opt(o.Minion.CombinedDPS or o.Minion.TotalDPS) or null,
 		keystones = keystone.names(),
-		keystoneRules = keystone.rules(keystone.profile()),
+		keystoneRules = keystone.rules(keys),
+		identity = p and p.identity and identityUtil.read(keys) or null,
 	}
 	if IS_POE2 then
 		-- Charm slots come from the belt. PoB's EmptyCharms counts charms not

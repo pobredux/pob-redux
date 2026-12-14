@@ -11,7 +11,7 @@ pkgdesc="Path of Building for Path of Exile 1 and 2, rebuilt"
 arch=('x86_64' 'aarch64')
 url="https://pobredux.com"
 license=('MIT')
-depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'glib2' 'cairo' 'gdk-pixbuf2' 'dbus' 'gcc-libs' 'glibc' 'hicolor-icon-theme')
+depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'glib2' 'cairo' 'gdk-pixbuf2' 'dbus' 'gcc-libs' 'glibc' 'hicolor-icon-theme' 'alsa-lib' 'librsvg' 'glib-networking' 'xdg-utils')
 optdepends=('gnome-keyring: store assistant API keys'
             'kwallet: store assistant API keys')
 provides=("$_pkgname")

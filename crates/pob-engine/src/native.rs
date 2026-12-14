@@ -119,28 +119,39 @@ pub fn build_table(lua: &Lua, epoch: Instant) -> LuaResult<Table> {
         })?,
     )?;
 
-    // Blocking GET for the lcurl.safe shim (PoB's trade-stats download). Runs
-    // on the engine thread; callers are one-shot cache fills.
     t.set(
         "http_get",
         lua.create_function(|lua, (url, ua): (String, Option<String>)| {
+            use std::io::Read;
+            static CLIENT: std::sync::OnceLock<reqwest::blocking::Client> = std::sync::OnceLock::new();
             crate::install_tls_provider();
-            let client = match reqwest::blocking::Client::builder()
-                .user_agent(ua.unwrap_or_else(|| "Path of Building".into()))
-                .timeout(std::time::Duration::from_secs(30))
-                .build()
-            {
-                Ok(c) => c,
-                Err(e) => return Ok((Value::Nil, Some(e.to_string()))),
+            let client = match CLIENT.get() {
+                Some(c) => c,
+                None => {
+                    let built = match reqwest::blocking::Client::builder()
+                        .connect_timeout(std::time::Duration::from_secs(5))
+                        .timeout(std::time::Duration::from_secs(15))
+                        .build()
+                    {
+                        Ok(c) => c,
+                        Err(e) => return Ok((Value::Nil, Some(e.to_string()))),
+                    };
+                    let _ = CLIENT.set(built);
+                    CLIENT.get().unwrap()
+                }
             };
-            match client.get(&url).send() {
+            let ua = ua.unwrap_or_else(|| "Path of Building".into());
+            match client.get(&url).header(reqwest::header::USER_AGENT, ua).send() {
                 Ok(resp) => {
                     let status = resp.status();
                     if !status.is_success() {
                         return Ok((Value::Nil, Some(format!("HTTP {status}"))));
                     }
-                    match resp.bytes() {
-                        Ok(b) => Ok((Value::String(lua.create_string(&b)?), None)),
+                    const MAX_BYTES: u64 = 16 * 1024 * 1024;
+                    let mut buf = Vec::new();
+                    match resp.take(MAX_BYTES + 1).read_to_end(&mut buf) {
+                        Ok(_) if buf.len() as u64 > MAX_BYTES => Ok((Value::Nil, Some("response too large".into()))),
+                        Ok(_) => Ok((Value::String(lua.create_string(&buf)?), None)),
                         Err(e) => Ok((Value::Nil, Some(e.to_string()))),
                     }
                 }
@@ -176,6 +187,8 @@ pub fn build_table(lua: &Lua, epoch: Instant) -> LuaResult<Table> {
             let want_dirs = dirs.unwrap_or(false);
             let spec = spec.replace('\\', "/");
             let (dir, pat) = match spec.rfind('/') {
+                Some(0) => ("/", &spec[1..]),
+                Some(i) if spec[..i].ends_with(':') => (&spec[..=i], &spec[i + 1..]),
                 Some(i) => (&spec[..i], &spec[i + 1..]),
                 None => (".", spec.as_str()),
             };

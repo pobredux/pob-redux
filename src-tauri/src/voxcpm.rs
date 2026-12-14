@@ -190,7 +190,43 @@ pub fn voxcpm_cancel(state: State<'_, VoxState>) {
     }
 }
 
+#[cfg(target_os = "linux")]
+fn linux_runtime_check() -> Result<(), String> {
+    let exe_in_nix = std::env::current_exe().ok().is_some_and(|p| p.starts_with("/nix/store"));
+    let loader = if cfg!(target_arch = "aarch64") {
+        "/lib/ld-linux-aarch64.so.1"
+    } else {
+        "/lib64/ld-linux-x86-64.so.2"
+    };
+    if exe_in_nix || !Path::new(loader).exists() {
+        return Err("VoxCPM2 downloads a prebuilt glibc llama-server binary that cannot run on NixOS without nix-ld. Enable programs.nix-ld or use Piper TTS instead.".into());
+    }
+    let has_vulkan = [
+        "/usr/lib/libvulkan.so.1",
+        "/usr/lib64/libvulkan.so.1",
+        "/usr/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "/usr/lib/aarch64-linux-gnu/libvulkan.so.1",
+        "/lib/x86_64-linux-gnu/libvulkan.so.1",
+        "/lib/aarch64-linux-gnu/libvulkan.so.1",
+    ]
+    .iter()
+    .any(|p| Path::new(p).exists())
+        || std::env::var("LD_LIBRARY_PATH")
+            .ok()
+            .is_some_and(|paths| paths.split(':').any(|d| Path::new(d).join("libvulkan.so.1").exists()));
+    if !has_vulkan {
+        return Err("VoxCPM2 requires the Vulkan loader (libvulkan.so.1). Install vulkan-loader / libvulkan1 before downloading the 3.6 GB model.".into());
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "linux"))]
+fn linux_runtime_check() -> Result<(), String> {
+    Ok(())
+}
+
 async fn install(dir: &Path, mut progress: impl FnMut(u64, u64)) -> Result<(), String> {
+    linux_runtime_check()?;
     let server = server_asset().ok_or("llama.cpp publishes no server build for this system.")?;
     let dir = dir.to_path_buf();
     let client = tts::client()?;
@@ -380,8 +416,9 @@ pub async fn voxcpm_speak(app: AppHandle, state: State<'_, VoxState>, text: Stri
 
 pub fn shutdown(app: &AppHandle) {
     if let Ok(mut guard) = app.state::<VoxState>().server.try_lock() {
-        if let Some(running) = guard.as_mut() {
+        if let Some(mut running) = guard.take() {
             let _ = running.child.start_kill();
+            drop(running);
         }
     }
 }

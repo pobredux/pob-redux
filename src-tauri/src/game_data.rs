@@ -44,19 +44,26 @@ pub fn dir(app: &AppHandle, game: Game) -> Option<PathBuf> {
 
 /// Downloads the game's missing data files, then makes the engine read them again.
 pub async fn ensure(app: &AppHandle, game: Game, pob_root: &Path) {
-    if matches!(statuses().lock().unwrap().get(game.id()).map(|s| s.state), Some("checking" | "downloading")) {
-        return;
+    let checking = Status::new(game, "checking");
+    {
+        let mut map = statuses().lock().unwrap();
+        if matches!(map.get(game.id()).map(|s| s.state), Some("checking" | "downloading")) {
+            return;
+        }
+        map.insert(game.id(), checking.clone());
     }
-    publish(app, Status::new(game, "checking"));
+    let _ = app.emit("game-data", checking);
     let status = download(app, game, pob_root).await;
     if let Some(e) = &status.error {
         log::warn!("game data for {}: {e}", game.id());
     }
     let state = app.state::<AppState>();
-    if status.state == "ready" && status.total > 0 && state.game() == game {
-        let (engine, pool) = (state.engine(), state.pool());
+    let (active_game, engine, pool, _) = state.runtime();
+    if status.state == "ready" && status.total > 0 && active_game == game {
         let reloaded = tauri::async_runtime::spawn_blocking(move || {
-            pool.release();
+            if pool.release() > 0 {
+                crate::request_heap_reclaim();
+            }
             engine.call("reload_timeless_data", serde_json::json!({}))
         })
         .await;

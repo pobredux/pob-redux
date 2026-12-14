@@ -213,17 +213,42 @@ fn option_id(options: &[Value], kinds: [&str; 2], fallback: &str) -> Value {
     kinds.iter().find_map(|k| options.iter().find(|o| o["kind"] == *k)).map(|o| o["optionId"].clone()).unwrap_or_else(|| json!(fallback))
 }
 
-/// Only our own tools run; anything else the agent wants permission for is refused.
+fn is_allowed_mcp_call(call: &Value, allowed: &[String]) -> bool {
+    let is_mcp = call["_meta"]["is_mcp_tool_call"] == true;
+    let kind = call["kind"].as_str().unwrap_or("");
+    if !is_mcp && matches!(kind, "execute" | "edit" | "delete" | "read" | "write" | "move" | "fetch" | "search") {
+        return false;
+    }
+    let name = call["name"].as_str().unwrap_or("");
+    let title = call["title"].as_str().unwrap_or("");
+    let server = call["rawInput"]["server"].as_str().unwrap_or("").to_ascii_lowercase();
+    let title_lower = title.to_ascii_lowercase();
+    let from_server = server == SERVER
+        || name.starts_with(&format!("mcp__{SERVER}__"))
+        || title_lower.contains(&format!("({SERVER} "))
+        || title_lower.contains(&format!("({SERVER})"));
+    allowed.iter().any(|t| {
+        if name == format!("mcp__{SERVER}__{t}") {
+            return true;
+        }
+        if (is_mcp || from_server) && (name == t || name.ends_with(&format!("__{t}"))) {
+            return true;
+        }
+        if name.is_empty() && (is_mcp || from_server) {
+            if let Some(rest) = title.strip_prefix(t.as_str()) {
+                return rest.is_empty() || rest.starts_with(' ') || rest.starts_with('(');
+            }
+        }
+        false
+    })
+}
+
 fn handler(allowed: Vec<String>) -> Handler {
     Box::new(move |method, params| {
         let method = method.trim_start_matches('_');
         match method {
             "session/request_permission" => {
-                let call = &params["toolCall"];
-                let text = format!("{} {} {}", call["name"], call["title"], call["rawInput"]["server"]).to_ascii_lowercase();
-                let name = call["name"].as_str().or(call["title"].as_str()).unwrap_or("");
-                let mcp_marked = call["_meta"]["is_mcp_tool_call"] == true && allowed.iter().any(|t| text.contains(t.as_str()));
-                let ours = mcp_marked || text.contains(SERVER) || allowed.iter().any(|t| name == t || name.ends_with(&format!("__{t}")));
+                let ours = is_allowed_mcp_call(&params["toolCall"], &allowed);
                 let options = params["options"].as_array().cloned().unwrap_or_default();
                 let id = if ours {
                     option_id(&options, ["allow_once", "allow_always"], "allow-once")
@@ -606,6 +631,9 @@ mod tests {
         assert_eq!(pick(json!({ "title": "get_stats (pobredux MCP Server)" }), &options), "a");
         assert_eq!(pick(json!({ "name": "mcp__pobredux__get_stats" }), &options), "a");
         assert_eq!(pick(json!({ "title": "rm -rf /", "kind": "execute" }), &options), "r");
+        assert_eq!(pick(json!({ "title": "Run shell: rm -rf ~/dev.pobredux.desktop", "kind": "execute" }), &options), "r");
+        assert_eq!(pick(json!({ "title": "Write file pobredux.txt" }), &options), "r");
+        assert_eq!(pick(json!({ "title": "Write /tmp/pobredux/get_stats.txt", "kind": "edit" }), &options), "r");
         assert_eq!(pick(json!({ "title": "Write file" }), &json!([])), "reject-once");
         assert_eq!(h("fs/read_text_file", &json!({}))["error"]["code"], -32601);
         assert_eq!(h("_x.ai/ask_user_question", &json!({}))["result"]["outcome"], "cancelled");

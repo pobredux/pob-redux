@@ -90,6 +90,10 @@ jobs:
           sed -i "s/^pkgver=.*/pkgver=$VER/; s/^pkgrel=.*/pkgrel=$rel/" PKGBUILD
           sudo -u builder updpkgsums
           sudo -u builder env PKGEXT=.pkg.tar makepkg -f --nodeps --noconfirm
+          bin="/home/builder/pkg/pkg/pob-redux-bin/usr/bin/pob-redux"
+          if [ -f "$bin" ]; then
+            readelf -d "$bin" | grep NEEDED
+          fi
           sudo -u builder makepkg --printsrcinfo > .SRCINFO
 
           cd "$GITHUB_WORKSPACE/aur"

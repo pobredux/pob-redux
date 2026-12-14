@@ -131,7 +131,9 @@ impl Drop for PendingFile {
 }
 
 pub(crate) async fn download(client: &reqwest::Client, url: &str, path: &Path, bytes: u64, sha256: &str, mut progress: impl FnMut(u64)) -> Result<(), String> {
-    let part = PendingFile(path.with_extension("part"));
+    static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let part = PendingFile(path.with_extension(format!("part-{}-{}", std::process::id(), SEQ.fetch_add(1, Ordering::Relaxed))));
+    let _ = std::fs::remove_file(path.with_extension("part"));
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
@@ -167,6 +169,8 @@ pub(crate) fn client() -> Result<reqwest::Client, String> {
 
 #[tauri::command]
 pub async fn tts_install(app: AppHandle, state: State<'_, TtsState>, on_progress: Channel<Progress>) -> Result<(), String> {
+    static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = LOCK.lock().await;
     let dir = model_dir(&app)?;
     let client = client()?;
     let total: u64 = MODEL_FILES.iter().map(|f| f.bytes).sum();
@@ -192,6 +196,8 @@ pub async fn tts_install(app: AppHandle, state: State<'_, TtsState>, on_progress
 
 #[tauri::command]
 pub async fn tts_voice_install(app: AppHandle, state: State<'_, TtsState>, voice: String) -> Result<(), String> {
+    static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = LOCK.lock().await;
     let v = VOICES.iter().find(|v| v.id == voice).ok_or_else(|| format!("Unknown voice: {voice}"))?;
     let path = voice_path(&model_dir(&app)?, v);
     if !has(&path, VOICE_BYTES) {
@@ -202,15 +208,19 @@ pub async fn tts_voice_install(app: AppHandle, state: State<'_, TtsState>, voice
 }
 
 #[tauri::command]
-pub fn tts_remove(app: AppHandle, state: State<'_, TtsState>) -> Result<(), String> {
+pub async fn tts_remove(app: AppHandle) -> Result<(), String> {
     CURRENT.fetch_add(1, Ordering::SeqCst);
-    *state.synth.lock().unwrap() = None;
-    let dir = model_dir(&app)?;
-    match std::fs::remove_dir_all(&dir) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(format!("{}: {e}", dir.display())),
-    }
+    tauri::async_runtime::spawn_blocking(move || {
+        *app.state::<TtsState>().synth.lock().unwrap() = None;
+        let dir = model_dir(&app)?;
+        match std::fs::remove_dir_all(&dir) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(format!("{}: {e}", dir.display())),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn synth(app: &AppHandle) -> Result<Arc<Synth>, String> {
@@ -328,7 +338,9 @@ pub async fn tts_speak(app: AppHandle, text: String, voice: String, speed: Optio
     let result = tauri::async_runtime::spawn_blocking(move || speak(&app, &text, &voice, speed, id)).await.map_err(|e| e.to_string());
     if CURRENT.load(Ordering::SeqCst) == id {
         tokio::time::sleep(Duration::from_millis(300)).await;
-        SPEAKING.store(false, Ordering::SeqCst);
+        if CURRENT.load(Ordering::SeqCst) == id {
+            SPEAKING.store(false, Ordering::SeqCst);
+        }
     }
     result?
 }
@@ -484,7 +496,24 @@ fn speak_server(text: &str, server: &SpeechServer, speed: f32, id: u64) -> Resul
         return Err("Enter the speech server address, starting with http:// or https://.".into());
     }
     let reference = match server.reference.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
-        Some(path) => Some(base64::engine::general_purpose::STANDARD.encode(std::fs::read(path).map_err(|e| format!("{path}: {e}"))?)),
+        Some(path) => {
+            let p = Path::new(path);
+            if !p.extension().is_some_and(|e| e.eq_ignore_ascii_case("wav")) {
+                return Err("The voice reference must be a .wav file.".into());
+            }
+            let meta = std::fs::symlink_metadata(p).map_err(|e| format!("{path}: {e}"))?;
+            if meta.file_type().is_symlink() || !meta.is_file() {
+                return Err(format!("{path}: not a regular .wav file"));
+            }
+            if meta.len() > 25 * 1024 * 1024 {
+                return Err("The voice reference file is larger than 25 MB.".into());
+            }
+            let bytes = std::fs::read(p).map_err(|e| format!("{path}: {e}"))?;
+            if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
+                return Err(format!("{path}: not a valid WAV file"));
+            }
+            Some(base64::engine::general_purpose::STANDARD.encode(bytes))
+        }
         None => None,
     };
     let reference_text = server.reference_text.as_deref().map(str::trim).filter(|t| !t.is_empty());
@@ -565,7 +594,9 @@ pub(crate) async fn speak_with(text: String, server: SpeechServer, speed: f32) -
     let result = tauri::async_runtime::spawn_blocking(move || speak_server(&text, &server, speed, id)).await.map_err(|e| e.to_string());
     if CURRENT.load(Ordering::SeqCst) == id {
         tokio::time::sleep(Duration::from_millis(300)).await;
-        SPEAKING.store(false, Ordering::SeqCst);
+        if CURRENT.load(Ordering::SeqCst) == id {
+            SPEAKING.store(false, Ordering::SeqCst);
+        }
     }
     result?
 }
@@ -625,13 +656,25 @@ mod tests {
                     _ = &mut future => panic!("download should be waiting for the body"),
                     n = received.recv() => assert_eq!(n, Some(7)),
                 }
-                assert!(path.with_extension("part").exists());
+                let has_part = || {
+                    std::fs::read_dir(&root)
+                        .into_iter()
+                        .flatten()
+                        .flatten()
+                        .any(|e| e.file_name().to_string_lossy().contains(".part"))
+                };
+                assert!(has_part());
                 if !cancel {
                     assert!(future.as_mut().await.unwrap_err().contains("download stopped"));
                 }
             }
             server.abort();
-            assert!(!root.join("model.part").exists());
+            let leftover = std::fs::read_dir(&root)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().contains(".part"));
+            assert!(!leftover);
             assert!(!root.join("model.gguf").exists());
             std::fs::remove_dir_all(root).unwrap();
         }

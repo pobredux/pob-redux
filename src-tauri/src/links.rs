@@ -55,24 +55,47 @@ pub fn from_args() -> Option<Link> {
     std::env::args().skip(1).find_map(|a| parse(&a))
 }
 
+static OWNED: std::sync::Mutex<Option<(u16, String)>> = std::sync::Mutex::new(None);
+
 fn handoff_file() -> PathBuf {
-    std::env::temp_dir().join("pob-redux-links.json")
+    #[cfg(unix)]
+    {
+        if let Some(dir) = std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from).filter(|p| p.is_absolute()) {
+            return dir.join("pob-redux-links.json");
+        }
+        let uid = unsafe { libc::geteuid() };
+        return std::env::temp_dir().join(format!("pob-redux-links-{uid}.json"));
+    }
+    #[cfg(not(unix))]
+    {
+        std::env::temp_dir().join("pob-redux-links.json")
+    }
+}
+
+fn read_handoff() -> Option<(u16, String)> {
+    let text = std::fs::read_to_string(handoff_file()).ok()?;
+    let info = serde_json::from_str::<serde_json::Value>(&text).ok()?;
+    let port = info.get("port").and_then(|v| v.as_u64())? as u16;
+    let token = info.get("token").and_then(|v| v.as_str())?.to_string();
+    Some((port, token))
 }
 
 pub fn instance_running() -> bool {
-    let Ok(text) = std::fs::read_to_string(handoff_file()) else { return false };
-    let Ok(info) = serde_json::from_str::<serde_json::Value>(&text) else { return false };
-    let Some(port) = info.get("port").and_then(|v| v.as_u64()) else { return false };
-    TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port as u16)), Duration::from_millis(300)).is_ok()
+    let Some((port, token)) = read_handoff() else { return false };
+    let Ok(mut stream) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(300)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
+    if writeln!(stream, "{token}\nping").is_err() {
+        return false;
+    }
+    let mut reply = String::new();
+    BufReader::new(stream).read_line(&mut reply).is_ok() && reply.trim() == "ok"
 }
 
 pub fn hand_off(raw: &str) -> bool {
-    let Ok(text) = std::fs::read_to_string(handoff_file()) else { return false };
-    let Ok(info) = serde_json::from_str::<serde_json::Value>(&text) else { return false };
-    let (Some(port), Some(token)) = (info.get("port").and_then(|v| v.as_u64()), info.get("token").and_then(|v| v.as_str())) else {
-        return false;
-    };
-    let addr = SocketAddr::from(([127, 0, 0, 1], port as u16));
+    let Some((port, token)) = read_handoff() else { return false };
+    let addr = SocketAddr::from(([127, 0, 0, 1], port));
     let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { return false };
     let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
     if writeln!(stream, "{token}\n{}", raw.trim()).is_err() {
@@ -80,6 +103,32 @@ pub fn hand_off(raw: &str) -> bool {
     }
     let mut reply = String::new();
     BufReader::new(stream).read_line(&mut reply).is_ok() && reply.trim() == "ok"
+}
+
+pub fn cleanup() {
+    let Some((port, token)) = OWNED.lock().unwrap().take() else { return };
+    if read_handoff().as_ref() == Some(&(port, token)) {
+        let _ = std::fs::remove_file(handoff_file());
+    }
+}
+
+fn write_handoff(path: &PathBuf, content: &[u8]) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        let _ = std::fs::remove_file(path);
+        let mut f = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(path)?;
+        f.write_all(content)
+    }
+    #[cfg(not(unix))]
+    {
+        std::fs::write(path, content)
+    }
 }
 
 /// The token in the hand-off file keeps other local programs from injecting links.
@@ -92,14 +141,11 @@ pub fn listen(deliver: impl Fn(Link) + Send + 'static) {
     }
     let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
     let path = handoff_file();
-    if std::fs::write(&path, serde_json::json!({ "port": port, "token": token }).to_string()).is_err() {
+    let payload = serde_json::json!({ "port": port, "token": token }).to_string();
+    if write_handoff(&path, payload.as_bytes()).is_err() {
         return;
     }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
-    }
+    *OWNED.lock().unwrap() = Some((port, token.clone()));
     std::thread::spawn(move || {
         for mut stream in listener.incoming().flatten() {
             let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
@@ -111,6 +157,10 @@ pub fn listen(deliver: impl Fn(Link) + Send + 'static) {
                 }
             }
             if given.trim() != token {
+                continue;
+            }
+            if raw.trim() == "ping" {
+                let _ = stream.write_all(b"ok\n");
                 continue;
             }
             let Some(link) = parse(&raw) else { continue };

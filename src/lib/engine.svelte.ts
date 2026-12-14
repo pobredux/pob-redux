@@ -1447,6 +1447,23 @@ export interface BuildSummary {
   totalDPS: number;
   keystones: string[];
   keystoneRules: string[];
+  identity: BuildIdentity | null;
+}
+
+export interface BuildIdentity {
+  pool: "life" | "es" | "life+es" | "mana";
+  lowLife: boolean;
+  manaFirst: number;
+  esToMana: number;
+  defence: string | null;
+  evadeChance: number;
+  armourReduction: number;
+  region: string | null;
+  avoidance: ("block" | "deflect" | "suppress")[];
+  stacks: { stat: "Str" | "Dex" | "Int" | "Mana"; have: number; need: number | null; damage: number }[];
+  damage: { kind: "attack" | "spell" | "minion" | "other"; overTime: boolean; element: string | null; crit: boolean };
+  tags: string[];
+  rules: string[];
 }
 
 export interface SanityFinding {
@@ -2794,7 +2811,7 @@ export const engine = {
   setNotes: (text: string) => call<{ ok: boolean }>("set_notes", { text }),
   takeClipboard: () => call<{ text: string | null }>("take_clipboard"),
   // Deterministic build tools (no assistant needed)
-  buildSummary: () => call<BuildSummary>("build_summary"),
+  buildSummary: (p?: { identity?: boolean }) => call<BuildSummary>("build_summary", p),
   sanityCheck: () => call<SanityCheck>("sanity_check"),
   ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
   restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),

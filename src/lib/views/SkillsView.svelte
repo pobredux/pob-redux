@@ -46,7 +46,8 @@
   let labelDraft = $state("");
 
   let pickerQuery = $state("");
-  let pickerRows = $state<GemSearchRow[]>([]);
+  let pickerRows = $state.raw<GemSearchRow[]>([]);
+  let pickerLimit = $state(120);
   let pickerBase = $state<number | null>(null);
   let pickerOpen = $state(false);
   let pickerDps = $state(false);
@@ -54,6 +55,8 @@
   let pickerBusy = false;
   let pickerRetry = $state(0);
   let pickerStamp = 0;
+  let pickerTimer = 0;
+  let dpsFilledKey = "";
 
   // per-build gem defaults (persisted by PoB in the build file)
   let options = $state<SkillsOptions | null>(null);
@@ -73,10 +76,16 @@
   const SUPPORT_LABELS = $derived<Record<string, string>>({ ALL: m.skills_support_all(), LINEAGE: m.skills_support_lineage(), NORMAL: m.skills_support_normal(), EXCEPTIONAL: m.skills_support_exceptional() });
   $effect(() => {
     build.rev;
+    let live = true;
     engine
       .getSkillsOptions()
-      .then((o) => (options = o))
+      .then((o) => {
+        if (live) options = o;
+      })
       .catch(() => {});
+    return () => {
+      live = false;
+    };
   });
   function setOptions(patch: Partial<SkillsOptions>) {
     engine
@@ -128,11 +137,19 @@
     return () => (live = false);
   });
 
-  // gem tooltip (PoB's GemTooltip lines)
   type TipAnchor = { left: number; right: number; top: number; bottom: number };
   let tip = $state<{ tt: Tooltip; x: number; y: number; width?: number; anchor?: TipAnchor } | null>(null);
   let tipTimer = 0;
+  let tipSeq = 0;
   const tipCache = new Map<string, Tooltip>();
+
+  $effect(() => {
+    return () => {
+      clearTimeout(tipTimer);
+      clearTimeout(pickerTimer);
+      tipSeq++;
+    };
+  });
 
   $effect(() => {
     if (sel) labelDraft = sel.label ?? "";
@@ -145,41 +162,47 @@
     const dps = pickerDps;
     const validOnly = ui.gemValidOnly;
     const loc = gameLocale.active;
-    build.rev;
+    const rev = build.rev;
     pickerRetry;
     options?.showSupportGemTypes;
     options?.showLegacyGems;
     options?.sortGemsByDPSField;
     untrack(() => {
       if (!open || g == null) return;
-      const stamp = ++pickerStamp;
-      if (pickerBusy) return;
-      pickerBusy = true;
-      pickerScoring = dps;
-      const term = q.split(":")[0];
-      const localFilter = !!loc && term.trim().length > 0;
-      // pre-score across the worker pool so the DPS-sorted search finds a warm cache
-      (dps ? gemDpsParallel(g).catch(() => undefined) : Promise.resolve())
-        .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
-        .then((r) => {
-          if (stamp !== pickerStamp) return;
-          pickerBase = r.baseDps;
-          if (!localFilter) {
-            pickerRows = r.gems;
-            return;
-          }
-          pickerRows = r.gems.filter(
-            (row) =>
-              gameLocale.matches(row.name, loc.gem(row.name), term) ||
-              gameLocale.matches(row.tags, loc.gemTagList(row.tags), term),
-          );
-        })
-        .catch(() => {})
-        .finally(() => {
-          pickerBusy = false;
-          pickerScoring = false;
-          if (stamp !== pickerStamp) pickerRetry++;
-        });
+      clearTimeout(pickerTimer);
+      const delay = q.length > 0 ? 120 : 0;
+      pickerTimer = window.setTimeout(() => {
+        const stamp = ++pickerStamp;
+        if (pickerBusy) return;
+        pickerBusy = true;
+        pickerScoring = dps;
+        pickerLimit = 120;
+        const term = q.split(":")[0];
+        const localFilter = !!loc && term.trim().length > 0;
+        const dpsKey = `${g}:${rev}:${options?.sortGemsByDPSField ?? ""}`;
+        const fill = dps && dpsFilledKey !== dpsKey ? gemDpsParallel(g).then(() => (dpsFilledKey = dpsKey)).catch(() => undefined) : Promise.resolve();
+        fill
+          .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
+          .then((r) => {
+            if (stamp !== pickerStamp) return;
+            pickerBase = r.baseDps;
+            if (!localFilter) {
+              pickerRows = r.gems;
+              return;
+            }
+            pickerRows = r.gems.filter(
+              (row) =>
+                gameLocale.matches(row.name, loc.gem(row.name), term) ||
+                gameLocale.matches(row.tags, loc.gemTagList(row.tags), term),
+            );
+          })
+          .catch(() => {})
+          .finally(() => {
+            pickerBusy = false;
+            pickerScoring = false;
+            if (stamp !== pickerStamp) pickerRetry++;
+          });
+      }, delay);
     });
   });
 
@@ -297,20 +320,21 @@
 
   function showTip(e: MouseEvent, key: string, load: () => Promise<Tooltip>, anchor?: TipAnchor) {
     clearTimeout(tipTimer);
+    const seq = ++tipSeq;
     const x = Math.min(e.clientX + 16, window.innerWidth - 560);
     const y = Math.min(e.clientY + 12, window.innerHeight - 420);
     tipTimer = window.setTimeout(async () => {
       const cached = tipCache.get(key);
       if (cached) {
-        tip = { tt: cached, x, y, anchor };
+        if (seq === tipSeq) tip = { tt: cached, x, y, anchor };
         return;
       }
       try {
         const r = await load();
         tipCache.set(key, r);
-        tip = { tt: r, x, y, anchor };
+        if (seq === tipSeq) tip = { tt: r, x, y, anchor };
       } catch {
-        tip = null;
+        if (seq === tipSeq) tip = null;
       }
     }, 120);
   }
@@ -328,6 +352,7 @@
   }
   function hideTip() {
     clearTimeout(tipTimer);
+    tipSeq++;
     tip = null;
   }
 
@@ -371,9 +396,11 @@
 
   function showGroupTip(e: MouseEvent, g: SocketGroup) {
     clearTimeout(tipTimer);
+    const seq = ++tipSeq;
     const x = e.clientX + 16;
     const y = e.clientY + 12;
     tipTimer = window.setTimeout(() => {
+      if (seq !== tipSeq) return;
       const line = (text: string, size = 16): TooltipLine => ({ text, size, center: false, sep: false, font: null });
       const lines: TooltipLine[] = [];
       const slot = groupSlot(g);
@@ -875,11 +902,20 @@
               {/if}
             </div>
             {#if pickerOpen}
-              <div class="picker scroll-hint" {@attach scrollHint}>
+              <div
+                class="picker scroll-hint"
+                {@attach scrollHint}
+                onscroll={(e) => {
+                  const el = e.currentTarget;
+                  if (pickerLimit < pickerRows.length && el.scrollTop + el.clientHeight >= el.scrollHeight - 240) {
+                    pickerLimit += 120;
+                  }
+                }}
+              >
                 {#if pickerScoring}
                   <div class="dim small pad">{m.skills_scoring()}</div>
                 {/if}
-                {#each pickerRows as row (row.gemId)}
+                {#each pickerRows.slice(0, pickerLimit) as row (row.gemId)}
                   <button
                     class="prow"
                     class:invalid={!row.valid}

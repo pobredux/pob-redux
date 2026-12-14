@@ -29,9 +29,13 @@ find_window() {
   printf '%s' "$w"
 }
 
-chmod +x "$app"
+[ -x "$app" ] || chmod +x "$app"
 echo "launching $app on ${DISPLAY:-(no DISPLAY)}"
-"$app" >"$log" 2>&1 &
+if command -v setsid >/dev/null 2>&1; then
+  setsid "$app" >"$log" 2>&1 &
+else
+  "$app" >"$log" 2>&1 &
+fi
 pid=$!
 
 win=""
@@ -59,10 +63,12 @@ else
   xdotool getwindowgeometry "$win" 2>/dev/null || true
   started=$SECONDS
   sd=0
+  im_cmd=convert
+  command -v magick >/dev/null 2>&1 && im_cmd=magick
   while :; do
     import -window "$win" "$out" 2>/dev/null || import -window root "$out" 2>/dev/null || true
-    mean=$(convert "$out" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 0)
-    sd=$(convert "$out" -colorspace Gray -format "%[fx:standard_deviation]" info: 2>/dev/null || echo 0)
+    mean=$("$im_cmd" "$out" -colorspace Gray -format "%[fx:mean]" info: 2>/dev/null || echo 0)
+    sd=$("$im_cmd" "$out" -colorspace Gray -format "%[fx:standard_deviation]" info: 2>/dev/null || echo 0)
     # A uniform window makes imagemagick report the spread as nan, which awk
     # will happily compare as if it passed, so anything but a plain number is 0.
     awk -v m="$mean" -v f="$floor" -v s="$sd" -v p="$spread" 'BEGIN {
@@ -79,7 +85,7 @@ else
   echo "brightness $mean (needs more than $floor), spread $sd (needs more than $spread), after $((SECONDS - started)) s"
 fi
 
-kill "$pid" 2>/dev/null || true
+kill -- -"$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
 wait "$pid" 2>/dev/null || true
 echo "--- app output ---"
 tail -60 "$log" 2>/dev/null || true

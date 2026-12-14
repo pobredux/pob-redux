@@ -100,10 +100,22 @@
     const o = open ? shown[i] : undefined;
     untrack(() => hover(o ? i : null));
   });
+  $effect(() => {
+    if (!open) return;
+    const onResize = () => close();
+    const onScroll = (e: Event) => {
+      if (!pop?.contains(e.target as Node)) close();
+    };
+    window.addEventListener("pointerdown", outside);
+    window.addEventListener("resize", onResize);
+    document.addEventListener("scroll", onScroll, true);
+    return () => {
+      window.removeEventListener("pointerdown", outside);
+      window.removeEventListener("resize", onResize);
+      document.removeEventListener("scroll", onScroll, true);
+    };
+  });
 </script>
-
-<svelte:window onpointerdown={outside} onresize={() => close()} />
-<svelte:document onscrollcapture={(e) => open && !pop?.contains(e.target as Node) && close()} />
 
 <button
   bind:this={trigger}

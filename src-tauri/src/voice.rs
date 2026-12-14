@@ -10,7 +10,7 @@ use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager};
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
 
 struct Model {
@@ -98,6 +98,21 @@ impl Recording {
     }
 }
 
+fn cpu_supports_whisper() -> Result<(), String> {
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    {
+        if !(std::arch::is_x86_feature_detected!("avx2")
+            && std::arch::is_x86_feature_detected!("fma")
+            && std::arch::is_x86_feature_detected!("f16c"))
+        {
+            return Err("Local voice recognition requires a CPU with AVX2, FMA, and F16C instructions.".into());
+        }
+    }
+    Ok(())
+}
+
+static RECORDING_ACTIVE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 #[derive(Default)]
 pub struct VoiceState {
     recording: Mutex<Option<Recording>>,
@@ -106,7 +121,9 @@ pub struct VoiceState {
 
 impl VoiceState {
     pub fn new() -> Self {
-        whisper_rs::install_logging_hooks();
+        if cpu_supports_whisper().is_ok() {
+            whisper_rs::install_logging_hooks();
+        }
         Self::default()
     }
 }
@@ -152,14 +169,25 @@ pub fn voice_status(app: AppHandle) -> VoiceStatus {
 
 #[tauri::command]
 pub async fn voice_install(app: AppHandle, model: String, on_progress: Channel<Progress>) -> Result<(), String> {
+    static INSTALLING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _guard = INSTALLING.lock().await;
     let model = find(&model)?;
     let path = model_path(&app, model)?;
     let dir = path.parent().ok_or("no model folder")?;
     std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let part = path.with_extension("bin.part");
+    let part = path.with_extension(format!("bin.part-{}", std::process::id()));
+    struct Cleanup(PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+    let _cleanup = Cleanup(part.clone());
 
     let client = reqwest::Client::builder()
         .user_agent(concat!("pob-redux/", env!("CARGO_PKG_VERSION")))
+        .connect_timeout(Duration::from_secs(10))
+        .read_timeout(Duration::from_secs(60))
         .build()
         .map_err(|e| e.to_string())?;
     let url = format!("{MODEL_BASE}/{}", model.file);
@@ -184,63 +212,77 @@ pub async fn voice_install(app: AppHandle, model: String, on_progress: Channel<P
     drop(file);
     let digest: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
     if done != model.bytes || digest != model.sha256 {
-        let _ = std::fs::remove_file(&part);
         return Err("The download does not match the published model, so it was deleted. Try again.".into());
     }
     std::fs::rename(&part, &path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
 #[tauri::command]
-pub fn voice_remove(app: AppHandle, state: State<'_, VoiceState>, model: String) -> Result<(), String> {
+pub async fn voice_remove(app: AppHandle, model: String) -> Result<(), String> {
     let model = find(&model)?;
-    {
-        let mut slot = state.model.lock().unwrap();
-        if slot.as_ref().is_some_and(|(id, _)| *id == model.id) {
-            *slot = None;
+    tauri::async_runtime::spawn_blocking(move || {
+        {
+            let state = app.state::<VoiceState>();
+            let mut slot = state.model.lock().unwrap();
+            if slot.as_ref().is_some_and(|(id, _)| *id == model.id) {
+                *slot = None;
+            }
         }
-    }
-    let path = model_path(&app, model)?;
-    match std::fs::remove_file(&path) {
-        Ok(()) => Ok(()),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+        let path = model_path(&app, model)?;
+        match std::fs::remove_file(&path) {
+            Ok(()) => Ok(()),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(e) => Err(format!("{}: {e}", path.display())),
+        }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn voice_start(app: AppHandle, state: State<'_, VoiceState>, model: String, on_level: Channel<f32>) -> Result<(), String> {
+pub async fn voice_start(app: AppHandle, model: String, on_level: Channel<f32>) -> Result<(), String> {
+    cpu_supports_whisper()?;
     let model = find(&model)?;
-    if !installed(&app, model) {
-        return Err("The speech model is not downloaded. Download it in Settings > Experimental.".into());
-    }
-    let mut slot = state.recording.lock().unwrap();
-    if let Some(old) = slot.take() {
-        let _ = old.finish();
-    }
-    let (stop, stopped) = mpsc::channel();
-    let (ready_tx, ready) = mpsc::sync_channel(1);
-    let done = std::thread::Builder::new()
-        .name("voice-record".into())
-        .spawn(move || record(stopped, ready_tx, on_level))
-        .map_err(|e| e.to_string())?;
-    if let Ok(Err(e)) | Err(e) = ready.recv().map_err(|_| "The microphone could not be opened.".to_string()) {
-        let _ = done.join();
-        return Err(e);
-    }
-    *slot = Some(Recording { stop, done });
-    let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        if let Err(e) = load_model(&handle, model) {
-            log::warn!("voice: {e}");
+        if !installed(&app, model) {
+            return Err("The speech model is not downloaded. Download it in Settings > Experimental.".into());
         }
-    });
-    Ok(())
+        let state = app.state::<VoiceState>();
+        let old = state.recording.lock().unwrap().take();
+        RECORDING_ACTIVE.store(false, std::sync::atomic::Ordering::Release);
+        if let Some(old) = old {
+            let _ = old.finish();
+        }
+        let (stop, stopped) = mpsc::channel();
+        let (ready_tx, ready) = mpsc::sync_channel(1);
+        let done = std::thread::Builder::new()
+            .name("voice-record".into())
+            .spawn(move || record(stopped, ready_tx, on_level))
+            .map_err(|e| e.to_string())?;
+        if let Ok(Err(e)) | Err(e) = ready.recv().map_err(|_| "The microphone could not be opened.".to_string()) {
+            let _ = done.join();
+            return Err(e);
+        }
+        *state.recording.lock().unwrap() = Some(Recording { stop, done });
+        RECORDING_ACTIVE.store(true, std::sync::atomic::Ordering::Release);
+        let handle = app.clone();
+        tauri::async_runtime::spawn_blocking(move || {
+            if let Err(e) = load_model(&handle, model) {
+                log::warn!("voice: {e}");
+            }
+        });
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 pub async fn voice_stop(app: AppHandle, model: String, language: String, prompt: String) -> Result<String, String> {
+    cpu_supports_whisper()?;
     find(&model)?;
     let rec = app.state::<VoiceState>().recording.lock().unwrap().take().ok_or("Nothing is being recorded.")?;
+    RECORDING_ACTIVE.store(false, std::sync::atomic::Ordering::Release);
     tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
         let captured = rec.finish()?;
         transcribe_clip(&app, &model, &language, &prompt, &resample(&captured.samples, captured.rate))
@@ -251,6 +293,7 @@ pub async fn voice_stop(app: AppHandle, model: String, language: String, prompt:
 
 /// 16 kHz mono in, text out; "" when the clip holds no speech.
 pub(crate) fn transcribe_clip(app: &AppHandle, model: &str, language: &str, prompt: &str, audio: &[f32]) -> Result<String, String> {
+    cpu_supports_whisper()?;
     let model = find(model)?;
     if !installed(app, model) {
         return Err("The speech model is not downloaded. Download it in Settings > Experimental.".into());
@@ -263,14 +306,16 @@ pub(crate) fn transcribe_clip(app: &AppHandle, model: &str, language: &str, prom
     transcribe(&ctx, &audio[span], prompt, language)
 }
 
-pub(crate) fn is_recording(app: &AppHandle) -> bool {
-    app.state::<VoiceState>().recording.lock().unwrap().is_some()
+pub(crate) fn is_recording(_app: &AppHandle) -> bool {
+    RECORDING_ACTIVE.load(std::sync::atomic::Ordering::Acquire)
 }
 
 #[tauri::command]
-pub fn voice_cancel(state: State<'_, VoiceState>) {
-    if let Some(rec) = state.recording.lock().unwrap().take() {
-        let _ = rec.finish();
+pub async fn voice_cancel(app: AppHandle) {
+    let rec = app.state::<VoiceState>().recording.lock().unwrap().take();
+    RECORDING_ACTIVE.store(false, std::sync::atomic::Ordering::Release);
+    if let Some(rec) = rec {
+        let _ = tauri::async_runtime::spawn_blocking(move || rec.finish()).await;
     }
 }
 

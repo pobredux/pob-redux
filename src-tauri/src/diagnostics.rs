@@ -48,17 +48,20 @@ pub fn log_frontend(level: String, message: String) {
 }
 
 #[tauri::command]
-pub fn reveal_logs(app: AppHandle) -> Result<String, String> {
-    use tauri_plugin_opener::OpenerExt;
-    let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
-    let path = dir.join(format!("{LOG_NAME}.log"));
-    if path.is_file() {
-        app.opener().reveal_item_in_dir(&path).map_err(|e| e.to_string())?;
-    } else {
-        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-        app.opener().open_path(dir.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())?;
-    }
-    Ok(dir.to_string_lossy().to_string())
+pub async fn reveal_logs(app: AppHandle) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
+        let path = dir.join(format!("{LOG_NAME}.log"));
+        if !path.is_file() {
+            std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+            crate::browser::reveal(&app, &dir)?;
+        } else {
+            crate::browser::reveal(&app, &path)?;
+        }
+        Ok(dir.to_string_lossy().to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn home_dir() -> Option<String> {

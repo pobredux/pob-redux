@@ -15,17 +15,16 @@ pub(crate) fn sh_quote(s: &str) -> String {
 
 #[cfg(windows)]
 pub(crate) fn open(title: &str, powershell: &str, _sh: &str, path: &OsString) -> Result<(), String> {
+    use base64::Engine;
     use std::os::windows::process::CommandExt;
-    // `start` gives the command its own console; the inner command keeps only single quotes so cmd leaves it alone.
-    let line = format!(
-        "/c start \"{}\" powershell.exe -NoExit -NoProfile -ExecutionPolicy Bypass -Command \"{}\"",
-        title.replace('"', ""),
-        powershell.replace('"', "'")
-    );
-    std::process::Command::new("cmd.exe")
-        .raw_arg(line)
+    const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+    let script = format!("$Host.UI.RawUI.WindowTitle = {}; {powershell}", ps_quote(title));
+    let utf16: Vec<u8> = script.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(utf16);
+    std::process::Command::new("powershell.exe")
+        .args(["-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", &encoded])
         .env("PATH", path)
-        .creation_flags(0x0800_0000)
+        .creation_flags(CREATE_NEW_CONSOLE)
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("could not open a terminal: {e}"))

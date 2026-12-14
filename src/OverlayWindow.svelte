@@ -23,13 +23,14 @@
 
   const kind: OverlayKind = OVERLAY_KIND ?? "gear";
   const win = getCurrentWindow();
-  const nativeOpacity = typeof navigator !== "undefined" && /Windows/i.test(navigator.userAgent);
+  const nativeOpacity = typeof navigator !== "undefined" && /Windows|Macintosh|Mac OS/i.test(navigator.userAgent);
 
   let ready = $state(false);
   const summary = $derived(data.summary);
 
   const cfg = $derived(overlays.configs[kind]);
   const hotkey = $derived(overlays.hotkey);
+  const clickThroughBlocked = $derived(!hotkey && !!overlays.hotkeyErrors.clickThrough);
   const title = $derived(kind === "gear" ? m.ov_gear() : m.ov_skills());
 
   $effect(() => {
@@ -104,6 +105,10 @@
   }
 
   onMount(() => {
+    if (!nativeOpacity) {
+      document.documentElement.style.background = "transparent";
+      document.body.style.background = "transparent";
+    }
     const offTips = tooltip.install();
     overlays.init();
     const offs: (() => void)[] = [];
@@ -173,7 +178,8 @@
         <button
           type="button"
           class="cbtn"
-          title={hotkey ? m.ov_overlay_lock_key({ hotkey }) : m.ov_overlay_lock()}
+          disabled={clickThroughBlocked}
+          title={clickThroughBlocked ? overlays.hotkeyErrors.clickThrough ?? m.ov_overlay_lock() : hotkey ? m.ov_overlay_lock_key({ hotkey }) : m.ov_overlay_lock()}
           onclick={() => overlays.setClickThrough(kind, true)}
         >
           <Icon name="lock-simple" size={11} />

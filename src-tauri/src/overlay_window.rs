@@ -102,6 +102,18 @@ static STATE: LazyLock<Mutex<Registry>> = LazyLock::new(|| {
     })
 });
 
+#[cfg(desktop)]
+static HOTKEY_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
+
+const WAYLAND_HOTKEY_MSG: &str = "Global hotkeys are unavailable on Wayland. Unlock overlays from the main window, or switch to XWayland in Graphics settings.";
+
+fn is_wayland() -> bool {
+    cfg!(target_os = "linux")
+        && !std::env::var("GDK_BACKEND").is_ok_and(|b| b.starts_with("x11"))
+        && (std::env::var_os("WAYLAND_DISPLAY").is_some()
+            || std::env::var("XDG_SESSION_TYPE").is_ok_and(|v| v == "wayland"))
+}
+
 pub fn kind_of(label: &str) -> Option<&str> {
     let kind = label.strip_prefix(PREFIX)?;
     KINDS.contains(&kind).then_some(kind)
@@ -178,7 +190,23 @@ fn apply_win_opacity(window: &WebviewWindow, opacity: f64, click_through: bool) 
     }
 }
 
-#[cfg(not(target_os = "windows"))]
+#[cfg(target_os = "macos")]
+fn apply_win_opacity(window: &WebviewWindow, opacity: f64, _click_through: bool) {
+    use std::ffi::{c_char, c_void};
+    extern "C" {
+        fn sel_registerName(name: *const c_char) -> *mut c_void;
+        fn objc_msgSend();
+    }
+    let Ok(ns_win) = window.ns_window() else { return };
+    let alpha = opacity.clamp(0.35, 1.0);
+    unsafe {
+        let sel = sel_registerName(c"setAlphaValue:".as_ptr());
+        let send: unsafe extern "C" fn(*mut c_void, *mut c_void, f64) = std::mem::transmute(objc_msgSend as *const ());
+        send(ns_win, sel, alpha);
+    }
+}
+
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
 fn apply_win_opacity(_window: &WebviewWindow, _opacity: f64, _click_through: bool) {}
 
 fn apply_flags(window: &WebviewWindow, cfg: &OverlayConfig) {
@@ -193,6 +221,7 @@ fn sync_hotkeys(app: &AppHandle) -> OverlaySnapshot {
     use std::str::FromStr;
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
+    let _serial = HOTKEY_LOCK.lock().unwrap();
     let (any_open, hotkeys, previous) = {
         let mut reg = STATE.lock().unwrap();
         let any_open = reg.overlays.values().any(|c| c.open);
@@ -200,6 +229,23 @@ fn sync_hotkeys(app: &AppHandle) -> OverlaySnapshot {
         let previous = std::mem::take(&mut reg.registered);
         (any_open, hotkeys, previous)
     };
+
+    if is_wayland() {
+        let mut errors = HotkeyErrors::default();
+        if hotkeys.click_through.is_some() {
+            errors.click_through = Some(WAYLAND_HOTKEY_MSG.to_string());
+        }
+        if hotkeys.toggle_gear.is_some() {
+            errors.toggle_gear = Some(WAYLAND_HOTKEY_MSG.to_string());
+        }
+        if hotkeys.toggle_skills.is_some() {
+            errors.toggle_skills = Some(WAYLAND_HOTKEY_MSG.to_string());
+        }
+        let mut reg = STATE.lock().unwrap();
+        reg.registered.clear();
+        reg.hotkey_errors = errors;
+        return snapshot_locked(&reg);
+    }
 
     let gs = app.global_shortcut();
     for shortcut in previous.into_values() {
@@ -302,7 +348,7 @@ pub fn toggle_click_through_all(app: &AppHandle) {
     let (updates, snapshot) = {
         let mut reg = STATE.lock().unwrap();
         let any_locked = reg.overlays.values().any(|c| c.open && c.click_through);
-        let next_locked = !any_locked;
+        let next_locked = if is_wayland() { false } else { !any_locked };
         let mut updates = Vec::new();
         for (kind, cfg) in reg.overlays.iter_mut() {
             if cfg.open {
@@ -363,12 +409,15 @@ pub async fn overlay_window_open(
         if let Some(op) = opacity {
             entry.opacity = op.clamp(0.35, 1.0);
         }
-        entry.open = true;
         entry.click_through = false;
-        entry.clone()
+        OverlayConfig { open: true, ..entry.clone() }
     };
 
     if let Some(window) = app.get_webview_window(&label) {
+        {
+            let mut reg = STATE.lock().unwrap();
+            reg.overlays.entry(kind.clone()).or_default().open = true;
+        }
         apply_flags(&window, &cfg);
         let _ = window.unminimize();
         let _ = window.show();
@@ -376,6 +425,16 @@ pub async fn overlay_window_open(
     } else {
         let (def_w, def_h, min_w, min_h) = default_size(&kind);
         let (width, height) = bounds.as_ref().map_or((def_w, def_h), |b| (b.width.max(min_w), b.height.max(min_h)));
+        #[cfg(target_os = "linux")]
+        let builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::default())
+            .title(title_for(&kind))
+            .decorations(false)
+            .transparent(true)
+            .always_on_top(cfg.always_on_top)
+            .min_inner_size(min_w, min_h)
+            .inner_size(width, height)
+            .background_color(tauri::window::Color(0, 0, 0, 0));
+        #[cfg(not(target_os = "linux"))]
         let builder = WebviewWindowBuilder::new(&app, &label, WebviewUrl::default())
             .title(title_for(&kind))
             .decorations(false)
@@ -383,13 +442,24 @@ pub async fn overlay_window_open(
             .min_inner_size(min_w, min_h)
             .inner_size(width, height)
             .background_color(tauri::window::Color(11, 11, 12, 255));
-        let cursor = if at_cursor == Some(true) { cursor_logical(&app) } else { None };
-        let builder = match (cursor, bounds) {
-            (Some((x, y)), _) => builder.position((x - width / 2.0).max(0.0), (y - 14.0).max(0.0)),
-            (None, Some(b)) if on_screen(&app, b.x, b.y) => builder.position(b.x, b.y),
+        let cursor_pos = if at_cursor == Some(true) {
+            crate::window_frame::cursor_physical_pos(&app, width, height, width / 2.0, 14.0)
+        } else {
+            None
+        };
+        let builder = match (cursor_pos, bounds) {
+            (Some(_), _) => builder,
+            (None, Some(b)) if crate::window_frame::on_screen(&app, b.x, b.y, 60.0, 10.0) => builder.position(b.x, b.y),
             _ => builder.center(),
         };
         let window = builder.build().map_err(|e| e.to_string())?;
+        if let Some(pos) = cursor_pos {
+            let _ = window.set_position(pos);
+        }
+        {
+            let mut reg = STATE.lock().unwrap();
+            reg.overlays.entry(kind.clone()).or_default().open = true;
+        }
         crate::webview_keys::disable_browser_keys(&window);
         apply_flags(&window, &cfg);
     }
@@ -409,6 +479,9 @@ pub async fn overlay_window_update(
 ) -> Result<OverlaySnapshot, String> {
     if !KINDS.contains(&kind.as_str()) {
         return Err(format!("unknown overlay {kind}"));
+    }
+    if click_through == Some(true) && is_wayland() {
+        return Err("Click-through lock is disabled on Wayland because global hotkeys cannot unlock it. Switch to XWayland in Graphics settings to use click-through.".into());
     }
     let (cfg, snapshot) = {
         let mut reg = STATE.lock().unwrap();
@@ -452,6 +525,8 @@ pub fn on_destroyed(app: &AppHandle, kind: &str) {
 }
 
 pub fn close_all(app: &AppHandle) {
+    #[cfg(desktop)]
+    let _serial = HOTKEY_LOCK.lock().unwrap();
     for (label, window) in app.webview_windows() {
         if kind_of(&label).is_some() {
             let _ = window.destroy();
@@ -484,23 +559,6 @@ pub fn close_all(app: &AppHandle) {
     }
     #[cfg(not(desktop))]
     let _ = previous;
-}
-
-fn cursor_logical(app: &AppHandle) -> Option<(f64, f64)> {
-    let at = app.cursor_position().ok()?;
-    let scale = app.monitor_from_point(at.x, at.y).ok().flatten().map_or(1.0, |m| m.scale_factor());
-    Some((at.x / scale, at.y / scale))
-}
-
-fn on_screen(app: &AppHandle, x: f64, y: f64) -> bool {
-    let Ok(monitors) = app.available_monitors() else { return false };
-    monitors.iter().any(|m| {
-        let scale = m.scale_factor();
-        let pos = m.position().to_logical::<f64>(scale);
-        let size = m.size().to_logical::<f64>(scale);
-        let (gx, gy) = (x + 60.0, y + 10.0);
-        gx >= pos.x && gx < pos.x + size.width && gy >= pos.y && gy < pos.y + size.height
-    })
 }
 
 #[cfg(all(test, desktop))]

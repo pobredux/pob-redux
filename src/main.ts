@@ -9,6 +9,7 @@ import AssistantWindow from "./AssistantWindow.svelte";
 import ItemWindow from "./ItemWindow.svelte";
 import OverlayWindow from "./OverlayWindow.svelte";
 import TabWindow from "./TabWindow.svelte";
+import { installWindowResizeHandles } from "$lib/window-resize";
 import { IS_ASSISTANT_WINDOW, IS_ITEM_WINDOW, OVERLAY_KIND, TAB_PAGE, TAB_SIDEBAR, TAB_VIEW } from "$lib/window";
 
 const logError = (message: string) => void invoke("log_frontend", { level: "error", message }).catch(() => {});
@@ -26,6 +27,19 @@ window.addEventListener("error", (e) => {
 window.addEventListener("keyup", (e) => {
   if (e.key === "Alt") e.preventDefault();
 });
+if (!import.meta.env.DEV) {
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "f5" || k === "f7" || ((e.ctrlKey || e.metaKey) && !e.altKey && (k === "r" || k === "p"))) {
+        e.preventDefault();
+      }
+    },
+    true,
+  );
+}
+installWindowResizeHandles();
 window.addEventListener("unhandledrejection", (e) => {
   const r = e.reason;
   logError(`unhandled rejection: ${r instanceof Error ? (r.stack ?? r.message) : String(r)}`);

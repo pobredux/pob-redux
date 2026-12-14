@@ -104,7 +104,11 @@ fn read_auth(v: &Value, status: &mut AgentStatus) {
     status.signed_in = v["loggedIn"].as_bool();
     status.api_key = false;
     status.account = match (v["subscriptionType"].as_str(), v["authMethod"].as_str()) {
-        (Some(plan), _) if !plan.is_empty() => Some(format!("Claude {}{}", plan[..1].to_uppercase(), &plan[1..])),
+        (Some(plan), _) if !plan.is_empty() => {
+            let mut chars = plan.chars();
+            let first = chars.next().map(|c| c.to_uppercase().collect::<String>()).unwrap_or_default();
+            Some(format!("Claude {first}{}", chars.as_str()))
+        }
         // Claude Code bills an ANTHROPIC_API_KEY in its environment even when signed in with a plan.
         (_, Some(method)) if method.contains("key") => {
             status.api_key = true;
@@ -116,8 +120,8 @@ fn read_auth(v: &Value, status: &mut AgentStatus) {
 }
 
 pub(crate) struct Proc {
-    _child: Child,
     _tree: Option<super::which::Tree>,
+    _child: Child,
     stdin: ChildStdin,
     lines: mpsc::UnboundedReceiver<Value>,
     stderr: Arc<Mutex<String>>,
@@ -166,7 +170,7 @@ impl Proc {
         if let Some(effort) = &cfg.effort {
             cmd.args(["--effort", effort]);
         }
-        if cfg.fast && cfg.model == "opus" {
+        if cfg.fast && (cfg.model == "opus" || MODELS.iter().any(|m| m.id == cfg.model && m.fast)) {
             cmd.arg("--settings").arg(json!({ "fastMode": true }).to_string());
         }
         if let Some(id) = s.resume.lock().unwrap().clone() {

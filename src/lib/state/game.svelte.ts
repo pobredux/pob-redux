@@ -3,6 +3,7 @@ import { emit } from "@tauri-apps/api/event";
 import { build } from "$lib/state/build.svelte";
 import { app } from "$lib/state/app.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
+import { overviewData } from "$lib/overview/data.svelte";
 import { m } from "$lib/paraglide/messages";
 
 export type Game = "poe1" | "poe2";
@@ -65,6 +66,7 @@ class GameStore {
     try {
       this.apply(await invoke<GameStatus>("set_game", { game: g }));
       build.reset();
+      overviewData.reset();
       await app.boot(stay);
       // Torn-off tabs reload for the other game once its engine is up.
       void emit("game:changed").catch(() => {});

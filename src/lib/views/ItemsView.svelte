@@ -54,8 +54,8 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
 
-  let slotsResp = $state<SlotsResponse | null>(null);
-  let items = $state<ItemInfo[]>([]);
+  let slotsResp = $state.raw<SlotsResponse | null>(null);
+  let items = $state.raw<ItemInfo[]>([]);
   async function swapWeaponSet(set: 1 | 2) {
     const prev = slotsResp;
     if (prev) {
@@ -104,13 +104,15 @@
   let dbSlot = $state<string | null>(null);
   let dbQuery = $state("");
   let dbType = $state("");
-  let dbRows = $state<ItemDbRow[]>([]);
-  let dbTypes = $state<{ type: string; count: number }[]>([]);
+  let dbRows = $state.raw<ItemDbRow[]>([]);
+  let dbTypes = $state.raw<{ type: string; count: number }[]>([]);
   let dbTotal = $state(0);
   let dbLoading = $state(false);
   let dbLoaded = $state(false);
   let dbBusy = false;
   let dbStamp = 0;
+  let dbTimer = 0;
+  let dbLocalCache: { key: string; items: ItemDbRow[]; types: { type: string; count: number }[] } | null = null;
 
   let editOpen = $state(false);
   let editText = $state("");
@@ -371,9 +373,21 @@
       : shared;
   });
   $effect(() => {
+    if (!sharedTab) return;
     build.rev;
     sharedRefresh;
-    engine.getSharedItems().then((r) => (shared = r.items)).catch(() => (shared = []));
+    let live = true;
+    engine
+      .getSharedItems()
+      .then((r) => {
+        if (live) shared = r.items;
+      })
+      .catch(() => {
+        if (live) shared = [];
+      });
+    return () => {
+      live = false;
+    };
   });
   onMount(() => {
     const off = listen(SHARED_ITEMS_CHANGED, () => sharedRefresh++);
@@ -480,8 +494,9 @@
     tipCache.clear();
     hideTip();
     let live = true;
+    const squireFetch = game.current === "poe2" ? engine.getSquire().catch(() => null) : Promise.resolve(null);
     const mercFetch = game.current === "poe1" ? engine.getMercenary().catch(() => null) : Promise.resolve(null);
-    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), engine.getSquire().catch(() => null), mercFetch]).then(([s, i, sets, sq, mc]) => {
+    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), squireFetch, mercFetch]).then(([s, i, sets, sq, mc]) => {
       if (!live) return;
       slotsResp = s;
       items = i.items;
@@ -564,18 +579,33 @@
       dbPending = true;
       return;
     }
+    const loc = gameLocale.active;
+    const localFilter = !!loc && dbQuery.trim().length > 0;
+    const query = dbQuery;
+    const cacheKey = `${game.current}:${dbShown}:${dbType}:${dbSlot ?? ""}`;
+    if (localFilter && dbLocalCache?.key === cacheKey) {
+      const matched = dbLocalCache.items.filter(
+        (row) =>
+          gameLocale.matches(row.name, loc.itemName(row.name, row.rarity), query) ||
+          gameLocale.matches(row.baseName, loc.base(row.baseName), query) ||
+          gameLocale.matches(row.type, loc.itemClass(row.type), query),
+      );
+      dbRows = matched.slice(0, 80);
+      dbTotal = matched.length;
+      dbTypes = dbLocalCache.types;
+      dbLoaded = true;
+      return;
+    }
     dbBusy = true;
     dbPending = false;
     const stamp = ++dbStamp;
     dbLoading = !dbLoaded;
-    const loc = gameLocale.active;
-    const localFilter = !!loc && dbQuery.trim().length > 0;
-    const query = dbQuery;
     engine
       .itemDbList({ db: dbShown, query: localFilter ? "" : query, type: dbType || undefined, slot: dbSlot ?? undefined, limit: localFilter ? 3000 : 80 })
       .then((r) => {
         if (stamp === dbStamp) {
           if (localFilter) {
+            dbLocalCache = { key: cacheKey, items: r.items, types: r.types };
             const matched = r.items.filter(
               (row) =>
                 gameLocale.matches(row.name, loc.itemName(row.name, row.rarity), query) ||
@@ -600,12 +630,16 @@
       });
   }
   $effect(() => {
-    dbQuery;
+    const q = dbQuery;
     dbType;
     dbShown;
     dbSlot;
     gameLocale.active;
-    untrack(loadDb);
+    untrack(() => {
+      clearTimeout(dbTimer);
+      dbTimer = window.setTimeout(loadDb, q.length > 0 ? 120 : 0);
+    });
+    return () => clearTimeout(dbTimer);
   });
 
   function equipSlot(slot: string, id: number) {

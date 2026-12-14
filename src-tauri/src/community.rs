@@ -174,13 +174,19 @@ pub async fn community_call(
 #[tauri::command]
 pub async fn community_game_build(state: State<'_, AppState>, code: String, name: String, author: Option<String>) -> Result<Value, String> {
     let engine = state.pool().spare();
-    tauri::async_runtime::spawn_blocking(move || {
-        engine.wait_ready().map_err(|e| e.to_string())?;
-        engine.call("load_build_code", json!({ "code": code, "name": name })).map_err(|e| e.to_string())?;
-        engine.call("export_game_build", json!({ "mode": "current", "author": author })).map(|o| o.result).map_err(|e| e.to_string())
+    let res = tauri::async_runtime::spawn_blocking(move || {
+        let out = (|| {
+            engine.wait_ready().map_err(|e| e.to_string())?;
+            engine.call("load_build_code", json!({ "code": code, "name": name })).map_err(|e| e.to_string())?;
+            engine.call("export_game_build", json!({ "mode": "current", "author": author })).map(|o| o.result).map_err(|e| e.to_string())
+        })();
+        engine.shutdown();
+        crate::request_heap_reclaim();
+        out
     })
     .await
-    .map_err(|e| e.to_string())?
+    .map_err(|e| e.to_string())?;
+    res
 }
 
 /// Ends the server session and forgets it, so a sign-out or another account never posts as the old one.

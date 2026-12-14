@@ -129,7 +129,18 @@ export async function prefetchArt(game: Game, items: PrefetchItem[], gems: { nam
     const url = artUrl(map, path);
     if (url) urls.add(url);
   }
-  await Promise.allSettled([...urls].map((url) => fetch(url)));
+  const list = [...urls];
+  let idx = 0;
+  const worker = async () => {
+    while (idx < list.length) {
+      const url = list[idx++];
+      try {
+        const res = await fetch(url);
+        await res.body?.cancel();
+      } catch {}
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(6, list.length) }, worker));
 }
 
 export async function socketArtUrls(game: Game): Promise<Record<string, string>> {

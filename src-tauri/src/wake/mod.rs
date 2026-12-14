@@ -177,16 +177,21 @@ pub fn wake_status(app: AppHandle, state: State<'_, WakeState>) -> WakeStatus {
 }
 
 #[tauri::command]
-pub fn wake_start(app: AppHandle, state: State<'_, WakeState>) -> Result<(), String> {
-    state.start(&app)
+pub async fn wake_start(app: AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || app.state::<WakeState>().start(&app))
+        .await
+        .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
-pub fn wake_stop(state: State<'_, WakeState>) {
-    if let Some(l) = state.listener.lock().unwrap().take() {
-        let _ = l.tx.send(Cmd::Stop);
-        let _ = l.join.join();
-    }
+pub async fn wake_stop(app: AppHandle) {
+    let _ = tauri::async_runtime::spawn_blocking(move || {
+        if let Some(l) = app.state::<WakeState>().listener.lock().unwrap().take() {
+            let _ = l.tx.send(Cmd::Stop);
+            let _ = l.join.join();
+        }
+    })
+    .await;
 }
 
 #[tauri::command]
@@ -200,11 +205,16 @@ pub fn wake_cancel(state: State<'_, WakeState>) {
 }
 
 #[tauri::command]
-pub fn wake_setup_start(app: AppHandle, state: State<'_, WakeState>, tries: usize, read_seconds: f64) -> Result<(), String> {
-    state.start(&app)?;
-    *state.pending.lock().unwrap() = None;
-    state.send(Cmd::SetupStart { tries: tries.clamp(3, 20), read_seconds: read_seconds.clamp(6.0, 40.0) });
-    Ok(())
+pub async fn wake_setup_start(app: AppHandle, tries: usize, read_seconds: f64) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<WakeState>();
+        state.start(&app)?;
+        *state.pending.lock().unwrap() = None;
+        state.send(Cmd::SetupStart { tries: tries.clamp(3, 20), read_seconds: read_seconds.clamp(6.0, 40.0) });
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -218,12 +228,17 @@ pub fn wake_setup_next(state: State<'_, WakeState>) {
 }
 
 #[tauri::command]
-pub fn wake_setup_save(app: AppHandle, state: State<'_, WakeState>) -> Result<(), String> {
-    let trained = state.pending.lock().unwrap().take().ok_or("There is no finished setup to save.")?;
-    let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    save_profile(&app, &Profile { head: trained.head.clone(), created, samples: Some(trained.samples) })?;
-    state.send(Cmd::UseHead(Box::new(trained.head)));
-    Ok(())
+pub async fn wake_setup_save(app: AppHandle) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<WakeState>();
+        let trained = state.pending.lock().unwrap().take().ok_or("There is no finished setup to save.")?;
+        let created = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        save_profile(&app, &Profile { head: trained.head.clone(), created, samples: Some(trained.samples) })?;
+        state.send(Cmd::UseHead(Box::new(trained.head)));
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

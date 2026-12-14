@@ -129,25 +129,32 @@ pub(crate) fn plugins_enabled() -> Vec<String> {
 }
 
 #[tauri::command]
-pub(crate) fn plugins_set_enabled(app: AppHandle, id: String, enabled: bool) -> Result<(), String> {
+pub(crate) async fn plugins_set_enabled(app: AppHandle, id: String, enabled: bool) -> Result<(), String> {
     if !valid_id(&id) {
         return Err(format!("{id} is not a plugin id"));
     }
     let list = set_enabled(&id, enabled);
-    let path = CONFIG.get().ok_or("the app has no settings folder")?;
+    let path = CONFIG.get().ok_or("the app has no settings folder")?.clone();
     let bytes = serde_json::to_vec_pretty(&Config { enabled: list }).map_err(|e| e.to_string())?;
-    if !crate::art::write_atomic(path, &bytes) {
-        return Err(format!("could not write {}", path.display()));
-    }
-    if !enabled {
-        data_statuses().lock().unwrap().retain(|(plugin, _), _| plugin != &id);
-        if let Some(store) = store_dir(&app, &id) {
-            let _ = std::fs::remove_dir_all(store);
+    let app2 = app.clone();
+    let id2 = id.clone();
+    tauri::async_runtime::spawn_blocking(move || -> Result<(), String> {
+        if !crate::art::write_atomic(&path, &bytes) {
+            return Err(format!("could not write {}", path.display()));
         }
-        if let Ok(cache) = app.path().app_cache_dir() {
-            let _ = std::fs::remove_dir_all(cache.join("plugins").join(&id).join("cache"));
+        if !enabled {
+            data_statuses().lock().unwrap().retain(|(plugin, _), _| plugin != &id2);
+            if let Some(store) = store_dir(&app2, &id2) {
+                let _ = std::fs::remove_dir_all(store);
+            }
+            if let Ok(cache) = app2.path().app_cache_dir() {
+                let _ = std::fs::remove_dir_all(cache.join("plugins").join(&id2).join("cache"));
+            }
         }
-    }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
     let _ = app.emit("plugins:changed", ());
     Ok(())
 }
@@ -245,19 +252,19 @@ pub(crate) async fn plugin_data_ensure(app: AppHandle, plugin: String, data: Dat
         return Err(format!("the {plugin} plugin is off"));
     }
     let game = app.state::<crate::AppState>().game();
-    if let Some(busy) = data_statuses()
-        .lock()
-        .unwrap()
-        .get(&(plugin.clone(), game.id()))
-        .filter(|s| matches!(s.state, "checking" | "downloading"))
+    let checking = DataStatus::new(&plugin, game, "checking");
     {
-        return Ok(busy.clone());
+        let mut map = data_statuses().lock().unwrap();
+        if let Some(busy) = map.get(&(plugin.clone(), game.id())).filter(|s| matches!(s.state, "checking" | "downloading")) {
+            return Ok(busy.clone());
+        }
+        map.insert((plugin.clone(), game.id()), checking.clone());
     }
     let Some(files) = data.get(game.id()) else { return Ok(publish(&app, DataStatus::new(&plugin, game, "none"))) };
     let Some(store) = store_dir(&app, &plugin) else {
         return Ok(publish(&app, DataStatus { error: Some("no app data folder".into()), ..DataStatus::new(&plugin, game, "failed") }));
     };
-    publish(&app, DataStatus::new(&plugin, game, "checking"));
+    let _ = app.emit("plugins:data", checking);
     let base = downloads::base_url();
     let mut jobs = Vec::new();
     for (rel, file) in files {
@@ -285,6 +292,11 @@ pub(crate) async fn plugin_data_ensure(app: AppHandle, plugin: String, data: Dat
             }
         }
     };
+    if !enabled(&plugin) {
+        let _ = std::fs::remove_dir_all(&store);
+        data_statuses().lock().unwrap().retain(|(p, _), _| p != &plugin);
+        return Ok(DataStatus::new(&plugin, game, "none"));
+    }
     if status.state == "ready" {
         let keep: HashSet<String> = data.values().flatten().filter_map(|(rel, f)| data_key(rel, f)).collect();
         for entry in std::fs::read_dir(&store).into_iter().flatten().flatten() {
@@ -318,7 +330,12 @@ pub(crate) fn serve(ctx: UriSchemeContext<'_, Wry>, request: Request<Vec<u8>>, r
                     .header(header::CACHE_CONTROL, "max-age=31536000, immutable")
                     .body(bytes)
             }
-            None => Response::builder().status(StatusCode::NOT_FOUND).header(header::CACHE_CONTROL, "no-store").body(Vec::new()),
+            None => Response::builder()
+                .status(StatusCode::NOT_FOUND)
+                .header(header::CONTENT_TYPE, "text/plain")
+                .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+                .header(header::CACHE_CONTROL, "no-store")
+                .body(Vec::new()),
         };
         responder.respond(response.unwrap());
     });

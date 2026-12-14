@@ -22,29 +22,34 @@ fn path(app: &AppHandle, game: &str) -> Result<(Game, PathBuf), String> {
 }
 
 #[tauri::command]
-pub fn layout_load(app: AppHandle, game: String) -> Result<Option<String>, String> {
+pub async fn layout_load(app: AppHandle, game: String) -> Result<Option<String>, String> {
     let (_, path) = path(&app, &game)?;
-    match std::fs::read_to_string(&path) {
+    tauri::async_runtime::spawn_blocking(move || match std::fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
         Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Every window reloads the layout on `layout:changed`; the one that saved it skips its own event.
 #[tauri::command]
-pub fn layout_save(app: AppHandle, window: Window, game: String, json: String) -> Result<(), String> {
+pub async fn layout_save(app: AppHandle, window: Window, game: String, json: String) -> Result<(), String> {
     if json.len() > MAX_BYTES {
         return Err("layout is too large".into());
     }
     serde_json::from_str::<serde_json::Value>(&json).map_err(|e| e.to_string())?;
     let (game, path) = path(&app, &game)?;
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    let tmp = path.with_extension("json.tmp");
-    std::fs::write(&tmp, json).map_err(|e| format!("{}: {e}", tmp.display()))?;
-    std::fs::rename(&tmp, &path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let _ = app.emit("layout:changed", Changed { game: game.id(), from: window.label().to_string() });
+    let from = window.label().to_string();
+    tauri::async_runtime::spawn_blocking(move || {
+        if !crate::art::write_atomic(&path, json.as_bytes()) {
+            return Err(format!("{}: could not write layout", path.display()));
+        }
+        Ok(())
+    })
+    .await
+    .map_err(|e| e.to_string())??;
+    let _ = app.emit("layout:changed", Changed { game: game.id(), from });
     Ok(())
 }

@@ -52,9 +52,17 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> bool {
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    let tmp = path.with_extension(format!("tmp{}", NEXT.fetch_add(1, Ordering::Relaxed)));
-    if std::fs::write(&tmp, bytes).is_ok() && std::fs::rename(&tmp, path).is_ok() {
-        return true;
+    let tmp = path.with_extension(format!("tmp{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    if std::fs::write(&tmp, bytes).is_ok() {
+        for attempt in 0..5u32 {
+            match std::fs::rename(&tmp, path) {
+                Ok(()) => return true,
+                Err(e) if cfg!(windows) && (e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(32)) && attempt < 4 => {
+                    std::thread::sleep(std::time::Duration::from_millis(15 * (attempt as u64 + 1)));
+                }
+                Err(_) => break,
+            }
+        }
     }
     let _ = std::fs::remove_file(&tmp);
     false

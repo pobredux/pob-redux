@@ -53,17 +53,17 @@ export type ViewId = CoreView | "import" | (string & {});
  * concurrently from here is safe.
  */
 class BuildStore {
-  info = $state<BuildInfo | null>(null);
-  sidebar = $state<Sidebar | null>(null);
-  tree = $state<TreeState | null>(null);
-  skills = $state<Skills | null>(null);
-  specs = $state<SpecInfo[]>([]);
-  classes = $state<ClassInfo[]>([]);
+  info = $state.raw<BuildInfo | null>(null);
+  sidebar = $state.raw<Sidebar | null>(null);
+  tree = $state.raw<TreeState | null>(null);
+  skills = $state.raw<Skills | null>(null);
+  specs = $state.raw<SpecInfo[]>([]);
+  classes = $state.raw<ClassInfo[]>([]);
   private classesTree: string | null = null;
   /** PoE1's alternate ascendancies; empty on PoE2. */
-  secondaryAscendancies = $state<{ id: number; name: string }[]>([]);
+  secondaryAscendancies = $state.raw<{ id: number; name: string }[]>([]);
   /** Engine metadata (PoB version, tree versions); fetched once. */
-  meta = $state<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string; previewTreeVersions: string[] } | null>(null);
+  meta = $state.raw<{ pobVersion: string; treeVersions: string[]; latestTreeVersion: string; previewTreeVersions: string[] } | null>(null);
   view = $state<ViewId>("overview");
   busy = $state(0);
   error = $state<string | null>(null);
@@ -251,8 +251,11 @@ class BuildStore {
     this.sidebar = sidebar;
   }
 
+  private syncSeq = 0;
+
   /** Re-pull everything derived from the engine's current build. */
   async sync() {
+    const seq = ++this.syncSeq;
     if (IS_MAIN_WINDOW) this.scheduleAutosave();
     const [info, sidebar, tree, skills, specs] = await Promise.all([
       engine.getBuild(),
@@ -261,6 +264,7 @@ class BuildStore {
       engine.getSkills(),
       engine.listSpecs(),
     ]);
+    if (seq !== this.syncSeq) return;
     this.info = info;
     this.sidebar = sidebar;
     this.tree = tree;
@@ -270,12 +274,14 @@ class BuildStore {
     if (IS_MAIN_WINDOW) this.schedulePresync();
     if (this.classes.length === 0 || this.classesTree !== tree.treeVersion) {
       const list = await engine.listClasses();
+      if (seq !== this.syncSeq) return;
       this.classes = list.classes;
       this.secondaryAscendancies = list.secondaryAscendancies ?? [];
       this.classesTree = tree.treeVersion;
     }
     if (!this.meta) {
       const v = await engine.version();
+      if (seq !== this.syncSeq) return;
       this.meta = { pobVersion: v.pobVersion, treeVersions: v.treeVersions, latestTreeVersion: v.latestTreeVersion, previewTreeVersions: v.previewTreeVersions ?? [] };
     }
   }
@@ -341,6 +347,7 @@ class BuildStore {
 
   /** Forget the engine's state: the engine is being replaced (game switch). */
   reset() {
+    this.syncSeq++;
     clearTimeout(this.autosaveTimer);
     clearTimeout(this.presyncTimer);
     clearTimeout(this.trimTimer);
