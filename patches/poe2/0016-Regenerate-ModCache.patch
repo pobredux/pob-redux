@@ -1,6 +1,6 @@
-From 069cc0d4d495b2a31f335ecde0e00b053777245c Mon Sep 17 00:00:00 2001
+From a8fa3b40f594db4c8df2bc62994e8b1159ee4098 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Sun, 13 Dec 2026 21:37:32 -0800
+Date: Mon, 14 Dec 2026 00:10:03 -0800
 Subject: [PATCH] Regenerate ModCache
 
 ---
@@ -8,7 +8,7 @@ Subject: [PATCH] Regenerate ModCache
  1 file changed, 218 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index c10f5faa4..1389e1d61 100644
+index bf3af41ff..62f690a7d 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -196,6 +196,7 @@ c["+1% Chance to Block Attack Damage while Dual Wielding"]={{[1]={[1]={type="Con
@@ -1239,3 +1239,6 @@ index c10f5faa4..1389e1d61 100644
  c["stay within 1.5 metres for 0.5 seconds"]={nil,"stay within 1.5 metres for 0.5 seconds "}
  c["that much Life over 4 seconds"]={nil,"that much Life over 4 seconds "}
  c["that much Life over 4 seconds 30% less effects of Rage"]={nil,"that much Life over 4 seconds 30% less effects of Rage "}
+-- 
+2.56.1.windows.1
+

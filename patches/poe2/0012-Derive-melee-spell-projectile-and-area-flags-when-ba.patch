@@ -1,4 +1,4 @@
-From 8b92a3e23fe7c51658ccfb57967a19d84e706652 Mon Sep 17 00:00:00 2001
+From b09d9c50026aeb153a3b39c5a07befb4ee29b44b Mon Sep 17 00:00:00 2001
 From: g3kster <tomasz.kleczar@gmail.com>
 Date: Sun, 13 Dec 2026 01:42:55 +0100
 Subject: [PATCH] Derive melee, spell, projectile and area flags when baseFlags
@@ -10,10 +10,10 @@ Some 1.0 skill stat sets export with an empty baseFlags table, so mods such as "
  1 file changed, 16 insertions(+)
 
 diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
-index 27ed0a9e8..9317096d1 100644
+index 842529298..a110f27ad 100644
 --- a/src/Modules/CalcActiveSkill.lua
 +++ b/src/Modules/CalcActiveSkill.lua
-@@ -180,6 +180,22 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
+@@ -190,6 +190,22 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
  	-- Some 1.0 skill stats ship with empty baseFlags. Fall back to the skill type so
  	-- these attacks still get their weapon flags and the mods that use them.
  	skillFlags.attack = skillFlags.attack or (not skillFlags.nonWeaponAttack and activeSkill.skillTypes[SkillType.Attack])
@@ -36,3 +36,6 @@ index 27ed0a9e8..9317096d1 100644
  
  	-- Process support skills
  	activeSkill.effectList = { activeEffect }
+-- 
+2.56.1.windows.1
+

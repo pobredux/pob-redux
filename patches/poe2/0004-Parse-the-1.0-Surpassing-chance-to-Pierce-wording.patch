@@ -1,4 +1,4 @@
-From eccc4a5edcd01362de84c7cca1537b5e2474d278 Mon Sep 17 00:00:00 2001
+From 2173333e654f4a2737ac5c3ddb0995df460f05c9 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Fri, 11 Dec 2026 00:57:14 -0800
 Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
@@ -8,7 +8,7 @@ Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
  1 file changed, 1 insertion(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 993bc0269..705fb8d0a 100644
+index 9261becea..751812714 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
 @@ -911,6 +911,7 @@ local modNameList = {
@@ -19,3 +19,6 @@ index 993bc0269..705fb8d0a 100644
  	["to chain an additional time"] = "ChainChance",
  	["penalty to accuracy rating at range"] = "AccuracyPenalty",
  	["when you reload a crossbow to be immediate"] = "InstantReloadChance",
+-- 
+2.56.1.windows.1
+

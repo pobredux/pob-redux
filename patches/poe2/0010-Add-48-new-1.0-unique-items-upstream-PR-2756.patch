@@ -1,4 +1,4 @@
-From d2f05aeda3d39a28065035f201e2a44a412b8997 Mon Sep 17 00:00:00 2001
+From 1d54c4fed84e0133ca96167be5bb0bdafdfd2a14 Mon Sep 17 00:00:00 2001
 From: YayFeminism <99383343+YayFeminism@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 14:53:04 +0300
 Subject: [PATCH] Add 48 new 1.0 unique items (upstream PR #2756)
@@ -797,3 +797,6 @@ index b3e16489c..7871397f8 100644
  The Wicked Quill
  Withered Wand
  League: Dawn of the Hunt
+-- 
+2.56.1.windows.1
+

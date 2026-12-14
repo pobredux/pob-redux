@@ -1,4 +1,4 @@
-From 1e8e8d95cbf84c40c0b5f0a4a0730cd5080d2496 Mon Sep 17 00:00:00 2001
+From a11e074e70df7578b85a9e02eb2d8d77c903f0f6 Mon Sep 17 00:00:00 2001
 From: lyy26299 <2629900951@qq.com>
 Date: Sun, 1 Nov 2026 19:59:27 +0800
 Subject: [PATCH] Apply item quality to skills granted by items (upstream PR
@@ -10,10 +10,10 @@ Skills granted by items take the source item's quality, so a Shrine Sceptre's qu
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 97d9c8833..9cc46abbd 100644
+index c6bfef6b6..bcd537897 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -2032,7 +2032,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2035,7 +2035,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  				activeGemInstance.skillId = grantedSkill.skillId
  				activeGemInstance.gemId = nil
  				activeGemInstance.level = grantedSkill.level
@@ -22,3 +22,6 @@ index 97d9c8833..9cc46abbd 100644
  				activeGemInstance.enabled = true
  				activeGemInstance.count = 1
  				activeGemInstance.corrupted = false
+-- 
+2.56.1.windows.1
+

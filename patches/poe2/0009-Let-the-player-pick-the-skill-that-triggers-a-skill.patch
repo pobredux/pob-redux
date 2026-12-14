@@ -1,4 +1,4 @@
-From 4b482e63b9701b385dd427ca01ae6ec55d22a561 Mon Sep 17 00:00:00 2001
+From 720ec70ced6d7193fdb322fd4c35310ecdd3d6a2 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 13 Dec 2026 11:40:31 -0800
 Subject: [PATCH] Let the player pick the skill that triggers a skill
@@ -16,7 +16,7 @@ removed skill, is ignored. The Skill element saves it as triggerSource.
  2 files changed, 43 insertions(+)
 
 diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
-index ae4c5aa8d..b3fa70aa9 100644
+index 142e854ef..52193bc25 100644
 --- a/src/Classes/SkillsTab.lua
 +++ b/src/Classes/SkillsTab.lua
 @@ -322,6 +322,7 @@ function SkillsTabClass:LoadSkill(node, skillSetId)
@@ -110,3 +110,6 @@ index 6533f3821..a2c232f66 100644
  			source, sourceData = findTriggerSkill(env, candidate, source, sourceData, config.comparer or defaultComparer)
  		end
  	end
+-- 
+2.56.1.windows.1
+

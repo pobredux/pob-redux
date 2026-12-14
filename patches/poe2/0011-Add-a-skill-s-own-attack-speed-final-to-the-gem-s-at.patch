@@ -1,4 +1,4 @@
-From bb5610456836a8b214d69e480921e08fe09ba91a Mon Sep 17 00:00:00 2001
+From 41c7f320cb00feccea486f1d025e15a19ef687be Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 16:39:54 -0800
 Subject: [PATCH] Add a skill's own attack speed final to the gem's attack
@@ -11,7 +11,7 @@ The game feeds a gem level's attack speed multiplier into active_skill_attack_sp
  2 files changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 5e32746aa..02c3322f7 100644
+index 1fae60f68..846c2091b 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
 @@ -2215,7 +2215,7 @@ return function(mod, flag, skill)
@@ -44,3 +44,6 @@ index 924ca9af3..f1288fcb5 100644
  				if skillData.castTimeOverridesAttackTime then
  					-- Skill is overriding weapon attack speed
  					baseTime = activeSkill.activeEffect.grantedEffect.castTime / (1 + (source.AttackSpeedInc or 0) / 100)
+-- 
+2.56.1.windows.1
+

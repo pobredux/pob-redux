@@ -1,4 +1,4 @@
-From fd2155b568a0a2922eb4b1caf257112d058074f4 Mon Sep 17 00:00:00 2001
+From 49ae3b195937ca270f801323823b2d64e3e34259 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 9 Sep 2026 00:52:54 -0700
 Subject: [PATCH] Fix Fist of War, Ancestral Empowerment and Ancestral Call not
@@ -95,3 +95,6 @@ index 135828ef0..f39d4bcc7 100644
  			else
  				output.AncestralCallDamageEffect = 1
  			end
+-- 
+2.56.1.windows.1
+

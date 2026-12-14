@@ -1,4 +1,4 @@
-From 03583a15680ca0e3329b8bc83d3d84b2dbe6f34d Mon Sep 17 00:00:00 2001
+From 410e52102121e6b5bac21c4f1326854eba653e40 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 14:43:09 -0800
 Subject: [PATCH] Place PoE 2 campaign rewards on the passive tree
@@ -37,10 +37,10 @@ index 59e23523d..e85089cbc 100644
  				t_insert(shownFuncs, listOrSingleIfOption(varData.ifNode, function(ifOption)
  					if self.build.spec.allocNodes[ifOption] then
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index c0ff97bd1..9ac6802b4 100644
+index 3cc77afbc..b114681d8 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
-@@ -974,6 +974,14 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
+@@ -994,6 +994,14 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
  
  	self.build.spec:AddUndoState()
  	self:ImportQuestRewardConfig(charPassiveData.quest_stats)
@@ -404,3 +404,6 @@ index a81a2d31f..298062627 100644
  					return
  				end
  				applyModsFromString(source, val, modList)
+-- 
+2.56.1.windows.1
+

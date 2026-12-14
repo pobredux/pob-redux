@@ -1,4 +1,4 @@
-From e6b25320b1cc9d4dd533d0fe52117a2abe4be084 Mon Sep 17 00:00:00 2001
+From 3a88ef1c01e897bf0acb034a477a98e5460adaa2 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 11 Oct 2026 17:15:00 -0700
 Subject: [PATCH] Fix the Trader scoring every Megalomaniac as no change
@@ -27,3 +27,6 @@ index 017900ef3..f185aced3 100644
  				addedNodes[node] = true
  			end
  		end
+-- 
+2.56.1.windows.1
+
