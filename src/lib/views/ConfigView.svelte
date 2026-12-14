@@ -26,8 +26,10 @@
   const sections = $derived(data.groups(filter));
 
   const CARD_MIN = 380;
-  const GAP = 14;
-  let cardsW = $state(0);
+  const GAP = 8;
+  // Measured on the scroller: observing .cards would see the height set below and loop the ResizeObserver.
+  let scrollW = $state(0);
+  const cardsW = $derived(Math.max(0, scrollW - 2 * GAP));
   let heights = $state<Record<string, number>>({});
 
   // Placed by hand: WebKitGTK does not rebalance CSS columns when the cards arrive after first layout.
@@ -130,7 +132,7 @@
       {/if}
     </span>
   </div>
-  <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("config")}>
+  <div class="scroll scroll-hint" bind:clientWidth={scrollW} {@attach scrollHint} {@attach keepScroll("config")}>
     <section class="card custom">
       <button class="chead" aria-expanded={!collapsed.has("__custom")} onclick={() => toggle("__custom")}>
         <span class="caret" class:open={!collapsed.has("__custom")}>▸</span>
@@ -143,7 +145,7 @@
     {#if sections.length === 0}
       <p class="dim small empty">{m.config_no_match()}</p>
     {/if}
-    <div class="cards" bind:clientWidth={cardsW} style:height={`${layout.height}px`}>
+    <div class="cards" style:height={`${layout.height}px`}>
       {#each sections as sec (sec.name)}
         {@const changed = sec.items.filter((o) => isChanged(o, data.config[o.var])).length}
         {@const p = layout.pos[sec.name]}
@@ -191,7 +193,7 @@
   .scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 14px;
+    padding: var(--gap);
   }
   .count {
     margin-left: auto;
@@ -212,7 +214,7 @@
     overflow: clip;
   }
   .card.custom {
-    margin-bottom: 14px;
+    margin-bottom: var(--gap);
   }
   .chead {
     appearance: none;

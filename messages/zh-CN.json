@@ -448,6 +448,7 @@
 
   "sidebar_build": "构筑",
   "sidebar_rename_title": "点击重命名。文件也会一起重命名。",
+  "sidebar_rail_es": "护盾",
   "sidebar_build_menu": "构筑与配置操作",
   "sidebar_rename_build": "重命名构筑",
   "sidebar_skill": "技能",
@@ -2343,6 +2344,7 @@
   "settings_snap": "吸附分隔线",
   "settings_snap_hint": "分隔线会吸附到一半、三分之一和其他分隔线的位置。拖动时按住 {key} 则相反。",
   "sidebar_window_open": "在窗口中打开侧边栏",
-  "sidebar_window_dock": "停靠侧边栏",
+  "sidebar_move_right": "将侧边栏移到右侧",
+  "sidebar_move_left": "将侧边栏移到左侧",
   "sidebar_window_dock_title": "将侧边栏放回主窗口"
 }

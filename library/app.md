@@ -11,16 +11,16 @@ macOS.
 ## Window layout
 
 - **Title bar**, left to right: the PoB Redux logo and name (clicking it also opens the Builds
-  page; a narrow window hides the name first), the sidebar toggle (Ctrl+B) at the sidebar's edge,
-  **Builds** (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
-  while that page is open, and a narrow window shows only the icon), the tabs, **Search** (Ctrl+K; only its magnifier
+  page; a narrow window hides the name first), then
+  **Builds** at the right end of that cell, above the sidebar when it is on the left (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
+  while that page is open, and a narrow window shows only the icon), a short divider, the tabs, **Search** (Ctrl+K; only its magnifier
   icon when the window is narrow), the Path of Exile account button, the **Settings** gear
   (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
   account button appears only once you are signed in with Path of Exile; signing in happens where
   it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
   dot when sign-in expires within a day. Clicking it shows the account name, how many days are
   left before you must sign in again, and **Sign out**.
-- **Sidebar** on the left: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
+- **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher (a triggered
@@ -39,10 +39,15 @@ macOS.
   stat again or **Close** to unpin it. While one is pinned, hovering another stat previews its
   breakdown after a short pause. The sidebar
   collapses automatically on the Builds page and on views that do not use the build, such as Tools' Atlas,
-  and restores on the other tabs unless it was already collapsed. The sidebar button in the title bar (Ctrl+B) hides and shows it; right-click the button
-  or use the build menu for **Open sidebar in a window**, which moves the whole sidebar into its own
-  window. That window's dock button, **Dock sidebar** on the button's menu, or clicking the button
-  puts it back, and it reopens on the next start if it was open.
+  and restores on the other tabs unless it was already collapsed. The sidebar is a card with a gap
+  around it. The panel icon at the right of its header (or Ctrl+B) hides it and leaves a narrow
+  card at that edge with the main DPS, Life or Energy Shield, and EHP; hover a number for the
+  full value. On the Tree tab the card floats over the tree, which fills the space under it. Hovering that card opens the whole sidebar over the view until the pointer
+  leaves, a click outside, or Escape; clicking the card or Ctrl+B brings the sidebar back. The build
+  menu's **Move sidebar to the right** (or **to the left**) swaps it to the other side of the window, and so
+  does dragging its header there; the assistant panel always opens on the opposite side. The build
+  menu's **Open sidebar in a window** moves the whole sidebar into its own window. That window's dock
+  button puts it back, and it reopens on the next start if it was open.
 - **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Toasts** at the bottom right. On Windows, if the window's web view crashes, the window reloads
@@ -80,7 +85,7 @@ the tree.
 Settings > Appearance > **Custom layout**, or right-click a tab and choose **Use custom layout**,
 replaces the tabs with pages. A page shows one or more views side by side, such as Tree next to
 Items, or single sections of a tab, such as the Overview gear panel next to one Calcs section. It starts with one page per tab, each holding that tab's view, so nothing moves until the user
-changes a page. The sidebar stays on the left unless the page holds the whole sidebar. Each game keeps its own pages.
+changes a page. The sidebar stays on its side unless the page holds the whole sidebar. Each game keeps its own pages.
 
 - **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
   shown pages and Ctrl+Tab cycles them. Drag a page along the title bar to reorder it. Right-click a page for **Add view** (opens the picker and puts
@@ -368,7 +373,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - Keys: + and - zoom, h centres on the class, a on the ascendancy, f fits, u shows, fades or hides
   unallocated nodes, / searches, Esc closes
   pinned keywords, then clears; Ctrl+Z and Ctrl+Y undo and redo on this tab.
-- The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
+- The toolbar floats over the tree, and the tree fills the space under it. The toolbar can dock at the bottom. In PoE2, Settings, Build and tree has "Ascendancy in the tree
   center".
 - The tree draws on the GPU. If it draws wrong or flickers, turn off "Draw the passive tree on the
   GPU" in Settings, Build and tree; it then draws the slower way, redrawing patches after each zoom.
@@ -541,8 +546,8 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
 
 ## Settings (Ctrl+,)
 
-Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and the sidebar
-toggle and Ctrl+B do nothing until it closes.
+Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and Ctrl+B does
+nothing until it closes.
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
   starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
@@ -617,7 +622,8 @@ toggle and Ctrl+B do nothing until it closes.
 
 ## The assistant panel
 
-Opened with the status bar icon, Ctrl+L or Search. It sits on the right; drag its edge to resize,
+Opened with the status bar icon, Ctrl+L or Search. It sits on the side opposite the stats sidebar, on the
+right by default; drag its header to the other side to swap the two, drag its inner edge to resize,
 or **Pop out** to its own window. It runs on the user's own plan with the provider chosen in
 Settings, Assistant. A thread sidebar runs down the panel's left edge: a new-thread button and one
 coloured icon per thread, two letters from its title. The sidebar button at its top shows the thread titles

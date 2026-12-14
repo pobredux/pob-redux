@@ -19,12 +19,16 @@
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { m } from "$lib/paraglide/messages";
+  import { ui } from "$lib/state/ui.svelte";
+  import { dockDrag } from "$lib/dock-drag";
 
   let { windowed = false }: { windowed?: boolean } = $props();
 
   const SIDE_KEY = "pob-redux:thread-sidebar";
   const ROOMY = 640;
   let panelWidth = $state(0);
+  let panelEl = $state<HTMLElement>();
+  const onLeft = $derived(ui.sidebarSide === "right");
   let sidewrap = $state<HTMLDivElement>();
   let titlesShown = $state(readTitlesShown());
   let peek = $state(false);
@@ -147,7 +151,7 @@
     }
   }
 
-  // Drag the left edge. Pointer capture keeps events coming even when the
+  // Drag the inner edge. Pointer capture keeps events coming even when the
   // cursor outruns the grip, which it will at speed.
   let dragging = $state(false);
   function startResize(e: PointerEvent) {
@@ -157,7 +161,8 @@
     const startX = e.clientX;
     const startWidth = chat.width;
 
-    const move = (ev: PointerEvent) => chat.setWidth(startWidth + (startX - ev.clientX));
+    const dir = onLeft ? -1 : 1;
+    const move = (ev: PointerEvent) => chat.setWidth(startWidth + dir * (startX - ev.clientX));
     const end = () => {
       dragging = false;
       chat.setWidth(chat.width, true);
@@ -174,10 +179,12 @@
   /** Keyboard resize, so the grip is not mouse-only. */
   function gripKey(e: KeyboardEvent) {
     const step = e.shiftKey ? 40 : 12;
-    if (e.key === "ArrowLeft") {
+    const grow = onLeft ? "ArrowRight" : "ArrowLeft";
+    const shrink = onLeft ? "ArrowLeft" : "ArrowRight";
+    if (e.key === grow) {
       e.preventDefault();
       chat.setWidth(chat.width + step, true);
-    } else if (e.key === "ArrowRight") {
+    } else if (e.key === shrink) {
       e.preventDefault();
       chat.setWidth(chat.width - step, true);
     }
@@ -331,7 +338,7 @@
 <svelte:window onkeydown={onWindowKey} onpointerdown={closePeek} />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<aside class="chat" class:windowed bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
+<aside class="chat" class:windowed class:onleft={onLeft} bind:this={panelEl} bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
   {#if !windowed}<div
     class="grip"
     class:dragging
@@ -351,7 +358,11 @@
     <ThreadSidebar full={sideFull} {floating} ontoggle={toggleSide} onpick={() => (peek = false)} />
   </div>
   <div class="main">
-    <div class="head">
+    <div
+      class="head"
+      class:movable={!windowed}
+      {@attach !windowed && dockDrag({ panel: () => panelEl, side: () => (onLeft ? "left" : "right"), drop: (s) => ui.setSidebarSide(s === "left" ? "right" : "left") })}
+    >
       <span class="title">
         <span class="tname" title={chat.thread.title || m.threads_new()}>{chat.thread.title || m.threads_new()}</span>
         {#if game.isPoe1}<span class="beta" title={m.chat_poe1_beta_title()}>{m.chat_poe1_beta()}</span>{/if}
@@ -646,14 +657,16 @@
     position: relative;
     display: flex;
     flex: none;
-    border-left: 1px solid var(--line-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
     background: var(--bg-1);
     overflow: hidden;
   }
   .chat.windowed {
     flex: 1;
     min-height: 0;
-    border-left: 0;
+    border: 0;
+    border-radius: 0;
   }
   .sidewrap {
     position: relative;
@@ -683,6 +696,10 @@
     cursor: col-resize;
     touch-action: none;
   }
+  .chat.onleft .grip {
+    left: auto;
+    right: -3px;
+  }
   .grip:hover::after,
   .grip:focus-visible::after,
   .grip.dragging::after {
@@ -701,6 +718,9 @@
     gap: 8px;
     padding: 8px 10px;
     border-bottom: 1px solid var(--line-1);
+  }
+  .head.movable {
+    cursor: grab;
   }
   .acts {
     display: flex;

@@ -840,6 +840,7 @@
 
   "sidebar_build": "Build",
   "sidebar_rename_title": "Click to rename. The file is renamed with it.",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "Build and loadout actions",
   "sidebar_rename_build": "Rename build",
   "sidebar_skill": "Skill",
@@ -3048,6 +3049,7 @@
   "settings_snap": "Snap dividers",
   "settings_snap_hint": "Dividers stick to halves, thirds and the lines of other dividers. Hold {key} while you drag to do the opposite.",
   "sidebar_window_open": "Open sidebar in a window",
-  "sidebar_window_dock": "Dock sidebar",
+  "sidebar_move_right": "Move sidebar to the right",
+  "sidebar_move_left": "Move sidebar to the left",
   "sidebar_window_dock_title": "Put the sidebar back in the main window"
 }

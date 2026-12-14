@@ -448,6 +448,7 @@
 
   "sidebar_build": "構築",
   "sidebar_rename_title": "點選重新命名。檔案也會一起重新命名。",
+  "sidebar_rail_es": "護盾",
   "sidebar_build_menu": "構築與配置操作",
   "sidebar_rename_build": "重新命名構築",
   "sidebar_skill": "技能",
@@ -2343,6 +2344,7 @@
   "settings_snap": "吸附分隔線",
   "settings_snap_hint": "分隔線會吸附到一半、三分之一和其他分隔線的位置。拖曳時按住 {key} 則相反。",
   "sidebar_window_open": "在視窗中開啟側邊欄",
-  "sidebar_window_dock": "停駐側邊欄",
+  "sidebar_move_right": "將側邊欄移到右側",
+  "sidebar_move_left": "將側邊欄移到左側",
   "sidebar_window_dock_title": "將側邊欄放回主視窗"
 }

@@ -552,6 +552,7 @@
 
   "sidebar_build": "빌드",
   "sidebar_rename_title": "클릭하면 이름을 바꿉니다. 파일 이름도 함께 바뀝니다.",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "빌드 및 로드아웃 작업",
   "sidebar_rename_build": "빌드 이름 변경",
   "sidebar_skill": "스킬",
@@ -2573,6 +2574,7 @@
   "settings_snap": "구분선 스냅",
   "settings_snap_hint": "구분선이 절반, 3분의 1, 다른 구분선 위치에 붙습니다. 드래그 중 {key}를 누르고 있으면 반대로 동작합니다.",
   "sidebar_window_open": "사이드바를 새 창에서 열기",
-  "sidebar_window_dock": "사이드바 되돌리기",
+  "sidebar_move_right": "사이드바를 오른쪽으로 이동",
+  "sidebar_move_left": "사이드바를 왼쪽으로 이동",
   "sidebar_window_dock_title": "사이드바를 메인 창으로 되돌리기"
 }

@@ -20,9 +20,11 @@
   import SidebarCardBody from "$lib/sidebar/SidebarCardBody.svelte";
   import SidebarBreakdownPop from "$lib/sidebar/SidebarBreakdownPop.svelte";
   import { sidebarWindow } from "$lib/state/tabs.svelte";
+  import { ui } from "$lib/state/ui.svelte";
   import { IS_MAIN_WINDOW } from "$lib/window";
+  import { dockDrag } from "$lib/dock-drag";
 
-  let { pane = false }: { pane?: boolean } = $props();
+  let { pane = false, peek = false }: { pane?: boolean; peek?: boolean } = $props();
 
   const COLLAPSED_KEY = "pob-redux:stats-collapsed";
   let collapsed = $state<Set<string>>(new Set());
@@ -100,7 +102,14 @@
       : []),
     { label: m.sidebar_rename_build(), separator: loadouts.loadouts.length > 0, onclick: () => (nameEdit = info?.name ?? "") },
     { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
-    ...(IS_MAIN_WINDOW && !pane ? [{ label: m.sidebar_window_open(), separator: true, onclick: () => void sidebarWindow.detach() }] : []),
+    ...(IS_MAIN_WINDOW && !pane
+      ? [
+          ui.sidebarSide === "left"
+            ? { label: m.sidebar_move_right(), separator: true, onclick: () => ui.setSidebarSide("right") }
+            : { label: m.sidebar_move_left(), separator: true, onclick: () => ui.setSidebarSide("left") },
+          { label: m.sidebar_window_open(), onclick: () => void sidebarWindow.detach() },
+        ]
+      : []),
   ]);
 
   // Click the build name to rename it; Enter or blur commits, Escape cancels.
@@ -176,9 +185,13 @@
   }
 </script>
 
-<aside class="sidebar" class:pane bind:this={asideEl}>
+<aside class="sidebar" class:pane class:card={!pane} class:peek class:onright={ui.sidebarSide === "right"} bind:this={asideEl}>
   {#if info}
-    <section class="head">
+    <section
+      class="head"
+      class:movable={!pane && !peek}
+      {@attach !pane && !peek && dockDrag({ panel: () => asideEl, side: () => ui.sidebarSide, drop: (s) => ui.setSidebarSide(s) })}
+    >
       <div class="namerow">
         {#if nameEdit !== null}
           <!-- svelte-ignore a11y_autofocus -->
@@ -203,6 +216,20 @@
           </button>
         {/if}
         <MoreMenu label={m.sidebar_build_menu()} align="end" items={buildMenu} />
+        {#if !pane}
+          <button
+            class="sidetoggle"
+            aria-label={peek ? m.titlebar_sidebar_show() : m.titlebar_sidebar_hide()}
+            title={osKeys(peek ? m.titlebar_sidebar_show_title() : m.titlebar_sidebar_hide_title())}
+            onclick={() => ui.toggleSidebar()}
+          >
+            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="13" height="11" rx="1.5" />
+              <path d="M5 0.5v11" />
+              {#if !peek}<rect x="1" y="1" width="4" height="10" rx="1" fill="currentColor" stroke="none" opacity="0.45" />{/if}
+            </svg>
+          </button>
+        {/if}
       </div>
       {#if loadouts.loadouts.length}
         {#if loEdit}
@@ -295,11 +322,45 @@
     min-width: 0;
     border-right: 0;
   }
+  .sidebar.card {
+    flex: none;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+  }
+  .sidebar.card.peek {
+    height: 100%;
+    box-shadow: var(--shadow-pop);
+  }
+  .sidebar.card .stats {
+    border-radius: 0 0 calc(var(--r-2) - 1px) calc(var(--r-2) - 1px);
+  }
+  .sidetoggle {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-3);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .sidetoggle:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
   .head {
     padding: 10px 12px 8px;
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+  .head.movable {
+    cursor: grab;
+  }
+  .sidebar.onright .sidetoggle svg {
+    scale: -1 1;
   }
   .namerow {
     display: flex;

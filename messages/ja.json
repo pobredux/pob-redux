@@ -552,6 +552,7 @@
 
   "sidebar_build": "ビルド",
   "sidebar_rename_title": "クリックで名前を変更します。ファイル名も一緒に変わります。",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "ビルドとロードアウトの操作",
   "sidebar_rename_build": "ビルドの名前を変更",
   "sidebar_skill": "スキル",
@@ -2573,6 +2574,7 @@
   "settings_snap": "区切り線をスナップ",
   "settings_snap_hint": "区切り線が半分、3分の1、ほかの区切り線の位置に吸着します。ドラッグ中に {key} を押すと逆になります。",
   "sidebar_window_open": "サイドバーを別ウィンドウで開く",
-  "sidebar_window_dock": "サイドバーを戻す",
+  "sidebar_move_right": "サイドバーを右側に移動",
+  "sidebar_move_left": "サイドバーを左側に移動",
   "sidebar_window_dock_title": "サイドバーをメインウィンドウに戻す"
 }

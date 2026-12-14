@@ -552,6 +552,7 @@
 
   "sidebar_build": "Build",
   "sidebar_rename_title": "Zum Umbenennen klicken. Die Datei wird mit umbenannt.",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "Build- und Ausrüstungssatz-Aktionen",
   "sidebar_rename_build": "Build umbenennen",
   "sidebar_skill": "Fertigkeit",
@@ -2573,6 +2574,7 @@
   "settings_snap": "Trennlinien einrasten",
   "settings_snap_hint": "Trennlinien rasten bei Hälften, Dritteln und an anderen Trennlinien ein. {key} beim Ziehen gedrückt halten bewirkt das Gegenteil.",
   "sidebar_window_open": "Seitenleiste in einem Fenster öffnen",
-  "sidebar_window_dock": "Seitenleiste andocken",
+  "sidebar_move_right": "Seitenleiste nach rechts verschieben",
+  "sidebar_move_left": "Seitenleiste nach links verschieben",
   "sidebar_window_dock_title": "Seitenleiste wieder im Hauptfenster andocken"
 }

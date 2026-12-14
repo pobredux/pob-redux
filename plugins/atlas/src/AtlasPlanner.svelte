@@ -594,22 +594,28 @@
 
 <style>
   .atlas {
+    position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) calc(300px + var(--gap));
+    grid-template-rows: minmax(0, 1fr);
     height: 100%;
     min-height: 0;
     background: var(--bg-0);
   }
   .bar {
-    grid-column: 1 / -1;
+    position: absolute;
+    z-index: 5;
+    top: var(--gap);
+    left: var(--gap);
+    right: calc(300px + 2 * var(--gap));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 14px;
     padding: 6px 10px;
     background: var(--bg-1);
-    border-bottom: 1px solid var(--line-0);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
   }
   .group {
     display: flex;
@@ -679,7 +685,9 @@
   .panel {
     min-height: 0;
     overflow-y: auto;
-    border-left: 1px solid var(--line-0);
+    margin: var(--gap) var(--gap) var(--gap) 0;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
     background: var(--bg-1);
     padding-bottom: 16px;
   }

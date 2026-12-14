@@ -611,6 +611,7 @@
   --titlebar-h: 38px;
   --statusbar-h: 24px;
   --sidebar-w: 300px;
+  --gap: 8px;
 }
 
 *,
@@ -704,6 +705,31 @@ html:lang(ko) .dim {
 .side-hint.more-left::before,
 .side-hint.more-right::after {
   opacity: 1;
+}
+
+.dockzone {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  border: 1px solid var(--focus);
+  border-radius: var(--r-2);
+  background: color-mix(in oklab, var(--focus) 14%, transparent);
+  transition: left 80ms;
+}
+.docking {
+  position: relative;
+  z-index: 61;
+  box-shadow: var(--shadow-pop);
+}
+:root.dockdrag,
+:root.dockdrag * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dockzone {
+    transition: none;
+  }
 }
 
 /* Chromium ignores ::-webkit-scrollbar while scrollbar-width is set, so the global none is undone here. */

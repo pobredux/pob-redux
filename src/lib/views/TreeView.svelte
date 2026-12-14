@@ -45,6 +45,7 @@
   let ascBefore: string | null = null;
   let canvas = $state<HTMLCanvasElement | null>(null);
   let wrap = $state<HTMLDivElement | null>(null);
+  let barH = $state(0);
   let searchEl = $state<HTMLInputElement | null>(null);
   let model = $state.raw<TreeModel | null>(null);
   /** The static tree; `model` adds PoE1 cluster jewel subgraphs and the PoE2 in-game ascendancy layout. */
@@ -2961,8 +2962,8 @@
   });
 </script>
 
-<div class="page" class:dockbottom={ui.treeBarDock === "bottom"}>
-  <div class="bar">
+<div class="page" class:dockbottom={ui.treeBarDock === "bottom"} style:--bar-h="{barH}px">
+  <div class="bar" bind:offsetHeight={barH}>
     <div class="group">
       {#if renaming}
         <input
@@ -3405,10 +3406,17 @@
 
 <style>
   .page {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    --clear-top: calc(var(--bar-h, 0px) + 2 * var(--gap));
+    --clear-bottom: var(--gap);
+  }
+  .page.dockbottom {
+    --clear-top: var(--gap);
+    --clear-bottom: calc(var(--bar-h, 0px) + 2 * var(--gap));
   }
   .tree {
     position: relative;
@@ -3435,19 +3443,25 @@
     cursor: grabbing;
   }
   .bar {
-    position: relative;
+    position: absolute;
+    z-index: 5;
+    top: var(--gap);
+    left: calc(var(--gap) + var(--rail-left, 0px));
+    right: calc(var(--gap) + var(--rail-right, 0px));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 14px;
     padding: 6px 34px 6px 10px;
     background: var(--bg-1);
-    border-bottom: 1px solid var(--line-0);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
   }
   .page.dockbottom .bar {
-    order: 2;
-    border-bottom: 0;
-    border-top: 1px solid var(--line-0);
+    top: auto;
+    bottom: var(--gap);
+    left: var(--gap);
+    right: var(--gap);
   }
   .group {
     display: flex;
@@ -3614,8 +3628,8 @@
   }
   .wsbadge {
     position: absolute;
-    top: 10px;
-    left: 10px;
+    top: var(--clear-top);
+    left: calc(var(--gap) + var(--rail-left, 0px));
     padding: 5px 10px;
     font-size: var(--fs-xs);
     color: var(--fg-1);
@@ -3643,9 +3657,9 @@
   }
   .report {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    bottom: 10px;
+    top: var(--clear-top);
+    right: calc(var(--gap) + var(--rail-right, 0px));
+    bottom: var(--clear-bottom);
     width: 400px;
     display: flex;
     flex-direction: column;
@@ -3698,7 +3712,7 @@
   }
   .scanning {
     position: absolute;
-    top: 10px;
+    top: var(--clear-top);
     left: 50%;
     transform: translateX(-50%);
     display: grid;
@@ -3781,9 +3795,9 @@
   }
   .banner {
     position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+    left: var(--gap);
+    right: var(--gap);
+    bottom: var(--clear-bottom);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -3802,8 +3816,8 @@
   }
   .notice {
     position: absolute;
-    left: 10px;
-    bottom: 10px;
+    left: var(--gap);
+    bottom: var(--clear-bottom);
     padding: 6px 10px;
     font-size: var(--fs-xs);
     color: var(--warn);

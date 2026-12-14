@@ -291,13 +291,13 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 14px;
+    gap: var(--gap);
+    padding: var(--gap);
   }
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    gap: var(--gap);
     align-items: start;
   }
   @container (width < 900px) {
@@ -310,14 +310,14 @@
     container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--gap);
   }
   .colhead {
     position: sticky;
-    top: -14px;
+    top: calc(-1 * var(--gap));
     z-index: 5;
-    margin: -14px 0 0;
-    padding: 14px 0 6px;
+    margin: calc(-1 * var(--gap)) 0 0;
+    padding: var(--gap) 0 6px;
     border-bottom: 1px solid var(--line-1);
     background: var(--bg-0);
     color: var(--fg-0);
@@ -331,7 +331,7 @@
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     grid-auto-rows: 1px;
     grid-auto-flow: dense;
-    column-gap: 14px;
+    column-gap: var(--gap);
     row-gap: 8px;
     align-items: start;
   }

@@ -552,6 +552,7 @@
 
   "sidebar_build": "Build",
   "sidebar_rename_title": "Haz clic para renombrar. El archivo se renombra con ella.",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "Acciones de build y equipamiento",
   "sidebar_rename_build": "Renombrar build",
   "sidebar_skill": "Habilidad",
@@ -2573,6 +2574,7 @@
   "settings_snap": "Ajustar divisores",
   "settings_snap_hint": "Los divisores se ajustan a mitades, tercios y a las líneas de otros divisores. Mantén {key} al arrastrar para hacer lo contrario.",
   "sidebar_window_open": "Abrir la barra lateral en una ventana",
-  "sidebar_window_dock": "Acoplar la barra lateral",
+  "sidebar_move_right": "Mover la barra lateral a la derecha",
+  "sidebar_move_left": "Mover la barra lateral a la izquierda",
   "sidebar_window_dock_title": "Devolver la barra lateral a la ventana principal"
 }

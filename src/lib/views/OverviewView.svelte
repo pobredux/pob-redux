@@ -168,10 +168,9 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 14px;
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
-    gap: 14px;
+    gap: var(--gap);
     align-content: start;
     background-color: var(--bg-0);
   }
@@ -191,7 +190,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--gap);
     min-width: 0;
   }
   .panel {

@@ -552,6 +552,7 @@
 
   "sidebar_build": "บิลด์",
   "sidebar_rename_title": "คลิกเพื่อเปลี่ยนชื่อ ชื่อไฟล์จะเปลี่ยนตามไปด้วย",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "การดำเนินการของบิลด์และชุดอุปกรณ์",
   "sidebar_rename_build": "เปลี่ยนชื่อบิลด์",
   "sidebar_skill": "สกิล",
@@ -2539,6 +2540,7 @@
   "settings_snap": "จัดแนวเส้นแบ่ง",
   "settings_snap_hint": "เส้นแบ่งจะติดที่ครึ่งหนึ่ง หนึ่งในสาม และแนวของเส้นแบ่งอื่น กด {key} ค้างไว้ขณะลากเพื่อทำตรงข้าม",
   "sidebar_window_open": "เปิดแถบด้านข้างในหน้าต่างใหม่",
-  "sidebar_window_dock": "นำแถบด้านข้างกลับ",
+  "sidebar_move_right": "ย้ายแถบด้านข้างไปทางขวา",
+  "sidebar_move_left": "ย้ายแถบด้านข้างไปทางซ้าย",
   "sidebar_window_dock_title": "นำแถบด้านข้างกลับไปที่หน้าต่างหลัก"
 }

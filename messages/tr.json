@@ -833,6 +833,7 @@
   "status_discord_title": "PoB Redux Discord",
   "sidebar_build": "Build",
   "sidebar_rename_title": "Yeniden adlandırmak için tıklayın. Dosya da yeniden adlandırılır.",
+  "sidebar_rail_es": "EK",
   "sidebar_build_menu": "Build ve donanım düzeni işlemleri",
   "sidebar_rename_build": "Build’i yeniden adlandır",
   "sidebar_skill": "Yetenek",
@@ -3071,6 +3072,7 @@
   "settings_snap": "Ayırıcıları yapıştır",
   "settings_snap_hint": "Ayırıcılar yarılara, üçte birlere ve diğer ayırıcıların çizgilerine yapışır. Sürüklerken {key} tuşunu basılı tutmak tersini yapar.",
   "sidebar_window_open": "Kenar çubuğunu bir pencerede aç",
-  "sidebar_window_dock": "Kenar çubuğunu sabitle",
+  "sidebar_move_right": "Kenar çubuğunu sağa taşı",
+  "sidebar_move_left": "Kenar çubuğunu sola taşı",
   "sidebar_window_dock_title": "Kenar çubuğunu ana pencereye geri koy"
 }

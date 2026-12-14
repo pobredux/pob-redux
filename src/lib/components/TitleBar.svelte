@@ -226,15 +226,6 @@
   });
   const labels = $derived<{ id: string; label: string }[]>(pages ?? shownTabs);
 
-  let sideMenu = $state<{ x: number; y: number } | null>(null);
-  const sideShown = $derived(!ui.sidebarCollapsed && !sidebarWindow.open && !appOptions.open);
-  const sideItems = $derived<MenuItem[]>([
-    { label: sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show(), onclick: toggleSidebar },
-    sidebarWindow.open
-      ? { label: m.sidebar_window_dock(), onclick: () => sidebarWindow.dock() }
-      : { label: m.sidebar_window_open(), disabled: !build.loaded, onclick: () => void sidebarWindow.detach() },
-  ]);
-
   function toggleSidebar() {
     if (sidebarWindow.open) sidebarWindow.dock();
     else ui.toggleSidebar();
@@ -341,10 +332,16 @@
     };
     window.addEventListener("keydown", onKey);
     const width = (el: HTMLElement | null) => el?.getBoundingClientRect().width ?? 0;
+    let fitFrame = 0;
+    // Next frame: a new labelFit resizes the observed strips, which inside the callback is a ResizeObserver loop.
     const fit = new ResizeObserver(() => {
+      if (!fitFrame) fitFrame = requestAnimationFrame(refit);
+    });
+    const refit = () => {
+      fitFrame = 0;
       const nameSaving = narrowBar.current ? width(measureLogoEl) - width(measureLogoMarkEl) : 0;
       const findSaving = findEl ? width(measureFindEl) - width(measureFindIconEl) : 0;
-      const homeSaving = width(measureHomeEl) - width(measureHomeIconEl);
+      const homeSaving = narrowBar.current ? width(measureHomeEl) - width(measureHomeIconEl) : 0;
       const most = width(tabsEl) + width(spacerEl) + (nameShown ? nameSaving : 0) + (findIcon ? 0 : findSaving) + (homeIcon ? 0 : homeSaving);
       // Each layout splits the room differently, so without slack a borderline width flips them every frame.
       const fits = (el: HTMLElement | null, mode: typeof labelFit, space: number) => width(el) <= space - (labelFit === mode ? 0 : 1);
@@ -356,16 +353,17 @@
         ["home", measureTightEl, most],
       ];
       labelFit = stages.find(([mode, el, space]) => fits(el, mode, space))?.[0] ?? "icons";
-    });
+    };
     for (const el of [measureEl, measureTightEl, measureFindEl, measureHomeEl, measureLogoEl, tabsEl, spacerEl]) if (el) fit.observe(el);
     return () => {
+      cancelAnimationFrame(fitFrame);
       fit.disconnect();
       window.removeEventListener("keydown", onKey);
     };
   });
 </script>
 
-<header class="titlebar" class:lights={windowFrame.lights} data-tauri-drag-region="deep">
+<header class="titlebar" class:lights={windowFrame.lights} class:flip={ui.sidebarSide === "right"} data-tauri-drag-region="deep">
   <div class="brand">
     <button
       class="logo"
@@ -377,28 +375,6 @@
       <LogoMark class="mark" />
       {#if nameShown}<span class="name">PoB <span class="redux">Redux</span></span>{/if}
     </button>
-    <button
-      class="sb"
-      class:on={sideShown}
-      disabled={appOptions.open}
-      aria-label={sideShown ? m.titlebar_sidebar_hide() : m.titlebar_sidebar_show()}
-      aria-expanded={sideShown}
-      title={osKeys(sideShown ? m.titlebar_sidebar_hide_title() : m.titlebar_sidebar_show_title())}
-      onclick={toggleSidebar}
-      oncontextmenu={(e) => {
-        e.preventDefault();
-        sideMenu = { x: e.clientX, y: e.clientY };
-      }}
-    >
-      <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1">
-        <rect x="0.5" y="0.5" width="13" height="11" rx="1.5" />
-        <path d="M5 0.5v11" />
-        {#if sideShown}<rect x="1" y="1" width="4" height="10" rx="1" fill="currentColor" stroke="none" opacity="0.45" />{/if}
-      </svg>
-    </button>
-  </div>
-
-  <div class="homecell">
     <button
       class="tab home"
       class:active={onBuilds}
@@ -568,9 +544,6 @@
   </div>
 </header>
 
-{#if sideMenu}
-  <ContextMenu x={sideMenu.x} y={sideMenu.y} label={m.layout_sidebar()} items={sideItems} onclose={() => (sideMenu = null)} />
-{/if}
 {#if menu}
   <ContextMenu x={menu.x} y={menu.y} label={m.tab_window_menu()} items={menuItems} onclose={() => (menu = null)} />
 {/if}
@@ -582,7 +555,7 @@
   .titlebar {
     height: var(--titlebar-h);
     display: grid;
-    grid-template-columns: auto auto minmax(0, auto) auto minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, auto) auto minmax(0, 1fr) auto auto;
     align-items: stretch;
     background: linear-gradient(90deg, var(--glow), transparent 55%), var(--bg-1);
     border-bottom: 1px solid var(--line-0);
@@ -593,13 +566,31 @@
     outline-offset: -2px;
   }
   .brand {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 10px;
-    width: var(--sidebar-w);
+    width: calc(var(--sidebar-w) + 2 * var(--gap));
     min-width: 0;
-    padding: 0 10px 0 8px;
-    border-right: 1px solid var(--line-0);
+    /* Lines the logo up with the sidebar card's content edge, and leaves Builds as far from the divider as the first tab. */
+    padding: 0 calc(var(--gap) + 1px) 0 calc(var(--gap) + 7px);
+  }
+  .brand::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(var(--gap) / 2);
+    width: 1px;
+    height: 16px;
+    translate: 0 -50%;
+    background: var(--line-1);
+  }
+  .titlebar.flip .brand {
+    width: auto;
+    padding-right: 17px;
+  }
+  .titlebar.flip .tabs {
+    padding-left: 8px;
   }
   /* Clears the macOS traffic lights. */
   .titlebar.lights .brand {
@@ -642,48 +633,15 @@
     width: 32px;
     padding: 0;
   }
-  .homecell {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-left: 8px;
-    -webkit-app-region: no-drag;
-  }
-  .homecell::after {
-    content: "";
-    width: 1px;
-    height: 16px;
-    background: var(--line-1);
-  }
-  .sb {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--fg-3);
+  .brand .home {
     margin-left: auto;
-    padding: 4px;
-    border-radius: var(--r-1);
-    display: grid;
-    place-items: center;
-    cursor: var(--cursor-pointer, pointer);
     -webkit-app-region: no-drag;
-  }
-  .sb:hover:not(:disabled) {
-    color: var(--fg-0);
-    background: var(--bg-hover);
-  }
-  .sb:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .sb.on {
-    color: var(--fg-2);
   }
   .tabs {
     display: flex;
     align-items: center;
     gap: 2px;
-    padding: 0 8px;
+    padding: 0 8px 0 0;
     min-width: 0;
     overflow-x: auto;
     overflow-y: hidden;
@@ -929,6 +887,10 @@
   @media (max-width: 1360px) {
     .brand {
       width: auto;
+      padding-right: 17px;
+    }
+    .tabs {
+      padding-left: 8px;
     }
     .tab {
       padding: 0 9px;

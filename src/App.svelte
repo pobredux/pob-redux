@@ -2,6 +2,7 @@
   import { onMount, untrack } from "svelte";
   import TitleBar from "$lib/components/TitleBar.svelte";
   import Sidebar from "$lib/components/Sidebar.svelte";
+  import SidebarRail from "$lib/components/SidebarRail.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
   import AppToast from "$lib/components/AppToast.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
@@ -76,11 +77,20 @@
     layout.on && !appOptions.open && build.view !== "import" && !layout.fallback && !!layout.page && modules(layout.page.root).includes(SIDEBAR_PANEL),
   );
 
-  $effect(() => {
+  const noBuildView = $derived.by(() => {
     const shown = build.view === "tools" ? activeTool() : build.view;
-    const noBuild = build.view === "import" || viewDef(shown)?.needsBuild === false || (build.view === "tools" && !build.loaded);
+    return build.view === "import" || viewDef(shown)?.needsBuild === false || (build.view === "tools" && !build.loaded);
+  });
+  $effect(() => {
+    const noBuild = noBuildView;
     untrack(() => ui.setSidebarAutoCollapsed(noBuild));
   });
+  const sidebarDocked = $derived(!sidebarWindow.open && !pageHasSidebar && !appOptions.open);
+  const showRail = $derived(sidebarDocked && ui.sidebarHiddenByUser && !noBuildView && build.loaded);
+  const railOverTree = $derived(showRail && build.view === "tree");
+  const railInset = $derived(railOverTree ? "68px" : null);
+  const flip = $derived(ui.sidebarSide === "right");
+  const cardsView = $derived(!appOptions.open && !(layout.on && build.view !== "import") && build.view === "overview" && status?.state === "ready" && app.ready);
 
   $effect(() => {
     const g = game.current;
@@ -127,12 +137,21 @@
   });
 </script>
 
+{#snippet sidebarSlot()}
+  {#if sidebarDocked && !ui.sidebarCollapsed}<Sidebar />
+  {:else if showRail && !railOverTree}<SidebarRail />{/if}
+{/snippet}
+{#snippet chatSlot()}
+  {#if chat.open && !chat.poppedOut && !appOptions.open && status?.state === "ready"}<ChatPanel />{/if}
+{/snippet}
+
 <div class="app">
   <TitleBar />
   <UpdateBanner />
   <div class="body">
-    {#if !ui.sidebarCollapsed && !sidebarWindow.open && !pageHasSidebar && !appOptions.open}<Sidebar />{/if}
-    <main class="view">
+    {#if flip}{@render chatSlot()}{:else}{@render sidebarSlot()}{/if}
+    <main class="view" class:framed={!cardsView} style:--rail-left={flip ? null : railInset} style:--rail-right={flip ? railInset : null}>
+      {#if railOverTree}<SidebarRail overlay />{/if}
       {#if appOptions.open}
         <SettingsView />
       {:else if !status || status.state === "booting" || (status.state === "ready" && !app.ready)}
@@ -162,7 +181,7 @@
       {/if}
       <div class="dialogs" {@attach dialogLayer.attach}></div>
     </main>
-    {#if chat.open && !chat.poppedOut && !appOptions.open && status?.state === "ready"}<ChatPanel />{/if}
+    {#if flip}{@render sidebarSlot()}{:else}{@render chatSlot()}{/if}
   </div>
   <StatusBar {status} {paths} />
   <AppToast />
@@ -204,7 +223,9 @@
   .body {
     flex: 1;
     display: flex;
+    gap: var(--gap);
     min-height: 0;
+    padding: var(--gap);
   }
   .view {
     flex: 1;
@@ -214,6 +235,12 @@
     display: flex;
     flex-direction: column;
     container-type: inline-size;
+  }
+  .view.framed {
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    background: var(--bg-0);
+    overflow: clip;
   }
   .dialogs {
     display: contents;

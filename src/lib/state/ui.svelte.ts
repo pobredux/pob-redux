@@ -14,6 +14,7 @@ const LAYOUT_MIN_W = 1100;
 const LAYOUT_MIN_H = 680;
 
 export type Dock = "top" | "bottom";
+export type Side = "left" | "right";
 export const TREE_UNALLOC = ["show", "fade", "hide"] as const;
 export type TreeUnalloc = (typeof TREE_UNALLOC)[number];
 /** Something the command palette asked a view to show; the view clears it once shown. */
@@ -44,6 +45,7 @@ class UiStore {
   private sidebarPref = $state(false);
   private sidebarAutoCollapsed = $state(false);
   treeBarDock = $state<Dock>("top");
+  sidebarSide = $state<Side>("left");
   theme = $state<Theme>("system");
   contrastAuto = $state(true);
   contrastLevel = $state(0);
@@ -109,6 +111,7 @@ class UiStore {
       const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
       if (typeof saved.sidebarCollapsed === "boolean") this.sidebarPref = saved.sidebarCollapsed;
       if (saved.treeBarDock === "top" || saved.treeBarDock === "bottom") this.treeBarDock = saved.treeBarDock;
+      if (saved.sidebarSide === "left" || saved.sidebarSide === "right") this.sidebarSide = saved.sidebarSide;
       if ((THEMES as readonly string[]).includes(saved.theme)) this.theme = saved.theme;
       const named = typeof saved.contrast === "string" ? saved.contrast : null;
       if (typeof saved.contrastAuto === "boolean") this.contrastAuto = saved.contrastAuto;
@@ -137,6 +140,10 @@ class UiStore {
 
   get sidebarCollapsed() {
     return this.sidebarPref || this.sidebarAutoCollapsed;
+  }
+
+  get sidebarHiddenByUser() {
+    return this.sidebarPref;
   }
 
   get scaleLimited() {
@@ -235,6 +242,11 @@ class UiStore {
 
   setTreeBarDock(dock: Dock) {
     this.treeBarDock = dock;
+    this.save();
+  }
+
+  setSidebarSide(side: Side) {
+    this.sidebarSide = side;
     this.save();
   }
 
@@ -412,6 +424,7 @@ class UiStore {
         JSON.stringify({
           sidebarCollapsed: this.sidebarPref,
           treeBarDock: this.treeBarDock,
+          sidebarSide: this.sidebarSide,
           theme: this.theme,
           contrastAuto: this.contrastAuto,
           contrastLevel: this.contrastLevel,

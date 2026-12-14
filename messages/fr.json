@@ -552,6 +552,7 @@
 
   "sidebar_build": "Build",
   "sidebar_rename_title": "Cliquez pour renommer. Le fichier est renommé avec lui.",
+  "sidebar_rail_es": "ES",
   "sidebar_build_menu": "Actions du build et de l'équipement",
   "sidebar_rename_build": "Renommer le build",
   "sidebar_skill": "Compétence",
@@ -2573,6 +2574,7 @@
   "settings_snap": "Aimanter les séparateurs",
   "settings_snap_hint": "Les séparateurs s’aimantent aux moitiés, aux tiers et aux lignes des autres séparateurs. Maintenez {key} pendant le glissement pour faire l’inverse.",
   "sidebar_window_open": "Ouvrir la barre latérale dans une fenêtre",
-  "sidebar_window_dock": "Ancrer la barre latérale",
+  "sidebar_move_right": "Déplacer la barre latérale à droite",
+  "sidebar_move_left": "Déplacer la barre latérale à gauche",
   "sidebar_window_dock_title": "Remettre la barre latérale dans la fenêtre principale"
 }
