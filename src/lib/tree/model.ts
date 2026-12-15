@@ -159,7 +159,7 @@ interface RawNode {
   containJewelSocket?: boolean;
   ascendancyName?: string;
   classesStart?: string[];
-  flavourText?: string;
+  flavourText?: string | string[];
   reminderText?: string[];
   aliasPassiveSocket?: string;
   nodeOverlay?: NodeOverlay;
@@ -462,7 +462,7 @@ export function parseTree(version: string, json: string): TreeModel {
       activeIcon: kind === "mastery" ? (rn.activeIcon ?? null) : null,
       masteryEffects: kind === "mastery" && rn.masteryEffects?.length ? rn.masteryEffects.map((e) => ({ effect: e.effect, stats: e.stats ?? [] })) : null,
       links: [],
-      flavour: rn.flavourText ?? null,
+      flavour: (Array.isArray(rn.flavourText) ? rn.flavourText.join("\n") : rn.flavourText) || null,
       reminder: rn.reminderText?.length ? rn.reminderText : null,
       switchable: rn.isSwitchable === true,
       isAttribute: rn.isAttribute === true,
