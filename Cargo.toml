@@ -10,7 +10,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.9.26"
+version = "0.9.27"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/pobredux/pob-redux"
