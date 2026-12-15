@@ -1,7 +1,7 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
   import {
     engine,
     listBuilds,
@@ -122,7 +122,7 @@
     void onlyDiff;
     void active;
     void build.rev;
-    refreshPane();
+    untrack(() => refreshPane());
   });
 
   async function addFromFile(b: BuildEntry) {
