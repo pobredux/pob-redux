@@ -57,17 +57,17 @@ function inline(text: string): Raw[] {
 function painter(references: Map<string, number[]>) {
   let color: string | null = null;
   let index = 0;
-  return (text: string, collectReferences = true): NoteSpan[] => {
+  return (text: string, referenceList: Map<string, number[]> | null = references): NoteSpan[] => {
     const out: NoteSpan[] = [];
     for (const r of inline(text)) {
       if (r.kind === "reference") {
-        if (!collectReferences) {
+        if (!referenceList) {
           out.push({ kind: "text", text: r.text, color });
           continue;
         }
-        const ids = references.get(r.key) ?? [];
+        const ids = referenceList.get(r.key) ?? [];
         ids.push(++index);
-        references.set(r.key, ids);
+        referenceList.set(r.key, ids);
         out.push({ ...r, color: null, index });
         continue;
       }
@@ -114,6 +114,7 @@ function sectionEnds(lines: string[]) {
 export function parseNotes(text: string): NoteBlock[] {
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const references = new Map<string, number[]>();
+  const referencesInNotes = new Map<string, number[]>();
   const paint = painter(references);
   const ends = sectionEnds(lines);
   const anchors = new Set<string>();
@@ -133,7 +134,7 @@ export function parseNotes(text: string): NoteBlock[] {
     const section = close !== undefined && sections.length < 12 ? SECTION.exec(lines[i]) : null;
     if (section && close !== undefined) {
       const nested: NoteBlock[] = [];
-      blocks.push({ kind: "details", title: paint(section[1].trim(), false), blocks: nested });
+      blocks.push({ kind: "details", title: paint(section[1].trim(), null), blocks: nested });
       sections.push({ end: close, parent: blocks });
       blocks = nested;
       continue;
@@ -141,7 +142,7 @@ export function parseNotes(text: string): NoteBlock[] {
     const [lead, line] = split(lines[i]);
     const note = FOOTNOTE.exec(line);
     if (note && !notes.has(note[1])) {
-      notes.set(note[1], paint(lead + note[2]));
+      notes.set(note[1], paint(lead + note[2], referencesInNotes));
       continue;
     }
     if (FENCE.test(line)) {
@@ -205,7 +206,13 @@ export function parseNotes(text: string): NoteBlock[] {
     blocks.push({ kind: "line", spans: paint(lines[i]) });
   }
   if (notes.size) {
-    root.push({ kind: "footnotes", notes: [...notes].map(([key, spans]) => ({ key, spans, references: references.get(key) ?? [] })) });
+    const keys = new Set([...references.keys(), ...notes.keys()]);
+    const footnotes: NoteFootnote[] = [];
+    for (const key of keys) {
+      const spans = notes.get(key);
+      if (spans) footnotes.push({ key, spans, references: [...(references.get(key) ?? []), ...(referencesInNotes.get(key) ?? [])] });
+    }
+    root.push({ kind: "footnotes", notes: footnotes });
   }
   return root;
 }

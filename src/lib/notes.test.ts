@@ -87,6 +87,27 @@ describe("parseNotes", () => {
     assert.equal(plain(notes.notes[0].spans), "See source");
   });
 
+  test("footnotes follow the first reference in the main text", () => {
+    const blocks = parseNotes([
+      "[^unused]: An unreferenced note",
+      "[^later]: See also[^first] and [^source]",
+      "[^first]: The first note",
+      "[^source]: The source",
+      "::: details Campaign",
+      "Missing[^missing], then first[^first]",
+      ":::",
+      "Later[^later], then first again[^first]",
+    ].join("\n"));
+    const footnotes = blocks.at(-1);
+    assert.ok(footnotes?.kind === "footnotes");
+    assert.deepEqual(footnotes.notes.map(({ key, references }) => [key, references]), [
+      ["first", [4, 6, 1]],
+      ["later", [5]],
+      ["unused", []],
+      ["source", [2]],
+    ]);
+  });
+
   test("unclosed markup stays text and fenced examples stay code", () => {
     const blocks = parseNotes("::: details Unclosed\n```\n::: details Sample\n[^1]: Example\n:::\n```\nText[^missing]");
     assert.deepEqual(blocks.map((b) => b.kind), ["line", "pre", "line"]);

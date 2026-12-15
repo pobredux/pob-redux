@@ -947,7 +947,6 @@
   "notes_edit_title": "Edit the notes as text, with the colour codes shown",
   "notes_placeholder": "Notes are saved with the build.",
   "notes_empty": "No notes. Choose Edit to add some.",
-  "notes_syntax": "# Heading  - List  | Table |  **Bold**  [Link](https://…)",
   "notes_outline": "Contents",
   "notes_missing_anchor": "Section not found: {anchor}",
   "notes_footnotes": "Footnotes",
@@ -955,6 +954,7 @@
   "notes_footnote_back": "Back to the reference",
   "notes_formatting": "Formatting",
   "notes_example": "# Campaign {anchor}\n[Go to campaign](#campaign)\n\n::: details Quest rewards\nComplete the optional quests.[^reward]\n:::\n\n[^reward]: A source or explanation.",
+  "notes_syntax": "# Heading  - List  | Table |  **Bold**  [Link](https://…)",
 
   "calcs_player": "Player",
   "calcs_minion": "Minion",
