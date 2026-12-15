@@ -68,7 +68,8 @@ export function inline(text: string, scan?: GemScanner): Span[] {
 export function tradeLeague(href: string): string | null {
   try {
     const url = new URL(href);
-    if (!url.hostname.endsWith("pathofexile.com")) return null;
+    const host = url.hostname.toLowerCase();
+    if (host !== "pathofexile.com" && !host.endsWith(".pathofexile.com")) return null;
     const hit = /^\/trade2?\/search\/(?:(?:poe2|xbox|sony)\/)?([^/?#]+)/.exec(url.pathname);
     return hit ? decodeURIComponent(hit[1]) : null;
   } catch {
