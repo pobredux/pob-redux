@@ -927,6 +927,13 @@
   "notes_placeholder": "Заметки сохраняются вместе со сборкой.",
   "notes_empty": "Заметок нет. Нажмите «Изменить», чтобы добавить.",
   "notes_syntax": "# Заголовок  - Список  | Таблица |  **Жирный**  [Ссылка](https://…)",
+  "notes_outline": "Оглавление",
+  "notes_missing_anchor": "Раздел не найден: {anchor}",
+  "notes_footnotes": "Сноски",
+  "notes_footnote": "Сноска {number}",
+  "notes_footnote_back": "Вернуться к ссылке на сноску",
+  "notes_formatting": "Разметка",
+  "notes_example": "# Кампания {#campaign}\n[Перейти к кампании](#campaign)\n\n::: details Награды за задания\nВыполните дополнительные задания.[^reward]\n:::\n\n[^reward]: Источник или пояснение.",
 
   "calcs_player": "Игрок",
   "calcs_minion": "Приспешник",

@@ -84,7 +84,11 @@
   </div>
   {#if editing}
     <textarea class="notes selectable" {@attach keepScroll("notes:edit")} bind:this={area} bind:value={text} oninput={onInput} placeholder={m.notes_placeholder()}></textarea>
-    <div class="syntax dim">{m.notes_syntax()}</div>
+    <details class="syntax dim">
+      <summary>{m.notes_formatting()}</summary>
+      <div>{m.notes_syntax()}</div>
+      <pre>{m.notes_example()}</pre>
+    </details>
   {:else}
     <div class="notes preview selectable scroll-hint" {@attach scrollHint} {@attach keepScroll("notes:preview")}>
       {#if text.trim()}<NotesText {text} />{:else}<span class="dim">{m.notes_empty()}</span>{/if}
@@ -130,11 +134,19 @@
     background: var(--bg-1);
     font-family: var(--font-mono);
     font-size: var(--fs-xs);
-    white-space: pre;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .preview {
+  .syntax summary {
+    cursor: pointer;
+  }
+  .syntax pre {
+    margin-block: 0.35rem 0;
+    white-space: pre-wrap;
+  }
+  .notes.preview {
+    container: notes / inline-size;
+    font-family: var(--font-ui);
+    font-size: var(--fs-lg);
+    line-height: 1.6;
     overflow: auto;
   }
   .notes {
