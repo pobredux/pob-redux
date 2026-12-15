@@ -189,7 +189,10 @@ mod key_file {
             std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
         }
         let data = dpapi(key.as_bytes(), true).map_err(|e| format!("encrypting the key: {e}"))?;
-        std::fs::write(&path, data).map_err(|e| format!("{}: {e}", path.display()))
+        if !crate::art::write_atomic(&path, &data) {
+            return Err(format!("{}: could not write key", path.display()));
+        }
+        Ok(())
     }
 
     pub fn remove(app: &AppHandle, id: &str) {
