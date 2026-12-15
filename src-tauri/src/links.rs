@@ -80,29 +80,29 @@ fn read_handoff() -> Option<(u16, String)> {
     Some((port, token))
 }
 
-pub fn instance_running() -> bool {
+fn request(line: &str, connect: Duration, read: Duration) -> bool {
     let Some((port, token)) = read_handoff() else { return false };
-    let Ok(mut stream) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), Duration::from_millis(300)) else {
+    let Ok(mut stream) = TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], port)), connect) else {
         return false;
     };
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
-    if writeln!(stream, "{token}\nping").is_err() {
+    let _ = stream.set_read_timeout(Some(read));
+    if writeln!(stream, "{token}\n{line}").is_err() {
         return false;
     }
     let mut reply = String::new();
     BufReader::new(stream).read_line(&mut reply).is_ok() && reply.trim() == "ok"
 }
 
+pub fn instance_running() -> bool {
+    request("ping", Duration::from_millis(300), Duration::from_millis(500))
+}
+
 pub fn hand_off(raw: &str) -> bool {
-    let Some((port, token)) = read_handoff() else { return false };
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { return false };
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
-    if writeln!(stream, "{token}\n{}", raw.trim()).is_err() {
-        return false;
-    }
-    let mut reply = String::new();
-    BufReader::new(stream).read_line(&mut reply).is_ok() && reply.trim() == "ok"
+    request(raw.trim(), Duration::from_millis(400), Duration::from_secs(3))
+}
+
+pub fn show_running() -> bool {
+    request("show", Duration::from_millis(300), Duration::from_secs(1))
 }
 
 pub fn cleanup() {
@@ -132,7 +132,7 @@ fn write_handoff(path: &PathBuf, content: &[u8]) -> std::io::Result<()> {
 }
 
 /// The token in the hand-off file keeps other local programs from injecting links.
-pub fn listen(deliver: impl Fn(Link) + Send + 'static) {
+pub fn listen(deliver: impl Fn(Link) + Send + 'static, show: impl Fn() -> bool + Send + 'static) {
     let Ok(listener) = TcpListener::bind(("127.0.0.1", 0)) else { return };
     let Ok(port) = listener.local_addr().map(|a| a.port()) else { return };
     let mut bytes = [0u8; 24];
@@ -161,6 +161,10 @@ pub fn listen(deliver: impl Fn(Link) + Send + 'static) {
             }
             if raw.trim() == "ping" {
                 let _ = stream.write_all(b"ok\n");
+                continue;
+            }
+            if raw.trim() == "show" {
+                let _ = stream.write_all(if show() { b"ok\n" } else { b"no\n" });
                 continue;
             }
             let Some(link) = parse(&raw) else { continue };

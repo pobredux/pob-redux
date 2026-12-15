@@ -330,6 +330,28 @@ export function setLinkHandler(scheme: LinkHandler["scheme"], on: boolean): Prom
   return invoke<LinkHandler[]>("set_link_handler", { scheme, on });
 }
 
+export interface TrayStatus {
+  available: boolean;
+  tray: boolean;
+  autostart: boolean;
+}
+
+export function trayStatus(): Promise<TrayStatus> {
+  return invoke<TrayStatus>("tray_status");
+}
+
+export function setTray(on: boolean): Promise<TrayStatus> {
+  return invoke<TrayStatus>("tray_set", { on });
+}
+
+export function setAutostart(on: boolean): Promise<TrayStatus> {
+  return invoke<TrayStatus>("autostart_set", { on });
+}
+
+export function setTrayLabels(show: string, quit: string): Promise<void> {
+  return invoke("tray_labels", { show, quit });
+}
+
 export type GpuMode = "auto" | "on" | "shm" | "off";
 
 export interface GraphicsOptions {

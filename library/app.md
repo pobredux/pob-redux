@@ -555,7 +555,10 @@ Settings fills the window: the stats sidebar and the assistant panel are hidden 
 nothing until it closes.
 
 - **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
-  starts empty, and the Builds page still offers the last build under Unsaved session), **Graphics**
+  starts empty, and the Builds page still offers the last build under Unsaved session; "Keep running in
+  the tray": closing the window leaves the app in the system tray with the MCP server still on, the tray
+  icon opens it again or quits it, and starting the app again brings it back from the tray; "Start when
+  you sign in": opens the app at sign-in, in the tray when that option is on), **Graphics**
   (Linux only: "Draw the window on the GPU", Automatic, On, "On, copied frames" or Off; Automatic keeps
   it on and adjusts it for NVIDIA's driver ("On, copied frames" outside Wayland), and turns it off only in
   the AppImage on AMD and Intel, where the window can stay black; "Paint pages on the CPU"; "Fixed 60 fps frame timing"; and, on a
@@ -614,7 +617,8 @@ nothing until it closes.
   reads the prompt ahead of the first question too; the server keeps its own models loaded.
 - **MCP server**: "Enable MCP server" and the port, with the address, token and ready-made commands
   for connecting a client. "Ask before a tool discards work" (on by default) makes tools that replace
-  the open build or delete part of it ask first; a client may still ask on its own.
+  the open build or delete part of it ask first; a client may still ask on its own. To keep the server
+  up without the window, turn on "Keep running in the tray" under General.
 - **Plugins**: optional features, each off until switched on. Switching one on downloads its files
   for the open game and adds its sub-tabs to Tools, such as Atlas for the Atlas planner; switching it
   off removes those files and sub-tabs but keeps the plans or other work it saved.

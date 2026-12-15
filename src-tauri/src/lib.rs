@@ -34,6 +34,8 @@ mod layout;
 mod overlay_window;
 mod tab_window;
 mod threads;
+#[cfg(desktop)]
+mod tray;
 mod stretch;
 mod tts;
 mod voxcpm;
@@ -1451,6 +1453,9 @@ fn start_link(app: &tauri::AppHandle) -> Option<links::Link> {
 fn deliver_link(app: &tauri::AppHandle, link: links::Link) {
     log::info!("link: {}", link.url);
     *app.state::<AppState>().pending_link.lock().unwrap() = Some(link);
+    #[cfg(desktop)]
+    tray::show(app);
+    #[cfg(not(desktop))]
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.set_focus();
@@ -1460,7 +1465,14 @@ fn deliver_link(app: &tauri::AppHandle, link: links::Link) {
 
 fn watch_links(app: &tauri::AppHandle) {
     let handle = app.clone();
-    links::listen(move |link| deliver_link(&handle, link));
+    #[cfg(desktop)]
+    let show = {
+        let app = app.clone();
+        move || tray::bring_back(&app)
+    };
+    #[cfg(not(desktop))]
+    let show = || false;
+    links::listen(move |link| deliver_link(&handle, link), show);
     #[cfg(desktop)]
     {
         use tauri_plugin_deep_link::DeepLinkExt;
@@ -1503,7 +1515,7 @@ pub fn pre_start() -> bool {
             return true;
         }
     }
-    false
+    std::env::args().len() == 1 && links::show_running()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -1537,6 +1549,15 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("pobasset", serve_pob_asset)
         .register_asynchronous_uri_scheme_protocol("pobart", art::serve)
         .register_asynchronous_uri_scheme_protocol("pobplugin", plugins::serve)
+        .on_window_event(|window, event| {
+            #[cfg(desktop)]
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" && tray::keeps_running(window.app_handle()) {
+                    api.prevent_close();
+                    tray::hide_all(window.app_handle());
+                }
+            }
+        })
         .setup(|app| {
             if let Some(main) = app.get_webview_window("main") {
                 webview_keys::disable_browser_keys(&main);
@@ -1570,6 +1591,8 @@ pub fn run() {
             plugins::init(app.handle());
             downloads::start(app.handle(), game, pob_root);
             watch_links(app.handle());
+            #[cfg(desktop)]
+            tray::init(app.handle());
             spawn_pool_reaper(app.handle().clone());
             app.manage(ai::AiState::new(&app.handle().clone()));
             app.manage(agent::AgentState::new(&app.handle().clone()));
@@ -1749,6 +1772,14 @@ pub fn run() {
             threads::thread_load,
             threads::thread_save,
             threads::thread_delete,
+            #[cfg(desktop)]
+            tray::tray_status,
+            #[cfg(desktop)]
+            tray::tray_set,
+            #[cfg(desktop)]
+            tray::autostart_set,
+            #[cfg(desktop)]
+            tray::tray_labels,
         ])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
@@ -1775,6 +1806,10 @@ pub fn run() {
                 if let Some(kind) = overlay_window::kind_of(label) {
                     overlay_window::on_destroyed(app, kind);
                 }
+            }
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = &event {
+                tray::show(app);
             }
             if let tauri::RunEvent::Exit = event {
                 app.state::<agent::AgentState>().shutdown();

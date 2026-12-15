@@ -9,7 +9,7 @@
   import { FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setLinkHandler, telemetry, type GpuMode, type LinkHandler, type PoolStatus } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
   import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -79,6 +79,23 @@
       reportNote = m.settings_report_saved();
     } catch (e) {
       reportNote = m.settings_report_failed({ error: String(e) });
+    }
+  }
+
+  let tray = $state<TrayStatus | null>(null);
+  let trayBusy = $state(false);
+  let trayNote = $state("");
+  trayStatus().then((v) => (tray = v)).catch(() => {});
+  async function changeTray(change: () => Promise<TrayStatus>) {
+    trayBusy = true;
+    trayNote = "";
+    try {
+      tray = await change();
+    } catch (e) {
+      trayNote = m.settings_tray_failed({ error: String(e) });
+      tray = await trayStatus().catch(() => tray);
+    } finally {
+      trayBusy = false;
     }
   }
 
@@ -408,6 +425,37 @@
             </span>
             <input class="switch" type="checkbox" role="switch" checked={ui.startEmpty} onchange={(e) => ui.setStartEmpty((e.target as HTMLInputElement).checked)} />
           </label>
+          {#if tray}
+            <label class="opt">
+              <span>
+                {m.settings_tray()}
+                <span class="hint">{tray.available ? m.settings_tray_hint() : m.settings_tray_unavailable()}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={tray.tray}
+                disabled={trayBusy || (!tray.available && !tray.tray)}
+                onchange={(e) => changeTray(() => setTray((e.target as HTMLInputElement).checked))}
+              />
+            </label>
+            <label class="opt">
+              <span>
+                {m.settings_autostart()}
+                <span class="hint">{m.settings_autostart_hint()}</span>
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={tray.autostart}
+                disabled={trayBusy}
+                onchange={(e) => changeTray(() => setAutostart((e.target as HTMLInputElement).checked))}
+              />
+            </label>
+            {#if trayNote}<div class="opt"><span class="hint warn">{trayNote}</span></div>{/if}
+          {/if}
         </div>
         {#if gpu.status}
           <h2 class="label ghead">{m.settings_graphics()}</h2>

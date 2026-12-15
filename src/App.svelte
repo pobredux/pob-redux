@@ -22,7 +22,7 @@
   import { modKey, shortcutKey } from "$lib/keys";
   import UpdateBanner from "$lib/components/UpdateBanner.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
-  import { engine } from "$lib/engine.svelte";
+  import { engine, setTrayLabels } from "$lib/engine.svelte";
   import { prefetchArt } from "$lib/item-art";
   import { app } from "$lib/state/app.svelte";
   import { build } from "$lib/state/build.svelte";
@@ -45,6 +45,10 @@
   let bootDots = $state(0);
   const status = $derived(app.status);
   const paths = $derived(app.paths);
+
+  $effect(() => {
+    setTrayLabels(m.tray_show(), m.tray_quit()).catch(() => {});
+  });
 
   $effect(() => {
     if (status && status.state !== "booting" && app.ready) return;
