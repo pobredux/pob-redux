@@ -298,7 +298,7 @@ list (Alt+arrow keys with the name focused), **Add stat** picks from PoB's sideb
 per list), **Reset** returns a list to the default, and **Done** ends editing. A picked stat shows even at 0. The choice
 is saved in the build file and travels with its share code; PoB itself drops it if the build is saved there.
 Hover any number for its breakdown; click to pin it. Then movable panels: by default Skills and Build health under it,
-and Gear, Passives, Defences and Saved regex in the right column. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs above
+and Gear, Passives, Defences and Saved regex in the right column. Gear shows equipped items, flasks and charms on the game's inventory panel with I / II weapon swap tabs (III with an additional weapon set) above
 the weapons; right-click an equipped item for **Create regex…**, which opens the same dialog as on Items. Saved regex
 appears once a regex is saved in Tools: each row has **Copy**, and clicking its name opens it in Tools to edit.
 Gear and Skills can also be popped out into standalone overlay windows using the button in their header or by dragging the header outside the main window.
@@ -316,7 +316,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree; **Compare** to overlay another
   tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
-  compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets; the
+  compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets (III appears once the build has an additional weapon set, such as Master at Arms' Manifold Master); the
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
   class or ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
   level box with **auto**; points used; the search box (Enter jumps); three view icons: centre on the
@@ -423,11 +423,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 ### Items
 
-- Toolbar: item set dropdown, weapon set I or II, **Craft item…**, **New item from text**, **Paste
+- Toolbar: item set dropdown, weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
-- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs above every slot
+- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set) above every slot
   picker; the magnifier is **Buy similar**; right-click a slot
   for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
   item, or an item from the In build list, onto another slot or slot row to move it there (the two

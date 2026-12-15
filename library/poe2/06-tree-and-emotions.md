@@ -113,14 +113,16 @@ respeccing.
 
 How PoB counts them (`Modules/Build.lua`):
 
-- A set node still spends a passive point, but parallel sets share the cost.
-  10 nodes on set I and 10 on set II cost 10 points, not 20.
+- A set node still spends a passive point, but parallel sets share the cost:
+  only the largest set is charged. 10 nodes on set I and 10 on set II cost 10
+  points, not 20.
 - Each set can hold at most the weapon set budget, 24 plus any extra sources.
 - Jewel sockets cannot be allocated to a weapon set.
 
 Sources that change the pool: the Witchhunter notable Weapon Master turns 100
 passive points into weapon set points, enough for two different trees. The
-Duelist's Master at Arms adds a third weapon set. Some items and nodes give
+Duelist's Master at Arms notable Manifold Master adds a third weapon set and
+turns 6 passive points into weapon set points. Some items and nodes give
 extra weapon set points directly.
 
 **Which set a skill uses.** By default a skill uses the weapon you hold. In the

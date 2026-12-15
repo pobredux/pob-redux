@@ -208,7 +208,8 @@
         selectedItem={null}
         legend={false}
         framed
-        weaponSet={data.useSecondWeaponSet ? 2 : 1}
+        weaponSet={data.weaponSet}
+        weaponSetCount={data.weaponSetCount}
         weaponSetDisabled={build.busy > 0 || cfg.clickThrough}
         onweaponset={(set) => data.swapWeaponSet(set)}
         onselect={(id) => jumpTo("items", { view: "items", item: id })}

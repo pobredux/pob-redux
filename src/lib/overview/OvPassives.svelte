@@ -59,9 +59,15 @@
       {@render links(nodesBy.asc, "asc")}
     {/if}
     <span class="k">{m.ov_notables()}</span><span>{m.ov_notables_count({ count: nodesBy.notables })}</span>
-    {#if game.isPoe2 && (info.points.weaponSet1Used || info.points.weaponSet2Used)}
+    {#if game.isPoe2 && (info.points.weaponSet1Used || info.points.weaponSet2Used || info.points.weaponSet3Used)}
       <span class="k">{m.ov_weapon_sets()}</span>
-      <span class="num sets"><span><span class="s1">I</span> {info.points.weaponSet1Used}/{info.points.weaponSetMax}</span><span><span class="s2">II</span> {info.points.weaponSet2Used}/{info.points.weaponSetMax}</span></span>
+      <span class="num sets">
+        <span><span class="s1">I</span> {info.points.weaponSet1Used}/{info.points.weaponSetMax}</span>
+        <span><span class="s2">II</span> {info.points.weaponSet2Used}/{info.points.weaponSetMax}</span>
+        {#if info.points.weaponSetCount === 3}
+          <span><span class="s3">III</span> {info.points.weaponSet3Used}/{info.points.weaponSetMax}</span>
+        {/if}
+      </span>
     {/if}
     {#if data.jewels.length}
       <span class="k">{m.ov_jewels()}</span>
@@ -109,6 +115,10 @@
   }
   .s2 {
     color: var(--ok);
+    font-weight: 600;
+  }
+  .s3 {
+    color: var(--ws3);
     font-weight: 600;
   }
 </style>

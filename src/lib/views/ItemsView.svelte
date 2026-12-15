@@ -16,6 +16,7 @@
     type MercenaryState,
     type SharedItem,
     type SlotsResponse,
+    type WeaponSet,
     type SquireSlot,
     type SquireState,
     type Tooltip,
@@ -56,15 +57,13 @@
 
   let slotsResp = $state.raw<SlotsResponse | null>(null);
   let items = $state.raw<ItemInfo[]>([]);
-  async function swapWeaponSet(set: 1 | 2) {
+  async function swapWeaponSet(set: WeaponSet) {
     const prev = slotsResp;
     if (prev) {
       slotsResp = {
         ...prev,
-        useSecondWeaponSet: set === 2,
-        slots: prev.slots.map((s) =>
-          s.weaponSet === 1 || s.weaponSet === 2 ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s,
-        ),
+        weaponSet: set,
+        slots: prev.slots.map((s) => (s.weaponSet !== null ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s)),
       };
     }
     const res = await build.run(async () => {
@@ -1028,8 +1027,13 @@
     <MoreMenu label={m.set_menu()} items={setMenu} />
     <span class="vr"></span>
     <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
-      <button class="btn sm" class:on={!slotsResp?.useSecondWeaponSet} disabled={build.busy > 0} onclick={() => slotsResp?.useSecondWeaponSet && swapWeaponSet(1)}><span class="set1">I</span></button>
-      <button class="btn sm" class:on={slotsResp?.useSecondWeaponSet} disabled={build.busy > 0} onclick={() => !slotsResp?.useSecondWeaponSet && swapWeaponSet(2)}><span class="set2">II</span></button>
+      {#each [1, 2, 3] as const as set (set)}
+        {#if set < 3 || slotsResp?.weaponSetCount === 3}
+          <button class="btn sm" class:on={(slotsResp?.weaponSet ?? 1) === set} disabled={build.busy > 0} onclick={() => (slotsResp?.weaponSet ?? 1) !== set && swapWeaponSet(set)}
+            ><span class="set{set}">{"I".repeat(set)}</span></button
+          >
+        {/if}
+      {/each}
     </div>
     <span class="vr"></span>
     <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
@@ -1121,7 +1125,8 @@
       <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:equipment")}>
         <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
           framed
-          weaponSet={slotsResp?.useSecondWeaponSet ? 2 : 1}
+          weaponSet={slotsResp?.weaponSet ?? 1}
+          weaponSetCount={slotsResp?.weaponSetCount ?? 2}
           weaponSetDisabled={build.busy > 0}
           onweaponset={swapWeaponSet}
           targetSlot={preview ? previewSlot : selectedItem == null ? dbSlot : null}
@@ -1457,7 +1462,8 @@
     display: inline-flex;
   }
   .wset .set1,
-  .wset .set2 {
+  .wset .set2,
+  .wset .set3 {
     font-family: var(--font-ui);
     font-weight: 600;
   }
@@ -1466,6 +1472,9 @@
   }
   .set2 {
     color: var(--ok);
+  }
+  .set3 {
+    color: var(--ws3);
   }
   .subhead {
     display: flex;

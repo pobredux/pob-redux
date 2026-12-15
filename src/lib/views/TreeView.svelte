@@ -10,7 +10,7 @@
   import { game } from "$lib/state/game.svelte";
   import { treeArt } from "$lib/state/tree-art.svelte";
   import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, withHiddenNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
-  import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, type LineState } from "$lib/tree/art";
+  import { LINE, OFF_SHADE, SET_LINE, SET_PATH_LINE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, timelessRings, weaponSetMap, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "$lib/tree/gl";
   import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
@@ -272,10 +272,10 @@
     });
     return () => (live = false);
   });
-  const weaponSets = $derived(
-    new Map<number, number>([...(build.tree?.weaponSet1Nodes ?? []).map((id) => [id, 1] as const), ...(build.tree?.weaponSet2Nodes ?? []).map((id) => [id, 2] as const)]),
-  );
-  const wsMode = $derived<WeaponSetMode>(game.isPoe2 ? ui.treeWeaponSet : 0);
+  const weaponSets = $derived(weaponSetMap(build.tree));
+  const WS_COLOUR = ["", "var(--bad)", "var(--ok)", "var(--ws3)"];
+  const wsCount = $derived(build.tree?.weaponSetCount ?? 2);
+  const wsMode = $derived<WeaponSetMode>(game.isPoe2 && ui.treeWeaponSet <= wsCount ? ui.treeWeaponSet : 0);
   const wsMax = $derived(build.info?.points.weaponSetMax ?? 0);
   const overrides = $derived(build.tree?.overrides ?? {});
   const coinNodes = $derived(model ? [...model.nodes.values()].filter((n) => n.coin && !n.hidden) : []);
@@ -553,12 +553,11 @@
     const sb = S.ws.get(b.id) ?? 0;
     if (promoted(a, S) && promoted(b, S)) return "Intermediate";
     if (aa && ab && (sa === 0 || sb === 0 || sa === sb)) {
-      const set = a.asc ? 0 : sa || sb;
-      return set === 1 ? "Set1" : set === 2 ? "Set2" : "Active";
+      return SET_LINE[a.asc ? 0 : sa || sb];
     }
     if (S.path.size) {
       const q = (n: TNode, s: number) => n.id === S.hover?.id || S.path.has(n.id) || (S.alloc.has(n.id) && (s === 0 || s === S.mode));
-      if (q(a, sa) && q(b, sb)) return a.asc || S.mode === 0 ? "Intermediate" : S.mode === 1 ? "Set1Path" : "Set2Path";
+      if (q(a, sa) && q(b, sb)) return SET_PATH_LINE[a.asc ? 0 : S.mode];
     }
     return "Normal";
   }
@@ -569,7 +568,7 @@
   }
 
   const OTHER_SET_ALPHA = 0.3;
-  /** With weapon set I or II chosen, a node allocated in the other set. */
+  /** With a weapon set chosen, a node allocated in another set. */
   function otherSet(id: number, S: Scene): boolean {
     return S.mode !== 0 && (S.ws.get(id) ?? S.mode) !== S.mode;
   }
@@ -1480,7 +1479,7 @@
     return age < end;
   }
 
-  const EDGE_ORDER = ["Normal", "Intermediate", "Set1Path", "Set2Path", "Active", "Set1", "Set2", "CompareGain", "CompareLoss", "Depend"] as const;
+  const EDGE_ORDER = ["Normal", "Intermediate", "Set1Path", "Set2Path", "Set3Path", "Active", "Set1", "Set2", "Set3", "CompareGain", "CompareLoss", "Depend"] as const;
   const EDGE_INDEX = Object.fromEntries(EDGE_ORDER.map((s, i) => [s, i])) as Record<LineState, number>;
   const edgeBuckets: TEdge[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => [] as TEdge[]);
   const fadedEdgeBuckets: TEdge[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => [] as TEdge[]);
@@ -2333,7 +2332,7 @@
     e.preventDefault();
     if (speedStep) return;
     if (e.altKey && game.isPoe2) {
-      if (e.deltaY) setWeaponSet(Math.max(0, Math.min(2, wsMode + (e.deltaY < 0 ? 1 : -1))) as WeaponSetMode);
+      if (e.deltaY) setWeaponSet(Math.max(0, Math.min(wsCount, wsMode + (e.deltaY < 0 ? 1 : -1))) as WeaponSetMode);
       return;
     }
     syncWrapRect();
@@ -3080,6 +3079,11 @@
         <button class="s2" class:on={wsMode === 2} aria-label={m.tree_set_2()} onclick={() => setWeaponSet(2)}>
           <span class="rn set2">II</span><span class="num" class:over={(build.tree?.weaponSet2PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet2PointsUsed ?? 0}/{wsMax}</span>
         </button>
+        {#if wsCount === 3}
+          <button class="s3" class:on={wsMode === 3} aria-label={m.tree_set_3()} onclick={() => setWeaponSet(3)}>
+            <span class="rn set3">III</span><span class="num" class:over={(build.tree?.weaponSet3PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet3PointsUsed ?? 0}/{wsMax}</span>
+          </button>
+        {/if}
       </div>
     {/if}
     {#if build.info}
@@ -3200,7 +3204,7 @@
   
   
     {#if wsMode > 0}
-      <div class="wsbadge" class:set2={wsMode === 2}>{m.tree_weapon_set_badge({ set: wsMode === 1 ? "I" : "II" })}</div>
+      <div class="wsbadge" class:set2={wsMode === 2} class:set3={wsMode === 3}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
     {/if}
 
     {#if speedStep}
@@ -3434,7 +3438,7 @@
           {#if node.coin}
             <span>{coinLit.has(node.id) ? m.tree_coin_hint() : m.tree_coin_locked()}</span>
           {:else if set}
-            <span style:color={set === 1 ? "var(--bad)" : "var(--ok)"}>{m.tree_in_weapon_set({ set: set === 1 ? "I" : "II" })}</span>
+            <span style:color={WS_COLOUR[set]}>{m.tree_in_weapon_set({ set: "I".repeat(set) })}</span>
           {:else if !allocated.has(node.id) && hoverCost != null}
             <span>{m.tree_point_cost({ count: hoverCost })}</span>
           {:else if node.isVariant}
@@ -3631,6 +3635,9 @@
   .seg button.s2.on {
     background: color-mix(in oklab, var(--ok) 22%, var(--bg-1));
   }
+  .seg button.s3.on {
+    background: color-mix(in oklab, var(--ws3) 22%, var(--bg-1));
+  }
   .seg .rn {
     font-family: var(--font-ui);
     font-weight: 600;
@@ -3646,6 +3653,9 @@
   }
   .set2 {
     color: var(--ok);
+  }
+  .set3 {
+    color: var(--ws3);
   }
   .pts {
     gap: 4px;
@@ -3714,6 +3724,9 @@
   }
   .wsbadge.set2 {
     border-color: color-mix(in oklab, var(--ok) 55%, var(--line-1));
+  }
+  .wsbadge.set3 {
+    border-color: color-mix(in oklab, var(--ws3) 55%, var(--line-1));
   }
   .select.sm {
     height: 22px;

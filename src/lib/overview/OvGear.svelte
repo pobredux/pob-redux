@@ -29,7 +29,8 @@
   selectedItem={null}
   legend={false}
   framed
-  weaponSet={data.useSecondWeaponSet ? 2 : 1}
+  weaponSet={data.weaponSet}
+  weaponSetCount={data.weaponSetCount}
   weaponSetDisabled={build.busy > 0}
   onweaponset={(set) => data.swapWeaponSet(set)}
   onselect={(id) => goTo("items", { view: "items", item: id })}

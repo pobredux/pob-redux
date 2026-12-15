@@ -63,6 +63,7 @@
   --ok: oklch(78.4% 0.145 152);
   --warn: oklch(79.0% 0.130 79);
   --bad: oklch(68.8% 0.166 22);
+  --ws3: oklch(72.0% 0.150 251);
 
   /* Path of Exile semantics, tuned for a dark neutral ground */
   --c-life: oklch(67.1% 0.185 24);
@@ -125,6 +126,7 @@
   --ok: oklch(47.0% 0.145 152);
   --warn: oklch(53.0% 0.145 68);
   --bad: oklch(49.5% 0.195 25);
+  --ws3: oklch(50.0% 0.160 255);
 
   --c-life: oklch(49.5% 0.195 25);
   --c-mana: oklch(47.5% 0.185 262);
@@ -186,6 +188,7 @@
   --ok: oklch(79.4% 0.130 153);
   --warn: oklch(80.9% 0.123 81);
   --bad: oklch(77.5% 0.150 23);
+  --ws3: oklch(77.0% 0.120 251);
 
   --c-life: oklch(75.5% 0.143 22);
   --c-mana: oklch(75.0% 0.128 265);
@@ -360,6 +363,7 @@
   --ok: oklch(44.5% 0.108 150);
   --warn: oklch(45.8% 0.098 65);
   --bad: oklch(47.4% 0.172 27);
+  --ws3: oklch(47.0% 0.140 255);
 
   --c-life: oklch(47.4% 0.172 27);
   --c-mana: oklch(46.5% 0.169 264);
@@ -496,6 +500,7 @@
   --ok: oklch(44.5% 0.108 150);
   --warn: oklch(45.8% 0.098 65);
   --bad: oklch(47.4% 0.172 27);
+  --ws3: oklch(47.0% 0.140 255);
 
   --c-life: oklch(47.4% 0.172 27);
   --c-mana: oklch(46.5% 0.169 264);
@@ -557,6 +562,7 @@
   --ok: oklch(44.5% 0.108 150);
   --warn: oklch(45.8% 0.098 65);
   --bad: oklch(47.4% 0.172 27);
+  --ws3: oklch(47.0% 0.140 255);
 
   --c-life: oklch(47.4% 0.172 27);
   --c-mana: oklch(46.5% 0.169 264);

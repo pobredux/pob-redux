@@ -843,6 +843,8 @@ export interface Points {
   ascMax: number;
   weaponSet1Used: number;
   weaponSet2Used: number;
+  weaponSet3Used: number;
+  weaponSetCount: WeaponSetCount;
   weaponSetMax: number;
   socketsUsed: number;
   requiredLevelText: string | null;
@@ -1036,9 +1038,11 @@ export interface TreeState {
   unsupported?: Record<string, string[]>;
   weaponSet1Nodes: number[];
   weaponSet2Nodes: number[];
+  weaponSet3Nodes: number[];
+  weaponSetCount: WeaponSetCount;
   /** Counts weapon-set nodes too; use passivePointsSpent against a point budget. */
   pointsUsed: number;
-  /** What PoB charges the budget: main-tree nodes plus the larger weapon set. */
+  /** What PoB charges the budget: main-tree nodes plus the largest weapon set. */
   passivePointsSpent: number;
   mainTreePointsUsed: number;
   ascendancyPointsUsed: number;
@@ -1046,6 +1050,7 @@ export interface TreeState {
   jewelSocketsUsed: number;
   weaponSet1PointsUsed: number;
   weaponSet2PointsUsed: number;
+  weaponSet3PointsUsed: number;
   weaponSetPointsAvailablePerSet: number;
   characterLevel: number;
   pointsFromLevels: number;
@@ -1130,8 +1135,11 @@ export interface NodeInfo extends Record<string, unknown> {
   optionSelected: number | null;
 }
 
-/** Where a tree click allocates: 0 is the main tree, 1 and 2 are the weapon sets. */
-export type WeaponSetMode = 0 | 1 | 2;
+export type WeaponSet = 1 | 2 | 3;
+/** Set III exists only with an additional weapon set, such as Master at Arms' Manifold Master. */
+export type WeaponSetCount = 2 | 3;
+/** Where a tree click allocates: 0 is the main tree, 1 to 3 are the weapon sets. */
+export type WeaponSetMode = 0 | WeaponSet;
 
 export interface HoverInfo {
   id: number;
@@ -1799,7 +1807,8 @@ export interface MercenaryState {
 export interface SlotsResponse {
   slots: SlotInfo[];
   activeItemSet: number;
-  useSecondWeaponSet: boolean;
+  weaponSet: WeaponSet;
+  weaponSetCount: WeaponSetCount;
 }
 
 export interface ItemInfo {
@@ -2700,7 +2709,7 @@ export const engine = {
   itemDbRaw: (db: ItemDbName, name: string) => call<{ raw: string }>("item_db_raw", { db, name }),
   itemRaw: (itemId: number) => call<{ raw: string }>("item_raw", { itemId }),
   itemEdit: (text: string, itemId?: number, generation?: number) => call<{ ok: boolean; itemId: number; name: string }>("item_edit", { text, itemId, generation }),
-  setWeaponSet: (set: 1 | 2) => call<SlotsResponse>("set_weapon_set", { set }),
+  setWeaponSet: (set: WeaponSet) => call<SlotsResponse>("set_weapon_set", { set }),
   /** With `slot`, only bases that fit it; `noRare` lists types PoB crafts as Magic at most (flasks, charms). */
   craftBases: (slot?: string) => call<{ types: string[]; bases: Record<string, CraftBase[]>; noRare: string[] }>("craft_bases", slot ? { slot } : undefined),
   itemRegexPool: (opts: { slot?: string; itemId?: number; type?: string; baseName?: string; itemLevel?: number; sources?: string[] }) =>

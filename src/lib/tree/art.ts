@@ -1,4 +1,4 @@
-import type { SocketedJewel } from "$lib/engine.svelte";
+import type { SocketedJewel, TreeState, WeaponSet } from "$lib/engine.svelte";
 import type { AssetStore } from "./assets";
 
 // Connector art approximated as two-tone strokes (widths in tree units),
@@ -9,16 +9,30 @@ export const LINE = {
   Active: { outer: "#5d4717", inner: "#d9b256", ow: 14, iw: 7 },
   Set1Path: { outer: "#270004", inner: "#860010", ow: 13, iw: 5 },
   Set2Path: { outer: "#092a11", inner: "#1f913a", ow: 13, iw: 5 },
+  Set3Path: { outer: "#0b1b2b", inner: "#245b91", ow: 13, iw: 5 },
   Set1: { outer: "#500003", inner: "#bc000b", ow: 14, iw: 7 },
   Set2: { outer: "#12470a", inner: "#2bb228", ow: 14, iw: 7 },
+  Set3: { outer: "#13304d", inner: "#3078c0", ow: 14, iw: 7 },
   CompareGain: { outer: "#173d24", inner: "#67d38a", ow: 13, iw: 6 },
   CompareLoss: { outer: "#4a1616", inner: "#f06a6a", ow: 13, iw: 6 },
   Depend: { outer: "#4a1616", inner: "#f06a6a", ow: 14, iw: 7 },
 } as const;
 export type LineState = keyof typeof LINE;
 
-// PoB's NEGATIVE and POSITIVE colour codes, which it multiplies into weapon set art.
-export const SET_TINT = ["", "#dd0022", "#33ff77"];
+// PoB's WEAPONSET1-3 colour codes, which it multiplies into weapon set art.
+export const SET_TINT = ["", "#dd0022", "#33ff77", "#40a0ff"];
+
+export const SET_LINE = ["Active", "Set1", "Set2", "Set3"] as const satisfies readonly LineState[];
+export const SET_PATH_LINE = ["Intermediate", "Set1Path", "Set2Path", "Set3Path"] as const satisfies readonly LineState[];
+
+export function weaponSetMap(t: Pick<TreeState, "weaponSet1Nodes" | "weaponSet2Nodes" | "weaponSet3Nodes"> | null | undefined): Map<number, WeaponSet> {
+  const map = new Map<number, WeaponSet>();
+  if (!t) return map;
+  for (const id of t.weaponSet1Nodes) map.set(id, 1);
+  for (const id of t.weaponSet2Nodes) map.set(id, 2);
+  for (const id of t.weaponSet3Nodes) map.set(id, 3);
+  return map;
+}
 
 // PoE2 ships no greyed icons, so PoB halves an unallocated one's colour; PoE1's are already grey.
 export const OFF_SHADE = { poe1: "rgba(0, 0, 0, 0.3)", poe2: "rgba(0, 0, 0, 0.5)" };

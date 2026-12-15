@@ -9,6 +9,8 @@ import {
   type SanityCheck,
   type SanityFinding,
   type SlotInfo,
+  type WeaponSet,
+  type WeaponSetCount,
 } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { game } from "$lib/state/game.svelte";
@@ -49,7 +51,8 @@ class OverviewData {
   summary = $state.raw<BuildSummary | null>(null);
   sanity = $state.raw<SanityCheck | null>(null);
   slots = $state.raw<SlotInfo[]>([]);
-  useSecondWeaponSet = $state(false);
+  weaponSet = $state<WeaponSet>(1);
+  weaponSetCount = $state<WeaponSetCount>(2);
   items = $state.raw<ItemInfo[]>([]);
   model = $state.raw<TreeModel | null>(null);
   art = $state<Record<string, string>>({});
@@ -147,19 +150,20 @@ class OverviewData {
       .find(Boolean);
   }
 
-  async swapWeaponSet(set: 1 | 2) {
-    const prevSet = this.useSecondWeaponSet;
+  async swapWeaponSet(set: WeaponSet) {
+    const prevSet = this.weaponSet;
     const prevSlots = this.slots;
-    this.useSecondWeaponSet = set === 2;
-    this.slots = this.slots.map((s) => (s.weaponSet === 1 || s.weaponSet === 2 ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s));
+    this.weaponSet = set;
+    this.slots = this.slots.map((s) => (s.weaponSet !== null ? { ...s, shown: s.weaponSet === set, inactive: s.weaponSet !== set } : s));
     const res = await build.run(async () => {
       const r = await engine.setWeaponSet(set);
       this.slots = r.slots;
-      this.useSecondWeaponSet = r.useSecondWeaponSet;
+      this.weaponSet = r.weaponSet;
+      this.weaponSetCount = r.weaponSetCount;
       return r;
     });
     if (!res) {
-      this.useSecondWeaponSet = prevSet;
+      this.weaponSet = prevSet;
       this.slots = prevSlots;
     }
   }
@@ -217,7 +221,8 @@ class OverviewData {
         .then(([l, i]) => {
           if (!current()) return;
           this.slots = l.slots;
-          this.useSecondWeaponSet = l.useSecondWeaponSet;
+          this.weaponSet = l.weaponSet;
+          this.weaponSetCount = l.weaponSetCount;
           this.items = i.items;
         })
         .catch(() => (this.loaded[part] = undefined));
@@ -251,7 +256,8 @@ class OverviewData {
     this.summary = null;
     this.sanity = null;
     this.slots = [];
-    this.useSecondWeaponSet = false;
+    this.weaponSet = 1;
+    this.weaponSetCount = 2;
     this.items = [];
     this.model = null;
     this.art = {};

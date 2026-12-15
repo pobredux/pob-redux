@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ItemInfo, SlotInfo, SocketGroup } from "$lib/engine.svelte";
-  import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, visibleEquipment, type PanelRect } from "$lib/equipment";
+  import type { ItemInfo, SlotInfo, SocketGroup, WeaponSet, WeaponSetCount } from "$lib/engine.svelte";
+  import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, visibleEquipment, weaponSwapRect, type PanelRect } from "$lib/equipment";
   import { m } from "$lib/paraglide/messages";
   import { slotLabel } from "$lib/pob-labels";
   import { socketArtUrls } from "$lib/item-art";
@@ -15,6 +15,8 @@
   import poe2Swap1Off from "$lib/assets/inventory/poe2-swap-1-off.webp";
   import poe2Swap2On from "$lib/assets/inventory/poe2-swap-2-on.webp";
   import poe2Swap2Off from "$lib/assets/inventory/poe2-swap-2-off.webp";
+  import poe2Swap3On from "$lib/assets/inventory/poe2-swap-3-on.webp";
+  import poe2Swap3Off from "$lib/assets/inventory/poe2-swap-3-off.webp";
   import { canDrop, copyKeyLabel, itemDrag } from "$lib/item-drag.svelte";
   import ItemIcon from "./ItemIcon.svelte";
   import Icon from "./Icon.svelte";
@@ -26,18 +28,18 @@
       ring3: poe2RingSlot,
       charmBlocker: poe2CharmBlocker,
       swapCombined: null,
-      swapTabs: { 1: { on: poe2Swap1On, off: poe2Swap1Off }, 2: { on: poe2Swap2On, off: poe2Swap2Off } },
+      swapTabs: { 1: { on: poe2Swap1On, off: poe2Swap1Off }, 2: { on: poe2Swap2On, off: poe2Swap2Off }, 3: { on: poe2Swap3On, off: poe2Swap3Off } },
     },
   } as const;
 
-  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, ondragitem, legend = true, framed = false, weaponSet = 1, weaponSetDisabled = false, onweaponset }:
+  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, ondragitem, legend = true, framed = false, weaponSet = 1, weaponSetCount = 2, weaponSetDisabled = false, onweaponset }:
     { slots: SlotInfo[]; items: ItemInfo[]; game: "poe1" | "poe2"; groups?: SocketGroup[]; areas?: Record<string, string>; selectedItem: number | null; targetSlot?: string | null;
       onselect: (id: number) => void; onempty?: (slot: string) => void; onslotmenu?: (event: MouseEvent, slot: string) => void;
       ondragitem?: (event: PointerEvent, slot: string, itemId: number) => void;
       onactive?: (slot: string, active: boolean) => void;
       onitemhover: (event: MouseEvent | FocusEvent, itemId: number) => void;
       ongemhover: (event: MouseEvent | FocusEvent, group: number, gem: number) => void; onleave: () => void;
-      legend?: boolean; framed?: boolean; weaponSet?: 1 | 2; weaponSetDisabled?: boolean; onweaponset?: (set: 1 | 2) => void } = $props();
+      legend?: boolean; framed?: boolean; weaponSet?: WeaponSet; weaponSetCount?: WeaponSetCount; weaponSetDisabled?: boolean; onweaponset?: (set: WeaponSet) => void } = $props();
   let keyboardSlot = $state<string | null>(null);
   const visible = $derived(visibleEquipment(slots));
   const useFrame = $derived(framed && !areas);
@@ -64,6 +66,7 @@
     };
     return other.sort((a, b) => rank(a.slot) - rank(b.slot));
   });
+  const swapSets = $derived<WeaponSet[]>(weaponSetCount === 3 && panelArt.swapTabs ? [1, 2, 3] : [1, 2]);
   const rectStyle = (rect: PanelRect) =>
     `left:${(rect.x / panel.width) * 100}%;top:${(rect.y / panel.height) * 100}%;width:${(rect.w / panel.width) * 100}%;height:${(rect.h / panel.height) * 100}%`;
   const byId = $derived(new Map(items.map((item) => [item.id, item])));
@@ -204,26 +207,26 @@
       {/each}
       {#if onweaponset}
         {#each panel.weaponSwaps as rect, idx (idx)}
-          <div class="wswap" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()} style={rectStyle(rect)}>
+          <div class="wswap" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()} style={rectStyle(weaponSwapRect(rect, swapSets.length))}>
             {#if panelArt.swapCombined}
-              <img class="swapbg" src={panelArt.swapCombined[weaponSet]} alt="" draggable="false" />
+              <img class="swapbg" src={panelArt.swapCombined[weaponSet === 2 ? 2 : 1]} alt="" draggable="false" />
               {#each [1, 2] as const as set (set)}
                 <button
                   class="swaphit"
                   class:on={weaponSet === set}
                   aria-pressed={weaponSet === set}
-                  aria-label={`${m.items_weapon_set()} ${set === 1 ? "I" : "II"}`}
+                  aria-label={`${m.items_weapon_set()} ${"I".repeat(set)}`}
                   disabled={weaponSetDisabled}
                   onclick={() => weaponSet !== set && onweaponset(set)}
                 ></button>
               {/each}
             {:else if panelArt.swapTabs}
-              {#each [1, 2] as const as set (set)}
+              {#each swapSets as set (set)}
                 <button
                   class="swaptab"
                   class:on={weaponSet === set}
                   aria-pressed={weaponSet === set}
-                  aria-label={`${m.items_weapon_set()} ${set === 1 ? "I" : "II"}`}
+                  aria-label={`${m.items_weapon_set()} ${"I".repeat(set)}`}
                   disabled={weaponSetDisabled}
                   onclick={() => weaponSet !== set && onweaponset(set)}
                 >

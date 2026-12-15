@@ -20,7 +20,7 @@
   import { loadTree, type LoadedTree } from "$lib/tree/load";
   import { withDynamicNodes, type TEdge, type TreeModel } from "$lib/tree/model";
   import type { AssetStore } from "$lib/tree/assets";
-  import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, timelessRings, type LineState } from "$lib/tree/art";
+  import { LINE, OFF_SHADE, SET_LINE, SET_TINT, drawCircularAsset, jewelArt, timelessRings, weaponSetMap, type LineState } from "$lib/tree/art";
 
   let { nodeId, width, height }: { nodeId: number; width: number; height: number } = $props();
 
@@ -48,7 +48,7 @@
 
   // PoB's socket viewer (ItemSlotHelper.DrawViewer) frames the tree at this fixed zoom.
   const ZOOM = 17;
-  const EDGE_ORDER: LineState[] = ["Normal", "Active", "Set1", "Set2"];
+  const EDGE_ORDER: LineState[] = ["Normal", "Active", "Set1", "Set2", "Set3"];
   const KEYSTONE_INNER = 150;
 
   function draw() {
@@ -78,7 +78,7 @@
     const alloc = new Set(T.allocatedNodes);
     const granted = new Set(T.grantedNodes.map((g) => g.id));
     const lit = (id: number) => alloc.has(id) || granted.has(id);
-    const sets = new Map<number, number>([...T.weaponSet1Nodes.map((id) => [id, 1] as const), ...T.weaponSet2Nodes.map((id) => [id, 2] as const)]);
+    const sets = weaponSetMap(T);
     const ov = T.overrides;
     const sockets = new Map(T.sockets.map((s) => [s.nodeId, s]));
 
@@ -111,7 +111,7 @@
       if (alloc.has(e.a) && alloc.has(e.b)) {
         const sa = sets.get(e.a) ?? 0;
         const sb = sets.get(e.b) ?? 0;
-        if (sa === 0 || sb === 0 || sa === sb) st = (sa || sb) === 1 ? "Set1" : (sa || sb) === 2 ? "Set2" : "Active";
+        if (sa === 0 || sb === 0 || sa === sb) st = SET_LINE[sa || sb];
       }
       buckets.get(st)!.push(e);
     }
