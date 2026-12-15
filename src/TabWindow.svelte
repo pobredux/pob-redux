@@ -14,6 +14,7 @@
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
   import ItemDragGhost from "$lib/components/ItemDragGhost.svelte";
+  import ErrorToast from "$lib/components/ErrorToast.svelte";
   import { build, type ViewId } from "$lib/state/build.svelte";
   import { dialogLayer } from "$lib/state/dialog-layer.svelte";
   import { game } from "$lib/state/game.svelte";
@@ -183,11 +184,10 @@
     {/if}
     <div class="dialogs" {@attach dialogLayer.attach}></div>
   </main>
-  {#if build.error}
-    <button class="strip err" onclick={() => build.clearError()} title={m.status_dismiss()}>{build.error}</button>
-  {:else if build.notice}
+  {#if build.notice}
     <div class="strip ok">{build.notice}</div>
   {/if}
+  <div class="toast-stack" style:--toast-bottom="0px"><ErrorToast /></div>
   <ConfirmModal />
   <RegexDialogHost />
   <Tooltip />
@@ -308,10 +308,6 @@
     font: inherit;
     font-size: var(--fs-xs);
     text-align: left;
-  }
-  .strip.err {
-    color: var(--bad);
-    cursor: var(--cursor-pointer, pointer);
   }
   .strip.ok {
     color: var(--ok);

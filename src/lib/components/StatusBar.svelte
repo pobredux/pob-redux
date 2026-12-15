@@ -47,11 +47,7 @@
     </div>
   {/if}
   <div class="grow"></div>
-  {#if build.error}
-    <button class="seg err" onclick={() => build.clearError()} title={`${build.error}\n\n${m.status_dismiss()}`}>
-      <span>{build.error}</span>
-    </button>
-  {:else if build.notice}
+  {#if build.notice}
     <div class="seg ok"><span>{build.notice}</span></div>
   {/if}
   {#if handsfree.listening}
@@ -132,14 +128,6 @@
   .iconbtn.discord,
   .iconbtn.discord:hover:not(:disabled) {
     color: #5865f2;
-  }
-  .err {
-    color: var(--bad);
-    border-left: 1px solid var(--line-0);
-    cursor: var(--cursor-pointer, pointer);
-    max-width: 50vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .ok {
     color: var(--ok);

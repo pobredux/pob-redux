@@ -5,6 +5,7 @@
   import SidebarRail from "$lib/components/SidebarRail.svelte";
   import StatusBar from "$lib/components/StatusBar.svelte";
   import AppToast from "$lib/components/AppToast.svelte";
+  import ErrorToast from "$lib/components/ErrorToast.svelte";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import ViewHost from "$lib/components/ViewHost.svelte";
   import PageHost from "$lib/components/PageHost.svelte";
@@ -184,7 +185,10 @@
     {#if flip}{@render sidebarSlot()}{:else}{@render chatSlot()}{/if}
   </div>
   <StatusBar {status} {paths} />
-  <AppToast />
+  <div class="toast-stack">
+    <AppToast />
+    <ErrorToast />
+  </div>
   <ConfirmModal />
   <CommandPalette />
   <RegexDialogHost />

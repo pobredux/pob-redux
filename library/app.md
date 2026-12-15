@@ -48,11 +48,12 @@ macOS.
   does dragging its header there; the assistant panel always opens on the opposite side. The build
   menu's **Open sidebar in a window** moves the whole sidebar into its own window. That window's dock
   button puts it back, and it reopens on the next start if it was open.
-- **Status bar** at the bottom: engine state, PoB version, the latest error or notice, the
+- **Status bar** at the bottom: engine state, PoB version, the latest notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
-- **Toasts** at the bottom right. On Windows, if the window's web view crashes, the window reloads
-  itself with the build still open and says "The window crashed and was reloaded", with **Open
-  diagnostics** for a report (when Windows blocked a file from loading into the window, the toast
+- **Toasts** at the bottom right. Errors show as a toast that closes itself after a few seconds
+  (longer for longer messages); pointing at it keeps it open, and its x closes it. On Windows, if
+  the window's web view crashes, the window reloads itself with the build still open and says "The
+  window crashed and was reloaded", with **Open diagnostics** for a report (when Windows blocked a file from loading into the window, the toast
   names it); a second crash within two minutes stays on the error page. When Microsoft WebView2 has
   stopped updating, "WebView2 is out of date" offers **Get WebView2**; closing it hides it until
   the version changes.

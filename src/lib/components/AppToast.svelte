@@ -101,7 +101,7 @@
       {#if toast.kind === "downloading" && toast.total}
         <span class="num">{mb(toast.done ?? 0)} / {mb(toast.total)} MB</span>
       {/if}
-      <button class="close" aria-label={m.download_dismiss()} title={m.download_dismiss()} onclick={() => {
+      <button class="toast-close" aria-label={m.download_dismiss()} title={m.download_dismiss()} onclick={() => {
           toast.close?.();
           dismissed = toast.key;
         }}>
@@ -136,22 +136,6 @@
 {/if}
 
 <style>
-  .toast {
-    position: fixed;
-    right: 12px;
-    bottom: calc(var(--statusbar-h) + 12px);
-    z-index: 30;
-    width: 360px;
-    display: grid;
-    gap: 8px;
-    padding: 10px 12px;
-    background: var(--bg-1);
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-2);
-    box-shadow: var(--shadow-pop);
-    font-size: var(--fs-xs);
-    color: var(--fg-1);
-  }
   .toast.failed {
     border-color: color-mix(in oklab, var(--warn) 55%, var(--line-1));
   }
@@ -178,17 +162,6 @@
   .num {
     font-family: var(--font-num);
     color: var(--fg-1);
-  }
-  .close {
-    display: inline-flex;
-    padding: 2px;
-    border: 0;
-    background: none;
-    color: var(--fg-2);
-    cursor: var(--cursor-pointer, pointer);
-  }
-  .close:hover {
-    color: var(--fg-0);
   }
   .track {
     height: 4px;
