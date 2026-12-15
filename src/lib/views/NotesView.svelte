@@ -87,7 +87,7 @@
     <details class="syntax dim">
       <summary>{m.notes_formatting()}</summary>
       <div>{m.notes_syntax()}</div>
-      <pre>{m.notes_example()}</pre>
+      <pre>{m.notes_example({ anchor: "{#campaign}" })}</pre>
     </details>
   {:else}
     <div class="notes preview selectable scroll-hint" {@attach scrollHint} {@attach keepScroll("notes:preview")}>

@@ -954,7 +954,7 @@
   "notes_footnote": "Footnote {number}",
   "notes_footnote_back": "Back to the reference",
   "notes_formatting": "Formatting",
-  "notes_example": "# Campaign {#campaign}\n[Go to campaign](#campaign)\n\n::: details Quest rewards\nComplete the optional quests.[^reward]\n:::\n\n[^reward]: A source or explanation.",
+  "notes_example": "# Campaign {anchor}\n[Go to campaign](#campaign)\n\n::: details Quest rewards\nComplete the optional quests.[^reward]\n:::\n\n[^reward]: A source or explanation.",
 
   "calcs_player": "Player",
   "calcs_minion": "Minion",

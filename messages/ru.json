@@ -933,7 +933,7 @@
   "notes_footnote": "Сноска {number}",
   "notes_footnote_back": "Вернуться к ссылке на сноску",
   "notes_formatting": "Разметка",
-  "notes_example": "# Кампания {#campaign}\n[Перейти к кампании](#campaign)\n\n::: details Награды за задания\nВыполните дополнительные задания.[^reward]\n:::\n\n[^reward]: Источник или пояснение.",
+  "notes_example": "# Кампания {anchor}\n[Перейти к кампании](#campaign)\n\n::: details Награды за задания\nВыполните дополнительные задания.[^reward]\n:::\n\n[^reward]: Источник или пояснение.",
 
   "calcs_player": "Игрок",
   "calcs_minion": "Приспешник",

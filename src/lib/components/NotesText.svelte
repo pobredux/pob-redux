@@ -64,7 +64,7 @@
   {:else if s.href.startsWith("#")}
     {@const anchor = fragment(s.href)}
     {#if anchors.has(anchor)}
-      <a href="#{prefix}-heading-{anchor}" onclick={(event) => jump(event, `${prefix}-heading-${anchor}`)}>{label(s.text, s.href)}</a>
+      <a href="#{prefix}-heading-{anchor}" onclick={(event) => jump(event, `${prefix}-heading-${anchor}`)} onauxclick={(event) => event.preventDefault()}>{label(s.text, s.href)}</a>
     {:else}<span title={m.notes_missing_anchor({ anchor })}>{label(s.text, s.href)}</span>{/if}
   {:else}
     <a href={s.href} title={s.href} onclick={(e) => follow(e, s.href)} onauxclick={(e) => e.preventDefault()}>{label(s.text, s.href)}</a>
@@ -75,7 +75,7 @@
     <sup><a id="{prefix}-ref-{s.index}" href="#{prefix}-note-{s.key}" aria-label={m.notes_footnote({ number })} onclick={(event) => {
       lastReference.set(s.key, s.index);
       void jump(event, `${prefix}-note-${s.key}`);
-    }}>{number}</a></sup>
+    }} onauxclick={(event) => event.preventDefault()}>{number}</a></sup>
   {:else}{s.text}{/if}
 {:else if s.kind === "bold"}<b style:color={s.color}>{s.text}</b>{:else if s.kind === "code"}<code style:color={s.color}>{s.text}</code>{:else}<span style:color={s.color}>{s.text}</span>{/if}{/each}{/snippet}
 
@@ -120,7 +120,7 @@
             <li id="{prefix}-note-{note.key}" tabindex="-1">
               {@render spans(note.spans)}
               {#if reference !== undefined}
-                <a href="#{prefix}-ref-{reference}" aria-label={m.notes_footnote_back()} onclick={(event) => jump(event, `${prefix}-ref-${reference}`)}>↩</a>
+                <a href="#{prefix}-ref-{reference}" aria-label={m.notes_footnote_back()} onclick={(event) => jump(event, `${prefix}-ref-${reference}`)} onauxclick={(event) => event.preventDefault()}>↩</a>
               {/if}
             </li>
           {/each}
@@ -139,7 +139,7 @@
       <ul>
         {#each outline as heading (heading.anchor)}
           <li>
-            <a class:major={heading.level <= 2} style:--outline-indent="{(heading.level - 1) * 0.55}rem" href="#{prefix}-heading-{heading.anchor}" onclick={(event) => jump(event, `${prefix}-heading-${heading.anchor}`)}>
+            <a class:major={heading.level <= 2} style:--outline-indent="{(heading.level - 1) * 0.55}rem" href="#{prefix}-heading-{heading.anchor}" onclick={(event) => jump(event, `${prefix}-heading-${heading.anchor}`)} onauxclick={(event) => event.preventDefault()}>
               {heading.spans.map((span) => span.kind === "link" ? label(span.text, span.href) : span.text).join("")}
             </a>
           </li>
@@ -168,14 +168,14 @@
     color: var(--fg-0);
   }
   .h.l1 {
-    font-size: var(--fs-xl);
+    font-size: 1.5em;
     line-height: 1.3;
   }
   .h.l2 {
-    font-size: var(--fs-lg);
+    font-size: 1.3em;
   }
   .h.l3 {
-    font-size: var(--fs-md);
+    font-size: 1.15em;
   }
   .note-list {
     margin: 0;

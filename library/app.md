@@ -480,9 +480,13 @@ browser and **Add mod group**.
 Free text for the build, with colour buttons and an **Edit** toggle. Notes save with the build.
 The view shows basic markdown: `#` headings, `-`, `*` or `1.` list items (indent two spaces to
 nest), tables with a `|---|` row under the header, `**bold**`, `` `code` ``, code fences, `---`
-lines and `[text](https://…)` links. Every line break stays. Links, image links included, open in
-the browser; images are not shown in the notes. While editing, the toolbar shows the syntax. PoB
-colour codes still work and carry into the markdown.
+lines and `[text](https://…)` links. Every line break stays. External links, image links included,
+open in the browser; images are not shown in the notes. With two or more headings, the reader
+builds a **Contents** list. Use `# Campaign {#campaign}` to give a heading a stable ID and
+`[Go to campaign](#campaign)` to jump to it. Start a collapsible section with `::: details Title`
+and close it with `:::` on its own line. Refer to a footnote with `[^key]` and define it on a
+separate line with `[^key]: Explanation`. The **Formatting** disclosure below the editor shows
+the syntax and an example. PoB colour codes still work and carry into the markdown.
 
 ### Party
 
