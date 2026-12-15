@@ -305,7 +305,7 @@ async fn api_get(app: &AppHandle, state: &GggState, policy: &str, path: &str) ->
 
 fn character_server_error(status: u16) -> String {
     format!(
-        "pathofexile.com could not send this character (server error {status}). The fault is on GGG's side, and since 1.0 it happens to Master at Arms characters. Other characters on the account can still import."
+        "pathofexile.com could not send this character (server error {status}). The fault is on GGG's side. Since 1.0 the usual cause is the Skewer gem: remove Skewer from the character's skills in game, then import again. Other characters on the account can still import."
     )
 }
 
