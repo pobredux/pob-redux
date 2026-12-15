@@ -146,13 +146,14 @@ async fn route(cache: &Path, rel: &str) -> Response<Vec<u8>> {
 
 /// `pobart://localhost/maps/<game>.json` and `/<game>/<tag>/<Art path>`, cached from art.pobredux.com.
 pub fn serve(ctx: UriSchemeContext<'_, Wry>, request: Request<Vec<u8>>, responder: UriSchemeResponder) {
-    let cache = ctx.app_handle().path().app_cache_dir().ok().map(|dir| dir.join("art"));
+    let app = ctx.app_handle().clone();
+    let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("art"));
     let rel = crate::percent_decode(request.uri().path().trim_start_matches('/'));
     tauri::async_runtime::spawn(async move {
         let response = match cache {
             Some(cache) => route(&cache, &rel).await,
             None => not_found(),
         };
-        responder.respond(response);
+        crate::respond_on_main(&app, responder, response);
     });
 }

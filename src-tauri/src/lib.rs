@@ -1380,6 +1380,15 @@ fn is_safe_asset_rel(rel: &str) -> bool {
 /// Serves files from the vendored PoB directory to the webview as
 /// `pobasset://localhost/<relative path>` (Windows: `http://pobasset.localhost/...`).
 /// Used for tree sprite sheets, which are too large to ship over IPC.
+pub(crate) fn respond_on_main(app: &tauri::AppHandle, responder: tauri::UriSchemeResponder, response: tauri::http::Response<Vec<u8>>) {
+    if cfg!(target_os = "macos") {
+        // WebKit throws if a cancelled request is answered, and wry can only see the cancel from the main thread.
+        let _ = app.run_on_main_thread(move || responder.respond(response));
+    } else {
+        responder.respond(response);
+    }
+}
+
 fn serve_pob_asset(
     ctx: tauri::UriSchemeContext<'_, tauri::Wry>,
     request: tauri::http::Request<Vec<u8>>,
@@ -1420,7 +1429,7 @@ fn serve_pob_asset(
                 }
             }
         };
-        responder.respond(response);
+        respond_on_main(&app, responder, response);
     });
 }
 

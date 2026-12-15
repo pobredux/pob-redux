@@ -337,7 +337,7 @@ pub(crate) fn serve(ctx: UriSchemeContext<'_, Wry>, request: Request<Vec<u8>>, r
                 .header(header::CACHE_CONTROL, "no-store")
                 .body(Vec::new()),
         };
-        responder.respond(response.unwrap());
+        crate::respond_on_main(&app, responder, response.unwrap());
     });
 }
 
