@@ -56,6 +56,7 @@ export const ALLOWED = new Set([
   "search_wiki",
   "read_web_page",
   // write, approval-gated
+  "new_build",
   "alloc_node",
   "alloc_path",
   "set_attribute_choice",
@@ -77,6 +78,7 @@ export const ALLOWED = new Set([
   "set_item_variant",
   "craft_rare",
   "optimise_gear",
+  "optimise_skills",
   "set_gem_levels",
   "unequip_item",
   "set_flask_active",
@@ -126,5 +128,8 @@ export const CORE = new Set([
   "alloc_node",
   "dealloc_node",
   "set_level",
+  "new_build",
+  "list_classes",
+  "select_class",
   "set_config",
 ]);

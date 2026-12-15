@@ -1454,6 +1454,14 @@ export interface BuildSummary {
   identity: BuildIdentity | null;
 }
 
+export interface BuildConstraints {
+  deadStats: string[];
+  valuedStats: string[];
+  slotConstraints: { slot: string; rule: string }[];
+  antiSynergies: { id: string; severity: "high" | "medium" | "low"; message: string; fix: string }[];
+  blindSpots: string[];
+}
+
 export interface BuildIdentity {
   pool: "life" | "es" | "life+es" | "mana";
   lowLife: boolean;
@@ -1464,10 +1472,16 @@ export interface BuildIdentity {
   armourReduction: number;
   region: string | null;
   avoidance: ("block" | "deflect" | "suppress")[];
-  stacks: { stat: "Str" | "Dex" | "Int" | "Mana"; have: number; need: number | null; damage: number }[];
+  stacks: {
+    stat: "Str" | "Dex" | "Int" | "Mana" | "Life" | "EnergyShield" | "Armour" | "Evasion" | "Accuracy";
+    have: number;
+    need: number | null;
+    damage: number;
+  }[];
   damage: { kind: "attack" | "spell" | "minion" | "other"; overTime: boolean; element: string | null; crit: boolean };
   tags: string[];
   rules: string[];
+  constraints?: BuildConstraints;
 }
 
 export interface SanityFinding {
@@ -1599,6 +1613,7 @@ export interface SkillOptParams {
   keepSustainable?: boolean;
   maxCostIncreasePct?: number | null;
   minGainPct?: number;
+  preserveUtility?: boolean;
   passes?: number;
   topK?: number;
 }
@@ -1640,8 +1655,21 @@ export interface SkillOptSwap {
   fromTags: string | null;
   fromDescription: string;
   fromUnsupported: string | null;
+  fromRole?: string | null;
+  utilityWarning?: string | null;
   to: SkillOptCandidate;
   alternatives: SkillOptCandidate[];
+}
+
+export interface SkillOptPreserved {
+  id: string;
+  groupIndex: number;
+  groupLabel: string;
+  gemIndex: number;
+  gemId: string | null;
+  name: string;
+  role: string;
+  reason: string;
 }
 
 export interface SkillOptHeadline {
@@ -1664,6 +1692,7 @@ export interface SkillOptGroupReport {
   metricPct: number;
   evaluations: number;
   swaps: SkillOptSwap[];
+  preserved?: SkillOptPreserved[];
 }
 
 export interface SkillOptResult {
@@ -1672,6 +1701,7 @@ export interface SkillOptResult {
   gemLevelMode: SkillOptLevelMode;
   groups: SkillOptGroupReport[];
   swaps: SkillOptSwap[];
+  preserved?: SkillOptPreserved[];
   skipped: { groupIndex: number; label: string; reason: string }[];
   evaluations: number;
   ms: number;

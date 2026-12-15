@@ -1,14 +1,16 @@
 # Keystones
 
-All 39 keystone passives, with the downside stated. Keystones are the
-build-defining choices on the tree, so "which keystone does this build want" is
-usually a better opening question than "which notables are good".
+All 38 keystone passives on the PoE 2 1.0 tree, with their downsides stated.
+Keystones are the build-defining choices on the tree, so "which keystone does
+this build want" is usually a better opening question than "which notables are
+good".
 
-Written against 0.5.5 from poe2db (33 keystones), then updated for 1.0 from the
-1.0.0 patch notes: six new keystones and three reworked (Pain Attunement, Dance
-with Death, Unwavering Stance). The patch notes do not always state a new
-keystone's full text; check it in the tree once the 1.0 tree is in the app.
-There are also 8 timeless jewel keystones not listed here.
+Written against 1.0 (`trees/poe2/1_0/tree.json` and `poe2db.tw/us/`): 38
+keystones on the passive tree (including `Wildsurge Incantation`,
+`Lord of the Wilds`, and the 1.0 additions `Embrace the Night`,
+`Emergency Aid`, `Indomitable Will`, `Withering Disintegration`,
+`Trarthan Ingenuity`, and `Arcane Archery`). There are also 8 timeless jewel
+keystones not listed here.
 
 ## Damage and conversion
 
@@ -37,12 +39,9 @@ magnitude. *Base bleeding duration is 1 second* (down from 5).
 rage spent recently. *No rage effect* — rage stops granting attack damage and
 becomes pure fuel.
 
-**Dance with Death** (reworked in 1.0, moved to the Duelist area) — Parry hits
-heavily stun enemies unless you have Danced with Death. Heavily stunning with
-Parry grants Danced with Death for 2 seconds per monster power. *Hits taken while
-using Parry heavily stun you unless you started the Parry in the past 0.5
-seconds, and using Parry adds 20% heavy stun buildup to you.* Before 1.0 it gave
-25% more skill speed with an empty off hand and a one-handed martial weapon.
+**Wildsurge Incantation** — Storm and Plant spells deal 50% more damage and cost
+50% less. *75% less duration.* Huge multiplier for Storm and Plant builds, but
+duration scaling becomes critical to keep spells active.
 
 **Withering Disintegration** (new in 1.0) — Withered you inflict also makes the
 target take increased chaos hit damage. *You deal no damage over time*, so
@@ -51,8 +50,8 @@ ignite, bleeding, poison and every other damage over time are gone.
 **Trarthan Ingenuity** (new in 1.0) — Grenade skills can be used with any main
 hand martial weapon. *Each grenade consumes 10 mana flask charges.*
 
-**Arcane Archery** (new in 1.0) — Equip a wand while wielding a bow. *Bonuses
-from the equipped wand are 50% reduced.*
+**Arcane Archery** (new in 1.0) — Equip a wand while wielding a bow. *50% less
+bonuses gained from the equipped wand.*
 
 ## Resources
 
@@ -76,8 +75,9 @@ recovery from flasks.* Life recharge uses the same 12.5% per second after 4
 seconds as energy shield.
 
 **Scarred Faith** — 5% of physical damage prevented recouped as energy shield per
-enemy power. *Energy shield does not recharge, and cannot be recovered from
-regeneration.*
+enemy power. *Energy shield does not recharge, cannot be recovered from
+regeneration, and cannot be recovered to above your Armour.* Keep Armour at or
+above maximum energy shield.
 
 **Vaal Pact** — 50% more life leeched, and leech is not removed when unreserved
 life is filled. *Leech life 67% less quickly. Cannot recover life other than from
@@ -145,6 +145,10 @@ whole budget.
 and invoked spells consume 50% less energy. *Invocation skills cannot gain energy
 while triggering.*
 
+**Lord of the Wilds** — You can equip a non-Unique Sceptre while wielding a
+Talisman. *50% less Spirit, and non-minion skills have 50% less reservation
+efficiency.*
+
 **Trusted Kinship** — Two companions of different types, 30% more reservation
 efficiency of companion skills. *20% less reservation efficiency of
 non-companion skills.*
@@ -182,13 +186,19 @@ alongside something that spends or keys off the charge type you end up with.
 ## Keystones that change what to recommend
 
 Some keystones make whole groups of lines useless or change what they do.
-`build_summary` returns the first five as `keystoneRules` when the build has
-them, including when an item grants the keystone.
+`build_summary` returns both `keystoneRules` and `identity.constraints`
+(`deadStats`, `valuedStats`, `slotConstraints`, `antiSynergies` and
+`blindSpots`) when the build has them, including item-granted keystones and
+unique/ascendancy exceptions:
 
-- **Chaos Inoculation.** Life stays at 1, so life lines, life regeneration, life
-  leech and life flasks do nothing. Chaos resistance does not matter. Raise
-  energy shield instead. Conditions "while on Full Life" are always met.
-- **Eldritch Battery.** Energy shield lines raise mana, so they stay useful
+- **Chaos Inoculation.** Life stays at 1, and the build is immune to chaos
+  damage and bleeding. Chaos resistance and bleed avoidance do nothing. Most
+  life lines do nothing, **except** when paired with `Ghostwrithe` (converts
+  pre-CI life to ES), `Shavronne's Satchel` (life flasks heal ES),
+  `Essentia Sanguis` (life leech becomes ES leech), or `Zealot's Oath` (excess
+  life regen heals ES). Never pair with `Atziri's Disdain` (ES bypass) unless
+  Mind Over Matter or Lich `Eternal Life` catches it.
+- **Eldritch Battery.** Energy shield lines raise mana, so ES gear stays useful
   although energy shield reads 0. Without Mind Over Matter the build has no
   energy shield between hits and its life.
 - **Mind Over Matter.** Mana is a defensive pool. Mana lines count as defence,
@@ -197,18 +207,19 @@ them, including when an item grants the keystone.
   reduction do nothing, and life pays for skills.
 - **Iron Reflexes.** Evasion lines become armour, so an evasion base is not an
   off-type item.
-- **Zealot's Oath and Scarred Faith.** Energy shield does not recharge, so
-  recharge lines do nothing. **Eternal Youth** moves recharge from energy shield
-  to life.
-
-Three 1.0 keystones change advice the same way, but `build_summary` does not
-flag them yet:
-
+- **Zealot's Oath, Scarred Faith and Eternal Youth.** Energy shield does not
+  recharge, so ES recharge lines do nothing. Scarred Faith also caps ES recovery
+  at Armour. Eternal Youth moves recharge from energy shield to life.
 - **Embrace the Night.** Spirit is 0, so spirit lines and anything that reserves
   spirit do nothing. Nightguard takes damage first.
 - **Withering Disintegration.** No damage over time, so ignite, bleeding, poison
   and damage over time lines do nothing. Withered pays off through chaos hits.
 - **Indomitable Will.** Energy shield threshold lines scale off mana instead.
+- **Hollow Palm Technique.** Both weapon slots must stay empty; local Evasion
+  and ES on armour scale attack speed and crit chance.
+- **Giant's Blood, Arcane Archery, Lord of the Wilds, Oasis.** Change off-hand
+  legality, weapon attribute requirements, or charm availability; see
+  [18-archetypes.md](18-archetypes.md).
 
 ## What the app's numbers leave out
 

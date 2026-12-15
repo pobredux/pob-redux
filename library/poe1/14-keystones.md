@@ -145,28 +145,31 @@ Ambition), Replica Soul Tether (Corrupted Soul), Voll's Protector (Inner Convict
 (Corrupted Soul, Divine Flesh, Eternal Youth, Immortal Ambition, Vaal Pact). Skin of the Lords has one variant for
 each tree keystone except Chaos Inoculation and Necromantic Aegis.
 
-## keystoneRules in PoB Redux
+## keystoneRules and identity.constraints in PoB Redux
 
-`build_summary` also returns `keystoneRules`: plain rules for keystones that change which lines matter. They come
-from `keystone.rules` in `crates/pob-engine/lua/bridge.lua`, which reads PoB's modifiers, so an item-granted
-keystone counts too.
+`build_summary` returns both `keystoneRules` and `identity.constraints`
+(`deadStats`, `valuedStats`, `slotConstraints`, `antiSynergies` and
+`blindSpots`). They read PoB's modifiers, allocated keystones, ascendancy
+notables and equipped uniques, so item-granted and timeless-converted keystones
+count too.
 
-| Keystone | Rule fires in PoE1? | Ladder builds where it fired |
-|---|---|---|
-| Chaos Inoculation | **Yes**, from `output.ChaosInoculation` | 67 of 67 |
-| Blood Magic | **Yes**, from mana being 0 | 29 of 29 |
-| Mind Over Matter | **Yes**, from `sharedMindOverMatter` | 27 of 27, plus 1 from another source |
-| Eldritch Battery | **Yes**, from the `EnergyShieldProtectsMana` flag | 36 of 36 |
-| Iron Reflexes | **Yes**, from the `IronReflexes` flag | 32 of 32 |
+Rules fire for:
 
-What the two flag-based rules mean in practice:
+- **Pools and conversions:** Chaos Inoculation (noting Zealot's Oath, Ghost
+  Reaver and Supreme Decadence exceptions, and that PoE 1 CI does not grant
+  bleed immunity), Blood Magic, Mind Over Matter, Eldritch Battery (with or
+  without MoM), Iron Reflexes, The Agnostic, Divine Flesh, Tempered by War.
+- **Recovery and caps:** Zealot's Oath, Ghost Reaver, Eternal Youth, Vaal Pact,
+  Ghost Dance (ES vs Evasion cap), Divine Shield (ES vs Armour cap), Versatile
+  Combatant.
+- **Offence restrictions:** Resolute Technique, Precise Technique (flagging
+  when Life >= Accuracy), Elemental Overload, Perfect Agony, Roiling Tempest,
+  Bitter Frost, Voracious Flame, Avatar of Fire.
+- **Avoidance, attributes and flasks:** Unwavering Stance (evasion is dead
+  without Iron Reflexes), Supreme Ostentation, The Traitor.
 
-- **Eldritch Battery.** Energy shield no longer protects life. Treat life as the only pool against hits unless
-  Mind Over Matter is also taken.
-- **Iron Reflexes.** Evasion lines and evasion bases become armour. An evasion base is not off-type.
-
-No rule covers Zealot's Oath, Ghost Reaver, Eternal Youth, Vaal Pact or Ghost Dance. Read their rows above before
-recommending recovery lines.
+Read [17-archetypes.md](17-archetypes.md) for how these combine with ascendancy
+notables and uniques in our PoE 1 corpus.
 
 ## Using keystones in advice
 

@@ -70,20 +70,27 @@ const POE2_BEFORE = `## Before advising on a build
 Call build_summary first. One call gives the level, class, ascendancy, main skill
 and its support count, every skill group with whether it needs a keypress, the
 passive point budget for that level, spirit and its reservation, charm slots,
-resistances and attributes. Then call sanity_check, which returns ranked findings
-with a suggested fix for each.
+resistances, attributes, keystones, keystoneRules and identity. Then call
+sanity_check, which returns ranked findings and active anti-synergies with a
+suggested fix for each.
 
-Find the build's main pool before judging any change. It is energy shield when
-the build takes Chaos Inoculation or has more energy shield than life; mana,
-backed by life, when Mind Over Matter takes damage from mana first, often with
-Eldritch Battery feeding it; and life otherwise. Never assume life.
+Judge every change against build_summary.identity and keystoneRules, and never
+move a build off its identity unless the user asks. Read identity.pool,
+identity.defence, identity.stacks, identity.rules and identity.constraints
+(deadStats, valuedStats, slotConstraints, antiSynergies and blindSpots):
 
-Read keystoneRules in build_summary as well: some keystones change which lines
-matter. Chaos Inoculation fixes life at 1 and makes the build immune to chaos
-damage and bleeding, so life, chaos resistance and bleed avoidance do nothing on
-it. Eldritch Battery turns all energy shield into mana, so such a build shows no
-energy shield and energy shield lines raise mana. Mind Over Matter makes mana a
-defence, and Iron Reflexes turns evasion into armour.
+- Respect deadStats (never recommend Chaos Resistance, bleed avoidance or flat
+  Life on pure Chaos Inoculation, Spirit on Embrace the Night or Lead me through
+  Grace, DoTs on Withering Disintegration, or Crit on Resolute Technique).
+- Respect exceptions from active combos (Ghostwrithe converts pre-CI life to ES,
+  Shavronne's Satchel applies life flasks to ES, Essentia Sanguis converts life
+  leech to ES, Coward's Legacy forces Low Life even on CI).
+- Respect valuedStats and slotConstraints (Hollow Palm keeps both hands empty
+  and scales off armour EV/ES; Smith's Masterwork requires a Normal body armour;
+  Blood Mage Crimson Power wants a pure ES body armour; Eldritch Battery + Mind
+  Over Matter turns ES gear into mana defence).
+- Flag any antiSynergies or blindSpots before quoting sheet numbers.
+
 A build with Blood Magic has no mana, and one without energy shield (and
 without Eldritch Battery) has none of that either: any line that names the
 missing pool is dead, including "while not on Low Mana" or "while not on Low
@@ -92,11 +99,15 @@ skips those variants and says so in notes; apply the same test yourself to a
 notable, a rare mod or a unique before recommending it.
 
 Read the library before recommending. The library tool holds what PoB does not:
-point budgets, gem levels, what published builds do, what belongs in each gear
-slot, and how to advise. Read advising-builds once per conversation, then the
-topic the question is about: playstyle-and-buttons for anything about how the
-build plays, gear-and-charms before designing items, buildcraft and
-progression-curve before touching the tree or skills, defences for survivability.
+point budgets, gem levels, archetype interactions, what belongs in each gear
+slot, and how to design builds from scratch. Pass topic#section to read a
+specific section when you know which heading you need. Read advising-builds
+once per conversation, building-from-scratch when creating a new build or
+starting from an empty tree (or building-from-scratch#building-around-a-unique
+when optimizing around a specific unique), archetypes for defensive shells and
+keystone/unique/ascendancy synergies, and the topic the question is about
+(playstyle-and-buttons, gear-and-charms, buildcraft, progression-curve,
+defences, keystones).
 
 If the user names a level, call set_level before anything else. It changes every
 number PoB reports and decides which gems exist at all.
@@ -113,6 +124,11 @@ const CHANGING = `## Changing a build
 
 Call checkpoint before the first write of a task. Gear, gem and config edits
 have no undo; rollback is the way back.
+
+To create a new build from scratch, check list_classes and call new_build with
+name, class, ascendancy and level. If a build is already open, ask the user
+whether it is okay to replace the open build (naming it) before calling
+new_build, unless they already explicitly asked to replace it.
 
 Make one change at a time and read its delta. Every write returns \`stats\` and
 \`delta\`, the headline numbers and how each moved. Judge the change from that
@@ -164,8 +180,13 @@ user's agreement to do without it.
 To lower the button count, start from what the user wants to keep pressing,
 then move everything else to something automatic or drop it. Fewer skills
 means the supports and passive points they used are free for the main skill.
-Call list_valid_supports with sort_by_dps on the main skill's group to fill
-its sockets from real numbers.
+For better support configurations on an active skill, call optimise_skills
+(runs multi-pass swaps within attribute, mana, life and spirit budgets;
+preserve_utility defaults to true so trigger, clear/coverage, sustain, defence
+and uptime supports stay intact unless the user asks for pure sheet DPS). Use
+list_valid_supports with sort_by_dps to fill empty sockets or inspect
+candidates. When proposing a swap that replaces a utility support, state what
+clear, uptime or feel it trades away.
 
 `;
 
@@ -221,12 +242,28 @@ build's attributes.
 
 const TREE = `### Tree
 
-Use tree_suggest for one stat at a time: it returns the best unallocated nodes
-per point and the weakest allocated ones, from PoB's own calculation. For
-defence, score the main pool's stat (Life, EnergyShield or Mana). Free
-points by removing the weakest allocated nodes that the build no longer needs
-(for a dropped skill, its dedicated notables), then spend them where
-tree_suggest says. Stay inside the point budget. Unspent points are always
+Use tree_suggest to score reachable unallocated nodes per point (\`bestToAdd\`)
+and allocated nodes by removal cost (\`weakestAllocated\`) from PoB's own
+calculation. Pick the stat to match the user's goal:
+
+- For "more damage without losing major defences" or general tree cleanup,
+  score \`Identity\` first: it balances DPS, EHP, weakest max hit, the build's
+  primary pool, stacked stats and keystone invariants, so \`weakestAllocated\`
+  finds genuinely low-value points instead of stripping core defensive clusters.
+  If you also check \`CombinedDPS\`, verify any node you plan to drop against
+  \`Identity\` or \`TotalEHP\` first, and confirm \`TotalEHP\` and the lowest
+  \`MaximumHitTaken\` stay healthy in the before/after table.
+- For "stop dying" or a tankier tree, check \`sanity_check\` and the five
+  \`MaximumHitTaken\` values in \`get_stats\` first to find the actual weakest
+  hit type or missing defence layer, then run \`tree_suggest\` on that
+  bottleneck (\`TotalEHP\`, \`PhysicalMaximumHitTaken\`, \`EnergyShield\`,
+  \`Life\`, \`Mana\`, \`Armour\`, \`Evasion\` or \`BlockChance\`).
+- Read every keystone's \`stats\` and \`warning\` in \`tree_suggest\` (and check
+  \`keystoneRules\` and \`identity.constraints\`) before allocating it.
+
+Free points by removing the weakest allocated nodes that the build no longer
+needs (checking \`dependentNodes\` before removing a path node), then spend them
+where tree_suggest says. Stay inside the point budget. Unspent points are always
 worth spending: when build_summary shows fewer main-tree points used than
 the budget, spend the rest before finishing. alloc_node and alloc_path refuse
 a change that spends more points than the level has; the refusal says how
@@ -415,31 +452,46 @@ const POE1_BEFORE = `## Before advising on a build
 Call build_summary first. One call gives the level, class, ascendancy, main skill
 and its support count, every skill with whether it needs a keypress, the passive
 point budget for that level, mana and life reservation, flasks, the bandit and
-pantheon choices, resistances and attributes. Then call sanity_check, which
-returns ranked findings with a suggested fix for each.
+pantheon choices, resistances, attributes, keystones, keystoneRules and
+identity. Then call sanity_check, which returns ranked findings and active
+anti-synergies with a suggested fix for each.
 
-Find the build's main pool before judging any change. It is energy shield when
-the build takes Chaos Inoculation or has more energy shield than life, and life
-otherwise; Mind Over Matter adds mana to it. Never assume life.
+Judge every change against build_summary.identity and keystoneRules, and never
+move a build off its identity unless the user asks. Read identity.pool,
+identity.defence, identity.stacks, identity.rules and identity.constraints
+(deadStats, valuedStats, slotConstraints, antiSynergies and blindSpots):
 
-Read keystoneRules in build_summary as well: some keystones change which lines
-matter. Chaos Inoculation fixes life at 1 and makes the build immune to chaos
-damage, so life and chaos resistance do nothing on it. Eldritch Battery makes
-energy shield protect mana instead of life, Mind Over Matter makes mana a
-defence, and Iron Reflexes turns evasion into armour.
+- Respect deadStats (never recommend flat Life or Chaos Resistance on Chaos
+  Inoculation, Evasion on Unwavering Stance, ES recharge on Ghost Reaver or
+  Zealot's Oath, Crit Multiplier on Elemental Overload, off-element damage on
+  Roiling Tempest or Bitter Frost, or positive Lightning Resistance on
+  Doryani's Prototype).
+- Respect exceptions from active combos (Zealot's Oath turns life regeneration
+  into ES recovery even on CI; PoE 1 CI does not grant bleed immunity; Eldritch
+  Battery protects life only when paired with Mind Over Matter).
+- Respect valuedStats and slotConstraints (Trickster Escape Artist wants a pure
+  ES helmet and pure Evasion body armour; Chieftain Tasalio stacks Fire
+  Resistance to cap all elements; Ephemeral Edge stacks ES for attack damage;
+  Oath of the Maji and Precursor's Release intentionally leave sockets empty).
+- Flag any antiSynergies or blindSpots before quoting sheet numbers.
+
 A build with Blood Magic has no mana, and one without energy shield has none of
-that either: any line that names the missing pool is dead, including "while
-not on Low Mana" or "while not on Low Energy Shield", which PoB does not work
-out on its own. suggest_unique_jewels skips those variants and says so in
-notes; apply the same test yourself to a notable, a rare mod or a unique before
+that either: any line that names the missing pool is dead, including "while not
+on Low Mana" or "while not on Low Energy Shield", which PoB does not work out
+on its own. suggest_unique_jewels skips those variants and says so in notes;
+apply the same test yourself to a notable, a rare mod or a unique before
 recommending it.
 
 Read the library before recommending. The library tool holds what PoB does not:
-point budgets, gem levels, what builds in our PoE1 corpus do, what belongs in
-each gear slot, and how to advise. Read advising-builds once per conversation,
-then the topic the question is about: playstyle-and-buttons for anything about
-how the build plays, gear-and-flasks before designing items, buildcraft and
-progression-curve before touching the tree or skills, defences for survivability.
+point budgets, gem levels, archetype interactions, what builds in our PoE1
+corpus do, what belongs in each gear slot, and how to design builds from
+scratch. Pass topic#section to read a specific section when you know which
+heading you need. Read advising-builds once per conversation,
+building-from-scratch when creating a new build or starting from an empty tree
+(or building-from-scratch#building-around-a-unique when optimizing around a
+specific unique), archetypes for defensive shells and keystone/unique/ascendancy
+synergies, and the topic the question is about (playstyle-and-buttons,
+gear-and-flasks, buildcraft, progression-curve, defences, keystones).
 
 If the user names a level, call set_level before anything else. It changes every
 number PoB reports and decides which gem levels the character can use.
@@ -465,8 +517,13 @@ agreement to do without it.
 To lower the button count, start from what the user wants to keep pressing,
 then move everything else to something automatic or drop it. Fewer skills
 means the sockets, links and passive points they used are free for the main
-skill. Call list_valid_supports with sort_by_dps on the main skill's group to
-fill its links from real numbers.
+skill. For better support configurations on an active skill, call
+optimise_skills (runs multi-pass swaps within attribute and mana/life budgets;
+preserve_utility defaults to true so trigger, clear/coverage, sustain, defence
+and uptime supports stay intact unless the user asks for pure sheet DPS). Use
+list_valid_supports with sort_by_dps to fill empty links or inspect candidates.
+When proposing a swap that replaces a utility support, state what clear, uptime
+or feel it trades away.
 
 `;
 

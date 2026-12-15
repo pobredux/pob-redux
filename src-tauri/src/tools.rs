@@ -22,10 +22,15 @@ shown in the app immediately. Start with get_character and get_stats to see what
 to open a share code, a pobb.in / Maxroll / poe.ninja / poe2db.tw / Pastebin / Rentry link, a local .xml \
 or .build file, or raw PoB XML. For advice or a fix, start with build_summary — one call gives the level, \
 main skill and its support count, every skill group with whether it needs a keypress, the passive point \
-budget for that level, spirit and its reservation, charm slots and resistances — then sanity_check for \
-ranked findings with fixes. The library tool holds game knowledge PoB does not carry (point budgets, gem \
-levels, what published builds do, what belongs in each gear slot); read advising-builds before a \
-recommendation and the topic that matches the question. \
+budget for that level, spirit and its reservation, charm slots, resistances, keystones, keystoneRules and \
+identity (pool, defence, stacking, rules and constraints: deadStats, valuedStats, slotConstraints, \
+antiSynergies and blindSpots) — then sanity_check for ranked findings with fixes. Judge every change \
+against build_summary.identity and keystoneRules, and never move a build off its archetype or violate its \
+slotConstraints unless the user asks. The library tool holds game knowledge PoB does not carry (point \
+budgets, gem levels, archetype interactions, creating builds from scratch, what belongs in each gear slot); \
+pass `topic#section` to read one heading. Read advising-builds before a recommendation, building-from-scratch \
+when starting a new build, archetypes for keystone/unique/ascendancy interactions, and the topic that matches \
+the question. \
 Set the level with set_level before anything else if the user names a level or act: it changes every number, \
 returns `limits` (passive point range, max skill and support gem tiers, base support sockets, ascendancy cap, \
 expected quest spirit, and item level), and gates list_gems, list_valid_supports, list_bases, search_item_db, \
@@ -35,13 +40,14 @@ early supports, or over-budget passive/ascendancy points. Inspect further with g
 get_items / get_skills / get_config; get_calcs reads the Calcs tab with PoB's breakdowns. For the largest hit the \
 character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", row \"Maximum \
 Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges. Explore the passive tree with search_tree, node_info and \
-node_path_cost; tree_suggest scores every reachable node for one stat and returns the best unallocated \
+node_path_cost; tree_suggest scores every reachable node for one stat (use `Identity` to balance DPS and defence without breaking keystone invariants) and returns the best unallocated \
 ones per point plus the weakest allocated ones. To reach a notable, find it with search_tree, then path_plan \
 for a route — it takes an objective (defence, damage, speed, attributes, or a stat substring) and a max_extra \
 point budget, so \"path to X optimising for defence\" is one call — and alloc_path to take it. Most of this \
 tree is attribute nodes, so call set_attribute_choice (1 Str, 2 Dex, 3 Int) before pathing when the user \
 says which they want. Change the build with alloc_node / dealloc_node / select_class / set_level, \
 equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / remove_gem / set_main_skill, and set_config. For better \
+supports on an active skill, optimise_skills searches multi-pass swaps within attribute and resource budgets while preserving utility/clear supports by default. For better \
 gear, optimise_gear searches the real mod pool for every slot and scores each candidate with PoB, keeping \
 resistances capped; apply its proposals with `apply` or equip_item_raw. For unique jewels, suggest_unique_jewels \
 scores every one PoB knows in every allocated socket, variants included, and ranks them; equip a pick with \
@@ -62,7 +68,14 @@ to open a share code, a pobb.in / Maxroll / Mobalytics / poe.ninja / Pastebin / 
 file, or raw PoB XML. For advice or a fix, start with build_summary — one call gives the level, main skill \
 and its support count, every skill with whether it needs a keypress (auras, heralds and other skills that \
 reserve count as persistent), the passive point budget for that level, mana and life reservation, flasks, \
-bandit and pantheon, and resistances — then sanity_check for ranked findings with fixes. \
+bandit and pantheon, resistances, keystones, keystoneRules and identity (pool, defence, stacking, rules and \
+constraints: deadStats, valuedStats, slotConstraints, antiSynergies and blindSpots) — then sanity_check for \
+ranked findings with fixes. Judge every change against build_summary.identity and keystoneRules, and never \
+move a build off its archetype or violate its slotConstraints unless the user asks. The library tool holds \
+game knowledge PoB does not carry (point budgets, gem levels, archetype interactions, creating builds from \
+scratch, what builds in our corpus do, what belongs in each gear slot); pass `topic#section` to read one \
+heading. Read advising-builds before a recommendation, building-from-scratch when starting a new build, \
+archetypes for keystone/unique/ascendancy interactions, and the topic that matches the question. \
 Set the level with set_level before anything else if the user names a level or act: it changes every number, \
 returns `limits` (passive point range, ascendancy cap, and item level), and gates list_gems, list_valid_supports, \
 list_bases, search_item_db, add_gem, equip_from_item_db, and craft_rare to what that level can obtain. Before \
@@ -72,13 +85,14 @@ get_tree_state / get_items / get_skills / get_config; get_calcs reads the Calcs 
 largest hit the character survives, read the five ...MaximumHitTaken stats and get_calcs (section \"Maximum Hit\", \
 row \"Maximum Hit Taken\"), and check get_config for the enemy and for defences it leaves off, such as charges or a \
 flask's effect. Explore the passive tree with search_tree, node_info and \
-node_path_cost; tree_suggest scores every reachable node for one stat and returns the best unallocated \
+node_path_cost; tree_suggest scores every reachable node for one stat (use `Identity` to balance DPS and defence without breaking keystone invariants) and returns the best unallocated \
 ones per point plus the weakest allocated ones. To reach a notable, find it with search_tree, then path_plan \
 for a route — it takes an objective (defence, damage, speed, attributes, or a stat substring) and a max_extra \
 point budget, so \"path to X optimising for defence\" is one call — and alloc_path to take it. A mastery needs \
 an effect: node_info lists them, and alloc_node takes the chosen one as `effect`. Change the build with \
 alloc_node / dealloc_node / select_class / set_level, equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / \
 remove_gem / set_main_skill, and set_config, which also holds the bandit and pantheon choices. For better \
+supports on an active skill, optimise_skills searches multi-pass swaps within attribute and resource budgets while preserving utility/clear supports by default. For better \
 gear, optimise_gear searches the real mod pool for every slot and scores each candidate with PoB, keeping \
 resistances capped; apply its proposals with `apply` or equip_item_raw. For unique jewels, suggest_unique_jewels \
 scores every one PoB knows in every allocated socket, variants included, and ranks them; equip a pick with \
@@ -390,7 +404,19 @@ fn defs_poe2() -> Vec<ToolDef> {
             "Open a build in the app, replacing the one that is open. `source` may be a PoB share code, a pobb.in / Maxroll / Mobalytics / poe.ninja / poe2db.tw / Pastebin / Rentry link (a Mobalytics build page loads the PoB code its author attached), a local path to a .xml build or a GGG .build planner file, or raw PoB build XML.",
             obj(json!({ "source": prop("string", "Share code, link, file path, or XML"), "name": prop("string", "Build name to use (optional)") }), &["source"]),
         ).open_world().destructive(),
-        rw("new_build", "Start a blank build (default class, no items or skills). Replaces the open build.", obj(json!({ "name": prop("string", "Build name") }), &[])).destructive(),
+        rw(
+            "new_build",
+            "Start a blank build with optional class, ascendancy, and level. Replaces the open build; ask the user first if a build is already open.",
+            obj(
+                json!({
+                    "name": prop("string", "Build name"),
+                    "class": prop("string", "Class name or id from list_classes"),
+                    "ascendancy": prop("string", "Ascendancy name or id"),
+                    "level": prop("integer", "Starting character level (1-100)")
+                }),
+                &[],
+            ),
+        ).destructive(),
         ro("list_local_builds", "List the .xml builds in the user's Path of Building builds folder. Paths can be passed to load_build.", none()),
         rw(
             "save_build",
@@ -463,10 +489,10 @@ fn defs_poe2() -> Vec<ToolDef> {
         ro(
             "library",
             &format!(
-                "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` to read one; omit it for the index with descriptions. Topics: {}.",
+                "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` (or `topic#section` for one heading); omit it for the index. Topics: {}.",
                 crate::library::slugs(Game::Poe2)
             ),
-            obj(json!({ "topic": prop("string", "Topic slug from the list, or a word from its description") }), &[]),
+            obj(json!({ "topic": prop("string", "Topic slug (optionally `topic#section`), or a word from its description") }), &[]),
         ),
         ro(
             "checkpoint",
@@ -500,7 +526,7 @@ fn defs_poe2() -> Vec<ToolDef> {
         ),
         ro(
             "tree_suggest",
-            "Score every main-tree node for one stat by running PoB's calculation with it allocated (or, for allocated nodes, as it stands), and return the best unallocated nodes by gain per point along their path (`bestToAdd`) plus the allocated nodes the build would miss least (`weakestAllocated`: `lossIfRemoved` and how many allocated nodes depend on each; a path node with dependents cannot go alone). `stat` is a PoB output key: Life, TotalEHP, Armour, Evasion, EnergyShield, CombinedDPS, TotalDPS, FullDPS, AverageDamage, Speed, CritChance, BlockChance, EffectiveMovementSpeedMod, Str, Dex, Int, LifeRegen, LifeLeechRate, Mana, and the *TakenHit keys; list_power_stats has them all. Takes a few seconds. Path costs are from the current tree; use path_plan or alloc_node to take one. A node whose route runs through weapon set passives is listed in `throughWeaponSetPassives` instead: `pointsToReach` there is the main tree points it really costs, `weaponSetPassivesMoved` how many of those passives would move into the main tree, and its gain was scored without that move.",
+            "Score every main-tree node for one stat by running PoB's calculation with it allocated (or, for allocated nodes, as it stands), and return the best unallocated nodes by gain per point along their path (`bestToAdd`) plus the allocated nodes the build would miss least (`weakestAllocated`: `lossIfRemoved` and how many allocated nodes depend on each; a path node with dependents cannot go alone). `stat` is a PoB output key: Identity (combined DPS, identity-weighted defence, stacked stats, and keystone invariants), Life, TotalEHP, Armour, Evasion, EnergyShield, CombinedDPS, TotalDPS, FullDPS, AverageDamage, Speed, CritChance, BlockChance, EffectiveMovementSpeedMod, Str, Dex, Int, LifeRegen, LifeLeechRate, Mana, and the *TakenHit keys; list_power_stats has them all. Takes a few seconds. Path costs are from the current tree; use path_plan or alloc_node to take one. A node whose route runs through weapon set passives is listed in `throughWeaponSetPassives` instead: `pointsToReach` there is the main tree points it really costs, `weaponSetPassivesMoved` how many of those passives would move into the main tree, and its gain was scored without that move.",
             obj(
                 json!({
                     "stat": prop("string", "Output key to score (default CombinedDPS)"),
@@ -613,7 +639,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         del("delete_item", "Remove an item from the build entirely.", obj(json!({ "item_id": prop("integer", "Item id from list_items") }), &["item_id"])),
         ro(
             "search_item_db",
-            "Search PoB's unique item database (or its rare templates) by name or base. Each row carries `req` (level, str, dex, int), `short_by` when attributes fall short, `implicits` and `mods` at its current selection, `variants` (how many exist), `variantPicks` (how many the item takes at once: a Megalomaniac takes 3 notables), the first `variantNames`, and `selectedVariants`. **Items above the open build's level are excluded by default** — pass max_level 0 to see all, or a number to plan ahead. Paged: `total` says how many matched. For unique jewels, suggest_unique_jewels scores them against the build instead of guessing from the names.",
+            "Search PoB's unique item database (or its rare templates) by name or base. Each row carries `req` (level, str, dex, int), `short_by` when attributes fall short, `implicits`, `mods`, `notCounted` (lines PoB cannot calculate), `variants` (how many exist), `variantPicks` (how many the item takes at once: a Megalomaniac takes 3 notables), the first `variantNames`, and `selectedVariants`. **Items above the open build's level are excluded by default** — pass max_level 0 to see all, or a number to plan ahead. Paged: `total` says how many matched. For unique jewels, suggest_unique_jewels scores them against the build instead of guessing from the names.",
             obj(
                 json!({
                     "query": prop("string", "Case-insensitive substring of the item or base name"),
@@ -652,7 +678,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         rw(
             "optimise_gear",
-            "Design a rare for each chosen slot by greedy search over the affix families that roll on the slot's base, every candidate scored by PoB's calculation. An empty slot gets a base picked from the build: the defence type the character's attributes favour, the weapon type the main skill needs, a shield when a skill uses one, all within the character's level. Keeps resistances at 75, attribute requirements met and movement speed on boots, then maximises DPS (the minions' for a minion skill), life plus energy shield, and effective HP by the chosen aim. The balanced and defence aims never give up more than 5% effective HP for damage; only the damage aim may. Item level defaults to the character's level. Each proposal carries `lookFor` (the mod lines without numbers, what to look for in game), `base`, `baseReason`, `mods`, `raw`, a stat delta and `carried` (enchantments such as an anoint that the proposal keeps from the old item; tell the player to apply them again); `summary` says what happened. Nothing is equipped unless `apply` is true. Unique items are left alone, and a slot keeps its item when no designed rare scores higher (listed in `skipped`). Takes a few seconds for all slots. This is the tool for filling empty slots or improving gear; do not craft slot by slot.",
+            "Design a rare for each chosen slot by greedy search over its base's mod pool, scored by PoB. Empty slots get a base matched to the build's identity, weapon/offhand needs, and level. Keeps resistances at 75, attributes met, and movement speed on boots, then maximises DPS (or minion DPS), main pool, EHP, and weakest max hit by aim (balanced/defence keep at least 95% EHP). Proposals include `lookFor`, `base`, `baseReason`, `mods`, `raw`, delta, `carried` enchants, and `summary`. Nothing is equipped unless `apply` is true; uniques stay untouched. Takes a few seconds. Use this for filling empty slots or upgrading gear instead of crafting slot by slot.",
             obj(
                 json!({
                     "aim": { "type": "string", "enum": ["balanced", "defence", "damage"], "description": "What to weight (default balanced)" },
@@ -859,6 +885,22 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                 &[],
             ),
         ),
+        rw(
+            "optimise_skills",
+            "Multi-pass support optimiser scored by PoB within level, attribute, resource, and Lineage limits. `preserve_utility` defaults to true (keeps utility supports in `preserved`; pass false to test replacing them with `fromRole`/`utilityWarning`). Applies only when `apply` is true.",
+            obj(
+                json!({
+                    "group_index": group_index(),
+                    "metric": { "type": "string", "enum": ["CombinedDPS", "FullDPS", "TotalDPS", "AverageDamage", "TotalDot", "BleedDPS", "IgniteDPS", "TotalPoisonDPS", "TotalEHP"], "description": "Target stat (default CombinedDPS)" },
+                    "support_types": { "type": "string", "enum": ["ALL", "NORMAL", "LINEAGE"], "description": "Pool (default ALL)" },
+                    "preserve_utility": prop("boolean", "Keep utility supports (default true)"),
+                    "keep_sustainable": prop("boolean", "Keep mana/life/spirit sustainable (default true)"),
+                    "respect_attributes": prop("boolean", "Keep attributes met (default true)"),
+                    "apply": prop("boolean", "Apply winning swaps (default false)")
+                }),
+                &[],
+            ),
+        ).slow(),
         // Config
         ro("list_config_options", "Every configuration option (var, label, type, section, and list values) for set_config.", none()),
         ro("get_config", "Current configuration values of the active config set (buffs, enemy stats, map mods, and similar assumptions).", none()),
@@ -895,12 +937,13 @@ const POE1_TEXT: &[(&str, &str)] = &[
     ("get_tree_state", "Allocated passive nodes of the active tree: node ids, class ids, and node overrides, plus the point accounting — points used, ascendancy points, jewel sockets, and the budget available at the character's level. The budget is a range because quest points depend on campaign progress rather than level. Use node_info for details on any id."),
     ("path_plan", "Plan a route from the allocated tree to a node, preferring intermediate nodes that serve an objective. `objective` is \"short\" (fewest points, the default), \"defence\", \"damage\", \"speed\", \"attributes\", or any stat substring such as \"mana\". `max_extra` permits that many points beyond the shortest route when they buy more of the objective — 3 to 5 is usually where a route starts picking up real nodes. Changes nothing; pass the returned node ids to alloc_path."),
     ("node_path_cost", "How many points allocating a node would cost from the current tree, and the path PoB would take. Does not allocate."),
-    ("tree_suggest", "Score every main-tree node for one stat by running PoB's calculation with it allocated (or, for allocated nodes, as it stands), and return the best unallocated nodes by gain per point along their path (`bestToAdd`) plus the allocated nodes the build would miss least (`weakestAllocated`: `lossIfRemoved` and how many allocated nodes depend on each; a path node with dependents cannot go alone). `stat` is a PoB output key: Life, TotalEHP, Armour, Evasion, EnergyShield, CombinedDPS, TotalDPS, FullDPS, AverageDamage, Speed, CritChance, BlockChance, EffectiveMovementSpeedMod, Str, Dex, Int, LifeRegen, LifeLeechRate, Mana, and the *TakenHit keys; list_power_stats has them all. Takes a few seconds. Path costs are from the current tree; use path_plan or alloc_node to take one."),
+    ("tree_suggest", "Score every main-tree node for one stat by running PoB's calculation with it allocated (or, for allocated nodes, as it stands), and return the best unallocated nodes by gain per point along their path (`bestToAdd`) plus the allocated nodes the build would miss least (`weakestAllocated`: `lossIfRemoved` and how many allocated nodes depend on each; a path node with dependents cannot go alone). `stat` is a PoB output key: Identity (combined DPS, identity-weighted defence, stacked stats, and keystone invariants), Life, TotalEHP, Armour, Evasion, EnergyShield, CombinedDPS, TotalDPS, FullDPS, AverageDamage, Speed, CritChance, BlockChance, EffectiveMovementSpeedMod, Str, Dex, Int, LifeRegen, LifeLeechRate, Mana, and the *TakenHit keys; list_power_stats has them all. Takes a few seconds. Path costs are from the current tree; use path_plan or alloc_node to take one."),
     ("node_info", "Name, type, stats, mods, allocation state, and path cost of one node. For a mastery, `masteryEffects` lists each effect with the `effect` id alloc_node takes, and `takenBy` when another mastery already holds it."),
     ("alloc_node", "Allocate a node and the shortest path to it, exactly as clicking it in the tree would, then recalculate. A mastery needs `effect`, an id from node_info's masteryEffects; on an allocated mastery it changes the effect."),
     ("set_gem_levels", "Lower every gem, supports included, that the character's level cannot use to the highest level it can, from each gem level's own level requirement. Gems the level allows stay as they are, corrupted level 21 gems included. Call this after set_level on a levelling build."),
     ("list_gems", "Find gem ids for add_gem. Matches the query against display names and ids. Returns `req_level` (the character level the gem needs at gem level 1), `gem_level` (the highest gem level the character's level allows), `req_str` / `req_dex` / `req_int` (what that gem level asks of the character, by PoB's formula) and `attr` (the gem's colour). Legacy gems are left out, as in PoB's gem list. **Gems above the open build's level are excluded by default** — set max_level to 0 to see them all, or to a number to plan for a future level. `short_by` names any attribute the build is missing."),
     ("list_valid_supports", "Support gems PoB considers valid for a group's main active skill, excluding any above the character's level and legacy gems. Each carries its req_level, `attr` (its colour) and whether it is already `socketed`. With `sort_by_dps`, PoB scores each one as if added to the group and returns `dps_delta` (CombinedDPS change, best first; takes about a second), which is how to choose supports on a damage skill. Each support has its own attribute requirement by gem level; the character needs the highest single source, never the sum. `requirements` reports need, have and the binding source for each attribute."),
+    ("optimise_skills", "Multi-pass support gem optimiser scored by PoB within level, attribute, and mana/life limits. `preserve_utility` defaults to true (keeps trigger/clear/sustain/defence/uptime supports in `preserved`; pass false to test replacing them with `fromRole` and `utilityWarning`). Applies only when `apply` is true."),
     ("get_items", "Every visible equipment, flask and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask slots carry `active`: PoB applies the flask's effect only while it is true (set_flask_active). Pass `slot` for that item's base, mod lines, requirements and the lines PoB cannot calculate."),
     ("set_flask_active", "Turn an equipped flask on or off, like the checkbox beside its slot in PoB's Items tab. PoB applies its effect only while it is active, and a build can arrive with all of them off. To compare two flasks, equip each and turn it on."),
     ("list_classes", "Every class and its ascendancies, and the bloodlines (`secondaryAscendancies`), with ids for select_class."),
@@ -1117,11 +1160,16 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
                     p.remove("raise");
                 }
             }
+            "new_build" => props["bloodline"] = prop("string", "Bloodline name or id from list_classes"),
             "select_class" => props["secondary_ascend_class_id"] = prop("integer", "Bloodline id from list_classes' secondaryAscendancies (0 for none)"),
             "add_socket_group" | "set_socket_group" => {
                 props["slot"] = prop("string", "Item the group's gems are socketed in, from get_skills' socketSlots, or empty string for none. Gems get that item's socketed-gem modifiers; an imbued support moves with the group unless the new item has one");
             }
             "list_valid_supports" => props["imbued"] = prop("boolean", "List the supports that can be this group's imbued support (set_imbued_support) instead"),
+            "optimise_skills" => {
+                props["support_types"] = json!({ "type": "string", "enum": ["ALL", "NORMAL", "EXCEPTIONAL"], "description": "Pool (default ALL)" });
+                props["keep_sustainable"] = prop("boolean", "Keep mana/life sustainable (default true)");
+            }
             "craft_rare" => {
                 if let Some(p) = props.as_object_mut() {
                     p.remove("runes");
@@ -1143,7 +1191,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
             }
             "library" => {
                 d.description = format!(
-                    "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` to read one; omit it for the index with descriptions. Topics: {}.",
+                    "Game knowledge PoB does not carry, and the guide to this app. Pass `topic` (or `topic#section` for one heading); omit it for the index. Topics: {}.",
                     crate::library::slugs(Game::Poe1)
                 )
             }
@@ -1540,7 +1588,24 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }
             stats(out)
         }
-        "new_build" => stats(with_game(ctx, ctx.call("new_build", json!({ "name": arg_str(args, "name") }))?)),
+        "new_build" => {
+            let class_arg = args.get("class").or_else(|| args.get("class_id")).cloned().unwrap_or(Value::Null);
+            let asc_arg = args.get("ascendancy").or_else(|| args.get("ascend_class_id")).cloned().unwrap_or(Value::Null);
+            let sec_arg = args.get("bloodline").or_else(|| args.get("secondary_ascend_class_id")).cloned().unwrap_or(Value::Null);
+            stats(with_game(
+                ctx,
+                ctx.call(
+                    "new_build",
+                    json!({
+                        "name": arg_str(args, "name"),
+                        "class": class_arg,
+                        "ascendancy": asc_arg,
+                        "bloodline": sec_arg,
+                        "level": arg_i64(args, "level")?,
+                    }),
+                )?,
+            ))
+        }
         "list_local_builds" => {
             let dir = {
                 use tauri::Manager;
@@ -1688,10 +1753,29 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 None => read(json!({
                     "topics": crate::library::topics(ctx.game()).iter().map(|t| json!({ "topic": t.slug, "covers": t.covers })).collect::<Vec<_>>()
                 })),
-                Some(t) => match crate::library::find(ctx.game(), &t) {
-                    Some(found) => read(json!({ "topic": found.slug, "text": crate::library::text(ctx.game(), found) })),
-                    None => Err(ToolError::Invalid(format!("no library topic matches {t:?}; topics: {}", crate::library::index(ctx.game())))),
-                },
+                Some(raw) => {
+                    let (slug_part, section_part) = match raw.split_once('#') {
+                        Some((a, b)) if !b.trim().is_empty() => (a.trim(), Some(b.trim())),
+                        _ => (raw.trim(), None),
+                    };
+                    match crate::library::find(ctx.game(), slug_part) {
+                        Some(found) => {
+                            let full = crate::library::text(ctx.game(), found);
+                            match section_part {
+                                None => read(json!({ "topic": found.slug, "text": full })),
+                                Some(sec) => match crate::library::extract_section(&full, sec) {
+                                    Ok((heading, body)) => read(json!({ "topic": found.slug, "section": heading, "text": body })),
+                                    Err(headings) => Err(ToolError::Invalid(format!(
+                                        "no section matching {sec:?} in {}; sections: {}",
+                                        found.slug,
+                                        headings.join(", ")
+                                    ))),
+                                },
+                            }
+                        }
+                        None => Err(ToolError::Invalid(format!("no library topic matches {raw:?}; topics: {}", crate::library::index(ctx.game())))),
+                    }
+                }
             }
         }
         "checkpoint" => read(ctx.call("checkpoint", json!({ "label": arg_str(args, "label") }))?),
@@ -1719,12 +1803,15 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let limit = arg_i64(args, "limit")?.unwrap_or(15).clamp(1, 60) as usize;
             let max_points = arg_i64(args, "max_points")?.unwrap_or(8).max(1) as f64;
             let node_type = arg_str(args, "node_type").filter(|s| !s.trim().is_empty());
-            let known: Vec<String> = ctx.call("power_stats", Value::Null)?["stats"]
+            let mut known: Vec<String> = ctx.call("power_stats", Value::Null)?["stats"]
                 .as_array()
                 .into_iter()
                 .flatten()
                 .filter_map(|s| s["stat"].as_str().map(str::to_string))
                 .collect();
+            if !known.iter().any(|s| s == "Identity") {
+                known.push("Identity".into());
+            }
             if !known.contains(&stat) {
                 return Err(ToolError::Invalid(format!("{stat} is not a stat the scan can score. Use one of: {}", known.join(", "))));
             }
@@ -1768,6 +1855,18 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 v["gainIfAllocated"] = json!(f(r, "power"));
                 v["gainPerPointOnPath"] = json!(f(r, "pathPower"));
                 v["pointsToReach"] = r.get("pathDist").cloned().unwrap_or(Value::Null);
+                if r.get("type").and_then(Value::as_str) == Some("Keystone") {
+                    if let Some(stats) = r.get("stats").filter(|s| s.is_array()) {
+                        v["stats"] = stats.clone();
+                    } else if let Some(id) = r.get("id").and_then(Value::as_i64) {
+                        if let Ok(info) = ctx.call("node_info", json!({ "id": id })) {
+                            if let Some(stats) = info.get("stats") {
+                                v["stats"] = stats.clone();
+                            }
+                        }
+                    }
+                    v["warning"] = json!("Keystone — check downsides and build interactions before allocating");
+                }
                 // PoB's pathDist leaves out weapon set passives a main tree allocation would move.
                 let path = r.get("id").and_then(Value::as_i64).and_then(|id| ctx.call("node_path", json!({ "id": id })).ok());
                 let moved = path.as_ref().and_then(|p| p["weaponSetPassivesMoved"].as_i64()).unwrap_or(0);
@@ -1801,7 +1900,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "ms": scored.get("ms").cloned().unwrap_or(Value::Null),
             }))
         }
-        "list_power_stats" => read(ctx.call("power_stats", Value::Null)?),
+        "list_power_stats" => {
+            let mut out = ctx.call("power_stats", Value::Null)?;
+            if let Some(arr) = out.get_mut("stats").and_then(Value::as_array_mut) {
+                arr.push(json!({ "stat": "Identity", "label": "Identity (Offence + Defence)" }));
+            }
+            read(out)
+        }
         "node_info" => read(ctx.call("node_info", json!({ "id": req_i64(args, "node_id")? }))?),
         "node_path_cost" => read(ctx.call("node_path", json!({ "id": req_i64(args, "node_id")? }))?),
         "path_plan" => read(ctx.call(
@@ -2237,6 +2342,48 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "imbued": arg_bool(args, "imbued"),
             }),
         )?),
+        "optimise_skills" => {
+            let groups = arg_i64(args, "group_index")?.map(|g| json!([g]));
+            let mut result = ctx.call(
+                "optimise_skills",
+                json!({
+                    "groups": groups,
+                    "metric": arg_str(args, "metric"),
+                    "supportTypes": arg_str(args, "support_types"),
+                    "preserveUtility": arg_bool(args, "preserve_utility").unwrap_or(true),
+                    "keepSustainable": arg_bool(args, "keep_sustainable").unwrap_or(true),
+                    "respectAttributes": arg_bool(args, "respect_attributes").unwrap_or(true),
+                    "topK": 4,
+                }),
+            )?;
+            if arg_bool(args, "apply") == Some(true) {
+                let swaps: Vec<Value> = result
+                    .get("swaps")
+                    .and_then(Value::as_array)
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|s| {
+                                let to = s.get("to")?;
+                                Some(json!({
+                                    "groupIndex": s.get("groupIndex")?,
+                                    "gemIndex": s.get("gemIndex")?,
+                                    "gemId": to.get("gemId")?,
+                                    "level": to.get("level"),
+                                    "quality": to.get("quality"),
+                                }))
+                            })
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if !swaps.is_empty() {
+                    ctx.call("apply_skill_swaps", json!({ "swaps": swaps }))?;
+                }
+                result["applied"] = json!(true);
+                stats(result)
+            } else {
+                read(result)
+            }
+        }
         "set_imbued_support" => stats(ctx.call(
             "set_imbued_support",
             json!({ "index": arg_i64(args, "index")?, "skill": arg_str(args, "skill"), "gemId": arg_str(args, "gem_id") }),
@@ -2335,7 +2482,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 103, "PoE1 tool count changed");
+        assert_eq!(d.len(), 104, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2353,7 +2500,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 94, "tool count changed");
+        assert_eq!(d.len(), 95, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();

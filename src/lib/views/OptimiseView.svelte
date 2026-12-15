@@ -712,6 +712,9 @@
                       {#if swap.fromUnsupported}
                         <span class="tag warn" title={unsupportedText(swap.fromUnsupported)}>{m.opt_skill_unsupported()}</span>
                       {/if}
+                      {#if swap.fromRole}
+                        <span class="tag warn" title={swap.utilityWarning ?? swap.fromRole}>{swap.fromRole}</span>
+                      {/if}
                       <span class="pacts">
                         <button class="btn sm" onclick={() => opt.applySkillSwap(swap)} disabled={build.busy > 0 || opt.skillApplied.has(swap.id)}>
                           {opt.skillApplied.has(swap.id) ? m.opt_applied() : m.opt_apply()}

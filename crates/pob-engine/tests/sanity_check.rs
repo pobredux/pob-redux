@@ -591,3 +591,92 @@ fn poe1_act1_level14_legality_gates_and_sanity_checks() {
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn poe2_identity_constraints_and_keystone_interactions() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+
+    reset_build(&engine, 85, "Chaos Inoculation\n+2000 to maximum Energy Shield");
+    let sum = engine.call("build_summary", &json!({ "identity": true })).expect("build_summary");
+    let dead: Vec<&str> = sum["identity"]["constraints"]["deadStats"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect();
+    assert!(dead.iter().any(|s| s.contains("Chaos Resistance")), "CI deadStats: {dead:?}");
+    assert!(dead.iter().any(|s| s.contains("Bleeding")), "PoE2 CI must list bleeding dead: {dead:?}");
+    assert!(dead.iter().any(|s| s.contains("Life Flask")), "pure CI marks life flask dead: {dead:?}");
+
+    reset_build(
+        &engine,
+        85,
+        "Chaos Inoculation\n+2000 to maximum Energy Shield\nLife Recovery from Flasks also applies to Energy Shield",
+    );
+    let sum_flask = engine.call("build_summary", &json!({ "identity": true })).expect("build_summary");
+    let dead_flask: Vec<&str> = sum_flask["identity"]["constraints"]["deadStats"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect();
+    assert!(
+        !dead_flask.iter().any(|s| s.contains("Life Flask")),
+        "CI + Shavronne's Satchel must not mark Life Flask Recovery dead: {dead_flask:?}"
+    );
+    let rules_text = sum_flask["keystoneRules"].to_string();
+    assert!(rules_text.contains("life flask recovery"), "CI rule must name life flask exception: {rules_text}");
+
+    reset_build(
+        &engine,
+        85,
+        "Chaos Inoculation\n+2000 to maximum Energy Shield\n25% of Damage taken bypasses Energy Shield",
+    );
+    let list = findings(&engine);
+    assert!(
+        list.iter().any(|f| f["id"] == "anti.ci-bypass" && f["severity"] == "high"),
+        "CI + ES bypass without MoM must emit anti.ci-bypass: {list:?}"
+    );
+
+    reset_build(&engine, 85, "You have no Spirit");
+    let sum_night = engine.call("build_summary", &json!({ "identity": true })).expect("build_summary");
+    let dead_night = sum_night["identity"]["constraints"]["deadStats"].to_string();
+    assert!(dead_night.contains("Spirit"), "You have no Spirit must mark Spirit dead: {dead_night}");
+    let blind = sum_night["identity"]["constraints"]["blindSpots"].to_string();
+    assert!(blind.contains("Nightguard"), "Embrace the Night / no Spirit must note Nightguard blind spot: {blind}");
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn poe1_identity_constraints_and_keystone_interactions() {
+    let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
+        return;
+    };
+
+    reset_build(&engine, 90, "Chaos Inoculation\nZealot's Oath\n+4000 to maximum Energy Shield");
+    let sum = engine.call("build_summary", &json!({ "identity": true })).expect("build_summary");
+    let dead: Vec<&str> = sum["identity"]["constraints"]["deadStats"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|v| v.as_str())
+        .collect();
+    assert!(dead.iter().any(|s| s.contains("Chaos Resistance")), "CI deadStats: {dead:?}");
+    assert!(dead.iter().any(|s| s.contains("Energy Shield Recharge")), "ZO disables ES recharge: {dead:?}");
+    assert!(!dead.iter().any(|s| *s == "Life Regeneration"), "CI + ZO must keep Life Regeneration active: {dead:?}");
+    let rules_text = sum["keystoneRules"].to_string();
+    assert!(rules_text.contains("NOT bleeding"), "PoE1 CI rule must note bleed is not immune: {rules_text}");
+    assert!(rules_text.contains("Zealot's Oath"), "PoE1 CI+ZO must name ZO exception: {rules_text}");
+
+    reset_build(&engine, 90, "Precise Technique\n+4000 to maximum Life");
+    let list = findings(&engine);
+    assert!(
+        list.iter().any(|f| f["id"] == "anti.precise-technique" && f["severity"] == "high"),
+        "Precise Technique with Accuracy <= Life must emit anti.precise-technique: {list:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}

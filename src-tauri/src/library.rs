@@ -32,6 +32,8 @@ pub(crate) const TOPICS: &[Topic] = &[
     topic!("runes-and-augments", "Runes, soul cores, augment sockets", "poe2/15-runes-and-augments.md"),
     topic!("evaluating-changes", "Guard rails for judging a change: requirements are a maximum not a sum, flat vs increased vs more damage, the sheet vs the build, dead stats, granted skills, a checklist", "poe2/16-evaluating-changes.md"),
     topic!("crafting", "Improving one item: currency orbs, essences, omens, desecration, routes without trading, craft or buy", "poe2/17-crafting.md"),
+    topic!("archetypes", "Defensive shells, Chaos Inoculation exceptions, keystone/unique/ascendancy interactions, PoB blind spots", "poe2/18-archetypes.md"),
+    topic!("building-from-scratch", "Step-by-step guide to designing a new build from an empty character: stage, skill, ascendancy, defensive shell, gear, tree", "poe2/19-building-from-scratch.md"),
 ];
 
 pub(crate) const TOPICS_POE1: &[Topic] = &[
@@ -53,6 +55,8 @@ pub(crate) const TOPICS_POE1: &[Topic] = &[
     topic!("keystones", "Every keystone with its downside", "poe1/14-keystones.md"),
     topic!("pantheon-and-bandits", "Pantheon gods and their souls, the bandit choice", "poe1/15-pantheon-and-bandits.md"),
     topic!("evaluating-changes", "Guard rails for judging a change: requirements are a maximum not a sum, flat vs increased vs more damage, the sheet vs the build, reservation, dead stats, a checklist", "poe1/16-evaluating-changes.md"),
+    topic!("archetypes", "Defensive shells, keystone/unique/ascendancy/bloodline interactions, PoB blind spots", "poe1/17-archetypes.md"),
+    topic!("building-from-scratch", "Step-by-step guide to designing a new build from an empty character: stage, skill, ascendancy, defensive shell, links, gear, tree", "poe1/18-building-from-scratch.md"),
 ];
 
 pub(crate) fn topics(game: Game) -> Vec<&'static Topic> {
@@ -91,16 +95,87 @@ pub(crate) fn slugs(game: Game) -> String {
     topics(game).iter().map(|t| t.slug).collect::<Vec<_>>().join(", ")
 }
 
+pub(crate) fn slugify_heading(heading: &str) -> String {
+    let mut out = String::new();
+    let mut last_dash = false;
+    for ch in heading.trim().chars() {
+        if ch.is_ascii_alphanumeric() {
+            out.push(ch.to_ascii_lowercase());
+            last_dash = false;
+        } else if !last_dash && !out.is_empty() {
+            out.push('-');
+            last_dash = true;
+        }
+    }
+    out.trim_end_matches('-').to_string()
+}
+
+/// Extract one markdown heading (`##` / `###`) section from a chapter, or return available headings on miss.
+pub(crate) fn extract_section(text: &str, query: &str) -> Result<(String, String), Vec<String>> {
+    let want_raw = query.trim().to_ascii_lowercase();
+    let want_slug = slugify_heading(query);
+    let lines: Vec<&str> = text.lines().collect();
+    let mut headings: Vec<(usize, usize, String, String)> = Vec::new();
+    for (idx, line) in lines.iter().enumerate() {
+        let hashes = line.bytes().take_while(|&b| b == b'#').count();
+        if (2..=4).contains(&hashes) && line.as_bytes().get(hashes) == Some(&b' ') {
+            let title = line[hashes + 1..].trim().to_string();
+            let slug = slugify_heading(&title);
+            headings.push((idx, hashes, title, slug));
+        }
+    }
+    let matched = headings
+        .iter()
+        .position(|(_, _, _, slug)| *slug == want_slug)
+        .or_else(|| headings.iter().position(|(_, _, title, slug)| slug.contains(&want_slug) || title.to_ascii_lowercase().contains(&want_raw)));
+    match matched {
+        Some(pos) => {
+            let (start, level, ref title, _) = headings[pos];
+            let end = headings[pos + 1..]
+                .iter()
+                .find(|(_, lvl, _, _)| *lvl <= level)
+                .map(|(idx, _, _, _)| *idx)
+                .unwrap_or(lines.len());
+            let body = lines[start..end].join("\n").trim_end().to_string();
+            Ok((title.clone(), body))
+        }
+        None => Err(headings.into_iter().map(|(_, _, title, slug)| format!("{slug} ({title})")).collect()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::TOPICS_POE1;
+    use super::{extract_section, TOPICS, TOPICS_POE1};
 
     #[test]
     fn poe1_topics_state_their_version_and_sources() {
         for t in TOPICS_POE1.iter().filter(|t| t.slug != "app") {
             assert!(t.text.starts_with("# "), "{} has no title", t.slug);
-            assert!(t.text.contains("Written against 3.29"), "{} does not say which patch it was written against", t.slug);
+            assert!(
+                t.text.contains("Written against 3.29") || t.text.contains("Written against 3.30"),
+                "{} does not say which patch it was written against",
+                t.slug
+            );
             assert!(t.text.contains("## Sources"), "{} has no Sources section", t.slug);
         }
+    }
+
+    #[test]
+    fn poe2_new_topics_have_structure_and_sections_extract() {
+        for slug in ["archetypes", "building-from-scratch", "keystones"] {
+            let topic = TOPICS.iter().find(|t| t.slug == slug).expect("poe2 topic exists");
+            assert!(topic.text.starts_with("# "));
+            assert!(topic.text.contains("## Sources"));
+        }
+        let arch = TOPICS.iter().find(|t| t.slug == "archetypes").unwrap();
+        let (title, body) = extract_section(arch.text, "chaos-inoculation").expect("CI section found");
+        assert!(title.to_ascii_lowercase().contains("chaos inoculation"));
+        assert!(body.contains("Ghostwrithe"));
+        for list in [TOPICS, TOPICS_POE1] {
+            let bfs = list.iter().find(|t| t.slug == "building-from-scratch").unwrap();
+            let (_, uniq) = extract_section(bfs.text, "building-around-a-unique").expect("unique section found");
+            assert!(uniq.contains("search_item_db") && uniq.contains("notCounted"));
+        }
+        assert!(extract_section(arch.text, "no-such-heading-xyz").is_err());
     }
 }

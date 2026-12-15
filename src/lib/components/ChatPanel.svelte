@@ -13,6 +13,7 @@
   import ThreadSidebar from "$lib/components/ThreadSidebar.svelte";
   import ProviderIcon from "$lib/components/ProviderIcon.svelte";
   import { game } from "$lib/state/game.svelte";
+  import { build } from "$lib/state/build.svelte";
   import { HISTORY, voice } from "$lib/state/voice.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
@@ -498,6 +499,12 @@
                   <span>{m.chat_web_lookup({ site: lookupSite(turn) })}</span>
                   <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_allow()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, true, true)}>{m.chat_allow_site()}</button>
+                  <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
+                </div>
+              {:else if turn.status === "awaiting" && turn.name === "new_build" && build.loaded}
+                <div class="approve">
+                  <span>Replace open build ({build.info?.name ?? "current build"})?</span>
+                  <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_run()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
                 </div>
               {:else if turn.status === "awaiting"}

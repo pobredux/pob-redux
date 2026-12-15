@@ -30,7 +30,7 @@ import {
   toToolSet,
   type ToolDef,
 } from "$lib/ai/tools";
-import { writeTextFile } from "$lib/engine.svelte";
+import { engine, writeTextFile } from "$lib/engine.svelte";
 import { stripPobText } from "$lib/pobtext";
 import { build } from "$lib/state/build.svelte";
 import { appOptions } from "$lib/state/options.svelte";
@@ -1141,7 +1141,7 @@ class ChatStore {
   resolveApproval(id: string, ok: boolean, always = false) {
     const turn = this.turns.find((t) => t.kind === "tool" && t.id === id) as ToolTurn | undefined;
     const key = turn && this.approvalKey(turn);
-    if (ok && always && key && !this.allowedTools.includes(key)) {
+    if (ok && always && key && key !== "new_build" && !this.allowedTools.includes(key)) {
       this.allowedTools = [...this.allowedTools, key];
     }
     const fn = this.pending.get(id);
@@ -1158,6 +1158,7 @@ class ChatStore {
   /** Whether a write or a web lookup waits for the user instead of running at once. */
   private asks(turn: ToolTurn): boolean {
     if (turn.readOnly && !turn.lookup) return false;
+    if (turn.name === "new_build" && build.loaded) return true;
     if (this.allowedTools.includes(this.approvalKey(turn))) return false;
     return turn.lookup || (this.askFirst && !this.allowWrites);
   }
@@ -1203,16 +1204,33 @@ class ChatStore {
     if (IS_ASSISTANT_WINDOW) await build.mirror().catch(() => {});
     // The popped-out window cannot see which tab the main window shows.
     const tab = IS_ASSISTANT_WINDOW ? "" : openPlace();
-    if (!build.loaded) return ["No build is open. Ask the user to load one, or use the tools to inspect once it is.", tab].filter(Boolean).join("\n");
+    if (!build.loaded) return ["No build is open. You can start a new build with new_build (picking class, ascendancy and level), or ask the user to load one.", tab].filter(Boolean).join("\n");
     const info = build.info;
     const rows = (build.sidebar?.rows ?? [])
       .slice(0, 24)
       .map((r) => `${stripPobText(r.lhs)} ${stripPobText(r.rhs)}`.trim())
       .filter((s) => s.length > 1)
       .join("; ");
+    const summary = await engine.buildSummary({ identity: true }).catch(() => null);
+    const id = summary?.identity ?? null;
+    const identityLine = id ? `Identity: ${id.tags.join(", ")}` : "";
+    const keystonesLine = summary?.keystones?.length ? `Keystones: ${summary.keystones.join(", ")}` : "";
+    const c = id?.constraints;
+    const constraintParts: string[] = [];
+    if (c?.deadStats?.length) constraintParts.push(`dead stats: ${c.deadStats.join(", ")}`);
+    if (c?.slotConstraints?.length) {
+      constraintParts.push(`slot rules: ${c.slotConstraints.map((s) => `${s.slot} (${s.rule})`).join("; ")}`);
+    }
+    if (c?.antiSynergies?.length) {
+      constraintParts.push(`conflicts: ${c.antiSynergies.map((a) => a.message).join("; ")}`);
+    }
+    const constraintsLine = constraintParts.length ? `Active constraints: ${constraintParts.join(" | ")}` : "";
     return [
       `Open build: ${info?.name ?? "unnamed"} — level ${info?.level} ${info?.className}` +
         (info?.ascendClassName && info.ascendClassName !== "None" ? ` (${info.ascendClassName})` : ""),
+      identityLine,
+      keystonesLine,
+      constraintsLine,
       rows ? `Sidebar: ${rows}` : "",
       tab,
     ]

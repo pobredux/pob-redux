@@ -23,12 +23,15 @@ export interface GearProposalReview {
 }
 
 function buildContext(summary: BuildSummary | null, game: Game) {
+  const c = summary?.identity?.constraints;
   return {
     game: game === "poe1" ? "Path of Exile 1" : "Path of Exile 2",
     class: summary?.ascendancyName || summary?.className || "Unknown",
     level: summary?.characterLevel ?? null,
     mainSkill: summary?.mainSkill ?? null,
     keystones: summary?.keystones ?? [],
+    keystoneRules: summary?.keystoneRules ?? [],
+    constraints: c ? { deadStats: c.deadStats, valuedStats: c.valuedStats, slotConstraints: c.slotConstraints } : undefined,
   };
 }
 
@@ -66,6 +69,8 @@ export async function reviewSkillSwap(
       tags: swap.fromTags,
       description: swap.fromDescription,
       unsupported: swap.fromUnsupported,
+      utilityRole: swap.fromRole ?? null,
+      utilityWarning: swap.utilityWarning ?? null,
     },
     pobTopPick: {
       name: swap.to.name,

@@ -789,7 +789,91 @@ local function openBuild(path, name, xml)
 end
 
 M.new_build = function(p)
-	return openBuild(false, (p and p.name) or "Unnamed build")
+	p = p or {}
+	local classId, ascendClassId, secondaryId = nil, nil, nil
+	local wantClass = p.classId ~= nil and p.classId or p.class
+	local wantAsc = p.ascendClassId ~= nil and p.ascendClassId or p.ascendancy
+	local wantSec = p.secondaryAscendClassId ~= nil and p.secondaryAscendClassId or p.bloodline
+	if wantClass ~= nil or wantAsc ~= nil or wantSec ~= nil then
+		local tree = (build and build.spec and build.spec.tree) or main:LoadTree(latestTreeVersion)
+		if wantClass ~= nil and tostring(wantClass) ~= "" then
+			local n = tonumber(wantClass)
+			if n and tree.classes[n] then
+				classId = n
+			else
+				local q = tostring(wantClass):lower()
+				for cid, cd in pairs(tree.classes) do
+					if cd.name and cd.name:lower() == q then classId = cid break end
+				end
+			end
+			if classId == nil then
+				error(string.format("Unknown class %s; list_classes gives the valid names and ids.", tostring(wantClass)), 0)
+			end
+		end
+		if wantAsc ~= nil and tostring(wantAsc) ~= "" then
+			local q = tostring(wantAsc):lower()
+			local n = tonumber(wantAsc)
+			if q == "none" or n == 0 then
+				ascendClassId = 0
+			elseif classId ~= nil then
+				local sub = tree.classes[classId].classes or {}
+				if n and sub[n] then
+					ascendClassId = n
+				else
+					for aid, ad in pairs(sub) do
+						if aid ~= 0 and ad.name and ad.name:lower() == q then ascendClassId = aid break end
+					end
+				end
+				if ascendClassId == nil then
+					error(string.format("Unknown ascendancy %s for %s; list_classes gives the valid names and ids.", tostring(wantAsc), tree.classes[classId].name or tostring(classId)), 0)
+				end
+			else
+				for cid, cd in pairs(tree.classes) do
+					for aid, ad in pairs(cd.classes or {}) do
+						if aid ~= 0 and ad.name and ad.name:lower() == q then
+							classId = cid
+							ascendClassId = aid
+							break
+						end
+					end
+					if ascendClassId ~= nil then break end
+				end
+				if ascendClassId == nil then
+					error(string.format("Unknown ascendancy %s; pass class too or check list_classes.", tostring(wantAsc)), 0)
+				end
+			end
+		end
+		if wantSec ~= nil and tostring(wantSec) ~= "" and tree.alternate_ascendancies then
+			local n = tonumber(wantSec)
+			local q = tostring(wantSec):lower()
+			if q == "none" or n == 0 then
+				secondaryId = 0
+			elseif n and tree.alternate_ascendancies[n] then
+				secondaryId = n
+			else
+				for sid, sd in pairs(tree.alternate_ascendancies) do
+					if sid ~= 0 and sd.name and sd.name:lower() == q then secondaryId = sid break end
+				end
+			end
+			if secondaryId == nil then
+				error(string.format("Unknown bloodline %s; list_classes gives secondaryAscendancies.", tostring(wantSec)), 0)
+			end
+		end
+	end
+	openBuild(false, (p.name and tostring(p.name) ~= "" and tostring(p.name)) or "Unnamed build")
+	if classId ~= nil or ascendClassId ~= nil or secondaryId ~= nil then
+		M.select_class({ classId = classId, ascendClassId = ascendClassId, secondaryAscendClassId = secondaryId, resetTree = true })
+	end
+	if p.level ~= nil then
+		local lvl = tonumber(p.level)
+		if lvl then
+			build.characterLevel = math.max(1, math.min(100, math.floor(lvl)))
+			build.characterLevelAutoMode = false
+			build.configTab:BuildModList()
+			refresh()
+		end
+	end
+	return M.get_build()
 end
 
 M.load_build_xml = function(p)
@@ -1944,10 +2028,9 @@ end
 -- ---------------------------------------------------------------------------
 
 M.list_classes = function(p)
-	ensureBuild()
 	local version = p and p.version
 	if version and not treeVersions[version] then error("unknown tree version " .. tostring(version), 0) end
-	local tree = version and main:LoadTree(version) or build.spec.tree
+	local tree = version and main:LoadTree(version) or (build and build.spec and build.spec.tree) or main:LoadTree(latestTreeVersion)
 	local classes = array({})
 	for classId, classData in pairs(tree.classes) do
 		local ascendancies = array({})
@@ -2892,6 +2975,65 @@ M.import_tree_url = function(p)
 	return M.get_tree_state()
 end
 
+nodeUtil.IDENTITY_STAT = { stat = "Identity", label = "Identity (Offence + Defence)", requiresEHP = true, identity = true }
+
+function nodeUtil.identityScore(out, base, ctx)
+	if not (out and base) then return 0 end
+	local keys = ctx and ctx.keys or {}
+	local id = ctx and ctx.identity
+	local bDps = math.max(base.CombinedDPS or 0, gearUtil.optMinionDps(base))
+	local oDps = math.max(out.CombinedDPS or 0, gearUtil.optMinionDps(out))
+	local dpsTerm = bDps > 0 and ((oDps - bDps) / bDps) or (oDps > 0 and 1 or 0)
+	local defTerm = 0
+	local bEhp, oEhp = base.TotalEHP or 0, out.TotalEHP or 0
+	if bEhp > 0 then defTerm = defTerm + 0.55 * ((oEhp - bEhp) / bEhp) end
+	local bWeak, oWeak = gearUtil.weakMaxHit(base), gearUtil.weakMaxHit(out)
+	if bWeak > 0 then defTerm = defTerm + 0.35 * ((oWeak - bWeak) / bWeak) end
+	if keys.ci or (id and id.pool == "es") then
+		local bEs, oEs = base.EnergyShield or 0, out.EnergyShield or 0
+		if bEs > 0 then defTerm = defTerm + 0.30 * ((oEs - bEs) / bEs) end
+	elseif keys.mom or keys.eb then
+		local bM, oM = base.ManaUnreserved or base.Mana or 0, out.ManaUnreserved or out.Mana or 0
+		if bM > 0 then defTerm = defTerm + 0.25 * ((oM - bM) / bM) end
+	else
+		local bL, oL = base.LifeUnreserved or base.Life or 0, out.LifeUnreserved or out.Life or 0
+		if bL > 0 then defTerm = defTerm + 0.25 * ((oL - bL) / bL) end
+	end
+	local stackTerm = 0
+	if id and id.stacks then
+		for _, st in ipairs(id.stacks) do
+			local statKey = type(st) == "table" and st.stat or st
+			local bv, ov = tonumber(base[statKey]) or 0, tonumber(out[statKey]) or 0
+			if bv > 0 then stackTerm = stackTerm + 0.15 * ((ov - bv) / bv) end
+		end
+	end
+	local pen = 0
+	if keys.preciseTechnique and (base.Accuracy or 0) > (base.Life or 0) and (out.Accuracy or 0) <= (out.Life or 0) then
+		pen = pen - 2.0
+	end
+	if keys.doryaniPrototype then
+		local dLr = (out.LightningResist or 0) - (base.LightningResist or 0)
+		pen = pen - 0.02 * dLr
+	end
+	if keys.ghostDance and (base.EnergyShield or 0) <= (base.Evasion or 0) and (out.EnergyShield or 0) > (out.Evasion or 0) then
+		pen = pen - 0.5
+	end
+	if (keys.divineShield or keys.scarredFaith) and (base.EnergyShield or 0) <= (base.Armour or 0) and (out.EnergyShield or 0) > (out.Armour or 0) then
+		pen = pen - 0.5
+	end
+	if keys.ci and (base.EnergyShield or 0) > 0 and (out.EnergyShield or 0) < (base.EnergyShield or 0) * 0.5 then
+		pen = pen - 1.5
+	end
+	return (dpsTerm + defTerm + stackTerm + pen) * 100
+end
+
+function nodeUtil.calcPowerStat(calcsTab, powerStat, output, calcBase, idCtx)
+	if powerStat and powerStat.identity then
+		return nodeUtil.identityScore(output, calcBase, idCtx)
+	end
+	return calcsTab:CalculatePowerStat(powerStat, output, calcBase)
+end
+
 -- Stats selectable for the node power heat map (Data.lua powerStatList).
 M.power_stats = function()
 	local out = array({})
@@ -2904,6 +3046,7 @@ M.power_stats = function()
 end
 
 local function findPowerStat(stat)
+	if stat == "Identity" then return nodeUtil.IDENTITY_STAT end
 	if stat then
 		for _, s in ipairs(data.powerStatList) do
 			if s.stat == stat then return s end
@@ -2996,11 +3139,15 @@ local function powerResult()
 				allocated = r.allocated == true,
 				pathDist = opt(r.pathDist),
 				type = opt(r.type),
+				stats = r.type == "Keystone" and strArray(r.sd) or nil,
 			}
 		end
 	end
 	local max = calcsTab.powerMax or {}
-	local baseOk, base = pcall(data.powerStatList.GetFromOutput, calcsTab.mainOutput or {}, powerStat)
+	local baseOk, base = false, nil
+	if not powerStat.identity then
+		baseOk, base = pcall(data.powerStatList.GetFromOutput, calcsTab.mainOutput or {}, powerStat)
+	end
 	return {
 		stat = opt(powerStat.stat),
 		label = powerStat.label,
@@ -3026,6 +3173,14 @@ end
 
 -- Blocking convenience for the CLI.
 M.tree_power = function(p)
+	if p and p.stat == "Identity" then
+		local part = M.tree_power_partition(p)
+		if #part.ids == 0 then
+			return M.tree_power_apply({ nodes = {} })
+		end
+		local scored = M.score_nodes({ ids = part.ids, dists = part.dists, paths = part.paths, stat = part.stat })
+		return M.tree_power_apply({ nodes = scored.nodes })
+	end
 	local r = M.tree_power_start(p)
 	while not r.done do
 		r = M.tree_power_step({ budgetMs = 1000 })
@@ -3119,6 +3274,7 @@ local function scoreNodes(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
 	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
+	local idCtx = powerStat and powerStat.identity and nodeUtil.identityContext() or nil
 	local deferPaths = p.phase == "single"
 	local cache = {}
 	local out = array({})
@@ -3127,7 +3283,7 @@ local function scoreNodes(p)
 			r.wantPath = true
 			return nil
 		end
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode)), calcBase)
+		return nodeUtil.calcPowerStat(calcsTab, powerStat, calcFunc(nodeUtil.powerPathChange(p, i, node, effectNode)), calcBase, idCtx)
 	end
 	for i, id in ipairs(p.ids or {}) do
 		local node = build.spec.nodes[id]
@@ -3142,7 +3298,7 @@ local function scoreNodes(p)
 					end
 					local output = cache[effectNode.modKey]
 					if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
-						local s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
+						local s = nodeUtil.calcPowerStat(calcsTab, powerStat, output, calcBase, idCtx)
 						local pathPower = s
 						if node.path and not node.ascendancyName then
 							r.rank = true
@@ -3171,7 +3327,7 @@ local function scoreNodes(p)
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
-					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
+					r.s = nodeUtil.calcPowerStat(calcsTab, powerStat, output, calcBase, idCtx)
 					if node.path and not node.ascendancyName then
 						r.rank = true
 						if dist <= 1 then
@@ -3192,7 +3348,7 @@ local function scoreNodes(p)
 				end
 				local output = cache[key]
 				if powerStat and powerStat.stat and not powerStat.ignoreForNodes then
-					r.s = calcsTab:CalculatePowerStat(powerStat, output, calcBase)
+					r.s = nodeUtil.calcPowerStat(calcsTab, powerStat, output, calcBase, idCtx)
 					if node.depends and nodeUtil.reportsPath(node) then
 						r.p = r.s
 						if #node.depends > 1 then
@@ -3211,8 +3367,9 @@ local function scorePaths(p)
 	local calcsTab = build.calcsTab
 	local powerStat = findPowerStat(p and p.stat)
 	local calcFunc, calcBase = nodeUtil.powerCalc(calcsTab, powerStat)
+	local idCtx = powerStat and powerStat.identity and nodeUtil.identityContext() or nil
 	local function stat(change)
-		return calcsTab:CalculatePowerStat(powerStat, calcFunc(change), calcBase)
+		return nodeUtil.calcPowerStat(calcsTab, powerStat, calcFunc(change), calcBase, idCtx)
 	end
 	local out = array({})
 	for i, id in ipairs(p.ids or {}) do
@@ -6580,6 +6737,7 @@ M.item_db_list = function(p)
 			short_by = shortBy,
 			implicits = implicits,
 			mods = itemUtil.activeModLines(item),
+			notCounted = strArray(M._nc.itemLines(item)),
 			variants = item.variantList and #item.variantList or 0,
 			variantPicks = itemUtil.variantPickCount(item),
 			variantNames = variantNames,
@@ -13992,7 +14150,7 @@ gearUtil.OPT_PRESETS = {
 	defence = { dps = 0.5, life = 1.5, ehp = 1.5 },
 	damage = { dps = 2.0, life = 0.6, ehp = 0.6 },
 }
-gearUtil.OPT_HEADLINE = { "Life", "EnergyShield", "TotalEHP", "Armour", "Evasion", "CombinedDPS", "FullDPS", "AverageDamage", "TotalDot", "MinionDPS", "Mana", "Spirit", "SpiritUnreserved", "SpellSuppressionChance", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "MovementSpeedMod" }
+gearUtil.OPT_HEADLINE = { "Life", "EnergyShield", "TotalEHP", "SecondMinimalMaximumHitTaken", "PhysicalMaximumHitTaken", "Armour", "Evasion", "Accuracy", "CombinedDPS", "FullDPS", "AverageDamage", "TotalDot", "MinionDPS", "Mana", "Spirit", "SpiritUnreserved", "SpellSuppressionChance", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "MovementSpeedMod" }
 
 gearUtil.gearOpt = nil
 
@@ -14125,6 +14283,38 @@ function keystone.profile()
 	local keySet = {}
 	for _, name in ipairs(keystone.names()) do keySet[name] = true end
 
+	local ascNotables = {}
+	for _, node in pairs(build.spec and build.spec.allocNodes or {}) do
+		if node.ascendancyName and node.type == "Notable" and node.dn then
+			ascNotables[node.dn] = true
+		end
+	end
+
+	local uniques = {}
+	for slotName, slot in pairs(build.itemsTab and build.itemsTab.slots or {}) do
+		if not slot.inactive and not slotName:find("Swap", 1, true) and not disabledSlots[slotName] then
+			local item = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId]
+			if item and (item.rarity == "UNIQUE" or item.rarity == "RELIC") then
+				uniques[item.title or item.name or ""] = true
+			end
+		end
+	end
+
+	local esBypass = 0
+	for _, elem in ipairs(chaosImmune and { "Physical", "Fire", "Cold", "Lightning" } or { "Physical", "Fire", "Cold", "Lightning", "Chaos" }) do
+		local b = sum(elem .. "EnergyShieldBypass")
+		if b > esBypass then esBypass = b end
+	end
+
+	local onlyElement
+	if keySet["Avatar of Fire"] or keySet["Voracious Flame"] then
+		onlyElement = "Fire"
+	elseif keySet["Bitter Frost"] then
+		onlyElement = "Cold"
+	elseif keySet["Roiling Tempest"] or uniques["Doryani's Prototype"] then
+		onlyElement = "Lightning"
+	end
+
 	return {
 		chaosImmune = chaosImmune,
 		noMana = (o.Mana or 0) <= 0,
@@ -14137,18 +14327,49 @@ function keystone.profile()
 		eleToChaos = eleToChaos,
 		chaosNotBypassEs = flag("ChaosNotBypassEnergyShield"),
 		fireResToColdLightning = sum("FireResConvertToCold") > 0 and sum("FireResConvertToLightning") > 0,
-		noLifeRecoveryOutsideLeech = flag("CannotRecoverLifeOutsideLeech"),
+		valakoMaxFireRes = not IS_POE2 and ascNotables["Valako, Storm's Embrace"] == true,
+		noLifeRecoveryOutsideLeech = flag("CannotRecoverLifeOutsideLeech") or keySet["Vaal Pact"] == true,
 		dissolution = flag("DamageInsteadReservesLife"),
 		agnostic = keySet["The Agnostic"] == true,
 		giantsBlood = keySet["Giant's Blood"] == true,
-		emptyFlaskCharges = sum("FlaskChargesGeneratedPerEmptyFlask") > 0,
-		ancestralBond = flag("AncestralBond"),
-		eternalLife = flag("EternalLife"),
+		emptyFlaskCharges = sum("FlaskChargesGeneratedPerEmptyFlask") > 0 or (not IS_POE2 and ascNotables["Intensifying Suffusion"] == true),
+		ancestralBond = flag("AncestralBond") or keySet["Ancestral Bond"] == true,
+		eternalLife = flag("EternalLife") or (IS_POE2 and ascNotables["Eternal Life"] == true),
 		omniReq = flag("OmniscienceRequirements"),
-		ignoreAttrReq = flag("IgnoreAttributeRequirements"),
-		charmLimitOverrideZero = IS_POE2 and override("CharmLimit") == 0,
+		ignoreAttrReq = flag("IgnoreAttributeRequirements") or keySet["Supreme Ostentation"] == true,
+		charmLimitOverrideZero = IS_POE2 and (override("CharmLimit") == 0 or keySet["Oasis"] == true),
 		emptyCharmScaling = emptyCharmScaling,
 		disabledSlots = disabledSlots,
+		keySet = keySet,
+		ascNotables = ascNotables,
+		uniques = uniques,
+		lifeToEs = IS_POE2 and math.max(sum("LifeConvertToEnergyShield"), uniques["Ghostwrithe"] and 50 or 0) or 0,
+		lifeFlaskToEs = flag("LifeFlaskAppliesToEnergyShield") or keySet["Supreme Decadence"] == true or uniques["Shavronne's Satchel"] == true,
+		lifeLeechToEs = flag("LifeLeechAppliesToEnergyShield") or flag("GhostReaver") or keySet["Ghost Reaver"] == true or uniques["Essentia Sanguis"] == true,
+		zealotsOath = flag("ZealotsOath") or keySet["Zealot's Oath"] == true,
+		noEsRecharge = flag("NoEnergyShieldRecharge") or keySet["Zealot's Oath"] == true or keySet["Ghost Reaver"] == true or keySet["Scarred Faith"] == true or keySet["Eternal Youth"] == true,
+		noEs = keySet["The Agnostic"] == true or keySet["Divine Flesh"] == true or (not IS_POE2 and ascNotables["Crimson Power"] == true),
+		noSpirit = IS_POE2 and (keySet["Embrace the Night"] == true or override("Spirit") == 0),
+		cannotGainSpiritFromEquipment = IS_POE2 and ascNotables["Lead me through Grace..."] == true,
+		esBypass = esBypass,
+		neverCrit = flag("NeverCrit") or keySet["Resolute Technique"] == true or keySet["Precise Technique"] == true,
+		noExtraCritDamage = flag("NoExtraCritDamage") or keySet["Elemental Overload"] == true or keySet["Perfect Agony"] == true,
+		noDot = IS_POE2 and keySet["Withering Disintegration"] == true,
+		cannotEvade = (not IS_POE2 and keySet["Unwavering Stance"] == true) or flag("CannotEvade"),
+		alwaysLowLife = uniques["Coward's Legacy"] == true or flag("Condition:LowLife"),
+		doryaniPrototype = uniques["Doryani's Prototype"] == true,
+		hollowPalm = keySet["Hollow Palm Technique"] == true,
+		arcaneArchery = IS_POE2 and (flag("ArcaneArchery") or keySet["Arcane Archery"] == true),
+		lordOfTheWilds = IS_POE2 and keySet["Lord of the Wilds"] == true,
+		smithMasterwork = IS_POE2 and ascNotables["Smith's Masterwork"] == true,
+		escapeArtist = not IS_POE2 and ascNotables["Escape Artist"] == true,
+		crimsonPowerPoe2 = IS_POE2 and ascNotables["Crimson Power"] == true,
+		amazonCrit = IS_POE2 and ascNotables["Critical Strike"] == true,
+		undeniable = not IS_POE2 and ascNotables["Undeniable"] == true,
+		oathOfTheMaji = not IS_POE2 and ascNotables["Oath of the Maji"] == true,
+		precursorsRelease = not IS_POE2 and (ascNotables["Precursor's Release"] == true or ascNotables[" Precursor's Release"] == true),
+		deliriousNoNormalJewels = not IS_POE2 and ascNotables["That didn't happen!"] == true,
+		onlyElement = onlyElement,
 	}
 end
 
@@ -14172,34 +14393,170 @@ function keystone.names()
 	return names
 end
 
+function nodeUtil.identityContext()
+	local keys = keystone.profile()
+	return { keys = keys, identity = identityUtil.read(keys) }
+end
+
 function keystone.rules(k)
 	local rules = array({})
+	local ks = k.keySet or {}
+	local asc = k.ascNotables or {}
+	local u = k.uniques or {}
 	if k.chaosImmune then
-		rules[#rules + 1] = IS_POE2
-			and "Maximum life is 1 (Chaos Inoculation): life lines and life recovery do nothing, and chaos resistance and bleed avoidance do not matter because the build is immune to chaos damage and bleeding. Energy shield is the pool to raise."
-			or "Maximum life is 1 (Chaos Inoculation): life lines and life recovery do nothing, and chaos resistance does not matter because the build is immune to chaos damage. Energy shield is the pool to raise."
+		local keep = {}
+		if k.lifeToEs > 0 then keep[#keep + 1] = "maximum life (converted to energy shield by Ghostwrithe)" end
+		if k.zealotsOath then keep[#keep + 1] = "life regeneration (applied to energy shield by Zealot's Oath)" end
+		if k.lifeFlaskToEs then keep[#keep + 1] = "life flask recovery (applied to energy shield)" end
+		if k.lifeLeechToEs then keep[#keep + 1] = "life leech (converted to energy shield leech)" end
+		local baseRule = IS_POE2
+			and "Maximum life is 1 (Chaos Inoculation): immune to chaos damage and bleeding, so chaos resistance and bleed avoidance do nothing, and energy shield is the main pool."
+			or "Maximum life is 1 (Chaos Inoculation): immune to chaos damage (NOT bleeding), so chaos resistance does nothing and energy shield is the main pool."
+		if #keep > 0 then
+			rules[#rules + 1] = baseRule .. " Most life lines do nothing, EXCEPT " .. table.concat(keep, ", ") .. "."
+		else
+			rules[#rules + 1] = baseRule .. " Life lines and life recovery do nothing."
+		end
 	end
 	if k.esToMana > 0 then
-		rules[#rules + 1] = string.format("%d%% of energy shield becomes mana (Eldritch Battery): energy shield lines raise mana.", k.esToMana)
+		rules[#rules + 1] = string.format("%d%% of energy shield becomes mana (Eldritch Battery): energy shield lines and ES gear raise mana, even though energy shield reads 0.", k.esToMana)
 	end
 	if k.esProtectsMana then
-		rules[#rules + 1] = "Energy shield protects mana instead of life (Eldritch Battery): energy shield lines stop protecting life."
+		rules[#rules + 1] = k.manaFirst > 0
+			and "Energy shield protects mana instead of life (Eldritch Battery + Mind Over Matter): energy shield backs the Mind Over Matter buffer and pays skill costs."
+			or "Energy shield protects mana instead of life (Eldritch Battery without Mind Over Matter): energy shield pays skill costs and does not protect life against hits."
 	end
 	if k.manaFirst > 0 then
-		rules[#rules + 1] = string.format("%d%% of damage is taken from mana before life (Mind Over Matter): mana is a defensive pool, so mana lines count as defence.", k.manaFirst)
+		rules[#rules + 1] = string.format("%d%% of damage is taken from mana before life (Mind Over Matter): mana and mana recovery are defensive stats.", k.manaFirst)
 	end
 	if k.noMana then
-		rules[#rules + 1] = "The build has no mana (Blood Magic): skills cost life, so mana lines do nothing."
+		rules[#rules + 1] = "The build has no mana (Blood Magic): skills cost life, so mana and mana regeneration lines do nothing."
 	end
 	if k.evasionToArmour > 0 then
-		rules[#rules + 1] = "Evasion becomes armour (Iron Reflexes): evasion lines raise armour."
+		rules[#rules + 1] = "Evasion becomes armour (Iron Reflexes): evasion lines and evasion bases raise armour."
+	elseif k.cannotEvade then
+		rules[#rules + 1] = "Cannot evade enemy attacks (Unwavering Stance): evasion lines and evasion flasks do nothing."
+	end
+	if k.noEsRecharge then
+		local src = {}
+		if ks["Zealot's Oath"] then src[#src + 1] = "Zealot's Oath" end
+		if ks["Ghost Reaver"] then src[#src + 1] = "Ghost Reaver" end
+		if ks["Scarred Faith"] then src[#src + 1] = "Scarred Faith" end
+		if ks["Eternal Youth"] then src[#src + 1] = "Eternal Youth" end
+		rules[#rules + 1] = string.format("Energy shield does not recharge (%s): ES recharge rate and faster start of recharge do nothing for ES%s.",
+			#src > 0 and table.concat(src, ", ") or "active modifier",
+			ks["Eternal Youth"] and " (Eternal Youth moves recharge to life)" or "")
+	end
+	if k.noEs then
+		rules[#rules + 1] = "The build removes or bypasses all energy shield: energy shield lines do nothing."
+	end
+	if k.noLifeRecoveryOutsideLeech then
+		rules[#rules + 1] = "Cannot recover life outside leech (Vaal Pact): life regeneration, life recoup and life flasks do nothing."
+	end
+	if ks["Ghost Dance"] then
+		rules[#rules + 1] = "Ghost Dance caps energy shield recovery at Evasion Rating: keep Evasion at or above maximum energy shield."
+	end
+	if ks["Divine Shield"] or ks["Scarred Faith"] then
+		rules[#rules + 1] = string.format("%s caps energy shield recovery at Armour: keep Armour at or above maximum energy shield.", ks["Scarred Faith"] and "Scarred Faith" or "Divine Shield")
+	end
+	if ks["Versatile Combatant"] then
+		rules[#rules + 1] = "Versatile Combatant turns overcapped attack block into spell block (2:1) with lower caps: attack block past the cap is useful."
+	end
+	if k.neverCrit then
+		rules[#rules + 1] = ks["Precise Technique"]
+			and "Precise Technique (never crit; 40% more attack damage while Accuracy > Max Life): critical strike chance and multiplier do nothing, and raising life above accuracy breaks the 40% multiplier."
+			or "Never deal critical strikes: critical strike chance and critical damage multiplier do nothing."
+	elseif k.noExtraCritDamage then
+		rules[#rules + 1] = ks["Elemental Overload"]
+			and "Elemental Overload: critical strikes deal no extra damage, so critical multiplier does nothing (only enough crit chance to proc every 8 seconds matters)."
+			or "Perfect Agony: critical strike multiplier scales ailment DoT multiplier instead of hit crit damage, and non-crits cannot inflict ailments."
+	end
+	if k.onlyElement then
+		rules[#rules + 1] = string.format("Can only deal %s damage: flat added damage and supports of other damage types do nothing.", k.onlyElement)
+	end
+	if k.noDot then
+		rules[#rules + 1] = "Withering Disintegration disables all damage over time: ignite, bleeding, poison and DoT modifiers do nothing."
+	end
+	if k.noSpirit then
+		rules[#rules + 1] = "Embrace the Night removes all Spirit and grants a Nightguard pool: spirit lines and spirit reservations do nothing. PoB does not add Nightguard to EHP yet."
+	elseif k.cannotGainSpiritFromEquipment then
+		rules[#rules + 1] = "Lead me through Grace grants Spirit from Body Armour Evasion and Energy Shield and blocks Spirit from equipment: Spirit affixes on gear do nothing."
+	end
+	if k.hollowPalm then
+		rules[#rules + 1] = "Hollow Palm Technique requires BOTH weapon slots empty: never equip a weapon or shield. Local Evasion (attack speed) and local Energy Shield (crit chance) on armour are primary DPS stats."
+	end
+	if k.giantsBlood then
+		rules[#rules + 1] = "Giant's Blood triples martial weapon attribute requirements and halves inherent life from Strength (+1/Str): reduced attribute requirements on weapons is useful, not dead."
+	end
+	if k.arcaneArchery then
+		rules[#rules + 1] = "Arcane Archery allows equipping a Wand in the off-hand alongside a Bow (at 50% less bonuses from the wand)."
+	end
+	if k.lordOfTheWilds then
+		rules[#rules + 1] = "Lord of the Wilds allows a non-Unique Sceptre alongside a Talisman, at 50% less Spirit and 50% less non-minion reservation efficiency."
+	end
+	if ks["Wildsurge Incantation"] then
+		rules[#rules + 1] = "Wildsurge Incantation gives Storm and Plant spells 50% more damage and 50% less cost at 75% less duration: duration scaling matters."
+	end
+	if ks["Indomitable Will"] then
+		rules[#rules + 1] = "Indomitable Will shifts ES stun/ailment threshold modifiers to maximum Mana. PoB does not calculate this swap yet."
+	end
+	if k.charmLimitOverrideZero then
+		rules[#rules + 1] = "Charm limit is 0 (Oasis): charms do nothing; rely on flasks for recovery and ailment answers."
+	end
+	if k.smithMasterwork then
+		rules[#rules + 1] = "Smith's Masterwork requires a Normal (white) Body Armour: never replace it with a rare or unique body armour."
+	end
+	if k.crimsonPowerPoe2 then
+		rules[#rules + 1] = "Crimson Power (Blood Mage) adds 100% of equipped Body Armour Energy Shield to maximum Life: prefer a high-ES Body Armour even on a life build."
+	end
+	if k.eternalLife then
+		rules[#rules + 1] = "Eternal Life (Lich): life cannot change while you have Energy Shield, blocking ES-bypass damage while ES holds."
+	end
+	if k.amazonCrit then
+		rules[#rules + 1] = "Critical Strike (Amazon): excess accuracy past 100% hit chance converts to critical hit chance, so accuracy past cap is a damage stat."
+	end
+	if k.escapeArtist then
+		rules[#rules + 1] = "Escape Artist (Trickster): Helmet ES grants Evasion and Body Armour Evasion grants ES. Prefer a pure ES Helmet and pure Evasion Body Armour."
+	end
+	if k.undeniable then
+		rules[#rules + 1] = "Undeniable (Juggernaut): Strength grants double Accuracy and Accuracy grants Attack Speed."
+	end
+	if k.fireResToColdLightning then
+		rules[#rules + 1] = "Tasalio (Chieftain): Fire Resistance also applies to Cold and Lightning Resistance at 50% value; stack Fire Resistance to cap all three."
+	end
+	if k.valakoMaxFireRes then
+		rules[#rules + 1] = "Valako (Chieftain): modifiers to maximum Fire Resistance also apply to maximum Cold and Lightning Resistance."
+	end
+	if k.oathOfTheMaji or k.precursorsRelease then
+		rules[#rules + 1] = "Empty-socket bonus active (Oath of the Maji / Precursor's Release): leaving specific armour slots with zero socketed gems is intentional."
+	end
+	if k.deliriousNoNormalJewels then
+		rules[#rules + 1] = "That didn't happen! (Delirious Bloodline) disables non-cluster/passage/mycelium jewels in tree sockets: regular jewels do nothing."
+	end
+	if k.doryaniPrototype then
+		rules[#rules + 1] = "Doryani's Prototype sets nearby enemies' Lightning Resistance equal to yours and applies Armour to Lightning hits: negative Lightning Resistance is a major DPS multiplier and adding Lightning Resistance lowers damage."
+	end
+	if u["Plaguefinger"] then
+		rules[#rules + 1] = "Plaguefinger makes all hit damage contribute to Poison magnitude (and disables elemental ailments): elemental flat damage and elemental supports scale Poison."
+	end
+	if u["Aegis Aurora"] then
+		rules[#rules + 1] = "Aegis Aurora recovers Energy Shield equal to 2% of Armour on Block: Armour, Block and Energy Shield scale survival together."
+	end
+	if u["Whispers of Infinity"] then
+		rules[#rules + 1] = "Whispers of Infinity makes skills cost Energy Shield instead of Mana or Life and adds Chaos attack damage per 100 max Mana."
+	end
+	if u["Coward's Legacy"] then
+		rules[#rules + 1] = "Coward's Legacy makes the character count as on Low Life (even with Chaos Inoculation): 'while on Low Life' lines apply."
+	end
+	if k.ignoreAttrReq then
+		rules[#rules + 1] = "Attribute requirements are ignored (Supreme Ostentation): attributes give no inherent bonuses and are not needed for gear or gem requirements."
 	end
 	if k.resists then
 		local shifted, ignored = {}, {}
 		for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
 			local ri = k.resists[elem]
 			if ri then
-				if ri.ignored then
+				if ri.ignored and not (k.doryaniPrototype and elem == "Lightning") then
 					ignored[#ignored + 1] = elem:lower()
 				elseif ri.hitKeep <= 0 and ri.dotKeep <= 0 then
 					shifted[#shifted + 1] = elem:lower()
@@ -14217,14 +14574,24 @@ function keystone.rules(k)
 		rules[#rules + 1] = string.format("%.0f%% of elemental damage is taken as chaos: chaos resistance mitigates elemental damage and should be capped.", k.eleToChaos)
 	end
 	if k.emptyFlaskCharges then
-		rules[#rules + 1] = "Empty flask slots generate flask charges (The Traitor): leaving flask slots empty is intentional."
+		rules[#rules + 1] = "Empty flask slots power an active bonus (The Traitor / Intensifying Suffusion): leaving flask slots empty is intentional."
 	end
 	return rules
 end
 
 identityUtil.DEFENCES = { { "Armour", "armour" }, { "Evasion", "evasion" }, { "EnergyShield", "es" } }
 identityUtil.DEFENCE_WORDS = { armour = "armour", evasion = "evasion", es = "energy shield" }
-identityUtil.STAT_WORDS = { Str = "Strength", Dex = "Dexterity", Int = "Intelligence", Mana = "maximum mana" }
+identityUtil.STAT_WORDS = {
+	Str = "Strength",
+	Dex = "Dexterity",
+	Int = "Intelligence",
+	Mana = "maximum mana",
+	Life = "maximum life",
+	EnergyShield = "maximum energy shield",
+	Armour = "Armour",
+	Evasion = "Evasion Rating",
+	Accuracy = "Accuracy Rating",
+}
 
 function identityUtil.label(set)
 	local parts = {}
@@ -14305,10 +14672,20 @@ function identityUtil.region()
 	return identityUtil.label(set)
 end
 
-identityUtil.STAT_LINES = { { "Str", "%+d to Strength" }, { "Dex", "%+d to Dexterity" }, { "Int", "%+d to Intelligence" }, { "Mana", "%+d to maximum Mana" } }
+identityUtil.STAT_LINES = {
+	{ "Str", "%+d to Strength" },
+	{ "Dex", "%+d to Dexterity" },
+	{ "Int", "%+d to Intelligence" },
+	{ "Mana", "%+d to maximum Mana" },
+	{ "Life", "%+d to maximum Life" },
+	{ "EnergyShield", "%+d to maximum Energy Shield" },
+	{ "Armour", "%+d to Armour" },
+	{ "Evasion", "%+d to Evasion Rating" },
+	{ "Accuracy", "%+d to Accuracy Rating" },
+}
 
 -- PoB measures each stat both ways; a one-sided move is a condition or threshold, not scaling.
-function identityUtil.stacking(o, minion)
+function identityUtil.stacking(o, minion, k)
 	local cache = identityUtil.stackCache
 	if cache and cache.gen == main.__reduxBuildGeneration and cache.rev == build.outputRevision then return cache.stacks end
 	local calcFunc, base = build.calcsTab:GetMiscCalculator()
@@ -14317,7 +14694,12 @@ function identityUtil.stacking(o, minion)
 	local req = gemUtil.requirementSummary()
 	local stacks = {}
 	for _, s in ipairs(before > 0 and identityUtil.STAT_LINES or {}) do
-		local have = tonumber(o[s[1]]) or 0
+		local statName = s[1]
+		local skip = (statName == "Life" and k and k.chaosImmune)
+			or (statName == "EnergyShield" and k and k.noEs)
+			or (statName == "Mana" and k and k.noMana)
+			or (statName == "Accuracy" and not ((tonumber(o.HitChance) or 0) >= 99 or (k and (k.amazonCrit or k.undeniable))))
+		local have = skip and 0 or (tonumber(o[statName]) or 0)
 		if have > 0 then
 			local delta = math.max(10, math.floor(have * 0.1 + 0.5))
 			local function change(sign)
@@ -14328,11 +14710,12 @@ function identityUtil.stacking(o, minion)
 			local gain = change(1)
 			local value = gain >= 0.3 and math.min(gain, -change(-1)) or 0
 			if value >= 0.3 then
-				local r = req[s[1]:lower()]
-				stacks[#stacks + 1] = { stat = s[1], have = have, need = opt(r and tonumber(r.need)), damage = math.floor(value * 100 + 0.5) / 10 }
+				local r = req[statName:lower()]
+				stacks[#stacks + 1] = { stat = statName, have = have, need = opt(r and tonumber(r.need)), damage = math.floor(value * 100 + 0.5) / 10 }
 			end
 		end
 	end
+	stacks = array(stacks)
 	identityUtil.stackCache = { gen = main.__reduxBuildGeneration, rev = build.outputRevision, stacks = stacks }
 	return stacks
 end
@@ -14372,6 +14755,185 @@ function identityUtil.damage(o)
 	}
 end
 
+function identityUtil.antiSynergies(k, o)
+	local issues = array({})
+	local ks = k.keySet or {}
+	local function slotItem(slotName)
+		local slot = build.itemsTab and build.itemsTab.slots and build.itemsTab.slots[slotName]
+		return slot and not slot.inactive and slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId] or nil
+	end
+	local function add(id, severity, message, fix)
+		issues[#issues + 1] = { id = id, severity = severity, message = message, fix = fix }
+	end
+	if k.chaosImmune and (k.esBypass or 0) > 0 and (k.manaFirst or 0) == 0 and not k.eternalLife then
+		add("anti.ci-bypass", "high",
+			string.format("%.0f%% of hit damage bypasses Energy Shield with Chaos Inoculation (1 Life)", k.esBypass),
+			"Any hit that bypasses energy shield kills a 1-life character unless Mind Over Matter or Eternal Life catches it. Remove the ES-bypass item (such as Atziri's Disdain) or drop Chaos Inoculation.")
+	end
+	if ks["Precise Technique"] and not k.chaosImmune then
+		local acc, life = tonumber(o.Accuracy) or 0, tonumber(o.Life) or 0
+		if life > 0 and acc <= life then
+			add("anti.precise-technique", "high",
+				string.format("Precise Technique is inactive: Accuracy (%.0f) is not higher than maximum Life (%.0f)", acc, life),
+				"Raise Accuracy above maximum Life (Precision, accuracy on gear or tree) to re-enable the 40% more attack damage multiplier.")
+		end
+	end
+	if ks["Ghost Dance"] and (tonumber(o.EnergyShield) or 0) > (tonumber(o.Evasion) or 0) and (tonumber(o.EnergyShield) or 0) > 100 then
+		add("anti.ghost-dance", "medium",
+			string.format("Energy Shield (%.0f) exceeds Evasion (%.0f) with Ghost Dance", tonumber(o.EnergyShield) or 0, tonumber(o.Evasion) or 0),
+			"Ghost Dance prevents recovering Energy Shield above your Evasion Rating. Raise Evasion or trim excess Energy Shield.")
+	end
+	if (ks["Divine Shield"] or ks["Scarred Faith"]) and (tonumber(o.EnergyShield) or 0) > (tonumber(o.Armour) or 0) and (tonumber(o.EnergyShield) or 0) > 100 then
+		local src = ks["Scarred Faith"] and "Scarred Faith" or "Divine Shield"
+		add("anti.es-above-armour", "medium",
+			string.format("Energy Shield (%.0f) exceeds Armour (%.0f) with %s", tonumber(o.EnergyShield) or 0, tonumber(o.Armour) or 0, src),
+			src .. " prevents recovering Energy Shield above your Armour. Raise Armour or trim excess Energy Shield.")
+	end
+	if k.hollowPalm and (slotItem("Weapon 1") ~= nil or slotItem("Weapon 2") ~= nil) then
+		add("anti.hollow-palm", "high",
+			"Hollow Palm Technique is allocated while a weapon or off-hand item is equipped",
+			"Hollow Palm only works while both hand slots are empty. Unequip Weapon 1 and Weapon 2, or refund Hollow Palm Technique.")
+	end
+	if k.smithMasterwork then
+		local body = slotItem("Body Armour")
+		if body and body.rarity ~= "NORMAL" then
+			add("anti.smith-masterwork", "high",
+				string.format("Smith's Masterwork requires a Normal Body Armour, but %s is %s", body.name or "the equipped chest", tostring(body.rarity)),
+				"Equip a Normal (white) Body Armour so Smith's Masterwork forged bonuses apply.")
+		end
+	end
+	if k.noSpirit and (tonumber(o.SpiritReserved) or 0) > 0 then
+		add("anti.embrace-night", "high",
+			string.format("Embrace the Night sets Spirit to 0, but %.0f Spirit is reserved", tonumber(o.SpiritReserved) or 0),
+			"Disable spirit-reserving persistent buffs, minions or meta gems, or drop Embrace the Night.")
+	end
+	if k.doryaniPrototype and (tonumber(o.LightningResist) or 0) > 0 then
+		add("anti.doryani-res", "medium",
+			string.format("Lightning Resistance is +%.0f%% with Doryani's Prototype", tonumber(o.LightningResist) or 0),
+			"Doryani's Prototype sets nearby enemies' Lightning Resistance equal to yours. Lower your Lightning Resistance (ideally deep negative) to multiply damage.")
+	end
+	if k.deliriousNoNormalJewels then
+		local deadJewels = 0
+		for id, jewelId in pairs(build.spec and build.spec.jewels or {}) do
+			if jewelId and jewelId ~= 0 and build.spec.allocNodes[id] then
+				local node = build.spec.nodes[id]
+				local item = build.itemsTab and build.itemsTab.items[jewelId]
+				local isCluster = node and node.expansionJewel ~= nil
+				local base = item and (item.baseName or "") or ""
+				if not isCluster and not base:find("Cluster", 1, true) and not base:find("Passage", 1, true) and not base:find("Mycelium", 1, true) then
+					deadJewels = deadJewels + 1
+				end
+			end
+		end
+		if deadJewels > 0 then
+			add("anti.delirious-jewels", "medium",
+				string.format("%d regular jewel(s) socketed in the tree do nothing under 'That didn't happen!'", deadJewels),
+				"Refund those jewel sockets or replace them with cluster jewels.")
+		end
+	end
+	return issues
+end
+
+function identityUtil.constraints(k, o)
+	local deadStats, valuedStats, slotConstraints, blindSpots = array({}), array({}), array({}), array({})
+	local ks = k.keySet or {}
+	local u = k.uniques or {}
+	local function add(t, v) t[#t + 1] = v end
+	local function addSlot(slot, rule) slotConstraints[#slotConstraints + 1] = { slot = slot, rule = rule } end
+
+	if k.chaosImmune then
+		add(deadStats, "Chaos Resistance")
+		if IS_POE2 then add(deadStats, "Bleeding Avoidance / Immunity") end
+		if k.lifeToEs <= 0 then add(deadStats, "Maximum Life") end
+		if not k.zealotsOath then add(deadStats, "Life Regeneration") end
+		if not k.lifeFlaskToEs then add(deadStats, "Life Flask Recovery") end
+		if not k.lifeLeechToEs then add(deadStats, "Life Leech") end
+	end
+	if k.noMana then
+		add(deadStats, "Maximum Mana / Mana Regeneration")
+	end
+	if k.noEs then
+		add(deadStats, "Maximum Energy Shield")
+	end
+	if k.noEsRecharge then
+		add(deadStats, "Energy Shield Recharge Rate / Faster Start")
+	end
+	if k.noLifeRecoveryOutsideLeech then
+		add(deadStats, "Life Regeneration / Life Recoup / Life Flasks")
+	end
+	if k.cannotEvade and (k.evasionToArmour or 0) == 0 then
+		add(deadStats, "Evasion Rating")
+	end
+	if k.neverCrit then
+		add(deadStats, "Critical Strike Chance and Multiplier")
+	elseif k.noExtraCritDamage and ks["Elemental Overload"] then
+		add(deadStats, "Critical Strike Multiplier")
+	end
+	if k.onlyElement then
+		add(deadStats, "Non-" .. k.onlyElement .. " flat damage and supports")
+	end
+	if k.noDot then
+		add(deadStats, "Ignite / Bleeding / Poison / Damage over Time")
+	end
+	if k.noSpirit then
+		add(deadStats, "Spirit and Spirit-reserving skills")
+	elseif k.cannotGainSpiritFromEquipment then
+		add(deadStats, "Spirit on Equipment")
+	end
+	if k.doryaniPrototype then
+		add(deadStats, "Positive Lightning Resistance (lowers DPS)")
+	end
+	if k.charmLimitOverrideZero then
+		add(deadStats, "Charms and Charm Slots")
+	end
+
+	if k.esToMana > 0 then add(valuedStats, "Energy Shield on gear (converted to maximum Mana)") end
+	if k.manaFirst > 0 then add(valuedStats, "Maximum Mana and Mana Recovery (defensive pool)") end
+	if k.lifeToEs > 0 then add(valuedStats, "Maximum Life (converted to Energy Shield by Ghostwrithe)") end
+	if k.crimsonPowerPoe2 then add(valuedStats, "Local Energy Shield on Body Armour (grants Maximum Life)") end
+	if k.cannotGainSpiritFromEquipment then add(valuedStats, "Local Evasion and Energy Shield on Body Armour (grants Spirit)") end
+	if k.hollowPalm then add(valuedStats, "Local Evasion (attack speed) and Energy Shield (crit chance) on armour") end
+	if k.amazonCrit then add(valuedStats, "Accuracy Rating past 100% hit chance (grants Critical Hit Chance)") end
+	if k.undeniable then add(valuedStats, "Strength and Accuracy Rating (grants Attack Speed)") end
+	if k.fireResToColdLightning then add(valuedStats, "Fire Resistance (also caps Cold and Lightning Resistance)") end
+	if k.valakoMaxFireRes then add(valuedStats, "Maximum Fire Resistance (also raises max Cold and Lightning Resistance)") end
+	if k.doryaniPrototype then add(valuedStats, "Negative Lightning Resistance (DPS) and Armour (mitigates Lightning hits)") end
+	if u["Aegis Aurora"] then add(valuedStats, "Armour and Block Chance (recovers Energy Shield on Block)") end
+	if u["Plaguefinger"] then add(valuedStats, "Elemental and Physical hit damage (all hit damage scales Poison)") end
+	if u["Ephemeral Edge"] then add(valuedStats, "Maximum Energy Shield (scales flat Lightning attack damage)") end
+	if u["Whispers of Infinity"] then add(valuedStats, "Maximum Mana (scales flat Chaos attack damage) and Energy Shield (pays skill costs)") end
+	if u["Rathpith Globe"] then add(valuedStats, "Maximum Life (scales spell damage and critical strike chance)") end
+
+	if k.hollowPalm then addSlot("Weapon 1 / Weapon 2", "Must stay empty for Hollow Palm Technique") end
+	if k.smithMasterwork then addSlot("Body Armour", "Must stay Normal (white) for Smith's Masterwork") end
+	if k.crimsonPowerPoe2 then addSlot("Body Armour", "Prefer high pure Energy Shield base for Crimson Power") end
+	if k.cannotGainSpiritFromEquipment then addSlot("Body Armour", "Prefer high Evasion/ES base to generate Spirit; avoid Spirit on other gear") end
+	if k.escapeArtist then
+		addSlot("Helmet", "Prefer pure Energy Shield base (Escape Artist grants +4 Evasion per ES)")
+		addSlot("Body Armour", "Prefer pure Evasion base (Escape Artist grants +1 ES per 8 Evasion)")
+	end
+	if k.arcaneArchery then addSlot("Weapon 2", "Can equip a Wand alongside a Bow (50% less wand bonuses)") end
+	if k.lordOfTheWilds then addSlot("Weapon 2", "Can equip a non-Unique Sceptre alongside a Talisman") end
+	if k.oathOfTheMaji or k.precursorsRelease then addSlot("Armour slots", "Keep empty-socket slots free of gems where the ascendancy bonus applies") end
+
+	if k.noSpirit then add(blindSpots, "Embrace the Night Nightguard pool is not included in PoB EHP or Maximum Hit yet.") end
+	if ks["Indomitable Will"] then add(blindSpots, "Indomitable Will mana-based stun/ailment threshold swap is not calculated by PoB yet.") end
+	if ks["Resonance"] then add(blindSpots, "Resonance charge rotation is not applied automatically; verify active charges in Config.") end
+	if ks["Ritual Cadence"] then add(blindSpots, "Ritual Cadence invocation trigger timing is not fully modelled in PoB.") end
+	if ks["Scarred Faith"] then add(blindSpots, "Scarred Faith's block on ES regeneration is not applied in PoB.") end
+	if not IS_POE2 and build.spec and build.spec.curAscendClassName == "Luminary" then
+		add(blindSpots, "Luminary builds deal primary damage through a hired Mercenary; check get_mercenary before judging sheet DPS.")
+	end
+
+	return {
+		deadStats = deadStats,
+		valuedStats = valuedStats,
+		slotConstraints = slotConstraints,
+		antiSynergies = identityUtil.antiSynergies(k, o),
+		blindSpots = blindSpots,
+	}
+end
+
 function identityUtil.read(k)
 	local o = build.calcsTab.mainOutput or {}
 	local life, es = tonumber(o.Life) or 0, tonumber(o.EnergyShield) or 0
@@ -14379,7 +14941,7 @@ function identityUtil.read(k)
 		or k.manaFirst >= 40 and "mana"
 		or es >= life * 0.3 and "life+es"
 		or "life"
-	local lowLife = (tonumber(o.LifeReservedPercent) or 0) >= 100 - (tonumber(o.LowLifePercentage) or 35)
+	local lowLife = k.alwaysLowLife or (tonumber(o.LifeReservedPercent) or 0) >= 100 - (tonumber(o.LowLifePercentage) or 35)
 	local layers = identityUtil.layers(o)
 	local defence = identityUtil.defence(k, o, layers)
 	local region = identityUtil.region()
@@ -14388,7 +14950,8 @@ function identityUtil.read(k)
 	if IS_POE2 and (tonumber(o.DeflectChance) or 0) >= 20 then avoidance[#avoidance + 1] = "deflect" end
 	if not IS_POE2 and (tonumber(o.SpellSuppressionChance) or 0) >= 50 then avoidance[#avoidance + 1] = "suppress" end
 	local damage = identityUtil.damage(o)
-	local stacks = identityUtil.stacking(o, damage.kind == "minion")
+	local stacks = identityUtil.stacking(o, damage.kind == "minion", k)
+	local constraints = identityUtil.constraints(k, o)
 
 	local tags = array({ "pool:" .. pool })
 	local function tag(t) tags[#tags + 1] = t end
@@ -14396,6 +14959,10 @@ function identityUtil.read(k)
 	if lowLife then tag("low-life") end
 	if k.manaFirst >= 20 then tag("mind-over-matter") end
 	if k.esToMana > 0 or k.esProtectsMana then tag("eldritch-battery") end
+	if k.noMana then tag("blood-magic") end
+	if k.noSpirit then tag("nightguard") end
+	if k.hollowPalm then tag("hollow-palm") end
+	if k.doryaniPrototype then tag("doryani") end
 	tag("defence:" .. (defence or "none"))
 	for _, a in ipairs(avoidance) do tag(a) end
 	for _, s in ipairs(stacks) do tag("stack:" .. s.stat:lower()) end
@@ -14413,9 +14980,10 @@ function identityUtil.read(k)
 		rules[#rules + 1] = "Energy shield is the main pool (more energy shield than life): judge defensive changes by energy shield before life."
 	end
 	if lowLife then
-		rules[#rules + 1] = string.format("The build runs on low life (%d%% of life reserved): \"while on Low Life\" lines apply and \"while on Full Life\" lines never do.", math.floor((tonumber(o.LifeReservedPercent) or 0) + 0.5))
+		local reason = k.alwaysLowLife and "via unique/condition" or string.format("%d%% of life reserved", math.floor((tonumber(o.LifeReservedPercent) or 0) + 0.5))
+		rules[#rules + 1] = string.format("The build runs on low life (%s): \"while on Low Life\" lines apply and \"while on Full Life\" lines never do.", reason)
 	end
-	if defence then
+	if defence and not k.escapeArtist and not k.crimsonPowerPoe2 then
 		rules[#rules + 1] = string.format("The build defends with %s: keep bases of that family when replacing a piece unless the user asks to change defences.", identityUtil.words(defence))
 	end
 
@@ -14429,11 +14997,18 @@ function identityUtil.read(k)
 		armourReduction = layers.armour,
 		region = opt(region),
 		avoidance = avoidance,
-		stacks = array(stacks),
+		stacks = stacks,
 		damage = damage,
 		tags = tags,
 		rules = rules,
+		constraints = constraints,
 	}
+end
+
+function gearUtil.weakMaxHit(x)
+	local s = tonumber(x and x.SecondMinimalMaximumHitTaken) or 0
+	if s > 0 then return s end
+	return tonumber(x and x.PhysicalMaximumHitTaken) or 0
 end
 
 -- Log-ratio gains against the starting build, minus the cost of breaking a
@@ -14447,11 +15022,24 @@ function gearUtil.optScore(o, base, w, cfg)
 		return math.log((math.max(0, a or 0) + 1) / (math.max(0, b or 0) + 1))
 	end
 	local keys = cfg.keys or {}
+	local ks = keys.keySet or {}
 	local function pool(x)
 		local es = (keys.esProtectsMana and (keys.manaFirst or 0) == 0) and 0 or (x.EnergyShield or 0)
 		return (x.Life or 0) + es + (keys.manaPool and (x.Mana or 0) or 0)
 	end
-	local s = w.dps * lr(gearUtil.optDpsValue(o, cfg.dpsStat), gearUtil.optDpsValue(base, cfg.dpsStat)) + w.life * lr(pool(o), pool(base)) + w.ehp * lr(o.TotalEHP, base.TotalEHP)
+	local s = w.dps * lr(gearUtil.optDpsValue(o, cfg.dpsStat), gearUtil.optDpsValue(base, cfg.dpsStat))
+		+ w.life * lr(pool(o), pool(base))
+		+ w.ehp * lr(o.TotalEHP, base.TotalEHP)
+	local baseWeak, curWeak = gearUtil.weakMaxHit(base), gearUtil.weakMaxHit(o)
+	if baseWeak > 0 and curWeak > 0 then
+		s = s + 0.35 * w.ehp * lr(curWeak, baseWeak)
+	end
+	for _, st in ipairs(cfg.identity and cfg.identity.stacks or {}) do
+		local bVal, cVal = tonumber(base[st.stat]) or 0, tonumber(o[st.stat]) or 0
+		if bVal > 0 then
+			s = s + 0.15 * w.dps * lr(cVal, bVal)
+		end
+	end
 	if (base.TotalEHP or 0) > 0 then
 		local maxDrop = cfg.maxEhpDrop
 		if maxDrop == nil and w.ehp >= w.dps then maxDrop = 5 end
@@ -14460,6 +15048,25 @@ function gearUtil.optScore(o, base, w, cfg)
 			local kept = (o.TotalEHP or 0) / base.TotalEHP
 			if kept < floor then s = s - (floor - kept) * 50 end
 		end
+	end
+	if keys.chaosImmune and (base.EnergyShield or 0) > 0 and w.ehp >= w.dps then
+		local keptEs = (o.EnergyShield or 0) / base.EnergyShield
+		if keptEs < 0.9 then s = s - (0.9 - keptEs) * 20 end
+	end
+	if ks["Precise Technique"] and not keys.chaosImmune then
+		if (base.Accuracy or 0) > (base.Life or 0) and (o.Accuracy or 0) <= (o.Life or 0) then
+			s = s - 5.0
+		end
+	end
+	if ks["Ghost Dance"] and (o.EnergyShield or 0) > (o.Evasion or 0) and (o.EnergyShield or 0) > 100 then
+		s = s - 0.25 * lr(o.EnergyShield, math.max(1, o.Evasion or 1))
+	end
+	if (ks["Divine Shield"] or ks["Scarred Faith"]) and (o.EnergyShield or 0) > (o.Armour or 0) and (o.EnergyShield or 0) > 100 then
+		s = s - 0.25 * lr(o.EnergyShield, math.max(1, o.Armour or 1))
+	end
+	if keys.doryaniPrototype then
+		local deltaLit = (o.LightningResist or 0) - (base.LightningResist or 0)
+		if deltaLit > 0 then s = s - deltaLit * 0.04 end
 	end
 	for _, elem in ipairs({ "Fire", "Cold", "Lightning" }) do
 		local ri = keys.resists and keys.resists[elem]
@@ -14476,7 +15083,7 @@ function gearUtil.optScore(o, base, w, cfg)
 		local chaosTarget = eleToChaos and math.max(cfg.chaos, math.min(75, chaosInfo and chaosInfo.max or 75)) or cfg.chaos
 		if chaos < chaosTarget then s = s - (chaosTarget - chaos) * (eleToChaos and 0.02 or 0.01) end
 	end
-	if cfg.keepAttributes ~= false then
+	if cfg.keepAttributes ~= false and not keys.ignoreAttrReq then
 		local attrs = keys.omniReq and { "Omni", "Str", "Dex", "Int" } or { "Str", "Dex", "Int" }
 		for _, a in ipairs(attrs) do
 			local have, need = o[a] or 0, o["Req" .. a] or 0
@@ -14487,7 +15094,7 @@ function gearUtil.optScore(o, base, w, cfg)
 		local ms = o.MovementSpeedMod or 1
 		if ms < cfg.moveSpeed then s = s - (cfg.moveSpeed - ms) * 2 end
 	end
-	if IS_POE2 and cfg.keepSpirit then
+	if IS_POE2 and cfg.keepSpirit and not keys.noSpirit then
 		local unres = o.SpiritUnreserved or 0
 		if unres < 0 then s = s + unres * 0.08 end
 		local baseSp, curSp = base.Spirit or 0, o.Spirit or 0
@@ -14559,15 +15166,65 @@ function gearUtil.bestArmourBase(listName, level)
 	return best
 end
 
-function gearUtil.bestWeaponBase(typeName, level)
+gearUtil.IDENTITY_PROFILE_MAP = {
+	armour = "Armour",
+	evasion = "Evasion",
+	es = "Energy Shield",
+	["armour/evasion"] = "Armour/Evasion",
+	["armour/es"] = "Armour/Energy Shield",
+	["evasion/es"] = "Evasion/Energy Shield",
+}
+
+function gearUtil.identityDefenceProfile(id, keys, slotName, o)
+	if keys then
+		if keys.escapeArtist then
+			if slotName == "Helmet" then return "Energy Shield" end
+			if slotName == "Body Armour" then return "Evasion" end
+		end
+		if keys.crimsonPowerPoe2 and slotName == "Body Armour" then return "Energy Shield" end
+		if keys.cannotGainSpiritFromEquipment and slotName == "Body Armour" then return "Evasion/Energy Shield" end
+		if keys.hollowPalm then return "Evasion/Energy Shield" end
+	end
+	if id then
+		if id.defence and id.defence ~= null and gearUtil.IDENTITY_PROFILE_MAP[id.defence] then
+			return gearUtil.IDENTITY_PROFILE_MAP[id.defence]
+		end
+		if id.pool == "es" then return "Energy Shield" end
+		if id.region and id.region ~= null and gearUtil.IDENTITY_PROFILE_MAP[id.region] then
+			return gearUtil.IDENTITY_PROFILE_MAP[id.region]
+		end
+	end
+	return gearUtil.defenceProfile(o)
+end
+
+gearUtil.CASTER_WEAPON_TYPES = {
+	Wand = true,
+	Staff = true,
+	Sceptre = true,
+	Focus = true,
+	["Rune Dagger"] = true,
+}
+
+function gearUtil.bestWeaponBase(typeName, level, dmgKind, isCrit)
 	local best, bestVal
+	local caster = dmgKind == "spell" or dmgKind == "minion" or gearUtil.CASTER_WEAPON_TYPES[typeName] == true
 	for _, e in ipairs(data.itemBaseLists[typeName] or {}) do
 		local b = e.base
 		local req = (gearUtil.campaignBase(e, level) and b.req and b.req.level) or 999
-		local w = b.weapon
-		if w and req <= level then
-			local val = ((w.PhysicalMin or 0) + (w.PhysicalMax or 0)) / 2 * (w.AttackRateBase or 1)
-			if not best or val > bestVal then best, bestVal = e, val end
+		if req <= level then
+			local w = b.weapon
+			local val
+			if caster then
+				local imp = (b.implicit or ""):lower()
+				local bonus = (dmgKind == "minion" and (imp:find("minion", 1, true) or imp:find("spirit", 1, true))) and 20
+					or (dmgKind == "spell" and (imp:find("spell", 1, true) or imp:find("cast", 1, true) or imp:find("critical", 1, true) or imp:find("elemental", 1, true))) and 10
+					or 0
+				val = req * 10 + bonus
+			elseif w then
+				local dps = ((w.PhysicalMin or 0) + (w.PhysicalMax or 0)) / 2 * (w.AttackRateBase or 1)
+				val = isCrit and (dps * (1 + (w.CritChanceBase or 5) / 25)) or dps
+			end
+			if val and (not best or val > bestVal) then best, bestVal = e, val end
 		end
 	end
 	return best
@@ -14617,29 +15274,46 @@ function gearUtil.hasGiantsBlood()
 end
 
 -- Returns entry, itemType, reason; or nil, reason when the slot should stay empty.
-function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride)
-	local profile = (defenceOverride and defenceOverride ~= "auto" and defenceOverride ~= "any") and defenceOverride or gearUtil.defenceProfile(o)
+function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride, cfg)
+	local keys = cfg and cfg.keys or nil
+	local id = cfg and cfg.identity or nil
+	local dmg = id and id.damage or nil
+	local dmgKind = dmg and dmg.kind or nil
+	local isCrit = dmg and dmg.crit == true
+	local profile = (defenceOverride and defenceOverride ~= "auto" and defenceOverride ~= "any") and defenceOverride or gearUtil.identityDefenceProfile(id, keys, slotName, o)
 	local family = ({ Helmet = "Helmet", ["Body Armour"] = "Body Armour", Gloves = "Gloves", Boots = "Boots" })[slotName]
 	if family then
+		if slotName == "Body Armour" and keys and keys.smithMasterwork then
+			return nil, "kept Normal for Smith's Masterwork"
+		end
 		local listName = family .. ": " .. profile
 		local e = gearUtil.bestArmourBase(listName, level) or gearUtil.bestArmourBase(family .. ": Armour", level)
 		if not e then return nil, "no " .. listName .. " base at level " .. level end
 		return e, listName, string.format("best %s at level %d", listName, level)
 	end
 	if slotName == "Weapon 1" then
+		if keys and keys.hollowPalm then return nil, "kept empty for Hollow Palm Technique" end
 		local allowed = gearUtil.mainSkillWeaponTypes()
+		local fallback = gearUtil.DEFAULT_WEAPON_TYPES
+		if not allowed then
+			if dmgKind == "minion" then
+				fallback = IS_POE2 and { "Sceptre", "Wand" } or { "Wand", "Sceptre" }
+			elseif dmgKind == "spell" then
+				fallback = IS_POE2 and { "Wand", "Staff" } or { "Wand", "Rune Dagger", "Sceptre", "Staff" }
+			end
+		end
 		local twoHanded = {}
 		local oneHanded = {}
-		for _, t in ipairs(allowed or gearUtil.DEFAULT_WEAPON_TYPES) do
+		for _, t in ipairs(allowed or fallback) do
 			local info = data.weaponTypeInfo[t]
 			if info then
 				if info.oneHand then oneHanded[#oneHanded + 1] = t else twoHanded[#twoHanded + 1] = t end
 			end
 		end
 		local wantShield = gearUtil.buildWantsShield()
+		local preferOneHand = (wantShield and not gearUtil.hasGiantsBlood()) or dmgKind == "spell" or dmgKind == "minion"
 		local order = {}
-		-- A shield user without Giant's Blood needs a free hand.
-		if wantShield and not gearUtil.hasGiantsBlood() then
+		if preferOneHand then
 			for _, t in ipairs(oneHanded) do order[#order + 1] = t end
 			for _, t in ipairs(twoHanded) do order[#order + 1] = t end
 		else
@@ -14647,16 +15321,35 @@ function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride)
 			for _, t in ipairs(oneHanded) do order[#order + 1] = t end
 		end
 		for _, t in ipairs(order) do
-			local e = gearUtil.bestWeaponBase(t, level)
-			if e then return e, t, string.format("%s for %s at level %d", t, allowed and "the main skill" or "the class", level) end
+			local e = gearUtil.bestWeaponBase(t, level, dmgKind, isCrit)
+			if e then return e, t, string.format("%s for %s at level %d", t, allowed and "the main skill" or (dmgKind or "the class"), level) end
 		end
 		return nil, "no weapon base for the main skill at level " .. level
 	end
 	if slotName == "Weapon 2" then
+		if keys and keys.hollowPalm then return nil, "kept empty for Hollow Palm Technique" end
 		local w1 = build.itemsTab.slots["Weapon 1"]
 		local w1Item = w1 and w1.selItemId and w1.selItemId ~= 0 and build.itemsTab.items[w1.selItemId] or nil
-		local w1TwoHanded = w1Item and w1Item.base and w1Item.base.type and not (data.weaponTypeInfo[w1Item.base.type] or {}).oneHand
+		local w1Type = w1Item and w1Item.base and w1Item.base.type or nil
+		if w1Type == "Bow" then
+			if keys and keys.arcaneArchery then
+				local e = gearUtil.bestWeaponBase("Wand", level, dmgKind, isCrit)
+				if e then return e, "Wand", string.format("Wand for Arcane Archery at level %d", level) end
+			end
+			local e = gearUtil.bestWeaponBase("Quiver", level, dmgKind, isCrit)
+			if e then return e, "Quiver", string.format("Quiver for Bow at level %d", level) end
+			return nil, "no Quiver base at level " .. level
+		end
+		if w1Type == "Talisman" and keys and keys.lordOfTheWilds then
+			local e = gearUtil.bestWeaponBase("Sceptre", level, "minion", false)
+			if e then return e, "Sceptre", string.format("Sceptre for Lord of the Wilds at level %d", level) end
+		end
+		local w1TwoHanded = w1Type and not (data.weaponTypeInfo[w1Type] or {}).oneHand
 		if w1TwoHanded and not gearUtil.hasGiantsBlood() then return nil, "two-handed weapon in Weapon 1" end
+		if IS_POE2 and dmgKind == "spell" and not gearUtil.buildWantsShield() and w1Item and not w1TwoHanded then
+			local e = gearUtil.bestArmourBase("Focus", level)
+			if e then return e, "Focus", string.format("Focus for spell caster at level %d", level) end
+		end
 		if not (gearUtil.buildWantsShield() or gearUtil.hasGiantsBlood() or (w1Item and not w1TwoHanded)) then return nil, "no skill needs a shield" end
 		local listName = "Shield: " .. profile
 		local e = gearUtil.bestArmourBase(listName, level) or gearUtil.bestArmourBase("Shield: Armour", level)
@@ -14681,6 +15374,13 @@ end
 function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local slot = build.itemsTab.slots[slotName]
 	if not slot or slot.inactive then return nil, "no such slot" end
+	local keys = cfg.keys or {}
+	if keys.hollowPalm and (slotName == "Weapon 1" or slotName == "Weapon 2") then
+		return nil, "kept empty for Hollow Palm Technique"
+	end
+	if keys.smithMasterwork and slotName == "Body Armour" then
+		return nil, "kept Normal for Smith's Masterwork"
+	end
 	local current = slot.selItemId and slot.selItemId ~= 0 and build.itemsTab.items[slot.selItemId] or nil
 	local entry, itemType, baseReason
 	local wanted = cfg.bases and cfg.bases[slotName]
@@ -14693,7 +15393,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		local ok, e, t = pcall(itemUtil.findBase, current.base.type, current.baseName)
 		if not ok then
 			if cfg.replaceUniques then
-				local pe, pt, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile)
+				local pe, pt, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile, cfg)
 				if not pe then return nil, pt end
 				entry, itemType, baseReason = pe, pt, why
 			else
@@ -14703,7 +15403,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 			entry, itemType = e, t
 		end
 	else
-		local e, t, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile)
+		local e, t, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile, cfg)
 		if not e then return nil, t end
 		entry, itemType, baseReason = e, t, why
 	end
@@ -14751,22 +15451,43 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		prefixes = itemUtil.affixPool(item, itemLevel, "Prefix", nil),
 		suffixes = itemUtil.affixPool(item, itemLevel, "Suffix", nil),
 	}
-	local keys = cfg.keys or {}
-	local profile = (cfg.defenceProfile and cfg.defenceProfile ~= "auto") and cfg.defenceProfile or gearUtil.defenceProfile(base)
+	local profile = (cfg.defenceProfile and cfg.defenceProfile ~= "auto") and cfg.defenceProfile or gearUtil.identityDefenceProfile(cfg.identity, keys, slotName, base)
 	if (keys.evasionToArmour or 0) > 0 and (profile == "Armour" or profile == "Evasion") then profile = "Armour/Evasion" end
 	local unwanted = {}
-	if profile ~= "any" and not profile:find("/", 1, true) then
-		if profile ~= "Evasion" then unwanted[#unwanted + 1] = "evasion" end
-		if profile ~= "Energy Shield" then unwanted[#unwanted + 1] = "energyshield" end
-		if profile ~= "Armour" then unwanted[#unwanted + 1] = "armour" end
+	if profile ~= "any" then
+		local wantArmour = profile:find("Armour", 1, true) ~= nil
+		local wantEv = profile:find("Evasion", 1, true) ~= nil
+		local wantEs = profile:find("Energy Shield", 1, true) ~= nil
+		if not wantEv then unwanted[#unwanted + 1] = "evasion" end
+		if not wantEs then unwanted[#unwanted + 1] = "energyshield" end
+		if not wantArmour then unwanted[#unwanted + 1] = "armour" end
 	end
-	if (base.Mana or 0) <= 0 then unwanted[#unwanted + 1] = "mana" end
-	local function lifeOnly(g)
-		if not keys.chaosImmune or not g:find("life", 1, true) then return false end
-		for _, other in ipairs({ "minion", "allies", "nolife", "beforelife", "energyshield", "armour", "evasion", "mana", "spirit" }) do
-			if g:find(other, 1, true) then return false end
+	if (base.Mana or 0) <= 0 or keys.noMana then unwanted[#unwanted + 1] = "mana" end
+	if keys.noEs then unwanted[#unwanted + 1] = "energyshield" end
+	if keys.cannotEvade and (keys.evasionToArmour or 0) == 0 then unwanted[#unwanted + 1] = "evasion" end
+	local function deadByConstraint(g, lbl)
+		if keys.chaosImmune then
+			if g:find("chaosresistance", 1, true) and not g:find("all", 1, true) then return true end
+			if IS_POE2 and g:find("bleed", 1, true) and lbl:find("avoid", 1, true) then return true end
+			if (keys.lifeToEs or 0) <= 0 and g:find("life", 1, true) then
+				local keepLife = (keys.zealotsOath and (g:find("regen", 1, true) or lbl:find("regenerate", 1, true)))
+					or (keys.lifeLeechToEs and g:find("leech", 1, true))
+				if not keepLife then
+					local mixed = false
+					for _, other in ipairs({ "minion", "allies", "nolife", "beforelife", "energyshield", "armour", "evasion", "mana", "spirit" }) do
+						if g:find(other, 1, true) then mixed = true; break end
+					end
+					if not mixed then return true end
+				end
+			end
 		end
-		return true
+		if keys.noEsRecharge and (g:find("energyshieldrecharge", 1, true) or g:find("energyshielddelay", 1, true)) then return true end
+		if keys.noLifeRecoveryOutsideLeech and (g:find("liferegen", 1, true) or g:find("liferecoup", 1, true)) then return true end
+		if keys.neverCrit and (g:find("critical", 1, true) or lbl:find("critical", 1, true)) then return true end
+		if keys.noExtraCritDamage and keys.keySet and keys.keySet["Elemental Overload"] and (g:find("criticalstrikemultiplier", 1, true) or g:find("criticaldamage", 1, true)) then return true end
+		if (keys.noSpirit or keys.cannotGainSpiritFromEquipment) and g:find("spirit", 1, true) then return true end
+		if keys.doryaniPrototype and g:find("lightningresistance", 1, true) and not g:find("all", 1, true) then return true end
+		return false
 	end
 	local blockMods = cfg.blockMods or {}
 	local requireMods = cfg.requireMods or {}
@@ -14775,7 +15496,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		for _, fam in ipairs(pools[t]) do
 			local g = (fam.group or ""):lower():gsub("physicaldamagereductionrating", "armour")
 			local lbl = (fam.label or ""):lower()
-			local drop = lifeOnly(g) or (item.affixes[fam.modId].affix or ""):find("^Elevated") ~= nil
+			local drop = deadByConstraint(g, lbl) or (item.affixes[fam.modId].affix or ""):find("^Elevated") ~= nil
 			for _, u in ipairs(unwanted) do
 				if g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
 			end
@@ -14966,6 +15687,7 @@ function gearUtil.runGearOpt(p)
 	if type(p.weights) == "table" then
 		w = { dps = tonumber(p.weights.dps) or w.dps, life = tonumber(p.weights.life) or w.life, ehp = tonumber(p.weights.ehp) or w.ehp }
 	end
+	local optKeys = keystone.profile()
 	local cfg = {
 		dpsStat = type(p.dpsStat) == "string" and p.dpsStat or "CombinedDPS",
 		resist = p.resist ~= nil and (tonumber(p.resist) or 75) or 75,
@@ -14980,7 +15702,8 @@ function gearUtil.runGearOpt(p)
 		blockMods = gearUtil.normKeywords(p.blockMods),
 		requireMods = gearUtil.normKeywords(p.requireMods),
 		bases = type(p.bases) == "table" and p.bases or nil,
-		keys = keystone.profile(),
+		keys = optKeys,
+		identity = identityUtil.read(optKeys),
 	}
 	-- Mods need an item level the character could have found; past 82 (PoE1: 86) nothing
 	-- new rolls.
@@ -14995,13 +15718,14 @@ function gearUtil.runGearOpt(p)
 			if ok and name then slots[#slots + 1] = name else unknownSlots[#unknownSlots + 1] = tostring(s) end
 		end
 	else
-		-- Every slot the optimiser knows, filled or empty; Weapon 2 only when
-		-- the build has a use for a shield.
+		local dmgKind = cfg.identity and cfg.identity.damage and cfg.identity.damage.kind
+		local w2Wanted = gearUtil.buildWantsShield() or gearUtil.hasGiantsBlood() or optKeys.arcaneArchery or optKeys.lordOfTheWilds or (IS_POE2 and dmgKind == "spell")
 		for _, s in ipairs(gearUtil.OPT_SLOTS) do
 			local slot = build.itemsTab.slots[s]
 			if slot and not slot.inactive then
 				local filled = slot.selItemId and slot.selItemId ~= 0
-				if filled or s ~= "Weapon 2" or gearUtil.buildWantsShield() or gearUtil.hasGiantsBlood() then slots[#slots + 1] = s end
+				local blocked = (optKeys.hollowPalm and (s == "Weapon 1" or s == "Weapon 2")) or (optKeys.smithMasterwork and s == "Body Armour")
+				if not blocked and (filled or s ~= "Weapon 2" or w2Wanted) then slots[#slots + 1] = s end
 			end
 		end
 	end
@@ -15264,14 +15988,62 @@ function gemUtil.isConversionSupport(gemData)
 	return false
 end
 
-function gemUtil.optSupportsFor(activeSkill, cfg)
+gemUtil.UTILITY_SUPPORT_PATTERNS = {
+	{ role = "trigger", reason = "enables triggers, totems, traps, mines, brands, curses, or reservations", patterns = {
+		"cast on", "cast when", "cast while", "automation", "autoexertion", "blasphemy", "cursed ground",
+		"mark on hit", "hextouch", "spell cascade", "unleash", "generosity", "arrogance", "blessing",
+		"manaforged", "impending doom", "battlemage's cry",
+	} },
+	{ role = "coverage", reason = "provides clear coverage (projectiles, chain, fork, pierce, area, or proliferation) not captured by single-target DPS", patterns = {
+		"chain", "fork", "pierce", "ricochet", "melee splash", "ancestral call", "multiple projectiles",
+		"multishot", "scattershot", "returning projectiles", "magnified area", "magnified effect",
+		"increased area", "proliferation", "wildfire", "bursting plague", "astral projection", "volley", "bifurcate",
+	} },
+	{ role = "sustain", reason = "provides resource or recovery sustain (cost reduction, leech, or regeneration)", patterns = {
+		"lifetap", "inspiration", "efficiency", "mana leech", "life leech", "blood magic", "cannibalism",
+		"soul thief", "font of mana", "font of blood", "font of rage", "life gain on hit", "mana gain on hit",
+		"clarity", "vitality",
+	} },
+	{ role = "defence", reason = "provides defensive or crowd-control utility (fortify, blind, maim, minion survival, or culling)", patterns = {
+		"fortify", "blind", "maim", "hinder", "meat shield", "last gasp", "loyalty", "minion life",
+		"elemental army", "knockback", "culling strike", "^stun", "on melee stun", "^pin",
+	} },
+	{ role = "uptime", reason = "provides buff duration, cooldown recovery, charge generation, or rarity utility", patterns = {
+		"duration", "persistence", "second wind", "cooldown", "ingenuity", "feeding frenzy",
+		"power charge on critical", "profusion", "arcane surge", "item rarity", "item quantity",
+	} },
+}
+
+function gemUtil.utilitySupportRole(gemData)
+	if not gemData then return nil, nil end
+	if gemUtil.isConversionSupport(gemData) then
+		return "trigger", "changes how the skill is delivered (trigger, totem, trap, mine, brand, or aura)"
+	end
+	local name = tostring(gemData.name or (gemData.grantedEffect and gemData.grantedEffect.name) or ""):lower()
+	if name == "" then return nil, nil end
+	for _, group in ipairs(gemUtil.UTILITY_SUPPORT_PATTERNS) do
+		for _, pat in ipairs(group.patterns) do
+			if name:find(pat) then return group.role, group.reason end
+		end
+	end
+	return nil, nil
+end
+
+function gemUtil.isDeadCandidateSupport(gemData, keys)
+	if not (gemData and keys) then return false end
+	local name = tostring(gemData.name or (gemData.grantedEffect and gemData.grantedEffect.name) or ""):lower()
+	if keys.neverCrit and name:find("critical") then return true end
+	return false
+end
+
+function gemUtil.optSupportsFor(activeSkill, cfg, keys)
 	local level = build.characterLevel or 100
 	local out = {}
 	for gemId, gemData in pairs(data.gems) do
 		local ge = gemData.grantedEffect
 		if ge and ge.support and not ge.hidden then
 			local legacyBlocked = ge.legacy and not cfg.includeLegacy
-			if not legacyBlocked then
+			if not legacyBlocked and not gemUtil.isDeadCandidateSupport(gemData, keys) then
 				local special = gemUtil.isSpecialSupport(gemData)
 				local typeOk = cfg.supportTypes == "ALL"
 					or (cfg.supportTypes == "NORMAL" and not special)
@@ -15412,9 +16184,11 @@ function gemUtil.runSkillOpt(p)
 		keepSustainable = p.keepSustainable ~= false,
 		maxCostIncreasePct = p.maxCostIncreasePct ~= nil and tonumber(p.maxCostIncreasePct) or nil,
 		minGainPct = p.minGainPct ~= nil and (tonumber(p.minGainPct) or 0) or 1,
+		preserveUtility = p.preserveUtility == true,
 		passes = math.max(1, math.min(2, tonumber(p.passes) or 2)),
 		topK = math.max(1, math.min(8, tonumber(p.topK) or 5)),
 	}
+	local optKeys = keystone.profile()
 	local locked = {}
 	if type(p.locked) == "table" then
 		for k, v in pairs(p.locked) do
@@ -15449,7 +16223,7 @@ function gemUtil.runSkillOpt(p)
 			end
 		end
 	end
-	local groupReports, allSwaps, skipped = array({}), array({}), array({})
+	local groupReports, allSwaps, allPreserved, skipped = array({}), array({}), array({}), array({})
 	local totalEvals = 0
 	local totalSlots = 0
 	local swappableByGroup = {}
@@ -15486,20 +16260,42 @@ function gemUtil.runSkillOpt(p)
 					refresh()
 				end
 				local beforeHead = gemUtil.skillOptHeadline(build.calcsTab.mainOutput or {}, cfg.metric)
-				local candidates = gemUtil.optSupportsFor(activeSkill, cfg)
+				local candidates = gemUtil.optSupportsFor(activeSkill, cfg, optKeys)
 				local slotMeta = {}
+				local evalSlots = {}
+				local groupPreserved = array({})
 				for _, gi in ipairs(slots) do
 					local origGem = origSnapshots[groupIndex][gi]
+					local unsup = gemUtil.unsupported(group, group.gemList[gi])
+					local role, roleReason = gemUtil.utilitySupportRole(origGem.gemData)
 					slotMeta[gi] = {
-						unsupported = gemUtil.unsupported(group, group.gemList[gi]),
+						unsupported = unsup,
+						role = unsup == nil and role or nil,
+						roleReason = unsup == nil and roleReason or nil,
 						origGem = origGem,
 						top = nil,
 					}
+					if cfg.preserveUtility and slotMeta[gi].role then
+						local entry = {
+							id = groupIndex .. ":" .. gi,
+							groupIndex = groupIndex,
+							groupLabel = activeName,
+							gemIndex = gi,
+							gemId = opt(origGem.gemData and origGem.gemData.id or origGem.gemId),
+							name = (origGem.gemData and origGem.gemData.name) or origGem.nameSpec or "?",
+							role = slotMeta[gi].role,
+							reason = slotMeta[gi].roleReason,
+						}
+						groupPreserved[#groupPreserved + 1] = entry
+						allPreserved[#allPreserved + 1] = entry
+					else
+						evalSlots[#evalSlots + 1] = gi
+					end
 				end
 				local evals = 0
 				for pass = 1, cfg.passes do
 					local passChanged = false
-					for _, gi in ipairs(slots) do
+					for _, gi in ipairs(evalSlots) do
 						local curGem = group.gemList[gi]
 						local curId = curGem.gemData and curGem.gemData.id or nil
 						local curIsLineage = IS_POE2 and curGem.gemData and curGem.gemData.grantedEffect and curGem.gemData.grantedEffect.isLineage == true
@@ -15610,7 +16406,7 @@ function gemUtil.runSkillOpt(p)
 				end
 				local afterHead = gemUtil.skillOptHeadline(build.calcsTab.mainOutput or {}, cfg.metric)
 				local groupSwaps = array({})
-				for _, gi in ipairs(slots) do
+				for _, gi in ipairs(evalSlots) do
 					local origGem = slotMeta[gi].origGem
 					local finalGem = group.gemList[gi]
 					local origId = origGem.gemData and origGem.gemData.id or origGem.gemId
@@ -15636,18 +16432,23 @@ function gemUtil.runSkillOpt(p)
 								spiritReservedDelta = c.spiritReservedDelta,
 							}
 						end
+						local fromName = (origGem.gemData and origGem.gemData.name) or origGem.nameSpec or "?"
+						local uRole = slotMeta[gi].role
+						local uWarn = uRole and string.format("Replaces %s support (%s): %s. Verify clear, uptime, or feel before applying.", uRole, fromName, slotMeta[gi].roleReason) or nil
 						local swap = {
 							id = groupIndex .. ":" .. gi,
 							groupIndex = groupIndex,
 							groupLabel = activeName,
 							gemIndex = gi,
 							fromGemId = opt(origId),
-							fromName = (origGem.gemData and origGem.gemData.name) or origGem.nameSpec or "?",
+							fromName = fromName,
 							fromLevel = origGem.level or 1,
 							fromQuality = origGem.quality or 0,
 							fromTags = opt(origGem.gemData and origGem.gemData.tagString),
 							fromDescription = gemUtil.shortDesc(origGem.gemData),
 							fromUnsupported = opt(slotMeta[gi].unsupported),
+							fromRole = opt(uRole),
+							utilityWarning = opt(uWarn),
 							to = cleanTop[1],
 							alternatives = cleanTop,
 						}
@@ -15665,6 +16466,7 @@ function gemUtil.runSkillOpt(p)
 					metricPct = math.floor(pctTotal * 100 + 0.5) / 100,
 					evaluations = evals,
 					swaps = groupSwaps,
+					preserved = groupPreserved,
 				}
 			end
 		end
@@ -15679,6 +16481,7 @@ function gemUtil.runSkillOpt(p)
 		gemLevelMode = cfg.gemLevelMode,
 		groups = groupReports,
 		swaps = allSwaps,
+		preserved = allPreserved,
 		skipped = skipped,
 		evaluations = totalEvals,
 	}
@@ -16009,11 +16812,12 @@ M.jewel_plan = function(p)
 	local range = tonumber(p.range)
 	if range == nil then range = main.defaultItemAffixQuality or 0.5 end
 	range = math.max(0, math.min(1, range))
+	local jewelKeys = keystone.profile()
 	local run = {
 		started = GetTime(),
 		preset = p.preset or "balanced",
 		w = gearUtil.OPT_PRESETS[p.preset or "balanced"] or gearUtil.OPT_PRESETS.balanced,
-		cfg = { resist = tonumber(p.resist) or 75, chaos = tonumber(p.chaos) or 0, moveSpeed = 1.0, keys = keystone.profile() },
+		cfg = { resist = tonumber(p.resist) or 75, chaos = tonumber(p.chaos) or 0, moveSpeed = 1.0, keys = jewelKeys, identity = identityUtil.read(jewelKeys) },
 		range = range,
 		limit = tonumber(p.limit) or 20,
 		notScored = array({}),
@@ -16059,7 +16863,7 @@ M.jewel_plan = function(p)
 	local keys = run.cfg.keys
 	if (mainOut.Mana or 0) <= 0 then ctx.deadPools[#ctx.deadPools + 1] = "mana" end
 	if (mainOut.EnergyShield or 0) <= 0 and keys.esToMana == 0 then ctx.deadPools[#ctx.deadPools + 1] = "energy shield" end
-	if keys.chaosImmune then ctx.deadPools[#ctx.deadPools + 1] = "life" end
+	if keys.chaosImmune and not keys.ciKeepsLife then ctx.deadPools[#ctx.deadPools + 1] = "life" end
 	if #ctx.deadPools > 0 then ctx.notables = jewelUtil.notableStatText() end
 	run.ctx = ctx
 	local jobs = array({})
@@ -16509,7 +17313,8 @@ M.suggest_cluster_jewels = function(p)
 	local started = GetTime()
 	local spec = build.spec
 	local w = gearUtil.OPT_PRESETS[p.preset or "balanced"] or gearUtil.OPT_PRESETS.balanced
-	local cfg = { resist = tonumber(p.resist) or 75, chaos = tonumber(p.chaos) or 0, moveSpeed = 1.0, keys = keystone.profile() }
+	local clusterKeys = keystone.profile()
+	local cfg = { resist = tonumber(p.resist) or 75, chaos = tonumber(p.chaos) or 0, moveSpeed = 1.0, keys = clusterKeys, identity = identityUtil.read(clusterKeys) }
 	local limit = math.max(1, tonumber(p.limit) or 8)
 	local sockets = M._cluster.sockets(spec)
 	if #sockets == 0 then
@@ -17214,8 +18019,10 @@ M.sanity_check = function()
 			itemSkill = itemSkill or k.grantedBy ~= null
 		end
 	end
+	local isSupportOrMerc = not IS_POE2 and ((s.ascendancyName == "Luminary") or ((s.manaReservedPercent or 0) >= 85 and (s.totalDPS or 0) < 50000 and (s.minionDPS == null or (s.minionDPS or 0) < 50000)))
+	local mainIsTravel = s.mainSkill ~= null and (TELEPORT_TRAVEL_SKILLS[tostring(s.mainSkill)] or ATTACK_TRAVEL_SKILLS[tostring(s.mainSkill)])
 	-- A PoE1 link that holds several skills (Bane and its curses) or an item's skill says nothing about supports.
-	if not IS_POE2 and s.mainSkill ~= null and mainDealsDamage and linkSkills == 1 and not itemSkill and s.characterLevel >= 68 then
+	if not IS_POE2 and s.mainSkill ~= null and mainDealsDamage and linkSkills == 1 and not itemSkill and s.characterLevel >= 68 and not (isSupportOrMerc and mainIsTravel) then
 		local maxLinks = maxEquippableLinkSockets(keys)
 		local target = math.min(s.characterLevel >= 85 and 5 or 4, maxLinks - 1)
 		if mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
@@ -17294,17 +18101,20 @@ M.sanity_check = function()
 	end
 
 	if IS_POE2 then
-		if s.spiritUnreserved < 0 then
+		if s.spiritUnreserved < 0 and not keys.noSpirit then
+			local missingQuestSpirit = s.characterLevel >= 35 and s.spirit < 30 and not keys.cannotGainSpiritFromEquipment
 			add("spirit.over", "high", "spirit",
 				string.format("spirit is over-reserved by %d (%d reserved of %d)", -s.spiritUnreserved, s.spiritReserved, s.spirit),
-				"Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
-		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond then
+				missingQuestSpirit
+					and "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). Verify quest rewards in Config, or trim reservations / add Spirit on sceptre, amulet or body armour."
+					or "Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
+		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond and not keys.noSpirit then
 			-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.
 			add("spirit.unused", s.spiritReserved == 0 and "medium" or "low", "spirit",
 				string.format("%d of %d spirit unreserved", s.spiritUnreserved, s.spirit),
 				"Spirit is only useful when spent. A herald reserves 30; meta gems reserve more.")
 		end
-		if s.characterLevel >= 15 and s.charmLimit > 0 and s.emptyCharms > 0 and not keys.emptyCharmScaling then
+		if s.characterLevel >= 15 and s.charmLimit > 0 and s.emptyCharms > 0 and not keys.emptyCharmScaling and not keys.charmLimitOverrideZero then
 			add("charms.empty", "medium", "charms", string.format("%d of %d charm slots empty", s.emptyCharms, s.charmLimit),
 				"Charms trigger automatically and are the cheapest answer to a specific ailment. Unique charms add a large rider on top.")
 		end
@@ -17314,6 +18124,10 @@ M.sanity_check = function()
 				or "The extra charms do nothing. Charm slots are a belt property; a Heavy Belt base can carry up to 3."
 			add("charms.over", "low", "charms", string.format("%d charms equipped but the character allows %d charm slot(s)", s.charmsEquipped, s.charmLimit), fix)
 		end
+	end
+
+	for _, anti in ipairs(identityUtil.antiSynergies(keys, o)) do
+		add(anti.id, anti.severity, "interactions", anti.message, anti.fix)
 	end
 
 	local lifePool = keys.chaosImmune and 0 or s.life
