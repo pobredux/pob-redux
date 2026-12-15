@@ -3111,5 +3111,7 @@
   "engine_anti_fix_jewels": "Bu Mücevher yuvalarını geri alın veya içlerindeki Mücevherleri Küme Mücevherleriyle değiştirin.",
   "engine_anti_fix_quest_spirit": "İçe aktarılan build dosyalarında hikâye görevlerinden gelen Ruh bazen eksik olur (1. Bölümden sonra 30, 3. Bölümden sonra 60, 5. Bölümden sonra 100). Koşullar sekmesinde görev ödüllerini doğrulayın veya rezervasyonları azaltın / hükümdar asası, kolye ya da gövde zırhından Ruh ekleyin.",
   "engine_anti_fix_armour": "{name}, Enerji Kalkanının Zırhınızın üzerine iyileştirilmesini engeller. Zırhı artırın veya fazla Enerji Kalkanını azaltın.",
-  "engine_anti_equipped_chest": "takılı gövde zırhı"
+  "engine_anti_equipped_chest": "takılı gövde zırhı",
+  "engine_skip_hollow_palm": "Hollow Palm Technique için boş bırakıldı",
+  "engine_skip_smith": "Smith's Masterwork için Normal bırakıldı"
 }

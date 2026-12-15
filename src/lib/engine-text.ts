@@ -357,6 +357,8 @@ export function optimiserNote(text: string): string {
 }
 
 const OPTIMISER_REASONS = [
+  rule("kept empty for Hollow Palm Technique", () => m.engine_skip_hollow_palm()),
+  rule("kept Normal for Smith's Masterwork", () => m.engine_skip_smith()),
   rule("not a gear slot", () => m.engine_skip_not_gear()),
   rule("the current item scores higher once the new one is equipped", () => m.engine_skip_scores_higher_equipped()),
   rule("no such slot", () => m.engine_skip_no_slot()),

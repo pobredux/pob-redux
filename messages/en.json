@@ -3088,5 +3088,7 @@
   "engine_anti_fix_jewels": "Refund those jewel sockets or replace them with cluster jewels.",
   "engine_anti_fix_quest_spirit": "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). Verify quest rewards in Config, or trim reservations / add Spirit on sceptre, amulet or body armour.",
   "engine_anti_fix_armour": "{name} prevents recovering Energy Shield above your Armour. Raise Armour or trim excess Energy Shield.",
-  "engine_anti_equipped_chest": "the equipped chest"
+  "engine_anti_equipped_chest": "the equipped chest",
+  "engine_skip_hollow_palm": "kept empty for Hollow Palm Technique",
+  "engine_skip_smith": "kept Normal for Smith's Masterwork"
 }
