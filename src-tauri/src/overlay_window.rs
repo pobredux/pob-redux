@@ -102,9 +102,6 @@ static STATE: LazyLock<Mutex<Registry>> = LazyLock::new(|| {
     })
 });
 
-#[cfg(desktop)]
-static HOTKEY_LOCK: LazyLock<Mutex<()>> = LazyLock::new(|| Mutex::new(()));
-
 const WAYLAND_HOTKEY_MSG: &str = "Global hotkeys are unavailable on Wayland. Unlock overlays from the main window, or switch to XWayland in Graphics settings.";
 
 fn is_wayland() -> bool {
@@ -217,11 +214,23 @@ fn apply_flags(window: &WebviewWindow, cfg: &OverlayConfig) {
 
 #[cfg(desktop)]
 fn sync_hotkeys(app: &AppHandle) -> OverlaySnapshot {
+    // The shortcut plugin waits for the main thread, so syncing from any other thread can deadlock with window events.
+    let (tx, rx) = std::sync::mpsc::channel();
+    let handle = app.clone();
+    if app.run_on_main_thread(move || drop(tx.send(sync_hotkeys_on_main(&handle)))).is_ok() {
+        if let Ok(snapshot) = rx.recv() {
+            return snapshot;
+        }
+    }
+    snapshot_locked(&STATE.lock().unwrap())
+}
+
+#[cfg(desktop)]
+fn sync_hotkeys_on_main(app: &AppHandle) -> OverlaySnapshot {
     use std::collections::HashSet;
     use std::str::FromStr;
     use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-    let _serial = HOTKEY_LOCK.lock().unwrap();
     let (any_open, hotkeys, previous) = {
         let mut reg = STATE.lock().unwrap();
         let any_open = reg.overlays.values().any(|c| c.open);
@@ -525,8 +534,6 @@ pub fn on_destroyed(app: &AppHandle, kind: &str) {
 }
 
 pub fn close_all(app: &AppHandle) {
-    #[cfg(desktop)]
-    let _serial = HOTKEY_LOCK.lock().unwrap();
     for (label, window) in app.webview_windows() {
         if kind_of(&label).is_some() {
             let _ = window.destroy();
