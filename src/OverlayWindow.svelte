@@ -26,6 +26,7 @@
   const nativeOpacity = typeof navigator !== "undefined" && /Windows|Macintosh|Mac OS/i.test(navigator.userAgent);
 
   let ready = $state(false);
+  let loadError = $state<string | null>(null);
   const summary = $derived(data.summary);
 
   const cfg = $derived(overlays.configs[kind]);
@@ -93,8 +94,11 @@
 
   async function engineReady() {
     for (;;) {
-      const s = await engineStatus().catch(() => null);
-      if (s?.state === "ready") return;
+      const s = await engineStatus();
+      if (s.state === "ready") return;
+      if (s.state === "error" || s.state === "stopped") {
+        throw new Error(s.message || m.boot_failed());
+      }
       await new Promise((r) => setTimeout(r, 100));
     }
   }
@@ -118,15 +122,19 @@
       boundsTimer = window.setTimeout(() => void rememberOverlayBounds(kind), 350);
     };
     void (async () => {
-      offs.push(await followOtherWindows());
-      offs.push(await listen("game:changed", () => location.reload()));
-      offs.push(await win.onMoved(keepBounds));
-      offs.push(await win.onResized(keepBounds));
-      void rememberOverlayBounds(kind);
-      await game.init().catch(() => {});
-      await engineReady();
-      await build.sync().catch(() => {});
-      ready = true;
+      try {
+        offs.push(await followOtherWindows());
+        offs.push(await listen("game:changed", () => location.reload()));
+        offs.push(await win.onMoved(keepBounds));
+        offs.push(await win.onResized(keepBounds));
+        void rememberOverlayBounds(kind);
+        await game.init().catch(() => {});
+        await engineReady();
+        await build.sync();
+        ready = true;
+      } catch (e) {
+        loadError = e instanceof Error ? e.message : String(e);
+      }
     })();
     return () => {
       clearTimeout(boundsTimer);
@@ -197,7 +205,9 @@
   </header>
 
   <div class="content scroll-hint" {@attach scrollHint}>
-    {#if !ready || !build.loaded}
+    {#if loadError}
+      <div class="err small pad">{loadError}</div>
+    {:else if !ready || !build.loaded}
       <div class="dim small pad">{m.boot_engine()}</div>
     {:else if kind === "gear"}
       <EquipmentGrid
@@ -352,6 +362,9 @@
   }
   .pad {
     padding: 10px;
+  }
+  .err {
+    color: var(--bad);
   }
   .skills-wrap {
     min-height: 100%;
