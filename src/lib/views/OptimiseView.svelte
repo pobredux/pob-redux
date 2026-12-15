@@ -18,7 +18,7 @@
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { gemErrorText, groupLabel, optimiserNote, optimiserReason, unsupportedText } from "$lib/engine-text";
+  import { gemErrorText, groupLabel, optimiserNote, optimiserReason, unsupportedText, utilitySupportText } from "$lib/engine-text";
   import { slotLabel } from "$lib/pob-labels";
   import { formatNumber } from "$lib/i18n/format";
   import { overviewData as data } from "$lib/overview/data.svelte";
@@ -713,7 +713,7 @@
                         <span class="tag warn" title={unsupportedText(swap.fromUnsupported)}>{m.opt_skill_unsupported()}</span>
                       {/if}
                       {#if swap.fromRole}
-                        <span class="tag warn" title={swap.utilityWarning ?? swap.fromRole}>{swap.fromRole}</span>
+                        <span class="tag warn" title={utilitySupportText(swap.utilityWarning ?? swap.fromRole)}>{utilitySupportText(swap.fromRole)}</span>
                       {/if}
                       <span class="pacts">
                         <button class="btn sm" onclick={() => opt.applySkillSwap(swap)} disabled={build.busy > 0 || opt.skillApplied.has(swap.id)}>

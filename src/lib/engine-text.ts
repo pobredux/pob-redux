@@ -165,7 +165,18 @@ const WARNINGS = [
   rule("Your unreserved Spirit is negative", () => m.engine_w_spirit_negative()),
 ];
 
+const ANTI_RARITY: Record<string, () => string> = { NORMAL: m.items_rarity_normal, MAGIC: m.items_rarity_magic, RARE: m.items_rarity_rare, UNIQUE: m.items_rarity_unique };
+
 const HEALTH = [
+  rule("{share:n}% of hit damage bypasses Energy Shield with Chaos Inoculation (1 Life)", (p) => m.engine_anti_ci_bypass({ share: p.share })),
+  rule("Precise Technique is inactive: Accuracy ({accuracy:n}) is not higher than maximum Life ({life:n})", (p) => m.engine_anti_precise({ accuracy: p.accuracy, life: p.life })),
+  rule("Energy Shield ({es:n}) exceeds Evasion ({evasion:n}) with Ghost Dance", (p) => m.engine_anti_ghost_dance({ es: p.es, evasion: p.evasion })),
+  rule("Energy Shield ({es:n}) exceeds Armour ({armour:n}) with {name}", (p) => m.engine_anti_armour({ es: p.es, armour: p.armour, name: p.name })),
+  rule("Hollow Palm Technique is allocated while a weapon or off-hand item is equipped", () => m.engine_anti_hollow_palm()),
+  rule("Smith's Masterwork requires a Normal Body Armour, but {name} is {rarity}", (p) => m.engine_anti_smith({ name: p.name === "the equipped chest" ? m.engine_anti_equipped_chest() : p.name, rarity: token(ANTI_RARITY, p.rarity) })),
+  rule("Embrace the Night sets Spirit to 0, but {spirit:n} Spirit is reserved", (p) => m.engine_anti_no_spirit({ spirit: p.spirit })),
+  rule("Lightning Resistance is +{resist:n}% with Doryani's Prototype", (p) => m.engine_anti_doryani({ resist: p.resist })),
+  rule("{count:n} regular jewel(s) socketed in the tree do nothing under 'That didn't happen!'", (p) => m.engine_anti_jewels({ count: p.count })),
   rule("below cap: {list}", (p) => m.engine_below_cap({ list: each(RESIST_PARTS, p.list, ", ") })),
   rule("below the 75% cap: {list}", (p) => m.engine_below_75({ list: each(RESIST_PARTS, p.list, ", ") })),
   rule("hits converted, but negative resistance still applies to damage over time: {list}", (p) => m.engine_dot_only_resist({ list: each(RESIST_PARTS, p.list, ", ") })),
@@ -213,6 +224,15 @@ const HEALTH = [
 const FIX_NOTE = " Note: PoB defaults to the Act 10 -60% penalty; lower it on the Config tab if still in the campaign.";
 
 const FIXES: Record<string, () => string> = {
+  "Any hit that bypasses energy shield kills a 1-life character unless Mind Over Matter or Eternal Life catches it. Remove the ES-bypass item (such as Atziri's Disdain) or drop Chaos Inoculation.": m.engine_anti_fix_ci_bypass,
+  "Raise Accuracy above maximum Life (Precision, accuracy on gear or tree) to re-enable the 40% more attack damage multiplier.": m.engine_anti_fix_precise,
+  "Ghost Dance prevents recovering Energy Shield above your Evasion Rating. Raise Evasion or trim excess Energy Shield.": m.engine_anti_fix_ghost_dance,
+  "Hollow Palm only works while both hand slots are empty. Unequip Weapon 1 and Weapon 2, or refund Hollow Palm Technique.": m.engine_anti_fix_hollow_palm,
+  "Equip a Normal (white) Body Armour so Smith's Masterwork forged bonuses apply.": m.engine_anti_fix_smith,
+  "Disable spirit-reserving persistent buffs, minions or meta gems, or drop Embrace the Night.": m.engine_anti_fix_no_spirit,
+  "Doryani's Prototype sets nearby enemies' Lightning Resistance equal to yours. Lower your Lightning Resistance (ideally deep negative) to multiply damage.": m.engine_anti_fix_doryani,
+  "Refund those jewel sockets or replace them with cluster jewels.": m.engine_anti_fix_jewels,
+  "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). Verify quest rewards in Config, or trim reservations / add Spirit on sceptre, amulet or body armour.": m.engine_anti_fix_quest_spirit,
   "Characters start at -50%. Quest rewards first, then suffixes on belt, boots, rings and body armour. An elemental rune in an armour piece is +14%.": m.engine_fix_res_poe2,
   "Your fire resistance also raises cold and lightning resistance. Stack fire resistance on gear or a Ruby Flask to cap all three.": m.engine_fix_res_fire_all,
   "The campaign leaves -60% after Act 10. Resistance suffixes on rings, amulet, belt, boots, gloves and helmet close it; a Purity aura or a resistance flask covers a gap.": m.engine_fix_res_poe1,
@@ -291,6 +311,8 @@ export function healthFix(text: string): string {
     const base = text.slice(0, -FIX_NOTE.length);
     return `${FIXES[base]?.() ?? base} ${m.engine_fix_res_note()}`;
   }
+  const armour = /^(Divine Shield|Scarred Faith) prevents recovering Energy Shield above your Armour\. Raise Armour or trim excess Energy Shield\.$/.exec(text);
+  if (armour) return m.engine_anti_fix_armour({ name: armour[1] });
   return FIXES[text]?.() ?? text;
 }
 
@@ -335,6 +357,8 @@ export function optimiserNote(text: string): string {
 }
 
 const OPTIMISER_REASONS = [
+  rule("kept empty for Hollow Palm Technique", () => m.engine_skip_hollow_palm()),
+  rule("kept Normal for Smith's Masterwork", () => m.engine_skip_smith()),
   rule("not a gear slot", () => m.engine_skip_not_gear()),
   rule("the current item scores higher once the new one is equipped", () => m.engine_skip_scores_higher_equipped()),
   rule("no such slot", () => m.engine_skip_no_slot()),
@@ -470,4 +494,29 @@ export function partySourceText(text: string): string {
 
 export function compareLabel(text: string): string {
   return !english() && text === "This build" ? m.engine_compare_this_build() : text;
+}
+
+const UTILITY_SUPPORT: Record<string, () => string> = {
+  "trigger": m.engine_utility_trigger,
+  "coverage": m.engine_utility_coverage,
+  "sustain": m.engine_utility_sustain,
+  "defence": m.engine_utility_defence,
+  "uptime": m.engine_utility_uptime,
+  "enables triggers, totems, traps, mines, brands, curses, or reservations": m.engine_utility_reason_trigger,
+  "provides clear coverage (projectiles, chain, fork, pierce, area, or proliferation) not captured by single-target DPS": m.engine_utility_reason_coverage,
+  "provides resource or recovery sustain (cost reduction, leech, or regeneration)": m.engine_utility_reason_sustain,
+  "provides defensive or crowd-control utility (fortify, blind, maim, minion survival, or culling)": m.engine_utility_reason_defence,
+  "provides buff duration, cooldown recovery, charge generation, or rarity utility": m.engine_utility_reason_uptime,
+  "changes how the skill is delivered (trigger, totem, trap, mine, brand, or aura)": m.engine_utility_reason_conversion,
+};
+
+const UTILITY_WARNINGS = [
+  rule("Replaces {role} support ({name}): {reason}. Verify clear, uptime, or feel before applying.", (p) =>
+    m.engine_utility_replace_warning({ role: token(UTILITY_SUPPORT, p.role), name: p.name, reason: token(UTILITY_SUPPORT, p.reason) }),
+  ),
+];
+
+export function utilitySupportText(text: string): string {
+  if (english()) return text;
+  return apply(UTILITY_WARNINGS, text) ?? token(UTILITY_SUPPORT, text);
 }
