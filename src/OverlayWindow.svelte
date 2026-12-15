@@ -26,7 +26,8 @@
   const nativeOpacity = typeof navigator !== "undefined" && /Windows|Macintosh|Mac OS/i.test(navigator.userAgent);
 
   let ready = $state(false);
-  let loadError = $state<string | null>(null);
+  let engineError = $state<string | null>(null);
+  let syncError = $state<string | null>(null);
   const summary = $derived(data.summary);
 
   const cfg = $derived(overlays.configs[kind]);
@@ -94,9 +95,9 @@
 
   async function engineReady() {
     for (;;) {
-      const s = await engineStatus();
-      if (s.state === "ready") return;
-      if (s.state === "error" || s.state === "stopped") {
+      const s = await engineStatus().catch(() => null);
+      if (s?.state === "ready") return;
+      if (s?.state === "error" || s?.state === "stopped") {
         throw new Error(s.message || m.boot_failed());
       }
       await new Promise((r) => setTimeout(r, 100));
@@ -130,10 +131,10 @@
         void rememberOverlayBounds(kind);
         await game.init().catch(() => {});
         await engineReady();
-        await build.sync();
+        await build.sync().catch((e) => (syncError = e instanceof Error ? e.message : String(e)));
         ready = true;
       } catch (e) {
-        loadError = e instanceof Error ? e.message : String(e);
+        engineError = e instanceof Error ? e.message : String(e);
       }
     })();
     return () => {
@@ -205,10 +206,23 @@
   </header>
 
   <div class="content scroll-hint" {@attach scrollHint}>
-    {#if loadError}
-      <div class="err small pad">{loadError}</div>
+    {#if engineError}
+      <div class="center">
+        <div class="boot err">
+          <div class="label" style:color="var(--bad)">{m.boot_failed()}</div>
+          <pre class="mono small selectable">{engineError}</pre>
+        </div>
+      </div>
     {:else if !ready || !build.loaded}
-      <div class="dim small pad">{m.boot_engine()}</div>
+      {#if syncError}
+        <div class="center">
+          <div class="boot err">
+            <pre class="mono small selectable">{syncError}</pre>
+          </div>
+        </div>
+      {:else}
+        <div class="dim small pad">{m.boot_engine()}</div>
+      {/if}
     {:else if kind === "gear"}
       <EquipmentGrid
         slots={data.slots}
@@ -363,8 +377,31 @@
   .pad {
     padding: 10px;
   }
-  .err {
-    color: var(--bad);
+  .center {
+    min-height: 100%;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+  }
+  .boot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    padding: 22px 26px;
+    border: 1px solid var(--line-0);
+    border-radius: var(--r-2);
+    background: var(--bg-1);
+  }
+  .boot.err pre {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--fg-1);
+    max-height: 40vh;
+    overflow: auto;
+  }
+  .small {
+    font-size: var(--fs-xs);
   }
   .skills-wrap {
     min-height: 100%;

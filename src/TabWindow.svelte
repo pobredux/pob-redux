@@ -40,7 +40,7 @@
   const icon = $derived(TAB_SIDEBAR ? "sidebar-simple" : page ? ((page.preset && viewDef(page.preset)?.icon) || "layout") : tab?.icon);
   let ready = $state(false);
   let loaded = $state(false);
-  let loadError = $state<string | null>(null);
+  let engineError = $state<string | null>(null);
 
   $effect(() => {
     const name = build.info?.name;
@@ -63,9 +63,9 @@
 
   async function engineReady() {
     for (;;) {
-      const s = await engineStatus();
-      if (s.state === "ready") return;
-      if (s.state === "error" || s.state === "stopped") {
+      const s = await engineStatus().catch(() => null);
+      if (s?.state === "ready") return;
+      if (s?.state === "error" || s?.state === "stopped") {
         throw new Error(s.message || m.boot_failed());
       }
       await new Promise((r) => setTimeout(r, 100));
@@ -133,10 +133,10 @@
         await engineReady();
         const first = page && visible(page.root).map(viewOf).find((v) => v !== null);
         build.view = first || view || "overview";
-        await build.sync();
+        await build.sync().catch((e) => (build.error = String(e)));
         ready = true;
       } catch (e) {
-        loadError = e instanceof Error ? e.message : String(e);
+        engineError = e instanceof Error ? e.message : String(e);
       }
     })();
     window.addEventListener("keydown", onKey);
@@ -185,10 +185,15 @@
     {/if}
   </header>
   <main class="view">
-    {#if ready && (build.loaded || (TAB_VIEW && viewUsable(view)))}
+    {#if engineError}
+      <div class="center">
+        <div class="boot err">
+          <div class="label" style:color="var(--bad)">{m.boot_failed()}</div>
+          <pre class="mono small selectable">{engineError}</pre>
+        </div>
+      </div>
+    {:else if ready && (build.loaded || (TAB_VIEW && viewUsable(view)))}
       {#if TAB_PAGE}<PageHost {page} />{:else if TAB_SIDEBAR}<Sidebar pane />{:else}<ViewHost {view} />{/if}
-    {:else if loadError}
-      <div class="wait err">{loadError}</div>
     {:else}
       <div class="wait dim">{m.tab_window_loading()}</div>
     {/if}
@@ -309,8 +314,31 @@
     margin: auto;
     font-size: var(--fs-sm);
   }
-  .wait.err {
-    color: var(--bad);
+  .center {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 10px;
+  }
+  .boot {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    padding: 22px 26px;
+    border: 1px solid var(--line-0);
+    border-radius: var(--r-2);
+    background: var(--bg-1);
+  }
+  .boot.err pre {
+    margin: 0;
+    white-space: pre-wrap;
+    color: var(--fg-1);
+    max-height: 40vh;
+    overflow: auto;
+  }
+  .small {
+    font-size: var(--fs-xs);
   }
   .strip {
     flex: none;
