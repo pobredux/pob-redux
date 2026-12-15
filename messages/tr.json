@@ -3077,5 +3077,19 @@
   "sidebar_window_open": "Kenar çubuğunu bir pencerede aç",
   "sidebar_move_right": "Kenar çubuğunu sağa taşı",
   "sidebar_move_left": "Kenar çubuğunu sola taşı",
-  "sidebar_window_dock_title": "Kenar çubuğunu ana pencereye geri koy"
+  "sidebar_window_dock_title": "Kenar çubuğunu ana pencereye geri koy",
+  "chat_replace_open_build": "Açık build ({name}) değiştirilsin mi?",
+  "chat_current_build": "mevcut build",
+  "engine_utility_trigger": "Tetikleme",
+  "engine_utility_coverage": "Alan temizleme",
+  "engine_utility_sustain": "Kaynak ve iyileşme",
+  "engine_utility_defence": "Savunma",
+  "engine_utility_uptime": "Etkin kalma süresi",
+  "engine_utility_reason_trigger": "tetiklemeleri, totemleri, tuzakları, mayınları, markaları, lanetleri veya rezervasyonları mümkün kılar",
+  "engine_utility_reason_coverage": "tek hedef DPS hesabına yansımayan alan temizleme sağlar (mermiler, zincirleme, çatallanma, delme, alan veya yayılma)",
+  "engine_utility_reason_sustain": "kaynak veya iyileşme sürekliliği sağlar (maliyet azaltma, sömürme veya yenilenme)",
+  "engine_utility_reason_defence": "savunma veya kitle kontrolü sağlar (tahkim, kör etme, sakatlama, yardımcıların hayatta kalması veya infaz)",
+  "engine_utility_reason_uptime": "güçlendirme süresi, bekleme süresi yenilenmesi, yük üretimi veya nadirlik avantajı sağlar",
+  "engine_utility_reason_conversion": "yeteneğin uygulanma biçimini değiştirir (tetikleme, totem, tuzak, mayın, marka veya aura)",
+  "engine_utility_replace_warning": "{role} desteğini ({name}) değiştirir: {reason}. Uygulamadan önce alan temizlemeyi, etkin kalma süresini veya oynanış hissini kontrol edin."
 }

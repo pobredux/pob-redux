@@ -471,3 +471,28 @@ export function partySourceText(text: string): string {
 export function compareLabel(text: string): string {
   return !english() && text === "This build" ? m.engine_compare_this_build() : text;
 }
+
+const UTILITY_SUPPORT: Record<string, () => string> = {
+  "trigger": m.engine_utility_trigger,
+  "coverage": m.engine_utility_coverage,
+  "sustain": m.engine_utility_sustain,
+  "defence": m.engine_utility_defence,
+  "uptime": m.engine_utility_uptime,
+  "enables triggers, totems, traps, mines, brands, curses, or reservations": m.engine_utility_reason_trigger,
+  "provides clear coverage (projectiles, chain, fork, pierce, area, or proliferation) not captured by single-target DPS": m.engine_utility_reason_coverage,
+  "provides resource or recovery sustain (cost reduction, leech, or regeneration)": m.engine_utility_reason_sustain,
+  "provides defensive or crowd-control utility (fortify, blind, maim, minion survival, or culling)": m.engine_utility_reason_defence,
+  "provides buff duration, cooldown recovery, charge generation, or rarity utility": m.engine_utility_reason_uptime,
+  "changes how the skill is delivered (trigger, totem, trap, mine, brand, or aura)": m.engine_utility_reason_conversion,
+};
+
+const UTILITY_WARNINGS = [
+  rule("Replaces {role} support ({name}): {reason}. Verify clear, uptime, or feel before applying.", (p) =>
+    m.engine_utility_replace_warning({ role: token(UTILITY_SUPPORT, p.role), name: p.name, reason: token(UTILITY_SUPPORT, p.reason) }),
+  ),
+];
+
+export function utilitySupportText(text: string): string {
+  if (english()) return text;
+  return apply(UTILITY_WARNINGS, text) ?? token(UTILITY_SUPPORT, text);
+}

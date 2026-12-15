@@ -3054,5 +3054,19 @@
   "sidebar_window_open": "Open sidebar in a window",
   "sidebar_move_right": "Move sidebar to the right",
   "sidebar_move_left": "Move sidebar to the left",
-  "sidebar_window_dock_title": "Put the sidebar back in the main window"
+  "sidebar_window_dock_title": "Put the sidebar back in the main window",
+  "chat_replace_open_build": "Replace open build ({name})?",
+  "chat_current_build": "current build",
+  "engine_utility_trigger": "trigger",
+  "engine_utility_coverage": "coverage",
+  "engine_utility_sustain": "sustain",
+  "engine_utility_defence": "defence",
+  "engine_utility_uptime": "uptime",
+  "engine_utility_reason_trigger": "enables triggers, totems, traps, mines, brands, curses, or reservations",
+  "engine_utility_reason_coverage": "provides clear coverage (projectiles, chain, fork, pierce, area, or proliferation) not captured by single-target DPS",
+  "engine_utility_reason_sustain": "provides resource or recovery sustain (cost reduction, leech, or regeneration)",
+  "engine_utility_reason_defence": "provides defensive or crowd-control utility (fortify, blind, maim, minion survival, or culling)",
+  "engine_utility_reason_uptime": "provides buff duration, cooldown recovery, charge generation, or rarity utility",
+  "engine_utility_reason_conversion": "changes how the skill is delivered (trigger, totem, trap, mine, brand, or aura)",
+  "engine_utility_replace_warning": "Replaces {role} support ({name}): {reason}. Verify clear, uptime, or feel before applying."
 }
