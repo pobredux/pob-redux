@@ -25,6 +25,8 @@ Thumbs.db
 .idea
 *.swp
 *.log
+*.bak
+backups/
 
 # Local working files, not part of the public repo
 /docs
