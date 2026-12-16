@@ -116,6 +116,10 @@ end
 -- sidebar stat list and dependent tab state inside OnFrame.
 local function refresh()
 	calcsSelection.sync()
+	-- Headless skill edits skip the controls that update the assignment counts.
+	if build.skillsTab and build.skillsTab.UpdateGlobalGemCountAssignments then
+		build.skillsTab:UpdateGlobalGemCountAssignments()
+	end
 	build.buildFlag = true
 	build.modFlag = true
 	local level = build.characterLevel
