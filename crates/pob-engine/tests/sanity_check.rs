@@ -51,6 +51,46 @@ fn reset_build(engine: &Engine, level: i64, custom_mods: &str) {
 }
 
 #[test]
+fn poe2_gem_group_limit_updates_after_mcp_edits() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    let arc_group = r#"<Skill enabled="true" mainActiveSkill="1">
+        <Gem nameSpec="Arc" level="15" quality="0" enabled="true" />
+    </Skill>"#;
+    let xml = format!(
+        r#"<PathOfBuilding2>
+        <Build className="Sorceress" level="90" mainSocketGroup="1" characterLevelAutoMode="false" targetVersion="0_1" />
+        <Skills activeSkillSet="1"><SkillSet id="1">{}</SkillSet></Skills>
+        </PathOfBuilding2>"#,
+        arc_group.repeat(10)
+    );
+    engine.call("load_build_xml", &json!({ "xml": xml, "name": "Gem group limit" })).unwrap();
+
+    let has_group_limit_warning = || {
+        findings(&engine).iter().any(|finding| {
+            finding["message"].as_str().is_some_and(|message| {
+                message.contains("Max allowed is 9. You have 10 non-item/non-granted gem groups")
+            })
+        })
+    };
+    assert!(has_group_limit_warning(), "ten enabled groups should exceed the limit");
+
+    engine.call("set_socket_group", &json!({ "index": 10, "enabled": false })).unwrap();
+    assert!(!has_group_limit_warning(), "disabling the extra group should clear the warning");
+
+    engine.call("set_socket_group", &json!({ "index": 10, "enabled": true })).unwrap();
+    assert!(has_group_limit_warning(), "re-enabling the extra group should restore the warning");
+
+    engine.call("remove_socket_group", &json!({ "index": 10 })).unwrap();
+    let skills = engine.call("get_skills", &Value::Null).unwrap();
+    assert_eq!(skills["socketGroups"].as_array().unwrap().len(), 9);
+    assert!(!has_group_limit_warning(), "removing the extra group should clear the warning");
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
 fn poe1_damage_taken_as_and_resistance_mechanics() {
     let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
         return;
