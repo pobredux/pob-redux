@@ -1,4 +1,4 @@
-//! Trade searches in an app window that shows pathofexile.com's own trade page.
+//! Trade searches in an app window that shows the official trade page.
 
 use std::sync::Mutex;
 
@@ -11,7 +11,7 @@ static REQUESTED: Mutex<Option<Url>> = Mutex::new(None);
 
 /// pathofexile.com's login returns to the bare league page and drops the search, so reopen it once.
 fn restore_search(window: &tauri::WebviewWindow, loaded: &Url) {
-    if loaded.host_str() != Some("www.pathofexile.com") || !loaded.path().starts_with("/trade") {
+    if !matches!(loaded.host_str(), Some("www.pathofexile.com" | "pathofexile2.com" | "www.pathofexile2.com")) || !loaded.path().starts_with("/trade") {
         return;
     }
     let Some(requested) = REQUESTED.lock().unwrap().take() else { return };
@@ -23,13 +23,40 @@ fn restore_search(window: &tauri::WebviewWindow, loaded: &Url) {
 
 fn trade_url(url: &str) -> Result<Url, String> {
     let url = Url::parse(url).map_err(|e| e.to_string())?;
+    let path = url.path();
     let trade = url.scheme() == "https"
-        && url.host_str() == Some("www.pathofexile.com")
-        && (url.path().starts_with("/trade2/") || url.path().starts_with("/trade/"));
+        && url.port().is_none()
+        && match url.host_str() {
+            Some("www.pathofexile.com") => path.starts_with("/trade2/") || path.starts_with("/trade/"),
+            Some("pathofexile2.com" | "www.pathofexile2.com") => path.starts_with("/trade/"),
+            _ => false,
+        };
     if trade {
         Ok(url)
     } else {
-        Err(format!("not a pathofexile.com trade search: {url}"))
+        Err(format!("not a Path of Exile trade search: {url}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::trade_url;
+
+    #[test]
+    fn accepts_both_trade_sites() {
+        assert!(trade_url("https://pathofexile2.com/trade/search/poe2/Standard?q=%7B%7D").is_ok());
+        assert!(trade_url("https://www.pathofexile2.com/trade/search/poe2/Standard/abc").is_ok());
+        assert!(trade_url("https://www.pathofexile.com/trade2/search/poe2/Standard/abc").is_ok());
+        assert!(trade_url("https://www.pathofexile.com/trade/search/Standard/abc").is_ok());
+    }
+
+    #[test]
+    fn rejects_other_pages_and_hosts() {
+        assert!(trade_url("https://pathofexile2.com/trade2/search/poe2/Standard").is_err());
+        assert!(trade_url("https://pathofexile2.com/my-account").is_err());
+        assert!(trade_url("http://pathofexile2.com/trade/search/poe2/Standard").is_err());
+        assert!(trade_url("https://pathofexile2.com:8443/trade/search/poe2/Standard").is_err());
+        assert!(trade_url("https://pathofexile2.com.example.com/trade/search/poe2/Standard").is_err());
     }
 }
 

@@ -9383,6 +9383,20 @@ M.trade_search_result = function()
 	return { query = tradeState.query }
 end
 
+-- PoE2 trade lives on pathofexile2.com/trade; PoB still builds and parses pathofexile.com/trade2 links.
+itemUtil.POE2_TRADE_SEARCH, itemUtil.POB_TRADE_SEARCH = "https://pathofexile2.com/trade/search/", "https://www.pathofexile.com/trade2/search/"
+
+function itemUtil.tradeSiteUrl(url)
+	if not IS_POE2 or type(url) ~= "string" or url:sub(1, #itemUtil.POB_TRADE_SEARCH) ~= itemUtil.POB_TRADE_SEARCH then return url end
+	return itemUtil.POE2_TRADE_SEARCH .. url:sub(#itemUtil.POB_TRADE_SEARCH + 1)
+end
+
+function itemUtil.pobTradeUrl(url)
+	if not IS_POE2 or type(url) ~= "string" then return url end
+	local rest = url:match("^https://pathofexile2%.com/trade/search/(.*)$") or url:match("^https://www%.pathofexile2%.com/trade/search/(.*)$")
+	return rest and itemUtil.POB_TRADE_SEARCH .. rest or url
+end
+
 M.weighted_trade_link = function(p)
 	ensureBuild()
 	local slotName = itemUtil.resolveSlotName(p.slot)
@@ -9460,9 +9474,9 @@ M.weighted_trade_link = function(p)
 	if not weight or weight.type ~= "weight" or not weight.filters[1] then
 		error("PoB found no mods to weigh for this item and build objective", 0)
 	end
-	local path = IS_POE2 and "/trade2/search/poe2/" or (realm == "pc" and "/trade/search/" or "/trade/search/" .. realm .. "/")
+	local base = IS_POE2 and itemUtil.POE2_TRADE_SEARCH .. "poe2/" or ("https://www.pathofexile.com/trade/search/" .. (realm == "pc" and "" or realm .. "/"))
 	return {
-		tradeUrl = "https://www.pathofexile.com" .. path .. urlEncode(league) .. "?q=" .. urlEncode(query),
+		tradeUrl = base .. urlEncode(league) .. "?q=" .. urlEncode(query),
 		itemName = item.name, slot = slotName, realm = realm, league = league, maxPrice = p.max_price, currency = p.currency,
 	}
 end
@@ -9704,7 +9718,7 @@ M.trade_results_start = function(p)
 	end
 	local ok, err
 	if byUrl then
-		ok, err = pcall(requests.SearchWithURL, requests, p.url, finished)
+		ok, err = pcall(requests.SearchWithURL, requests, itemUtil.pobTradeUrl(p.url), finished)
 	else
 		ok, err = pcall(requests.SearchWithQueryWeightAdjusted, requests, realm, p.league, p.query, finished, { callbackQueryId = function(id) row.queryId = id end })
 	end
@@ -13555,7 +13569,7 @@ M.buy_similar_url = function(p)
 		controls["mod" .. i .. "Min"] = { buf = given(m.min) }
 		controls["mod" .. i .. "Max"] = { buf = given(m.max) }
 	end
-	return { url = itemUtil.buySimilarUrl(item, slotName, controls, mods, defences, isUnique) }
+	return { url = itemUtil.tradeSiteUrl(itemUtil.buySimilarUrl(item, slotName, controls, mods, defences, isUnique)) }
 end
 
 --- Socket groups on both sides, matched by the order they appear in.

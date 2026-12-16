@@ -35,15 +35,14 @@ fn snapshot(engine: &Engine) -> Value {
     })
 }
 
-fn parse_link(result: Value, expected_path: &str) -> Value {
+fn parse_link(result: Value, expected_link: &str) -> Value {
     let url = Url::parse(result["tradeUrl"].as_str().unwrap()).unwrap();
-    assert_eq!(url.host_str(), Some("www.pathofexile.com"));
-    assert_eq!(url.path(), expected_path);
+    assert_eq!(format!("{}{}", url.origin().ascii_serialization(), url.path()), expected_link);
     let query = url.query_pairs().find(|(key, _)| key == "q").unwrap().1;
     serde_json::from_str(&query).unwrap()
 }
 
-fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) {
+fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) {
     let root = std::env::var_os(root_env).map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../src-tauri/resources")
@@ -97,7 +96,7 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) 
         .unwrap();
     let life = parse_link(
         engine.call("weighted_trade_link", &params).unwrap(),
-        expected_path,
+        expected_link,
     );
     assert_eq!(life["sort"]["statgroup.0"], "desc");
     assert_eq!(
@@ -133,7 +132,7 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) 
     params["currency"] = json!("equivalent");
     let speed = parse_link(
         engine.call("weighted_trade_link", &params).unwrap(),
-        expected_path,
+        expected_link,
     );
     assert_ne!(weighted["filters"], speed["query"]["stats"][0]["filters"]);
     assert_eq!(
@@ -187,7 +186,7 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) 
             ));
             let search = parse_link(
                 engine.call("weighted_trade_link", &params).unwrap(),
-                expected_path,
+                expected_link,
             );
             assert_eq!(
                 search["query"]["filters"]["type_filters"]["filters"]["category"]["option"],
@@ -199,12 +198,12 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_path: &str) 
 
 #[test]
 fn weighted_trade_poe1() {
-    check_trade("poe1", "POB_REDUX_POB1_ROOT", "pob1", "/trade/search/Test%20League");
+    check_trade("poe1", "POB_REDUX_POB1_ROOT", "pob1", "https://www.pathofexile.com/trade/search/Test%20League");
 }
 
 #[test]
 fn weighted_trade_poe2() {
-    check_trade("poe2", "POB_REDUX_POB_ROOT", "pob", "/trade2/search/poe2/Test%20League");
+    check_trade("poe2", "POB_REDUX_POB_ROOT", "pob", "https://pathofexile2.com/trade/search/poe2/Test%20League");
 }
 
 #[test]
