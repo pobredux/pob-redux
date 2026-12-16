@@ -299,7 +299,7 @@
   "voice_privacy": "Speech is turned into text on this computer. The recording is not saved and does not leave this computer.",
   "tradewin_title": "Trade site",
   "tradewin_enable": "Open trade searches in the app",
-  "tradewin_enable_hint": "Searches from the Trader, Buy similar and the timeless jewel search open in a PoB Redux window that shows the pathofexile.com trade site. Log in there once to use Travel to Hideout. Your login stays in that window, and the app never reads it.",
+  "tradewin_enable_hint": "Searches from the Trader, Buy similar and the timeless jewel search open in a PoB Redux window that shows the official trade site. Log in there once to use Travel to Hideout. Your login stays in that window, and the app never reads it.",
   "chat_voice_start": "Speak a message",
   "chat_voice_stop": "Stop and turn speech into text (Esc cancels)",
   "chat_voice_working": "Turning speech into text…",

@@ -69,7 +69,8 @@ export function tradeLeague(href: string): string | null {
   try {
     const url = new URL(href);
     const host = url.hostname.toLowerCase();
-    if (host !== "pathofexile.com" && !host.endsWith(".pathofexile.com")) return null;
+    const official = ["pathofexile.com", "pathofexile2.com"].some((site) => host === site || host.endsWith(`.${site}`));
+    if (!official) return null;
     const hit = /^\/trade2?\/search\/(?:(?:poe2|xbox|sony)\/)?([^/?#]+)/.exec(url.pathname);
     return hit ? decodeURIComponent(hit[1]) : null;
   } catch {

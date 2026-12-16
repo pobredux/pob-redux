@@ -116,6 +116,10 @@ end
 -- sidebar stat list and dependent tab state inside OnFrame.
 local function refresh()
 	calcsSelection.sync()
+	-- Headless skill edits skip the controls that update the assignment counts.
+	if build.skillsTab and build.skillsTab.UpdateGlobalGemCountAssignments then
+		build.skillsTab:UpdateGlobalGemCountAssignments()
+	end
 	build.buildFlag = true
 	build.modFlag = true
 	local level = build.characterLevel
@@ -2022,8 +2026,12 @@ M.set_level = function(p)
 	ensureBuild()
 	local level = tonumber(p and p.level)
 	if not level then error("params.level is required", 0) end
+	local previousLevel = build.characterLevel
 	build.characterLevel = math.max(1, math.min(100, math.floor(level)))
 	build.characterLevelAutoMode = false
+	if build.characterLevel ~= previousLevel then
+		build.configTab:BuildModList()
+	end
 	refresh()
 	return M.get_build()
 end
@@ -4950,7 +4958,8 @@ end
 -- Selectors for the chosen skill of a group (part, stat set, stages, minion…).
 M.set_main_skill_options = function(p)
 	ensureBuild()
-	local group = requireGroup(p and p.groupIndex)
+	p = p or {}
+	local group = requireGroup(p.groupIndex or build.mainSocketGroup)
 	if p.mainActiveSkill ~= nil then calcsSelection.setMainActiveSkill(group, tonumber(p.mainActiveSkill)) end
 	if p.triggerSource ~= nil then
 		group.triggerSource = type(p.triggerSource) == "string" and p.triggerSource ~= "" and p.triggerSource or nil
@@ -4958,11 +4967,18 @@ M.set_main_skill_options = function(p)
 	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local ae = activeSkill and activeSkill.activeEffect
 	local src = ae and ae.srcInstance
+	local function choice(value, list, what)
+		local n, count = tonumber(value), math.max(type(list) == "table" and #list or 0, 1)
+		if not n or n % 1 ~= 0 or n < 1 or n > count then
+			error(string.format("%s must be a whole number from 1 to %d for %s", what, count, gemUtil.skillDisplayName(activeSkill) or "this skill"), 0)
+		end
+		return n
+	end
 	if src then
-		if p.part ~= nil then src.skillPart = tonumber(p.part) end
+		if p.part ~= nil then src.skillPart = choice(p.part, ae.grantedEffect and ae.grantedEffect.parts, "part") end
 		if p.statSet ~= nil and ae.grantedEffect then
 			src.statSet = src.statSet or {}
-			src.statSet[ae.grantedEffect.id] = tonumber(p.statSet)
+			src.statSet[ae.grantedEffect.id] = choice(p.statSet, ae.grantedEffect.statSets, "stat set")
 		end
 		if p.stageCount ~= nil then src.skillStageCount = tonumber(p.stageCount) end
 		if p.mineCount ~= nil then src.skillMineCount = tonumber(p.mineCount) end
@@ -5598,13 +5614,17 @@ M.add_socket_group = function(p)
 	local group = { label = (p and p.label) or "", enabled = true, gemList = {} }
 	if p and p.slot then gemUtil.setGroupSlot(group, p.slot) end
 	table.insert(build.skillsTab.socketGroupList, group)
+	local index = #build.skillsTab.socketGroupList
 	if not build.mainSocketGroup or build.mainSocketGroup == 0 then
-		build.mainSocketGroup = #build.skillsTab.socketGroupList
+		build.mainSocketGroup = index
 	end
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
-	return { ok = true, groupIndex = #build.skillsTab.socketGroupList }
+	local result = M.get_skills()
+	result.ok = true
+	result.groupIndex = index
+	return result
 end
 
 M.remove_socket_group = function(p)
@@ -6634,6 +6654,39 @@ M.item_detail = function(p)
 	}
 end
 
+function itemUtil.othersShort(before, after, skipSlot)
+	-- The misc calculator returns only its output, so these flags come from the build as it stands.
+	local modDB = build.calcsTab.mainEnv and build.calcsTab.mainEnv.modDB
+	if modDB and modDB:Flag(nil, "IgnoreAttributeRequirements") then return array({}) end
+	local strMelee = modDB and modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills")
+	local function short(out, slotName, attr, item)
+		local req = out[attr .. "RequirementsOn" .. slotName]
+		if type(req) ~= "number" or req <= 0 then return false end
+		local have = out[attr] or 0
+		local info = item and item.base and item.base.weapon and data.weaponTypeInfo[item.base.type]
+		if strMelee and attr ~= "Str" and info and info.melee then have = math.max(have, out.Str or 0) end
+		return req > have, req, have
+	end
+	local rows = {}
+	for key in pairs(after) do
+		local attr, slotName
+		if type(key) == "string" then attr, slotName = key:match("^(%u%l%l)RequirementsOn(.+)$") end
+		if (attr == "Str" or attr == "Dex" or attr == "Int") and slotName ~= skipSlot then
+			local slot = build.itemsTab.slots[slotName]
+			local item = slot and build.itemsTab.items[slot.selItemId or 0]
+			local now, req, have = short(after, slotName, attr, item)
+			if now and not short(before, slotName, attr, item) then
+				rows[#rows + 1] = { slot = slotName, item = item and item.name or null, attribute = attr, required = req, have = have }
+			end
+		end
+	end
+	table.sort(rows, function(a, b)
+		if a.slot ~= b.slot then return a.slot < b.slot end
+		return a.attribute < b.attribute
+	end)
+	return array(rows)
+end
+
 -- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.
 M.preview_item = function(p)
 	ensureBuild()
@@ -6681,6 +6734,7 @@ M.preview_item = function(p)
 		replaces = held and held.name or null,
 		delta = delta,
 		requirementsShort = strArray(short),
+		othersShort = itemUtil.othersShort(before, after, slotName),
 		notCounted = strArray(M._nc.itemLines(item)),
 	}
 end
@@ -9383,6 +9437,20 @@ M.trade_search_result = function()
 	return { query = tradeState.query }
 end
 
+-- PoE2 trade lives on pathofexile2.com/trade; PoB still builds and parses pathofexile.com/trade2 links.
+itemUtil.POE2_TRADE_SEARCH, itemUtil.POB_TRADE_SEARCH = "https://pathofexile2.com/trade/search/", "https://www.pathofexile.com/trade2/search/"
+
+function itemUtil.tradeSiteUrl(url)
+	if not IS_POE2 or type(url) ~= "string" or url:sub(1, #itemUtil.POB_TRADE_SEARCH) ~= itemUtil.POB_TRADE_SEARCH then return url end
+	return itemUtil.POE2_TRADE_SEARCH .. url:sub(#itemUtil.POB_TRADE_SEARCH + 1)
+end
+
+function itemUtil.pobTradeUrl(url)
+	if not IS_POE2 or type(url) ~= "string" then return url end
+	local rest = url:match("^https://pathofexile2%.com/trade/search/(.*)$") or url:match("^https://www%.pathofexile2%.com/trade/search/(.*)$")
+	return rest and itemUtil.POB_TRADE_SEARCH .. rest or url
+end
+
 M.weighted_trade_link = function(p)
 	ensureBuild()
 	local slotName = itemUtil.resolveSlotName(p.slot)
@@ -9460,9 +9528,9 @@ M.weighted_trade_link = function(p)
 	if not weight or weight.type ~= "weight" or not weight.filters[1] then
 		error("PoB found no mods to weigh for this item and build objective", 0)
 	end
-	local path = IS_POE2 and "/trade2/search/poe2/" or (realm == "pc" and "/trade/search/" or "/trade/search/" .. realm .. "/")
+	local base = IS_POE2 and itemUtil.POE2_TRADE_SEARCH .. "poe2/" or ("https://www.pathofexile.com/trade/search/" .. (realm == "pc" and "" or realm .. "/"))
 	return {
-		tradeUrl = "https://www.pathofexile.com" .. path .. urlEncode(league) .. "?q=" .. urlEncode(query),
+		tradeUrl = base .. urlEncode(league) .. "?q=" .. urlEncode(query),
 		itemName = item.name, slot = slotName, realm = realm, league = league, maxPrice = p.max_price, currency = p.currency,
 	}
 end
@@ -9704,7 +9772,7 @@ M.trade_results_start = function(p)
 	end
 	local ok, err
 	if byUrl then
-		ok, err = pcall(requests.SearchWithURL, requests, p.url, finished)
+		ok, err = pcall(requests.SearchWithURL, requests, itemUtil.pobTradeUrl(p.url), finished)
 	else
 		ok, err = pcall(requests.SearchWithQueryWeightAdjusted, requests, realm, p.league, p.query, finished, { callbackQueryId = function(id) row.queryId = id end })
 	end
@@ -9891,8 +9959,12 @@ M.merge_build = function(p)
 	end
 	local itemsTab = build.itemsTab
 	if entry.characterLevel then
+		local previousLevel = build.characterLevel
 		build.characterLevel = entry.characterLevel
 		build.characterLevelAutoMode = false
+		if build.characterLevel ~= previousLevel then
+			build.configTab:BuildModList()
+		end
 	end
 
 	if p.tree then
@@ -13555,7 +13627,7 @@ M.buy_similar_url = function(p)
 		controls["mod" .. i .. "Min"] = { buf = given(m.min) }
 		controls["mod" .. i .. "Max"] = { buf = given(m.max) }
 	end
-	return { url = itemUtil.buySimilarUrl(item, slotName, controls, mods, defences, isUnique) }
+	return { url = itemUtil.tradeSiteUrl(itemUtil.buySimilarUrl(item, slotName, controls, mods, defences, isUnique)) }
 end
 
 --- Socket groups on both sides, matched by the order they appear in.

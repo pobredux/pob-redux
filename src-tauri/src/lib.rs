@@ -52,7 +52,7 @@ use std::sync::Arc;
 use libmimalloc_sys as _;
 use pob_engine::{EngineConfig, EngineHandle, EnginePool, EngineStatus, PoolStatus};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::Value;
 use tauri::{Emitter, Manager, State};
 
 use game::Game;
@@ -288,16 +288,9 @@ async fn power_scan_parallel(
         let partial = |v: &Value| {
             let _ = on_partial.send(v.clone());
         };
-        let result = match pob_engine::pool::power_scan_with(&engine, &pool, stat.as_deref(), max_depth, &progress, &partial) {
-            Ok(v) => v,
-            Err(e) => {
-                log::warn!("parallel power scan failed ({e}); falling back to PowerBuilder");
-                engine
-                    .call("tree_power", json!({ "stat": stat, "maxDepth": max_depth }))
-                    .map_err(|e| e.to_string())?
-                    .result
-            }
-        };
+        let result = pob_engine::pool::power_scan_with_fallback(
+            &engine, &pool, stat.as_deref(), max_depth, &progress, &partial,
+        ).map_err(|e| e.to_string())?;
         Ok(CallResult { result, elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0 })
     })
     .await

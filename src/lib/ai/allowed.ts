@@ -66,6 +66,7 @@ export const ALLOWED = new Set([
   "select_class",
   "set_config",
   "set_main_skill",
+  "set_skill_options",
   "add_socket_group",
   "set_socket_group",
   "set_imbued_support",

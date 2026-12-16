@@ -675,7 +675,8 @@ conversation until it is closed or the next answer is read.
   Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
   Life and Effective HP weights and an optional max price; **Exact mods** is the tick-list search.
 - Searches open in the browser, or in an app window when Settings, General, "Open trade searches in
-  the app" is on.
+  the app" is on. PoE2 searches open on pathofexile2.com/trade and PoE1 searches on
+  pathofexile.com/trade.
 
 ## Not in the app
 

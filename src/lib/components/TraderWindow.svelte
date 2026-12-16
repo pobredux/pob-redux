@@ -443,7 +443,7 @@
   }
 
   const searchBase = $derived(
-    game.isPoe2 ? "https://www.pathofexile.com/trade2/search/poe2" : `https://www.pathofexile.com/trade/search${realm === "pc" ? "" : `/${realm}`}`,
+    game.isPoe2 ? "https://pathofexile2.com/trade/search/poe2" : `https://www.pathofexile.com/trade/search${realm === "pc" ? "" : `/${realm}`}`,
   );
 
   function urlFor(query: string) {
@@ -452,7 +452,7 @@
 
   /** A trade site search link PoB can price: league and search id, with or without a realm. */
   function priceable(url: string) {
-    return /^https:\/\/www\.pathofexile\.com\/trade2?\/search\/[^/?]+\/[^/?]+(\/[^/?]+)?$/.test(url.trim());
+    return /^https:\/\/(?:www\.pathofexile\.com\/trade2?|(?:www\.)?pathofexile2\.com\/trade)\/search\/[^/?]+\/[^/?]+(\/[^/?]+)?$/.test(url.trim());
   }
 
   function target(r: Row): TradeTarget {

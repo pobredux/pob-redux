@@ -317,7 +317,7 @@
       else if (t.kind === "tool" && t.status === "done") {
         const result = t.result as { tradeUrl?: unknown; slot?: unknown } | undefined;
         const url = result?.tradeUrl;
-        if (typeof url === "string" && url.startsWith("https://www.pathofexile.com/trade")) {
+        if (typeof url === "string" && /^https:\/\/(?:www\.pathofexile\.com|pathofexile2\.com)\/trade/.test(url)) {
           links.set(url, typeof result?.slot === "string" ? result.slot : "");
         }
       }

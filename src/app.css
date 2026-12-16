@@ -868,7 +868,7 @@ label:has(input:disabled) {
     background 80ms linear,
     border-color 80ms linear,
     color 80ms linear,
-    opacity 120ms 150ms;
+    opacity 120ms 500ms;
 }
 .btn.primary {
   background: var(--accent);
