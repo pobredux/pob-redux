@@ -2229,10 +2229,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }
             read(ctx.call("skill_info", json!({ "gemId": gem_id, "groupIndex": group, "skill": skill, "gemIndex": arg_i64(args, "gem_index")? }))?)
         }
-        "add_socket_group" => stats(lean_skills(
-            ctx.call("add_socket_group", json!({ "label": arg_str(args, "label"), "slot": arg_str(args, "slot") }))?,
-            Some(0),
-        )),
+        "add_socket_group" => {
+            let created = ctx.call("add_socket_group", json!({
+                "label": arg_str(args, "label"),
+                "slot": arg_str(args, "slot"),
+            }))?;
+            let index = created["groupIndex"].as_i64();
+            stats(lean_skills(created, index))
+        }
         "remove_socket_group" => {
             let index = arg_i64(args, "index")?;
             let skill = arg_str(args, "skill").filter(|s| !s.trim().is_empty());

@@ -5598,13 +5598,17 @@ M.add_socket_group = function(p)
 	local group = { label = (p and p.label) or "", enabled = true, gemList = {} }
 	if p and p.slot then gemUtil.setGroupSlot(group, p.slot) end
 	table.insert(build.skillsTab.socketGroupList, group)
+	local index = #build.skillsTab.socketGroupList
 	if not build.mainSocketGroup or build.mainSocketGroup == 0 then
-		build.mainSocketGroup = #build.skillsTab.socketGroupList
+		build.mainSocketGroup = index
 	end
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
-	return { ok = true, groupIndex = #build.skillsTab.socketGroupList }
+	local result = M.get_skills()
+	result.ok = true
+	result.groupIndex = index
+	return result
 end
 
 M.remove_socket_group = function(p)
