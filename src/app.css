@@ -848,7 +848,11 @@ label:has(input:disabled) {
   letter-spacing: 0.01em;
   cursor: var(--cursor-pointer, pointer);
   white-space: nowrap;
-  transition: background 80ms linear, border-color 80ms linear, color 80ms linear;
+  transition:
+    background 80ms linear,
+    border-color 80ms linear,
+    color 80ms linear,
+    opacity 120ms;
 }
 .btn:hover {
   background: var(--bg-hover);
@@ -860,6 +864,11 @@ label:has(input:disabled) {
 .btn:disabled {
   opacity: var(--fade-off);
   cursor: var(--cursor-arrow, default);
+  transition:
+    background 80ms linear,
+    border-color 80ms linear,
+    color 80ms linear,
+    opacity 120ms 150ms;
 }
 .btn.primary {
   background: var(--accent);

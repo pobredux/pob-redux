@@ -38,6 +38,7 @@
   }
   .sec.busy {
     opacity: 0.6;
+    transition-delay: 150ms;
   }
   .empty {
     margin: 0;
