@@ -775,7 +775,7 @@
       "match": { "countPlural=one": "{count} очко в «{name}» будет возвращено.", "countPlural=few": "{count} очка в «{name}» будут возвращены.", "countPlural=many": "{count} очков в «{name}» будут возвращены.", "countPlural=*": "{count} очк. в «{name}» будут возвращены." }
     }
   ],
-  "char_class_apart": "{name} начинает в другой части дерева.",
+  "char_class_apart": "{name} начинает в другой части древа.",
   "char_connect_path": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],
@@ -787,7 +787,7 @@
     {
       "declarations": ["input count", "local countPlural = count: plural"],
       "selectors": ["countPlural"],
-      "match": { "countPlural=one": "Сбросить дерево: {count} очко возвращено", "countPlural=few": "Сбросить дерево: {count} очка возвращено", "countPlural=many": "Сбросить дерево: {count} очков возвращено", "countPlural=*": "Сбросить дерево: {count} очков возвращено" }
+      "match": { "countPlural=one": "Сбросить древо: {count} очко возвращено", "countPlural=few": "Сбросить древо: {count} очка возвращено", "countPlural=many": "Сбросить древо: {count} очков возвращено", "countPlural=*": "Сбросить древо: {count} очков возвращено" }
     }
   ],
   "view_builds": "Сборки",
@@ -966,7 +966,7 @@
   "calcs_player": "Игрок",
   "calcs_minion": "Приспешник",
   "calcs_both": "Оба",
-  "calcs_both_title": "Показать игрока и прислужника рядом",
+  "calcs_both_title": "Показать игрока и приспешника рядом",
   "calcs_socket_group": "Группа",
   "calcs_active_skill": "Активное",
   "calcs_assuming": "Режим",
@@ -1549,8 +1549,8 @@
   "skills_valid_only": "Только подходящие",
   "skills_valid_only_title": "Скрыть камни поддержки, которые не могут поддерживать активное умение этой группы",
   "skills_scoring": "Оценка камней для этой группы…",
-  "skills_rank_label": "Упорядочить гемы",
-  "skills_rank_title": "Упорядочить список по имени, или оценить каждый гем по изменению характеристики (первая оценка займёт время)",
+  "skills_rank_label": "Упорядочить камни",
+  "skills_rank_title": "Упорядочить список по имени, или оценить каждый камень по изменению характеристики (первая оценка займёт время)",
   "skills_rank_name": "По имени",
   "skills_rank_by": "По {stat}",
   "skills_cannot_support": "Не может поддерживать активное умение этой группы",
