@@ -835,6 +835,14 @@ fn poe2_identity_constraints_and_keystone_interactions() {
     let blind = sum_night["identity"]["constraints"]["blindSpots"].to_string();
     assert!(blind.contains("Nightguard"), "Embrace the Night / no Spirit must note Nightguard blind spot: {blind}");
 
+    reset_build(&engine, 85, "Avatar of Fire");
+    let avatar = engine.call("build_summary", &json!({ "identity": true })).unwrap();
+    assert!(avatar["keystones"].as_array().unwrap().iter().any(|name| name == "Avatar of Fire"));
+    let rules = avatar["keystoneRules"].to_string();
+    assert!(rules.contains("conversion to Fire"), "Avatar of Fire guidance should account for conversion: {rules}");
+    let dead = avatar["identity"]["constraints"]["deadStats"].to_string();
+    assert!(dead.contains("Unconverted damage"), "Avatar of Fire dead stats should distinguish unconverted damage: {dead}");
+
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
@@ -865,6 +873,23 @@ fn poe1_identity_constraints_and_keystone_interactions() {
         list.iter().any(|f| f["id"] == "anti.precise-technique" && f["severity"] == "high"),
         "Precise Technique with Accuracy <= Life must emit anti.precise-technique: {list:?}"
     );
+
+    for (keystone, element) in [
+        ("Bitter Frost", "Cold"),
+        ("Voracious Flame", "Fire"),
+        ("Roiling Tempest", "Lightning"),
+    ] {
+        reset_build(&engine, 90, keystone);
+        let summary = engine.call("build_summary", &json!({ "identity": true })).unwrap();
+        assert!(summary["keystones"].as_array().unwrap().iter().any(|name| name == keystone));
+        let rules = summary["keystoneRules"].to_string();
+        assert!(
+            rules.contains(&format!("Can only deal {element} damage:")) && rules.contains("damage types do nothing"),
+            "{keystone} should retain the rule for an element restriction without conversion: {rules}"
+        );
+        let dead = summary["identity"]["constraints"]["deadStats"].to_string();
+        assert!(dead.contains(&format!("Non-{element} flat damage and supports")), "{keystone} dead stats: {dead}");
+    }
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
