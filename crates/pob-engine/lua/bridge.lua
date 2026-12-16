@@ -9917,8 +9917,12 @@ M.merge_build = function(p)
 	end
 	local itemsTab = build.itemsTab
 	if entry.characterLevel then
+		local previousLevel = build.characterLevel
 		build.characterLevel = entry.characterLevel
 		build.characterLevelAutoMode = false
+		if build.characterLevel ~= previousLevel then
+			build.configTab:BuildModList()
+		end
 	end
 
 	if p.tree then

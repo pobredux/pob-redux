@@ -136,6 +136,28 @@ fn poe2_changing_level_refreshes_automatic_boss_level() {
 }
 
 #[test]
+fn poe2_merging_a_build_refreshes_automatic_boss_level() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    reset_build(&engine, 70, "");
+    engine.call("set_config", &json!({ "var": "enemyIsBoss", "value": "Boss" })).unwrap();
+    let xml = r#"<PathOfBuilding2>
+        <Build className="Sorceress" level="84" mainSocketGroup="1" characterLevelAutoMode="false" targetVersion="0_1" />
+        <Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="1">
+        <Gem nameSpec="Arc" level="15" quality="0" enabled="true" />
+        </Skill></SkillSet></Skills>
+        </PathOfBuilding2>"#;
+    engine.call("merge_build", &json!({ "xml": xml, "gear": true })).unwrap();
+    assert_eq!(engine.call("get_build", &Value::Null).unwrap()["level"], 84);
+    let config = engine.call("get_config", &Value::Null).unwrap();
+    assert_eq!(config["placeholder"]["enemyLevel"], 84);
+    assert_eq!(engine.call("get_sidebar", &Value::Null).unwrap()["enemy"]["level"], 84);
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
 fn poe1_damage_taken_as_and_resistance_mechanics() {
     let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
         return;
