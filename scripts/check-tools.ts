@@ -54,6 +54,7 @@ const intents: [string, string][] = [
   ["find a timeless jewel seed", "search_timeless_seeds"],
   ["set the imbued support on my body armour", "set_imbued_support"],
   ["calculate the explosion part of my skill", "set_skill_options"],
+  ["compare the trade results I found in the Trader", "get_trade_results"],
   ["fix the socket colours on this item", "optimise_sockets"],
   ["what gear and skills does my mercenary have", "get_mercenary"],
   ["give my mercenary a skill", "add_mercenary_gem"],

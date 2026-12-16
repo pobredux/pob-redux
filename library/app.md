@@ -669,6 +669,9 @@ conversation until it is closed or the next answer is read.
   the open build so reopening re-scores them locally without hitting the trade API again. Clicking a
   listing's stat changes opens how each weight adds up to the score. Clicking the name picks the
   listing for the total. **Import** and **Whisper** (or **Open listing**) act on that listing.
+- The assistant can read those pulled listings, scored against the build as it is now, but it
+  never starts a trade search. To have it compare listings, run the search in the Trader first.
+  It does not see seller names.
 - Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
   dialog with league, listing status and the item's mods to tick, then **Open search**. From an

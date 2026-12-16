@@ -9801,6 +9801,49 @@ M.trade_results = function(p)
 	return { results = listed.results, unpriced = listed.unpriced }
 end
 
+-- Reads only what the Trader stored; seller names stay out because they name other players.
+M.trade_results_stored = function(p)
+	ensureBuild()
+	p = p or {}
+	if p.sort ~= nil and not ({ StatValue = true, StatValuePrice = true, Price = true, Weight = true })[p.sort] then
+		error("sort must be StatValue, StatValuePrice, Price or Weight", 0)
+	end
+	local tq = build.itemsTab.tradeQuery
+	tq.tradeQueryGenerator = tq.tradeQueryGenerator or itemUtil.tradeGenerator()
+	local slotTables = tq.slotTables or {}
+	local limit = math.max(1, math.min(20, math.floor(tonumber(p.limit) or 5)))
+	local keys = {}
+	for key in pairs(tq.resultTbl or {}) do
+		if slotTables[key] and (p.slot == nil or key == p.slot or key == "special:" .. tostring(p.slot)) then keys[#keys + 1] = key end
+	end
+	table.sort(keys)
+	local weights = itemUtil.tradeWeights(nil)
+	local rows = array({})
+	for _, key in ipairs(keys) do
+		local listed = itemUtil.liveList(key, p.sort, weights)
+		local results = array({})
+		for i = 1, math.min(limit, #listed.results) do
+			local r = listed.results[i]
+			r.whisper, r.trader = nil, nil
+			results[i] = r
+		end
+		local slotTbl = slotTables[key]
+		local socket = slotTbl.selectedJewelNodeId and build.itemsTab.sockets[slotTbl.selectedJewelNodeId]
+		local special = key:match("^special:(.+)$")
+		rows[#rows + 1] = {
+			key = key,
+			special = special or null,
+			slot = slotTbl.selectedSlotName or (socket and socket.slotName) or (not special and key) or null,
+			total = #listed.results,
+			unpriced = listed.unpriced,
+			results = results,
+		}
+	end
+	local used = array({})
+	for i, w in ipairs(weights) do used[i] = { stat = w.stat, weight = w.weightMult } end
+	return { rows = rows, weights = used }
+end
+
 -- The search that finds one listing again, as PoB's Trader builds it for a listing with no whisper.
 M.trade_result_query = function(p)
 	ensureBuild()

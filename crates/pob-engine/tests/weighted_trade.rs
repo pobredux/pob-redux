@@ -158,6 +158,43 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) 
     }
     assert_eq!(snapshot(&engine), before);
 
+    let stored = |args: Value| engine.call("trade_results_stored", &args).unwrap();
+    assert_eq!(stored(json!({}))["rows"], json!([]));
+    engine
+        .eval(
+            r#"local tq = launch.main.modes.BUILD.itemsTab.tradeQuery
+local function listing(name, life, amount)
+    return { amount = amount, currency = "divine", priceType = "~price", trader = "SellerAccount", whisper = "@Seller hi", weight = "0", id = name,
+        item_string = "Rarity: Rare\n" .. name .. "\nRawhide Boots\nImplicits: 0\n+" .. life .. " to maximum Life" }
+end
+tq.slotTables.Boots = { slotName = "Boots" }
+tq.resultTbl.Boots = { listing("Weak Stride", 10, 1), listing("Strong Stride", 90, 3) }
+return true"#,
+        )
+        .unwrap();
+    let all = stored(json!({}));
+    let row = &all["rows"][0];
+    assert_eq!(all["rows"].as_array().unwrap().len(), 1, "{all}");
+    assert_eq!(row["key"], "Boots");
+    assert_eq!(row["slot"], "Boots");
+    assert_eq!(row["total"], 2);
+    let names: Vec<&str> = row["results"].as_array().unwrap().iter().map(|r| r["name"].as_str().unwrap()).collect();
+    assert_eq!(names, ["Strong Stride, Rawhide Boots", "Weak Stride, Rawhide Boots"], "{row}");
+    for listing in row["results"].as_array().unwrap() {
+        assert!(listing.get("trader").is_none() && listing.get("whisper").is_none(), "seller left in: {listing}");
+        assert!(listing["raw"].as_str().unwrap().contains("Rawhide Boots"));
+        assert_eq!(listing["currency"], "divine");
+    }
+    assert!(row["results"][0]["score"].as_f64().unwrap() > row["results"][1]["score"].as_f64().unwrap());
+    let one = stored(json!({ "limit": 1 }));
+    assert_eq!(one["rows"][0]["results"].as_array().unwrap().len(), 1);
+    assert_eq!(one["rows"][0]["total"], 2);
+    assert_eq!(stored(json!({ "slot": "Helmet" }))["rows"], json!([]));
+    assert_eq!(stored(json!({ "slot": "Boots" }))["rows"][0]["key"], "Boots");
+    assert_eq!(stored(json!({ "sort": "Price" }))["rows"][0]["unpriced"], true, "no currency rates are loaded offline");
+    assert!(engine.call("trade_results_stored", &json!({ "sort": "Cheapest" })).is_err());
+    assert_eq!(snapshot(&engine), before);
+
     if game == "poe1" {
         let sockets = engine
             .call(

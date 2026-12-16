@@ -717,6 +717,18 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             }), &["item_text", "slot", "league", "max_price", "currency"]),
         ).slow(),
         ro(
+            "get_trade_results",
+            "Listings from searches the player already ran in the Trader, scored by PoB against the build as it is now: price, currency and item text for preview_item. Sends no trade request; listings may have sold since, and seller names are left out.",
+            obj(
+                json!({
+                    "slot": prop("string", "One Trader row, by slot or special item name (default: every row with results)"),
+                    "sort": { "type": "string", "enum": ["StatValue", "StatValuePrice", "Price", "Weight"], "description": "Order (default StatValue)" },
+                    "limit": prop("integer", "Listings per row, 1 to 20 (default 5)"),
+                }),
+                &[],
+            ),
+        ),
+        ro(
             "suggest_unique_jewels",
             "Score every unique jewel PoB knows against the open build and rank them. Each is evaluated in every allocated jewel socket through PoB's own calculation (a radius jewel per socket, others once), and a jewel with variants is searched over the ones that can apply: a skill-level jewel over the skills the build runs, a notable jewel over notables not yet allocated, a multi-pick jewel filled greedily (best pick first), a stackable jewel also as 2 or 3 copies. Each suggestion carries the `socket`, the chosen `variants`, its `mods`, a stat `delta` against the build now, a `score` (log-ratio gain in DPS, life plus energy shield, and effective HP weighted by `aim`, minus penalties for resistances or attributes it breaks; 0.1 is roughly a 10% gain), `alternatives` (the next best single variants) and `raw` (item text for equip_item_raw). `notScored` lists jewels PoB's numbers cannot judge (tree-planning and Timeless jewels) with why. Nothing is equipped. Takes 5 to 20 seconds. This is the tool for \"which unique jewel should I use\"; do not equip jewels one by one to find out.",
             obj(
@@ -2134,6 +2146,10 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             stats(ctx.call("apply_cluster_jewel", json!({ "socket": req_i64(args, "socket")?, "raw": req_str(args, "item_text")?, "notables": notables }))?)
         }
         "weighted_trade_link" => read(ctx.call("weighted_trade_link", weighted_trade_params(args)?)?),
+        "get_trade_results" => read(ctx.call(
+            "trade_results_stored",
+            json!({ "slot": arg_str(args, "slot"), "sort": arg_str(args, "sort"), "limit": arg_i64(args, "limit")? }),
+        )?),
         "optimise_gear" => {
             let slots: Vec<Value> = arg_list(args, "slots").into_iter().filter(|v| v.as_str().is_some()).collect();
             let mut result = ctx.call(
@@ -2517,7 +2533,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 105, "PoE1 tool count changed");
+        assert_eq!(d.len(), 106, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2535,7 +2551,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 96, "tool count changed");
+        assert_eq!(d.len(), 97, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();

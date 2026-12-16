@@ -51,6 +51,7 @@ export const ALLOWED = new Set([
   "list_bases",
   "list_affixes",
   "weighted_trade_link",
+  "get_trade_results",
   // Web lookups, limited to the game's own sites. The panel asks before each one.
   "search_poedb",
   "search_wiki",
