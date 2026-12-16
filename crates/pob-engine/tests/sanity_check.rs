@@ -158,6 +158,87 @@ fn poe2_merging_a_build_refreshes_automatic_boss_level() {
 }
 
 #[test]
+fn poe2_item_preview_lists_equipped_items_that_lose_their_requirement() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    let xml = r#"<PathOfBuilding2>
+        <Build className="Ranger" level="40" characterLevelAutoMode="false" targetVersion="0_1" />
+        </PathOfBuilding2>"#;
+    engine.call("load_build_xml", &json!({ "xml": xml, "name": "Requirement preview" })).unwrap();
+    let dex_hood = "Rarity: Magic\nAgile Shabby Hood of the Fox\nShabby Hood\n+45 to Dexterity";
+    engine.call("equip_item_raw", &json!({ "text": dex_hood, "slot": "Helmet" })).unwrap();
+    engine.call("equip_item_raw", &json!({ "text": "Rarity: Normal\nSerpentscale Coat", "slot": "Body Armour" })).unwrap();
+
+    let swap = engine.call("preview_item", &json!({ "text": "Rarity: Normal\nShabby Hood", "slot": "Helmet" })).unwrap();
+    assert_eq!(swap["delta"]["Dex"]["from"], 60);
+    assert_eq!(swap["delta"]["Dex"]["to"], 15);
+    assert_eq!(
+        swap["othersShort"],
+        json!([{ "slot": "Body Armour", "item": "Serpentscale Coat", "attribute": "Dex", "required": 59, "have": 15 }])
+    );
+    let same = engine.call("preview_item", &json!({ "text": dex_hood, "slot": "Helmet" })).unwrap();
+    assert_eq!(same["othersShort"], json!([]));
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+fn skill_selector_dps(engine: &Engine, group: &Value, field: &str, value: i64) -> (Value, f64) {
+    engine.call("set_main_skill_options", &json!({ "groupIndex": group, field: value })).unwrap();
+    let skills = engine.call("get_skills", &Value::Null).unwrap();
+    let index = group.as_u64().unwrap() as usize - 1;
+    let chosen = skills["socketGroups"][index]["skills"][0][field].clone();
+    let dps = engine.call("get_stats", &Value::Null).unwrap()["stats"]["CombinedDPS"].as_f64().unwrap();
+    (chosen, dps)
+}
+
+#[test]
+fn poe2_skill_options_choose_a_stat_set_and_reject_out_of_range() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    reset_build(&engine, 60, "");
+    engine.call("equip_item_raw", &json!({ "text": "Rarity: Normal\nCrude Bow", "slot": "Weapon 1" })).unwrap();
+    let group = engine.call("add_socket_group", &json!({})).unwrap()["groupIndex"].clone();
+    engine.call("add_gem", &json!({ "groupIndex": group, "nameSpec": "Gas Arrow", "level": 15 })).unwrap();
+    engine.call("set_main_skill", &json!({ "index": group })).unwrap();
+
+    let (arrow, arrow_dps) = skill_selector_dps(&engine, &group, "statSet", 1);
+    let (explosion, explosion_dps) = skill_selector_dps(&engine, &group, "statSet", 3);
+    assert_eq!((arrow, explosion), (json!(1), json!(3)));
+    assert!(explosion_dps > arrow_dps, "Explosion {explosion_dps} should out-damage Arrow {arrow_dps}");
+    for bad in [json!(4), json!(0), json!(1.5)] {
+        let err = engine.call("set_main_skill_options", &json!({ "groupIndex": group, "statSet": bad })).unwrap_err();
+        assert!(err.to_string().contains("from 1 to 3 for Gas Arrow"), "{bad}: {err}");
+    }
+    engine.call("set_main_skill_options", &json!({ "statSet": 2 })).unwrap();
+    let skills = engine.call("get_skills", &Value::Null).unwrap();
+    let index = group.as_u64().unwrap() as usize - 1;
+    assert_eq!(skills["socketGroups"][index]["skills"][0]["statSet"], 2, "no groupIndex means the main skill's group");
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn poe1_skill_options_choose_a_skill_part() {
+    let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
+        return;
+    };
+    reset_build(&engine, 60, "");
+    let group = engine.call("add_socket_group", &json!({})).unwrap()["groupIndex"].clone();
+    engine.call("add_gem", &json!({ "groupIndex": group, "nameSpec": "Blade Vortex", "level": 15 })).unwrap();
+    engine.call("set_main_skill", &json!({ "index": group })).unwrap();
+
+    let (one, one_dps) = skill_selector_dps(&engine, &group, "part", 1);
+    let (three, three_dps) = skill_selector_dps(&engine, &group, "part", 3);
+    assert_eq!((one, three), (json!(1), json!(3)));
+    assert!(three_dps > one_dps, "more blades {three_dps} should out-damage one {one_dps}");
+    assert!(engine.call("set_main_skill_options", &json!({ "groupIndex": group, "part": 4 })).is_err());
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
 fn poe1_damage_taken_as_and_resistance_mechanics() {
     let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
         return;

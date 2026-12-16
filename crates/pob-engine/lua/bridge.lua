@@ -4958,7 +4958,8 @@ end
 -- Selectors for the chosen skill of a group (part, stat set, stages, minion…).
 M.set_main_skill_options = function(p)
 	ensureBuild()
-	local group = requireGroup(p and p.groupIndex)
+	p = p or {}
+	local group = requireGroup(p.groupIndex or build.mainSocketGroup)
 	if p.mainActiveSkill ~= nil then calcsSelection.setMainActiveSkill(group, tonumber(p.mainActiveSkill)) end
 	if p.triggerSource ~= nil then
 		group.triggerSource = type(p.triggerSource) == "string" and p.triggerSource ~= "" and p.triggerSource or nil
@@ -4966,11 +4967,18 @@ M.set_main_skill_options = function(p)
 	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local ae = activeSkill and activeSkill.activeEffect
 	local src = ae and ae.srcInstance
+	local function choice(value, list, what)
+		local n, count = tonumber(value), math.max(type(list) == "table" and #list or 0, 1)
+		if not n or n % 1 ~= 0 or n < 1 or n > count then
+			error(string.format("%s must be a whole number from 1 to %d for %s", what, count, gemUtil.skillDisplayName(activeSkill) or "this skill"), 0)
+		end
+		return n
+	end
 	if src then
-		if p.part ~= nil then src.skillPart = tonumber(p.part) end
+		if p.part ~= nil then src.skillPart = choice(p.part, ae.grantedEffect and ae.grantedEffect.parts, "part") end
 		if p.statSet ~= nil and ae.grantedEffect then
 			src.statSet = src.statSet or {}
-			src.statSet[ae.grantedEffect.id] = tonumber(p.statSet)
+			src.statSet[ae.grantedEffect.id] = choice(p.statSet, ae.grantedEffect.statSets, "stat set")
 		end
 		if p.stageCount ~= nil then src.skillStageCount = tonumber(p.stageCount) end
 		if p.mineCount ~= nil then src.skillMineCount = tonumber(p.mineCount) end
@@ -6646,6 +6654,39 @@ M.item_detail = function(p)
 	}
 end
 
+function itemUtil.othersShort(before, after, skipSlot)
+	-- The misc calculator returns only its output, so these flags come from the build as it stands.
+	local modDB = build.calcsTab.mainEnv and build.calcsTab.mainEnv.modDB
+	if modDB and modDB:Flag(nil, "IgnoreAttributeRequirements") then return array({}) end
+	local strMelee = modDB and modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills")
+	local function short(out, slotName, attr, item)
+		local req = out[attr .. "RequirementsOn" .. slotName]
+		if type(req) ~= "number" or req <= 0 then return false end
+		local have = out[attr] or 0
+		local info = item and item.base and item.base.weapon and data.weaponTypeInfo[item.base.type]
+		if strMelee and attr ~= "Str" and info and info.melee then have = math.max(have, out.Str or 0) end
+		return req > have, req, have
+	end
+	local rows = {}
+	for key in pairs(after) do
+		local attr, slotName
+		if type(key) == "string" then attr, slotName = key:match("^(%u%l%l)RequirementsOn(.+)$") end
+		if (attr == "Str" or attr == "Dex" or attr == "Int") and slotName ~= skipSlot then
+			local slot = build.itemsTab.slots[slotName]
+			local item = slot and build.itemsTab.items[slot.selItemId or 0]
+			local now, req, have = short(after, slotName, attr, item)
+			if now and not short(before, slotName, attr, item) then
+				rows[#rows + 1] = { slot = slotName, item = item and item.name or null, attribute = attr, required = req, have = have }
+			end
+		end
+	end
+	table.sort(rows, function(a, b)
+		if a.slot ~= b.slot then return a.slot < b.slot end
+		return a.attribute < b.attribute
+	end)
+	return array(rows)
+end
+
 -- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.
 M.preview_item = function(p)
 	ensureBuild()
@@ -6693,6 +6734,7 @@ M.preview_item = function(p)
 		replaces = held and held.name or null,
 		delta = delta,
 		requirementsShort = strArray(short),
+		othersShort = itemUtil.othersShort(before, after, slotName),
 		notCounted = strArray(M._nc.itemLines(item)),
 	}
 end

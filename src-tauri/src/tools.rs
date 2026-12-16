@@ -441,7 +441,11 @@ fn defs_poe2() -> Vec<ToolDef> {
         ).open_world().destructive(),
         // Character
         ro("get_character", "Game (poe1 or poe2), class, ascendancy, level, passive points used, main skill group, and file name of the open build.", none()),
-        rw("set_level", "Set the character level (1 to 100).", obj(json!({ "level": prop("integer", "Character level") }), &["level"])).idempotent(),
+        rw(
+            "set_level",
+            "Set the character level (1 to 100), which turns Auto level off. `auto: true` instead sets it from the active tree's points, so it follows each loadout.",
+            obj(json!({ "level": prop("integer", "Character level"), "auto": prop("boolean", "Auto level on or off") }), &[]),
+        ).idempotent(),
         ro("list_classes", "Every class and its ascendancies with ids for select_class.", none()),
         rw(
             "select_class",
@@ -608,7 +612,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         ro(
             "preview_item",
-            "What an item would change in a slot, scored by PoB, without equipping it: the stat `delta`, the item it `replaces`, any requirement the character falls short of, and lines PoB cannot calculate. Pass `item_text`, or `name` (and `variants`) from search_item_db. Use it to compare candidates before equipping one.",
+            "What an item would change in a slot, scored by PoB, without equipping it: the stat `delta`, the item it `replaces`, any requirement the character falls short of, equipped items the swap leaves short of an attribute (`othersShort`), and lines PoB cannot calculate. Pass `item_text`, or `name` (and `variants`) from search_item_db. Use it to compare candidates before equipping one.",
             obj(
                 json!({
                     "item_text": prop("string", "Item text, as in-game Ctrl+C"),
@@ -826,6 +830,19 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             ),
         ).idempotent(),
         rw("set_main_skill", "Choose which socket group is the main skill for DPS, by skill name or group index.", obj(json!({ "skill": prop("string", "Name of the group's active skill"), "group_index": group_index() }), &[])).idempotent(),
+        rw(
+            "set_skill_options",
+            "Choose the stat set, skill part or stage count PoB calculates for a group's active skill (default: the main skill). get_skills lists `statSets`, `parts` and `stageCount`; stats and optimise_skills use the choice.",
+            obj(
+                json!({
+                    "group_index": group_index(),
+                    "stat_set": prop("integer", "1-based, from `statSets`"),
+                    "part": prop("integer", "1-based, from `parts`"),
+                    "stage_count": prop("integer", "Stage count"),
+                }),
+                &[],
+            ),
+        ).idempotent(),
         rw(
             "add_gem",
             "Add a gem to a socket group. Identify it by gem_id (internal id such as Metadata/Items/Gems/SkillGemFireball, from list_gems), by skill_id, or by name_spec (display name). Level defaults to the highest gem level the character's level allows, so requirements match the stage; pass `level` to override.",
@@ -1681,8 +1698,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(with_game(ctx, info))
         }
         "set_level" => {
-            let level = req_i64(args, "level")?;
-            let mut info = ctx.call("set_level", json!({ "level": level }))?;
+            let mut info = match (arg_i64(args, "level")?, arg_bool(args, "auto")) {
+                (Some(_), Some(true)) => return Err(ToolError::Invalid("pass level or auto: true, not both".into())),
+                (Some(level), _) => ctx.call("set_level", json!({ "level": level }))?,
+                (None, Some(auto)) => ctx.call("set_level_auto", json!({ "auto": auto }))?,
+                (None, None) => return Err(ToolError::Invalid("level or auto is required".into())),
+            };
+            let level = info.get("level").and_then(Value::as_i64).unwrap_or(1);
             info["limits"] = ctx.call("stage_limits", json!({ "level": level }))?;
             let summary = ctx.call("build_summary", Value::Null)?;
             let need = summary.pointer("/requirements/level").cloned().unwrap_or(Value::Null);
@@ -2272,6 +2294,19 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let main = v.get("mainSocketGroup").and_then(Value::as_i64);
             stats(lean_skills(v, main))
         }
+        "set_skill_options" => {
+            let (part, stat_set, stage_count) = (arg_i64(args, "part")?, arg_i64(args, "stat_set")?, arg_i64(args, "stage_count")?);
+            if part.is_none() && stat_set.is_none() && stage_count.is_none() {
+                return Err(ToolError::Invalid("part, stat_set or stage_count is required".into()));
+            }
+            let group = arg_i64(args, "group_index")?;
+            let v = ctx.call(
+                "set_main_skill_options",
+                json!({ "groupIndex": group, "part": part, "statSet": stat_set, "stageCount": stage_count }),
+            )?;
+            let group = group.or_else(|| v.get("mainSocketGroup").and_then(Value::as_i64));
+            stats(lean_skills(v, group))
+        }
         "add_gem" => {
             let gem_id = arg_str(args, "gem_id");
             let skill_id = arg_str(args, "skill_id");
@@ -2482,7 +2517,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 104, "PoE1 tool count changed");
+        assert_eq!(d.len(), 105, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2500,7 +2535,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 95, "tool count changed");
+        assert_eq!(d.len(), 96, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -2522,7 +2557,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 66_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 68_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]
