@@ -291,7 +291,7 @@
   "voice_privacy": "Konuşma bu bilgisayarda metne dönüştürülür. Kayıt saklanmaz ve bilgisayardan çıkmaz.",
   "tradewin_title": "Ticaret sitesi",
   "tradewin_enable": "Ticaret aramalarını uygulamada aç",
-  "tradewin_enable_hint": "Tüccar, Benzerini satın al ve Zamansız Mücevher aramaları, pathofexile.com ticaret sitesini gösteren bir PoB Redux penceresinde açılır. Sitedeki Travel to Hideout (sığınağa ışınlanma) düğmesini kullanmak için orada bir kez oturum açın. Oturumunuz o pencerede kalır, uygulama onu hiçbir zaman okumaz.",
+  "tradewin_enable_hint": "Tüccar, Benzerini satın al ve Zamansız Mücevher aramaları, resmî ticaret sitesini gösteren bir PoB Redux penceresinde açılır. Sitedeki Travel to Hideout (sığınağa ışınlanma) düğmesini kullanmak için orada bir kez oturum açın. Oturumunuz o pencerede kalır, uygulama onu hiçbir zaman okumaz.",
   "chat_voice_start": "Mesaj söyle",
   "chat_voice_stop": "Durdur ve konuşmayı metne çevir (Esc iptal eder)",
   "chat_voice_working": "Konuşma metne çevriliyor…",
