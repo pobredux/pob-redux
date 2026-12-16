@@ -51,6 +51,32 @@ fn reset_build(engine: &Engine, level: i64, custom_mods: &str) {
 }
 
 #[test]
+fn poe2_changing_level_refreshes_automatic_boss_level() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    reset_build(&engine, 70, "");
+    engine.call("set_config", &json!({ "var": "enemyIsBoss", "value": "Boss" })).unwrap();
+    let get_config = || engine.call("get_config", &Value::Null).unwrap();
+    let enemy_level = || engine.call("get_sidebar", &Value::Null).unwrap()["enemy"]["level"].clone();
+    assert_eq!(get_config()["placeholder"]["enemyLevel"], 70);
+
+    engine.call("set_level", &json!({ "level": 84 })).unwrap();
+    assert_eq!(get_config()["placeholder"]["enemyLevel"], 84);
+    assert_eq!(enemy_level(), 84);
+    engine.call("set_level", &json!({ "level": 95 })).unwrap();
+    assert_eq!(get_config()["placeholder"]["enemyLevel"], 95);
+    assert_eq!(enemy_level(), 85);
+
+    engine.call("set_config", &json!({ "var": "enemyLevel", "value": 79 })).unwrap();
+    engine.call("set_level", &json!({ "level": 80 })).unwrap();
+    assert_eq!(get_config()["config"]["enemyLevel"], 79);
+    assert_eq!(enemy_level(), 79);
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
 fn poe1_damage_taken_as_and_resistance_mechanics() {
     let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
         return;
