@@ -14496,7 +14496,7 @@ function keystone.rules(k)
 			or "Perfect Agony: critical strike multiplier scales ailment DoT multiplier instead of hit crit damage, and non-crits cannot inflict ailments."
 	end
 	if k.onlyElement then
-		rules[#rules + 1] = string.format("Can only deal %s damage: flat added damage and supports of other damage types do nothing.", k.onlyElement)
+		rules[#rules + 1] = string.format("Only %s damage is dealt. Added damage of other types can contribute through conversion to %s.", k.onlyElement, k.onlyElement)
 	end
 	if k.noDot then
 		rules[#rules + 1] = "Withering Disintegration disables all damage over time: ignite, bleeding, poison and DoT modifiers do nothing."
@@ -14894,7 +14894,7 @@ function identityUtil.constraints(k, o)
 		add(deadStats, "Critical Strike Multiplier")
 	end
 	if k.onlyElement then
-		add(deadStats, "Non-" .. k.onlyElement .. " flat damage and supports")
+		add(deadStats, "Unconverted damage of types other than " .. k.onlyElement)
 	end
 	if k.noDot then
 		add(deadStats, "Ignite / Bleeding / Poison / Damage over Time")

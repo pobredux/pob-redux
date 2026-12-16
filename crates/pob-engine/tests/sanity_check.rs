@@ -647,6 +647,14 @@ fn poe2_identity_constraints_and_keystone_interactions() {
     let blind = sum_night["identity"]["constraints"]["blindSpots"].to_string();
     assert!(blind.contains("Nightguard"), "Embrace the Night / no Spirit must note Nightguard blind spot: {blind}");
 
+    reset_build(&engine, 85, "Avatar of Fire");
+    let avatar = engine.call("build_summary", &json!({ "identity": true })).unwrap();
+    assert!(avatar["keystones"].as_array().unwrap().iter().any(|name| name == "Avatar of Fire"));
+    let rules = avatar["keystoneRules"].to_string();
+    assert!(rules.contains("conversion to Fire"), "Avatar of Fire guidance should account for conversion: {rules}");
+    let dead = avatar["identity"]["constraints"]["deadStats"].to_string();
+    assert!(dead.contains("Unconverted damage"), "Avatar of Fire dead stats should distinguish unconverted damage: {dead}");
+
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
