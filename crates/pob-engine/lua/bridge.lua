@@ -2026,8 +2026,12 @@ M.set_level = function(p)
 	ensureBuild()
 	local level = tonumber(p and p.level)
 	if not level then error("params.level is required", 0) end
+	local previousLevel = build.characterLevel
 	build.characterLevel = math.max(1, math.min(100, math.floor(level)))
 	build.characterLevelAutoMode = false
+	if build.characterLevel ~= previousLevel then
+		build.configTab:BuildModList()
+	end
 	refresh()
 	return M.get_build()
 end
