@@ -358,6 +358,50 @@ pub fn power_scan_with(
     progress: &(dyn Fn(usize, usize) + Sync),
     partial: &(dyn Fn(&Value) + Sync),
 ) -> Result<Value> {
+    power_scan_guarded(engine, pool, stat, max_depth, progress, partial, false)
+}
+
+/// Like `power_scan_with`, falling back to PowerBuilder if the pool scan fails.
+pub fn power_scan_with_fallback(
+    engine: &EngineHandle,
+    pool: &EnginePool,
+    stat: Option<&str>,
+    max_depth: Option<f64>,
+    progress: &(dyn Fn(usize, usize) + Sync),
+    partial: &(dyn Fn(&Value) + Sync),
+) -> Result<Value> {
+    power_scan_guarded(engine, pool, stat, max_depth, progress, partial, true)
+}
+
+fn power_scan_guarded(
+    engine: &EngineHandle,
+    pool: &EnginePool,
+    stat: Option<&str>,
+    max_depth: Option<f64>,
+    progress: &(dyn Fn(usize, usize) + Sync),
+    partial: &(dyn Fn(&Value) + Sync),
+    fallback: bool,
+) -> Result<Value> {
+    // Both partitioning and PowerBuilder replace the main engine's selected stat and node scores.
+    let _scan = pool.scan_lock.lock().map_err(|_| Error::Other("pool scan lock poisoned".into()))?;
+    let _flight = pool.enter_flight();
+    match power_scan_inner(engine, pool, stat, max_depth, progress, partial) {
+        Err(err) if fallback => {
+            log::warn!("parallel power scan failed ({err}); falling back to PowerBuilder");
+            Ok(engine.call("tree_power", serde_json::json!({ "stat": stat, "maxDepth": max_depth }))?.result)
+        }
+        result => result,
+    }
+}
+
+fn power_scan_inner(
+    engine: &EngineHandle,
+    pool: &EnginePool,
+    stat: Option<&str>,
+    max_depth: Option<f64>,
+    progress: &(dyn Fn(usize, usize) + Sync),
+    partial: &(dyn Fn(&Value) + Sync),
+) -> Result<Value> {
     let part = engine
         .call("tree_power_partition", serde_json::json!({ "stat": stat, "maxDepth": max_depth }))?
         .result;
@@ -368,8 +412,6 @@ pub fn power_scan_with(
     if ids.is_empty() {
         return Ok(engine.call("tree_power_apply", serde_json::json!({ "nodes": [] }))?.result);
     }
-    let _scan = pool.scan_lock.lock().unwrap();
-    let _flight = pool.enter_flight();
     sync_from(engine, pool)?;
     let chunk = |idx: &[usize], phase: &str| -> Vec<Value> {
         let include_paths = phase == "path";

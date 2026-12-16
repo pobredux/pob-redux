@@ -1816,13 +1816,9 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 return Err(ToolError::Invalid(format!("{stat} is not a stat the scan can score. Use one of: {}", known.join(", "))));
             }
             // allocated nodes are at distance 0, so a depth limit keeps every one of them
-            let scored = match pob_engine::pool::power_scan(&ctx.engine(), &ctx.pool(), Some(&stat), Some(max_points)) {
-                Ok(v) => v,
-                Err(e) => {
-                    log::warn!("parallel power scan failed ({e}); falling back to PowerBuilder");
-                    ctx.call("tree_power", json!({ "stat": stat, "maxDepth": max_points }))?
-                }
-            };
+            let scored = pob_engine::pool::power_scan_with_fallback(
+                &ctx.engine(), &ctx.pool(), Some(&stat), Some(max_points), &|_, _| {}, &|_| {},
+            ).map_err(|e| ToolError::Failed(clean_error(&e.to_string())))?;
             let report = scored.get("report").and_then(Value::as_array).cloned().unwrap_or_default();
             let f = |r: &Value, k: &str| r.get(k).and_then(Value::as_f64).unwrap_or(0.0);
             let keep_type = |r: &Value| node_type.as_deref().is_none_or(|t| r.get("type").and_then(Value::as_str) == Some(t));
