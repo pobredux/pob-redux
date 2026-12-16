@@ -14402,8 +14402,9 @@ function keystone.profile()
 		if b > esBypass then esBypass = b end
 	end
 
+	local avatarOfFire = keySet["Avatar of Fire"] == true
 	local onlyElement
-	if keySet["Avatar of Fire"] or keySet["Voracious Flame"] then
+	if avatarOfFire or keySet["Voracious Flame"] then
 		onlyElement = "Fire"
 	elseif keySet["Bitter Frost"] then
 		onlyElement = "Cold"
@@ -14466,6 +14467,7 @@ function keystone.profile()
 		precursorsRelease = not IS_POE2 and (ascNotables["Precursor's Release"] == true or ascNotables[" Precursor's Release"] == true),
 		deliriousNoNormalJewels = not IS_POE2 and ascNotables["That didn't happen!"] == true,
 		onlyElement = onlyElement,
+		avatarOfFire = avatarOfFire,
 	}
 end
 
@@ -14567,8 +14569,10 @@ function keystone.rules(k)
 			and "Elemental Overload: critical strikes deal no extra damage, so critical multiplier does nothing (only enough crit chance to proc every 8 seconds matters)."
 			or "Perfect Agony: critical strike multiplier scales ailment DoT multiplier instead of hit crit damage, and non-crits cannot inflict ailments."
 	end
-	if k.onlyElement then
-		rules[#rules + 1] = string.format("Only %s damage is dealt. Added damage of other types can contribute through conversion to %s.", k.onlyElement, k.onlyElement)
+	if k.avatarOfFire then
+		rules[#rules + 1] = "Only Fire damage is dealt. Added damage of other types can contribute through conversion to Fire."
+	elseif k.onlyElement then
+		rules[#rules + 1] = string.format("Can only deal %s damage: flat added damage and supports of other damage types do nothing.", k.onlyElement)
 	end
 	if k.noDot then
 		rules[#rules + 1] = "Withering Disintegration disables all damage over time: ignite, bleeding, poison and DoT modifiers do nothing."
@@ -14965,8 +14969,10 @@ function identityUtil.constraints(k, o)
 	elseif k.noExtraCritDamage and ks["Elemental Overload"] then
 		add(deadStats, "Critical Strike Multiplier")
 	end
-	if k.onlyElement then
-		add(deadStats, "Unconverted damage of types other than " .. k.onlyElement)
+	if k.avatarOfFire then
+		add(deadStats, "Unconverted damage of types other than Fire")
+	elseif k.onlyElement then
+		add(deadStats, "Non-" .. k.onlyElement .. " flat damage and supports")
 	end
 	if k.noDot then
 		add(deadStats, "Ignite / Bleeding / Poison / Damage over Time")
