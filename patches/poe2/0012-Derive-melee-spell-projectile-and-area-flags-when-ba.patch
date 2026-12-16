@@ -1,4 +1,4 @@
-From 1e14041af78257544f39090b86b76da37357ee3e Mon Sep 17 00:00:00 2001
+From 5df95a76e85bc47482c802269d8993f49db6abd2 Mon Sep 17 00:00:00 2001
 From: g3kster <tomasz.kleczar@gmail.com>
 Date: Sun, 13 Dec 2026 01:42:55 +0100
 Subject: [PATCH] Derive melee, spell, projectile and area flags when baseFlags

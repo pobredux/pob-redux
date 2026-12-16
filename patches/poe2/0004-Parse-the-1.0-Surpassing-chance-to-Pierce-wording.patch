@@ -1,4 +1,4 @@
-From c851954e643d1eb40590c94fd43dc2fa7c7cb8b4 Mon Sep 17 00:00:00 2001
+From 477a35bc945ed67ee0602323a571006c0173ec49 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Fri, 11 Dec 2026 00:57:14 -0800
 Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
@@ -8,7 +8,7 @@ Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
  1 file changed, 1 insertion(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 9261becea..751812714 100644
+index 3b0637d4f..0e88270e4 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
 @@ -911,6 +911,7 @@ local modNameList = {
