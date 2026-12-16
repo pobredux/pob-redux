@@ -91,6 +91,25 @@ fn poe2_gem_group_limit_updates_after_mcp_edits() {
 }
 
 #[test]
+fn poe2_add_socket_group_returns_the_created_group() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    reset_build(&engine, 70, "");
+    let first = engine.call("add_socket_group", &json!({ "label": "First" })).unwrap();
+    assert_eq!(first["groupIndex"], 1);
+    assert_eq!(first["mainSocketGroup"], 1);
+    assert_eq!(first["socketGroups"][0]["label"], "First");
+
+    let second = engine.call("add_socket_group", &json!({ "label": "Second" })).unwrap();
+    assert_eq!(second["groupIndex"], 2);
+    assert_eq!(second["mainSocketGroup"], 1);
+    assert_eq!(second["socketGroups"][1]["label"], "Second");
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
 fn poe1_damage_taken_as_and_resistance_mechanics() {
     let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
         return;
