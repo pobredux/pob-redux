@@ -21,7 +21,7 @@ macOS.
   dot when sign-in expires within a day. Clicking it shows the account name, how many days are
   left before you must sign in again, and **Sign out**.
 - **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
-  loadout dropdown and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
+  loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher (a triggered
   skill such as Elemental Expression or a meta gem's spell lists **Triggered by**: **Automatic**, the skill
@@ -314,8 +314,8 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 ### Tree
 
-- Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (open it and point at a tree, or move to it
-  with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
+- Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
+  previous tree; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
   the respec refunds); **Compare** to overlay another
   tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets (III appears once the build has an additional weapon set, such as Master at Arms' Manifold Master); the

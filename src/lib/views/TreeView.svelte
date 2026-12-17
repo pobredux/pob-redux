@@ -2627,7 +2627,7 @@
         />
       {:else}
         <div class="spec">
-          <SearchSelect value={String(activeSpec?.index ?? 1)} options={specOptions} label={m.tree_spec_title()} disabled={build.busy > 0} onchange={(v) => onSpecChange(Number(v))}>
+          <SearchSelect value={String(activeSpec?.index ?? 1)} options={specOptions} label={m.tree_spec_title()} disabled={build.busy > 0} wheel onchange={(v) => onSpecChange(Number(v))}>
             {#snippet aside(v)}
               <SpecSwitch spec={build.specs.find((s) => String(s.index) === v)} />
             {/snippet}

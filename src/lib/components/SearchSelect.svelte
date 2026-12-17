@@ -3,13 +3,15 @@
   import { tick, untrack, type Snippet } from "svelte";
   import { m } from "$lib/paraglide/messages";
   import Icon from "$lib/components/Icon.svelte";
+  import { wheelStep } from "$lib/wheel-x";
 
-  let { value, options, label, placeholder, disabled = false, onchange, onhover, aside, lead }: {
+  let { value, options, label, placeholder, disabled = false, wheel = false, onchange, onhover, aside, lead }: {
     value: string;
     placeholder?: string;
     options: { value: string; label: string; color?: string; detail?: string; search?: string }[];
     label: string;
     disabled?: boolean;
+    wheel?: boolean;
     onchange: (value: string) => void;
     onhover?: (value: string | null, anchor: HTMLElement | null) => void;
     aside?: Snippet<[string]>;
@@ -83,6 +85,12 @@
     }
   }
 
+  function step(dir: 1 | -1) {
+    if (!wheel || disabled || open) return;
+    const next = options[options.findIndex((o) => o.value === value) + dir];
+    if (next) onchange(next.value);
+  }
+
   function outside(e: PointerEvent) {
     if (open && !pop?.contains(e.target as Node) && !trigger?.contains(e.target as Node)) close();
   }
@@ -130,6 +138,7 @@
   {disabled}
   onclick={() => (open ? close() : show())}
   onkeydown={onTriggerKey}
+  {@attach wheelStep(step)}
 >
   {#if lead && current}{@render lead(current.value)}{/if}
   <span class="text" class:placeholder={!current}>{current?.label ?? placeholder ?? ""}</span>

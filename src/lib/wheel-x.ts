@@ -25,3 +25,22 @@ export const wheelX: Attachment<HTMLElement> = (node) => {
   node.addEventListener("wheel", onWheel, { passive: false });
   return () => node.removeEventListener("wheel", onWheel);
 };
+
+// A trackpad swipe sends a burst of small deltas; one step per burst keeps a swipe from skipping options.
+const STEP_GAP_MS = 150;
+
+export function wheelStep(step: (dir: 1 | -1) => void): Attachment<HTMLElement> {
+  return (node) => {
+    let last = -Infinity;
+    const onWheel = (e: WheelEvent) => {
+      const dy = wheelPixels(e);
+      if (e.ctrlKey || !dy || Math.abs(e.deltaX) > Math.abs(dy)) return;
+      e.preventDefault();
+      if (e.timeStamp - last < STEP_GAP_MS) return;
+      last = e.timeStamp;
+      step(dy > 0 ? 1 : -1);
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  };
+}

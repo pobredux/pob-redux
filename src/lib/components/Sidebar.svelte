@@ -23,6 +23,7 @@
   import { ui } from "$lib/state/ui.svelte";
   import { IS_MAIN_WINDOW } from "$lib/window";
   import { dockDrag } from "$lib/dock-drag";
+  import { wheelStep } from "$lib/wheel-x";
 
   let { pane = false, peek = false }: { pane?: boolean; peek?: boolean } = $props();
 
@@ -75,6 +76,11 @@
     build.rev;
     if (build.loaded) engine.getLoadouts().then((r) => (loadouts = r)).catch(() => {});
   });
+  function stepLoadout(dir: 1 | -1) {
+    if (build.busy > 0) return;
+    const next = loadouts.loadouts[loadouts.loadouts.indexOf(loadouts.active ?? "") + dir];
+    if (next !== undefined) build.run(() => engine.selectLoadout(next));
+  }
   function loCommit() {
     const e = loEdit;
     loEdit = null;
@@ -253,6 +259,7 @@
             disabled={build.busy > 0}
             aria-label={m.sidebar_loadout()}
             title={m.sidebar_loadout_title()}
+            {@attach wheelStep(stepLoadout)}
           >
             {#if !loadouts.active}<option value="">—</option>{/if}
             {#each loadouts.loadouts as l}
