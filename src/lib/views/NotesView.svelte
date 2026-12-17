@@ -104,16 +104,22 @@
       engine.getNotes().then((r) => {
         text = r.text;
         editing = !r.text.trim();
+        caret = { start: 0, end: 0 };
       });
     }
     loadedFor = rev;
   });
 
+  let caret = { start: 0, end: 0 };
+
   async function toggleEdit() {
+    if (editing && area) caret = { start: area.selectionStart, end: area.selectionEnd };
     editing = !editing;
     if (editing) {
       await tick();
-      area?.focus();
+      area?.setSelectionRange(caret.start, caret.end);
+      // keepScroll puts back where the box was scrolled; a plain focus would jump to the caret first.
+      area?.focus({ preventScroll: true });
     }
   }
 
