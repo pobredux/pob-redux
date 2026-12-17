@@ -1,4 +1,4 @@
-From 4cac9f9b7d8ada75daac5793e7298198fdf534b5 Mon Sep 17 00:00:00 2001
+From 5d39abfec512cada539a127e37bba4709d814a98 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 16:39:54 -0800
 Subject: [PATCH] Add a skill's own attack speed final to the gem's attack
@@ -11,10 +11,10 @@ The game feeds a gem level's attack speed multiplier into active_skill_attack_sp
  2 files changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 1fae60f68..846c2091b 100644
+index 32a6409f9..24e01160b 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -2215,7 +2215,7 @@ return function(mod, flag, skill)
+@@ -2218,7 +2218,7 @@ return function(mod, flag, skill)
  	mod("Speed", "INC", nil, ModFlag.Attack),
  },
  ["active_skill_attack_speed_+%_final"] = {

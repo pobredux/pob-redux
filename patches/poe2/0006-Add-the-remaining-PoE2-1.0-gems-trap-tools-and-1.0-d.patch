@@ -1,12 +1,12 @@
-From 03e23b830f4a537b5a045b24dc88dd7e85608225 Mon Sep 17 00:00:00 2001
+From 38efea8c6f23e05f020211274ad0f74d5f30f274 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Fri, 11 Dec 2026 10:00:36 -0800
 Subject: [PATCH] Add the remaining PoE2 1.0 gems, trap tools and 1.0 default
  attacks
 
-Adds a stub #skill block for every playable 1.0.0.2 gem the templates still lack: hexes, the Cast on Shock, Ignite, Freeze and Death meta gems, the Djinn commands and 40 supports among them. Stubs have no flags or stat maps yet, like the other new 1.0 skills. The Djinn and Squire command skills get their hidden stat set, which CalcTools needs; the Djinn commands are also #from tree, like the 0.5 Djinn command. The unique Herald variants are #noGem so "Grants Skill: Herald of Ash" keeps resolving to the gem.
+Adds a stub #skill block for every playable 1.0.0.2 gem the templates still lack: hexes, the Cast on Shock, Ignite, Freeze and Death meta gems, the Djinn commands and 40 supports among them. Stubs have no stat maps yet; their flags are the ones upstream's exporter infers for them. The Djinn and Squire command skills get their hidden stat set, which CalcTools needs; the Djinn commands are also #from tree, like the 0.5 Djinn command. The unique Herald variants are #noGem so "Grants Skill: Herald of Ash" keeps resolving to the gem.
 
-Weapon default attacks (Sword Slash, Dagger Stab, Axe Slash, Claw Stab, Flail Strike, Shrapnel Trap and the sword Parry) are item skills with flags from their skill types, so CharacterMeleeSkills can grant them.
+Weapon default attacks (Sword Slash, Dagger Stab, Axe Slash, Claw Stab, Flail Strike, Shrapnel Trap and the sword Parry) are item skills with the exporter's inferred flags, so CharacterMeleeSkills can grant them.
 
 Trap tools, which load with upstream's Trap mod flag, count as weapons in ModFlag.WeaponMask.
 
@@ -16,16 +16,16 @@ Frozen Spite's Ice Fragments reads its 1.0 stat name, ice_fragments_%_enemy_maxi
 
 ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Skill: Navira's Oasis" no longer stay cached as unparsed.
 ---
- src/Data/Gems.lua           | 1614 +++++++++++++++++-
+ src/Data/Gems.lua           | 1614 ++++++++++++++++++-
  src/Data/Global.lua         |    2 +-
- src/Data/ModCache.lua       |   80 +-
- src/Data/Skills/act_dex.lua |  307 ++++
- src/Data/Skills/act_int.lua | 2663 ++++++++++++++++++++++++++++++
- src/Data/Skills/act_str.lua |  312 ++++
- src/Data/Skills/other.lua   | 3094 ++++++++++++++++++++++++++++++++++-
+ src/Data/ModCache.lua       |   79 +-
+ src/Data/Skills/act_dex.lua |  323 ++++
+ src/Data/Skills/act_int.lua | 2681 ++++++++++++++++++++++++++++++++
+ src/Data/Skills/act_str.lua |  316 ++++
+ src/Data/Skills/other.lua   | 2930 +++++++++++++++++++++++++++++++++++
  src/Data/Skills/sup_dex.lua |  336 +++-
- src/Data/Skills/sup_int.lua |  525 ++++++
- src/Data/Skills/sup_str.lua |  686 ++++++++
+ src/Data/Skills/sup_int.lua |  527 +++++++
+ src/Data/Skills/sup_str.lua |  689 ++++++++
  src/Data/Uniques/belt.lua   |    2 +-
  src/Data/Uniques/body.lua   |    6 +-
  src/Data/Uniques/gloves.lua |   13 +-
@@ -33,7 +33,7 @@ ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Sk
  src/Data/Uniques/mace.lua   |    2 +-
  src/Data/Uniques/shield.lua |    5 +-
  src/Modules/CalcOffence.lua |    7 +-
- 17 files changed, 9503 insertions(+), 153 deletions(-)
+ 17 files changed, 9430 insertions(+), 104 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
 index e4cbb7da2..8196f8de3 100644
@@ -2084,7 +2084,7 @@ index cb6b7ae88..715f1c4ea 100644
  KeywordFlag = { }
  -- Skill keywords
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 65d3f97fe..bf3af41ff 100644
+index 1dec14b4a..8eedc92d6 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -251,7 +251,7 @@ c["+10% Chance to Block Attack Damage during Effect"]={{[1]={[1]={type="Conditio
@@ -2215,15 +2215,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Ice Nova Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice nova",value=3}}},nil}
  c["+3 to Level of all Ice Shards Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice shards",value=3}}},nil}
  c["+3 to Level of all Ice Shot Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="ice shot",value=3}}},nil}
-@@ -928,6 +941,7 @@ c["+3 to Level of all Lightning Spear Skills"]={{[1]={flags=0,keywordFlags=0,nam
- c["+3 to Level of all Lightning Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keywordList={[1]="lightning",[2]="spell"},value=3}}},nil}
- c["+3 to Level of all Lightning Warp Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lightning warp",value=3}}},nil}
- c["+3 to Level of all Lingering Illusion Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lingering illusion",value=3}}},nil}
-+c["+3 to Level of all Living Bomb Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="living bomb",value=3}}},nil}
- c["+3 to Level of all Lunar Assault Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lunar assault",value=3}}},nil}
- c["+3 to Level of all Lunar Blessing Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lunar blessing",value=3}}},nil}
- c["+3 to Level of all Magma Barrier Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="magma barrier",value=3}}},nil}
-@@ -968,11 +982,13 @@ c["+3 to Level of all Poisonburst Arrow Skills"]={{[1]={flags=0,keywordFlags=0,n
+@@ -969,11 +982,13 @@ c["+3 to Level of all Poisonburst Arrow Skills"]={{[1]={flags=0,keywordFlags=0,n
  c["+3 to Level of all Pounce Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="pounce",value=3}}},nil}
  c["+3 to Level of all Power Leylines Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="power leylines",value=3}}},nil}
  c["+3 to Level of all Powered by Verisium Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="powered by verisium",value=3}}},nil}
@@ -2237,7 +2229,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Radiance Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="radiance",value=3}}},nil}
  c["+3 to Level of all Raging Spirits Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="raging spirits",value=3}}},nil}
  c["+3 to Level of all Rain of Arrows Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="rain of arrows",value=3}}},nil}
-@@ -1026,7 +1042,6 @@ c["+3 to Level of all Shock and Awe Skills"]={{[1]={flags=0,keywordFlags=0,name=
+@@ -1027,7 +1042,6 @@ c["+3 to Level of all Shock and Awe Skills"]={{[1]={flags=0,keywordFlags=0,name=
  c["+3 to Level of all Shockburst Shards Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockburst shards",value=3}}},nil}
  c["+3 to Level of all Shockchain Arrow Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockchain arrow",value=3}}},nil}
  c["+3 to Level of all Shockwave Totem Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shockwave totem",value=3}}},nil}
@@ -2245,7 +2237,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Shroud Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="shroud",value=3}}},nil}
  c["+3 to Level of all Siege Ballista Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="siege ballista",value=3}}},nil}
  c["+3 to Level of all Siege Cascade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="siege cascade",value=3}}},nil}
-@@ -1060,6 +1075,7 @@ c["+3 to Level of all Spear of Solaris Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -1061,6 +1075,7 @@ c["+3 to Level of all Spear of Solaris Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Spearfield Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spearfield",value=3}}},nil}
  c["+3 to Level of all Spell Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=3}}},nil}
  c["+3 to Level of all Spell Totem Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell totem",value=3}}},nil}
@@ -2253,7 +2245,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Spiral Volley Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spiral volley",value=3}}},nil}
  c["+3 to Level of all Spirit of Ngamahu Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spirit of ngamahu",value=3}}},nil}
  c["+3 to Level of all Spirits of Solerai Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spirits of solerai",value=3}}},nil}
-@@ -1073,12 +1089,12 @@ c["+3 to Level of all Stormblast Bolts Skills"]={{[1]={flags=0,keywordFlags=0,na
+@@ -1074,12 +1089,12 @@ c["+3 to Level of all Stormblast Bolts Skills"]={{[1]={flags=0,keywordFlags=0,na
  c["+3 to Level of all Stormcaller Arrow Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="stormcaller arrow",value=3}}},nil}
  c["+3 to Level of all Stormhunt Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="stormhunt",value=3}}},nil}
  c["+3 to Level of all Sulphite Grenade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="sulphite grenade",value=3}}},nil}
@@ -2267,7 +2259,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Tame Beast Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tame beast",value=3}}},nil}
  c["+3 to Level of all Tamed Companion Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tamed companion",value=3}}},nil}
  c["+3 to Level of all Tasalio's Charge Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="tasalio's charge",value=3}}},nil}
-@@ -1103,6 +1119,7 @@ c["+3 to Level of all Trinity Skills"]={{[1]={flags=0,keywordFlags=0,name="GemPr
+@@ -1104,6 +1119,7 @@ c["+3 to Level of all Trinity Skills"]={{[1]={flags=0,keywordFlags=0,name="GemPr
  c["+3 to Level of all Triskelion Cascade Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="triskelion cascade",value=3}}},nil}
  c["+3 to Level of all Twister Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="twister",value=3}}},nil}
  c["+3 to Level of all Unearth Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="unearth",value=3}}},nil}
@@ -2275,7 +2267,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+3 to Level of all Vaal Standard Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="vaal standard",value=3}}},nil}
  c["+3 to Level of all Vaulting Impact Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="vaulting impact",value=3}}},nil}
  c["+3 to Level of all Verisium Manifestations Skills"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="verisium manifestations",value=3}}},nil}
-@@ -1278,7 +1295,7 @@ c["+40 to maximum Life per Charm"]={{[1]={flags=0,keywordFlags=0,name="Life",typ
+@@ -1279,7 +1295,7 @@ c["+40 to maximum Life per Charm"]={{[1]={flags=0,keywordFlags=0,name="Life",typ
  c["+40 to maximum Life per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="Life",type="BASE",value=40}},nil}
  c["+40 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=40}},nil}
  c["+40 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=40}},nil}
@@ -2284,7 +2276,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+40% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=40},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=40},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=40}},nil}
  c["+40% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=40}},nil}
  c["+40% to Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=40}},nil}
-@@ -1360,8 +1377,7 @@ c["+50 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",v
+@@ -1361,8 +1377,7 @@ c["+50 to maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",v
  c["+50 to maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="BASE",value=50}},nil}
  c["+50 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=50}},nil}
  c["+50% Global Critical Damage Bonus while you have no Frenzy Charges"]={{[1]={[1]={type="Global"},[2]={stat="FrenzyCharges",threshold=0,type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=50}},nil}
@@ -2294,7 +2286,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+50% chance to be Shocked"]={{}," to be Shocked "}
  c["+50% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=50},[2]={flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=50},[3]={flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=50}},nil}
  c["+50% to Chaos Resistance during any Flask Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=50}},nil}
-@@ -1414,7 +1430,7 @@ c["+60 to maximum Mana per Socket filled"]={{[1]={[1]={type="Multiplier",var="Ru
+@@ -1415,7 +1430,7 @@ c["+60 to maximum Mana per Socket filled"]={{[1]={[1]={type="Multiplier",var="Ru
  c["+60 to maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=60}},nil}
  c["+600 Strength Requirement"]={{[1]={flags=0,keywordFlags=0,name="StrRequirement",type="BASE",value=600}},nil}
  c["+600 Strength and Intelligence Requirement"]={{[1]={flags=0,keywordFlags=0,name="StrRequirement",type="BASE",value=600},[2]={flags=0,keywordFlags=0,name="IntRequirement",type="BASE",value=600}},nil}
@@ -2303,7 +2295,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["+63% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=63}},nil}
  c["+63% to Fire Resistance"]={{[1]={flags=0,keywordFlags=0,name="FireResist",type="BASE",value=63}},nil}
  c["+63% to Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="LightningResist",type="BASE",value=63}},nil}
-@@ -2165,6 +2181,7 @@ c["100% of Lightning Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFla
+@@ -2166,6 +2181,7 @@ c["100% of Lightning Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFla
  c["100% of Parry Physical Damage Converted to Cold Damage"]={{[1]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
  c["100% of Physical Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
  c["100% of Physical Damage Converted to Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToFire",type="BASE",value=100}},nil}
@@ -2311,7 +2303,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["100% reduced Duration of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you "}
  c["100% reduced Duration of Curses on you 50% increased Runic Ward Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you 50% increased Runic Ward Regeneration Rate "}
  c["100% reduced Duration of Curses on you Curses you inflict spread to enemies within 3 metres when Cursed enemy dies"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=-100}},"  of Curses on you Curses you inflict spread to enemies within 3 metres when Cursed enemy dies "}
-@@ -4983,6 +5000,7 @@ c["5% increased Bleeding Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyBle
+@@ -4984,6 +5000,7 @@ c["5% increased Bleeding Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyBle
  c["5% increased Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=5}},nil}
  c["5% increased Block chance per 100 total Item Armour on Equipped Armour Items"]={{[1]={[1]={div=100,stat="ArmourOnAllArmourItems",type="PerStat"},flags=0,keywordFlags=0,name="BlockChance",type="INC",value=5}},nil}
  c["5% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=5}},nil}
@@ -2319,7 +2311,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["5% increased Cast Speed for each different Non-Instant Spell you've Cast Recently"]={{[1]={[1]={type="Multiplier",var="NonInstantSpellCastRecently"},flags=16,keywordFlags=0,name="Speed",type="INC",value=5}},nil}
  c["5% increased Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamage",type="INC",value=5}},nil}
  c["5% increased Cooldown Recovery Rate"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=5}},nil}
-@@ -7011,7 +7029,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
+@@ -7012,7 +7029,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
  c["Companions have a 10% chance to Poison on Hit"]={{[1]={[1]={skillType=219,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=10}}}},nil}
  c["Companions in your Presence have Onslaught while you are Shapeshifted"]={nil,"in your Presence have Onslaught while you are Shapeshifted "}
  c["Completing a Heist generates 3 additional Reveals"]={nil,"Completing a Heist generates 3 additional Reveals "}
@@ -2328,7 +2320,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Conduit"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Conduit"},[2]={flags=0,keywordFlags=0,name="Condition:HaveConduit",type="FLAG",value=true}},nil}
  c["Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within the its radius"]={nil,"also Triggers Brinerot Arc when you use a Strike within the its radius "}
  c["Conduit of the Stormy Seas creates two Conduits"]={nil,"creates two Conduits "}
-@@ -7089,7 +7107,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
+@@ -7090,7 +7107,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
  c["Currently Tempered with the Soulflame of 1"]={nil,"Currently Tempered with the Soulflame of 1 "}
  c["Currently Tempered with the Soulflame of Captain Oran"]={nil,"Currently Tempered with the Soulflame of Captain Oran "}
  c["Curse Enemies with Enfeeble on Block"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="EnfeeblePlayer",triggered=true}}},nil}
@@ -2337,7 +2329,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Curse Enemies with Temporal Chains on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="TemporalChainsPlayer",triggered=true}}},nil}
  c["Curse Enemies with Vulnerability on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="VulnerabilityPlayer",triggered=true}}},nil}
  c["Curse Reflection"]={nil,"Curse Reflection "}
-@@ -7292,6 +7310,7 @@ c["During Effect, Damage Penetrates 7% Resistance of each Element for which your
+@@ -7293,6 +7310,7 @@ c["During Effect, Damage Penetrates 7% Resistance of each Element for which your
  c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow"]={nil,"Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow "}
  c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]={nil,"Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds "}
  c["Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness "}
@@ -2345,7 +2337,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Echoed Spells have 25% increased Area of Effect"]={nil,"Echoed Spells have 25% increased Area of Effect "}
  c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
  c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
-@@ -7569,7 +7588,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
+@@ -7570,7 +7588,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
  c["Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures"]={nil,"Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures "}
  c["Flammability Magnitude is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="EnemyIgniteChanceDoubledLimit",type="Multiplier",var="EnemyIgniteChanceDoubled"},flags=0,keywordFlags=0,name="EnemyIgniteChance",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:EnemyIgniteChanceDoubled",type="OVERRIDE",value=1}},nil}
  c["Flammability cannot be inflicted on you"]={nil,"Flammability cannot be inflicted on you "}
@@ -2354,7 +2346,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Flasks applied to you have 8% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="FlaskEffect",type="INC",value=8}},nil}
  c["Flasks do not apply to you"]={{[1]={flags=0,keywordFlags=0,name="FlasksDoNotApplyToPlayer",type="FLAG",value=true}},nil}
  c["Flasks do not recover Life"]={nil,"Flasks do not recover Life "}
-@@ -8218,8 +8237,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -8219,8 +8237,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Kalguuran Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKalguurPlayer"}}},nil}
  c["Grants Skill: Karui Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKaruiPlayer"}}},nil}
  c["Grants Skill: Keeper of the Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ChayulaClonePlayer"}}},nil}
@@ -2365,7 +2357,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Grants Skill: Kelari's Malediction"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CorpseBeetlesPlayer"}}},nil}
  c["Grants Skill: Kelari, the Tainted Sands"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonSandDjinnPlayer"}}},nil}
  c["Grants Skill: Level 11 Azmerian Swarms"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AzmerianSwarmPlayer"}}},nil}
-@@ -8281,6 +8300,7 @@ c["Grants Skill: Level 11 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
+@@ -8282,6 +8300,7 @@ c["Grants Skill: Level 11 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
  c["Grants Skill: Level 11 Starborn Onslaught"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="StarbornOnslaughtPlayer"}}},nil}
  c["Grants Skill: Level 11 The Stars Answer"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="TheStarsAnswerPlayer"}}},nil}
  c["Grants Skill: Level 11 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="MetaCastLightningSpellOnHitPlayer"}}},nil}
@@ -2373,7 +2365,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Grants Skill: Level 11 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 11 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 11 Wildwood's Gifts"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AncientGiftsPlayer"}}},nil}
-@@ -8316,8 +8336,7 @@ c["Grants Skill: Level 20 Herald of the Royal Queen"]={{[1]={flags=0,keywordFlag
+@@ -8317,8 +8336,7 @@ c["Grants Skill: Level 20 Herald of the Royal Queen"]={{[1]={flags=0,keywordFlag
  c["Grants Skill: Level 20 His Dark Horizon"]={nil,nil}
  c["Grants Skill: Level 20 His Dark Horizon Grants Skill: Level 20 His Foul Emergence"]={nil,nil}
  c["Grants Skill: Level 20 His Foul Emergence"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisFoulEmergencePlayer"}}},nil}
@@ -2383,7 +2375,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Grants Skill: Level 20 His Scattering Calamity"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ScatteringCalamityPlayer"}}},nil}
  c["Grants Skill: Level 20 His Vile Intrusion"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VileDisruptionPlayer"}}},nil}
  c["Grants Skill: Level 20 His Winnowing Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisWinnowingFlamePlayer"}}},nil}
-@@ -8352,6 +8371,7 @@ c["Grants Skill: Level 20 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
+@@ -8353,6 +8371,7 @@ c["Grants Skill: Level 20 Spirit Vessel"]={{[1]={flags=0,keywordFlags=0,name="Ex
  c["Grants Skill: Level 20 Starborn Onslaught"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="StarbornOnslaughtPlayer"}}},nil}
  c["Grants Skill: Level 20 The Stars Answer"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="TheStarsAnswerPlayer"}}},nil}
  c["Grants Skill: Level 20 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="MetaCastLightningSpellOnHitPlayer"}}},nil}
@@ -2391,7 +2383,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Grants Skill: Level 20 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 20 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 20 Wildwood's Gifts"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="AncientGiftsPlayer"}}},nil}
-@@ -8364,21 +8384,21 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -8365,21 +8384,21 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Meditate"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MeditatePlayer"}}},nil}
  c["Grants Skill: Mirage Deadeye"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaMirageDeadeyePlayer"}}},nil}
  c["Grants Skill: Moment of Vulnerability"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MomentOfVulnerabilityPlayer"}}},nil}
@@ -2420,7 +2412,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Grants Skill: Ruzhan, the Blazing Sword"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonFireDjinnPlayer"}}},nil}
  c["Grants Skill: Sand of the Dunes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SandDiskPlayer"}}},nil}
  c["Grants Skill: Scapegoat"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ScapegoatPlayer"}}},nil}
-@@ -9772,6 +9792,7 @@ c["Resolute Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST
+@@ -9773,6 +9792,7 @@ c["Resolute Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST
  c["Resonance"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Resonance"},[2]={flags=0,keywordFlags=0,name="Condition:HaveResonance",type="FLAG",value=true}},nil}
  c["Reveal Weaknesses against Rare and Unique enemies"]={nil,"Reveal Weaknesses against Rare and Unique enemies "}
  c["Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness"]={nil,"Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness "}
@@ -2428,7 +2420,7 @@ index 65d3f97fe..bf3af41ff 100644
  c["Right ring slot: Projectiles from Spells Chain +1 times"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="ChainCountMax",type="BASE",value=1}},nil}
  c["Right ring slot: Projectiles from Spells cannot Fork"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="CannotFork",type="FLAG",value=true}},nil}
  c["Right ring slot: Regenerate 6% of maximum Energy Shield per second"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=6}},nil}
-@@ -9979,10 +10000,11 @@ c["Socketed Gems are Supported by Level 12 Fortify"]={nil,nil}
+@@ -9980,10 +10000,11 @@ c["Socketed Gems are Supported by Level 12 Fortify"]={nil,nil}
  c["Socketed Gems are Supported by Level 13 Faster Attacks"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Added Chaos Damage"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Added Cold Damage"]={nil,nil}
@@ -2442,10 +2434,10 @@ index 65d3f97fe..bf3af41ff 100644
  c["Socketed Gems are Supported by Level 15 Innervate"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=15,skillId="SupportInnervatePlayer"}}},nil}
  c["Socketed Gems are Supported by Level 15 Inspiration"]={nil,nil}
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index 79be05464..71176317d 100644
+index 990d8ae74..129cd7de2 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
-@@ -12143,4 +12143,311 @@ skills["BlazingVortexPlayer"] = {
+@@ -12170,4 +12170,327 @@ skills["BlazingVortexPlayer"] = {
  			},
  		},
  	}
@@ -2513,6 +2505,10 @@ index 79be05464..71176317d 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "elemental_siphon",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				duration = true, -- duration stat with Duration type
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "base_melee_dash_range", 50 },
@@ -2574,6 +2570,10 @@ index 79be05464..71176317d 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "elemental_siphon",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				duration = true, -- duration stat with Duration type
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "base_melee_dash_range", 50 },
@@ -2636,6 +2636,10 @@ index 79be05464..71176317d 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "elemental_siphon",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				duration = true, -- duration stat with Duration type
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "base_melee_dash_range", 50 },
@@ -2698,6 +2702,10 @@ index 79be05464..71176317d 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "elemental_siphon",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				duration = true, -- duration stat with Duration type
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "base_melee_dash_range", 50 },
@@ -2758,10 +2766,10 @@ index 79be05464..71176317d 100644
 +	}
  }			end
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 3e93b9f1c..7b5b30890 100644
+index 0ae100f8f..65efa22e5 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -32695,4 +32695,2667 @@ skills["SpiritsOfSoleraiSpell"] = {
+@@ -32867,4 +32867,2685 @@ skills["SpiritsOfSoleraiSpell"] = {
  			},
  		},
  	}
@@ -2829,6 +2837,8 @@ index 3e93b9f1c..7b5b30890 100644
 +			damageIncrementalEffectiveness = 0.0082000000402331,
 +			statDescriptionScope = "abyssal_pact",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "movement_speed_+%_final_while_performing_action", -70 },
@@ -3027,6 +3037,9 @@ index 3e93b9f1c..7b5b30890 100644
 +			incrementalEffectiveness = 0.092720001935959,
 +			statDescriptionScope = "conductivity",
 +			baseFlags = {
++				area = true, -- Area type on a non-Hit spell, curse or offering
++				duration = true, -- duration stat with Duration type
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "curse_delay_duration_ms", 1500 },
@@ -3151,6 +3164,9 @@ index 3e93b9f1c..7b5b30890 100644
 +			incrementalEffectiveness = 0.092720001935959,
 +			statDescriptionScope = "flammability",
 +			baseFlags = {
++				area = true, -- Area type on a non-Hit spell, curse or offering
++				duration = true, -- duration stat with Duration type
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "curse_delay_duration_ms", 1500 },
@@ -3275,6 +3291,9 @@ index 3e93b9f1c..7b5b30890 100644
 +			incrementalEffectiveness = 0.092720001935959,
 +			statDescriptionScope = "hypothermia",
 +			baseFlags = {
++				area = true, -- Area type on a non-Hit spell, curse or offering
++				duration = true, -- duration stat with Duration type
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "curse_delay_duration_ms", 1500 },
@@ -4099,6 +4118,9 @@ index 3e93b9f1c..7b5b30890 100644
 +			damageIncrementalEffectiveness = 0.010599999688566,
 +			statDescriptionScope = "abyssal_living_bomb",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				duration = true, -- duration stat with Duration type
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "base_skill_effect_duration", 6000 },
@@ -5171,6 +5193,8 @@ index 3e93b9f1c..7b5b30890 100644
 +			damageIncrementalEffectiveness = 0.0082000000402331,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				spell = true, -- Spell type
 +			},
 +			constantStats = {
 +				{ "skeletal_chains_aoe_%_health_dealt_as_chaos_damage", 13 },
@@ -5298,6 +5322,7 @@ index 3e93b9f1c..7b5b30890 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "grave_command",
 +			baseFlags = {
++				duration = true, -- duration stat with Duration type
 +			},
 +			constantStats = {
 +				{ "spell_maximum_action_distance_+%", -82 },
@@ -5384,6 +5409,7 @@ index 3e93b9f1c..7b5b30890 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				minion = true, -- Minion + CreatesMinion types without hit or offering
 +			},
 +			stats = {
 +				"hide_minion_frame",
@@ -5430,10 +5456,10 @@ index 3e93b9f1c..7b5b30890 100644
 +	}
  }			end
 diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
-index b0b90bf5d..f0f6027e9 100644
+index 5c6400209..3fdce7e96 100644
 --- a/src/Data/Skills/act_str.lua
 +++ b/src/Data/Skills/act_str.lua
-@@ -28759,4 +28759,316 @@ skills["SulphiteGrenadePlayer"] = {
+@@ -29010,4 +29010,320 @@ skills["SulphiteGrenadePlayer"] = {
  			},
  		},
  	}
@@ -5498,6 +5524,7 @@ index b0b90bf5d..f0f6027e9 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				duration = true, -- duration stat with Duration type
 +			},
 +			constantStats = {
 +				{ "spell_maximum_action_distance_+%", -82 },
@@ -5694,6 +5721,9 @@ index b0b90bf5d..f0f6027e9 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "attack_maximum_action_distance_+", 48 },
@@ -5751,10 +5781,10 @@ index b0b90bf5d..f0f6027e9 100644
 +	}
  }			end
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index e5b250ffb..0543ae650 100644
+index e8b86aca3..f0c0133ef 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -25153,6 +25153,7 @@ skills["MeleeDaggerDaggerPlayer"] = {
+@@ -25271,6 +25271,7 @@ skills["MeleeDaggerDaggerPlayer"] = {
  	name = "Dagger Stab",
  	baseTypeName = "Dagger Stab",
  	icon = "Art/2DArt/SkillIcons/TwoHandDaggerDefaultSkill.dds",
@@ -5762,17 +5792,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike quickly with your Daggers, alternating between them.  When Ambushing, dash to your target to Strike.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.DualWieldOnly] = true, [SkillType.AttackInPlace] = true, },
-@@ -25212,6 +25213,9 @@ skills["MeleeDaggerDaggerPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "skill_stat_descriptions",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
- 			},
- 			constantStats = {
- 				{ "base_melee_dash_range", 68 },
-@@ -25272,6 +25276,7 @@ skills["MeleeDaggerPlayer"] = {
+@@ -25393,6 +25394,7 @@ skills["MeleeDaggerPlayer"] = {
  	name = "Dagger Stab",
  	baseTypeName = "Dagger Stab",
  	icon = "Art/2DArt/SkillIcons/OneHandDaggerDefaultSkill.dds",
@@ -5780,17 +5800,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike with your Dagger. When Ambushing, dash to your target to Strike.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, },
-@@ -25331,6 +25336,9 @@ skills["MeleeDaggerPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "skill_stat_descriptions",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
- 			},
- 			constantStats = {
- 				{ "base_melee_dash_range", 68 },
-@@ -31681,6 +31689,7 @@ skills["ParrySwordPlayer"] = {
+@@ -31898,6 +31900,7 @@ skills["ParrySwordPlayer"] = {
  	name = "Parry",
  	baseTypeName = "Parry",
  	icon = "Art/2DArt/SkillIcons/DuelistParry.dds",
@@ -5798,18 +5808,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Ready your Sword to parry the next Hit you would take, Blocking the Hit and retaliating with a quick sweep that leaves enemies off balance, causing them to take massively increased Attack damage for a short duration. Parrying causes you to accumulate Heavy Stun buildup. You cannot Evade a Hit you could parry, but Evasion instead grants an equal chance to avoid this Heavy Stun buildup.",
  	skillTypes = { [SkillType.UsableWhileMoving] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Melee] = true, [SkillType.Physical] = true, [SkillType.Channel] = true, [SkillType.Duration] = true, [SkillType.DualWieldOnly] = true, [SkillType.ActiveBlock] = true, [SkillType.CanCancelActions] = true, [SkillType.OnlyGrantedFromOffhand] = true, [SkillType.AppliesParried] = true, [SkillType.Area] = true, [SkillType.ChannelSkillCanRequeue] = true, [SkillType.NotUsedByDuplicants] = true, [SkillType.DoesNotBreakStealth] = true, },
-@@ -31741,6 +31750,10 @@ skills["ParrySwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "parry",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				duration = true,
-+				area = true,
- 			},
- 			constantStats = {
- 				{ "movement_speed_+%_final_while_performing_action", -50 },
-@@ -34154,6 +34167,7 @@ skills["ShrapnelTrapThrowPlayer"] = {
+@@ -34407,6 +34410,7 @@ skills["ShrapnelTrapThrowPlayer"] = {
  	name = "Shrapnel Trap",
  	baseTypeName = "Shrapnel Trap",
  	icon = "Art/2DArt/SkillIcons/ShadowShrapnelTrap.dds",
@@ -5817,15 +5816,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Throw a Trap that sprays shards of metal when Triggered, damaging and Impaling nearby enemies.",
  	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, },
-@@ -34210,6 +34224,7 @@ skills["ShrapnelTrapThrowPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "trap_throw",
- 			baseFlags = {
-+				attack = true,
- 			},
- 			constantStats = {
- 				{ "movement_speed_+%_final_while_performing_action", -70 },
-@@ -37109,6 +37124,7 @@ skills["Melee1HSwordPlayer"] = {
+@@ -37398,6 +37402,7 @@ skills["Melee1HSwordPlayer"] = {
  	name = "Sword Slash",
  	baseTypeName = "Sword Slash",
  	icon = "Art/2DArt/SkillIcons/OneHandSwordDefaultSkill.dds",
@@ -5833,51 +5824,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -37168,6 +37184,10 @@ skills["Melee1HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_1hsword_statset_0",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37225,6 +37245,10 @@ skills["Melee1HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_1hsword_statset_1",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37289,6 +37313,10 @@ skills["Melee1HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_1hsword_statset_2",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37351,6 +37379,10 @@ skills["Melee1HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_1hsword_statset_3",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37415,6 +37447,7 @@ skills["Melee2HSwordPlayer"] = {
+@@ -37717,6 +37722,7 @@ skills["Melee2HSwordPlayer"] = {
  	name = "Sword Slash",
  	baseTypeName = "Sword Slash",
  	icon = "Art/2DArt/SkillIcons/TwoHandSwordDefaultSkill.dds",
@@ -5885,51 +5832,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -37474,6 +37507,10 @@ skills["Melee2HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_2hsword_statset_0",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37531,6 +37568,10 @@ skills["Melee2HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_2hsword_statset_1",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37595,6 +37636,10 @@ skills["Melee2HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_2hsword_statset_2",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37657,6 +37702,10 @@ skills["Melee2HSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_2hsword_statset_3",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37721,6 +37770,7 @@ skills["MeleeSwordShieldPlayer"] = {
+@@ -38036,6 +38042,7 @@ skills["MeleeSwordShieldPlayer"] = {
  	name = "Sword Slash",
  	baseTypeName = "Sword Slash",
  	icon = "Art/2DArt/SkillIcons/OneHandSwordDefaultSkill.dds",
@@ -5937,51 +5840,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -37780,6 +37830,10 @@ skills["MeleeSwordShieldPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_shield_statset_0",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37837,6 +37891,10 @@ skills["MeleeSwordShieldPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_shield_statset_1",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37901,6 +37959,10 @@ skills["MeleeSwordShieldPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_shield_statset_2",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -37963,6 +38025,10 @@ skills["MeleeSwordShieldPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_shield_statset_3",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -38027,6 +38093,7 @@ skills["MeleeSwordSwordPlayer"] = {
+@@ -38355,6 +38362,7 @@ skills["MeleeSwordSwordPlayer"] = {
  	name = "Sword Slash",
  	baseTypeName = "Sword Slash",
  	icon = "Art/2DArt/SkillIcons/DualWieldSwordDefaultSkill.dds",
@@ -5989,51 +5848,7 @@ index e5b250ffb..0543ae650 100644
  	color = 4,
  	description = "Strike quickly with your Swords, alternating between them. Fires shockwaves if used in Ready Stance, blood waves from Blood Stance, or sand disks from Sand Stance.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -38087,6 +38154,10 @@ skills["MeleeSwordSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_sword_statset_0",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -38144,6 +38215,10 @@ skills["MeleeSwordSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_sword_statset_1",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -38208,6 +38283,10 @@ skills["MeleeSwordSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_sword_statset_2",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -38270,6 +38349,10 @@ skills["MeleeSwordSwordPlayer"] = {
- 			incrementalEffectiveness = 0.054999999701977,
- 			statDescriptionScope = "player_melee_sword_sword_statset_3",
- 			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
-+				duration = true,
- 			},
- 			constantStats = {
- 				{ "melee_conditional_step_distance", 10 },
-@@ -40091,6 +40174,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
+@@ -40463,6 +40471,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 356, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 379, }, },
  	},
@@ -6104,7 +5919,7 @@ index e5b250ffb..0543ae650 100644
  }
  skills["CommandSquireShieldWallPlayer"] = {
  	name = "Command: {0} ",
-@@ -40145,6 +40292,70 @@ skills["CommandSquireShieldWallPlayer"] = {
+@@ -40517,6 +40589,70 @@ skills["CommandSquireShieldWallPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 337, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 358, }, },
  	},
@@ -6175,59 +5990,10 @@ index e5b250ffb..0543ae650 100644
  }
  skills["CommandSquireWarcryPlayer"] = {
  	name = "Command: {0} ",
-@@ -40199,55 +40410,120 @@ skills["CommandSquireWarcryPlayer"] = {
+@@ -40571,6 +40707,71 @@ skills["CommandSquireWarcryPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 201, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 208, }, },
  	},
--}
--skills["BrinerotConduitPlayer"] = {
--	name = "Conduit of the Stormy Seas",
--	baseTypeName = "Conduit of the Stormy Seas",
--	icon = "Art/2DArt/SkillIcons/ConduitofBrinerot.dds",
--	color = 4,
--	description = "Charge your weapon and hurl it at the target location, creating an electrified Conduit. Striking the Conduit Triggers Living Conduits to emerge and fire lightning bolts at enemies. Projectiles that pass through the Conduit cause it to Trigger deadly Brinerot Arcs. Reusing this Skill recalls your weapon.",
--	skillTypes = { [SkillType.Attack] = true, [SkillType.Area] = true, [SkillType.Duration] = true, [SkillType.ToggleSpawnedObjectTargetable_DefaultOn] = true, [SkillType.Cooldown] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Lightning] = true, [SkillType.ObjectDurability] = true, },
--	weaponTypes = {
--		["Claw"] = true,
--		["Dagger"] = true,
--		["Flail"] = true,
--		["One Hand Axe"] = true,
--		["One Hand Mace"] = true,
--		["One Hand Sword"] = true,
--		["Spear"] = true,
--		["Staff"] = true,
--		["Two Hand Axe"] = true,
--		["Two Hand Mace"] = true,
--		["Two Hand Sword"] = true,
--	},
--	castTime = 1,
--	qualityStats = {
--		{ "brinerot_conduit_maximum_durability", 0.2, {  } },
--	},
--	altQualityStats = {
--	},
--	levels = {
--		[1] = { cooldown = 6, levelRequirement = 0, storedUses = 1, },
--		[2] = { cooldown = 6, levelRequirement = 3, storedUses = 1, },
--		[3] = { cooldown = 6, levelRequirement = 6, storedUses = 1, },
--		[4] = { cooldown = 6, levelRequirement = 10, storedUses = 1, },
--		[5] = { cooldown = 6, levelRequirement = 14, storedUses = 1, },
--		[6] = { cooldown = 6, levelRequirement = 18, storedUses = 1, },
--		[7] = { cooldown = 6, levelRequirement = 22, storedUses = 1, },
--		[8] = { cooldown = 6, levelRequirement = 26, storedUses = 1, },
--		[9] = { cooldown = 6, levelRequirement = 31, storedUses = 1, },
--		[10] = { cooldown = 6, levelRequirement = 36, storedUses = 1, },
--		[11] = { cooldown = 6, levelRequirement = 41, storedUses = 1, },
--		[12] = { cooldown = 6, levelRequirement = 46, storedUses = 1, },
--		[13] = { cooldown = 6, levelRequirement = 52, storedUses = 1, },
--		[14] = { cooldown = 6, levelRequirement = 58, storedUses = 1, },
--		[15] = { cooldown = 6, levelRequirement = 64, storedUses = 1, },
--		[16] = { cooldown = 6, levelRequirement = 66, storedUses = 1, },
--		[17] = { cooldown = 6, levelRequirement = 72, storedUses = 1, },
--		[18] = { cooldown = 6, levelRequirement = 78, storedUses = 1, },
--		[19] = { cooldown = 6, levelRequirement = 84, storedUses = 1, },
--		[20] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
--		[21] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
 +	statSets = {
 +		[1] = {
 +			label = "Hidden",
@@ -6293,59 +6059,10 @@ index e5b250ffb..0543ae650 100644
 +			},
 +		},
 +	}
-+}
-+skills["BrinerotConduitPlayer"] = {
-+	name = "Conduit of the Stormy Seas",
-+	baseTypeName = "Conduit of the Stormy Seas",
-+	icon = "Art/2DArt/SkillIcons/ConduitofBrinerot.dds",
-+	color = 4,
-+	description = "Charge your weapon and hurl it at the target location, creating an electrified Conduit. Striking the Conduit Triggers Living Conduits to emerge and fire lightning bolts at enemies. Projectiles that pass through the Conduit cause it to Trigger deadly Brinerot Arcs. Reusing this Skill recalls your weapon.",
-+	skillTypes = { [SkillType.Attack] = true, [SkillType.Area] = true, [SkillType.Duration] = true, [SkillType.ToggleSpawnedObjectTargetable_DefaultOn] = true, [SkillType.Cooldown] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Lightning] = true, [SkillType.ObjectDurability] = true, },
-+	weaponTypes = {
-+		["Claw"] = true,
-+		["Dagger"] = true,
-+		["Flail"] = true,
-+		["One Hand Axe"] = true,
-+		["One Hand Mace"] = true,
-+		["One Hand Sword"] = true,
-+		["Spear"] = true,
-+		["Staff"] = true,
-+		["Two Hand Axe"] = true,
-+		["Two Hand Mace"] = true,
-+		["Two Hand Sword"] = true,
-+	},
-+	castTime = 1,
-+	qualityStats = {
-+		{ "brinerot_conduit_maximum_durability", 0.2, {  } },
-+	},
-+	altQualityStats = {
-+	},
-+	levels = {
-+		[1] = { cooldown = 6, levelRequirement = 0, storedUses = 1, },
-+		[2] = { cooldown = 6, levelRequirement = 3, storedUses = 1, },
-+		[3] = { cooldown = 6, levelRequirement = 6, storedUses = 1, },
-+		[4] = { cooldown = 6, levelRequirement = 10, storedUses = 1, },
-+		[5] = { cooldown = 6, levelRequirement = 14, storedUses = 1, },
-+		[6] = { cooldown = 6, levelRequirement = 18, storedUses = 1, },
-+		[7] = { cooldown = 6, levelRequirement = 22, storedUses = 1, },
-+		[8] = { cooldown = 6, levelRequirement = 26, storedUses = 1, },
-+		[9] = { cooldown = 6, levelRequirement = 31, storedUses = 1, },
-+		[10] = { cooldown = 6, levelRequirement = 36, storedUses = 1, },
-+		[11] = { cooldown = 6, levelRequirement = 41, storedUses = 1, },
-+		[12] = { cooldown = 6, levelRequirement = 46, storedUses = 1, },
-+		[13] = { cooldown = 6, levelRequirement = 52, storedUses = 1, },
-+		[14] = { cooldown = 6, levelRequirement = 58, storedUses = 1, },
-+		[15] = { cooldown = 6, levelRequirement = 64, storedUses = 1, },
-+		[16] = { cooldown = 6, levelRequirement = 66, storedUses = 1, },
-+		[17] = { cooldown = 6, levelRequirement = 72, storedUses = 1, },
-+		[18] = { cooldown = 6, levelRequirement = 78, storedUses = 1, },
-+		[19] = { cooldown = 6, levelRequirement = 84, storedUses = 1, },
-+		[20] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
-+		[21] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
- 		[22] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
- 		[23] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
- 		[24] = { cooldown = 6, levelRequirement = 90, storedUses = 1, },
-@@ -42842,4 +43118,2724 @@ skills["WerewolfPackPlayer"] = {
+ }
+ skills["BrinerotConduitPlayer"] = {
+ 	name = "Conduit of the Stormy Seas",
+@@ -43266,4 +43467,2733 @@ skills["WerewolfPackPlayer"] = {
  			},
  		},
  	}
@@ -6426,6 +6143,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_ash",
 +			baseFlags = {
++				nonWeaponAttack = true, -- Attack + NonWeaponAttack types
 +			},
 +			constantStats = {
 +				{ "herald_of_ash_overkill_threshold_%", 20 },
@@ -6482,6 +6200,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_ash",
 +			baseFlags = {
++				nonWeaponAttack = true, -- Attack + NonWeaponAttack types
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -6613,6 +6332,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_ice",
 +			baseFlags = {
++				attack = true, -- Attack type without Spell or NonWeaponAttack
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -6670,6 +6390,8 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_ice",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -6805,6 +6527,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_thunder_statset_0",
 +			baseFlags = {
++				attack = true, -- Attack type without Spell or NonWeaponAttack
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -6861,6 +6584,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "herald_of_thunder_statset_1",
 +			baseFlags = {
++				attack = true, -- Attack type without Spell or NonWeaponAttack
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -6981,6 +6705,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "queens_procession_reservation",
 +			baseFlags = {
++				nonWeaponAttack = true, -- Attack + NonWeaponAttack types
 +			},
 +			constantStats = {
 +				{ "skill_desired_amount_override", 1 },
@@ -7228,9 +6953,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -7348,9 +7073,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -7469,9 +7194,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -7589,9 +7314,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -7709,9 +7434,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -8787,9 +8512,9 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
-+				attack = true,
-+				melee = true,
-+				area = true,
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "melee_conditional_step_distance", 10 },
@@ -8906,6 +8631,7 @@ index e5b250ffb..0543ae650 100644
 +			incrementalEffectiveness = 0.092720001935959,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				minion = true, -- Minion + CreatesMinion types without hit or offering
 +			},
 +			constantStats = {
 +				{ "display_minion_monster_type", 8 },
@@ -9071,7 +8797,7 @@ index e5b250ffb..0543ae650 100644
 +	}
  }			end
 diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
-index f668aa1ce..51e569838 100644
+index 81bc3c97d..61995fa3a 100644
 --- a/src/Data/Skills/sup_dex.lua
 +++ b/src/Data/Skills/sup_dex.lua
 @@ -2392,6 +2392,10 @@ skills["TriggeredSupportFrozenSpiteIceFragmentPlayer"] = {
@@ -9084,8 +8810,8 @@ index f668aa1ce..51e569838 100644
 +				},
  			},
  			baseFlags = {
- 				hit = true,
-@@ -8181,4 +8185,334 @@ skills["SupportWindBladesPlayer"] = {
+ 				area = true, -- is_area_damage stat
+@@ -8205,4 +8209,334 @@ skills["SupportWindBladesPlayer"] = {
  		},
  	}
  }
@@ -9422,10 +9148,10 @@ index f668aa1ce..51e569838 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/sup_int.lua b/src/Data/Skills/sup_int.lua
-index feafd39a1..ec5f5aaa0 100644
+index 641e6d440..82ca6cb3c 100644
 --- a/src/Data/Skills/sup_int.lua
 +++ b/src/Data/Skills/sup_int.lua
-@@ -12320,4 +12320,529 @@ skills["TriggeredWastingHexPlayer"] = {
+@@ -12390,4 +12390,531 @@ skills["TriggeredWastingHexPlayer"] = {
  			},
  		},
  	}
@@ -9508,6 +9234,7 @@ index feafd39a1..ec5f5aaa0 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "triggered_frozen_vortex",
 +			baseFlags = {
++				duration = true, -- duration stat with Duration type
 +			},
 +			constantStats = {
 +				{ "base_skill_effect_duration", 3000 },
@@ -9642,6 +9369,7 @@ index feafd39a1..ec5f5aaa0 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "skill_stat_descriptions",
 +			baseFlags = {
++				spell = true, -- Spell type, support-granted non-attack with SpellHit context
 +			},
 +			stats = {
 +			},
@@ -9956,10 +9684,10 @@ index feafd39a1..ec5f5aaa0 100644
 +	}
  }			end
 diff --git a/src/Data/Skills/sup_str.lua b/src/Data/Skills/sup_str.lua
-index 739cb0f61..32674fdd3 100644
+index f01235a3e..fd582d1c6 100644
 --- a/src/Data/Skills/sup_str.lua
 +++ b/src/Data/Skills/sup_str.lua
-@@ -10807,4 +10807,690 @@ skills["SupportJaggedGroundThreePlayer"] = {
+@@ -10838,4 +10838,693 @@ skills["SupportJaggedGroundThreePlayer"] = {
  			},
  		},
  	}
@@ -10566,6 +10294,9 @@ index 739cb0f61..32674fdd3 100644
 +			incrementalEffectiveness = 0.054999999701977,
 +			statDescriptionScope = "concussive_runes",
 +			baseFlags = {
++				area = true, -- is_area_damage stat
++				attack = true, -- Attack type without Spell or NonWeaponAttack
++				melee = true, -- melee attack type or stat, and not a projectile
 +			},
 +			constantStats = {
 +				{ "active_skill_base_area_of_effect_radius", 20 },

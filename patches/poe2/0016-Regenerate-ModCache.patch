@@ -1,14 +1,14 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From b688779b8724595b64c1797161f986fcb33d0ed1 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 14 Dec 2026 15:35:23 -0800
 Subject: [PATCH] Regenerate ModCache
 
 ---
- src/Data/ModCache.lua | 289 +++++++++++++++++++++++++++++++++++++++++++++++++-
+ src/Data/ModCache.lua | 289 +++++++++++++++++++++++++++++++++++++++++-
  1 file changed, 285 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index bf3af41ff..695e17153 100644
+index 8eedc92d6..695e17153 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -196,6 +196,7 @@ c["+1% Chance to Block Attack Damage while Dual Wielding"]={{[1]={[1]={type="Con
@@ -303,14 +303,14 @@ index bf3af41ff..695e17153 100644
  c["5% increased Cast Speed for each different Non-Instant Spell you've Cast Recently"]={{[1]={[1]={type="Multiplier",var="NonInstantSpellCastRecently"},flags=16,keywordFlags=0,name="Speed",type="INC",value=5}},nil}
  c["5% increased Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamage",type="INC",value=5}},nil}
  c["5% increased Cooldown Recovery Rate"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=5}},nil}
-@@ -5019,7 +5058,6 @@ c["5% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Glo
+@@ -5018,7 +5057,6 @@ c["5% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Flas
+ c["5% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Armour",type="INC",value=5},[2]={[1]={type="Global"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=5},[3]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=5}},nil}
  c["5% increased Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Int",type="INC",value=5}},nil}
  c["5% increased Life Regeneration rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5}},nil}
- c["5% increased Life and Mana Regeneration Rate for each Minion in your Presence, up to a maximum of 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5},[2]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
 -end)();(function()
+ c["5% increased Life and Mana Regeneration Rate for each Minion in your Presence, up to a maximum of 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=5},[2]={[1]={limit=40,limitTotal=true,type="Multiplier",var="MinionPresenceCount"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=5}},nil}
  c["5% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=5}},nil}
  c["5% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=5}},nil}
- c["5% increased Magnitude of Bleeding for each time you have Hit an Enemy Recently, up to 50%"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=5}},"  for each time you have Hit an Enemy Recently, up to 50% "}
 @@ -5130,6 +5168,7 @@ c["50% chance to gain an additional Vaal Soul per Enemy Shattered"]={nil,"an add
  c["50% chance to gain an additional random Charge when you gain a Charge"]={nil,"an additional random Charge when you gain a Charge "}
  c["50% chance to inflict Bleeding"]={{[1]={flags=0,keywordFlags=0,name="BleedChance",type="BASE",value=50}},nil}
@@ -1393,14 +1393,14 @@ index bf3af41ff..695e17153 100644
  c["Socketed Gems are Supported by Level 15 Cold Penetration"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Concentrated Effect"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Faster Attacks"]={nil,nil}
-@@ -10025,7 +10278,6 @@ c["Socketed Gems are Supported by Level 20 Increased Area of Effect"]={nil,nil}
+@@ -10024,7 +10277,6 @@ c["Socketed Gems are Supported by Level 20 Endurance Charge on Melee Stun"]={nil
+ c["Socketed Gems are Supported by Level 20 Increased Area of Effect"]={nil,nil}
  c["Socketed Gems are Supported by Level 20 Spell Totem"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="SummonMetaTotemSpellTotemPlayer"}}},nil}
  c["Socketed Gems are Supported by Level 20 Trinity"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=20,skillId="TrinityPlayer"}}},nil}
- c["Socketed Gems are Supported by Level 20 Vile Toxins"]={nil,nil}
 -end)();(function()
+ c["Socketed Gems are Supported by Level 20 Vile Toxins"]={nil,nil}
  c["Socketed Gems are Supported by Level 22 Blasphemy"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=22,skillId="BlasphemyPlayer"}}},nil}
  c["Socketed Gems are Supported by Level 25 Added Chaos Damage"]={nil,nil}
- c["Socketed Gems are Supported by Level 25 Divine Blessing"]={nil,nil}
 @@ -10102,7 +10354,9 @@ c["Spells have a 25% chance to inflict Withered for 4 seconds on Hit"]={{}," to
  c["Spells which cost Life Gain 100% of Damage as Extra Physical Damage"]={{[1]={[1]={statList={[1]="LifeCost",[2]="LifePerSecondCost"},threshold=1,type="StatThreshold"},flags=0,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=100}},nil}
  c["Spells which cost Life Gain 120% of Damage as Extra Physical Damage"]={{[1]={[1]={statList={[1]="LifeCost",[2]="LifePerSecondCost"},threshold=1,type="StatThreshold"},flags=0,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=120}},nil}

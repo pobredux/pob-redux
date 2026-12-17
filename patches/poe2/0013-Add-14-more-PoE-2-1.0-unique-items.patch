@@ -1,4 +1,4 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From 5aa8fa461e7e01bb2128580f0aecb33b57c8fabf Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 14 Dec 2026 15:35:30 -0800
 Subject: [PATCH] Add 14 more PoE 2 1.0 unique items
@@ -16,14 +16,14 @@ those mods. Penance grants the Graven Stakes gem, whose skill loads Graven
 Stakes ammunition. Grasp of Undeath keeps the Galvanic Field skill that
 the game's item skill table gives its Galvanic Wand base.
 ---
- src/Data/Uniques/amulet.lua   | 23 ++++++++++++++++++++++
- src/Data/Uniques/belt.lua     | 11 +++++++++++
- src/Data/Uniques/crossbow.lua | 23 ++++++++++++++++++++++
- src/Data/Uniques/dagger.lua   | 22 ++++++++++++++++++++++
- src/Data/Uniques/flask.lua    |  8 ++++++++
- src/Data/Uniques/sceptre.lua  | 11 +++++++++++
- src/Data/Uniques/sword.lua    | 44 +++++++++++++++++++++++++++++++++++++++++++
- src/Data/Uniques/wand.lua     | 12 ++++++++++++
+ src/Data/Uniques/amulet.lua   | 23 ++++++++++++++++++
+ src/Data/Uniques/belt.lua     | 11 +++++++++
+ src/Data/Uniques/crossbow.lua | 23 ++++++++++++++++++
+ src/Data/Uniques/dagger.lua   | 22 ++++++++++++++++++
+ src/Data/Uniques/flask.lua    |  8 +++++++
+ src/Data/Uniques/sceptre.lua  | 11 +++++++++
+ src/Data/Uniques/sword.lua    | 44 +++++++++++++++++++++++++++++++++++
+ src/Data/Uniques/wand.lua     | 12 ++++++++++
  8 files changed, 154 insertions(+)
 
 diff --git a/src/Data/Uniques/amulet.lua b/src/Data/Uniques/amulet.lua

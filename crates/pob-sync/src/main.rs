@@ -162,9 +162,11 @@ fn main() -> Result<()> {
     if !src.join("Launch.lua").is_file() {
         bail!("{} does not look like a {} checkout (no src/Launch.lua)", source.display(), game.repo_name());
     }
-    let dest = cli
-        .dest
-        .unwrap_or_else(|| workspace.join("src-tauri/resources").join(game.dest_name()));
+    let dest = std::path::absolute(
+        cli.dest
+            .unwrap_or_else(|| workspace.join("src-tauri/resources").join(game.dest_name())),
+    )
+    .context("resolve destination")?;
 
     let tree_root = workspace.join("trees").join(game.id());
     let pob_tree_root = src.join("TreeData");
