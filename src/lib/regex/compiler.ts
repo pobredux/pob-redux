@@ -764,7 +764,7 @@ function tokenizeQuery(query: string): { raw: string; pattern: string; excluded:
       let j = i;
       while (j < trimmed.length && !/\s/.test(trimmed[j])) j++;
       i = j;
-      tokens.push({ raw: trimmed.slice(start, i), pattern: trimmed.slice(start, i), excluded });
+      tokens.push({ raw: trimmed.slice(start, i), pattern: trimmed.slice(excluded ? start + 1 : start, i), excluded });
     }
   }
   return tokens;

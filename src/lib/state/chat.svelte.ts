@@ -48,7 +48,7 @@ function moduleName(id: ModuleId) {
   return view ? `${viewName(view)} section ${section}` : `sidebar card ${section}`;
 }
 
-const toolName = (tab: string) => (tab === "regex" ? "Item regex" : tab === "optimise" ? "Optimize" : viewName(tab));
+const toolName = (tab: string) => (tab === "regex" ? "Regex" : tab === "optimise" ? "Optimize" : viewName(tab));
 
 function openPlace() {
   const settings = appOptions.open ? ", with Settings open" : "";

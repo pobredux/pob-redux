@@ -1,0 +1,171 @@
+Item Class: Waystones
+Rarity: Rare
+Stained Panorama
+Waystone (Tier 1)
+--------
+Monster Level: 65
+Revives Available: 1
+Item Rarity: +22%
+Pack Size: +7%
+Monster Rarity: +41%
+Waystone Drop Chance: +60%
+--------
+Item Level: 67
+--------
+12% more Monster Life
+Monsters take 18% reduced Extra Damage from Critical Hits
+Monsters have 14% chance to Poison on Hit
+25% less effect of Curses on Monsters
+Players have 15% less Cooldown Recovery Rate
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Breeding Determination
+Waystone (Tier 1)
+--------
+Monster Level: 65
+Revives Available: 2
+Item Rarity: +29%
+Pack Size: +9%
+Monster Rarity: +19%
+Waystone Drop Chance: +50%
+--------
+Item Level: 60
+--------
+Monsters have 84% increased Critical Hit Chance
+Monsters have +15% Critical Damage Bonus
+Monsters deal 7% of Damage as Extra Chaos
++22% Monster Elemental Resistances
+Monsters Break Armour equal to 18% of Physical Damage dealt
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Arcane Panorama
+Waystone (Tier 1)
+--------
+Monster Level: 65
+Revives Available: 0
+Item Rarity: +28%
+Pack Size: +8%
+Monster Rarity: +18%
+Monster Effectiveness: +26%
+Waystone Drop Chance: +85%
+--------
+Item Level: 66
+--------
+Players are periodically Cursed with Temporal Chains
+Monsters deal 5% of Damage as Extra Chaos
+Monsters take 15% reduced Extra Damage from Critical Hits
+Monsters have 6% chance to inflict Bleeding on Hit
+Monsters have 50% increased Stun Buildup
+Monsters gain 25% of maximum Life as Extra maximum Energy Shield
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Death Choice
+Waystone (Tier 2)
+--------
+Monster Level: 66
+Revives Available: 2
+Item Rarity: +13%
+Pack Size: +24%
+Waystone Drop Chance: +60%
+--------
+Item Level: 67
+--------
+Players are periodically Cursed with Elemental Weakness
+Monsters have 93% increased Critical Hit Chance
+Monsters have +12% Critical Damage Bonus
+Monsters deal 8% of Damage as Extra Lightning
+Monsters have 17% chance to Poison on Hit
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Godless Trajectory
+Waystone (Tier 11)
+--------
+Monster Level: 75
+Revives Available: 1
+Pack Size: +16%
+Monster Rarity: +23%
+Monster Effectiveness: +28%
+Waystone Drop Chance: +80%
+--------
+Item Level: 77
+--------
+Area has patches of Ignited Ground
+21% more Monster Life
+Monsters have 12% increased Attack, Cast and Movement Speed
+Monsters have 71% increased Ailment Threshold
+Monsters have 67% increased Stun Threshold
+Players gain 34% reduced Flask Charges
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Dark Frontier
+Waystone (Tier 2)
+--------
+Monster Level: 66
+Revives Available: 2
+Item Rarity: +23%
+Pack Size: +14%
+Waystone Drop Chance: +55%
+--------
+Item Level: 68
+--------
+Area has patches of Chilled Ground
+Monsters have 18% chance to Poison on Hit
+Monster have 62% increased Elemental Ailment Application
+Players gain 23% reduced Flask Charges
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Ancestral Compass
+Waystone (Tier 1)
+--------
+Monster Level: 65
+Revives Available: 2
+Item Rarity: +30%
+Pack Size: +10%
+Monster Rarity: +23%
+Waystone Drop Chance: +75%
+--------
+Item Level: 60
+--------
+-4% maximum Player Resistances
+14% more Monster Life
+Monsters deal 6% of Damage as Extra Chaos
+Players have 24% less Recovery Rate of Life and Energy Shield
+
+=====
+
+Item Class: Waystones
+Rarity: Rare
+Insane Determination
+Waystone (Tier 2)
+--------
+Monster Level: 66
+Revives Available: 2
+Item Rarity: +14%
+Pack Size: +8%
+Monster Effectiveness: +28%
+Waystone Drop Chance: +60%
+--------
+Item Level: 69
+--------
+Area has patches of Ignited Ground
+Monsters deal 9% of Damage as Extra Cold
+Monsters deal 5% of Damage as Extra Lightning
+Monsters have 59% increased Stun Buildup

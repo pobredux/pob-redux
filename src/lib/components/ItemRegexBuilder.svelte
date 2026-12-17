@@ -1,8 +1,6 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
-  import { readText } from "@tauri-apps/plugin-clipboard-manager";
   import { scrollHint } from "$lib/scroll-hint";
-  import { wheelX } from "$lib/wheel-x";
   import { engine, type CraftBase, type ItemRegexEquippedMod, type ItemRegexFamily, type ItemRegexPool } from "$lib/engine.svelte";
   import {
     compileItemRegexGroups,
@@ -15,8 +13,10 @@
     type RegexFragmentDetail,
     type RegexPickGroup,
   } from "$lib/regex";
-  import { copyText, hasPicks, regexes, type RegexDraft, type RegexTypePicks } from "$lib/state/regex.svelte";
+  import { hasPicks, regexes, type RegexDraft, type RegexTypePicks } from "$lib/state/regex.svelte";
   import SearchSelect from "./SearchSelect.svelte";
+  import RegexOutbar from "./regex/RegexOutbar.svelte";
+  import RegexTester from "./regex/RegexTester.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { itemTypeLabel } from "$lib/pob-labels";
@@ -48,9 +48,6 @@
 
   let search = $state("");
   let activeTag = $state<string>("all");
-  let copied = $state(false);
-  let copyTimer: ReturnType<typeof setTimeout> | null = null;
-  let naming = $state<string | null>(null);
 
   let testerOpen = $state(false);
   let testText = $state("");
@@ -267,12 +264,6 @@
 
   const testPool = $derived(pool && crossType ? { ...pool, families: groups.flatMap((g) => g.pool.families) } : pool);
 
-  const testReport = $derived.by(() => {
-    const q = compiled?.query ?? "";
-    if (!testerOpen || !q.trim() || !testText.trim()) return null;
-    return explainItemRegexTest(q, testText, testPool);
-  });
-
   const fragmentByFamily = $derived.by(() => {
     const map = new Map<string, string>();
     for (const f of compiled?.fragments ?? []) if (f.group === draft.type) map.set(f.familyId, f.fragment);
@@ -403,43 +394,15 @@
     draft.customText = "";
   }
 
-  async function copyRegex() {
-    const text = compiled?.query ?? "";
-    if (!text) return;
-    await copyText(text);
-    copied = true;
-    if (copyTimer) clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => (copied = false), 1400);
+  function defaultName() {
+    return crossType ? pickedTypes.map(itemTypeLabel).join(" + ") : gameLocale.base(draft.base) || draft.base;
   }
 
-  function save() {
+  function save(name?: string) {
     const query = compiled?.query ?? "";
     if (!query) return;
     if (entry) regexes.update(entry.id, { query, draft });
-    else if (crossType) naming = pickedTypes.map(itemTypeLabel).join(" + ");
-    else naming = gameLocale.base(draft.base) || draft.base;
-  }
-
-  function confirmSave() {
-    const query = compiled?.query ?? "";
-    if (naming === null || !query) return;
-    editing = regexes.add(naming, query, draft);
-    naming = null;
-  }
-
-  const focusSelect = (node: HTMLInputElement) => {
-    node.focus();
-    node.select();
-  };
-
-  async function pasteTestItem() {
-    try {
-      const clip = await readText();
-      if (clip) testText = clip;
-    } catch {
-      const clip = await navigator.clipboard?.readText().catch(() => "");
-      if (clip) testText = clip;
-    }
+    else if (name !== undefined) editing = regexes.add(name, query, draft);
   }
 
   function handleTypeChange(nextType: string) {
@@ -500,70 +463,19 @@
 <div class="builder">
   {@render head?.(pool)}
 
-  <div class="outbar">
-    <div class="outrow">
-      <input
-        class="input mono outinput"
-        class:over={compiled?.exceeded}
-        readonly
-        value={compiled?.query ?? ""}
-        placeholder={m.regex_empty_output()}
-        onclick={(e) => (e.currentTarget as HTMLInputElement).select()}
-      />
-      <span
-        class="meter num"
-        class:warn={(compiled?.length ?? 0) > 210 && !compiled?.exceeded}
-        class:over={compiled?.exceeded}
-      >
-        {m.regex_char_count({ count: compiled?.length ?? 0, limit: compiled?.limit ?? 250 })}
-      </span>
-      <button class="btn sm primary" onclick={copyRegex} disabled={!compiled?.query}>
-        {copied ? m.regex_copied() : m.regex_copy()}
-      </button>
-      <button class="btn sm" onclick={save} disabled={!compiled?.query || saved || naming !== null} title={saved ? m.regex_saved_title() : undefined}>
-        {saved ? m.regex_saved() : m.regex_save()}
-      </button>
-      <button
-        type="button"
-        class="btn sm"
-        class:active={testerOpen}
-        onclick={() => (testerOpen = !testerOpen)}
-      >
-        {m.regex_test_toggle()}
-      </button>
-      <button
-        class="btn sm ghost"
-        onclick={resetAll}
-        disabled={!compiled?.query && !hasPicks(draft) && draft.others.length === 0}
-      >
-        {m.regex_reset()}
-      </button>
-    </div>
-    {#if naming !== null}
-      <form
-        class="namerow"
-        onsubmit={(e) => {
-          e.preventDefault();
-          confirmSave();
-        }}
-      >
-        <input
-          class="input sm grow"
-          bind:value={naming}
-          aria-label={m.regex_save_name()}
-          placeholder={m.regex_save_name()}
-          {@attach focusSelect}
-          onkeydown={(e) => {
-            if (e.key !== "Escape") return;
-            e.stopPropagation();
-            naming = null;
-          }}
-        />
-        <button class="btn sm primary" type="submit" disabled={!naming.trim()}>{m.regex_save()}</button>
-        <button class="btn sm ghost" type="button" onclick={() => (naming = null)}>{m.common_cancel()}</button>
-      </form>
-    {/if}
-    <div class="chips" {@attach wheelX}>
+  <RegexOutbar
+    query={compiled?.query ?? ""}
+    length={compiled?.length ?? 0}
+    limit={compiled?.limit ?? 250}
+    editing={!!entry}
+    {saved}
+    {defaultName}
+    onsave={save}
+    onreset={resetAll}
+    canReset={!!compiled?.query || hasPicks(draft) || draft.others.length > 0}
+    bind:tester={testerOpen}
+  >
+    {#snippet chips()}
       {#each compiled?.warnings ?? [] as w}
         <span class="warn-txt">{w}</span>
       {/each}
@@ -578,68 +490,19 @@
           <button class="chip-x" aria-label={m.common_remove()} onclick={() => removeChip(f)}>✕</button>
         </span>
       {/each}
-    </div>
-  </div>
+    {/snippet}
+  </RegexOutbar>
 
   {#if testerOpen}
-    <div class="tester">
-      <div class="tleft">
-        <div class="tacts">
-          <button type="button" class="btn xs" onclick={pasteTestItem}>{m.regex_test_paste()}</button>
-          {#if pool?.equipped?.raw}
-            <button type="button" class="btn xs" onclick={() => (testText = pool?.equipped?.raw ?? "")}>
-              {m.regex_test_equipped()}
-            </button>
-          {/if}
-          {#if testText}
-            <button type="button" class="btn xs ghost" onclick={() => (testText = "")}>{m.regex_test_clear()}</button>
-          {/if}
-        </div>
-        <textarea
-          class="textarea mono tbox"
-          rows="6"
-          bind:value={testText}
-          placeholder={m.regex_test_placeholder()}
-        ></textarea>
-      </div>
-      <div class="tright">
-        {#if !testReport}
-          <div class="dim small">{m.regex_test_empty()}</div>
-        {:else}
-          <div class="tstatus">
-            <span class="verdict" class:ok={testReport.matched} class:no={!testReport.matched}>
-              {testReport.matched ? m.regex_test_match() : m.regex_test_no_match()}
-            </span>
-            {#if testReport.augmentedCount > 0}
-              <span class="dim tiny">{m.regex_test_simulated({ count: testReport.augmentedCount })}</span>
-            {/if}
-          </div>
-          <div class="tblocks">
-            {#each testReport.blocks as blk, bi (blk.raw + bi)}
-              <span class="tblk mono" class:ok={blk.passed} class:no={!blk.passed}>
-                {blk.passed ? "✓" : "✕"} {blk.raw}
-              </span>
-            {/each}
-          </div>
-          <div class="tlines scroll-hint" {@attach scrollHint}>
-            {#each testReport.lines as line, li (li)}
-              {#if line.text}
-                <div
-                  class="tline mono"
-                  class:hit={line.matchedBy.length > 0 && line.excludedBy.length === 0}
-                  class:excl={line.excludedBy.length > 0}
-                >
-                  {line.text}
-                </div>
-              {/if}
-            {/each}
-          </div>
-        {/if}
-      </div>
-    </div>
+    <RegexTester
+      query={compiled?.query ?? ""}
+      bind:text={testText}
+      explain={(q, t) => explainItemRegexTest(q, t, testPool)}
+      seed={pool?.equipped?.raw ? { label: m.regex_test_equipped(), text: pool.equipped.raw } : null}
+    />
   {/if}
 
-  <div class="cfg">
+    <div class="cfg">
     <div class="cfg-row">
       {#if craftData && craftData.types.length > 0}
         <div class="fld pick-type">
@@ -948,224 +811,6 @@
     display: flex;
     flex-direction: column;
   }
-  .outbar {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--line-0);
-    background: var(--bg-0);
-  }
-  .outrow,
-  .namerow {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .outinput {
-    flex: 1;
-    min-width: 0;
-    height: 28px;
-    font-size: var(--fs-xs);
-    color: var(--fg-0);
-  }
-  .outinput.over {
-    border-color: var(--bad);
-  }
-  .btn.active {
-    background: var(--bg-3);
-    color: var(--fg-0);
-    border-color: var(--fg-3);
-  }
-  .btn.xs {
-    height: 22px;
-    padding: 0 7px;
-    font-size: var(--fs-xs);
-  }
-  .meter {
-    font-size: var(--fs-xs);
-    color: var(--fg-2);
-    white-space: nowrap;
-  }
-  .meter.warn {
-    color: var(--warn);
-  }
-  .meter.over {
-    color: var(--bad);
-    font-weight: 600;
-  }
-  .warn-txt {
-    flex-shrink: 0;
-    font-size: var(--fs-xs);
-    color: var(--bad);
-    white-space: nowrap;
-  }
-  .chips {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    height: 22px;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .chip {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 1px 6px;
-    font-size: var(--fs-xs);
-    border-radius: var(--r-1);
-    border: 1px solid var(--line-1);
-    background: var(--bg-2);
-    color: var(--fg-1);
-    max-width: 300px;
-  }
-  .chip.excl {
-    border-color: var(--bad);
-    color: var(--bad);
-  }
-  .chip-sign {
-    font-family: var(--font-mono);
-    font-weight: 600;
-  }
-  .chip-src {
-    font-size: 10px;
-    padding: 0 3px;
-    border-radius: var(--r-1);
-    background: var(--bg-3);
-    color: var(--fg-2);
-    flex-shrink: 0;
-  }
-  .chip-type {
-    flex-shrink: 0;
-    font-size: 10px;
-    padding: 0 4px;
-    border-radius: var(--r-1);
-    border: 1px solid var(--line-1);
-    background: var(--bg-0);
-    color: var(--fg-1);
-    cursor: pointer;
-  }
-  .chip-type:hover {
-    color: var(--fg-0);
-    border-color: var(--fg-3);
-  }
-  .chip-lbl {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .chip-x {
-    background: transparent;
-    border: 0;
-    color: inherit;
-    opacity: 0.7;
-    padding: 0 1px;
-    cursor: pointer;
-    font-size: 10px;
-  }
-  .chip-x:hover {
-    opacity: 1;
-  }
-
-  .tester {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--line-0);
-    background: var(--bg-0);
-    max-height: 210px;
-  }
-  .tleft,
-  .tright {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    min-height: 0;
-  }
-  .tacts {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .tbox {
-    flex: 1;
-    resize: none;
-    font-size: 11px;
-    line-height: 1.35;
-    min-height: 120px;
-  }
-  .tstatus {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .verdict {
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    padding: 1px 7px;
-    border-radius: var(--r-1);
-  }
-  .verdict.ok {
-    background: color-mix(in srgb, var(--ok) 18%, var(--bg-1));
-    color: var(--ok);
-    border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
-  }
-  .verdict.no {
-    background: color-mix(in srgb, var(--bad) 18%, var(--bg-1));
-    color: var(--bad);
-    border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent);
-  }
-  .tiny {
-    font-size: 10px;
-  }
-  .tblocks {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-  .tblk {
-    font-size: 10px;
-    padding: 1px 5px;
-    border-radius: var(--r-1);
-    border: 1px solid var(--line-1);
-  }
-  .tblk.ok {
-    color: var(--ok);
-    border-color: color-mix(in srgb, var(--ok) 40%, var(--line-1));
-  }
-  .tblk.no {
-    color: var(--bad);
-    border-color: color-mix(in srgb, var(--bad) 40%, var(--line-1));
-  }
-  .tlines {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    border: 1px solid var(--line-0);
-    border-radius: var(--r-1);
-    background: var(--bg-1);
-    padding: 4px 6px;
-  }
-  .tline {
-    font-size: 11px;
-    line-height: 1.4;
-    color: var(--fg-2);
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .tline.hit {
-    color: var(--ok);
-  }
-  .tline.excl {
-    color: var(--bad);
-    text-decoration: line-through;
-  }
-
   .cfg {
     display: flex;
     flex-direction: column;

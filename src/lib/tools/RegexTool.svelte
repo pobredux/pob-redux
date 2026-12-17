@@ -1,14 +1,24 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
   import ItemRegexBuilder from "$lib/components/ItemRegexBuilder.svelte";
+  import MapsRegex from "$lib/components/regex/MapsRegex.svelte";
   import { scrollHint } from "$lib/scroll-hint";
+  import { wheelX } from "$lib/wheel-x";
   import { confirm } from "$lib/state/confirm.svelte";
-  import { copyText, regexes, type SavedRegex } from "$lib/state/regex.svelte";
+  import { game } from "$lib/state/game.svelte";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { copyText, regexes, type RegexPage, type SavedRegex } from "$lib/state/regex.svelte";
   import { m } from "$lib/paraglide/messages";
 
   let copiedId = $state<string | null>(null);
   let copyTimer = 0;
   const entry = $derived(regexes.find(regexes.editing));
+  const pages = $derived<{ id: RegexPage; label: string }[]>([
+    { id: "items", label: m.regex_page_items() },
+    { id: "maps", label: gameLocale.itemClass(game.current === "poe1" ? "Maps" : "Waystones") },
+  ]);
+  const pageLabel = $derived(pages.find((p) => p.id === regexes.page)?.label ?? "");
+  const saved = $derived(regexes.list.filter((e) => e.page === regexes.page));
 
   async function copy(e: SavedRegex) {
     await copyText(e.query);
@@ -29,7 +39,7 @@
       <Icon name="plus" size={12} />
       {m.regex_new()}
     </button>
-    {#each regexes.list as e (e.id)}
+    {#each saved as e (e.id)}
       <div class="row" class:on={entry?.id === e.id}>
         <button class="pick" aria-current={entry?.id === e.id} onclick={() => regexes.edit(e.id)}>
           <span class="name">{e.name}</span>
@@ -47,22 +57,30 @@
     {/each}
   </nav>
   <section class="work">
+    <div class="pagebar">
+      <div class="pages" role="tablist" aria-label={m.regex_pages()} {@attach wheelX}>
+        {#each pages as p (p.id)}
+          <button class="page" class:on={regexes.page === p.id} role="tab" aria-selected={regexes.page === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
+        {/each}
+      </div>
+      {#if entry}
+        {#key entry.id}
+          <input
+            class="input sm rename"
+            value={entry.name}
+            aria-label={m.regex_save_name()}
+            onchange={(e) => regexes.update(entry.id, { name: e.currentTarget.value })}
+            onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+          />
+        {/key}
+      {/if}
+    </div>
     {#key regexes.session}
-      <ItemRegexBuilder bind:draft={regexes.draft} bind:editing={regexes.editing}>
-        {#snippet head()}
-          {#if entry}
-            <div class="namebar">
-              <input
-                class="input sm rename"
-                value={entry.name}
-                aria-label={m.regex_save_name()}
-                onchange={(e) => regexes.update(entry.id, { name: e.currentTarget.value })}
-                onkeydown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-              />
-            </div>
-          {/if}
-        {/snippet}
-      </ItemRegexBuilder>
+      {#if regexes.page === "maps"}
+        <MapsRegex bind:picks={regexes.maps} bind:editing={regexes.editing} label={pageLabel} />
+      {:else}
+        <ItemRegexBuilder bind:draft={regexes.draft} bind:editing={regexes.editing} />
+      {/if}
     {/key}
   </section>
 </div>
@@ -176,13 +194,43 @@
     line-height: 1.45;
     color: var(--fg-3);
   }
-  .namebar {
+  .pagebar {
     display: flex;
-    padding: 8px 12px 0;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--line-0);
     background: var(--bg-0);
   }
+  .pages {
+    display: flex;
+    gap: 2px;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .page {
+    flex: none;
+    height: 24px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: none;
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .page:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .page.on {
+    color: var(--fg-0);
+    background: var(--bg-active);
+  }
   .rename {
-    width: min(100%, 360px);
+    margin-left: auto;
+    width: min(50%, 320px);
     font-weight: 600;
   }
 </style>

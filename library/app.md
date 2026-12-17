@@ -117,7 +117,7 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   button and drag to pan it, or hold Shift and turn the wheel.
 - **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
-  **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Item regex**, and Optimize's Review,
+  **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Regex**, and Optimize's Review,
   Gear, Skills and Tree columns; Overview's **Saved regex** panel; and the
   sidebar's stat cards (Minion, Offence, Skill, Attributes, Resources, Mitigation, Resistances, Misc,
   Full DPS, Warnings, Not counted), plus **Whole sidebar** (build name, loadout, main skill and every
@@ -440,7 +440,7 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   live mod pool, with Rare/Stash mod-text mode, Magic crafting affix-name mode, optional non-explicit
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
   the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
-  Item regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
+  Regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
   (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (**Give it its own set** when it still wears the
   character's), equips its gear from items the character does not wear (uniques only in slots a
@@ -510,19 +510,32 @@ items), with its value.
 
 ### Tools
 
-Sub-tabs **Optimize** and **Item regex**, then one for each plugin that is on (Settings > Plugins),
+Sub-tabs **Optimize** and **Regex**, then one for each plugin that is on (Settings > Plugins),
 such as **Atlas**. The tab remembers the last one used, and Search has an entry for each. Without a
-build, Tools still opens when a plugin that needs no build is on: Optimize and Item regex stay greyed
+build, Tools still opens when a plugin that needs no build is on: Optimize and Regex stay greyed
 out until a build loads.
 
-**Item regex** builds the same in-game search regex as Items' **Create regex…** for any item type and
+**Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, and **Maps** in
+PoE1 or **Waystones** in PoE2. The name field on the right of that strip renames the saved regex you are
+editing.
+
+**Items** builds the same in-game search regex as Items' **Create regex…** for any item type and
 base, without an item in a slot. Picks stay with their item type when the type changes, so one regex can
 cover several types, such as movement speed on boots and melee skill levels on daggers for levelling.
 The chips under the regex list every pick: with picks on another type each chip shows its type (click the
 type to open it again), and × removes the pick from any type. With picks from more than one type the regex
 matches an item that has any one of them, so the match mode is Any and the base and class filters are off.
-The list on the left holds saved regexes, kept for every build and
-separately for each game: click one to edit it (rename it in the field above the builder), **Copy**
+**Maps** (PoE1) and **Waystones** (PoE2) build a stash or map device search from the game's own map
+modifiers, split into prefixes and suffixes. Each modifier has **+** to want it and **−** to avoid it;
+clicking its text avoids it, and the short text on the right is what the regex searches for. Any avoided
+modifier hides a map. **Wanted** picks whether a map needs all wanted modifiers or any one. **At least**
+takes a minimum for each property line, such as Item Rarity or Pack Size, matched all or any; **Round to
+tens** rounds those minimums down for a shorter regex. **Rarity**, **Tier** (from and to), **Revives**
+(Waystones), **Corrupted** and **Unidentified** (Maps) narrow it further, and the last field adds your own
+search text. **Test item** checks the regex against a pasted map.
+
+The list on the left holds the saved regexes of the open page, kept for every build and
+separately for each game: click one to edit it (rename it in the field above), **Copy**
 puts its regex on the clipboard, and the bin deletes it after a confirmation. **New regex** starts a
 blank one, and **Save** names it and adds it to the list. Saved regexes also show on Overview's **Saved
 regex** panel.

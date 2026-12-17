@@ -1,0 +1,200 @@
+Item Class: Maps
+Rarity: Rare
+Iron Path
+Map (Tier 16)
+--------
+Atlas Drops: +87%
+Item Rarity: +51%
+Monster Pack Size: +33%
+--------
+Item Level: 85
+--------
+Monsters Poison on Hit
+Monsters' skills Chain 2 additional times
+Unique Boss has 35% increased Life
+Unique Boss has 70% increased Area of Effect
+Area is inhabited by Lunaris fanatics
+Players have 60% less Recovery Rate of Life and Energy Shield
+Players have 25% less Area of Effect
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Steel Nexus
+Map (Tier 16)
+--------
+Atlas Drops: +49%
+Item Rarity: +30%
+Monster Pack Size: +19%
+--------
+Item Level: 85
+--------
+40% more Monster Life
+Monsters Blind on Hit
+Players have 25% less Accuracy Rating
+Players have 25% less Area of Effect
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Oblivion Remnant
+Map (Tier 16)
+--------
+Atlas Drops: +58%
+Item Rarity: +35%
+Monster Pack Size: +22%
+--------
+Item Level: 84
+--------
+30% increased number of Rare Monsters
+Players have -9% to all maximum Resistances
+Monsters have 50% increased Accuracy Rating
+Players have 25% less Area of Effect
+Players have -20% to amount of Suppressed Spell Damage Prevented
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Soul Trail
+Map (Tier 16)
+--------
+Atlas Drops: +68%
+Item Rarity: +41%
+Monster Pack Size: +26%
+--------
+Item Level: 85
+--------
+Area is inhabited by Sea Witches and their Spawn
+42% more Monster Life
+60% less effect of Curses on Monsters
+Players have 25% less Accuracy Rating
+Players have 60% less Recovery Rate of Life and Energy Shield
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Grim Artifice
+Map (Tier 16)
+--------
+Atlas Drops: +65%
+Item Rarity: +39%
+Monster Pack Size: +25%
+--------
+Item Level: 84
+--------
+Area contains many Totems
++40% Monster Physical Damage Reduction
+Monsters' Attacks have 60% chance to Impale on Hit
+Players have 60% reduced effect of Non-Curse Auras from Skills
+Area contains an Evocator of K'Tash
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Lost Nexus
+Map (Tier 16)
+--------
+Atlas Drops: +55%
+Item Rarity: +32%
+Monster Pack Size: +21%
+--------
+Item Level: 84
+--------
+Players are Cursed with Elemental Weakness
+Monsters have 70% chance to Avoid Elemental Ailments
+Monsters deal 97% extra Physical Damage as Cold
+Players have 60% less Recovery Rate of Life and Energy Shield
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Voidtouched Instigation
+Map (Tier 16)
+--------
+Atlas Drops: +84%
+Item Rarity: +50%
+Monster Pack Size: +32%
+--------
+Item Level: 85
+--------
+Players are Cursed with Temporal Chains
+30% more Monster Life
+Monsters cannot be Stunned
+Monsters deal 95% extra Physical Damage as Cold
+Unique Boss has 35% increased Life
+Unique Boss has 70% increased Area of Effect
+Players have 60% less Recovery Rate of Life and Energy Shield
+Players have 30% less Armour
+Players have 40% reduced Chance to Block
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Iron Solace
+Map (Tier 16)
+--------
+Atlas Drops: +49%
+Item Rarity: +30%
+Monster Pack Size: +19%
+--------
+Item Level: 85
+--------
+Monsters gain an Endurance Charge on Hit
+Monsters have a 50% chance to avoid Poison, Impale, and Bleeding
+Players have 25% less Accuracy Rating
+Players gain 50% reduced Flask Charges
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Forbidden Realm
+Map (Tier 16)
+--------
+Atlas Drops: +35%
+Item Rarity: +20%
+Monster Pack Size: +13%
+--------
+Item Level: 85
+--------
+Area is inhabited by Animals
+Players have -11% to all maximum Resistances
+--------
+Corrupted
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Void Portent
+Map (Tier 16)
+--------
+Atlas Drops: +52%
+Item Rarity: +32%
+Monster Pack Size: +20%
+--------
+Item Level: 85
+--------
+Players are Cursed with Vulnerability
+Players are Cursed with Elemental Weakness
+Monsters have 50% increased Accuracy Rating
++25% Monster Chaos Resistance
++40% Monster Elemental Resistances
+Players have -20% to amount of Suppressed Spell Damage Prevented

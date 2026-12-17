@@ -1,0 +1,262 @@
+Item Class: Maps
+Rarity: Rare
+Cyclopean Sepulchre
+Valdo Map
+--------
+Map Area: Crimson Temple
+Reward: Foil Acton's Nightmare
+Atlas Drops: +100%
+Item Rarity: +34%
+Monster Pack Size: +10%
+Conqueror Map: 3%
+Unique Map: 3%
+Threads: 30%
+--------
+Item Level: 100
+--------
+Rare Monsters have Physical Thorns reflecting 4000 Physical Damage
+Rare Monsters have Elemental Thorns reflecting 4000 Elemental Damage
+All Strongboxes in Area must be opened to claim Reward
+Area contains 1 additional pack of four Map Bosses
+Area contains 5 additional Rare Monsters that create Frost Walls and Flee
+Maximum number of Players in Area is one
+Area contains 10 additional guarded Exquisite Vaal Vessels
+When Hit, Players gain a random Movement Speed
+modifier from 50% less to 50% more, until Hit again
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Remote Crest
+Valdo Map
+--------
+Map Area: Core
+Reward: Foil The Harvest
+Atlas Drops: +144%
+Monster Pack Size: +24%
+Threads: 45%
+--------
+Item Level: 100
+--------
+Area contains 3 additional packs of four Map Bosses
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players cannot gain Flask Charges
+Rare Monsters have 20% chance to spawn a Duplicate of Map Boss on Death
+Maximum number of Players in Area is one
+Players in Area are 100% Delirious
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Ageless Landscape
+Valdo Map
+--------
+Map Area: Bramble Valley
+Reward: Foil Pillar of the Caged God
+Atlas Drops: +200%
+Monster Pack Size: +21%
+Conqueror Map: 7%
+Threads: 56%
+--------
+Item Level: 100
+--------
+Monsters inflict Petrification for 4 seconds on hit
+Area contains The Feared
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players gain Instability on Kill
+Unstable Players eventually detonate
+Maximum number of Players in Area is one
+The Maven interferes with Players
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Ageless Landscape
+Valdo Map
+--------
+Map Area: Bramble Valley
+Reward: Foil Pillar of the Caged God
+Atlas Drops: +200%
+Monster Pack Size: +21%
+Conqueror Map: 7%
+Threads: 56%
+--------
+Item Level: 100
+--------
+Monsters inflict Petrification for 4 seconds on hit
+Area contains The Feared
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players gain Instability on Kill
+Unstable Players eventually detonate
+Maximum number of Players in Area is one
+The Maven interferes with Players
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Barricaded Apex
+Valdo Map
+--------
+Map Area: Residence
+Reward: Foil Lifesprig
+Atlas Drops: +90%
+Monster Pack Size: +28%
+Shaper Map: 9%
+Elder Map: 12%
+Conqueror Map: 21%
+Unique Map: 5%
+Threads: 20%
+--------
+Item Level: 100
+--------
+Monsters can only be Damaged while within 2 metres of a Player
+Players' modifiers to Light Radius also apply to this range
+Area contains The Feared
+Monsters Kill things with 20% or lower Life on Hit
+Players deal 10% less Damage per Equipped Item
+Players' Minions deal 10% less Damage per Item Equipped by their Master
+Players who Die in area are sent to the Void
+All Magic and Normal Monsters in Area are in a Union of Souls
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Remote Crest
+Valdo Map
+--------
+Map Area: Core
+Reward: Foil The Harvest
+Atlas Drops: +144%
+Monster Pack Size: +24%
+Threads: 45%
+--------
+Item Level: 100
+--------
+Area contains 3 additional packs of four Map Bosses
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players cannot gain Flask Charges
+Rare Monsters have 20% chance to spawn a Duplicate of Map Boss on Death
+Maximum number of Players in Area is one
+Players in Area are 100% Delirious
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Dream Sepulchre
+Valdo Map
+--------
+Map Area: Vaal Pyramid
+Reward: Foil Bated Breath
+Atlas Drops: +144%
+Monster Pack Size: +36%
+Shaper Map: 6%
+Conqueror Map: 14%
+Threads: 17%
+--------
+Item Level: 100
+--------
+Monsters inflict Petrification for 4 seconds on hit
+Monsters can only be Damaged while within 2 metres of a Player
+Players' modifiers to Light Radius also apply to this range
+Area becomes fatal after some time
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players gain Instability on Kill
+Unstable Players eventually detonate
+Only opens 1 Portal to Area
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Barricaded Den
+Valdo Map
+--------
+Map Area: Core
+Reward: Foil Tanu Ahi
+Atlas Drops: +124%
+Item Rarity: +20%
+Monster Pack Size: +11%
+Shaper Map: 5%
+Elder Map: 5%
+Conqueror Map: 10%
+Unique Map: 9%
+Threads: 28%
+--------
+Item Level: 100
+--------
+Players cannot Evade
+Monsters Kill things with 20% or lower Life on Hit
+Players cannot Suppress Spell Damage
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players who Die in area are sent to the Void
+Maximum number of Players in Area is one
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Fungus View
+Valdo Map
+--------
+Map Area: Strand
+Reward: Foil Whakawairua Tuahu
+Atlas Drops: +150%
+Item Rarity: +18%
+Monster Pack Size: +10%
+Elder Map: 4%
+Unique Map: 3%
+Threads: 37%
+--------
+Item Level: 100
+--------
+Area contains 5 additional Rare Monsters that create Frost Walls and Flee
+Monsters inflict 1 Grasping Vine on Hit
+Players have 50% reduced Movement Speed
+Players have 100% reduced effect of Non-Curse Auras from Skills
+Players' Travel Skills are Disabled
+Maximum number of Players in Area is one
+When Hit, Players gain a random Movement Speed
+modifier from 50% less to 50% more, until Hit again
+
+=====
+
+Item Class: Maps
+Rarity: Rare
+Cinder Turf
+Valdo Map
+--------
+Map Area: Dunes
+Reward: Foil Debeon's Dirge
+Atlas Drops: +120%
+Item Rarity: +20%
+Monster Pack Size: +11%
+Shaper Map: 4%
+Elder Map: 4%
+Conqueror Map: 4%
+Unique Map: 3%
+Threads: 39%
+--------
+Item Level: 100
+--------
+Areas contain an Ultimatum Encounter
+Players cannot choose which Ultimatum Modifier is applied each Round
+Must complete ten Ultimatum Encounter waves to claim Reward
+Players are assaulted by apparitions of Atziri, Queen of the Vaal
+Area contains The Feared
+Players have 50% reduced Movement Speed
+Players' Travel Skills are Disabled
+Players deal 10% less Damage per Equipped Item
+Players' Minions deal 10% less Damage per Item Equipped by their Master
+The Maven interferes with Players
