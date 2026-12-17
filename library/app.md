@@ -427,6 +427,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 - Toolbar: item set dropdown, weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
+- New item from text and Paste item read the game's Ctrl+C text and an item copied as text from the trade site's item
+  popup.
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
 - Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set) above every slot

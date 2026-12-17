@@ -658,6 +658,218 @@ local function fixCopyTableSafe()
 	copyTableSafe = copy
 end
 
+-- The trade site's item popup copied as text has no Rarity line or separators, and glues tier notes to each mod.
+local tradeTags = { Fractured = "fractured", Crafted = "crafted", Desecrated = "desecrated", Mutated = "mutated" }
+local tradeTagOrder = { "fractured", "crafted", "desecrated", "mutated" }
+local tradeEndLines = { Corrupted = true, Mirrored = true, Unidentified = true, Sanctified = true, Unmodifiable = true }
+local tradeAtLeast = "\226\137\165"
+local tradeTemplates, tradeUniqueNames
+
+local function modTemplate(line)
+	return (line:gsub("{[^}]*}", ""):gsub("%b()", "0"):gsub("[%+%-]?%d+%.?%d*", "#"))
+end
+
+local function tradeTemplateSets()
+	if tradeTemplates then return tradeTemplates end
+	tradeTemplates = { rune = {}, enchant = {} }
+	local mods = data.itemMods or {}
+	for _, slots in pairs(mods.Runes or {}) do
+		for _, slotMod in pairs(slots) do
+			for _, line in ipairs(slotMod) do tradeTemplates.rune[modTemplate(line)] = true end
+		end
+	end
+	for _, mod in pairs(mods.Corruption or {}) do
+		for _, line in ipairs(mod) do tradeTemplates.enchant[modTemplate(line)] = true end
+	end
+	return tradeTemplates
+end
+
+local function isUniqueName(name)
+	if not tradeUniqueNames then
+		tradeUniqueNames = {}
+		for _, list in pairs(data.uniques or {}) do
+			for _, text in ipairs(list) do
+				local uniqueName = text:match("^%s*([^\r\n]-)%s*\r?\n")
+				if uniqueName then tradeUniqueNames[uniqueName] = true end
+			end
+		end
+	end
+	return tradeUniqueNames[name]
+end
+
+local function tradeBase(name)
+	if not name then return nil end
+	if data.getItemBase then return data.getItemBase(name) end
+	return data.itemBases[name]
+end
+
+local function tradeBaseWithin(name)
+	local best, bestLen = nil, 0
+	for key, base in pairs(data.itemBases) do
+		local baseName = base.name or key
+		if #baseName > bestLen and name:find(baseName, 1, true) then
+			best, bestLen = base, #baseName
+		end
+	end
+	return best
+end
+
+local function tradeParenTags(inner, tags)
+	for part in inner:gmatch("[^,]+") do
+		part = part:match("^%s*(.-)%s*$")
+		if tradeTags[part] then
+			tags[tradeTags[part]] = true
+		elseif not (part:match("^" .. tradeAtLeast .. "%d+$") or part == "Vestigial" or part == "Rare-only") then
+			return false
+		end
+	end
+	return true
+end
+
+local function splitTradeLine(line)
+	local cut = line:find("[", 1, true)
+	if cut then
+		cut = line:sub(1, cut - 1):find("[PS]%d+ $") or cut
+	else
+		local parenAt, inner = line:match("()%(([^()]*)%)$")
+		if parenAt and tradeParenTags(inner, {}) then
+			local tierAt = line:find("[%w%%%)][PS]%d+")
+			cut = tierAt and tierAt + 1 or parenAt
+		end
+	end
+	if not cut then return line, false, {}, false end
+	local note = line:sub(cut)
+	local tags = {}
+	for inner in note:gmatch("%(([^()]*)%)") do tradeParenTags(inner, tags) end
+	return line:sub(1, cut - 1):match("^(.-)%s*$"), note:match("^[PS]%d") ~= nil, tags, true
+end
+
+local function poe1Requirements(lines)
+	local out = { "Requirements:" }
+	for _, line in ipairs(lines) do
+		for part in line:gsub("^Requires:? ", ""):gmatch("[^,]+") do
+			part = part:match("^%s*(.-)%s*$")
+			local level = part:match("^Level (%d+)$")
+			local value, stat = part:match("^(%d+) (%a+)$")
+			out[#out + 1] = level and "Level: " .. level or value and stat .. ": " .. value or part
+		end
+	end
+	return out
+end
+
+local function tradeTextToGameText(raw, socketCount)
+	if raw:find("Rarity:", 1, true) or raw:find("--------", 1, true) or not raw:find("\nItem Level: %d") then
+		return nil
+	end
+	local lines = {}
+	for line in raw:gmatch("[^\r\n]+") do
+		line = line:match("^%s*(.-)%s*$")
+		if line ~= "" then lines[#lines + 1] = line end
+	end
+	local nameLines, base = 2, tradeBase(lines[2])
+	if not base or base.name == base.type then
+		nameLines, base = 1, tradeBase(lines[1])
+	end
+	local magic = not base
+	base = base or tradeBaseWithin(lines[1])
+	if not base then return nil end
+	local first = nameLines + 1
+	local classLine = lines[first]
+	if classLine and (classLine == base.type or not classLine:find("[:%d]")) then
+		first = first + 1
+	end
+	local last
+	for i = first, #lines do
+		if lines[i]:find("[", 1, true) or lines[i]:find(tradeAtLeast, 1, true) then break end
+		if lines[i]:match("^Item Level: %d+$") or lines[i]:match("^Requires:? ") then last = i end
+	end
+	if not last then return nil end
+	local props, reqs, levels = {}, {}, {}
+	for i = first, last do
+		local line = lines[i]
+		local list = line:match("^Item Level: ") and levels or line:match("^Requires") and reqs or props
+		list[#list + 1] = line
+	end
+	local finish, ends = #lines, {}
+	while finish > last and (tradeEndLines[lines[finish]] or lines[finish]:match("^~") or lines[finish]:match("^Note:")) do
+		if tradeEndLines[lines[finish]] then table.insert(ends, 1, lines[finish]) end
+		finish = finish - 1
+	end
+	local implicits = {}
+	for line in (base.implicit or ""):gmatch("[^\n]+") do implicits[#implicits + 1] = modTemplate(line) end
+	local templates = tradeTemplateSets()
+	local enchant, rune, granted, implicit, explicit = {}, {}, {}, {}, {}
+	local stage, nextImplicit, tiered, annotated, runeCount = "pre", 1, false, false, 0
+	for i = last + 1, finish do
+		local text, isTiered, tags, hasNote = splitTradeLine(lines[i])
+		local template = modTemplate(text)
+		local skill = text:match("^Grants Skill:? (.+)$")
+		tiered, annotated = tiered or isTiered, annotated or hasNote
+		if stage ~= "explicit" and skill then
+			granted[#granted + 1] = "Grants Skill: " .. skill
+		elseif stage == "pre" and text:match("^Bonded: ") then
+			rune[#rune + 1] = text .. " (rune)"
+		elseif stage ~= "explicit" and not isTiered and implicits[nextImplicit] == template then
+			stage, nextImplicit = "implicit", nextImplicit + 1
+			implicit[#implicit + 1] = text .. " (implicit)"
+		elseif stage == "pre" and not hasNote and templates.rune[template] then
+			runeCount = runeCount + 1
+			rune[#rune + 1] = text .. " (rune)"
+		elseif stage == "pre" and not isTiered and templates.enchant[template] then
+			enchant[#enchant + 1] = text .. " (enchant)"
+		else
+			stage = "explicit"
+			for _, tag in ipairs(tradeTagOrder) do
+				if tags[tag] then text = text .. " (" .. tag .. ")" end
+			end
+			explicit[#explicit + 1] = text
+		end
+	end
+	local rarity = magic and "Magic" or nameLines == 1 and "Normal" or isUniqueName(lines[1]) and "Unique"
+		or not tiered and annotated and "Unique" or "Rare"
+	local out = { "Rarity: " .. rarity }
+	for i = 1, nameLines do out[#out + 1] = lines[i] end
+	local sockets = runeCount > 0 and (socketCount or base.socketLimit or runeCount) or nil
+	local socketLine = sockets and { "Sockets: " .. ("S "):rep(sockets):sub(1, -2) } or {}
+	if not (tostring(APP_NAME or ""):find("PoE2", 1, true) or tostring(liveTargetVersion or ""):match("^0_")) then
+		reqs = poe1Requirements(reqs)
+	end
+	for _, list in ipairs({ props, reqs, socketLine, levels, enchant, rune, granted, implicit, explicit, ends }) do
+		if #list > 0 then
+			out[#out + 1] = "--------"
+			for _, line in ipairs(list) do out[#out + 1] = line end
+		end
+	end
+	return table.concat(out, "\n"), sockets
+end
+
+local function readTradeItemText()
+	if not common.classes.Item then
+		LoadModule("Classes/Item")
+	end
+	local itemClass = common.classes.Item
+	local construct = itemClass.Item
+	itemClass.Item = function(self, raw, ...)
+		local text, sockets
+		if type(raw) == "string" then
+			text, sockets = tradeTextToGameText(raw)
+		end
+		if not text then
+			return construct(self, raw, ...)
+		end
+		if sockets then
+			local placed = 0
+			for _, name in ipairs(construct(new("Item"), text).runes or {}) do
+				if name ~= "None" then placed = placed + 1 end
+			end
+			if placed > 0 and placed < sockets then
+				text = tradeTextToGameText(raw, placed)
+			end
+		end
+		return construct(self, text, ...)
+	end
+end
+
 -- ---------------------------------------------------------------------------
 -- Boot
 -- ---------------------------------------------------------------------------
@@ -668,6 +880,7 @@ function __pob_boot()
 		error("PoB startup failed: " .. tostring(launch.promptMsg), 0)
 	end
 	fixCopyTableSafe()
+	readTradeItemText()
 	-- Settings.xml may queue "reopen the last build"; the app manages builds itself.
 	launch.main:SetMode("BUILD", false, "Unnamed build")
 	-- PoB parses the item database a slice per frame; boot leaves every slice for later.

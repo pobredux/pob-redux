@@ -1530,3 +1530,103 @@ fn implicit_additions_follow_pob_add_implicit() {
     drop(engine);
     std::fs::remove_dir_all(user_dir).unwrap();
 }
+
+const TRADE_SWORD: &str = "Dread Razor\nHoly Longsword\nTwo Hand Sword\nQuality: +24%\nPhysical Damage: 438-731\nCritical Hit Chance: 5.00%\nAttacks per Second: 1.54\nItem Level: 80\nRequires: Level 75, 95 Str, 67 Dex\n60% increased Physical Damage\nBonded: 60% increased effect of Fully Broken Armour\nGrants Skill Level 17 Blood Pool\nPurifies on Killing Blow[100]\nYour Sand Disks are VampiricS1 [1]of Blood (\u{2265}65, Fractured)\nTrigger Blood Pool when your Sand Disks expireS1 [1]of Blood (\u{2265}65, Fractured)\n+3 to Level of all Melee SkillsS3 [3]of Conflict (\u{2265}36, Fractured)\n204% increased Physical DamageP2 [155\u{2014}169] + P5 [35\u{2014}44]Tyrannical (\u{2265}75) + Mercenary's (\u{2265}38)\n+91 to Accuracy RatingP5 [73\u{2014}97]Mercenary's (\u{2265}38)\nAdds 18 to 31 Physical DamageP5 [13\u{2014}20 to 23\u{2014}34]Gleaming (\u{2265}46, Desecrated)\n23% increased Attack SpeedS2 [23\u{2014}25]of Infamy (\u{2265}60, Crafted)\nCorrupted\n~b/o 180 divine";
+
+const TRADE_RING: &str = "Cobalt Iron Ring of the Pupil\nRing\nItem Level: 14\nRequires: Level 4\nAdds 1 to 4 Physical Damage to Attacks[1 to 4]\n+17 to maximum ManaP11 [15\u{2014}24]Cobalt (\u{2265}6)\n+8 to IntelligenceS8 [5\u{2014}8]of the Pupil\n~price 1 transmute";
+
+#[test]
+fn trade_site_popup_text_reads_like_game_text() {
+    let root = std::env::var_os("POB_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob")
+        });
+    if !root.join("Launch.lua").is_file() {
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-trade-text-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig {
+        pob_root: root,
+        user_dir: user_dir.clone(),
+        cache_dir: None,
+        data_dir: None,
+    })
+    .unwrap();
+    engine.call("new_build", &json!({})).unwrap();
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe2" {
+        let read = |raw: &str| {
+            engine
+                .eval(&format!(
+                    r#"
+                    local item = new("Item"):Item([=[{raw}]=])
+                    local function texts(list, flag)
+                        local out = {{}}
+                        for _, l in ipairs(list) do
+                            if not flag or l[flag] then out[#out + 1] = l.line end
+                        end
+                        return out
+                    end
+                    local runes = 0
+                    for _, name in ipairs(item.runes) do if name ~= "None" then runes = runes + 1 end end
+                    return {{ rarity = item.rarity, name = item.name, quality = item.quality, corrupted = item.corrupted == true,
+                        level = item.requirements.level, str = item.requirements.str, sockets = item.itemSocketCount, runes = runes,
+                        runeLines = texts(item.runeModLines), implicits = texts(item.implicitModLines), explicits = texts(item.explicitModLines),
+                        fractured = #texts(item.explicitModLines, "fractured"), crafted = texts(item.explicitModLines, "crafted"),
+                        desecrated = texts(item.explicitModLines, "desecrated") }}
+                    "#
+                ))
+                .unwrap()
+        };
+        let sword = read(TRADE_SWORD);
+        assert_eq!(sword["rarity"], "RARE");
+        assert_eq!(sword["name"], "Dread Razor, Holy Longsword");
+        assert_eq!(sword["quality"], 24);
+        assert_eq!(sword["corrupted"], true);
+        assert_eq!(
+            (sword["level"].clone(), sword["str"].clone()),
+            (json!(75), json!(95))
+        );
+        assert_eq!(
+            (sword["runes"].clone(), sword["sockets"].clone()),
+            (json!(3), json!(3))
+        );
+        assert_eq!(sword["runeLines"][0], "60% increased Physical Damage");
+        assert_eq!(sword["implicits"], json!(["Purifies on Killing Blow"]));
+        assert_eq!(sword["fractured"], 3);
+        assert_eq!(sword["crafted"], json!(["23% increased Attack Speed"]));
+        assert_eq!(
+            sword["desecrated"],
+            json!(["Adds 18 to 31 Physical Damage"])
+        );
+        let explicits = sword["explicits"].as_array().unwrap();
+        assert!(explicits.contains(&json!("Grants Skill: Level 17 Blood Pool")));
+        assert!(explicits.contains(&json!("204% increased Physical Damage")));
+        assert!(!explicits.iter().any(|l| {
+            let l = l.as_str().unwrap();
+            l.contains('[') || l.contains('~') || l == "Two Hand Sword"
+        }));
+
+        let ring = read(TRADE_RING);
+        assert_eq!(ring["rarity"], "MAGIC");
+        assert_eq!(ring["name"], "Cobalt Iron Ring of the Pupil");
+        assert_eq!(
+            ring["implicits"],
+            json!(["Adds 1 to 4 Physical Damage to Attacks"])
+        );
+        assert_eq!(
+            ring["explicits"],
+            json!(["+17 to maximum Mana", "+8 to Intelligence"])
+        );
+
+        let prepared = engine
+            .call(
+                "item_prepare_preview",
+                &json!({"raw": TRADE_SWORD, "normalise": false}),
+            )
+            .unwrap();
+        assert!(prepared["raw"].as_str().unwrap().contains("Rarity: RARE"));
+    }
+    drop(engine);
+    std::fs::remove_dir_all(user_dir).unwrap();
+}
