@@ -1,0 +1,968 @@
+Item Class: Stackable Currency
+Rarity: Rare
+Ebontongue the Ever-thirsty
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Fertile Presence
+Satyr Storm
+Physical Resistant
+Fast Energy Shield Recharge
+Temporarily Revives
+Explodes Corpses
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Terrortalons
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Aspect of the Hellion
+Spectral Swipe
+Exploding Orbs
+Extra Lightning Damage and Exposure
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Silvermauler the Hungry
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Aspect of the Hellion
+Fertile Presence
+Endurance Charge when Hit
+Extra Life
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Ebontongue the Ever-thirsty
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Fertile Presence
+Satyr Storm
+Physical Resistant
+Fast Energy Shield Recharge
+Temporarily Revives
+Explodes Corpses
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Silvermauler the Hungry
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Aspect of the Hellion
+Fertile Presence
+Endurance Charge when Hit
+Extra Life
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Terrortalons
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Aspect of the Hellion
+Spectral Swipe
+Exploding Orbs
+Extra Lightning Damage and Exposure
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Goreprowler the Unflinching
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Satyr Storm
+Tiger Prey
+Farric Presence
+Extra Chaos Damage
+Precision Aura
+Fast Energy Shield Recharge
+Consecrated Ground
+Shaper-touched
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Goldtongue
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Satyr Storm
+Farric Presence
+Crush on Hit
+Life Regen
+Cold, Chill and Freeze Resistant
+Extra Cold Damage and Exposure
+Revives Nearby Allies on Death
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Fearribs
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Tiger Prey
+Farric Presence
+Aspect of the Hellion
+Leeches Life
+Temporal Proximity Shield
+Snow Bolt when Hit
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Painjaws the Malignant
+Wild Bristle Matron
+--------
+Genus: Gargantuans
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Farric Presence
+Satyr Storm
+Aspect of the Hellion
+Spectral Swipe
+Tiger Prey
+Extra Crits
+Minions Cold Explode on Death
+Consecrated Ground
+10% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Stoiccrush the Hulking
+Farric Goatman
+--------
+Genus: Goatmen
+Group: Primates
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Fertile Presence
+Aspect of the Hellion
+Farric Presence
+Hasted
+Temporal Proximity Shield
+Chaos and Wither Resistant
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Terrorraker
+Saqawine Cobra
+--------
+Genus: Snakes
+Group: Reptiles
+Family: The Sands
+--------
+Item Level: 71
+--------
+Raven Caller
+Crimson Flock
+Extra Life
+Minions Lightning Explode on Death
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Vileraker
+Farric Magma Hound
+--------
+Genus: Karui Hounds
+Group: Canines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Tiger Prey
+Spectral Swipe
+Farric Presence
+Prevents Recovery above 50%
+Crush on Hit
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Whiteraker
+Farric Ursa
+--------
+Genus: Plummeting Ursae
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 69
+--------
+Satyr Storm
+Aspect of the Hellion
+Trail of Lightning
+Prevents Recovery above 50%
+Increased Area of Effect
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Scumroar
+Farric Ursa
+--------
+Genus: Plummeting Ursae
+Group: Ursae
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Spectral Swipe
+Satyr Storm
+Fertile Presence
+Summons Undead
+Life Regen
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Oozeteeth
+Fenumal Widow
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 54
+--------
+Vile Hatchery
+Unstable Swarm
+Extra Cold Damage and Exposure
+Trail of Fire
+Precision Aura
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Hairywalker
+Craicic Savage Crab
+--------
+Genus: Crabs
+Group: Crustaceans
+Family: The Deep
+--------
+Item Level: 71
+--------
+Crushing Claws
+Winter Bloom
+Hasted
+Lightning Mirage when Hit
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Toxinraker
+Saqawine Cobra
+--------
+Genus: Snakes
+Group: Reptiles
+Family: The Sands
+--------
+Item Level: 72
+--------
+Blood Geyser
+Saqawine Presence
+Increased Area of Effect
+Extra Life
+Shaper-touched
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Venomslither the Furious
+Saqawine Cobra
+--------
+Genus: Snakes
+Group: Reptiles
+Family: The Sands
+--------
+Item Level: 71
+--------
+Crimson Flock
+Putrid Flight
+Spell Resistant
+Precision Aura
+Chilled Ground on Death
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Ebonprowl the Furry
+Farric Flame Hellion Alpha
+--------
+Genus: Hellions
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 71
+--------
+Farric Presence
+Satyr Storm
+Precision Aura
+Lightning and Shock Resistant
+Soul Eater
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1 alch
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Meatsucker the Panting
+Craicic Croaker
+--------
+Genus: Gem Frogs
+Group: Amphibians
+Family: The Deep
+--------
+Item Level: 69
+--------
+Hadal Dive
+Winter Bloom
+Exploding Crystals when Hit
+Siphons Flask Charges
+Extra Life
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 69420 mirror
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Pitrake the Ravenous
+Farric Chieftain
+--------
+Genus: Ape Chieftains
+Group: Primates
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Farric Presence
+Satyr Storm
+Spectral Swipe
+Energy Shield Aura
+Extra Cold Damage and Exposure
+Extra Lightning Damage and Exposure
+Spell Resistant
+20% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 12354231 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Black Mórrigan
+--------
+Genus: Goliaths
+Group: Unnaturals
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Satyr Storm
+Spectral Swipe
+Applies Random Mark
+Hasted
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 15 mirror
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Gustbite
+Vivid Vulture
+--------
+Genus: Vultures
+Group: Avians
+Family: The Sands
+--------
+Item Level: 83
+--------
+Putrid Flight
+Saqawine Presence
+Blood Geyser
+Raven Caller
+Accurate
+Minions Lightning Explode on Death
+Hasted
+Extra Lightning Damage and Exposure
+Increased Area of Effect
+20% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1231 divine
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Gruffface
+Vivid Vulture
+--------
+Genus: Vultures
+Group: Avians
+Family: The Sands
+--------
+Item Level: 83
+--------
+Spectral Stampede
+Putrid Flight
+Raven Caller
+Blood Geyser
+Physical Resistant
+Extra Cold Damage and Exposure
+Crush on Hit
+10% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1231 divine
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Black Mórrigan
+--------
+Genus: Goliaths
+Group: Unnaturals
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Tiger Prey
+Spectral Swipe
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 1200 divine
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Blightkill
+Vivid Vulture
+--------
+Genus: Vultures
+Group: Avians
+Family: The Sands
+--------
+Item Level: 83
+--------
+Spectral Stampede
+Saqawine Presence
+Blood Geyser
+Putrid Flight
+Chilled Ground on Death
+Extra Life
+Fire and Ignite Resistant
+10% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 123123 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Silvershamble
+Craicic Sand Spitter
+--------
+Genus: Sand Spitters
+Group: Crustaceans
+Family: The Deep
+--------
+Item Level: 83
+--------
+Hadal Dive
+Crushing Claws
+Poisons
+Extra Damage to Injured Foes
+Extra Projectiles
+Cold, Chill and Freeze Resistant
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Venomgasp the Drooling
+Craicic Sand Spitter
+--------
+Genus: Sand Spitters
+Group: Crustaceans
+Family: The Deep
+--------
+Item Level: 83
+--------
+Crushing Claws
+Deep One's Presence
+Blinds
+Lightning and Shock Resistant
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Vileskull the Terrible
+Craicic Sand Spitter
+--------
+Genus: Sand Spitters
+Group: Crustaceans
+Family: The Deep
+--------
+Item Level: 83
+--------
+Craicic Presence
+Winter Bloom
+Minions Fire Explode on Death
+Extra Projectiles
+Lightning Mirage when Hit
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 40 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 40 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~price 40 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Unique
+Farrul, First of the Plains
+--------
+Genus: Tigers
+Group: Felines
+Family: The Wilds
+--------
+Item Level: 83
+--------
+Cannot be fully Slowed
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~b/o 40 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Ichorskull the Hulking
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Infested Earth
+Unstable Swarm
+Fenumal Presence
+Cold, Chill and Freeze Resistant
+Lightning Mirage when Hit
+Leeches Life
+10% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Razorback
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Erupting Winds
+Incendiary Mite
+Extra Fire Damage and Exposure
+Extra Chaos Damage
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Grimspine
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Fenumal Presence
+Infested Earth
+Unstable Swarm
+Incendiary Mite
+Vile Hatchery
+Crit Resistant
+Applies Random Mark
+Spell Resistant
+10% chance not to be consumed when sacrificed at the Blood Altar
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Yellowraker the Baleful
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Incendiary Mite
+Fenumal Presence
+Minions Cold Explode on Death
+Extra Lightning Damage and Exposure
+Energy Shield Aura
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Terrordweller
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Vile Hatchery
+Unstable Swarm
+Life Cannot Be Leeched
+Fast Energy Shield Recharge
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~price 75 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Terrorcrawl
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Erupting Winds
+Infested Earth
+Heals Allies and Suppresses Foe Recovery
+Chilled Ground on Death
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~price 77 chaos
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Ragestench
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Unstable Swarm
+Incendiary Mite
+Infested Earth
+Hasted
+Increased Area of Effect
+Physical Resistant
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Diremaw
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Incendiary Mite
+Erupting Winds
+Fenumal Presence
+Crush on Hit
+Lightning and Shock Resistant
+Extra Life
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Foulmaw
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Erupting Winds
+Unstable Swarm
+Siphons Mana and Deals Lightning Damage
+Extra Chaos Damage
+Poisons
+--------
+Right-click to add this to your bestiary.
+=====
+Item Class: Stackable Currency
+Rarity: Rare
+Toxicclack
+Fenumal Plagued Arachnid
+--------
+Genus: Spiders
+Group: Arachnids
+Family: The Caverns
+--------
+Item Level: 83
+--------
+Unstable Swarm
+Infested Earth
+Extra Fire Damage and Exposure
+Exploding Crystals when Hit
+--------
+Right-click to add this to your bestiary.
+--------
+Note: ~price 120 chaos

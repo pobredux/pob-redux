@@ -9,6 +9,7 @@ import { emptyChaos, parseChaos, type ChaosState } from "$lib/regex/chaos";
 import { emptyUltimatum, parseUltimatum, type UltimatumState } from "$lib/regex/ultimatum";
 import { emptyHeist, parseHeist, type HeistState } from "$lib/regex/heist";
 import { emptyGems, parseGems, type GemsState } from "$lib/regex/gems";
+import { emptyPicks, parsePicks, type PickState } from "$lib/regex/picks";
 import { emptyMaps, parseMaps, type MapsState } from "$lib/regex/maps";
 import { emptyVendor, parseVendor, type VendorState } from "$lib/regex/vendor";
 import { game, GAMES, type Game } from "$lib/state/game.svelte";
@@ -35,7 +36,8 @@ export type RegexDraft = RegexTypePicks & {
   others: RegexTypePicks[];
 };
 
-export type PageStates = { maps: MapsState; vendor: VendorState; tablets: AffixState; relics: AffixState; chaos: ChaosState; ultimatum: UltimatumState; heist: HeistState; gems: GemsState };
+export type PageStates = { maps: MapsState; vendor: VendorState; tablets: AffixState; relics: AffixState; chaos: ChaosState; ultimatum: UltimatumState; heist: HeistState; gems: GemsState; cards: PickState; beasts: PickState; tattoos: PickState; runegrafts: PickState };
+export type PickPage = "cards" | "beasts" | "tattoos" | "runegrafts";
 export type StatePage = keyof PageStates;
 export type RegexPage = "items" | StatePage;
 
@@ -48,17 +50,21 @@ const PAGE_STATE: { [P in StatePage]: { empty: () => PageStates[P]; parse: (raw:
   ultimatum: { empty: emptyUltimatum, parse: parseUltimatum },
   heist: { empty: emptyHeist, parse: parseHeist },
   gems: { empty: emptyGems, parse: parseGems },
+  cards: { empty: emptyPicks, parse: parsePicks },
+  beasts: { empty: emptyPicks, parse: parsePicks },
+  tattoos: { empty: emptyPicks, parse: parsePicks },
+  runegrafts: { empty: emptyPicks, parse: parsePicks },
 };
 const STATE_PAGES = Object.keys(PAGE_STATE) as StatePage[];
 const isStatePage = (p: unknown): p is StatePage => STATE_PAGES.includes(p as StatePage);
 
 export const GAME_PAGES: Record<Game, RegexPage[]> = {
-  poe1: ["items", "maps", "vendor", "ultimatum", "heist", "gems"],
+  poe1: ["items", "maps", "vendor", "ultimatum", "heist", "gems", "cards", "beasts", "tattoos", "runegrafts"],
   poe2: ["items", "maps", "vendor", "tablets", "relics", "chaos"],
 };
 export const REGEX_PAGES: RegexPage[] = ["items", ...STATE_PAGES];
 
-const emptyStates = (): PageStates => ({ maps: emptyMaps(), vendor: emptyVendor(), tablets: emptyAffix(), relics: emptyAffix(), chaos: emptyChaos(), ultimatum: emptyUltimatum(), heist: emptyHeist(), gems: emptyGems() });
+const emptyStates = (): PageStates => ({ maps: emptyMaps(), vendor: emptyVendor(), tablets: emptyAffix(), relics: emptyAffix(), chaos: emptyChaos(), ultimatum: emptyUltimatum(), heist: emptyHeist(), gems: emptyGems(), cards: emptyPicks(), beasts: emptyPicks(), tattoos: emptyPicks(), runegrafts: emptyPicks() });
 
 export type SavedRegex = { id: string; name: string; query: string; page: RegexPage; draft: RegexDraft; state?: PageStates[StatePage]; at: number };
 

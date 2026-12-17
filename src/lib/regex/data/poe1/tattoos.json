@@ -1,0 +1,1111 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "items": [
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "Ancestral Tattoo of Bloodlines",
+   "kinds": [],
+   "facets": {
+    "group": "Ancestral",
+    "target": "Small Attribute"
+   },
+   "note": "2% increased Recovery Rate of Life, Mana and Energy Shield, per Tribe for which you have an allocated Tattoo",
+   "frag": "l tat"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "Forbidden Tattoo of the Duelist",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Duelist Ascendancy Notable",
+   "frag": "elist$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "Forbidden Tattoo of the Marauder",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Marauder Ascendancy Notable",
+   "frag": "uder$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "Forbidden Tattoo of the Ranger",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Ranger Ascendancy Notable",
+   "frag": "tatt.*ran"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "Forbidden Tattoo of the Scion",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Scion Ascendancy Notable",
+   "frag": "scion$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "Forbidden Tattoo of the Shadow",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Shadow Ascendancy Notable",
+   "frag": "e shadow$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "Forbidden Tattoo of the Templar",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Templar Ascendancy Notable",
+   "frag": "too.*lar"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "Forbidden Tattoo of the Witch",
+   "kinds": [],
+   "facets": {
+    "group": "Forbidden",
+    "target": "Ascendancy Notable"
+   },
+   "note": "Grants a random Witch Ascendancy Notable",
+   "frag": "den.*witc"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "Honoured Tattoo of the Barbarian",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Cold Resistance, +1% to maximum Cold Resistance, +1 to Maximum Frenzy Charges",
+   "frag": "bari"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "Honoured Tattoo of the Berserker",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "You gain Onslaught for 4 seconds on Hit",
+   "frag": "tatt.*ber"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "Honoured Tattoo of the Dove",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "Cursed enemies have +4% to Chaos Resistance, Enemies get +4% to Chaos Resistance, Grants Minions +4% to Chaos Resistance, Nearby Enemies have +4% to Chaos Resistance, +4% to Chaos Resistance",
+   "frag": "hon.*dov"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "Honoured Tattoo of the Flock",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "1% increased Aura effect, Non-Curse Auras from Supported Skills have 1% increased Effect, 1% increased effect of Non-Curse Auras from your Skills",
+   "frag": "e flock$"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "Honoured Tattoo of the Flood",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "Gain Arcane Surge on Hit with Spells",
+   "frag": "flood$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "Honoured Tattoo of the Hatungo",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "1% increased Reservation Efficiency, Supported Skills have 1% increased Reservation Efficiency, 1% increased Reservation Efficiency of Skills",
+   "frag": "ngo$"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "Honoured Tattoo of the Hunter",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "+1 to Level of all Dexterity Skill Gems",
+   "frag": "hon.*hunt"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "Honoured Tattoo of the Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "Monsters have +2% to all maximum Resistances, +2% to all maximum Resistances",
+   "frag": "e maka"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "Honoured Tattoo of the Mountain",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Fire Resistance, +1% to maximum Fire Resistance, +1 to Maximum Endurance Charges",
+   "frag": "hon.*mou"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "Honoured Tattoo of the Oak",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "Monsters have 2% increased Maximum Life, 2% increased maximum Life",
+   "frag": "f the oa"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "Honoured Tattoo of the Pa",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "Melee Hits Fortify",
+   "frag": " pa$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "Honoured Tattoo of the Pillager",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "+3% to Item Rarity",
+   "frag": "lager"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "Honoured Tattoo of the Sky",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "You and nearby allies gain +3% to all Elemental Resistances, Cursed enemies have +3% to Elemental Resistances, Minions gain +3% to all Elemental Resistances, +3% to all Elemental Resistances",
+   "frag": "hon.*sky"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "Honoured Tattoo of the Storm",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Lightning Resistance, +1% to maximum Lightning Resistance, +1 to Maximum Power Charges",
+   "frag": "o of the st"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "Honoured Tattoo of the Tuatara",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "+4 to all Attributes",
+   "frag": "ara$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "Honoured Tattoo of the Turtle",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Small Attribute"
+   },
+   "note": "3% increased Defences, 3% increased Global Defences",
+   "frag": "hon.*turt"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "Honoured Tattoo of the Warlord",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "+1 to Level of all Strength Skill Gems",
+   "frag": "hon.*warl"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "Honoured Tattoo of the Wise",
+   "kinds": [],
+   "facets": {
+    "group": "Honoured",
+    "target": "Notable"
+   },
+   "note": "+1 to Level of all Intelligence Skill Gems",
+   "frag": " wise$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "Journey Tattoo of Makanui",
+   "kinds": [],
+   "facets": {
+    "group": "Journey",
+    "target": "Keystone"
+   },
+   "note": "Grants a random Keystone",
+   "frag": "anui"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "Journey Tattoo of the Body",
+   "kinds": [],
+   "facets": {
+    "group": "Journey",
+    "target": "Notable"
+   },
+   "note": "+25 to maximum Life per Allocated Journey Tattoo of the Body",
+   "frag": "^journey tattoo of the b"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "Journey Tattoo of the Mind",
+   "kinds": [],
+   "facets": {
+    "group": "Journey",
+    "target": "Notable"
+   },
+   "note": "+30 to maximum Mana per Allocated Journey Tattoo of the Mind",
+   "frag": "^journey tattoo of the m"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "Journey Tattoo of the Soul",
+   "kinds": [],
+   "facets": {
+    "group": "Journey",
+    "target": "Notable"
+   },
+   "note": "+40 to maximum Energy Shield per Allocated Journey Tattoo of the Soul",
+   "frag": "^journey tattoo of the s"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "Loyalty Tattoo of Ahuana",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Dexterity"
+   },
+   "note": "Trigger level 1 Summon Spirit of Ahuana Skill when you Suppress, Spell Damage from a Unique Enemy",
+   "frag": "huana$"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "Loyalty Tattoo of Akoya",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Strength"
+   },
+   "note": "Trigger level 1 Summon Spirit of Akoya Skill when you reach Maximum Rage while, a Unique Enemy is in your Presence",
+   "frag": "oya$"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "Loyalty Tattoo of Ikiaho",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Dexterity"
+   },
+   "note": "Trigger level 1 Summon Spirit of Ikiaho Skill when you use a Travel, Skill while a Unique Enemy is in your Presence",
+   "frag": "aho$"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "Loyalty Tattoo of Kahuturoa",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Strength"
+   },
+   "note": "Trigger level 1 Summon Spirit of Kahuturoa Skill when you take, a Critical Strike from a Unique Enemy",
+   "frag": "roa$"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "Loyalty Tattoo of Kaom",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Strength"
+   },
+   "note": "Trigger level 1 Summon Spirit of Kaom Skill when a Totem dies while, a Unique Enemy is in your Presence",
+   "frag": "f kaom$"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "Loyalty Tattoo of Kiloava",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Intelligence"
+   },
+   "note": "Trigger level 1 Summon Spirit of Kiloava Skill when you Block Damage from a Unique Enemy",
+   "frag": "oava$"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "Loyalty Tattoo of Maata",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Intelligence"
+   },
+   "note": "Trigger level 1 Summon Spirit of Maata Skill when you reach Low Life while, a Unique Enemy is in your Presence",
+   "frag": "aata$"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "Loyalty Tattoo of Rakiata",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Dexterity"
+   },
+   "note": "Trigger level 1 Summon Spirit of Rakiata Skill on Critical Strike against Marked Unique Enemy",
+   "frag": "iata$"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "Loyalty Tattoo of Tawhanuku",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Intelligence"
+   },
+   "note": "Trigger level 1 Summon Spirit of Tawhanuku Skill when Energy Shield Recharge starts while a Unique Enemy is in your Presence",
+   "frag": "uku$"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "Loyalty Tattoo of Utula",
+   "kinds": [],
+   "facets": {
+    "group": "Loyalty",
+    "target": "Small Strength"
+   },
+   "note": "Trigger level 1 Summon Spirit of Utula Skill on taking a Savage Hit from a Unique Enemy",
+   "frag": "o of u"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "Tattoo of the Arohongui Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Dexterity"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Cold Resistance, +1% to maximum Cold Resistance",
+   "frag": "gui ma"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "Tattoo of the Arohongui Moonwarden",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Dexterity"
+   },
+   "note": "You and nearby allies gain 6% additional Cold Resistance, Cursed enemies have +6% to Cold Resistance, Cold Exposure applies +6% to Cold Resistance, Nearby Enemies have +6% to Cold Resistance, +6% to Cold Resistance",
+   "frag": "i mo"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "Tattoo of the Arohongui Scout",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Dexterity"
+   },
+   "note": "Monsters have 10% chance to Avoid being Chilled, Avoids Chilled, 10% chance to Avoid being Chilled, You and nearby Allies have 10% chance to avoid being Frozen, Monsters have 10% chance to Avoid being Frozen, Avoids Frozen, 10% chance to Avoid being Frozen",
+   "frag": "i sco"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "Tattoo of the Arohongui Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Intelligence"
+   },
+   "note": "5% increased Effect of Herald Buffs on you",
+   "frag": "ui sh"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "Tattoo of the Arohongui Warmonger",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Intelligence"
+   },
+   "note": "5% chance to Freeze, Monsters' Hits have 5% chance to Freeze, Supported Skills have 5% chance to Freeze, This Attack and Minions have 5% chance to Freeze enemies, Minions have 5% chance to Freeze enemies, This Spell and Minions have 5% chance to Freeze enemies, 5% chance to Freeze enemies",
+   "frag": "i warm"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "Tattoo of the Arohongui Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "Small Dexterity"
+   },
+   "note": "5% increased Cold Damage, Supported Skills deal 5% increased Cold Damage, Minions deal 5% increased Cold Damage",
+   "frag": "ui warr"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "Tattoo of the Hinekora Deathwarden",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "6% reduced Effect of Curses on you",
+   "frag": "ora d"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "Tattoo of the Hinekora Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "8% increased Effect of Supported Curses, 8% increased Effect of Curse, 8% increased Effect of your Curses",
+   "frag": "ora m"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "Tattoo of the Hinekora Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "8% increased Mana Regeneration Rate",
+   "frag": "ora sh"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "Tattoo of the Hinekora Storyteller",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "Cursed enemies have +3% to Chaos Resistance, Enemies get +3% to Chaos Resistance, Grants Minions +3% to Chaos Resistance, Nearby Enemies have +3% to Chaos Resistance, +3% to Chaos Resistance",
+   "frag": "oryt"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "Tattoo of the Hinekora Warmonger",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "Supported Skills have 5% increased Minion maximum Life, 5% increased Minion Maximum Life, Minions have 5% increased maximum Life",
+   "frag": "ra warm"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "Tattoo of the Hinekora Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "Small Intelligence"
+   },
+   "note": "3% increased maximum Energy Shield",
+   "frag": "ra warr"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "Tattoo of the Kitava Blood Drinker",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Strength"
+   },
+   "note": "0.5% of Attack Damage Leeched as Life, Supported Skills have 0.5% of Attack Damage Leeched as Life",
+   "frag": "ava bl"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "Tattoo of the Kitava Heart Eater",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Intelligence"
+   },
+   "note": "Killing Blows have 4% chance to Consume corpses to recover 10% of Maximum Life",
+   "frag": "rt e"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "Tattoo of the Kitava Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Strength"
+   },
+   "note": "80% increased Maximum total Life Recovery per second from Leech",
+   "frag": "ava m"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "Tattoo of the Kitava Rebel",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Strength"
+   },
+   "note": "10% chance to Avoid Bleeding",
+   "frag": "bel$"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "Tattoo of the Kitava Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Strength"
+   },
+   "note": "Monsters' Attack Hits have 5% chance to inflict Bleeding, Supported Attacks have 5% chance to cause Bleeding, This Attack and Minions have 5% chance to cause Bleeding, This Attack and Minions cause Bleeding, This Attack and Minions cannot cause Bleeding, Minions' Attacks have 5% chance to cause Bleeding, Minions' Attacks cause Bleeding, Minions cannot cause Bleeding, Minion's Attacks have 5% chance to inflict Bleeding, Minion's Attacks inflict Bleeding, Minion cannot inflict Bleeding, 5% chance to cause Bleeding, Attacks have 5% chance to cause Bleeding",
+   "frag": "ava sh"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "Tattoo of the Kitava Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "Small Strength"
+   },
+   "note": "5% increased Physical Damage, You and nearby allies gain 5% increased Physical Damage, Supported Skills deal 5% increased Physical Damage, Minions deal 5% increased Physical Damage, 5% increased Global Physical Damage",
+   "frag": "ava w"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "Tattoo of the Ngamahu Firewalker",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "You and nearby allies gain 6% additional Fire Resistance, Cursed enemies have +6% to Fire Resistance, Fire Exposure applies +6% to Fire Resistance, +6% to Fire Resistance",
+   "frag": "hu f"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "Tattoo of the Ngamahu Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Fire Resistance, +1% to maximum Fire Resistance",
+   "frag": "hu m"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "Tattoo of the Ngamahu Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "Ignite on Cursed enemies has 10% reduced Duration, 10% reduced Ignite Duration on you",
+   "frag": "hu s"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "Tattoo of the Ngamahu Warmonger",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "5% chance to Ignite, Monsters' Hits have 5% chance to Ignite, Supported Skills have 5% chance to Ignite, This Attack and Minions have 5% chance to Ignite enemies, Minions have 5% chance to Ignite enemies, This Spell and Minions have 5% chance to Ignite enemies, 5% chance to Ignite enemies",
+   "frag": "u warm"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "Tattoo of the Ngamahu Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "5% increased Fire Damage, Supported Skills deal 5% increased Fire Damage, Minions deal 5% increased Fire Damage",
+   "frag": "u warr"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "Tattoo of the Ngamahu Woodcarver",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "Small Strength"
+   },
+   "note": "Supported Skills have 5% increased Totem Life, 5% increased Totem Life",
+   "frag": "hu wo"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "Tattoo of the Ramako Archer",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "5% increased Accuracy Rating, You and nearby allies gain 5% increased Accuracy Rating, Banner grants 5% increased Accuracy Rating to You and Allies, Cursed enemies have 5% increased Accuracy Rating, Supported Skills have 5% increased Accuracy Rating, This Attack and Minions have 5% increased Accuracy Rating, Minions have 5% increased Accuracy Rating, 5% increased Global Accuracy Rating",
+   "frag": "ko a"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "Tattoo of the Ramako Fleetfoot",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "You and nearby allies gain 2% increased Movement Speed, Banner grants 2% increased Movement Speed to You and Allies, Buff grants 2% increased Movement Speed, Monsters have 2% increased Movement Speed, Minions have 2% increased Movement Speed, Grants Minions 2% increased Movement Speed, You and nearby Allies have 2% increased Movement Speed, 2% increased Movement Speed",
+   "frag": "eetf"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "Tattoo of the Ramako Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "Fires an additional Projectile, Supported Skills fire an additional Projectile, Minions fire 1 additional Projectile, Skills fire an additional Projectile",
+   "frag": "mako m"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "Tattoo of the Ramako Scout",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "6% increased Evasion Rating",
+   "frag": "mako sc"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "Tattoo of the Ramako Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "Banner grants +2% chance to Suppress Spell Damage to You and Allies, +2% chance to Suppress Spell Damage",
+   "frag": "mako sh"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "Tattoo of the Ramako Sniper",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "Small Dexterity"
+   },
+   "note": "5% increased Projectile Speed, You and nearby Allies have 5% increased Projectile Speed, Supported Skills have 5% increased Projectile Speed, This Attack and Minions have 5% increased Projectile Speed, Minions have 5% increased Projectile Speed",
+   "frag": "o sn"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "Tattoo of the Rongokurai Brute",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Strength"
+   },
+   "note": "10% increased Stun Threshold",
+   "frag": "ai b"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "Tattoo of the Rongokurai Goliath",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Strength"
+   },
+   "note": "10% increased Stun Duration on Enemies, Supported Skills have 10% increased Stun Duration on Enemies, This Attack and Minions have 10% increased Stun Duration on enemies, Minions have 10% increased Stun Duration on enemies, This Spell and Minions have 10% increased Stun Duration on enemies, 10% increased Stun Duration on enemies",
+   "frag": "i go"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "Tattoo of the Rongokurai Guard",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Strength"
+   },
+   "note": "Guard Skills have 6% increased Duration",
+   "frag": "i gu"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "Tattoo of the Rongokurai Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Strength"
+   },
+   "note": "8% chance to Defend with 200% of Armour",
+   "frag": "ai m"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "Tattoo of the Rongokurai Turtle",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Intelligence"
+   },
+   "note": "Cursed enemies take 5% reduced Extra Damage from Critical Strikes, You take 5% reduced Extra Damage from Critical Strikes",
+   "frag": "ai tu"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "Tattoo of the Rongokurai Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "Small Strength"
+   },
+   "note": "Buff grants 6% increased Armour, 6% increased Armour",
+   "frag": "ai w"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "Tattoo of the Tasalio Bladedancer",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Strength"
+   },
+   "note": "Supported Attacks have 5% chance to Maim on Hit, This Attack and Minions Attacks have 5% chance to Maim on Hit, Minions Attacks have 5% chance to Maim on Hit, 5% chance to Maim on Hit, Attacks have 5% chance to Maim on Hit",
+   "frag": "io b"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "Tattoo of the Tasalio Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Intelligence"
+   },
+   "note": "Supported Skills have +8% increased Cooldown Recovery Rate, Nearby Enemies have 8% increased Cooldown Recovery Rate, 8% increased Cooldown Recovery Rate",
+   "frag": "io m"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "Tattoo of the Tasalio Scout",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Dexterity"
+   },
+   "note": "4% increased Effect of Mark, 4% increased Effect of Marks from Supported Skills, 4% increased Effect of your Marks",
+   "frag": "io sc"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "Tattoo of the Tasalio Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Intelligence"
+   },
+   "note": "5% chance to Hinder Enemies on Hit, 5% chance to Hinder Enemies on Hit with Spells",
+   "frag": "io sh"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "Tattoo of the Tasalio Tideshifter",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Dexterity"
+   },
+   "note": "You and nearby Allies have 10% chance to Avoid being Stunned, 10% chance to Avoid being Stunned",
+   "frag": "eshif"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "Tattoo of the Tasalio Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "Small Dexterity"
+   },
+   "note": "5% chance to Blind Enemies on Hit with Attacks",
+   "frag": "io wa"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "Tattoo of the Tawhoa Herbalist",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Dexterity"
+   },
+   "note": "4% increased Flask Effect Duration",
+   "frag": " herb"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "Tattoo of the Tawhoa Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Dexterity"
+   },
+   "note": "Flasks applied to you have 8% increased Effect",
+   "frag": "oa mak"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "Tattoo of the Tawhoa Naturalist",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Dexterity"
+   },
+   "note": "8% increased Life Recovery from Flasks",
+   "frag": "oa n"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "Tattoo of the Tawhoa Scout",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Dexterity"
+   },
+   "note": "10% chance to Avoid being Poisoned",
+   "frag": "oa sc"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "Tattoo of the Tawhoa Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Intelligence"
+   },
+   "note": "Supported Skills have 5% chance to Poison on Hit, This Attack and Minions have 5% chance to Poison on Hit, Minions have 5% chance to Poison on Hit, This Spell and Minions have 5% chance to Poison on Hit, 5% chance to Poison on Hit",
+   "frag": "oa sh"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "Tattoo of the Tawhoa Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "Small Intelligence"
+   },
+   "note": "5% increased Chaos Damage, Supported Skills deal 5% increased Chaos Damage, Minions deal 5% increased Chaos Damage",
+   "frag": "oa w"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "Tattoo of the Tukohama Brawler",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "10% chance to Knock Enemies Back on hit, Supported Skills have 10% chance to Knock Enemies Back on hit, This Attack and Minions have an additional 10% chance to Knock Enemies Back on Hit, Minions have an additional 10% chance to Knock Enemies Back on Hit, This Spell and Minions have an additional 10% chance to Knock Enemies Back on Hit",
+   "frag": "ama b"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "Tattoo of the Tukohama Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "Nearby Enemies have 16% increased Life Regeneration rate, 16% increased Life Regeneration rate",
+   "frag": "ma m"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "Tattoo of the Tukohama Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "You and nearby Allies Regenerate 0.3% of Life per second, Regenerate 0.3% of Life per second",
+   "frag": "ama s"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "Tattoo of the Tukohama Warcaller",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "Supported Warcries have 8% increased Cooldown Recovery Rate, 8% increased Warcry Cooldown Recovery Rate",
+   "frag": " warca"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "Tattoo of the Tukohama Warmonger",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "5% increased Melee Damage, Supported Skills deal 5% increased Melee Damage",
+   "frag": "ma warm"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "Tattoo of the Tukohama Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "Small Strength"
+   },
+   "note": "Melee Hits which Stun have 5% chance to Fortify",
+   "frag": "ma warr"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "Tattoo of the Valako Makanga",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Intelligence"
+   },
+   "note": "You and nearby allies gain 1% additional maximum Lightning Resistance, +1% to maximum Lightning Resistance",
+   "frag": "lako m"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "Tattoo of the Valako Scout",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Intelligence"
+   },
+   "note": "10% reduced Effect of Shock on you",
+   "frag": "lako sc"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "Tattoo of the Valako Shaman",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Intelligence"
+   },
+   "note": "5% chance to Shock, Monsters' Hits have 5% chance to Shock, Supported Skills have 5% chance to Shock, This Attack and Minions have 5% chance to Shock enemies, Minions have 5% chance to Shock enemies, This Spell and Minions have 5% chance to Shock enemies, 5% chance to Shock enemies",
+   "frag": "lako sha"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "Tattoo of the Valako Shieldbearer",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Strength"
+   },
+   "note": "Banner grants +1% Chance to Block Attack Damage to You and Allies, +1% Chance to Block Attack Damage",
+   "frag": "o shi"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "Tattoo of the Valako Stormrider",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Intelligence"
+   },
+   "note": "You and nearby allies gain 6% additional Lightning Resistance, Cursed enemies have +6% to Lightning Resistance, Lightning Exposure applies +6% to Lightning Resistance, +6% to Lightning Resistance",
+   "frag": "ko st"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "Tattoo of the Valako Warrior",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "Small Intelligence"
+   },
+   "note": "5% increased Lightning Damage, Supported Skills deal 5% increased Lightning Damage, Minions deal 5% increased Lightning Damage",
+   "frag": "ko w"
+  }
+ ]
+}

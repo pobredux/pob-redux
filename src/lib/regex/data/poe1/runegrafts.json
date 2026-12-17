@@ -1,0 +1,264 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "items": [
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "Runegraft of Bellows",
+   "kinds": [],
+   "facets": {},
+   "note": "100% increased Warcry Speed if you have not Warcried Recently",
+   "frag": "ft of be"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "Runegraft of Blasphemy",
+   "kinds": [],
+   "facets": {},
+   "note": "30% chance to Curse non-Cursed Enemies with a random Hex on Hit",
+   "frag": "ft of bl"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "Runegraft of Connection",
+   "kinds": [],
+   "facets": {},
+   "note": "Link Skills have 50% increased range",
+   "frag": "nection$"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "Runegraft of Consecration",
+   "kinds": [],
+   "facets": {},
+   "note": "Consecrated Ground you create grants 30% increased Mana Regeneration, Rate to you and Allies",
+   "frag": "ft of cons"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "Runegraft of Fury",
+   "kinds": [],
+   "facets": {},
+   "note": "Gain 3 Rage when you use a Life Flask",
+   "frag": "ft of f"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "Runegraft of Gemcraft",
+   "kinds": [],
+   "facets": {},
+   "note": "+1 to Level of all non-Exceptional Support Gems",
+   "frag": "emcr"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "Runegraft of Loyalty",
+   "kinds": [],
+   "facets": {},
+   "note": "40% chance for Elemental Ailments inflicted on you to, be inflicted on a Minion within 4 metres instead",
+   "frag": "ft of l"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "Runegraft of Quaffing",
+   "kinds": [],
+   "facets": {},
+   "note": "Non-instant Mana Recovery from Flasks is also Recovered as Life, 25% reduced Mana Recovery from Flasks",
+   "frag": "uaf"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "Runegraft of Rallying",
+   "kinds": [],
+   "facets": {},
+   "note": "Gain 1 Fortification per 5 Valour consumed to place a Banner",
+   "frag": "ft of ra"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "Runegraft of Refraction",
+   "kinds": [],
+   "facets": {},
+   "note": "Fire at most 1 Projectile, Projectiles Fork, Projectiles from Supported Skills Fork, Projectiles Chain an additional time",
+   "frag": "ft of ref"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "Runegraft of Restitching",
+   "kinds": [],
+   "facets": {},
+   "note": "40% of Damage taken from Critical Strikes Recouped as Life",
+   "frag": " resti"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "Runegraft of Resurgence",
+   "kinds": [],
+   "facets": {},
+   "note": "Arcane Surge also grants 15% increased Life Regeneration Rate to you",
+   "frag": "t of resu"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "Runegraft of Rotblood",
+   "kinds": [],
+   "facets": {},
+   "note": "Enemies Poisoned by you have 10% of Physical Damage they deal converted to Chaos",
+   "frag": "f rotb"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "Runegraft of Stability",
+   "kinds": [],
+   "facets": {},
+   "note": "Your Lucky or Unlucky effects are instead Unexciting",
+   "frag": "ft of st"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "Runegraft of Suffering",
+   "kinds": [],
+   "facets": {},
+   "note": "50% increased Damage with Damaging Ailments you inflict while you have that same Ailment on you",
+   "frag": "ft of su"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "Runegraft of the Agile",
+   "kinds": [],
+   "facets": {},
+   "note": "Elusive's Effect on you is increased instead for the first 2 seconds",
+   "frag": "e agi"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "Runegraft of the Angler",
+   "kinds": [],
+   "facets": {},
+   "note": "All hits are Critical Strikes while holding a Fishing Rod",
+   "frag": "he angl"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "Runegraft of the Bound",
+   "kinds": [],
+   "facets": {},
+   "note": "20% increased bonuses gained from Equipped Gloves, 20% reduced bonuses gained from Equipped Boots",
+   "frag": "e bound"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "Runegraft of the Combatant",
+   "kinds": [],
+   "facets": {},
+   "note": "50% increased Attack Damage against Enemies with a higher percentage of their Life remaining than you",
+   "frag": "aft.*com"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "Runegraft of the Fortress",
+   "kinds": [],
+   "facets": {},
+   "note": "10% reduced Attributes, 40% increased Defences, 40% increased Global Defences",
+   "frag": "e fortr"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "Runegraft of the Gauche",
+   "kinds": [],
+   "facets": {},
+   "note": "Hit Damage with your Off Hand treats Enemy Monster, Elemental Resistance values as inverted",
+   "frag": "e gauc"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "Runegraft of the Imbued",
+   "kinds": [],
+   "facets": {},
+   "note": "Tinctures applied to you have 30% increased Effect while affected by no Flasks",
+   "frag": "e imb"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "Runegraft of the Jeweller",
+   "kinds": [],
+   "facets": {},
+   "note": "10% increased Damage for each unlinked Socket in Equipped Two Handed Weapon",
+   "frag": "aft.*jew"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "Runegraft of the Novamark",
+   "kinds": [],
+   "facets": {},
+   "note": "Nova Spells Cast at a Marked target instead of around you if possible",
+   "frag": "ovam"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "Runegraft of the River",
+   "kinds": [],
+   "facets": {},
+   "note": "20% chance on reaching Low Life to recover to Full Life",
+   "frag": "aft.*riv"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "Runegraft of the Sinistral",
+   "kinds": [],
+   "facets": {},
+   "note": "10% more Attack speed with Offhand",
+   "frag": "aft.*sini"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "Runegraft of the Soulwick",
+   "kinds": [],
+   "facets": {},
+   "note": "Gain 1 Vaal Soul per second",
+   "frag": "lwic"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "Runegraft of the Spellbound",
+   "kinds": [],
+   "facets": {},
+   "note": "Spells have Added Spell Damage equal to 30% of Physical Damage of, your Equipped Two handed Weapon",
+   "frag": "llbo"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "Runegraft of the Warp",
+   "kinds": [],
+   "facets": {},
+   "note": "Buff causes Debuffs on you to expire 30% faster, Debuffs on you expire 30% faster, Buffs on You and nearby Allies expire 30% slower, Buffs on you expire 30% slower",
+   "frag": "e warp"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "Runegraft of the Witchmark",
+   "kinds": [],
+   "facets": {},
+   "note": "Spells Cost +8% of Life, Spells deal added Chaos Damage equal to 2% of your maximum Life",
+   "frag": "itchm"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "Runegraft of Time",
+   "kinds": [],
+   "facets": {},
+   "note": "20% chance for Skills to not consume a Cooldown on use",
+   "frag": "t of ti"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "Runegraft of Treachery",
+   "kinds": [],
+   "facets": {},
+   "note": "Auras from your Skills which affect Allies also affect Enemies, 15% increased Reservation Efficiency, Supported Skills have 15% increased Reservation Efficiency, 15% increased Reservation Efficiency of Skills",
+   "frag": "ft of tr"
+  }
+ ]
+}

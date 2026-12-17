@@ -516,8 +516,8 @@ build, Tools still opens when a plugin that needs no build is on: Optimize and R
 out until a build loads.
 
 **Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, **Maps** in
-PoE1 or **Waystones** in PoE2, **Vendor** and **Inscribed Ultimatum**, in PoE1 also **Heist** and **Gems**, and in PoE2 also **Tablet**
-and **Relics**. The name field on the right of
+PoE1 or **Waystones** in PoE2, **Vendor** and **Inscribed Ultimatum**, in PoE1 also **Heist**, **Gems**, **Divination Cards**, **Bestiary**,
+**Tattoos** and **Runegrafts**, and in PoE2 also **Tablet** and **Relics**. The name field on the right of
 that strip renames the saved regex you are editing.
 
 **Items** builds the same in-game search regex as Items' **Create regex…** for any item type and
@@ -562,6 +562,14 @@ picked name. A base skill also finds its Vaal gem, which shows the base name too
 skills, supports, awakened, transfigured or Vaal gems. **Gem level** takes a span, which also matches the character
 level a gem requires because the game writes both the same way; **Max level** finds fully levelled gems exactly.
 **Quality** takes a span, where a gem without quality counts as 0. The last field adds your own search text.
+**Divination Cards**, **Bestiary**, **Tattoos** and **Runegrafts** (PoE1) pick items by name for a stash tab or the
+Bestiary panel: **+** or a click on a name picks it, and **Pick all shown** adds every item the list shows. Each row
+shows the card's reward, the beast's genus or the tattoo's stats, and the search box looks in those too. **Type**
+narrows cards by reward and beasts to red or Harvest beasts; **Family**, **Group** and **Genus** narrow beasts, and
+**Group** and **Replaces** narrow tattoos. A name marked * also matches other items: a card whose reward is another
+card, or a name a rare item or rare monster can carry too; its tooltip says which. When the picks do not fit in one
+search, the page splits them into parts with arrows to step through; **Save** keeps the part on screen. Prices are
+not shown yet.
 **Inscribed Ultimatum** in PoE2 finds Trial of Chaos items: an **Area level** span, the number of **Trials** (4, 7
 or 10, each from a higher area level), and on 10-trial ones the **Fate** the Trialmaster drops (Cowardly, Deadly
 or Victorious). The last field adds your own search text.

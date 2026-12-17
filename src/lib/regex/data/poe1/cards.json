@@ -1,0 +1,4727 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "items": [
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "A Chilling Wind",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Vaal Cold Snap, Quality: +20%, Twice Corrupted",
+   "frag": "illing wind$"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "A Dab of Ink",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Poet's Pen",
+   "frag": " ink$"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "A Dusty Memory",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Item, Item Level: 100, Fractured",
+   "frag": "^a du"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "A Familiar Call",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewellery of Farrul, Item Level: 100, Shaper + Hunter Item",
+   "frag": "^a fam"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "A Fate Worse Than Death",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cortex, Corrupted",
+   "frag": "^a fat"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "A Modest Request",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Megalomaniac, Corrupted",
+   "frag": "^a mod"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "A Mother's Parting Gift",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fertile Mind, Corrupted",
+   "frag": "^a mot"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "A Note in the Wind",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Asenath's Mark",
+   "frag": "^a not"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "A Sea of Blue",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "13x Orb of Alteration",
+   "frag": "^a sea"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "A Stone Perfected",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jewel, Primordial, 1-2 Implicit, Corrupted",
+   "frag": "^a sto"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "Abandoned Wealth",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Exalted Orb",
+   "frag": "ned wealth$"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "Acclimatisation",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Orb of Alteration",
+   "frag": "^accl"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "Akil's Prophecy",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Elegant Round Shield, Twice Corrupted",
+   "frag": "^aki"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "Alivia's Grace",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Queen of the Forest",
+   "frag": "^aliv"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "Alluring Bounty",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Exalted Orb",
+   "frag": "g bounty$"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "Alone in the Darkness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Delve Item",
+   "frag": "^alo"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "Altered Perception",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Simulacrum",
+   "frag": "^altered p"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "Ambitious Obsession",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Threaded Delirium Orb",
+   "frag": "bsession$"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "Anarchy's Price",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voltaxic Rift, Corrupted",
+   "frag": "'s price$"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "Apocalypse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Eyes of the Greatwolf, Item Level: 82, Corrupted",
+   "frag": "^apocalypse$"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "Arrogance of the Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item, Twice Corrupted",
+   "frag": "^arrogance o"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "Assassin's Favour",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dagger",
+   "frag": "s favour$"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "Assassin's Gift",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Divinarius, Twice Corrupted",
+   "frag": "n's gift$"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "Astral Protection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Shield, Shaper Item",
+   "frag": "^astral prot"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "Atziri's Arsenal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Weapon, Corrupted",
+   "frag": "enal$"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "Audacity",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doryani's Fist, Corrupted",
+   "frag": "^aud"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "Auspicious Ambitions",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Experimented Item, Item Level: 100, Double-Influenced Item",
+   "frag": "bitions$"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "Avian Pursuit",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1,500x Vivid Crystallised Lifeforce",
+   "frag": "^avian p"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "Azure Rage",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Punishing Map, Map Tier: 16",
+   "frag": "^azure r"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "Azyran's Reward",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Prismatic Jewel, Corrupted",
+   "frag": "^azy"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "Baited Expectations",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fishing Item",
+   "frag": "^bai"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "Beauty Through Death",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri's Reflection",
+   "frag": "^beauty"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "Bijoux",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Cluster Jewel, Item Level: 84",
+   "frag": "^bij"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "Birth of the Three",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Goddess Bound",
+   "frag": "^bir"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "Blessing of God",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Elreon's Jewellery, Item Level: 85",
+   "frag": "g of god$"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "Blind Venture",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ring, Corrupted",
+   "frag": "^blind v"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "Boon of Justice",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Offering to the Goddess",
+   "frag": "^boon of j"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "Boon of the First Ones",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bestiary Item",
+   "frag": "^boon of t"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "Bound by Flame",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Flame Link, Quality: +20%, Corrupted",
+   "frag": " by flame$"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "Boundless Realms",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map",
+   "frag": "ss realms$"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "Bowyer's Dream",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Harbinger Bow, Item Level: 91",
+   "frag": "^bowyer's d"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "Broken Promises",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "ises$"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "Broken Truce",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cold Iron Point",
+   "frag": "uce$"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "Brother's Gift",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Divine Orb",
+   "frag": "r's gift$"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "Brother's Stash",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Exalted Orb",
+   "frag": "s stash$"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "Brotherhood in Exile",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "One With Nothing, Corrupted",
+   "frag": "n exile$"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "Brush, Paint and Palette",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "The Artist",
+   "frag": "^brus"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "Buried Treasure",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "d treasure$"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "Burning Blood",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Xoph's Blood, Corrupted",
+   "frag": "ning blood$"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "Call to the First Ones",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Talisman",
+   "frag": "^call to t"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "Cameria's Cut",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "a's cut$"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "Cartographer's Delight",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 5",
+   "frag": "r's delight$"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "Chaotic Disposition",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Chaos Orb",
+   "frag": "^chaotic d"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "Chasing Risk",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Synthesis Item",
+   "frag": "g risk$"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "Checkmate",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "76x Simulacrum Splinter",
+   "frag": "^chec"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "Choking Guilt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stranglegasp",
+   "frag": "g guilt$"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "Costly Curio",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item, Double-Influenced Item",
+   "frag": "^costl"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "Council of Cats",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Farrul Item",
+   "frag": "cats$"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "Coveted Possession",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Regal Orb",
+   "frag": "^covete"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "Cursed Words",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maw of Mischief",
+   "frag": "d words$"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "Damnation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Original Scripture, Item Level: 83",
+   "frag": "^damnation$"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "Dark Dreams",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bone Helmet, Elder Item",
+   "frag": "k dreams$"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "Dark Temptation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Obliteration",
+   "frag": "^dark tem"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "Darker Half",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Eldritch Chaos Orb",
+   "frag": "alf$"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "Deadly Joy",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Torrent's Reclamation, Twice Corrupted",
+   "frag": "^deadly j"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "Death",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mon'tregul's Grasp",
+   "frag": "^death$"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "Deathly Designs",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Trap Gem, Quality: +23%, Twice Corrupted",
+   "frag": "^deathly"
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "Dementophobia",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Delirium Orb",
+   "frag": "^deme"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "Demigod's Wager",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orb of Annulment",
+   "frag": "'s wager$"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "Desecrated Virtue",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 4 Exceptional Support Gem, Quality: +23%, Twice Corrupted",
+   "frag": "rtue$"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "Desperate Crusade",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Prism Guardian",
+   "frag": "te crusade$"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "Destined to Crumble",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Body Armour, Item Level: 100",
+   "frag": "^destine"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "Dialla's Subjugation",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:31>{Support Gem, Quality: +23%, Corrupted}",
+   "frag": "ugation$"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "Disdain",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Delirium Orb",
+   "frag": "^disd"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "Divine Beauty",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Divine Orb",
+   "frag": "auty$"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "Divine Justice",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Grand Spectrum, Corrupted",
+   "frag": "^divine j"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "Divine Shard",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Divine Vessel",
+   "frag": "^divine sha"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "Doedre's Madness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doedre Item",
+   "frag": "'s madness$"
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "Doryani's Epiphany",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Transfigured Gem, Quality: +20%, Corrupted",
+   "frag": "^doryani's e"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "Draped in Dreams",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Astral Plate, Item Level: 100, Influenced Item",
+   "frag": "^drap"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "Duality",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Body Armour, Item Level: 100, Double-Influenced Item",
+   "frag": "^duali"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "Dying Anguish",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 19 Transfigured Gem, Quality: +19%",
+   "frag": "g anguish$"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "Dying Light",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Diamond Ring, Item Level: 100, Shaper + Elder Item",
+   "frag": "^dying lig"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "Earth Drinker",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Granite Flask",
+   "frag": "^earth d"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "Echoes of Love",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fidelitas' Spike, Twice Corrupted",
+   "frag": "f love$"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "Eldritch Perfection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Item, Item Level: 100, Perfect Eldritch Implicit Modifier",
+   "frag": "^eldritch per"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "Emperor of Purity",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Holy Chainmail, Item Level: 60",
+   "frag": "^emperor "
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "Emperor's Luck",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Currency",
+   "frag": "s luck$"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "Endless Night",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maloney's Mechanism",
+   "frag": "s night$"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "Energy Sword",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ephemeral Edge",
+   "frag": "y sword$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "Etched in Blood",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwald's Quills, Twice Corrupted",
+   "frag": "^etched i"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "Eternal Bonds",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replica Cortex",
+   "frag": "bonds$"
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "Ever-Changing",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Orb of Unmaking",
+   "frag": "^ever-"
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "Fateful Meeting",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "League-Specific Item, Double-Influenced Item, Item Level: 97, Twice Corrupted",
+   "frag": "^fatef"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "Father's Love",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sublime Vision",
+   "frag": "^fathe"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "Fire Of Unknown Origin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nimis",
+   "frag": "gin$"
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "Forbidden Power",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Balefire, Corrupted",
+   "frag": "n power$"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "Friendship",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Aul's Uprising",
+   "frag": "ndship$"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "From Bone to Ashes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ngamahu's Flame, Twice Corrupted",
+   "frag": "^from b"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "Further Invention",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Helmet, Double-Influenced Item, Item Level: 100",
+   "frag": "^furt"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "Gemcutter's Mercy",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Empower, Enhance or Enlighten",
+   "frag": "rcy$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "Gemcutter's Promise",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gem, Quality: +20%",
+   "frag": "r's promise$"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "Gift of Asenath",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Asenath's Gentle Touch, Twice Corrupted",
+   "frag": "^gift of a"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "Gift of the Gemling Queen",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 20 Support Gem",
+   "frag": "g queen$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "Glimmer of Hope",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gold Ring",
+   "frag": "^glimmer "
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "Grave Knowledge",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Summon Raging Spirit, Quality: +20%",
+   "frag": "^grave k"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "Guardian's Challenge",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Shaper Guardian Map",
+   "frag": "^guardian's c"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "Harmony of Souls",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "9x Shrieking Essence",
+   "frag": "^harmony"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "Haunting Shadows",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Metamorph Item",
+   "frag": "^haunting s"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "Her Mask",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^her m"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "Heterochromia",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Two-Stone Ring",
+   "frag": "^het"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "History",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Hinekora's Lock",
+   "frag": "story$"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "Home",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Exceptional Support Gem, Quality: +1-20%",
+   "frag": "^hom"
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "Hope",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Prismatic Ring, Corrupted",
+   "frag": "^hope$"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "House of Mirrors",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Mirror of Kalandra",
+   "frag": "^hou",
+   "also": [
+    "The Immortal"
+   ]
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "Hubris",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ring",
+   "frag": "^hubris$"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "Humility",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa",
+   "frag": "^humi"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "Hunter's Resolve",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bow",
+   "frag": "^hunter's res"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "Hunter's Reward",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Taming",
+   "frag": "r's reward$"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "I See Brothers",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Fracturing Orb",
+   "frag": "^i s"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "Immortal Resolve",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Linked Body Armour, Influenced Item",
+   "frag": "^immortal r"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "Imperfect Memories",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Astrolabe",
+   "frag": "t memories$"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "Imperial Legacy",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Imperial Bow, Item Level: 100",
+   "frag": "l legacy$"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "Jack in the Box",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item",
+   "frag": "^jack "
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "Judging Voices",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Forbidden Shako",
+   "frag": "g voices$"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "Justified Ambition",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Synthesis Map",
+   "frag": "^justif"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "Keeper's Corruption",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Eldritch Bone Helmet (Concentrated Effect), Item Level: 89, Elder Item",
+   "frag": "^keeper's c"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "Lachrymal Necrosis",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewel, Implicit Modifier:, Corrupted Blood cannot be inflicted on you, Corrupted",
+   "frag": "^lach"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "Lantador's Lost Love",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Two-Stone Ring",
+   "frag": "^lant"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "Last Hope",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^last h"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "Last Stand",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Surrender",
+   "frag": "^last s"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "Left to Fate",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 16, Unidentified Corrupted",
+   "frag": "^left t"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "Lethean Temptation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nebulis",
+   "frag": "^lethea"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "Light and Truth",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Crystal Sceptre",
+   "frag": "^light a"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "Lingering Remnants",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vaal Temple Map, Corrupted",
+   "frag": "g remnants$"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "Lonely Warrior",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Defiance of Destiny",
+   "frag": "ly warrior$"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "Lost Worlds",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 15",
+   "frag": "^lost wor"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "Love Through Ice",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Unnatural Instinct, Twice Corrupted",
+   "frag": "h ice$"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "Loyalty",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Orb of Fusing",
+   "frag": "^loyalty$"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "Luck of the Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal Gauntlets, Corrupted",
+   "frag": "^luck o"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "Lucky Bastion",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Svalinn",
+   "frag": "^lucky bast"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "Lucky Connections",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Orb of Fusing",
+   "frag": "^lucky c"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "Lucky Deck",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Stacked Deck",
+   "frag": "y deck$"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "Luminous Trove",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voices, Corrupted",
+   "frag": "us trove$"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "Lysah's Respite",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Agate Amulet, Corrupted",
+   "frag": "^lys"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "Magnum Opus",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^magnu"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "Man With Bear",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^man "
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "Matryoshka",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item, Vestigial, Item Level: 86",
+   "frag": "hka$"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "Mawr Blaidd",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Eyes of the Greatwolf",
+   "frag": "idd$"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "Merciless Armament",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Merciless Two-Hand Weapon, Item Level: 100}",
+   "frag": "s armament$"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "Might is Right",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Trypanon",
+   "frag": " right$"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "Misery in Darkness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shroud of the Lightless",
+   "frag": "^misery"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "Mitts",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gloves",
+   "frag": "^mitt"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "Monochrome",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Valdo's Puzzle Box",
+   "frag": "^mono"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "More is Never Enough",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "nough$"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "No Traces",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "30x Orb of Scouring",
+   "frag": "races$"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "Nook's Crown",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bone Helmet, Item Level: 100, Elder Item",
+   "frag": "^noo"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "One Last Score",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Experimented Jewellery, Item Level: 86",
+   "frag": "^one l"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "Outfoxed",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Veiled Exalted Orb",
+   "frag": "^out"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "Parasitic Passengers",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "engers$"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "Peaceful Moments",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Timeless Jewel",
+   "frag": "oments$"
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "Pearls Before Swine",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Progenesis",
+   "frag": "swine$"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "Perfection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewellery, Item Level: 100, Shaper Item",
+   "frag": "^perfection$"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "Poisoned Faith",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arakaali's Fang, Corrupted",
+   "frag": "ned faith$"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "Prejudice",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item, Influenced Item",
+   "frag": "^prej"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "Pride Before the Fall",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaom's Heart, Corrupted",
+   "frag": "^pride b"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "Pride of the First Ones",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Farrul's Fur",
+   "frag": "^pride o"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "Prometheus' Armoury",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "One-Hand Weapon, Item Level: 100, Double-Influenced Item",
+   "frag": "oury$"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "Prosperity",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Perandus' Gold Ring",
+   "frag": "^prosperi"
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "Rain of Chaos",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Chaos Orb",
+   "frag": "^rain of c"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "Rain Tempter",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 6",
+   "frag": "mpter$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "Rats",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rat's Nest",
+   "frag": "^rats"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "Rebirth",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Charan's Sword",
+   "frag": "^rebirth$"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "Rebirth and Renewal",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Simplex Amulet, Item Level: 86",
+   "frag": "^rebirth "
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "Reckless Ambition",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Omeyocan",
+   "frag": "^reckless a"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "Reflection of the Heart",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kalandra's Touch",
+   "frag": "^reflection "
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "Remembrance",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Precursor's Emblem, Corrupted",
+   "frag": "^remembrance"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "Runic Luck",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Vendor Refresh Currency",
+   "frag": "c luck$"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "Sambodhi's Vow",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "i's vow$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "Sambodhi's Wisdom",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Twice Corrupted",
+   "frag": "i's wisdom$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "Scholar of the Seas",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mao Kun",
+   "frag": "^scholar o"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "Seven Years Bad Luck",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Mirror Shard",
+   "frag": "d luck$"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "Shard of Fate",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vivid Jewel",
+   "frag": "^shard o"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "Silence and Frost",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Pandemonius",
+   "frag": "^silenc"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "Society's Remorse",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Orb of Alteration",
+   "frag": "^soci"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "Something Dark",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Blueprint, Area Level: 83, Fully Revealed",
+   "frag": "hing dark$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "Soul Quenched",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "uenched$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "Squandered Prosperity",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Light of Meaning, Corrupted",
+   "frag": "d prosperity$"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "Struck by Lightning",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Electrocuting Jewellery, Item Level: 76",
+   "frag": "^stru"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "Succor of the Sinless",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bottled Faith",
+   "frag": "^succ"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "Temperance",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Relic, Item Level: 83",
+   "frag": "^tempera"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "Terrible Secret of Space",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Transfigured Golem Gem, Quality: +23%, Twice Corrupted",
+   "frag": "^terrib"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "The Academic",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Inspired Learning",
+   "frag": "mic$"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "The Admirer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri Item",
+   "frag": "irer$"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "The Adventuring Spirit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Victario's Influence",
+   "frag": "^the adv"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "The Aesthete",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronne Item",
+   "frag": "hete$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "The Apothecary",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mageblood",
+   "frag": "cary$"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "The Archmage's Right Hand",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Glyphic Prophecy Wand, Item Level: 100",
+   "frag": "^the arc"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "The Arena Champion",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 12",
+   "frag": "^the are"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "The Army of Blood",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bloodbond",
+   "frag": "^the arm"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "The Artist",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 4 Enhance, Corrupted",
+   "frag": "^the art",
+   "also": [
+    "Brush, Paint and Palette"
+   ]
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "The Aspirant",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Item, Elevated Item, Influenced Item",
+   "frag": "irant$"
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "The Astromancer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{The Eternity Shroud, Twice Corrupted}",
+   "frag": "^the ast"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "The Avenger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mjölner, Corrupted",
+   "frag": "^the ave"
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "The Awakened",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewellery, Item Level: 86, Double-Influenced Item",
+   "frag": "kened$"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "The Bargain",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^the barg"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "The Battle Born",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Axe",
+   "frag": " born$"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "The Bear Woman",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fecund Ursine Pelt, Warlord Item",
+   "frag": "oman$"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "The Beast",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Belly of the Beast",
+   "frag": "^the beast$"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "The Betrayal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maligaro's Virtuosity",
+   "frag": "^the bet"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "The Bitter Blossom",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Chaos Gem, Quality: +23%, Twice Corrupted",
+   "frag": "^the bi"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "The Blazing Fire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chin Sol",
+   "frag": "g fire$"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "The Blessing of Moosh",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Transfigured Gem, Corrupted",
+   "frag": "oosh$"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "The Body",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Body Armour",
+   "frag": "^the bod"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "The Bones",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Vaal Summon Skeletons, Twice Corrupted",
+   "frag": "^the bon"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "The Brawny Battle Mage",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Merciless Tornado Wand, Item Level: 100",
+   "frag": "le mage$"
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "The Breach",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Breach Item",
+   "frag": "^the bre"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "The Brittle Emperor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voll's Devotion, Corrupted",
+   "frag": "peror$"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "The Cache",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jewellery",
+   "frag": "^the cach"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "The Cacophony",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Deafening Essence",
+   "frag": "hony$"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "The Calling",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Beyond Item",
+   "frag": "^the cal"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "The Card Sharp",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "sharp$"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "The Carrion Crow",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Life Armour",
+   "frag": "n crow$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "The Cartographer",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "apher$"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "The Cataclysm",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Spell Gem, Corrupted",
+   "frag": "^the catac"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "The Catalyst",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Vaal Orb",
+   "frag": "^the catal"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "The Catch",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fishing Rod, Item Level: 99",
+   "frag": "catch$"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "The Celestial Justicar",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Astral Plate",
+   "frag": "icar$"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "The Celestial Stone",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Opal Ring, Item Level: 100, Shaper Item",
+   "frag": "^the celestial s"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "The Chains that Bind",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Body Armour",
+   "frag": "at bind$"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "The Cheater",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "heater$"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "The Chosen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Skin of the Lords, Corrupted",
+   "frag": "^the cho"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "The Coming Storm",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lightning Coil",
+   "frag": "ming storm$"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "The Conduit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doryani's Fist",
+   "frag": "^the cond"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "The Craving",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Unending Hunger",
+   "frag": "^the cra"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "The Cursed King",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwald's Curse",
+   "frag": "^the cu"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "The Damned",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Soul Ripper",
+   "frag": "^the dam"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "The Dapper Prodigy",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Body Armour, Item Level: 100",
+   "frag": "^the dap"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "The Dark Mage",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Staff, Item Level: 55",
+   "frag": "k mage$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "The Darkest Dream",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Severed in Sleep, Corrupted",
+   "frag": "kest dream$"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "The Deal",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "e deal$"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "The Deceiver",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Belt of the Deceiver, Corrupted",
+   "frag": "^the dec"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "The Deep Ones",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tidebreaker",
+   "frag": "p ones$"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "The Demon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Headhunter, Twice Corrupted",
+   "frag": "e demon$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "The Demoness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Death's Hand",
+   "frag": "oness$"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "The Destination",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Watcher's Eye, Twice Corrupted",
+   "frag": "^the dest"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "The Devastator",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri's Disfavour, Corrupted",
+   "frag": "^the deva"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "The Doctor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Headhunter",
+   "frag": "octor$",
+   "also": [
+    "The Nurse"
+   ]
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "The Doppelganger",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Mirror Arrow, Quality: +20%",
+   "frag": "ganger$"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "The Dragon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Coruscating Elixir",
+   "frag": "^the dragon$"
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "The Dragon's Heart",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 4 Empower, Corrupted",
+   "frag": "n's heart$"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "The Dreamer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chayula Item",
+   "frag": "^the dreame"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "The Dreamland",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Poorjoy's Asylum",
+   "frag": "mland$"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "The Drunken Aristocrat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Divination Distillate",
+   "frag": "crat$"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "The Dungeon Master",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Belt, Double-Influenced Item",
+   "frag": "^the dun"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "The Easy Stroll",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 15, Modifiers: 8, Corrupted",
+   "frag": "stroll$"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "The Eldritch Decay",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Uber Elder Fragment",
+   "frag": "h decay$"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "The Emptiness",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^the emp"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "The Encroaching Darkness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Map, Corrupted",
+   "frag": "^the encr"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "The Endless Darkness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voidforge",
+   "frag": "^the endl"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "The Endurance",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vivid Crimson Jewel",
+   "frag": "^the endu"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "The Enforcer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Spiked Gloves of the Conquest (Culling Strike), Item Level: 86, Warlord Item",
+   "frag": "rcer$"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "The Enlightened",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 3 Enlighten",
+   "frag": "^the enl"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "The Enthusiasts",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Victario's Influence, Twice Corrupted",
+   "frag": "iasts$"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "The Escape",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Seven-League Step",
+   "frag": "^the es"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "The Eternal War",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Timeless Jewel, Twice Corrupted",
+   "frag": "l war$"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "The Ethereal",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Vaal Regalia",
+   "frag": "^the eth"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "The Everlasting",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Originator Incarnation Item",
+   "frag": "^the ev"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "The Explorer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Corrupted",
+   "frag": "orer$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "The Eye of Terror",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mageblood, <brequelmutated> {Foulborn}",
+   "frag": "ye of terror$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "The Eye of the Dragon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jewel, Corrupted",
+   "frag": "^the eye of th"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "The Fathomless Depths",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lightpoacher",
+   "frag": "^the fat"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "The Feast",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Romira's Banquet, Corrupted",
+   "frag": "^the fea"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "The Fiend",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Headhunter, Corrupted",
+   "frag": "^the fie"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "The Finishing Touch",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1x Fertile Catalyst",
+   "frag": "^the fini"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "The Fishmonger",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Albino Rhoa Feather",
+   "frag": "^the fis"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "The Fletcher",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Drillneck, Corrupted",
+   "frag": "^the flet"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "The Flora's Gift",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Five-Link Staff, Item Level: 66",
+   "frag": "ra's gift$"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "The Fool",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Orb of Chance",
+   "frag": "fool$"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "The Forbidden Fruit",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Uber Pinnacle Fragment",
+   "frag": "ruit$"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "The Forgotten Treasure",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Leather Belt, Double-Influenced Item",
+   "frag": "^the forg"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "The Formless Sea",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Varunastra",
+   "frag": "s sea$"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "The Forsaken",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Umbilicus Immortalis",
+   "frag": "^the fors"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "The Fortunate",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Divine Orb",
+   "frag": "unate$"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "The Forward Gaze",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replica Item",
+   "frag": "rd gaze$"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "The Fox",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 20 Gem",
+   "frag": "^the fox$"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "The Fox in the Brambles",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bramblejack, Twice Corrupted",
+   "frag": "^the fox "
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "The Gambler",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Divination Card",
+   "frag": "mbler$"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "The Garish Power",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jewel",
+   "frag": "^the gar"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "The Gemcutter",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Gemcutter's Prism",
+   "frag": "^the gemc"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "The Gentleman",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sword, Corrupted",
+   "frag": "eman$"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "The Gladiator",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nightmare Bascinet",
+   "frag": "^the gla"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "The Golden Era",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Flaring Eclipse Staff, Item Level: 100",
+   "frag": "n era$"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "The Greatest Intentions",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Saviour, Twice Corrupted",
+   "frag": "ntions$"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "The Gulf",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Thread of Hope, Twice Corrupted",
+   "frag": "he gulf$"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "The Hale Heart",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Item, Item Level: 100, Elder Item",
+   "frag": "^the hale"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "The Harvester",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Harvest",
+   "frag": "vester$"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "The Hermit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lifesprig",
+   "frag": "rmit$"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "The Heroic Shot",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "17x Chromatic Orb",
+   "frag": "^the hero"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "The Hive of Knowledge",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Machina Mitts, Twice Corrupted",
+   "frag": "^the hiv"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "The Hoarder",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Exalted Orb",
+   "frag": "^the hoa"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "The Hook",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Transfigured Gem, Quality: +23%, Twice Corrupted",
+   "frag": "^the hoo"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "The Hunger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Taste of Hate",
+   "frag": "^the hunge"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "The Immortal",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "House of Mirrors",
+   "frag": "mortal$"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "The Incantation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Whispering Ice",
+   "frag": "^the inc"
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "The Innocent",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x Orb of Regret",
+   "frag": "ocent$"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "The Inoculated",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Seraphim's Armour",
+   "frag": "^the ino"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "The Insane Cat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mageblood, Item Level: 84, Corrupted",
+   "frag": "ne cat$"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "The Insatiable",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Harvest, Corrupted",
+   "frag": "^the insat"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "The Inventor",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Vaal Orb",
+   "frag": "ntor$"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "The Jester",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Merciless One-Hand Weapon, Item Level: 100}",
+   "frag": "jester$"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "The Jeweller's Boon",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Five-Linked Body Armour, Influenced Item",
+   "frag": "s boon$"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "The Journalist",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Helmet, Double-Veiled Item",
+   "frag": "nalist$"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "The Journey",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Journey Tattoo",
+   "frag": "^the journe"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "The King's Blade",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Bloodthirsty Eternal Sword, Item Level: 66}",
+   "frag": "g's blade$"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "The King's Heart",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaom's Heart",
+   "frag": "^the king's h"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "The Lake",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Reflecting Mist",
+   "frag": "^the lak"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "The Landing",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^the lan"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "The Last Laugh",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replica Dragonfang's Flight, Corrupted",
+   "frag": "t laugh$"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "The Last One Standing",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri's Disfavour",
+   "frag": "tanding$"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "The Last Supper",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bino's Kitchen Knife",
+   "frag": "upper$"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "The Leviathan",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maven Item, Twice Corrupted",
+   "frag": "^the lev"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "The Lich",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Midnight Bargain, Corrupted",
+   "frag": "e lich$"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "The Life Thief",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Zerphi's Heart",
+   "frag": " thief$"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "The Lion",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lioneye Item",
+   "frag": "^the lio"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "The Long Con",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Elderslayer's Exalted Orb",
+   "frag": " con$"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "The Long Watch",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Fourth Vow",
+   "frag": "ong watch$"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "The Lord in Black",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Ring of Bameth, Item Level: 83",
+   "frag": "black$"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "The Lord of Celebration",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Sceptre of Celebration, Shaper Item",
+   "frag": "^the lord of ce"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "The Lover",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewellery, Item Level: 79",
+   "frag": " lover$"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "The Lunaris Priestess",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sire of Shards",
+   "frag": "tess$"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "The Mad King",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal Aspect",
+   "frag": "^the mad"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "The Magma Crab",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Vaal Molten Shell, Twice Corrupted",
+   "frag": "a crab$"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "The Master",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "e master$"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "The Master Artisan",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Quality Currency",
+   "frag": "san$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "The Mayor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Light of Meaning",
+   "frag": "ayor$"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "The Mercenary",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shield, Corrupted",
+   "frag": "^the merce"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "The Messenger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Harbinger Item",
+   "frag": "^the mes"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "The Metalsmith's Gift",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Prismatic Ring",
+   "frag": "^the met"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "The Mind's Eyes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Astral Projector",
+   "frag": "s eyes$"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "The Miracle",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Awakened Exceptional Gem",
+   "frag": "iracle$"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "The Mountain",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Jewel of Potency",
+   "frag": "^the mou"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "The Nurse",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "The Doctor",
+   "frag": "nurse$",
+   "also": [
+    "The Patient"
+   ]
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "The Oath",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Death's Oath",
+   "frag": "^the oat"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "The Obscured",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "cured$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "The Offering",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronne's Wrappings",
+   "frag": "^the offe"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "The Offspring",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ryslatha's Coil",
+   "frag": "fspring$"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "The Old Man",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fishing Rod, Twice Corrupted",
+   "frag": " man$"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "The One That Got Away",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replica Bated Breath",
+   "frag": "t away$"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "The One With All",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Heup of All, Corrupted",
+   "frag": "h all$"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "The Opulent",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Ring, Item Level: 100",
+   "frag": "^the opu"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "The Pack Leader",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Alpha's Howl",
+   "frag": "^the pack"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "The Pact",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pledge of Hands",
+   "frag": "^the pact"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "The Patient",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "The Nurse",
+   "frag": "^the pati"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "The Penitent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Unset Ring",
+   "frag": "^the pen"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "The Poet",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Blood of Corruption, Corrupted",
+   "frag": "oet$"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "The Polymath",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Astramentis",
+   "frag": "^the pol"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "The Porcupine",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Short Bow, Item Level: 50",
+   "frag": "upine$"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "The Price of Devotion",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mageblood, Quality: +20%, Twice Corrupted",
+   "frag": "^the price of d"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "The Price of Loyalty",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Skin of the Loyal, <size:26>{Item Level: 25, Twice Corrupted}",
+   "frag": "e of loyalty$"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "The Price of Prescience",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vaal Temple Map, Delirium: 100%, Corrupted",
+   "frag": "escience$"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "The Price of Protection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{Elder Guardian Occupied Map, Modifiers: 8, Corrupted}",
+   "frag": "^the price of pro"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "The Primordial",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jewel, Primordial",
+   "frag": " primordial$"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "The Prince of Darkness",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Elegant Hubris",
+   "frag": "f darkness$"
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "The Professor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Putrid Cloister",
+   "frag": "fessor$"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "The Progeny of Lunaris",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dying Sun",
+   "frag": "^the prog"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "The Puzzle",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "puzzle$"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "The Queen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri's Acuity",
+   "frag": "e queen$"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "The Rabbit's Foot",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "s foot$"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "The Rabid Rhoa",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Malicious Gemini Claw, Item Level: 83",
+   "frag": "^the rabi"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "The Realm",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Portal, Quality: +1-20%",
+   "frag": "^the rea"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "The Return of the Rat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tavukai",
+   "frag": " rat$"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "The Risk",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ventor's Gamble",
+   "frag": "e risk$"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "The Rite of Elements",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Golem Gem, Corrupted",
+   "frag": "^the rit"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "The Road to Power",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Runic One-Hand Weapon, Item Level: 100",
+   "frag": "^the ro"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "The Rusted Bard",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "4x Tainted Mythic Orb",
+   "frag": "bard$"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "The Ruthless Ceinture",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Meginord's Girdle, Corrupted",
+   "frag": "inture$"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "The Sacrifice",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Sacrificial Garb, Item Level: 100",
+   "frag": "^the sacri"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "The Saint's Treasure",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Exalted Orb",
+   "frag": "^the sai"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "The Samurai's Eye",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Watcher's Eye",
+   "frag": "i's eye$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "The Scarred Meadow",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Wake of Destruction",
+   "frag": "^the scar"
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "The Scavenger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Carcass Jack",
+   "frag": "^the scav"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "The Scholar",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x Scroll of Wisdom",
+   "frag": "olar$"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "The Scout",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Exalted Orb",
+   "frag": "e scout$"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "The Seeker",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Orb of Annulment",
+   "frag": " seeker$"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "The Sephirot",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Divine Orb",
+   "frag": "irot$"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "The Shepherd's Sandals",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Boots, Item Level: 100, Twice Corrupted",
+   "frag": "dals$"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "The Shieldbearer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Squire",
+   "frag": "^the shi"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "The Shortcut",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Quicksilver Flask of the Cheetah, Item Level: 100",
+   "frag": "tcut$"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "The Side Quest",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Incarnation Echo",
+   "frag": "^the sid"
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "The Sigil",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unassailable Amulet",
+   "frag": "sigil$"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "The Silly Boy",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "boy$"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "The Siren",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Whispering Ice, Corrupted",
+   "frag": "^the sir"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "The Skeleton",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 1 Summon Skeletons, Quality: +23%, Corrupted",
+   "frag": "^the sk"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "The Slumbering Beast",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Hinekora's Lock",
+   "frag": "^the slu"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "The Soul",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Soul Taker",
+   "frag": "^the sou"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "The Spark and the Flame",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Berek's Respite",
+   "frag": "^the spa"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "The Spoiled Prince",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Dictator's Prophecy Wand, Item Level: 100",
+   "frag": "ince$"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "The Standoff",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rustic Sash",
+   "frag": "off$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "The Stormcaller",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Agnerod Staff",
+   "frag": "^the stormc"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "The Strategist",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Inspired Learning, Corrupted",
+   "frag": "egist$"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "The Summoner",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Minion Gem, Quality: +20%",
+   "frag": "^the sum"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "The Sun",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rise of the Phoenix",
+   "frag": "^the sun$"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "The Surgeon",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Surgeon's Flask",
+   "frag": "geon$"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "The Surveyor",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 14",
+   "frag": "eyor$"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "The Survivalist",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Orb of Alchemy",
+   "frag": "valist$"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "The Sustenance",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^the sus"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "The Sword King's Salute",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Daresso's Salute",
+   "frag": "g's salute$"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "The Thaumaturgist",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronne's Revelation, Corrupted",
+   "frag": "rgist$"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "The Throne",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaom's Roots, Corrupted",
+   "frag": "rone$"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "The Tinkerer's Table",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Fossil",
+   "frag": " table$"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "The Tireless Extractor",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Oil",
+   "frag": "^the tir"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "The Tower",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Staff",
+   "frag": "he tower$"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "The Traitor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Wand, Corrupted",
+   "frag": "^the trai"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "The Transformation",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Tainted Mythic Orb",
+   "frag": "^the tran"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "The Trial",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, Map Tier: 15, Corrupted",
+   "frag": "e trial$"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "The Tumbleweed",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{Diamond Ring of Redemption, Item Level: 100, Redeemer Item}",
+   "frag": "weed$"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "The Twilight Moon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "The Twilight Temple",
+   "frag": "t moon$"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "The Twins",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gemini Claw of Celebration, Item Level: 83",
+   "frag": "^the twin"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "The Tyrant",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Merciless Weapon, Item Level: 100",
+   "frag": "^the ty"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "The Undaunted",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nemesis Item, Corrupted",
+   "frag": "daunted$"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "The Undisputed",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Merciless Vaal Axe, Item Level: 100, Elder Item",
+   "frag": "uted$"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "The Unexpected Prize",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Attribute Transforming Jewel, Corrupted",
+   "frag": "^the une"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "The Union",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Gemcutter's Prism",
+   "frag": "union$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "The Valkyrie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nemesis Item",
+   "frag": "yrie$"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "The Valley of Steel Boxes",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": " boxes$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "The Vast",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Song of the Sirens",
+   "frag": "vast$"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "The Visionary",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lioneye's Vision",
+   "frag": "^the vis"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "The Void",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^the voi"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "The Warden",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Amulet, Corrupted",
+   "frag": "^the warden$"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "The Warlord",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Coronal Maul, Item Level: 83",
+   "frag": "^the warlord$"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "The Watcher",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Crown of Eyes",
+   "frag": "^the wat"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "The Web",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Weapon of Crafting",
+   "frag": "e web$"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "The Wedding Gift",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arakaali's Fang",
+   "frag": "^the wed"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "The White Knight",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Six-Link Astral Plate, Item Level: 100, Crusader Item",
+   "frag": "e knight$"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "The Whiteout",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cospri's Malice",
+   "frag": "teout$"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "The Wilted Rose",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 21 Aura Gem, Corrupted",
+   "frag": "d rose$"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "The Wind",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Windripper",
+   "frag": "^the wind$"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "The Witch",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kiara's Determination",
+   "frag": "^the wit"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "The Wolf",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwald Item",
+   "frag": "he wolf$"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "The Wolf's Legacy",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaults of Atziri",
+   "frag": "f's legacy$"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "The Wolf's Shadow",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hyaon's Fury",
+   "frag": "s shadow$"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "The Wolven King's Bite",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwald's Quills",
+   "frag": "g's bite$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "The Wolverine",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Claw, Corrupted",
+   "frag": "erine$"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "The World Eater",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Starforge",
+   "frag": "d eater$"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "The Wrath",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Chaos Orb",
+   "frag": "^the wra"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "The Wretched",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Belt",
+   "frag": "^the wre"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "Thirst for Knowledge",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gluttony",
+   "frag": "r knowledge$"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "Three Faces in the Dark",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Chaos Orb",
+   "frag": "e dark$"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "Three Voices",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Essence",
+   "frag": "^three v"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "Thunderous Skies",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Storm Cloud",
+   "frag": "kies$"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "Time-Lost Relic",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "League-Specific Item",
+   "frag": "-lost relic$"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "Toxic Tidings",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dendrobate, Twice Corrupted",
+   "frag": "dings$"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "Tranquillity",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voltaxic Rift",
+   "frag": "llity$"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "Treasure Hunter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaults of Atziri, Corrupted",
+   "frag": "re hunter$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "Treasures of the Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal Jewel, Two-Implicit, Corrupted",
+   "frag": "^treasures"
+  },
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "Triskaidekaphobia",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Map, <size:26>{Map Tier: 13, Delirium: 100%, Modifiers: 8, Corrupted}",
+   "frag": "^trisk"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "Turn the Other Cheek",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pacifism, Corrupted",
+   "frag": "heek$"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "Unchained",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Facebreaker, Twice Corrupted",
+   "frag": "^unchai"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "Underground Forest",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Grand Eldritch Ichor",
+   "frag": "d forest$"
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "Unrequited Love",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "19x Mirror Shard",
+   "frag": "^unreq"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "Vanity",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Corrupted",
+   "frag": "^vani"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "Vile Power",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doomfletch",
+   "frag": "^vile p"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "Vinia's Token",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Orb of Regret",
+   "frag": "^vini"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "Void of the Elements",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Overpowering Opal Ring, Item Level: 100, Elder Item",
+   "frag": "^void of "
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "Volatile Power",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vaal Gem, Quality: +20%, Corrupted",
+   "frag": "^volatile p"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "Wealth and Power",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 4 Enlighten, Corrupted",
+   "frag": "^wealth a"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "When Currents Blaze",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stormfire, Quality: +20%, Corrupted",
+   "frag": "^when cu"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "Who Asked",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Dictator's Weapon, Item Level: 83, Fractured",
+   "frag": "sked$"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "Winter's Embrace",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Circle of Fear, Three-Implicit, Synthesised",
+   "frag": "^winter's e"
+  }
+ ]
+}

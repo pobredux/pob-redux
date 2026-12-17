@@ -1,0 +1,667 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+--------
+Note: ~price 14 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+--------
+Note: ~price 30 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+--------
+Note: ~price 36 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 4/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+--------
+Note: ~price 42 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+--------
+Note: ~price 50 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Warp
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Buffs on you expire 30% slower
+Debuffs on you expire 30% faster
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+--------
+Note: ~price 53 divine
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 2/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 4/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of the Novamark
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+Nova Spells Cast at a Marked target instead of around you if possible
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 2/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Gemcraft
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
++1 to Level of all non-Exceptional Support Gems
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Bellows
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+100% increased Warcry Speed if you have not Warcried Recently
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 2/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 2/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Runegraft of Time
+--------
+Stack Size: 1/10
+Replaces one Mastery Passive Skill
+--------
+20% chance for Skills to not consume a Cooldown on use
+--------
+Right click this item then left click
+an allocated Passive Mastery Skill.
+Only one Runegraft of any given
+type can be in use at a time.

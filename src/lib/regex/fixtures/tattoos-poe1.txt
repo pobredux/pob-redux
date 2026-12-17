@@ -1,0 +1,367 @@
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 2/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 3/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 3/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Arohongui Scout
+--------
+Stack Size: 1/10
+Replaces one Small Dexterity Passive Skill
+--------
+10% chance to Avoid being Chilled
+10% chance to Avoid being Frozen
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Journey Tattoo of the Body
+--------
+Stack Size: 10/10
+Replaces one +30 to Strength (augmented) Notable Passive Skill
+--------
++25 to maximum Life per Allocated Journey Tattoo of the Body
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Journey Tattoo of the Body
+--------
+Stack Size: 1/10
+Replaces one +30 to Strength (augmented) Notable Passive Skill
+--------
++25 to maximum Life per Allocated Journey Tattoo of the Body
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 3/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Valako Shieldbearer
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
++1% Chance to Block Attack Damage
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 3/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+Shift click to unstack.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.
+=====
+Item Class: Stackable Currency
+Rarity: Currency
+Tattoo of the Kitava Rebel
+--------
+Stack Size: 1/10
+Replaces one Small Strength Passive Skill
+--------
+10% chance to Avoid Bleeding
+--------
+Right click this item then left click an allocated Passive Skill. Maximum 50 Tattoos.

@@ -1,0 +1,796 @@
+Item Class: Divination Cards
+Rarity: Divination Card
+Assassin's Favour
+--------
+Stack Size: 1/9
+--------
+<uniqueitem>{Dagger}
+--------
+By the time their eyes meet, 
+the dark deal has long since been made, 
+and his fate long since sealed.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Fortunate
+--------
+Stack Size: 1/12
+--------
+<currencyitem>{2x Divine Orb}
+--------
+The fortunate find 
+generosity in the divine.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Lion
+--------
+Stack Size: 4/5
+--------
+<uniqueitem>{Lioneye Item}
+--------
+The Eternals lauded his valour. The Karui relished his defeat. Yet the final thoughts of Marceus Lioneye were naught but lament for his pride.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Saint's Treasure
+--------
+Stack Size: 2/10
+--------
+<currencyitem>{2x Exalted Orb}
+--------
+Publicly, he lived a pious and chaste life of poverty. Privately, tithes and tributes made him and his lascivious company very comfortable indeed.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Eye of the Dragon
+--------
+Stack Size: 1/10
+--------
+<uniqueitem>{Jewel}
+<corrupted>{Corrupted}
+--------
+Some powers are far too great even for the
+gods of old.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Atziri's Arsenal
+--------
+Stack Size: 3/4
+--------
+<uniqueitem>{Weapon}
+<corrupted>{Corrupted}
+--------
+In the prison of all sins, will you grasp godhood or sorrow? Only hope lies under the shadows.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Last Supper
+--------
+Stack Size: 2/6
+--------
+<uniqueitem>{Bino's Kitchen Knife}
+--------
+"Bino's brief career as a chef at Axiom saved the executioner a lot of work."
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Lantador's Lost Love
+--------
+Stack Size: 2/7
+--------
+<rareitem>{Two-Stone Ring}
+--------
+They fought the storm together as one, 
+Until the longest of days was done. 
+Their love grew stronger
+with every breath, 
+Until it was broken apart in death.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Volatile Power
+--------
+Stack Size: 3/9
+--------
+<gemitem>{Vaal Gem}
+<default>{Quality:} <augmented>{+20%}
+<corrupted>{Corrupted}
+--------
+Unlimited power is apt to corrupt the minds of those who possess it.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Humility
+--------
+Stack Size: 4/9
+--------
+<uniqueitem>{Tabula Rasa}
+--------
+ 
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Metalsmith's Gift
+--------
+Stack Size: 2/6
+--------
+<whiteitem>{Prismatic Ring}
+--------
+A month's work, a year's wages, a foolish shortcut through a Rhoa's nest, and a grieving bride-to-be, who never received her betrothed's great gift.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Carrion Crow
+--------
+Stack Size: 2/4
+--------
+<magicitem>{Life Armour}
+--------
+From death, life. 
+From life, death. 
+The wheel turns, 
+and the corbies wheel overhead.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Cartographer's Delight
+--------
+Stack Size: 1/3
+--------
+Map
+<default>{Map Tier:} 5
+--------
+A map is similar
+to a pair of eyes,
+without one you stumble
+around, unable to find your way.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Sword King's Salute
+--------
+Stack Size: 1/7
+--------
+<uniqueitem>{Daresso's Salute}
+--------
+Many were slain by the sword king 
+Their blood decorating his ring 
+Those who retreated were slaughtered 
+Those who fought bravely were honoured
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Army of Blood
+--------
+Stack Size: 1/6
+--------
+<uniqueitem>{Bloodbond}
+--------
+I gave my mind without a fight, 
+The twelfth hour I lost control. 
+The day is gone but there is light, 
+eyes that glow like red-hot coal.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Sigil
+--------
+Stack Size: 1/3
+--------
+<magicitem>{Unassailable Amulet}
+--------
+Three men travel
+through the gate;
+they carry a protective ward.
+A faction conspires
+against their fate,
+but magic unravels the sword.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Summoner
+--------
+Stack Size: 1/6
+--------
+<gemitem>{Minion Gem}
+<default>{Quality:} <augmented>{+20%}
+--------
+To own a piece of the Nightmare, you must first belong to the Nightmare.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Metalsmith's Gift
+--------
+Stack Size: 6/6
+--------
+<whiteitem>{Prismatic Ring}
+--------
+A month's work, a year's wages, a foolish shortcut through a Rhoa's nest, and a grieving bride-to-be, who never received her betrothed's great gift.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Fortunate
+--------
+Stack Size: 1/12
+--------
+<currencyitem>{2x Divine Orb}
+--------
+The fortunate find 
+generosity in the divine.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The One With All
+--------
+Stack Size: 1/6
+--------
+<uniqueitem>{Le Heup of All}
+<corrupted>{Corrupted}
+--------
+Embrace death to honour the lost,
+no fear in life no matter the cost. 
+With one of all we are, 
+and all of one we trust, 
+throughout past, present and future... be just.
+--------
+Note: ~price 2 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Sword King's Salute
+--------
+Stack Size: 1/7
+--------
+<uniqueitem>{Daresso's Salute}
+--------
+Many were slain by the sword king 
+Their blood decorating his ring 
+Those who retreated were slaughtered 
+Those who fought bravely were honoured
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Metalsmith's Gift
+--------
+Stack Size: 2/6
+--------
+<whiteitem>{Prismatic Ring}
+--------
+A month's work, a year's wages, a foolish shortcut through a Rhoa's nest, and a grieving bride-to-be, who never received her betrothed's great gift.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Sigil
+--------
+Stack Size: 1/3
+--------
+<magicitem>{Unassailable Amulet}
+--------
+Three men travel
+through the gate;
+they carry a protective ward.
+A faction conspires
+against their fate,
+but magic unravels the sword.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Metalsmith's Gift
+--------
+Stack Size: 6/6
+--------
+<whiteitem>{Prismatic Ring}
+--------
+A month's work, a year's wages, a foolish shortcut through a Rhoa's nest, and a grieving bride-to-be, who never received her betrothed's great gift.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Carrion Crow
+--------
+Stack Size: 2/4
+--------
+<magicitem>{Life Armour}
+--------
+From death, life. 
+From life, death. 
+The wheel turns, 
+and the corbies wheel overhead.
+--------
+Shift click to unstack.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Fortunate
+--------
+Stack Size: 1/12
+--------
+<currencyitem>{2x Divine Orb}
+--------
+The fortunate find 
+generosity in the divine.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+Cartographer's Delight
+--------
+Stack Size: 1/3
+--------
+Map
+<default>{Map Tier:} 5
+--------
+A map is similar
+to a pair of eyes,
+without one you stumble
+around, unable to find your way.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Army of Blood
+--------
+Stack Size: 1/6
+--------
+<uniqueitem>{Bloodbond}
+--------
+I gave my mind without a fight, 
+The twelfth hour I lost control. 
+The day is gone but there is light, 
+eyes that glow like red-hot coal.
+--------
+Note: ~price 1 alch
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Summoner
+--------
+Stack Size: 1/6
+--------
+<gemitem>{Minion Gem}
+<default>{Quality:} <augmented>{+20%}
+--------
+To own a piece of the Nightmare, you must first belong to the Nightmare.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Metalsmith's Gift
+--------
+Stack Size: 1/6
+--------
+<whiteitem>{Prismatic Ring}
+--------
+A month's work, a year's wages, a foolish shortcut through a Rhoa's nest, and a grieving bride-to-be, who never received her betrothed's great gift.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 3/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Nurse
+--------
+Stack Size: 1/8
+--------
+<divination>{The Doctor}
+--------
+We tried to tell him to get his head checked.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 3/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 1/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 3/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+--------
+Shift click to unstack.
+--------
+Note: ~price 8 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 1/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+--------
+Note: ~b/o 15 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 1/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+--------
+Note: ~price 24 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Doctor
+--------
+Stack Size: 1/8
+--------
+<uniqueitem>{Headhunter}
+--------
+"They said I needed my head examined, but I'd rather just take yours." - Klopek the Cannibal
+--------
+Note: ~price 30 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Note: ~price 8 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Note: ~price 8 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Note: ~price 11 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Note: ~price 12 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 5/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Shift click to unstack.
+--------
+Note: ~price 13 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+The Immortal
+--------
+Stack Size: 1/10
+--------
+<divination>{House of Mirrors}
+--------
+"Greetings! Just because you think I'm greedy doesn't mean I'm not willing to share. You'll just have to kill me first."
+-Grandmaster Dy'Ness
+--------
+Note: ~b/o 15 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 3/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Shift click to unstack.
+--------
+Note: ~price 124 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 1/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Note: ~price 155 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 1/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Note: ~b/o 155 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 6/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Shift click to unstack.
+--------
+Note: ~price 240 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 9/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Shift click to unstack.
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 1/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 1/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Note: ~price 340 divine
+=====
+Item Class: Divination Cards
+Rarity: Divination Card
+House of Mirrors
+--------
+Stack Size: 1/9
+--------
+<currencyitem>{Mirror of Kalandra}
+--------
+What do you see in the mirror?
+--------
+Note: ~price 495 divine

@@ -7,6 +7,7 @@ import { compileChaos, emptyChaos, type ChaosData } from "../src/lib/regex/chaos
 import { compileUltimatum, emptyUltimatum, type UltimatumData, type UltimatumFamily } from "../src/lib/regex/ultimatum";
 import { compileHeist, emptyHeist, type HeistData } from "../src/lib/regex/heist";
 import { compileGems, emptyGems, type GemChoice, type GemKind, type GemsData } from "../src/lib/regex/gems";
+import type { PickData, PickItem } from "../src/lib/regex/picks";
 
 type Game = "poe1" | "poe2";
 type Row = Record<string, any>;
@@ -37,6 +38,16 @@ const TABLES: Record<Game, string[]> = {
     "GemTags",
     "ActiveSkills",
     "GrantedEffects",
+    "CurrencyItems",
+    "BestiaryCapturableMonsters",
+    "BestiaryGenus",
+    "BestiaryGroups",
+    "BestiaryFamilies",
+    "MonsterVarieties",
+    "ArchnemesisMods",
+    "PassiveSkillTattoos",
+    "PassiveSkillTattooTargetSets",
+    "PassiveSkillOverrides",
   ],
   poe2: [...COMMON_TABLES, "UltimatumTrialLength"],
 };
@@ -215,6 +226,18 @@ class StatText {
       }
     }
     return out;
+  }
+  lines(stats: [string, number][]): string[] {
+    const values = new Map<string, [number, number]>(stats.map(([id, v]) => [id, [v, v]]));
+    const out = new Set<string>();
+    const seen = new Set<Row>();
+    for (const id of values.keys())
+      for (const entry of this.byStat.get(id) ?? []) {
+        if (seen.has(entry)) continue;
+        seen.add(entry);
+        for (const l of this.render(entry, values)) out.add(l);
+      }
+    return [...out];
   }
   alternates(mod: Row): string[] {
     const primary = plain(String(mod.text ?? "")).split("\n").map((l) => l.trim()).filter(Boolean);
@@ -1265,8 +1288,220 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
   return { data, lines: gemLines };
 }
 
+type PickSpec = { items: (Omit<PickItem, "frag"> & { shows: string[] })[]; lines: string[]; facets: string[]; kinds: string[] };
+
+const stripMarkup = (s: string) => {
+  let out = s;
+  for (let prev = ""; prev !== out; ) [prev, out] = [out, out.replace(/<[^<>{}]+>\{([^{}]*)\}/g, "$1")];
+  return out;
+};
+
+function pickTables(dir: string) {
+  const table = (name: string) => rows(readJson(join(dir, "tables", `${name}.json`)));
+  const strings = new Map(table("ClientStrings").map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
+  const baseTypes = new Map(table("BaseItemTypes").map((b) => [String(b.Id), b]));
+  const currency = new Map(table("CurrencyItems").map((c) => [String(c.BaseItemTypesKey?.Id), c]));
+  const flavour = new Map(table("FlavourText").map((f) => [String(f.Id), String(f.Text ?? "")]));
+  const words = table("Words");
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const splitLines = (text: unknown) => plain(String(text ?? "")).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const classLine = (id: string) => `${cs("ItemDisplayStringClass")}: ${classes.get(id)}`;
+  const rarityLine = (id: string) => `${cs("ItemDisplayStringRarity")}: ${cs(id)}`;
+  const stackLines = (max: number) => [...new Set([1, 2, max].filter((n) => n <= max))].map((n) => `${cs("ItemDisplayStackSize")}: ${n}/${max}`);
+  const flavourOf = (base: Row | undefined) => splitLines(flavour.get(String(base?.FlavourTextKey?.Id)) ?? "");
+  const common = [cs("ItemDisplayStackDescription"), `${cs("ItemDisplayStringNote")}: ~price 5 chaos`, `${cs("ItemDisplayStringNote")}: ~b/o 1 divine`];
+  return { table, cs, classes, baseTypes, currency, flavourOf, wordsOf, splitLines, classLine, rarityLine, stackLines, common };
+}
+
+function cardSpec(dir: string): PickSpec {
+  const t = pickTables(dir);
+  const released = new Set(rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released").map((b) => String(b.id)));
+  const kindOf = (desc: string) => {
+    const tag = [...desc.matchAll(/<([a-z]+)>/gi)].map((m) => m[1].toLowerCase()).find((x) => !/^(size|default|corrupted|enchanted|normal|augmented|fractured)$/.test(x));
+    return ({ currencyitem: "currency", uniqueitem: "unique", gemitem: "gem", divination: "card", rareitem: "item", magicitem: "item", whiteitem: "item" } as Record<string, string>)[tag ?? ""] ?? "other";
+  };
+  const items: PickSpec["items"] = [];
+  const lines = [t.classLine("DivinationCard"), t.rarityLine("ItemDisplayStringDivinationCard"), ...t.common];
+  for (const b of t.baseTypes.values()) {
+    if (b.ItemClassesKey?.Id !== "DivinationCard" || !released.has(String(b.Id))) continue;
+    const name = String(b.Name ?? "").trim();
+    if (!/[a-z]/i.test(name) || name.startsWith("[") || items.some((x) => x.name === name)) continue;
+    const c = t.currency.get(String(b.Id));
+    const desc = String(c?.Description ?? "");
+    const raw = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const shown = raw.map((l) => stripMarkup(l).trim()).filter(Boolean);
+    const shows = [...raw, ...shown, ...t.flavourOf(b), ...t.stackLines(Number(c?.StackSize ?? 1))];
+    items.push({ id: String(b.Id).split("/").pop()!, name, kinds: [kindOf(desc)], facets: {}, note: shown.join(", "), shows });
+    lines.push(name, ...shows);
+  }
+  if (items.length < 400) throw new Error(`cards: only ${items.length}`);
+  return { items, lines, facets: [], kinds: ["currency", "unique", "gem", "item", "card", "other"] };
+}
+
+function beastSpec(dir: string): PickSpec {
+  const t = pickTables(dir);
+  const varieties = new Map(t.table("MonsterVarieties").map((m) => [String(m.Id), m]));
+  const genus = new Map(t.table("BestiaryGenus").map((g) => [String(g.Id), g]));
+  const groups = new Map(t.table("BestiaryGroups").map((g) => [String(g.Id), g]));
+  const families = new Map(t.table("BestiaryFamilies").map((f) => [String(f.Id), f]));
+  const label = (id: string, v: unknown) => `${t.cs(id)}: ${v}`;
+  const items: PickSpec["items"] = [];
+  for (const r of t.table("BestiaryCapturableMonsters")) {
+    const id = String(r.MonsterVarietiesKey?.Id ?? "");
+    const name = String(varieties.get(id)?.Name ?? "").trim();
+    if (!/[a-z]/i.test(name) || name.startsWith("[")) continue;
+    const ge = genus.get(String(r.BestiaryGenusKey?.Id));
+    const gr = groups.get(String(r.BestiaryGroupsKey?.Id ?? ge?.BestiaryGroupsKey?.Id));
+    const fa = families.get(String(gr?.BestiaryFamiliesKey?.Id));
+    const kinds = [/\/LeagueBestiary\//.test(id) ? "red" : "", /\/LeagueHarvest\//.test(id) ? "harvest" : ""].filter(Boolean);
+    const known = items.find((x) => x.name === name);
+    if (known) {
+      for (const k of kinds) if (!known.kinds.includes(k)) known.kinds.push(k);
+      continue;
+    }
+    const facets: Record<string, string> = {};
+    if (fa?.Name) facets.family = String(fa.Name);
+    if (gr?.Name) facets.group = String(gr.Name);
+    if (ge?.Name) facets.genus = String(ge.Name);
+    const shows = [ge && label("ItemDisplayMonsterGenus", ge.Name), gr && label("ItemDisplayMonsterGroup", gr.Name), fa && label("ItemDisplayMonsterFamily", fa.Name)].filter((l): l is string => !!l);
+    items.push({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kinds, facets, ...(ge?.Name ? { note: String(ge.Name) } : {}), shows });
+  }
+  if (items.length < 300) throw new Error(`beasts: only ${items.length}`);
+  const modNames = [
+    ...t.table("ArchnemesisMods").map((a) => String(a.Name ?? "")),
+    ...rows(readJson(join(dir, "mods.min.json"))).filter((m) => m.domain === "monster").map((m) => String(m.name ?? "")),
+  ].filter(Boolean);
+  const lines = [
+    t.classLine("StackableCurrency"),
+    ...["ItemDisplayStringNormal", "ItemDisplayStringMagic", "ItemDisplayStringRare", "ItemDisplayStringUnique"].map(t.rarityLine),
+    ...items.flatMap((x) => [x.name, ...x.shows]),
+    ...[...genus.values()].map((g) => label("ItemDisplayMonsterGenus", g.Name)),
+    ...[...groups.values()].map((g) => label("ItemDisplayMonsterGroup", g.Name)),
+    ...[...families.values()].map((f) => label("ItemDisplayMonsterFamily", f.Name)),
+    ...Array.from({ length: 100 }, (_, i) => `${t.cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+    ...modNames,
+    t.cs("ItemDescriptionItemisedCapturedMonster"),
+    ...t.common,
+  ];
+  return { items, lines, facets: ["family", "group", "genus"], kinds: ["red", "harvest"] };
+}
+
+function tattooSpec(dir: string, stats: StatText, runegrafts: boolean): PickSpec {
+  const t = pickTables(dir);
+  const overrides = t.table("PassiveSkillOverrides");
+  const targets = t.table("PassiveSkillTattooTargetSets");
+  const replaces = (set: Row | undefined) =>
+    !set ? [] : set.Qualifier
+      ? [`${set.Qualifier} (augmented)`, String(set.Qualifier)].map((q) => t.cs("TattooDisplayReplacesSpecific").replace("{0}", q).replace("{1}", String(set.Name)))
+      : [t.cs("TattooDisplayReplaces").replace("{0}", String(set.Name))];
+  const items: PickSpec["items"] = [];
+  const lines = [t.classLine("StackableCurrency"), t.rarityLine("ItemDisplayStringCurrency"), ...t.common];
+  for (const r of t.table("PassiveSkillTattoos")) {
+    const base = t.baseTypes.get(String(r.Tattoo?.Id));
+    const name = String(base?.Name ?? "").trim();
+    if (!/[a-z]/i.test(name) || name.startsWith("[") || /^runegraft/i.test(name) !== runegrafts || items.some((x) => x.name === name)) continue;
+    const o = overrides[r.Override?.RowIndex] ?? {};
+    const set = targets[r.Set?.RowIndex];
+    const ids: string[] = o.Stats?.Ids ?? [];
+    const statLines = stats.lines(ids.map((id, i) => [id, Number(o.StatValues?.[i] ?? 0)]));
+    const c = t.currency.get(String(r.Tattoo?.Id));
+    const shows = [...replaces(set), ...statLines, ...t.splitLines(c?.Directions), ...t.stackLines(Number(c?.StackSize ?? 1)), ...t.flavourOf(base)];
+    const facets: Record<string, string> = {};
+    if (!runegrafts) facets.group = name.match(/^Tattoo of the (\S+)/)?.[1] ?? name.split(" ")[0];
+    if (set?.Name) facets.target = String(set.Name);
+    items.push({ id: String(r.Tattoo?.Id).split("/").pop()!, name, kinds: [], facets, note: statLines.join(", "), shows });
+    lines.push(name, ...shows);
+  }
+  if (items.length < (runegrafts ? 20 : 80)) throw new Error(`${runegrafts ? "runegrafts" : "tattoos"}: only ${items.length}`);
+  const facets = ["group", "target"].filter((f) => new Set(items.map((x) => x.facets[f]).filter(Boolean)).size > 1);
+  for (const x of items) for (const f of Object.keys(x.facets)) if (!facets.includes(f)) delete x.facets[f];
+  return { items, lines, facets, kinds: [] };
+}
+
+class NameCorpus {
+  private glued: string;
+  private titled: string;
+  private spaced: string;
+  constructor(
+    item: [string[], string[]],
+    monster: [string[], string[], string[]],
+  ) {
+    const [mp, ms, mt] = monster;
+    this.glued = mp.flatMap((p) => ms.map((s) => p + s)).join("\n");
+    this.titled = ms.flatMap((s) => mt.map((x) => s + x)).join("\n");
+    this.spaced = item[0].flatMap((p) => item[1].map((s) => (s.startsWith(" ") ? p + s : `${p} ${s}`))).join("\n");
+  }
+  straddles(frag: string): string[] {
+    const re = new RegExp(frag, "im");
+    const line = new RegExp(frag, "i");
+    return [this.glued, this.titled, this.spaced].filter((p) => re.test(p)).flatMap((p) => p.split("\n").filter((l) => line.test(l)));
+  }
+}
+
+function pickBackground(dir: string): { lines: string[]; bases: string[] } {
+  const t = pickTables(dir);
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released").map((b) => String(b.name));
+  const lines = [
+    ...[...t.classes.keys()].map(t.classLine),
+    ...["ItemDisplayStringNormal", "ItemDisplayStringMagic", "ItemDisplayStringRare", "ItemDisplayStringUnique", "ItemDisplayStringCurrency", "ItemDisplayStringGem"].map(t.rarityLine),
+    ...t.wordsOf("UNIQUE_ITEM"),
+    ...Array.from({ length: 100 }, (_, i) => `${t.cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+    ...new Set(rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => t.splitLines(m.text))),
+    ...magicNames(dir),
+  ];
+  return { lines, bases };
+}
+
+function magicNames(dir: string): string[] {
+  const named = rows(readJson(join(dir, "mods.min.json"))).filter((m) => m.name && (m.generation_type === "prefix" || m.generation_type === "suffix"));
+  return [...new Set(named.map((m) => (m.generation_type === "prefix" ? `${String(m.name)} Base` : `Base ${String(m.name)}`)))];
+}
+
+function pickNames(dir: string): NameCorpus {
+  const t = pickTables(dir);
+  return new NameCorpus([t.wordsOf("ITEM_PREFIX"), t.wordsOf("ITEM_SUFFIX")], [t.wordsOf("MONSTER_PREFIX"), t.wordsOf("MONSTER_SUFFIX"), t.wordsOf("MONSTER_TITLE")]);
+}
+
+function solvePicks(spec: PickSpec, others: string[], names: NameCorpus): PickItem[] {
+  const world = [...new Set([...others, ...spec.lines])];
+  const out: PickItem[] = [];
+  for (const x of spec.items) {
+    const lower = x.name.toLowerCase();
+    const same = (l: string) => l.toLowerCase() === lower;
+    const clash = spec.items.filter((y) => y !== x && y.shows.some(same)).map((y) => y.name);
+    const shared = others.some(same) || names.straddles(`^${escapeRegex(lower)}$`).length > 0;
+    const foreign = world.filter((l) => !same(l));
+    const tmpl = template(x.name).replace(/#/g, "(0-0)");
+    const wrong = (expr: string) => {
+      const re = new RegExp(expr, "i");
+      return !re.test(x.name) ? x.name : (foreign.find((l) => re.test(l)) ?? names.straddles(expr).find((l) => !same(l)));
+    };
+    let frag = solveShortestFragment(tmpl, [x.name], foreign).fragment;
+    for (let i = 0; i < 6; i++) {
+      const hit = names.straddles(frag).filter((l) => !same(l));
+      if (!hit.length) break;
+      foreign.push(...hit);
+      frag = solveShortestFragment(tmpl, [x.name], foreign).fragment;
+    }
+    if (wrong(frag) !== undefined) {
+      const whole = `^${escapeRegex(lower)}$`;
+      if (wrong(whole) !== undefined) throw new Error(`no fragment for ${x.name}: ${frag} hits ${wrong(frag)}; ${whole} hits ${wrong(whole)}`);
+      frag = whole;
+    }
+    const { shows: _shows, ...item } = x;
+    out.push({ ...item, frag, ...(clash.length ? { also: clash } : {}), ...(shared ? { shared: true as const } : {}) });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
 function crossCheck(scopes: { page: string; frag: string; own: string[] }[]) {
-  for (const a of scopes) {
+  for (const a of scopes.filter((x) => x.frag)) {
     const re = new RegExp(a.frag, "i");
     for (const b of scopes) {
       if (b === a) continue;
@@ -1291,7 +1526,17 @@ for (const game of games) {
   const stats = vendor.stats.flat();
   console.log(`${game} ${version}: vendor ${stats.length} stats (${stats.filter((s) => s.min).length} with minimums), ${vendor.classes.length} classes`);
   if (game === "poe1") {
-    const lines = { heist: buildHeist(game, dir, null).lines, ultimatum: buildUltimatum(game, dir, null).lines, gems: buildGems(game, dir, null).lines };
+    const stats = new StatText(dir);
+    const specs = { cards: cardSpec(dir), beasts: beastSpec(dir), tattoos: tattooSpec(dir, stats, false), runegrafts: tattooSpec(dir, stats, true) };
+    const lines = {
+      heist: buildHeist(game, dir, null).lines,
+      ultimatum: buildUltimatum(game, dir, null).lines,
+      gems: buildGems(game, dir, null).lines,
+      cards: specs.cards.lines,
+      beasts: specs.beasts.lines,
+      tattoos: specs.tattoos.lines,
+      runegrafts: specs.runegrafts.lines,
+    };
     const others = (page: keyof typeof lines) => Object.entries(lines).flatMap(([k, v]) => (k === page ? [] : v));
     const built = buildHeist(game, dir, others("heist"));
     const heist = { version, ...built.data! };
@@ -1310,7 +1555,18 @@ for (const game of games) {
       { page: "heist", frag: heist.types.map((t) => t.frag).join("|"), own: built.lines },
       { page: "ultimatum", frag: ult.base, own: ultBuilt.lines },
       { page: "gems", frag: gemsData.scope, own: gemsBuilt.lines },
+      ...Object.entries(specs).map(([page, spec]) => ({ page, frag: "", own: spec.lines })),
     ]);
+    const background = pickBackground(dir);
+    const names = pickNames(dir);
+    for (const [page, spec] of Object.entries(specs) as [keyof typeof specs, PickSpec][]) {
+      const own = new Set(spec.items.map((x) => x.name.toLowerCase()));
+      const items = solvePicks(spec, [...others(page), ...background.lines, ...background.bases.filter((b) => !own.has(b.toLowerCase()))], names);
+      const picks: PickData = { version, scope: "", kinds: spec.kinds, facets: spec.facets, items };
+      writeFileSync(join(outDir, `${page}.json`), JSON.stringify(picks, null, 1) + "\n");
+      const longest = items.reduce((a, b) => (b.frag.length > a.frag.length ? b : a));
+      console.log(`${game} ${version}: ${page} ${items.length}, longest ${longest.name} ${longest.frag}, ${items.filter((x) => x.also).length} find other ${page}, ${items.filter((x) => x.shared).length} share a name`);
+    }
     const probe = compileUltimatum(ult, { ...emptyUltimatum(), avoid: [ult.families[0].tiers[0].id], rewards: ["currency"], sacrifices: [ult.sacrifices[0].id] }).query;
     writeFileSync(join(outDir, "ultimatum.json"), JSON.stringify(ult, null, 1) + "\n");
     const longest = Math.max(...[...ult.families.flatMap((f) => [f.frag, ...f.tiers.map((t) => t.frag)]), ...ult.sacrifices.map((x) => x.frag)].map((f) => f.length));

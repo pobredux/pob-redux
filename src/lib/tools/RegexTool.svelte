@@ -8,6 +8,7 @@
   import UltimatumRegex from "$lib/components/regex/UltimatumRegex.svelte";
   import HeistRegex from "$lib/components/regex/HeistRegex.svelte";
   import GemsRegex from "$lib/components/regex/GemsRegex.svelte";
+  import PickRegex from "$lib/components/regex/PickRegex.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { wheelX } from "$lib/wheel-x";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -29,6 +30,10 @@
     ultimatum: () => gameLocale.base("Inscribed Ultimatum"),
     heist: m.regex_page_heist,
     gems: m.regex_page_gems,
+    cards: () => gameLocale.itemClass("Divination Cards"),
+    beasts: m.regex_page_beasts,
+    tattoos: m.regex_page_tattoos,
+    runegrafts: m.regex_page_runegrafts,
   };
   const pages = $derived(GAME_PAGES[game.current].map((id) => ({ id, label: labels[id]() })));
   const pageLabel = $derived(labels[regexes.view]());
@@ -106,6 +111,10 @@
         <HeistRegex bind:picks={regexes.pages.heist} bind:editing={regexes.editing} label={pageLabel} />
       {:else if regexes.view === "gems"}
         <GemsRegex bind:picks={regexes.pages.gems} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "cards" || regexes.view === "beasts" || regexes.view === "tattoos" || regexes.view === "runegrafts"}
+        {#key regexes.view}
+          <PickRegex page={regexes.view} bind:picks={regexes.pages[regexes.view]} bind:editing={regexes.editing} label={pageLabel} />
+        {/key}
       {:else}
         <ItemRegexBuilder bind:draft={regexes.draft} bind:editing={regexes.editing} />
       {/if}
