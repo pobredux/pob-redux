@@ -1,13 +1,12 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "companion_name": "Telefon bağlantısı",
-  "companion_description": "Açık build'i aynı ağdaki bir telefonda gösterin. Telefon build'i görüntüleyebilir ancak değiştiremez.",
+  "companion_description": "Açık build'i aynı ağdaki bir telefonda gösterin. Telefon yalnızca ana yeteneği, yardımcıyı ve düşmanı değiştirebilir.",
   "companion_view": "Telefon",
-  "companion_intro": "Açık build'i görmek için aynı Wi-Fi ağına bağlı bir telefonla kodu tarayın. Telefon build'i değiştiremez veya dosyalarınıza erişemez.",
+  "companion_intro": "Açık build'i görmek için aynı Wi-Fi ağına bağlı bir telefonla kodu tarayın. Telefon ana yeteneği, yardımcıyı ve düşmanı değiştirebilir. Bunun dışında hiçbir şeyi değiştiremez veya dosyalarınıza erişemez.",
   "companion_start": "Başlat",
   "companion_stop": "Durdur",
   "companion_address": "Adres",
-  "companion_phones": "Bağlı telefon sayısı: {count}",
   "companion_show_code": "Kodu göster",
   "companion_hide_code": "Kodu gizle",
   "companion_code_alt": "Telefonun bağlanacağı adresin QR kodu",
@@ -20,5 +19,9 @@
   "companion_last_used": "Son kullanım: {date}",
   "companion_forget": "Unut",
   "companion_forget_all": "Tümünü unut",
-  "companion_stops": "Durdur düğmesine bastığınızda, eklentiyi kapattığınızda, uygulamayı kapattığınızda veya 30 dakika kullanılmadığında telefon bağlantısı durur."
+  "companion_stops": "Durdur düğmesine bastığınızda, eklentiyi kapattığınızda, uygulamayı kapattığınızda veya 30 dakika kullanılmadığında telefon bağlantısı durur.",
+  "companion_running": "Çalışıyor",
+  "companion_connected": "Bağlı telefonlar",
+  "companion_copy": "Adresi kopyala",
+  "companion_copied": "Kopyalandı"
 }
