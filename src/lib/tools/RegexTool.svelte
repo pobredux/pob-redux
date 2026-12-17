@@ -2,6 +2,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import ItemRegexBuilder from "$lib/components/ItemRegexBuilder.svelte";
   import MapsRegex from "$lib/components/regex/MapsRegex.svelte";
+  import VendorRegex from "$lib/components/regex/VendorRegex.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { wheelX } from "$lib/wheel-x";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -16,6 +17,7 @@
   const pages = $derived<{ id: RegexPage; label: string }[]>([
     { id: "items", label: m.regex_page_items() },
     { id: "maps", label: gameLocale.itemClass(game.current === "poe1" ? "Maps" : "Waystones") },
+    { id: "vendor", label: m.regex_page_vendor() },
   ]);
   const pageLabel = $derived(pages.find((p) => p.id === regexes.page)?.label ?? "");
   const saved = $derived(regexes.list.filter((e) => e.page === regexes.page));
@@ -78,6 +80,8 @@
     {#key regexes.session}
       {#if regexes.page === "maps"}
         <MapsRegex bind:picks={regexes.maps} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.page === "vendor"}
+        <VendorRegex bind:picks={regexes.vendor} bind:editing={regexes.editing} label={pageLabel} />
       {:else}
         <ItemRegexBuilder bind:draft={regexes.draft} bind:editing={regexes.editing} />
       {/if}

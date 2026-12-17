@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { escapeRegex, solveShortestFragment } from "../src/lib/regex/fragment";
+import { compileVendor, emptyVendor, linkPick, type VendorData } from "../src/lib/regex/vendor";
 
 type Game = "poe1" | "poe2";
 type Row = Record<string, any>;
@@ -104,10 +105,11 @@ class Corpus {
     const re = new RegExp(fragment, "i");
     return this.pairs.filter((l) => re.test(l));
   }
-  solve(target: string, others: string[]): { fragment: string; collisions: number } {
+  solve(target: string, others: string[], isOwn?: (line: string) => boolean): { fragment: string; collisions: number } {
     const own = samples(target);
     const same = template(target).toLowerCase();
-    const foreign = [...others.flatMap(samples), ...this.lines].filter((l) => template(l).toLowerCase() !== same);
+    const mine = isOwn ?? ((l: string) => template(l).toLowerCase() === same);
+    const foreign = [...others.flatMap(samples), ...this.lines].filter((l) => !mine(l));
     let solved = solveShortestFragment(template(target).replace(/#/g, "(0-0)"), own, foreign);
     for (let i = 0; i < 4; i++) {
       const hit = this.straddles(solved.fragment);
@@ -307,6 +309,232 @@ function buildMaps(game: Game, dir: string) {
   return { mods, props, ...(counts.length ? { counts } : {}), fixed, className: P.className };
 }
 
+const VENDOR_STATS: Record<Game, [string, string][][]> = {
+  poe1: [
+    [["life", "+# to maximum Life"], ["mana", "+# to maximum Mana"], ["es", "+# to maximum Energy Shield"]],
+    [["fireRes", "+#% to Fire Resistance"], ["coldRes", "+#% to Cold Resistance"], ["lightningRes", "+#% to Lightning Resistance"], ["chaosRes", "+#% to Chaos Resistance"], ["allRes", "+#% to all Elemental Resistances"]],
+    [["str", "+# to Strength"], ["dex", "+# to Dexterity"], ["int", "+# to Intelligence"], ["allAttr", "+# to all Attributes"]],
+    [["moveSpeed", "#% increased Movement Speed"], ["attackSpeed", "#% increased Attack Speed"], ["castSpeed", "#% increased Cast Speed"], ["rarity", "+#% to Item Rarity"]],
+    [["physDamage", "#% increased Physical Damage"], ["addsPhys", "Adds # to # Physical Damage"], ["addsFire", "Adds # to # Fire Damage"], ["addsCold", "Adds # to # Cold Damage"], ["addsLightning", "Adds # to # Lightning Damage"], ["addsChaos", "Adds # to # Chaos Damage"]],
+    [["spellDamage", "#% increased Spell Damage"], ["spellFire", "Adds # to # Fire Damage to Spells"], ["spellCold", "Adds # to # Cold Damage to Spells"], ["spellLightning", "Adds # to # Lightning Damage to Spells"]],
+    [["crit", "#% increased Critical Strike Chance"], ["critGlobal", "#% increased Global Critical Strike Chance"], ["critMulti", "+#% to Global Critical Strike Multiplier"]],
+    [["dot", "+#% to Damage over Time Multiplier"], ["fireDot", "+#% to Fire Damage over Time Multiplier"], ["coldDot", "+#% to Cold Damage over Time Multiplier"], ["chaosDot", "+#% to Chaos Damage over Time Multiplier"], ["physDot", "+#% to Physical Damage over Time Multiplier"]],
+    [["gems", "+# to Level of Socketed Gems"], ["fireGems", "+# to Level of Socketed Fire Gems"], ["coldGems", "+# to Level of Socketed Cold Gems"], ["lightningGems", "+# to Level of Socketed Lightning Gems"], ["chaosGems", "+# to Level of Socketed Chaos Gems"], ["bowGems", "+# to Level of Socketed Bow Gems"], ["meleeGems", "+# to Level of Socketed Melee Gems"]],
+    [["spellLevels", "+# to Level of all Spell Skill Gems"], ["fireSpells", "+# to Level of all Fire Spell Skill Gems"], ["coldSpells", "+# to Level of all Cold Spell Skill Gems"], ["lightningSpells", "+# to Level of all Lightning Spell Skill Gems"], ["chaosSpells", "+# to Level of all Chaos Spell Skill Gems"], ["physSpells", "+# to Level of all Physical Spell Skill Gems"], ["minionLevels", "+# to Level of all Minion Skill Gems"]],
+  ],
+  poe2: [
+    [["life", "+# to maximum Life"], ["mana", "+# to maximum Mana"], ["es", "+# to maximum Energy Shield"], ["spirit", "+# to Spirit"]],
+    [["fireRes", "+#% to Fire Resistance"], ["coldRes", "+#% to Cold Resistance"], ["lightningRes", "+#% to Lightning Resistance"], ["chaosRes", "+#% to Chaos Resistance"], ["allRes", "+#% to all Elemental Resistances"]],
+    [["str", "+# to Strength"], ["dex", "+# to Dexterity"], ["int", "+# to Intelligence"], ["allAttr", "+# to all Attributes"]],
+    [["moveSpeed", "#% increased Movement Speed"], ["attackSpeed", "#% increased Attack Speed"], ["castSpeed", "#% increased Cast Speed"], ["rarity", "#% increased Rarity of Items found"]],
+    [["physDamage", "#% increased Physical Damage"], ["addsPhys", "Adds # to # Physical Damage"], ["addsFire", "Adds # to # Fire Damage"], ["addsCold", "Adds # to # Cold Damage"], ["addsLightning", "Adds # to # Lightning Damage"]],
+    [["spellDamage", "#% increased Spell Damage"], ["extraFire", "Gain #% of Damage as Extra Fire Damage"], ["extraCold", "Gain #% of Damage as Extra Cold Damage"], ["extraLightning", "Gain #% of Damage as Extra Lightning Damage"]],
+    [["crit", "#% increased Critical Hit Chance"], ["critBonus", "#% increased Critical Damage Bonus"]],
+    [["spellLevels", "+# to Level of all Spell Skills"], ["fireSpells", "+# to Level of all Fire Spell Skills"], ["coldSpells", "+# to Level of all Cold Spell Skills"], ["lightningSpells", "+# to Level of all Lightning Spell Skills"], ["chaosSpells", "+# to Level of all Chaos Spell Skills"], ["physSpells", "+# to Level of all Physical Spell Skills"]],
+    [["minionLevels", "+# to Level of all Minion Skills"], ["meleeLevels", "+# to Level of all Melee Skills"], ["projectileLevels", "+# to Level of all Projectile Skills"]],
+  ],
+};
+
+const INFLUENCE_TAG = /_(shaper|elder|crusader|eyrie|basilisk|adjudicator)$/;
+const sellable = (m: Row) =>
+  (m.domain === "item" || m.domain === "flask") &&
+  (m.generation_type === "prefix" || m.generation_type === "suffix") &&
+  (m.spawn_weights ?? []).some((w: Row) => w.weight > 0 && !INFLUENCE_TAG.test(String(w.tag)));
+const NOT_FOR_SALE = new Set(["FishingRod", "HiddenItem"]);
+
+function pieces(s: string, min = 2, max = 6): string[] {
+  const out = new Set<string>();
+  for (let len = min; len <= max; len++) for (let i = 0; i + len <= s.length; i++) out.add(s.slice(i, i + len));
+  return [...out];
+}
+
+const UNSIGNED = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/g;
+const signedTemplate = (line: string) => line.replace(UNSIGNED, "#").toLowerCase();
+
+// Patterns hug the number at #index: the left part stops a minimum from matching the tail of a longer number.
+function anchored(text: string, index: number, own: string[], foreign: string[], free: boolean): string | undefined {
+  const parts = text.toLowerCase().split("#");
+  const pre = parts[index];
+  const post = parts[index + 1];
+  const last = index + 1 === parts.length - 1;
+  const lefts = [...[...pre].map((_, k) => escapeRegex(pre.slice(pre.length - 1 - k))), ...(index === 0 ? [`^${escapeRegex(pre)}`] : [])];
+  if (free) lefts.unshift("");
+  const lower = foreign.map((l) => l.toLowerCase()).filter((l) => /\d/.test(l));
+  const first = (rights: string[], under = Infinity) => {
+    const exprs = [...new Set(lefts.flatMap((l) => rights.map((r) => (l ? `${l}\\d+${r}` : `\\d${r}`))))].filter((e) => e.length < under);
+    exprs.sort((a, b) => a.length - b.length);
+    return exprs.find((expr) => {
+      const re = new RegExp(expr, "i");
+      return own.every((o) => re.test(o)) && !lower.some((f) => re.test(f));
+    });
+  };
+  const single: string[] = [];
+  const double: string[] = [];
+  for (let k = 1; k <= post.length; k++) {
+    const head = escapeRegex(post.slice(0, k));
+    single.push(k === post.length && last ? `${head}$` : head);
+    if (k > 6) continue;
+    const tail = post.slice(k);
+    for (const p of pieces(tail, 2, 8)) {
+      single.push(`${head}.*${escapeRegex(p)}`);
+      if (last && tail.endsWith(p)) single.push(`${head}.*${escapeRegex(p)}$`);
+    }
+    if (!last) continue;
+    for (let n = 2; n <= 4; n++) {
+      const end = tail.slice(tail.length - n);
+      for (const p of pieces(tail.slice(0, tail.length - n), 2, 4)) double.push(`${head}.*${escapeRegex(p)}.*${escapeRegex(end)}$`);
+    }
+  }
+  const best = first(single);
+  return best && best.length <= 14 ? best : (first(double, best?.length ?? Infinity) ?? best);
+}
+
+function labelFrag(label: string, tail: RegExp, foreign: string[]): string {
+  const lower = label.toLowerCase();
+  for (let n = 2; n <= lower.length; n++) {
+    const s = lower.slice(lower.length - n);
+    if (/^[\s:]/.test(s)) continue;
+    const frag = escapeRegex(s).replace(/ /g, ".");
+    const re = new RegExp(frag + tail.source, "i");
+    if (!foreign.some((l) => re.test(l))) return frag;
+  }
+  return escapeRegex(lower).replace(/ /g, ".");
+}
+
+function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
+  const strings = new Map(rows(readJson(join(dir, "tables", "ClientStrings.json"))).map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const s = strings.get(id);
+    if (!s) throw new Error(`ClientStrings ${id} missing`);
+    return s;
+  };
+  const csMaybe = (id: string) => strings.get(id);
+  const words = rows(readJson(join(dir, "tables", "Words.json")));
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classRows = rows(readJson(join(dir, "tables", "ItemClasses.json")));
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.domain === "item" || b.domain === "flask");
+  const mods = rows(readJson(join(dir, "mods.min.json"))).filter(sellable);
+
+  const modLines = new Set<string>();
+  for (const m of mods) for (const l of plain(String(m.text ?? "")).split("\n")) if (l.trim()) modLines.add(l.trim());
+  for (const b of bases) for (const t of b.implicit_text ?? []) for (const l of plain(String(t)).split("\n")) if (l.trim()) modLines.add(l.trim());
+  const affixNames = [...new Set(mods.map((m) => String(m.name ?? "")).filter(Boolean))];
+
+  const classLabel = cs("ItemDisplayStringClass");
+  const classLine = (name: string) => `${classLabel}: ${name}`;
+  const sale = new Set(bases.filter((b) => b.release_state === "released" && !NOT_FOR_SALE.has(b.item_class)).map((b) => b.item_class as string));
+  const forSale = classRows.filter((c) => sale.has(c.Id));
+  const rarityLabel = cs("ItemDisplayStringRarity");
+  const rarities = { normal: cs("ItemDisplayStringNormal"), magic: cs("ItemDisplayStringMagic"), rare: cs("ItemDisplayStringRare"), unique: cs("ItemDisplayStringUnique") };
+  const rarityLines = Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, `${rarityLabel}: ${v}`])) as Record<keyof typeof rarities, string>;
+  const props = ["ItemDisplayWeaponPhysicalDamage", "ItemDisplayWeaponElementalDamage", "ItemDisplayWeaponChaosDamage", "ItemDisplayWeaponFireDamage", "ItemDisplayWeaponColdDamage", "ItemDisplayWeaponLightningDamage", "ItemDisplayWeaponCriticalStrikeChance", "ItemDisplayWeaponAttacksPerSecond", "ItemDisplayWeaponRange", "ItemDisplayShieldBlockChance", "ItemDisplayArmourArmour", "ItemDisplayArmourEvasionRating", "ItemDisplayArmourEnergyShield", "ItemDisplayArmourWard", "ItemDisplayBeltCharmSlots", "ItemDisplaySpiritValue", "ItemDisplayStackSize"]
+    .map(csMaybe)
+    .filter((s): s is string => !!s);
+  const levelWord = cs("Level");
+  const requires = cs("ItemRequirementsLabel");
+  const socketLabel = cs("ItemDisplayStringSockets");
+  const itemLevelLabel = cs("ItemDisplayStringItemLevel");
+  const qualityLabel = cs("Quality");
+  const socketSample = game === "poe1" ? `${socketLabel}: R-G-B W` : `${socketLabel}: S S`;
+  const granted = csMaybe("ItemDisplayGrantedSkill")?.replace(/<\w+>\{\{(.*)\}\}/, "$1").replace("{1}", "18").replace("{0}", "Skill");
+  const background = [
+    ...classRows.map((c) => classLine(String(c.Name))),
+    ...Object.values(rarityLines),
+    ...props.flatMap((p) => [`${p}: 25`, `${p}: 12-24`, `${p}: 5.00%`]),
+    `${qualityLabel}: +20%`,
+    ...["StrengthShort", "DexterityShort", "IntelligenceShort"].map(cs).flatMap((attr) => [`${requires}${levelWord} 12, 30 ${attr}`, `${attr}: 30`]),
+    `${cs("ItemPopupRequirements")}:`,
+    `${levelWord}: 12`,
+    socketSample,
+    `${itemLevelLabel}: 68`,
+    `${cs("ItemDisplayStringNote")}: ~price 5 chaos`,
+    cs("ItemPopupCorrupted"),
+    cs("ItemPopupMirrored"),
+    cs("ItemPopupUnidentified"),
+    ...(granted ? [granted] : []),
+    ...bases.map((b) => String(b.name)),
+    ...affixNames,
+    ...wordsOf("ITEM_PREFIX"),
+    ...wordsOf("ITEM_SUFFIX"),
+  ];
+  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const allLines = [...modLines, ...corpus.lines];
+  const stats = VENDOR_STATS[game].map((group) =>
+    group.map(([id, text]) => {
+      const k = text.toLowerCase();
+      const loose = template(text.replace(/#/g, "0")).toLowerCase();
+      const isOwn = (l: string) => signedTemplate(l) === k && !/\(-/.test(l);
+      const isForeign = (l: string) => template(l).toLowerCase() !== loose;
+      const own = [...modLines].filter(isOwn);
+      if (!own.length) throw new Error(`${game} vendor stat ${id}: no mod has "${text}"`);
+      const ownSamples = own.flatMap(samples);
+      const foreignMods = [...modLines].filter(isForeign);
+      const foreign = [...foreignMods.flatMap(samples), ...corpus.lines];
+      const valid = (expr: string) => {
+        const re = new RegExp(expr, "i");
+        return ownSamples.every((o) => re.test(o)) && !foreign.some((f) => re.test(f));
+      };
+      const numbers = text.split("#").length - 1;
+      const solved = corpus.solve(own[0], foreignMods, (l) => !isForeign(l)).fragment;
+      const options = [valid(solved) ? solved : null, ...Array.from({ length: numbers }, (_, i) => anchored(text, i, ownSamples, foreign, true) ?? null)];
+      const frag = options.filter((o): o is string => !!o).sort((a, b) => a.length - b.length)[0];
+      if (!frag) throw new Error(`${game} vendor stat ${id}: no fragment`);
+      const whole = numbers === 1 && !ownSamples.some((l) => /\d\.\d/.test(l));
+      const bound = whole ? anchored(text, 0, ownSamples, foreign, false) : undefined;
+      const at = bound?.indexOf("\\d+") ?? -1;
+      return { id, text, frag, ...(bound && at >= 0 ? { min: [bound.slice(0, at), bound.slice(at + 3)] as [string, string] } : {}) };
+    }),
+  );
+
+  const classForeign = allLines.filter((l) => !l.startsWith(`${classLabel}: `));
+  const label = labelFrag(`${classLabel}:`, /.[a-z]/, classForeign);
+  const head = `${label}.`;
+  const classLines = classRows.map((c) => classLine(String(c.Name)).toLowerCase());
+  const classes = forSale.map((c) => {
+    const own = classLine(String(c.Name)).toLowerCase();
+    const name = String(c.Name).toLowerCase();
+    const options = [...[...name].map((_, n) => escapeRegex(name.slice(0, n + 1)).replace(/ /g, ".")), ...pieces(name, 2, 8).map((p) => `.*${escapeRegex(p).replace(/ /g, ".")}`)];
+    options.sort((a, b) => a.length - b.length);
+    const frag = options.find((o) => {
+      const re = new RegExp(head + o, "i");
+      return re.test(own) && !classLines.some((l) => l !== own && re.test(l)) && !classForeign.some((l) => re.test(l));
+    });
+    if (!frag) throw new Error(`${game} vendor class ${c.Id}: no fragment`);
+    return { id: String(c.Id), name: String(c.Name), frag };
+  });
+
+  const fixed = Object.fromEntries(
+    (["normal", "magic", "rare"] as const).map((r) => {
+      const line = rarityLines[r];
+      return [r, corpus.solve(line, [...modLines, ...background.filter((l) => l !== line)]).fragment];
+    }),
+  ) as VendorData["fixed"];
+
+  const labels: VendorData["labels"] = {
+    className: head,
+    sockets: `${labelFrag(`${socketLabel}:`, /\s\S/, allLines.filter((l) => l !== socketSample))}`,
+    quality: `${labelFrag(`${qualityLabel}:`, /.\+/, allLines.filter((l) => !l.startsWith(`${qualityLabel}:`)))}.\\+`,
+  };
+  if (game === "poe2") {
+    labels.itemLevel = `${labelFrag(`${itemLevelLabel}:`, /.\d+$/, allLines.filter((l) => !l.startsWith(`${itemLevelLabel}:`)))}.`;
+    labels.reqLevel = `${labelFrag(`${requires}${levelWord}`, /.\d+\b/, allLines.filter((l) => !l.startsWith(requires)))}.`;
+  }
+
+  const data: VendorData = { version: "", links: game === "poe1", stats, classes, labels, fixed };
+  const probes = game === "poe1"
+    ? [linkPick(2), linkPick(6), linkPick(3, 1, 1, 1), linkPick(4, 2, 0, 1), linkPick(3, 0, 0, 3)].map((p) => ({ ...emptyVendor(), links: [p] }))
+    : [{ ...emptyVendor(), sockets: 1 }, { ...emptyVendor(), sockets: 2 }];
+  probes.push({ ...emptyVendor(), sockets: game === "poe1" ? 6 : 3 }, { ...emptyVendor(), quality: 10 });
+  if (game === "poe2") probes.push({ ...emptyVendor(), itemLevel: [70, null] }, { ...emptyVendor(), reqLevel: [10, 40] });
+  for (const p of probes) {
+    const body = compileVendor(data, p).query.replace(/^"|"$/g, "");
+    const re = new RegExp(body, "i");
+    const hit = allLines.find((l) => re.test(l) && l !== socketSample && !l.startsWith(`${qualityLabel}:`) && !l.startsWith(`${itemLevelLabel}:`) && !l.startsWith(requires));
+    if (hit) throw new Error(`${game} vendor ${body} also hits "${hit}"`);
+  }
+  return { links: data.links, stats, classes, labels, fixed };
+}
+
 for (const game of games) {
   const dir = exportGame(game);
   const version = dir.split(/[\\/]/).pop()!.replace(/-stripped$/, "");
@@ -317,4 +545,8 @@ for (const game of games) {
   writeFileSync(join(outDir, `${page}.json`), JSON.stringify(out, null, 1) + "\n");
   const clashes = out.mods.filter((m) => m.clash).length;
   console.log(`${game} ${version}: ${page} ${out.mods.length} mods, ${clashes} without a unique fragment`);
+  const vendor = { version, ...buildVendor(game, dir) };
+  writeFileSync(join(outDir, "vendor.json"), JSON.stringify(vendor, null, 1) + "\n");
+  const stats = vendor.stats.flat();
+  console.log(`${game} ${version}: vendor ${stats.length} stats (${stats.filter((s) => s.min).length} with minimums), ${vendor.classes.length} classes`);
 }

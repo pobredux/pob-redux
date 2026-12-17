@@ -1947,6 +1947,11 @@
   "regex_maps_yes": "是",
   "regex_maps_no": "否",
   "regex_maps_also": "也會匹配：{mods}",
+  "regex_page_vendor": "商人",
+  "regex_vendor_links": "連線",
+  "regex_vendor_add": "新增",
+  "regex_vendor_add_title": "尋找帶有此大小且至少含有這些顏色的連線組的物品",
+  "regex_vendor_req_level": "需求等級",
 
   "builds_mine": "我的構築",
   "builds_community": "社群",

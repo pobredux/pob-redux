@@ -1,4 +1,4 @@
-import { anyOf, atLeast, between, joinTerms, term } from "./search";
+import { anyOf, atLeast, between, joinTerms, RARITIES, rarityTerm, span, term, type Rarity } from "./search";
 
 export type MapsMod = { id: string; affix: "prefix" | "suffix"; text: string[]; frag: string; clash?: true; shares?: string[]; tags: string[] };
 export type MapsProp = { id: string; label: string; frag: string };
@@ -6,8 +6,8 @@ export type MapsFixed = Record<"corrupted" | "unidentified" | "normal" | "magic"
 export type MapsData = { version: string; className: string; mods: MapsMod[]; props: MapsProp[]; counts?: MapsProp[]; fixed: MapsFixed };
 
 export type Tri = "any" | "yes" | "no";
-export type MapRarity = "normal" | "magic" | "rare";
-export const MAP_RARITIES: MapRarity[] = ["normal", "magic", "rare"];
+export type MapRarity = Rarity;
+export const MAP_RARITIES = RARITIES;
 
 export interface MapsState {
   avoid: string[];
@@ -52,13 +52,6 @@ export function parseMaps(raw: unknown): MapsState {
   return s;
 }
 
-const range = (lo: number | null, hi: number | null, floor: number, ceil: number): [number, number] | null => {
-  const a = lo ?? floor;
-  const b = hi ?? ceil;
-  if ((lo === null && hi === null) || (a <= floor && b >= ceil) || a > b) return null;
-  return [Math.max(floor, a), Math.min(ceil, b)];
-};
-
 export const MAX_TIER = 16;
 
 export function compileMaps(data: MapsData, s: MapsState): { query: string; terms: string[] } {
@@ -75,18 +68,13 @@ export function compileMaps(data: MapsData, s: MapsState): { query: string; term
   else terms.push(term(anyOf(mins)));
 
   for (const c of data.counts ?? []) {
-    const r = range(...(s.counts[c.id] ?? [null, null]), 0, 9);
+    const r = span(...(s.counts[c.id] ?? [null, null]), 0, 9);
     if (r) terms.push(term(`${c.frag}${between(...r)}$`));
   }
 
-  const rarity = MAP_RARITIES.filter((r) => s.rarity.includes(r));
-  if (rarity.length && rarity.length < MAP_RARITIES.length) {
-    const keep = term(anyOf(rarity.map((r) => data.fixed[r])));
-    const drop = term(anyOf(MAP_RARITIES.filter((r) => !rarity.includes(r)).map((r) => data.fixed[r])), true);
-    terms.push(drop.length < keep.length ? drop : keep);
-  }
+  terms.push(rarityTerm(data.fixed, s.rarity));
 
-  const tier = range(s.tier[0], s.tier[1], 1, MAX_TIER);
+  const tier = span(s.tier[0], s.tier[1], 1, MAX_TIER);
   if (tier) terms.push(`r.${between(...tier)}\\)`);
 
   if (s.corrupted !== "any") terms.push(term(data.fixed.corrupted, s.corrupted === "no"));

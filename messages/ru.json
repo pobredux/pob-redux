@@ -2559,6 +2559,11 @@
   "regex_maps_yes": "Да",
   "regex_maps_no": "Нет",
   "regex_maps_also": "Также совпадает с: {mods}",
+  "regex_page_vendor": "Торговец",
+  "regex_vendor_links": "Связи",
+  "regex_vendor_add": "Добавить",
+  "regex_vendor_add_title": "Находит предметы со связанной группой такого размера, в которой есть как минимум эти цвета",
+  "regex_vendor_req_level": "Требуемый уровень",
 
   "builds_mine": "Мои сборки",
   "builds_community": "Сообщество",

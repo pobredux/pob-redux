@@ -2551,6 +2551,11 @@
   "regex_maps_yes": "Yes",
   "regex_maps_no": "No",
   "regex_maps_also": "Also matches: {mods}",
+  "regex_page_vendor": "Vendor",
+  "regex_vendor_links": "Links",
+  "regex_vendor_add": "Add",
+  "regex_vendor_add_title": "Find items with a linked group of this size that holds at least these colours",
+  "regex_vendor_req_level": "Required level",
 
   "builds_mine": "My builds",
   "builds_community": "Community",

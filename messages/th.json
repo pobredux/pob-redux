@@ -2108,6 +2108,11 @@
   "regex_maps_yes": "ใช่",
   "regex_maps_no": "ไม่",
   "regex_maps_also": "ตรงกับสิ่งนี้ด้วย: {mods}",
+  "regex_page_vendor": "พ่อค้า",
+  "regex_vendor_links": "ช่องเชื่อม",
+  "regex_vendor_add": "เพิ่ม",
+  "regex_vendor_add_title": "ค้นหาไอเทมที่มีกลุ่มช่องเชื่อมขนาดนี้ซึ่งมีสีเหล่านี้อย่างน้อย",
+  "regex_vendor_req_level": "เลเวลที่ต้องการ",
 
   "builds_mine": "บิลด์ของฉัน",
   "builds_community": "ชุมชน",

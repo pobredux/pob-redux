@@ -1,0 +1,1333 @@
+Item Class: Boots
+Rarity: Magic
+Runner's Rawhide Boots of Thick Skin
+--------
+Evasion Rating: 18
+--------
+Sockets: W-W-W 
+--------
+Item Level: 4
+--------
+10% increased Movement Speed
+12% increased Stun and Block Recovery
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Rawhide Boots of Plunder
+--------
+Evasion Rating: 16
+--------
+Requirements:
+Level: 2
+--------
+Sockets: W-W 
+--------
+Item Level: 10
+--------
++6% to Item Rarity
+10% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Rawhide Boots of the Whelpling
+--------
+Evasion Rating: 15
+--------
+Sockets: W W 
+--------
+Item Level: 8
+--------
++10% to Fire Resistance
+10% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Rawhide Boots of the Inuit
+--------
+Evasion Rating: 16
+--------
+Sockets: W 
+--------
+Item Level: 5
+--------
++8% to Cold Resistance
+10% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Gazelle's Hydrascale Boots of the Volcano
+--------
+Armour: 113
+Evasion Rating: 113
+--------
+Requirements:
+Level: 59
+Str: 56
+Dex: 56
+--------
+Sockets: W-W-G-W 
+--------
+Item Level: 63
+--------
++41% to Fire Resistance
+25% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Leatherscale Boots of the Squall
+--------
+Armour: 13
+Evasion Rating: 13
+--------
+Requirements:
+Level: 12
+--------
+Sockets: W-W-W 
+--------
+Item Level: 18
+--------
++12% to Lightning Resistance
+15% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Stallion's Antique Greaves
+--------
+Armour: 131
+--------
+Requirements:
+Level: 37
+Str: 67
+--------
+Sockets: W 
+--------
+Item Level: 39
+--------
+20% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Goathide Boots
+--------
+Evasion Rating: 46
+--------
+Requirements:
+Level: 12
+Dex: 26
+--------
+Sockets: W-W W 
+--------
+Item Level: 15
+--------
+15% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Wool Shoes
+--------
+Energy Shield: 5
+--------
+Sockets: W-W W 
+--------
+Item Level: 5
+--------
+10% increased Movement Speed
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Silk Slippers of the Cloud
+--------
+Energy Shield: 17
+--------
+Requirements:
+Level: 22
+Int: 42
+--------
+Sockets: W W W-W 
+--------
+Item Level: 25
+--------
++8% to Lightning Resistance
+15% increased Movement Speed
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Faun's Horn
+--------
+Wand
+Physical Damage: 21-38
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.40
+--------
+Requirements:
+Intelligence: 116
+--------
+Sockets: W W 
+--------
+Item Level: 40
+--------
+Adds 5 to 11 Fire Damage to Spells and Attacks
+--------
+Unidentified
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Empyrean Bane
+Goat's Horn
+--------
+Wand
+Physical Damage: 8-15
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.40
+--------
+Requirements:
+Level: 6
+Int: 29
+--------
+Sockets: W-W-W 
+--------
+Item Level: 6
+--------
+Adds 1 to 3 Fire Damage to Spells and Attacks
+--------
+Adds 1 to 2 Physical Damage
+10% increased Fire Damage
+11% increased Mana Regeneration Rate
++81 to Accuracy Rating
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Pain Thirst
+Omen Wand
+--------
+Wand
+Physical Damage: 24-45
+Elemental Damage: 32-52
+Critical Strike Chance: 8.70%
+Attacks per Second: 1.50
+--------
+Requirements:
+Level: 53
+Int: 200
+--------
+Sockets: W W-B 
+--------
+Item Level: 70
+--------
+30% increased Spell Damage
+--------
++16% to Fire Damage over Time Multiplier
+Adds 32 to 52 Fire Damage
+Adds 7 to 137 Lightning Damage to Spells
+54% increased Mana Regeneration Rate
++1 to Level of all Lightning Spell Skill Gems
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Storm Charm
+Demon's Horn
+--------
+Wand
+Physical Damage: 37-71
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.40
+--------
+Requirements:
+Level: 56
+Int: 179
+--------
+Sockets: W-W-W 
+--------
+Item Level: 57
+--------
+31% increased Spell Damage
+--------
+Adds 6 to 14 Physical Damage
+18% increased Global Accuracy Rating
+60% increased Spell Critical Strike Chance
++34 to maximum Mana
+45% increased Mana Regeneration Rate
+15% increased Light Radius
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Vortex Cry
+Crystal Wand
+--------
+Wand
+Physical Damage: 24-45
+Elemental Damage: 1-3
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.45
+--------
+Requirements:
+Level: 45
+Int: 146
+--------
+Sockets: W 
+--------
+Item Level: 53
+--------
+Adds 8 to 10 Cold Damage to Spells and Attacks
+--------
+51% increased Spell Damage
+Adds 1 to 3 Cold Damage
+17% increased Cast Speed
+69% increased Spell Critical Strike Chance
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Morbid Spire
+Omen Wand
+--------
+Wand
+Physical Damage: 37-69
+Elemental Damage: 3-59
+Critical Strike Chance: 8.70%
+Attacks per Second: 1.50
+--------
+Requirements:
+Level: 53
+Int: 200
+--------
+Sockets: W-W-W 
+--------
+Item Level: 61
+--------
+30% increased Spell Damage
+--------
+26% increased Spell Damage
+54% increased Physical Damage
+Adds 3 to 59 Lightning Damage
+20% chance to Ignite
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Hate Scratch
+Opal Wand
+--------
+Wand
+Physical Damage: 30-56
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.45
+--------
+Requirements:
+Level: 64
+Int: 212
+--------
+Sockets: W-W-W 
+--------
+Item Level: 84
+--------
+33% increased Spell Damage
+--------
+Adds 7 to 100 Lightning Damage to Spells
++150 to maximum Mana
+Gain 38 Mana per Enemy Killed
+29% chance to Freeze
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Dragon Barb
+Prophecy Wand
+--------
+Wand
+Physical Damage: 26-48
+Critical Strike Chance: 8.70%
+Attacks per Second: 1.50
+--------
+Requirements:
+Level: 68
+Int: 245
+--------
+Sockets: W-W-B 
+--------
+Item Level: 84
+--------
+38% increased Spell Damage
+--------
+65% increased Spell Damage
+Adds 7 to 171 Lightning Damage to Spells
+36% chance to Freeze
+36% chance to Shock
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Foe Bane
+Opal Wand
+--------
+Wand
+Physical Damage: 30-56
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.45
+--------
+Requirements:
+Level: 62
+Int: 212
+--------
+Sockets: W 
+--------
+Item Level: 71
+--------
+31% increased Spell Damage
+--------
+Adds 14 to 27 Cold Damage to Spells
+81% increased Spell Critical Strike Chance
++61 to maximum Mana
+Grants 4 Life per Enemy Hit
++100 to Accuracy Rating
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Agony Barb
+Faun's Horn
+--------
+Wand
+Physical Damage: 21-38
+Elemental Damage: 30-45
+Critical Strike Chance: 8.00%
+Attacks per Second: 1.40
+--------
+Requirements:
+Level: 35
+Int: 116
+--------
+Sockets: W-W 
+--------
+Item Level: 44
+--------
+Adds 7 to 13 Fire Damage to Spells and Attacks
+--------
+Adds 30 to 45 Cold Damage
+15% increased Lightning Damage
+Adds 16 to 28 Cold Damage to Spells
++20% to Global Critical Strike Multiplier
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Rune Ward
+Destroyer Regalia
+--------
+Energy Shield: 127
+--------
+Requirements:
+Level: 53
+Int: 145
+--------
+Sockets: W-G-W-W-W W 
+--------
+Item Level: 68
+--------
++55 to maximum Life
++22 to maximum Mana
++22% to Lightning Resistance
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Apocalypse Keep
+Frontier Leather
+--------
+Evasion Rating: 515
+--------
+Requirements:
+Level: 41
+Dex: 114
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 53
+--------
++44 to Evasion Rating
++73 to maximum Life
++25% to Lightning Resistance
+Reflects 2 Physical Damage to Melee Attackers
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Brood Veil
+Conjurer's Vestment
+--------
+Energy Shield: 100
+--------
+Requirements:
+Level: 45
+Int: 124
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 45
+--------
++32 to Intelligence
++54 to maximum Life
++8% to Fire Resistance
+16% increased Stun and Block Recovery
+Reflects 46 Physical Damage to Melee Attackers
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Phoenix Coat
+Latticed Ringmail
+--------
+Armour: 230
+Energy Shield: 58
+--------
+Requirements:
+Level: 39
+Str: 59
+Int: 59
+--------
+Sockets: R-W-W-W-W W 
+--------
+Item Level: 40
+--------
++13 to Strength
++10 to maximum Energy Shield
++21 to maximum Life
++17% to Cold Resistance
+Reflects 2 Physical Damage to Melee Attackers
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Rune Coat
+Soldier's Brigandine
+--------
+Armour: 337
+Evasion Rating: 302
+--------
+Requirements:
+Level: 35
+Str: 48
+Dex: 48
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 45
+--------
++22 to Armour
+59% increased Armour and Evasion
++67 to maximum Life
++18% to Chaos Resistance
+
+=====
+
+Item Class: Body Armours
+Rarity: Normal
+Crimson Raiment
+--------
+Evasion Rating: 294
+Energy Shield: 61
+--------
+Requirements:
+Level: 48
+Dex: 71
+Int: 71
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 64
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Brimstone Shroud
+Sleek Coat
+--------
+Evasion Rating: 283
+Energy Shield: 59
+--------
+Requirements:
+Level: 44
+Dex: 65
+Int: 65
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 45
+--------
++23 to Intelligence
++26 to maximum Mana
++8% to Chaos Resistance
+Reflects 21 Physical Damage to Melee Attackers
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Dusk Mantle
+Silken Wrap
+--------
+Energy Shield: 111
+--------
+Requirements:
+Level: 41
+Int: 114
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 45
+--------
++9 to maximum Energy Shield
+Regenerate 5.7 Life per second
++48 to maximum Mana
++25% to Fire Resistance
+Reflects 45 Physical Damage to Melee Attackers
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Havoc Salvation
+Sun Leather
+--------
+Evasion Rating: 422
+--------
+Requirements:
+Level: 32
+Dex: 91
+--------
+Sockets: W-W-W-W-W W 
+--------
+Item Level: 40
+--------
++87 to Evasion Rating
++70 to maximum Life
+Regenerate 20.6 Life per second
+Reflects 1 Physical Damage to Melee Attackers
++26% to Cold Resistance
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Vortex Keep
+Silken Wrap
+--------
+Energy Shield: 146
+--------
+Requirements:
+Level: 41
+Int: 114
+--------
+Sockets: W-B-W-W-W W 
+--------
+Item Level: 45
+--------
+47% increased Energy Shield
++91 to maximum Life
++7% to Cold Resistance
+7% increased Stun and Block Recovery
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Corruption Coil
+Diamond Ring
+--------
+Requirements:
+Level: 20
+--------
+Item Level: 27
+--------
+20% increased Global Critical Strike Chance
+--------
++20 to Dexterity
+15% increased Cold Damage
+Adds 1 to 14 Lightning Damage to Attacks
++15 to maximum Energy Shield
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Soul Turn
+Sapphire Ring
+--------
+Requirements:
+Level: 8
+--------
+Item Level: 13
+--------
++20% to Cold Resistance
+--------
++8 to Dexterity
+Adds 1 to 2 Cold Damage to Attacks
++7 to maximum Life
++10% to Cold Resistance
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Dire Gyre
+Two-Stone Ring
+--------
+Requirements:
+Level: 20
+--------
+Item Level: 25
+--------
++14% to Cold and Lightning Resistances
+--------
+15% increased Global Accuracy Rating
++5 to maximum Energy Shield
+Regenerate 4 Life per second
+24% increased Mana Regeneration Rate
+16% increased Light Radius
+11% increased Elemental Damage with Attack Skills
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Behemoth Hold
+Coral Ring
+--------
+Requirements:
+Level: 10
+--------
+Item Level: 13
+--------
++23 to maximum Life
+--------
++3 to Evasion Rating
++22 to maximum Mana
++16% to Fire Resistance
++10% to Cold Resistance
++12% to Lightning Resistance
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Brood Loop
+Two-Stone Ring
+--------
+Requirements:
+Level: 35
+--------
+Item Level: 59
+--------
++15% to Cold and Lightning Resistances
+--------
++13 to Strength
++105 to maximum Life
++36 to maximum Mana
++6% to Item Rarity
++8% to Cold Resistance
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Sol Loop
+Paua Ring
+--------
+Requirements:
+Level: 6
+--------
+Item Level: 8
+--------
++25 to maximum Mana
+--------
++10 to Strength
+Adds 1 to 5 Lightning Damage to Attacks
+11% increased Global Accuracy Rating
++1 to maximum Energy Shield
++16 to maximum Mana
++10% to Cold Resistance
+11% increased Light Radius
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Tempest Knuckle
+Iron Ring
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 55
+--------
+Adds 1 to 4 Physical Damage to Attacks
+--------
+Adds 4 to 10 Physical Damage to Attacks
+Adds 1 to 28 Lightning Damage to Attacks
++29 to maximum Energy Shield
+17% increased Mana Regeneration Rate
++24% to Cold Resistance
+Gain 6 Mana per Enemy Killed
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Honour Gyre
+Two-Stone Ring
+--------
+Requirements:
+Level: 28
+--------
+Item Level: 52
+--------
++15% to Fire and Cold Resistances
+--------
++1 to all Attributes
+11% increased Cold Damage
++40 to Evasion Rating
++43 to maximum Mana
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Eagle Loop
+Coral Ring
+--------
+Requirements:
+Level: 10
+--------
+Item Level: 13
+--------
++22 to maximum Life
+--------
++5 to all Attributes
+Adds 3 to 4 Physical Damage to Attacks
+6% increased Attack Speed
++6 to maximum Energy Shield
+Regenerate 3.6 Life per second
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Demon Whorl
+Gold Ring
+--------
+Requirements:
+Level: 40
+--------
+Item Level: 54
+--------
++10% to Item Rarity
+--------
+Adds 1 to 2 Physical Damage to Attacks
++52 to maximum Mana
++12% to Lightning Resistance
+Gain 2 Life per Enemy Hit with Attacks
+Gain 28 Life per Enemy Killed
+
+=====
+
+Item Class: Sceptres
+Rarity: Magic
+Lithomancer's Driftwood Sceptre
+--------
+Sceptre
+Physical Damage: 8-11
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.20
+Weapon Range: 1.1 metres
+--------
+Sockets: W-W-W 
+--------
+Item Level: 4
+--------
+10% increased Elemental Damage
+--------
++1 to Level of all Physical Spell Skill Gems
+
+=====
+
+Item Class: Sceptres
+Rarity: Magic
+Glaciated Abyssal Sceptre of Puncturing
+--------
+Sceptre
+Physical Damage: 45-67
+Critical Strike Chance: 9.34%
+Attacks per Second: 1.25
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 53
+Str: 83
+Int: 99
+--------
+Sockets: W-W-G 
+--------
+Item Level: 58
+--------
+30% increased Elemental Damage
+--------
+Adds 36 to 62 Cold Damage to Spells
+28% increased Critical Strike Chance
+
+=====
+
+Item Class: Sceptres
+Rarity: Magic
+Burning Ritual Sceptre
+--------
+Sceptre
+Physical Damage: 21-50
+Elemental Damage: 19-35
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.20
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 28
+Str: 51
+Int: 51
+--------
+Sockets: W-W-W 
+--------
+Item Level: 29
+--------
+16% increased Elemental Damage
+--------
+Adds 19 to 35 Fire Damage
+
+=====
+
+Item Class: One Hand Maces
+Rarity: Magic
+Empowering Nightmare Mace of Penetrating
+--------
+One Handed Mace
+Physical Damage: 38-80
+Critical Strike Chance: 6.55%
+Attacks per Second: 1.40
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 68
+Str: 212
+--------
+Sockets: W-W-W 
+--------
+Item Level: 74
+--------
+10% reduced Enemy Stun Threshold
+--------
+31% increased Critical Strike Chance
+34% increased Elemental Damage with Attack Skills
+
+=====
+
+Item Class: One Hand Maces
+Rarity: Magic
+Flaring Pernach of the Gladiator
+--------
+One Handed Mace
+Physical Damage: 78-129
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.30
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 64
+Str: 212
+--------
+Sockets: W-W-R 
+--------
+Item Level: 80
+--------
+10% reduced Enemy Stun Threshold
+--------
+Adds 29 to 47 Physical Damage
+14% reduced Enemy Stun Threshold
+
+=====
+
+Item Class: One Hand Maces
+Rarity: Magic
+Blasting Phantom Mace
+--------
+One Handed Mace
+Physical Damage: 33-69
+Elemental Damage: 62-122
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.40
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 53
+Str: 170
+--------
+Sockets: R-W-W 
+--------
+Item Level: 80
+--------
+10% reduced Enemy Stun Threshold
+--------
+Adds 62 to 122 Fire Damage
+
+=====
+
+Item Class: One Hand Maces
+Rarity: Magic
+Phantom Mace of the Ranger
+--------
+One Handed Mace
+Physical Damage: 33-69
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.40
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 60
+Str: 170
+--------
+Sockets: W-W-W 
+--------
+Item Level: 76
+--------
+10% reduced Enemy Stun Threshold
+--------
++470 to Accuracy Rating
+
+=====
+
+Item Class: One Hand Maces
+Rarity: Magic
+Pernach of Dissolution
+--------
+One Handed Mace
+Physical Damage: 49-82
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.30
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 65
+Str: 212
+--------
+Sockets: W-W-W 
+--------
+Item Level: 83
+--------
+10% reduced Enemy Stun Threshold
+--------
++26% to Damage over Time Multiplier
+
+=====
+
+Item Class: Sceptres
+Rarity: Magic
+Burning Ochre Sceptre of Skill
+--------
+Sceptre
+Physical Damage: 24-45
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.23
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 24
+Str: 44
+Int: 44
+--------
+Sockets: W-R-W 
+--------
+Item Level: 29
+--------
+16% increased Elemental Damage
+--------
+Adds 16 to 33 Fire Damage to Spells
+7% increased Attack Speed
+
+=====
+
+Item Class: Sceptres
+Rarity: Magic
+Serrated Karui Sceptre
+--------
+Sceptre
+Physical Damage: 61-90
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.50
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 56
+Str: 96
+Int: 96
+--------
+Sockets: W-W-B 
+--------
+Item Level: 86
+--------
+26% increased Elemental Damage
+--------
+64% increased Physical Damage
+--------
+Warlord Item
+
+=====
+
+Item Class: Body Armours
+Rarity: Magic
+Sleek Coat of the Drake
+--------
+Evasion Rating: 269
+Energy Shield: 56
+--------
+Requirements:
+Level: 44
+Dex: 65
+Int: 65
+--------
+Sockets: B-G W W-W-R 
+--------
+Item Level: 82
+--------
++18% to Fire Resistance
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Soldier Boots of Ryslatha
+--------
+Armour: 88
+Energy Shield: 18
+--------
+Requirements:
+Level: 54
+Str: 47
+Int: 47
+--------
+Sockets: B-R-G 
+--------
+Item Level: 85
+--------
+Regenerate 49.2 Life per second
+
+=====
+
+Item Class: Gloves
+Rarity: Magic
+Carnal Mitts of Mastery
+--------
+Evasion Rating: 98
+Energy Shield: 20
+--------
+Requirements:
+Level: 50
+Dex: 39
+Int: 39
+--------
+Sockets: G-B-R-W 
+--------
+Item Level: 84
+--------
+11% increased Attack Speed
+
+=====
+
+Item Class: Claws
+Rarity: Magic
+Sparkling Claw
+--------
+Claw
+Physical Damage: 14-38
+Critical Strike Chance: 7.00%
+Attacks per Second: 1.60
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Dex: 64
+Int: 44
+--------
+Sockets: B-G-R 
+--------
+Item Level: 83
+--------
+Grants 15 Life per Enemy Hit
+--------
+Unidentified
+
+=====
+
+Item Class: Wands
+Rarity: Magic
+Hailing Opal Wand of Incision
+--------
+Wand
+Physical Damage: 30-56
+Critical Strike Chance: 10.96%
+Attacks per Second: 1.45
+--------
+Requirements:
+Level: 62
+Int: 212
+--------
+Sockets: G-B-R 
+--------
+Item Level: 85
+--------
+31% increased Spell Damage
+--------
+66% increased Cold Damage
+37% increased Critical Strike Chance
+
+=====
+
+Item Class: Helmets
+Rarity: Magic
+Athlete's Samnite Helmet of the Magma
+--------
+Armour: 323
+--------
+Requirements:
+Level: 57
+Str: 114
+--------
+Sockets: W-R-G-B 
+--------
+Item Level: 81
+--------
++117 to maximum Life
++43% to Fire Resistance
+
+=====
+
+Item Class: Two Hand Axes
+Rarity: Magic
+Razor-sharp Noble Axe
+--------
+Two Handed Axe
+Quality: +16%
+Physical Damage: 125-186
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.30
+Weapon Range: 1.3 metres
+--------
+Requirements:
+Level: 52
+Str: 113
+Dex: 65
+--------
+Sockets: G-B-W-W R-W 
+--------
+Item Level: 83
+--------
+Adds 32 to 57 Physical Damage
+
+=====
+
+Item Class: Body Armours
+Rarity: Magic
+Necrotic Armour of Tzteosh
+--------
+Evasion Rating: 744
+Energy Shield: 149
+--------
+Requirements:
+Level: 84
+Dex: 173
+Int: 173
+--------
+Sockets: R-W-B-G 
+--------
+Item Level: 84
+--------
++47% to Fire Resistance
+
+=====
+
+Item Class: One Hand Swords
+Rarity: Magic
+Eternal Sword of Ferocity
+--------
+One Handed Sword
+Physical Damage: 41-68
+Critical Strike Chance: 5.00%
+Attacks per Second: 1.50
+Weapon Range: 1.1 metres
+--------
+Requirements:
+Level: 66
+Str: 104
+Dex: 122
+--------
+Sockets: G-B-R 
+--------
+Item Level: 85
+--------
++475 to Accuracy Rating
+--------
++31% to Global Critical Strike Multiplier
+
+=====
+
+Item Class: Helmets
+Rarity: Magic
+Athlete's Magistrate Crown of the Lightning
+--------
+Armour: 167
+Energy Shield: 34
+--------
+Requirements:
+Level: 58
+Str: 64
+Int: 64
+--------
+Sockets: W-G-R-B 
+--------
+Item Level: 84
+--------
++124 to maximum Life
++44% to Lightning Resistance

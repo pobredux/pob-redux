@@ -515,8 +515,8 @@ such as **Atlas**. The tab remembers the last one used, and Search has an entry 
 build, Tools still opens when a plugin that needs no build is on: Optimize and Regex stay greyed
 out until a build loads.
 
-**Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, and **Maps** in
-PoE1 or **Waystones** in PoE2. The name field on the right of that strip renames the saved regex you are
+**Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, **Maps** in
+PoE1 or **Waystones** in PoE2, and **Vendor**. The name field on the right of that strip renames the saved regex you are
 editing.
 
 **Items** builds the same in-game search regex as Items' **Create regex…** for any item type and
@@ -533,6 +533,14 @@ takes a minimum for each property line, such as Item Rarity or Pack Size, matche
 tens** rounds those minimums down for a shorter regex. **Rarity**, **Tier** (from and to), **Revives**
 (Waystones), **Corrupted** and **Unidentified** (Maps) narrow it further, and the last field adds your own
 search text. **Test item** checks the regex against a pasted map.
+**Vendor** highlights items in a vendor window. It lists the stats players shop for, such as life,
+resistances, movement speed, damage and skill or gem levels; **+** or a click on the text wants a stat, and
+the **Min** field next to it sets the lowest value. **Wanted** picks whether an item needs all wanted stats
+or any one. **Sockets** (at least that many) and **Quality** are wanted picks too. In PoE1, **Links**
+finds a linked group: pick its size and the least number of R, G and B sockets in it, then **Add** (shown
+as R-G-*, where * is any colour); each added group is one more wanted pick. **Rarity** and **Item class**
+narrow the search, PoE2 adds **Item level** and **Required level** spans, and the last field adds your own
+search text.
 
 The list on the left holds the saved regexes of the open page, kept for every build and
 separately for each game: click one to edit it (rename it in the field above), **Copy**

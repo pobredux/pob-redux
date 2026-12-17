@@ -1,0 +1,903 @@
+Item Class: Boots
+Rarity: Magic
+Stallion's Studded Boots of the Lizard
+--------
+Evasion Rating: 102
+--------
+Requires: Level 28, 39 Dex
+--------
+Item Level: 36
+--------
+20% increased Movement Speed
+2.1 Life Regeneration per second
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Padded Leggings of the Salamander
+--------
+Armour: 20
+Energy Shield: 10
+--------
+Requires: Level 9
+--------
+Item Level: 12
+--------
+10% increased Movement Speed
++15% to Fire Resistance
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Flax Sandals of Unfreezing
+--------
+Energy Shield: 51
+--------
+Requires: Level 45, 60 Int
+--------
+Item Level: 49
+--------
+15% increased Movement Speed
+44% reduced Freeze Duration on you
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Monument Greaves of Plunder
+--------
+Armour: 206
+--------
+Requires: Level 54, 72 Str
+--------
+Item Level: 55
+--------
+10% increased Movement Speed
+7% increased Rarity of Items found
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Straw Sandals of Plunder
+--------
+Energy Shield: 14
+--------
+Requires: Level 2
+--------
+Item Level: 6
+--------
+10% increased Movement Speed
+8% increased Rarity of Items found
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Padded Leggings of Reinforced Skin
+--------
+Armour: 20
+Energy Shield: 10
+--------
+Requires: Level 6
+--------
+Item Level: 13
+--------
+10% increased Movement Speed
++23 to Stun Threshold
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Wrapped Sandals of the Lizard
+--------
+Energy Shield: 22
+--------
+Requires: Level 12, 17 Int
+--------
+Item Level: 16
+--------
+15% increased Movement Speed
+2.4 Life Regeneration per second
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Sprinter's Wrapped Sandals of the Flatworm
+--------
+Energy Shield: 22
+--------
+Requires: Level 12, 17 Int
+--------
+Item Level: 22
+--------
+15% increased Movement Speed
+3.8 Life Regeneration per second
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Leatherplate Boots of Iron Skin
+--------
+Evasion Rating: 186
+--------
+Requires: Level 54, 72 Dex
+--------
+Item Level: 57
+--------
+10% increased Movement Speed
++68 to Stun Threshold
+
+=====
+
+Item Class: Boots
+Rarity: Magic
+Runner's Flared Boots of Thick Skin
+--------
+Evasion Rating: 157
+--------
+Requires: Level 45, 60 Dex
+--------
+Item Level: 58
+--------
+10% increased Movement Speed
++9 to Stun Threshold
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Sol Carapace
+Umbral Garb
+--------
+Evasion Rating: 248
+Energy Shield: 76
+--------
+Requires: Level 67, 67 Dex, 67 Int
+--------
+Item Level: 67
+--------
+Gain Accuracy Rating equal to your Intelligence
+--------
++111 to maximum Life
++15 to Intelligence
++34% to Cold Resistance
+21% increased Energy Shield Recharge Rate
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Plague Suit
+Revered Vestments
+--------
+Armour: 556
+Energy Shield: 164
+--------
+Requires: Level 61, 62 Str, 62 Int
+--------
+Item Level: 66
+--------
+Immune to Curses
+--------
++28 to Armour
++12 to maximum Energy Shield
+95% increased Armour and Energy Shield
++27 to maximum Life
++11% to Fire Resistance
+4.4 Life Regeneration per second
++53 to Stun Threshold
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Corpse Guardian
+Shaman Mantle
+--------
+Armour: 162
+Energy Shield: 54
+--------
+Requires: Level 28, 26 Str, 26 Int
+--------
+Item Level: 33
+--------
++24 to Armour
++10 to maximum Energy Shield
+6% increased Armour and Energy Shield
++9 to maximum Life
++20 to Intelligence
+8.8 Life Regeneration per second
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Hypnotic Shroud
+Smuggler Coat
+--------
+Evasion Rating: 499
+--------
+Requires: Level 51, 82 Dex
+--------
+Item Level: 52
+--------
+39% increased Evasion Rating
++12 to maximum Life
++13% to Fire Resistance
++12% to Lightning Resistance
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Phoenix Shelter
+Quilted Vest
+--------
+Evasion Rating: 60
+--------
+Requires: Level 6, 10 Dex
+--------
+Item Level: 8
+--------
++11 to Evasion Rating
++18 to maximum Life
++7 to Dexterity
++17 to Stun Threshold
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Onslaught Suit
+Soldier Cuirass
+--------
+Armour: 724
+--------
+Requires: Level 65, 121 Str
+--------
+Item Level: 69
+--------
++228 to Armour
++117 to maximum Life
++23% to Fire Resistance
+12.1 Life Regeneration per second
++154 to Stun Threshold
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Victory Jack
+Runeforged Ancestral Mail
+--------
+Armour: 294
+Evasion Rating: 270
+Runic Ward: 86
+--------
+Requires: Level 50, 44 Str, 44 Dex
+--------
+Item Level: 50
+--------
++80 to Armour
++76 to Evasion Rating
++43 to Spirit
++15% to Cold Resistance
+3.3 Life Regeneration per second
++34 to Stun Threshold
+13 to 21 Physical Thorns damage
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Horror Veil
+Scale Mail
+--------
+Armour: 225
+Evasion Rating: 201
+--------
+Requires: Level 37, 34 Str, 34 Dex
+--------
+Item Level: 48
+--------
+37% increased Armour and Evasion
++118 to maximum Life
++12% to Cold Resistance
+39% reduced Poison Duration on you
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Armageddon Shelter
+Vagabond Armour
+--------
+Armour: 132
+Evasion Rating: 110
+--------
+Requires: Level 16, 17 Str, 17 Dex
+--------
+Item Level: 22
+--------
++27 to Armour
++21 to Evasion Rating
+20% increased Armour and Evasion
++30 to Stun Threshold
+6 to 10 Physical Thorns damage
+
+=====
+
+Item Class: Body Armours
+Rarity: Rare
+Entropy Skin
+Rogue Armour
+--------
+Armour: 63
+Evasion Rating: 53
+--------
+Requires: Level 11, 13 Str, 13 Dex
+--------
+Item Level: 20
+--------
++20 to maximum Life
++8% to Cold Resistance
++12% to Lightning Resistance
+1 to 4 Physical Thorns damage
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Pandemonium Finger
+Iron Ring
+--------
+Requires: Level 17
+--------
+Item Level: 23
+--------
+Adds 1 to 4 Physical Damage to Attacks
+--------
+11% increased Cold Damage
+10% increased Chaos Damage
++34 to maximum Mana
++12 to Dexterity
++16 to Intelligence
++6% to Lightning Resistance
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Brood Band
+Ruby Ring
+--------
+Requires: Level 26
+--------
+Item Level: 35
+--------
++24% to Fire Resistance
+--------
+18% increased Cold Damage
++13 to Intelligence
++6% to Fire Resistance
+6.3 Life Regeneration per second
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Rune Spiral
+Iron Ring
+--------
+Requires: Level 6
+--------
+Item Level: 9
+--------
+Adds 1 to 4 Physical Damage to Attacks
+--------
+10% increased Chaos Damage
++7 to Intelligence
++9% to Fire Resistance
+1.8 Life Regeneration per second
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Glyph Spiral
+Emerald Ring
+--------
+Requires: Level 36
+--------
+Item Level: 66
+--------
++155 to Accuracy Rating
+--------
+Adds 1 to 3 Cold damage to Attacks
++115 to Evasion Rating
+17% increased Rarity of Items found
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Behemoth Twirl
+Unset Ring
+--------
+Requires: Level 44
+--------
+Item Level: 56
+--------
+Grants 1 additional Skill Slot
+--------
+19% increased Cold Damage
++204 to Accuracy Rating
++39 to Evasion Rating
++29% to Fire Resistance
+15.1 Life Regeneration per second
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Maelström Twirl
+Ruby Ring
+--------
+Requires: Level 30
+--------
+Item Level: 44
+--------
++21% to Fire Resistance
+--------
++109 to Accuracy Rating
++67 to maximum Mana
+12% increased Cast Speed
++10 to Strength
+20% increased Mana Regeneration Rate
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Ghoul Circle
+Emerald Ring
+--------
+Requires: Level 26
+--------
+Item Level: 35
+--------
++144 to Accuracy Rating
+--------
+Adds 7 to 13 Fire damage to Attacks
+8% increased Rarity of Items found
++17% to Cold Resistance
+29% increased Mana Regeneration Rate
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Loath Turn
+Iron Ring
+--------
+Requires: Level 35
+--------
+Item Level: 50
+--------
+Adds 1 to 4 Physical Damage to Attacks
+--------
++66 to maximum Mana
++22 to Dexterity
++19 to Intelligence
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Onslaught Knot
+Ruby Ring
+--------
+Requires: Level 26
+--------
+Item Level: 39
+--------
++28% to Fire Resistance
+--------
++31 to Accuracy Rating
++66 to maximum Life
++9 to Intelligence
+3.2 Life Regeneration per second
+Leech 6.47% of Physical Attack Damage as Life
+
+=====
+
+Item Class: Rings
+Rarity: Rare
+Rune Band
+Lazuli Ring
+--------
+Requires: Level 14
+--------
+Item Level: 19
+--------
++24 to maximum Mana
+--------
++72 to Accuracy Rating
++21 to maximum Life
++5 to Strength
+21% increased Mana Regeneration Rate
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Entropy Bane
+Galvanic Wand
+--------
+Requires: Level 25, 36 Int
+--------
+Item Level: 53
+--------
+Gain 14% of Damage as Extra Cold Damage
+13% more Spell Damage
++26 to maximum Mana
+20% reduced Attribute Requirements
+69% increased chance to Shock
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Cataclysm Bane
+Attuned Wand
+--------
+Requires: Level 36
+--------
+Item Level: 52
+--------
+43% more Spell Damage
++95 to maximum Mana
+25% reduced Attribute Requirements
+73% increased Flammability Magnitude
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Gale Needle
+Bone Wand
+--------
+Requires: Level 6
+--------
+Item Level: 8
+--------
+10% more Spell Damage
++18 to maximum Mana
+14% increased Critical Spell Damage Bonus
+11% increased Cast Speed
+Gain 3 Mana per enemy killed
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Loath Chant
+Galvanic Wand
+--------
+Requires: Level 36, 46 Int
+--------
+Sockets: S
+--------
+Item Level: 49
+--------
+21% more Spell Damage
+11% more Spell Damage
++75 to maximum Mana
+21% increased Cast Speed
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Rune Cry
+Bone Wand
+--------
+Requires: Level 9
+--------
+Sockets: S
+--------
+Item Level: 8
+--------
+25% increased Spell Damage
+Bonded: 15% increased Immobilisation Buildup
+--------
++2 to Level of all Physical Spell Skills
++10 to maximum Mana
+11% increased Cast Speed
+11% increased Mana Regeneration Rate
+Gain 3 Mana per enemy killed
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Armageddon Branch
+Withered Wand
+--------
+Requires: Level 8
+--------
+Item Level: 15
+--------
+36% more Spell Damage
++24 to maximum Mana
+Gain 5 Life per enemy killed
+9% increased Mana Regeneration Rate
+Gain 2 Mana per enemy killed
+5% increased Light Radius
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Hypnotic Bite
+Attuned Wand
+--------
+Requires: Level 26
+--------
+Item Level: 52
+--------
+Gain 21% of Damage as Extra Cold Damage
++60 to maximum Mana
++2 to Level of all Chaos Spell Skills
+24% increased Mana Regeneration Rate
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Hypnotic Bite
+Volatile Wand
+--------
+Requires: Level 36, 31 Int
+--------
+Item Level: 50
+--------
++35 to maximum Mana
++2 to Level of all Fire Spell Skills
+Gain 37 Life per enemy killed
+13% increased Curse Magnitudes
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Victory Needle
+Attuned Wand
+--------
+Requires: Level 6
+--------
+Item Level: 13
+--------
+25% more Spell Damage
++1 to Level of all Fire Spell Skills
+10% increased Critical Spell Damage Bonus
+10% increased Cast Speed
+Gain 5 Life per enemy killed
+
+=====
+
+Item Class: Wands
+Rarity: Rare
+Agony Chant
+Attuned Wand
+--------
+Requires: Level 8
+--------
+Item Level: 12
+--------
+33% more Spell Damage
++18 to maximum Mana
++1 to Level of all Fire Spell Skills
+32% increased Critical Hit Chance for Spells
+13% increased Mana Regeneration Rate
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Heavy Tense Crossbow of Shining
+--------
+Physical Damage: 13-24
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.60
+Reload Time: 0.85
+--------
+Requires: Level 6, 9 Str, 9 Dex
+--------
+Item Level: 12
+--------
+23% increased Bolt Speed
+--------
+48% increased Physical Damage
++16 to Accuracy Rating
+5% increased Light Radius
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Sturdy Crossbow
+--------
+Physical Damage: 11-25
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.45
+Reload Time: 0.75
+--------
+Requires: 13 Strength, 13 Dex
+--------
+Sockets: S
+--------
+Item Level: 18
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Glinting Makeshift Crossbow of the Lion
+--------
+Physical Damage: 8-18
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.60
+Reload Time: 0.80
+--------
+Requires: Level 26
+--------
+Item Level: 41
+--------
+Adds 2 to 7 Physical Damage
++18 to Strength
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Crackling Piercing Crossbow of the Locust
+--------
+Physical Damage: 17-78
+Lightning Damage: 1-50
+Critical Hit Chance: 8.50%
+Attacks per Second: 1.55
+Reload Time: 0.85
+--------
+Requires: Level 50, 49 Str, 49 Dex
+--------
+Item Level: 51
+--------
+Bolts Pierce 1 additional target
+--------
+Adds 1 to 50 Lightning Damage
+Leeches 6.13% of Physical Damage as Life
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Smouldering Piercing Crossbow of Skill
+--------
+Physical Damage: 17-78
+Fire Damage: 7-13
+Critical Hit Chance: 8.50%
+Attacks per Second: 1.66
+Reload Time: 0.79
+--------
+Requires: Level 50, 49 Str, 49 Dex
+--------
+Item Level: 51
+--------
+Bolts Pierce 1 additional target
+--------
+Adds 7 to 13 Fire Damage
+7% increased Attack Speed
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Wicked Sturdy Crossbow of Menace
+--------
+Physical Damage: 19-44
+Critical Hit Chance: 5.60%
+Attacks per Second: 1.45
+Reload Time: 0.75
+--------
+Requires: Level 12, 13 Str, 13 Dex
+--------
+Item Level: 19
+--------
+76% increased Physical Damage
+12% increased Critical Hit Chance
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Precise Sturdy Crossbow of Skill
+--------
+Physical Damage: 11-25
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.52
+Reload Time: 0.71
+--------
+Requires: Level 10, 13 Str, 13 Dex
+--------
+Item Level: 11
+--------
++22 to Accuracy Rating
+5% increased Attack Speed
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Reaver's Construct Crossbow
+--------
+Physical Damage: 21-83
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.55
+Reload Time: 1.00
+--------
+Requires: Level 38, 39 Str, 39 Dex
+--------
+Item Level: 39
+--------
+23% increased Cooldown Recovery Rate
+--------
+31% increased Physical Damage
++60 to Accuracy Rating
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Squire's Piercing Crossbow of the Talented
+--------
+Physical Damage: 20-90
+Critical Hit Chance: 8.50%
+Attacks per Second: 1.55
+Reload Time: 0.85
+--------
+Requires: Level 50, 36 Str, 36 Dex
+--------
+Item Level: 51
+--------
+Bolts Pierce 1 additional target
+--------
+16% increased Physical Damage
++19 to Accuracy Rating
+25% reduced Attribute Requirements
+
+=====
+
+Item Class: Crossbows
+Rarity: Magic
+Wicked Alloy Crossbow of the Apt
+--------
+Physical Damage: 22-76
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.65
+Reload Time: 0.70
+--------
+Requires: Level 26, 22 Str, 22 Dex
+--------
+Item Level: 38
+--------
+13% reduced Movement Speed Penalty from using Skills while moving
+--------
+69% increased Physical Damage
+20% reduced Attribute Requirements

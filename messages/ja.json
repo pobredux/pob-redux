@@ -2126,6 +2126,11 @@
   "regex_maps_yes": "はい",
   "regex_maps_no": "いいえ",
   "regex_maps_also": "次にも一致: {mods}",
+  "regex_page_vendor": "商人",
+  "regex_vendor_links": "リンク数",
+  "regex_vendor_add": "追加",
+  "regex_vendor_add_title": "このサイズで、少なくともこれらの色を含むリンクグループを持つアイテムを探します",
+  "regex_vendor_req_level": "必要レベル",
 
   "builds_mine": "自分のビルド",
   "builds_community": "コミュニティ",

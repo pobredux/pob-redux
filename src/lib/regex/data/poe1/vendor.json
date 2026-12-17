@@ -1,0 +1,578 @@
+{
+ "version": "3.30.0.9.2",
+ "links": true,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "+# to maximum Life",
+    "frag": "to.*ife",
+    "min": [
+     "\\+",
+     " .*fe"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "+# to maximum Mana",
+    "frag": "\\d t.*na$",
+    "min": [
+     "\\+",
+     " .*na$"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "+# to maximum Energy Shield",
+    "frag": "to.*rgy",
+    "min": [
+     "\\+",
+     " .*gy"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "+#% to Fire Resistance",
+    "frag": "o fire r",
+    "min": [
+     "\\+",
+     "%.*o fire r"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "+#% to Cold Resistance",
+    "frag": "o cold r",
+    "min": [
+     "\\+",
+     "%.*o cold r"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "+#% to Lightning Resistance",
+    "frag": "o li",
+    "min": [
+     "\\+",
+     "%.*o l"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "+#% to Chaos Resistance",
+    "frag": "o chaos r",
+    "min": [
+     "\\+",
+     "% to c.*s r"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "+#% to all Elemental Resistances",
+    "frag": "^\\+\\d+%.* e",
+    "min": [
+     "^\\+",
+     "%.* e"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "+# to Strength",
+    "frag": "\\d .*th$",
+    "min": [
+     "\\+",
+     " .*th$"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "+# to Dexterity",
+    "frag": "o dexterity$",
+    "min": [
+     "\\+",
+     " to d.*ty$"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "+# to Intelligence",
+    "frag": "o inte",
+    "min": [
+     "\\+",
+     " to i"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "+# to all Attributes",
+    "frag": "all a",
+    "min": [
+     "\\+",
+     " .*tt"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "#% increased Movement Speed",
+    "frag": "^\\d+% i.*em.*ed$",
+    "min": [
+     "^",
+     "% i.*em.*ed$"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "#% increased Attack Speed",
+    "frag": "k spee",
+    "min": [
+     "^",
+     "%.*ack sp"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "#% increased Cast Speed",
+    "frag": "ased ca",
+    "min": [
+     "^",
+     "%.*ed ca"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "+#% to Item Rarity",
+    "frag": "o it",
+    "min": [
+     "\\+",
+     "%.* i"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "#% increased Physical Damage",
+    "frag": "ased ph",
+    "min": [
+     "^",
+     "%.*d ph"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Adds # to # Physical Damage",
+    "frag": "\\d p.*ge$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Adds # to # Fire Damage",
+    "frag": "\\d f.*ge$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Adds # to # Cold Damage",
+    "frag": "\\d co.*ge$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Adds # to # Lightning Damage",
+    "frag": "\\d l.*ge$"
+   },
+   {
+    "id": "addsChaos",
+    "text": "Adds # to # Chaos Damage",
+    "frag": "\\d ch.*ge$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "#% increased Spell Damage",
+    "frag": "d spell d",
+    "min": [
+     "^",
+     "% i.*ll d"
+    ]
+   },
+   {
+    "id": "spellFire",
+    "text": "Adds # to # Fire Damage to Spells",
+    "frag": "\\d f.*ls$"
+   },
+   {
+    "id": "spellCold",
+    "text": "Adds # to # Cold Damage to Spells",
+    "frag": "\\d c.*ls$"
+   },
+   {
+    "id": "spellLightning",
+    "text": "Adds # to # Lightning Damage to Spells",
+    "frag": "\\d l.*ls$"
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "#% increased Critical Strike Chance",
+    "frag": "^\\d+%.*d c.*ce$",
+    "min": [
+     "^",
+     "%.*d c.*ce$"
+    ]
+   },
+   {
+    "id": "critGlobal",
+    "text": "#% increased Global Critical Strike Chance",
+    "frag": "d global c",
+    "min": [
+     "^",
+     "%.*al cr"
+    ]
+   },
+   {
+    "id": "critMulti",
+    "text": "+#% to Global Critical Strike Multiplier",
+    "frag": "o gl",
+    "min": [
+     "\\+",
+     "%.* g"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "dot",
+    "text": "+#% to Damage over Time Multiplier",
+    "frag": "\\d% to d.*ier$",
+    "min": [
+     "\\+",
+     "% to d.*ier$"
+    ]
+   },
+   {
+    "id": "fireDot",
+    "text": "+#% to Fire Damage over Time Multiplier",
+    "frag": "o fire d",
+    "min": [
+     "\\+",
+     "%.*e d"
+    ]
+   },
+   {
+    "id": "coldDot",
+    "text": "+#% to Cold Damage over Time Multiplier",
+    "frag": "o cold d",
+    "min": [
+     "\\+",
+     "%.*d d"
+    ]
+   },
+   {
+    "id": "chaosDot",
+    "text": "+#% to Chaos Damage over Time Multiplier",
+    "frag": "aos.*ier",
+    "min": [
+     "\\+",
+     "%.*s d"
+    ]
+   },
+   {
+    "id": "physDot",
+    "text": "+#% to Physical Damage over Time Multiplier",
+    "frag": "o ph",
+    "min": [
+     "\\+",
+     "%.*ph"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "gems",
+    "text": "+# to Level of Socketed Gems",
+    "frag": "ed gems$",
+    "min": [
+     "\\+",
+     " .*ed g"
+    ]
+   },
+   {
+    "id": "fireGems",
+    "text": "+# to Level of Socketed Fire Gems",
+    "frag": "eted f",
+    "min": [
+     "\\+",
+     " .*d f"
+    ]
+   },
+   {
+    "id": "coldGems",
+    "text": "+# to Level of Socketed Cold Gems",
+    "frag": "old g",
+    "min": [
+     "\\+",
+     " .*d co"
+    ]
+   },
+   {
+    "id": "lightningGems",
+    "text": "+# to Level of Socketed Lightning Gems",
+    "frag": "g gem",
+    "min": [
+     "\\+",
+     " .*d l"
+    ]
+   },
+   {
+    "id": "chaosGems",
+    "text": "+# to Level of Socketed Chaos Gems",
+    "frag": "s gem",
+    "min": [
+     "\\+",
+     " .*s g"
+    ]
+   },
+   {
+    "id": "bowGems",
+    "text": "+# to Level of Socketed Bow Gems",
+    "frag": "bow g",
+    "min": [
+     "\\+",
+     " .* b"
+    ]
+   },
+   {
+    "id": "meleeGems",
+    "text": "+# to Level of Socketed Melee Gems",
+    "frag": "ee g",
+    "min": [
+     "\\+",
+     " .*me"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "+# to Level of all Spell Skill Gems",
+    "frag": "all sp",
+    "min": [
+     "\\+",
+     " .*ll sp"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "+# to Level of all Fire Spell Skill Gems",
+    "frag": "fire sp",
+    "min": [
+     "\\+",
+     " .*e sp"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "+# to Level of all Cold Spell Skill Gems",
+    "frag": "old sp",
+    "min": [
+     "\\+",
+     " .*d sp"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "+# to Level of all Lightning Spell Skill Gems",
+    "frag": "ning sp",
+    "min": [
+     "\\+",
+     " .*g sp"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "+# to Level of all Chaos Spell Skill Gems",
+    "frag": " chaos sp",
+    "min": [
+     "\\+",
+     " .*s sp"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "+# to Level of all Physical Spell Skill Gems",
+    "frag": "sical sp",
+    "min": [
+     "\\+",
+     " .*al sp"
+    ]
+   },
+   {
+    "id": "minionLevels",
+    "text": "+# to Level of all Minion Skill Gems",
+    "frag": "l min",
+    "min": [
+     "\\+",
+     " .*mi"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Life Flasks",
+   "frag": "li"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Mana Flasks",
+   "frag": "man"
+  },
+  {
+   "id": "HybridFlask",
+   "name": "Hybrid Flasks",
+   "frag": "hy"
+  },
+  {
+   "id": "Amulet",
+   "name": "Amulets",
+   "frag": "am"
+  },
+  {
+   "id": "Ring",
+   "name": "Rings",
+   "frag": "ri"
+  },
+  {
+   "id": "Claw",
+   "name": "Claws",
+   "frag": "cl"
+  },
+  {
+   "id": "Dagger",
+   "name": "Daggers",
+   "frag": "da"
+  },
+  {
+   "id": "Wand",
+   "name": "Wands",
+   "frag": "wan"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "One Hand Swords",
+   "frag": "one.hand.s"
+  },
+  {
+   "id": "Thrusting One Hand Sword",
+   "name": "Thrusting One Hand Swords",
+   "frag": "th"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "One Hand Axes",
+   "frag": "one.hand.a"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "One Hand Maces",
+   "frag": "one.hand.m"
+  },
+  {
+   "id": "Bow",
+   "name": "Bows",
+   "frag": "bow"
+  },
+  {
+   "id": "Staff",
+   "name": "Staves",
+   "frag": "stav"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Two Hand Swords",
+   "frag": "two.hand.s"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Two Hand Axes",
+   "frag": "two.hand.a"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Two Hand Maces",
+   "frag": "two.hand.m"
+  },
+  {
+   "id": "Quiver",
+   "name": "Quivers",
+   "frag": "qui"
+  },
+  {
+   "id": "Belt",
+   "name": "Belts",
+   "frag": "be"
+  },
+  {
+   "id": "Gloves",
+   "name": "Gloves",
+   "frag": "gl"
+  },
+  {
+   "id": "Boots",
+   "name": "Boots",
+   "frag": "boo"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Body Armours",
+   "frag": "bod"
+  },
+  {
+   "id": "Helmet",
+   "name": "Helmets",
+   "frag": "hel"
+  },
+  {
+   "id": "Shield",
+   "name": "Shields",
+   "frag": "shi"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Sceptres",
+   "frag": "sc"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Utility Flasks",
+   "frag": "u"
+  },
+  {
+   "id": "Rune Dagger",
+   "name": "Rune Daggers",
+   "frag": "ru"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Warstaves",
+   "frag": "war"
+  }
+ ],
+ "labels": {
+  "className": "ss:.",
+  "sockets": "ts:",
+  "quality": "y:.\\+"
+ },
+ "fixed": {
+  "normal": ": n",
+  "magic": "agic",
+  "rare": ": ra"
+ }
+}

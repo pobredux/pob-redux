@@ -2126,6 +2126,11 @@
   "regex_maps_yes": "Sí",
   "regex_maps_no": "No",
   "regex_maps_also": "También coincide con: {mods}",
+  "regex_page_vendor": "Vendedor",
+  "regex_vendor_links": "Vínculos",
+  "regex_vendor_add": "Añadir",
+  "regex_vendor_add_title": "Busca objetos con un grupo vinculado de este tamaño que tenga al menos estos colores",
+  "regex_vendor_req_level": "Nivel requerido",
 
   "builds_mine": "Mis builds",
   "builds_community": "Comunidad",

@@ -2126,6 +2126,11 @@
   "regex_maps_yes": "예",
   "regex_maps_no": "아니요",
   "regex_maps_also": "다음에도 일치: {mods}",
+  "regex_page_vendor": "상인",
+  "regex_vendor_links": "연결",
+  "regex_vendor_add": "추가",
+  "regex_vendor_add_title": "이 크기이고 최소한 이 색상을 포함하는 연결 그룹이 있는 아이템을 찾습니다",
+  "regex_vendor_req_level": "요구 레벨",
 
   "builds_mine": "내 빌드",
   "builds_community": "커뮤니티",

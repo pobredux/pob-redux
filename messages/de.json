@@ -2126,6 +2126,11 @@
   "regex_maps_yes": "Ja",
   "regex_maps_no": "Nein",
   "regex_maps_also": "Trifft auch: {mods}",
+  "regex_page_vendor": "Händler",
+  "regex_vendor_links": "Verbindungen",
+  "regex_vendor_add": "Hinzufügen",
+  "regex_vendor_add_title": "Findet Gegenstände mit einer verbundenen Gruppe dieser Größe, die mindestens diese Farben hat",
+  "regex_vendor_req_level": "Benötigte Stufe",
 
   "builds_mine": "Meine Builds",
   "builds_community": "Community",

@@ -2126,6 +2126,11 @@
   "regex_maps_yes": "Oui",
   "regex_maps_no": "Non",
   "regex_maps_also": "Correspond aussi à : {mods}",
+  "regex_page_vendor": "Marchand",
+  "regex_vendor_links": "Liens",
+  "regex_vendor_add": "Ajouter",
+  "regex_vendor_add_title": "Trouve les objets avec un groupe lié de cette taille qui a au moins ces couleurs",
+  "regex_vendor_req_level": "Niveau requis",
 
   "builds_mine": "Mes builds",
   "builds_community": "Communauté",
