@@ -602,6 +602,77 @@
   "sidebar_loadout_rename_placeholder": "Renommer en…",
   "sidebar_loadout_delete": "Supprimer l'équipement",
   "sidebar_loadout_delete_title": "Supprimer l'équipement (retire son arbre et ses jeux d'objets, de compétences et de configuration)",
+  "sidebar_loadout_manage": "Gérer les équipements…",
+  "loadouts_title": "Équipements",
+  "loadouts_no_items": "Aucun jeu d'objets",
+  "loadouts_no_skills": "Aucun jeu de compétences",
+  "loadouts_no_config": "Aucun jeu de configuration",
+  "loadouts_in_use": "Actif",
+  "loadouts_name_taken": "Un autre arbre porte déjà ce nom.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point",
+        "countPlural=*": "{count} points"
+      }
+    }
+  ],
+  "loadouts_tree_version": "Version de l'arbre",
+  "loadouts_every": "Tous les équipements utilisent ce jeu",
+  "loadouts_also": "Partagé avec {names}",
+  "loadouts_undo": "Annuler",
+  "loadouts_pick_for": "{kind} pour {name}",
+  "loadouts_pick": "Choisir",
+  "loadouts_loose": "Hors équipement",
+  "loadouts_copy_group": "Copier un jeu",
+  "loadouts_copy_of": "Copie de {name}",
+  "loadouts_empty_set": "Jeu vide",
+  "loadouts_empty_tree": "Arbre vide",
+  "loadouts_make": "Créer un équipement",
+  "loadouts_add_to": "Ajouter à un équipement",
+  "loadouts_add_none": "Chaque équipement a déjà un jeu de ce type",
+  "loadouts_keep_one": "Gardez au moins un arbre.",
+  "loadouts_planner_note": "Le prochain export .build suit ces changements et place les anciens fichiers .build dans la corbeille.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} sélectionné",
+        "countPlural=*": "{count} sélectionnés"
+      }
+    }
+  ],
+  "loadouts_none_selected": "Aucune sélection",
+  "loadouts_delete_selected": "Supprimer la sélection",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} changement",
+        "countPlural=*": "{count} changements"
+      }
+    }
+  ],
+  "loadouts_apply": "Appliquer",
   "sidebar_class": "Classe",
   "sidebar_ascendancy": "Ascendance",
   "sidebar_ascendancy_none": "Aucune",

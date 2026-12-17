@@ -2148,6 +2148,54 @@ export interface LoadoutState {
   active: string | null;
 }
 
+export type LoadoutKind = "items" | "skills" | "config";
+
+export interface LoadoutTree {
+  index: number;
+  title: string;
+  name: string;
+  version: string | null;
+  className: string | null;
+  ascendancy: string | null;
+  points: number;
+  active: boolean;
+  /** PoB lists it as a loadout, or it has a set of its own. */
+  loadout: boolean;
+  items: number | null;
+  skills: number | null;
+  config: number | null;
+}
+
+export interface LoadoutSet {
+  id: number;
+  title: string;
+  /** The kind's only set, which every tree uses. */
+  all: boolean;
+  users: number;
+}
+
+export interface LoadoutTable {
+  trees: LoadoutTree[];
+  items: LoadoutSet[];
+  skills: LoadoutSet[];
+  config: LoadoutSet[];
+}
+
+export type LoadoutOp =
+  | { op: "rename"; tree: number; name: string }
+  | { op: "copy"; tree: number; name: string }
+  | { op: "new"; name: string }
+  | { op: "pick"; tree: number; kind: LoadoutKind; set?: number; from?: number }
+  | { op: "delete"; tree: number }
+  | { op: "drop"; kind: "tree"; tree: number }
+  | { op: "drop"; kind: LoadoutKind; set: number };
+
+export interface LoadoutApply {
+  loadouts: LoadoutState;
+  table: LoadoutTable;
+  trees: { from: number; to: number | null; title: string }[];
+}
+
 export interface AppOptions {
   showThousandsSeparators: boolean;
   thousandsSeparator: string;
@@ -2780,6 +2828,8 @@ export const engine = {
   copyLoadout: (source: string, name: string) => call<LoadoutState>("copy_loadout", { source, name }),
   renameLoadout: (name: string, newName: string) => call<LoadoutState>("rename_loadout", { name, newName }),
   deleteLoadout: (name: string) => call<LoadoutState>("delete_loadout", { name }),
+  loadoutTable: () => call<LoadoutTable>("loadout_table"),
+  manageLoadouts: (ops: LoadoutOp[]) => call<LoadoutApply>("manage_loadouts", { ops }),
   catalystInfo: (itemId: number) => call<{ usable: boolean; names: string[]; catalyst: number; quality: number }>("catalyst_info", { itemId }),
   itemAnoints: (target: number | ItemTarget, withNodes = false) => call<AnointInfo>("item_anoints", { ...(typeof target === "number" ? { itemId: target } : target), withNodes }),
   setItemAnoint: (itemId: number, nodeId: number | null, slot?: number) => call<AnointInfo>("set_item_anoint", { itemId, nodeId, slot }),

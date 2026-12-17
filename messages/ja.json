@@ -602,6 +602,74 @@
   "sidebar_loadout_rename_placeholder": "次の名前に変更…",
   "sidebar_loadout_delete": "ロードアウトを削除",
   "sidebar_loadout_delete_title": "ロードアウトを削除します（そのツリー、アイテム、スキル、設定の各セットも消えます）",
+  "sidebar_loadout_manage": "ロードアウトを管理…",
+  "loadouts_title": "ロードアウト",
+  "loadouts_no_items": "アイテムセットなし",
+  "loadouts_no_skills": "スキルセットなし",
+  "loadouts_no_config": "設定セットなし",
+  "loadouts_in_use": "使用中",
+  "loadouts_name_taken": "この名前のツリーがすでにあります。",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} ポイント"
+      }
+    }
+  ],
+  "loadouts_tree_version": "ツリーのバージョン",
+  "loadouts_every": "すべてのロードアウトがこのセットを使います",
+  "loadouts_also": "{names} と共有",
+  "loadouts_undo": "元に戻す",
+  "loadouts_pick_for": "{name} の{kind}",
+  "loadouts_pick": "選ぶ",
+  "loadouts_loose": "ロードアウトに入っていないもの",
+  "loadouts_copy_group": "セットをコピー",
+  "loadouts_copy_of": "{name} のコピー",
+  "loadouts_empty_set": "空のセット",
+  "loadouts_empty_tree": "空のツリー",
+  "loadouts_make": "ロードアウトにする",
+  "loadouts_add_to": "ロードアウトに追加",
+  "loadouts_add_none": "どのロードアウトにもこの種類のセットがすでにあります",
+  "loadouts_keep_one": "ツリーを 1 つ以上残してください。",
+  "loadouts_planner_note": "次の .build エクスポートはこの変更に従い、古い .build ファイルをごみ箱に移します。",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 件選択中"
+      }
+    }
+  ],
+  "loadouts_none_selected": "選択なし",
+  "loadouts_delete_selected": "選択したものを削除",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 件の変更"
+      }
+    }
+  ],
+  "loadouts_apply": "適用",
   "sidebar_class": "クラス",
   "sidebar_ascendancy": "アセンダンシー",
   "sidebar_ascendancy_none": "なし",

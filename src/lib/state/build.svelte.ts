@@ -92,6 +92,8 @@ class BuildStore {
     } catch (e) {
       this.error = e instanceof EngineError ? `${e.method}: ${e.message}` : String(e);
       console.error(e);
+      // A method can fail after it already changed the build, so the views still follow what the engine holds.
+      if (opts.sync !== false) await this.sync().catch(() => {});
       return undefined;
     } finally {
       this.busy--;

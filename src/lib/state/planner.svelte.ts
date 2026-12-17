@@ -1,4 +1,4 @@
-import { engine, writeTextFile, trashPlannerFiles, type GameBuildExportResult, type PlannerMode, type PlannerRow } from "$lib/engine.svelte";
+import { engine, writeTextFile, trashPlannerFiles, type GameBuildExportResult, type LoadoutApply, type LoadoutTable, type PlannerMode, type PlannerRow, type PlannerSetRef } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { m } from "$lib/paraglide/messages";
 
@@ -21,6 +21,13 @@ export interface PlannerWrite {
 }
 
 const LINKS_KEY = "pob-redux:planner-links";
+
+/** The title wins over a stale id, as the bridge resolves stored rows. */
+export function findSet<T extends PlannerSetRef>(list: T[], ref: PlannerSetRef): T | null {
+  const byId = list.find((s) => s.id === ref.id);
+  if (byId && byId.title === ref.title) return byId;
+  return list.find((s) => s.title === ref.title) ?? byId ?? null;
+}
 export const AUTHOR_KEY = "pob-redux:author";
 
 const fileName = (name: string) => name.replace(/[\\/:*?"<>|]/g, "").trim() || "build";
@@ -77,6 +84,32 @@ class PlannerStore {
     const stale = (link.written ?? []).filter((old) => !paths.some((p) => samePath(p, old)));
     const trashed = stale.length ? await trashPlannerFiles(folder, stale).catch(() => 0) : 0;
     return { paths, result: r, trashed };
+  }
+
+  /** Moves the rows a link stores onto the trees and sets the loadout manager renamed or moved, and drops rows whose parts it deleted. */
+  followLoadouts(buildFile: string | null | undefined, before: LoadoutTable, after: LoadoutApply) {
+    const link = this.linkFor(buildFile);
+    if (!buildFile || !link?.rows?.length) return;
+    const trees = before.trees.map((t) => ({ id: t.index, title: t.title, name: t.name }));
+    const pick = <T extends { id: number }>(list: T[], old: number | undefined, own: number | null) =>
+      list.find((s) => s.id === old) ?? list.find((s) => s.id === own);
+    const rows: PlannerRow[] = [];
+    for (const row of link.rows) {
+      const tree = findSet(trees, row.tree);
+      const to = tree && after.trees.find((t) => t.from === tree.id)?.to;
+      const newTree = to != null ? after.table.trees.find((t) => t.index === to) : undefined;
+      if (!tree || !newTree) continue;
+      const newItems = pick(after.table.items, findSet(before.items, row.items)?.id, newTree.items);
+      const newSkills = pick(after.table.skills, findSet(before.skills, row.skills)?.id, newTree.skills);
+      if (!newItems || !newSkills) continue;
+      rows.push({
+        name: row.name === tree.name ? newTree.name : row.name,
+        tree: { id: newTree.index, title: newTree.title },
+        items: { id: newItems.id, title: newItems.title },
+        skills: { id: newSkills.id, title: newSkills.title },
+      });
+    }
+    this.setLink(buildFile, { ...link, rows: rows.length ? rows : null });
   }
 
   async sync(buildFile: string) {

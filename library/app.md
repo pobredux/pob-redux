@@ -21,7 +21,8 @@ macOS.
   dot when sign-in expires within a day. Clicking it shows the account name, how many days are
   left before you must sign in again, and **Sign out**.
 - **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
-  loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout, Rename build and **Close
+  loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout,
+  **Manage loadouts…**, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
   a blank build; the next start does not reopen a closed build), the main-skill switcher (a triggered
   skill such as Elemental Expression or a meta gem's spell lists **Triggered by**: **Automatic**, the skill
@@ -48,6 +49,16 @@ macOS.
   does dragging its header there; the assistant panel always opens on the opposite side. The build
   menu's **Open sidebar in a window** moves the whole sidebar into its own window. That window's dock
   button puts it back, and it reopens on the next start if it was open.
+  The build menu's **Manage loadouts…** opens the **Loadouts** dialog: one row per loadout with its
+  tree (class, points, an older tree's version), item set, skill set and config set. A set two
+  loadouts share says "Shared with"; a kind with a single set is used by every loadout. A missing set
+  shows "No item set" (or skill or config) and a **Pick** list: a set from **Not in a loadout**, a
+  copy of any set, or an empty set. Each row has rename, copy and delete; **New loadout** adds an
+  empty tree with empty sets. **Not in a loadout** lists trees and sets no loadout uses, with
+  **Make loadout** for a tree and **Add to loadout** for a set. Tick rows and **Delete selected**.
+  Nothing changes until **Apply**, which makes every change with one recalculation; Cancel drops
+  them. Deleting a loadout keeps the sets another loadout still uses, and renaming keeps PoB's
+  {1} link tags. Rows saved for a .build export follow the renamed trees and sets.
 - **Status bar** at the bottom: engine state, PoB version, the latest notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Toasts** at the bottom right. Errors show as a toast that closes itself after a few seconds

@@ -602,6 +602,76 @@
   "sidebar_loadout_rename_placeholder": "Umbenennen in…",
   "sidebar_loadout_delete": "Ausrüstungssatz löschen",
   "sidebar_loadout_delete_title": "Ausrüstungssatz löschen (entfernt seinen Baum sowie Gegenstands-, Fertigkeits- und Konfigurationssatz)",
+  "sidebar_loadout_manage": "Ausrüstungssätze verwalten…",
+  "loadouts_title": "Ausrüstungssätze",
+  "loadouts_no_items": "Kein Gegenstandssatz",
+  "loadouts_no_skills": "Kein Fertigkeitssatz",
+  "loadouts_no_config": "Kein Konfigurationssatz",
+  "loadouts_in_use": "Aktiv",
+  "loadouts_name_taken": "Ein anderer Baum hat bereits diesen Namen.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Punkt",
+        "countPlural=*": "{count} Punkte"
+      }
+    }
+  ],
+  "loadouts_tree_version": "Baumversion",
+  "loadouts_every": "Jeder Ausrüstungssatz nutzt diesen Satz",
+  "loadouts_also": "Geteilt mit {names}",
+  "loadouts_undo": "Rückgängig",
+  "loadouts_pick_for": "{kind} für {name}",
+  "loadouts_pick": "Wählen",
+  "loadouts_loose": "In keinem Ausrüstungssatz",
+  "loadouts_copy_group": "Satz kopieren",
+  "loadouts_copy_of": "Kopie von {name}",
+  "loadouts_empty_set": "Leerer Satz",
+  "loadouts_empty_tree": "Leerer Baum",
+  "loadouts_make": "Zum Ausrüstungssatz machen",
+  "loadouts_add_to": "Zu Ausrüstungssatz hinzufügen",
+  "loadouts_add_none": "Jeder Ausrüstungssatz hat bereits einen Satz dieser Art",
+  "loadouts_keep_one": "Behalte mindestens einen Baum.",
+  "loadouts_planner_note": "Der nächste .build-Export übernimmt diese Änderungen und verschiebt die alten .build-Dateien in den Papierkorb.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} ausgewählt"
+      }
+    }
+  ],
+  "loadouts_none_selected": "Nichts ausgewählt",
+  "loadouts_delete_selected": "Auswahl löschen",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Änderung",
+        "countPlural=*": "{count} Änderungen"
+      }
+    }
+  ],
+  "loadouts_apply": "Übernehmen",
   "sidebar_class": "Klasse",
   "sidebar_ascendancy": "Aufstiegsklasse",
   "sidebar_ascendancy_none": "Keine",

@@ -498,6 +498,74 @@
   "sidebar_loadout_rename_placeholder": "重命名为…",
   "sidebar_loadout_delete": "删除配置",
   "sidebar_loadout_delete_title": "删除配置（会一并移除其天赋、物品、技能和配置集）",
+  "sidebar_loadout_manage": "管理配置…",
+  "loadouts_title": "配置",
+  "loadouts_no_items": "没有物品集",
+  "loadouts_no_skills": "没有技能集",
+  "loadouts_no_config": "没有配置集",
+  "loadouts_in_use": "使用中",
+  "loadouts_name_taken": "已有天赋使用这个名称。",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 点"
+      }
+    }
+  ],
+  "loadouts_tree_version": "天赋版本",
+  "loadouts_every": "每个配置都使用这个集",
+  "loadouts_also": "与 {names} 共用",
+  "loadouts_undo": "撤销",
+  "loadouts_pick_for": "{name} 的{kind}",
+  "loadouts_pick": "选择",
+  "loadouts_loose": "不在任何配置中",
+  "loadouts_copy_group": "复制一个集",
+  "loadouts_copy_of": "{name} 的副本",
+  "loadouts_empty_set": "空集",
+  "loadouts_empty_tree": "空天赋",
+  "loadouts_make": "设为配置",
+  "loadouts_add_to": "加入配置",
+  "loadouts_add_none": "每个配置都已有这类集",
+  "loadouts_keep_one": "至少保留一个天赋。",
+  "loadouts_planner_note": "下一次 .build 导出会跟随这些改动，并把旧的 .build 文件移到回收站。",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "已选 {count} 项"
+      }
+    }
+  ],
+  "loadouts_none_selected": "未选择",
+  "loadouts_delete_selected": "删除所选",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 项改动"
+      }
+    }
+  ],
+  "loadouts_apply": "应用",
   "sidebar_class": "职业",
   "sidebar_ascendancy": "升华",
   "sidebar_ascendancy_none": "无",

@@ -36,7 +36,6 @@
     type AppPaths,
     type PlannerMode,
     type PlannerRow,
-    type PlannerSetRef,
     type PlannerVariants,
     type GameBuildImportResult,
     type BuildEntry,
@@ -51,7 +50,7 @@
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
-  import { planner, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
+  import { planner, findSet, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
   import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
@@ -959,12 +958,6 @@
     if (old.size) out.push(m.import_planner_check_old_tree({ names: [...old].join(", ") }));
     return out;
   });
-
-  function findSet(list: PlannerSetRef[], ref: PlannerSetRef): PlannerSetRef | null {
-    const byId = list.find((s) => s.id === ref.id);
-    if (byId && byId.title === ref.title) return byId;
-    return list.find((s) => s.title === ref.title) ?? byId ?? null;
-  }
 
   function storedRows(sets: PlannerVariants, rows: PlannerRow[]): PlannerRow[] {
     const out: PlannerRow[] = [];

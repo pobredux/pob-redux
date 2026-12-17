@@ -924,6 +924,78 @@
   "sidebar_loadout_rename_placeholder": "Переименовать в…",
   "sidebar_loadout_delete": "Удалить снаряжение",
   "sidebar_loadout_delete_title": "Удалить снаряжение (вместе с его древом, наборами предметов, умений и настроек)",
+  "sidebar_loadout_manage": "Управление снаряжением…",
+  "loadouts_title": "Снаряжение",
+  "loadouts_no_items": "Нет набора предметов",
+  "loadouts_no_skills": "Нет набора умений",
+  "loadouts_no_config": "Нет набора настроек",
+  "loadouts_in_use": "Активно",
+  "loadouts_name_taken": "Другое древо уже носит это имя.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} очко",
+        "countPlural=few": "{count} очка",
+        "countPlural=*": "{count} очков"
+      }
+    }
+  ],
+  "loadouts_tree_version": "Версия древа",
+  "loadouts_every": "Этот набор используют все варианты снаряжения",
+  "loadouts_also": "Общий с {names}",
+  "loadouts_undo": "Отменить",
+  "loadouts_pick_for": "{kind} для {name}",
+  "loadouts_pick": "Выбрать",
+  "loadouts_loose": "Вне снаряжения",
+  "loadouts_copy_group": "Копировать набор",
+  "loadouts_copy_of": "Копия {name}",
+  "loadouts_empty_set": "Пустой набор",
+  "loadouts_empty_tree": "Пустое древо",
+  "loadouts_make": "Сделать снаряжением",
+  "loadouts_add_to": "Добавить в снаряжение",
+  "loadouts_add_none": "У каждого снаряжения уже есть набор этого типа",
+  "loadouts_keep_one": "Оставьте хотя бы одно древо.",
+  "loadouts_planner_note": "Следующий экспорт .build учтёт эти изменения и переместит старые файлы .build в корзину.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "Выбрано: {count}"
+      }
+    }
+  ],
+  "loadouts_none_selected": "Ничего не выбрано",
+  "loadouts_delete_selected": "Удалить выбранное",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} изменение",
+        "countPlural=few": "{count} изменения",
+        "countPlural=*": "{count} изменений"
+      }
+    }
+  ],
+  "loadouts_apply": "Применить",
   "sidebar_class": "Класс",
   "sidebar_ascendancy": "Восхождение",
   "sidebar_ascendancy_none": "Нет",

@@ -602,6 +602,74 @@
   "sidebar_loadout_rename_placeholder": "เปลี่ยนชื่อเป็น…",
   "sidebar_loadout_delete": "ลบชุดอุปกรณ์",
   "sidebar_loadout_delete_title": "ลบชุดอุปกรณ์ (จะลบผังพาสซีฟ ชุดไอเทม ชุดสกิล และชุดการตั้งค่าของมันไปด้วย)",
+  "sidebar_loadout_manage": "จัดการชุดอุปกรณ์…",
+  "loadouts_title": "ชุดอุปกรณ์",
+  "loadouts_no_items": "ไม่มีชุดไอเทม",
+  "loadouts_no_skills": "ไม่มีชุดสกิล",
+  "loadouts_no_config": "ไม่มีชุดการตั้งค่า",
+  "loadouts_in_use": "กำลังใช้",
+  "loadouts_name_taken": "มีผังพาสซีฟอื่นใช้ชื่อนี้แล้ว",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} แต้ม"
+      }
+    }
+  ],
+  "loadouts_tree_version": "เวอร์ชันของผัง",
+  "loadouts_every": "ชุดอุปกรณ์ทุกชุดใช้ชุดนี้",
+  "loadouts_also": "ใช้ร่วมกับ {names}",
+  "loadouts_undo": "เลิกทำ",
+  "loadouts_pick_for": "{kind} ของ {name}",
+  "loadouts_pick": "เลือก",
+  "loadouts_loose": "ไม่อยู่ในชุดอุปกรณ์ใด",
+  "loadouts_copy_group": "คัดลอกชุด",
+  "loadouts_copy_of": "สำเนาของ {name}",
+  "loadouts_empty_set": "ชุดว่าง",
+  "loadouts_empty_tree": "ผังว่าง",
+  "loadouts_make": "ทำเป็นชุดอุปกรณ์",
+  "loadouts_add_to": "เพิ่มในชุดอุปกรณ์",
+  "loadouts_add_none": "ชุดอุปกรณ์ทุกชุดมีชุดประเภทนี้แล้ว",
+  "loadouts_keep_one": "เก็บผังไว้อย่างน้อยหนึ่งผัง",
+  "loadouts_planner_note": "การส่งออก .build ครั้งถัดไปจะทำตามการเปลี่ยนแปลงนี้ และย้ายไฟล์ .build เก่าไปที่ถังรีไซเคิล",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "เลือกแล้ว {count}"
+      }
+    }
+  ],
+  "loadouts_none_selected": "ยังไม่ได้เลือก",
+  "loadouts_delete_selected": "ลบที่เลือก",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} การเปลี่ยนแปลง"
+      }
+    }
+  ],
+  "loadouts_apply": "ใช้",
   "sidebar_class": "คลาส",
   "sidebar_ascendancy": "Ascendancy",
   "sidebar_ascendancy_none": "ไม่มี",

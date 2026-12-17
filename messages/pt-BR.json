@@ -602,6 +602,77 @@
   "sidebar_loadout_rename_placeholder": "Renomear para…",
   "sidebar_loadout_delete": "Excluir equipamento",
   "sidebar_loadout_delete_title": "Excluir o equipamento (remove sua árvore e seus conjuntos de itens, habilidades e configuração)",
+  "sidebar_loadout_manage": "Gerenciar equipamentos…",
+  "loadouts_title": "Equipamentos",
+  "loadouts_no_items": "Sem conjunto de itens",
+  "loadouts_no_skills": "Sem conjunto de habilidades",
+  "loadouts_no_config": "Sem conjunto de configuração",
+  "loadouts_in_use": "Em uso",
+  "loadouts_name_taken": "Outra árvore já tem este nome.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} ponto",
+        "countPlural=*": "{count} pontos"
+      }
+    }
+  ],
+  "loadouts_tree_version": "Versão da árvore",
+  "loadouts_every": "Todos os equipamentos usam este conjunto",
+  "loadouts_also": "Compartilhado com {names}",
+  "loadouts_undo": "Desfazer",
+  "loadouts_pick_for": "{kind} para {name}",
+  "loadouts_pick": "Escolher",
+  "loadouts_loose": "Fora de um equipamento",
+  "loadouts_copy_group": "Copiar um conjunto",
+  "loadouts_copy_of": "Cópia de {name}",
+  "loadouts_empty_set": "Conjunto vazio",
+  "loadouts_empty_tree": "Árvore vazia",
+  "loadouts_make": "Criar equipamento",
+  "loadouts_add_to": "Adicionar a um equipamento",
+  "loadouts_add_none": "Todos os equipamentos já têm um conjunto deste tipo",
+  "loadouts_keep_one": "Mantenha pelo menos uma árvore.",
+  "loadouts_planner_note": "A próxima exportação .build segue estas mudanças e move os arquivos .build antigos para a Lixeira.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} selecionado",
+        "countPlural=*": "{count} selecionados"
+      }
+    }
+  ],
+  "loadouts_none_selected": "Nada selecionado",
+  "loadouts_delete_selected": "Excluir seleção",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} mudança",
+        "countPlural=*": "{count} mudanças"
+      }
+    }
+  ],
+  "loadouts_apply": "Aplicar",
   "sidebar_class": "Classe",
   "sidebar_ascendancy": "Ascendência",
   "sidebar_ascendancy_none": "Nenhuma",

@@ -9,6 +9,7 @@
   import MoreMenu, { type MenuItem } from "./MoreMenu.svelte";
   import SkillSwitcher from "./SkillSwitcher.svelte";
   import EnemyPicker from "./EnemyPicker.svelte";
+  import LoadoutManager from "./LoadoutManager.svelte";
   import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -72,6 +73,7 @@
   // loadouts: PoB's named tree+items+skills+config combos
   let loadouts = $state<{ loadouts: string[]; active: string | null }>({ loadouts: [], active: null });
   let loEdit = $state<{ mode: "new" | "copy" | "rename"; draft: string } | null>(null);
+  let managing = $state(false);
   $effect(() => {
     build.rev;
     if (build.loaded) engine.getLoadouts().then((r) => (loadouts = r)).catch(() => {});
@@ -106,7 +108,8 @@
           },
         ]
       : []),
-    { label: m.sidebar_rename_build(), separator: loadouts.loadouts.length > 0, onclick: () => (nameEdit = info?.name ?? "") },
+    { label: m.sidebar_loadout_manage(), disabled: !build.loaded || build.busy > 0, onclick: () => (managing = true) },
+    { label: m.sidebar_rename_build(), separator: true, onclick: () => (nameEdit = info?.name ?? "") },
     { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
     ...(IS_MAIN_WINDOW && !pane
       ? [
@@ -269,6 +272,7 @@
         {/if}
       {/if}
     </section>
+    {#if managing}<LoadoutManager onclose={() => (managing = false)} />{/if}
     <div class="charwrap">
       <SkillSwitcher />
       <EnemyPicker />

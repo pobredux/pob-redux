@@ -918,6 +918,77 @@
   "sidebar_loadout_rename_placeholder": "Rename to…",
   "sidebar_loadout_delete": "Delete loadout",
   "sidebar_loadout_delete_title": "Delete loadout (removes its tree, item, skill and config sets)",
+  "sidebar_loadout_manage": "Manage loadouts…",
+  "loadouts_title": "Loadouts",
+  "loadouts_no_items": "No item set",
+  "loadouts_no_skills": "No skill set",
+  "loadouts_no_config": "No config set",
+  "loadouts_in_use": "In use",
+  "loadouts_name_taken": "Another tree already has this name.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point",
+        "countPlural=*": "{count} points"
+      }
+    }
+  ],
+  "loadouts_tree_version": "Tree version",
+  "loadouts_every": "Every loadout uses this set",
+  "loadouts_also": "Shared with {names}",
+  "loadouts_undo": "Undo",
+  "loadouts_pick_for": "{kind} for {name}",
+  "loadouts_pick": "Pick",
+  "loadouts_loose": "Not in a loadout",
+  "loadouts_copy_group": "Copy a set",
+  "loadouts_copy_of": "Copy of {name}",
+  "loadouts_empty_set": "Empty set",
+  "loadouts_empty_tree": "Empty tree",
+  "loadouts_make": "Make loadout",
+  "loadouts_add_to": "Add to loadout",
+  "loadouts_add_none": "Every loadout already has a set of this kind",
+  "loadouts_keep_one": "Keep at least one tree.",
+  "loadouts_planner_note": "The next .build export follows these changes and moves the old .build files to the Recycle Bin.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} selected",
+        "countPlural=*": "{count} selected"
+      }
+    }
+  ],
+  "loadouts_none_selected": "None selected",
+  "loadouts_delete_selected": "Delete selected",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} change",
+        "countPlural=*": "{count} changes"
+      }
+    }
+  ],
+  "loadouts_apply": "Apply",
   "sidebar_class": "Class",
   "sidebar_ascendancy": "Ascendancy",
   "sidebar_ascendancy_none": "None",

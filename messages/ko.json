@@ -602,6 +602,74 @@
   "sidebar_loadout_rename_placeholder": "다음 이름으로 변경…",
   "sidebar_loadout_delete": "로드아웃 삭제",
   "sidebar_loadout_delete_title": "로드아웃을 삭제합니다 (해당 특성 트리와 아이템·스킬·구성 세트가 함께 사라집니다)",
+  "sidebar_loadout_manage": "로드아웃 관리…",
+  "loadouts_title": "로드아웃",
+  "loadouts_no_items": "아이템 세트 없음",
+  "loadouts_no_skills": "스킬 세트 없음",
+  "loadouts_no_config": "구성 세트 없음",
+  "loadouts_in_use": "사용 중",
+  "loadouts_name_taken": "이 이름을 쓰는 특성 트리가 이미 있습니다.",
+  "loadouts_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count}포인트"
+      }
+    }
+  ],
+  "loadouts_tree_version": "트리 버전",
+  "loadouts_every": "모든 로드아웃이 이 세트를 씁니다",
+  "loadouts_also": "{names}와(과) 공유",
+  "loadouts_undo": "되돌리기",
+  "loadouts_pick_for": "{name}의 {kind}",
+  "loadouts_pick": "선택",
+  "loadouts_loose": "로드아웃에 없음",
+  "loadouts_copy_group": "세트 복사",
+  "loadouts_copy_of": "{name} 복사본",
+  "loadouts_empty_set": "빈 세트",
+  "loadouts_empty_tree": "빈 트리",
+  "loadouts_make": "로드아웃으로 만들기",
+  "loadouts_add_to": "로드아웃에 추가",
+  "loadouts_add_none": "모든 로드아웃에 이 종류의 세트가 이미 있습니다",
+  "loadouts_keep_one": "트리를 하나 이상 남기세요.",
+  "loadouts_planner_note": "다음 .build 내보내기는 이 변경을 따르고 이전 .build 파일을 휴지통으로 옮깁니다.",
+  "loadouts_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count}개 선택됨"
+      }
+    }
+  ],
+  "loadouts_none_selected": "선택 없음",
+  "loadouts_delete_selected": "선택 항목 삭제",
+  "loadouts_pending": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "변경 {count}개"
+      }
+    }
+  ],
+  "loadouts_apply": "적용",
   "sidebar_class": "직업",
   "sidebar_ascendancy": "승천",
   "sidebar_ascendancy_none": "없음",
