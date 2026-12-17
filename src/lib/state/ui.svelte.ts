@@ -40,6 +40,16 @@ const CUSTOM_FONT = `"${CUSTOM_FAMILY}", "Figtree", ${SYSTEM_FONT}`;
 const CONTRAST_REACH = [0.8, 0.7, 0.65, 0.6];
 /** What the OS asking for more contrast is worth, matching the old More step. */
 const CONTRAST_SYSTEM = 25;
+export const NOTE_COLOURS_MAX = 24;
+export type NoteColour = { name: string; hex: string };
+
+function parseNoteColours(raw: unknown): NoteColour[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((c): c is NoteColour => typeof c?.name === "string" && typeof c?.hex === "string" && /^[0-9a-fA-F]{6}$/.test(c.hex))
+    .slice(0, NOTE_COLOURS_MAX)
+    .map((c) => ({ name: c.name.slice(0, 40), hex: c.hex.toUpperCase() }));
+}
 
 class UiStore {
   private sidebarPref = $state(false);
@@ -68,6 +78,7 @@ class UiStore {
   font = $state<UiFont>("figtree");
   fontCopy = $state<string | null>(null);
   fontName = $state<string | null>(null);
+  noteColours = $state<NoteColour[]>([]);
   fontError = $state<string | null>(null);
   private fontFace: FontFace | null = null;
   private fontFaceFile: string | null = null;
@@ -135,6 +146,7 @@ class UiStore {
       if ((FONTS as readonly string[]).includes(saved.font)) this.font = saved.font;
       this.fontCopy = typeof saved.fontCopy === "string" ? saved.fontCopy : null;
       this.fontName = typeof saved.fontName === "string" ? saved.fontName : null;
+      this.noteColours = parseNoteColours(saved.noteColours);
     } catch {}
   }
 
@@ -237,6 +249,11 @@ class UiStore {
 
   setStartEmpty(empty: boolean) {
     this.startEmpty = empty;
+    this.save();
+  }
+
+  setNoteColours(list: NoteColour[]) {
+    this.noteColours = parseNoteColours(list);
     this.save();
   }
 
@@ -444,6 +461,7 @@ class UiStore {
           font: this.font,
           fontCopy: this.fontCopy,
           fontName: this.fontName,
+          noteColours: this.noteColours,
         }),
       );
     } catch {}

@@ -479,7 +479,13 @@ browser and **Add mod group**.
 
 ### Notes
 
-Free text for the build, with colour buttons and an **Edit** toggle. Notes save with the build.
+Free text for the build, with an **Edit** toggle. Notes save with the build. While editing, the toolbar
+buttons format the selection or the lines it covers: **Heading** (press again for a smaller heading, a third
+time to remove it), **Bold**, **Code**, **Bulleted list**, **Numbered list**, **Link**, **Table**, **Divider
+line** and **Collapsible section**. The colour buttons colour the selection, or start a colour at the
+cursor. The palette button (**Your colours**) adds, renames and removes your own colours, which appear after
+PoB's and are kept for every build. Tab indents a line or list item (Shift+Tab outdents); press Esc and then
+Tab to move out of the text box.
 The view shows basic markdown: `#` headings, `-`, `*` or `1.` list items (indent two spaces to
 nest), tables with a `|---|` row under the header, `**bold**`, `` `code` ``, code fences, `---`
 lines and `[text](https://…)` links. Every line break stays. External links, image links included,
