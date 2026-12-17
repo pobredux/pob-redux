@@ -4,6 +4,11 @@ import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import type { SlotInfo } from "$lib/engine.svelte";
 import { slotLabel } from "$lib/pob-labels";
 import type { RareMatchMode, RareModPick, RarityFilter, RegexMode } from "$lib/regex";
+import { emptyAffix, parseAffix, type AffixState } from "$lib/regex/affix";
+import { emptyChaos, parseChaos, type ChaosState } from "$lib/regex/chaos";
+import { emptyUltimatum, parseUltimatum, type UltimatumState } from "$lib/regex/ultimatum";
+import { emptyHeist, parseHeist, type HeistState } from "$lib/regex/heist";
+import { emptyGems, parseGems, type GemsState } from "$lib/regex/gems";
 import { emptyMaps, parseMaps, type MapsState } from "$lib/regex/maps";
 import { emptyVendor, parseVendor, type VendorState } from "$lib/regex/vendor";
 import { game, GAMES, type Game } from "$lib/state/game.svelte";
@@ -30,10 +35,32 @@ export type RegexDraft = RegexTypePicks & {
   others: RegexTypePicks[];
 };
 
-export type RegexPage = "items" | "maps" | "vendor";
-export const REGEX_PAGES: RegexPage[] = ["items", "maps", "vendor"];
+export type PageStates = { maps: MapsState; vendor: VendorState; tablets: AffixState; relics: AffixState; chaos: ChaosState; ultimatum: UltimatumState; heist: HeistState; gems: GemsState };
+export type StatePage = keyof PageStates;
+export type RegexPage = "items" | StatePage;
 
-export type SavedRegex = { id: string; name: string; query: string; page: RegexPage; draft: RegexDraft; maps?: MapsState; vendor?: VendorState; at: number };
+const PAGE_STATE: { [P in StatePage]: { empty: () => PageStates[P]; parse: (raw: unknown) => PageStates[P] } } = {
+  maps: { empty: emptyMaps, parse: parseMaps },
+  vendor: { empty: emptyVendor, parse: parseVendor },
+  tablets: { empty: emptyAffix, parse: parseAffix },
+  relics: { empty: emptyAffix, parse: parseAffix },
+  chaos: { empty: emptyChaos, parse: parseChaos },
+  ultimatum: { empty: emptyUltimatum, parse: parseUltimatum },
+  heist: { empty: emptyHeist, parse: parseHeist },
+  gems: { empty: emptyGems, parse: parseGems },
+};
+const STATE_PAGES = Object.keys(PAGE_STATE) as StatePage[];
+const isStatePage = (p: unknown): p is StatePage => STATE_PAGES.includes(p as StatePage);
+
+export const GAME_PAGES: Record<Game, RegexPage[]> = {
+  poe1: ["items", "maps", "vendor", "ultimatum", "heist", "gems"],
+  poe2: ["items", "maps", "vendor", "tablets", "relics", "chaos"],
+};
+export const REGEX_PAGES: RegexPage[] = ["items", ...STATE_PAGES];
+
+const emptyStates = (): PageStates => ({ maps: emptyMaps(), vendor: emptyVendor(), tablets: emptyAffix(), relics: emptyAffix(), chaos: emptyChaos(), ultimatum: emptyUltimatum(), heist: emptyHeist(), gems: emptyGems() });
+
+export type SavedRegex = { id: string; name: string; query: string; page: RegexPage; draft: RegexDraft; state?: PageStates[StatePage]; at: number };
 
 export type RegexTarget = { slot: string; slotTitle: string; itemId: number | null };
 
@@ -121,8 +148,7 @@ function read(g: Game): SavedRegex[] {
       const r = e as Record<string, unknown>;
       if (typeof r.id !== "string" || typeof r.name !== "string" || typeof r.query !== "string") return [];
       const at = typeof r.at === "number" ? r.at : 0;
-      if (r.page === "maps") return [{ id: r.id, name: r.name, query: r.query, page: "maps", draft: emptyDraft(), maps: parseMaps(r.maps), at }];
-      if (r.page === "vendor") return [{ id: r.id, name: r.name, query: r.query, page: "vendor", draft: emptyDraft(), vendor: parseVendor(r.vendor), at }];
+      if (isStatePage(r.page)) return [{ id: r.id, name: r.name, query: r.query, page: r.page, draft: emptyDraft(), state: PAGE_STATE[r.page].parse(r.state ?? r[r.page]), at }];
       return [{ id: r.id, name: r.name, query: r.query, page: "items", draft: parseDraft(r.draft), at }];
     });
   } catch {
@@ -144,9 +170,8 @@ class RegexStore {
   page = $state<RegexPage>("items");
   /** The Tools page builders, kept while the user visits other tabs. */
   draft = $state<RegexDraft>(emptyDraft());
-  maps = $state<MapsState>(emptyMaps());
-  vendor = $state<VendorState>(emptyVendor());
-  private editingBy = $state<Record<RegexPage, string | null>>({ items: null, maps: null, vendor: null });
+  pages = $state<PageStates>(emptyStates());
+  private editingBy = $state<Record<RegexPage, string | null>>(Object.fromEntries(REGEX_PAGES.map((p) => [p, null])) as Record<RegexPage, string | null>);
   /** Changes when the Tools builder starts over on another entry, so it reloads that entry's pool. */
   session = $state(0);
 
@@ -161,12 +186,17 @@ class RegexStore {
     return this.byGame[game.current];
   }
 
+  /** The open page, or Items when the open game has no such page. */
+  get view(): RegexPage {
+    return GAME_PAGES[game.current].includes(this.page) ? this.page : "items";
+  }
+
   get editing(): string | null {
-    return this.editingBy[this.page];
+    return this.editingBy[this.view];
   }
 
   set editing(id: string | null) {
-    this.editingBy[this.page] = id;
+    this.editingBy[this.view] = id;
   }
 
   find(id: string | null) {
@@ -177,22 +207,17 @@ class RegexStore {
     return this.insert({ name, query, page: "items", draft: $state.snapshot(draft) });
   }
 
-  addMaps(name: string, query: string, maps: MapsState): string {
-    return this.insert({ name, query, page: "maps", draft: emptyDraft(), maps: $state.snapshot(maps) });
+  addState<P extends StatePage>(page: P, name: string, query: string, state: PageStates[P]): string {
+    return this.insert({ name, query, page, draft: emptyDraft(), state: $state.snapshot(state) as PageStates[P] });
   }
 
-  addVendor(name: string, query: string, vendor: VendorState): string {
-    return this.insert({ name, query, page: "vendor", draft: emptyDraft(), vendor: $state.snapshot(vendor) });
-  }
-
-  update(id: string, patch: Partial<Pick<SavedRegex, "name" | "query" | "draft" | "maps" | "vendor">>) {
+  update(id: string, patch: Partial<Pick<SavedRegex, "name" | "query" | "draft" | "state">>) {
     this.set(
       this.list.map((e) => {
         if (e.id !== id) return e;
         const draft = patch.draft ? $state.snapshot(patch.draft) : e.draft;
-        const maps = patch.maps ? $state.snapshot(patch.maps) : e.maps;
-        const vendor = patch.vendor ? $state.snapshot(patch.vendor) : e.vendor;
-        return { ...e, ...patch, name: patch.name?.trim() || e.name, draft, maps, vendor, at: Date.now() };
+        const state = patch.state ? ($state.snapshot(patch.state) as PageStates[StatePage]) : e.state;
+        return { ...e, ...patch, name: patch.name?.trim() || e.name, draft, state, at: Date.now() };
       }),
     );
   }
@@ -207,14 +232,13 @@ class RegexStore {
     if (!entry) return;
     this.page = entry.page;
     this.editingBy[entry.page] = id;
-    if (entry.page === "maps") this.maps = $state.snapshot(entry.maps ?? emptyMaps());
-    else if (entry.page === "vendor") this.vendor = $state.snapshot(entry.vendor ?? emptyVendor());
+    if (isStatePage(entry.page)) this.load(entry.page, entry.state);
     else this.draft = $state.snapshot(entry.draft);
     this.session++;
   }
 
   startNew() {
-    this.reset(this.page);
+    this.reset(this.view);
   }
 
   setPage(page: RegexPage) {
@@ -223,10 +247,13 @@ class RegexStore {
 
   private reset(page: RegexPage) {
     this.editingBy[page] = null;
-    if (page === "maps") this.maps = emptyMaps();
-    else if (page === "vendor") this.vendor = emptyVendor();
+    if (isStatePage(page)) this.load(page, undefined);
     else this.draft = emptyDraft();
     this.session++;
+  }
+
+  private load<P extends StatePage>(page: P, state: unknown) {
+    this.pages[page] = state ? ($state.snapshot(state) as PageStates[P]) : PAGE_STATE[page].empty();
   }
 
   private insert(e: Omit<SavedRegex, "id" | "at">): string {
@@ -253,7 +280,7 @@ class RegexStore {
     const g = game.current;
     this.byGame[g] = list;
     try {
-      localStorage.setItem(PREFIX + g, JSON.stringify(list.map(({ draft, maps, vendor, ...e }) => (e.page === "maps" ? { ...e, maps } : e.page === "vendor" ? { ...e, vendor } : { ...e, draft }))));
+      localStorage.setItem(PREFIX + g, JSON.stringify(list.map(({ draft, state, ...e }) => (isStatePage(e.page) ? { ...e, state } : { ...e, draft }))));
     } catch {}
   }
 }

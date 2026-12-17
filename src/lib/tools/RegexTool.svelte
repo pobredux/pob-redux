@@ -3,24 +3,36 @@
   import ItemRegexBuilder from "$lib/components/ItemRegexBuilder.svelte";
   import MapsRegex from "$lib/components/regex/MapsRegex.svelte";
   import VendorRegex from "$lib/components/regex/VendorRegex.svelte";
+  import AffixRegex from "$lib/components/regex/AffixRegex.svelte";
+  import ChaosRegex from "$lib/components/regex/ChaosRegex.svelte";
+  import UltimatumRegex from "$lib/components/regex/UltimatumRegex.svelte";
+  import HeistRegex from "$lib/components/regex/HeistRegex.svelte";
+  import GemsRegex from "$lib/components/regex/GemsRegex.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { wheelX } from "$lib/wheel-x";
   import { confirm } from "$lib/state/confirm.svelte";
   import { game } from "$lib/state/game.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { copyText, regexes, type RegexPage, type SavedRegex } from "$lib/state/regex.svelte";
+  import { copyText, GAME_PAGES, regexes, type RegexPage, type SavedRegex } from "$lib/state/regex.svelte";
   import { m } from "$lib/paraglide/messages";
 
   let copiedId = $state<string | null>(null);
   let copyTimer = 0;
   const entry = $derived(regexes.find(regexes.editing));
-  const pages = $derived<{ id: RegexPage; label: string }[]>([
-    { id: "items", label: m.regex_page_items() },
-    { id: "maps", label: gameLocale.itemClass(game.current === "poe1" ? "Maps" : "Waystones") },
-    { id: "vendor", label: m.regex_page_vendor() },
-  ]);
-  const pageLabel = $derived(pages.find((p) => p.id === regexes.page)?.label ?? "");
-  const saved = $derived(regexes.list.filter((e) => e.page === regexes.page));
+  const labels: Record<RegexPage, () => string> = {
+    items: m.regex_page_items,
+    maps: () => gameLocale.itemClass(game.current === "poe1" ? "Maps" : "Waystones"),
+    vendor: m.regex_page_vendor,
+    tablets: () => gameLocale.itemClass("Tablet"),
+    relics: () => gameLocale.itemClass("Relics"),
+    chaos: () => gameLocale.base("Inscribed Ultimatum"),
+    ultimatum: () => gameLocale.base("Inscribed Ultimatum"),
+    heist: m.regex_page_heist,
+    gems: m.regex_page_gems,
+  };
+  const pages = $derived(GAME_PAGES[game.current].map((id) => ({ id, label: labels[id]() })));
+  const pageLabel = $derived(labels[regexes.view]());
+  const saved = $derived(regexes.list.filter((e) => e.page === regexes.view));
 
   async function copy(e: SavedRegex) {
     await copyText(e.query);
@@ -62,7 +74,7 @@
     <div class="pagebar">
       <div class="pages" role="tablist" aria-label={m.regex_pages()} {@attach wheelX}>
         {#each pages as p (p.id)}
-          <button class="page" class:on={regexes.page === p.id} role="tab" aria-selected={regexes.page === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
+          <button class="page" class:on={regexes.view === p.id} role="tab" aria-selected={regexes.view === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
         {/each}
       </div>
       {#if entry}
@@ -78,10 +90,22 @@
       {/if}
     </div>
     {#key regexes.session}
-      {#if regexes.page === "maps"}
-        <MapsRegex bind:picks={regexes.maps} bind:editing={regexes.editing} label={pageLabel} />
-      {:else if regexes.page === "vendor"}
-        <VendorRegex bind:picks={regexes.vendor} bind:editing={regexes.editing} label={pageLabel} />
+      {#if regexes.view === "maps"}
+        <MapsRegex bind:picks={regexes.pages.maps} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "vendor"}
+        <VendorRegex bind:picks={regexes.pages.vendor} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "tablets" || regexes.view === "relics"}
+        {#key regexes.view}
+          <AffixRegex page={regexes.view} bind:picks={regexes.pages[regexes.view]} bind:editing={regexes.editing} label={pageLabel} />
+        {/key}
+      {:else if regexes.view === "chaos"}
+        <ChaosRegex bind:picks={regexes.pages.chaos} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "ultimatum"}
+        <UltimatumRegex bind:picks={regexes.pages.ultimatum} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "heist"}
+        <HeistRegex bind:picks={regexes.pages.heist} bind:editing={regexes.editing} label={pageLabel} />
+      {:else if regexes.view === "gems"}
+        <GemsRegex bind:picks={regexes.pages.gems} bind:editing={regexes.editing} label={pageLabel} />
       {:else}
         <ItemRegexBuilder bind:draft={regexes.draft} bind:editing={regexes.editing} />
       {/if}

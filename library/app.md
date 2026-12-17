@@ -516,8 +516,9 @@ build, Tools still opens when a plugin that needs no build is on: Optimize and R
 out until a build loads.
 
 **Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, **Maps** in
-PoE1 or **Waystones** in PoE2, and **Vendor**. The name field on the right of that strip renames the saved regex you are
-editing.
+PoE1 or **Waystones** in PoE2, **Vendor** and **Inscribed Ultimatum**, in PoE1 also **Heist** and **Gems**, and in PoE2 also **Tablet**
+and **Relics**. The name field on the right of
+that strip renames the saved regex you are editing.
 
 **Items** builds the same in-game search regex as Items' **Create regex…** for any item type and
 base, without an item in a slot. Picks stay with their item type when the type changes, so one regex can
@@ -541,6 +542,29 @@ finds a linked group: pick its size and the least number of R, G and B sockets i
 as R-G-*, where * is any colour); each added group is one more wanted pick. **Rarity** and **Item class**
 narrow the search, PoE2 adds **Item level** and **Required level** spans, and the last field adds your own
 search text.
+**Tablet** and **Relics** (PoE2) find precursor tablets and Trial of the Sekhemas relics in a stash. **Type**
+picks the tablet or relic types to keep, and the modifier lists show only what those types can roll, grouped
+under the types that roll them. Each modifier has **+** to want it and **−** to avoid it, a click on its text
+wants it, and **Min** sets the lowest value for a modifier with a range. **Wanted** picks all or any, and
+**Round to tens** shortens the minimums. Tablets add **Rarity** and **Uses left** (at least that many). The
+last field adds your own search text.
+**Inscribed Ultimatum** in PoE1 finds Trialmaster trials. **Modifiers to avoid** lists each modifier with its
+tiers: **−** or a click on the name avoids every tier, and the tier buttons avoid one tier. **Reward** wants doubled
+currency, doubled divination cards, a mirrored copy or a unique item, and **Sacrifice** keeps doubled currency for the
+picked currencies only. **Area level**, **Challenge** and your own search text narrow it further.
+**Heist** (PoE1) finds contracts and blueprints. **Jobs** takes a Min and Max level for each job; an item matches
+when it needs any of those jobs inside its span. The **Rogues** buttons fill in a rogue's job levels, and **+1 from
+gear** counts every maximum one higher. **Target value** keeps contracts whose target has one of the picked values,
+and **Jobs and value** picks whether an item needs both or either. **Type**, **Area level** and your own search text
+narrow it further.
+**Gems** (PoE1) finds skill and support gems by name: **+** or a click on a name picks it, and a gem matches any
+picked name. A base skill also finds its Vaal gem, which shows the base name too. **Type** narrows the list to
+skills, supports, awakened, transfigured or Vaal gems. **Gem level** takes a span, which also matches the character
+level a gem requires because the game writes both the same way; **Max level** finds fully levelled gems exactly.
+**Quality** takes a span, where a gem without quality counts as 0. The last field adds your own search text.
+**Inscribed Ultimatum** in PoE2 finds Trial of Chaos items: an **Area level** span, the number of **Trials** (4, 7
+or 10, each from a higher area level), and on 10-trial ones the **Fate** the Trialmaster drops (Cowardly, Deadly
+or Victorious). The last field adds your own search text.
 
 The list on the left holds the saved regexes of the open page, kept for every build and
 separately for each game: click one to edit it (rename it in the field above), **Copy**

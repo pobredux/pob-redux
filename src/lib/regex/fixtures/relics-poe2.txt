@@ -1,0 +1,1035 @@
+Item Class: Relics
+Rarity: Magic
+Revitalising Urn Relic
+--------
+Relic
+--------
+Item Level: 30
+--------
+6% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Urn Relic
+--------
+Relic
+--------
+Item Level: 67
+--------
+Unidentified
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Steadfast Urn Relic of Discovery
+--------
+Relic
+--------
+Item Level: 22
+--------
+6% increased maximum Life
+9% increased quantity of Relics dropped by Monsters
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Steadfast Urn Relic of Discovery
+--------
+Relic
+--------
+Item Level: 20
+--------
+7% increased maximum Life
+10% increased quantity of Relics dropped by Monsters
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Dekhara's Urn Relic of Justification
+--------
+Relic
+--------
+Item Level: 77
+--------
++14% to Honour Resistance
+Gain 45 Sacred Water at the start of the Trial
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Reinforced Urn Relic of Unyielding
+--------
+Relic
+--------
+Item Level: 23
+--------
+10% reduced Slowing Potency of Debuffs on You
+25% increased Armour, Evasion and Energy Shield
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Enlivening Urn Relic of Worth
+--------
+Relic
+--------
+Item Level: 70
+--------
++10% to Honour Resistance
+16% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Djinn's Urn Relic of Saturating
+--------
+Relic
+--------
+Item Level: 71
+--------
+Monsters have 13% chance to drop double Sacred Water
+Gain 59 Sacred Water at the start of the Trial
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Nimble Urn Relic of Dampening
+--------
+Relic
+--------
+Item Level: 22
+--------
+3% increased Movement Speed
+Monsters have 6% chance to drop double Sacred Water
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Nimble Urn Relic
+--------
+Relic
+--------
+Item Level: 22
+--------
+4% increased Movement Speed
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Amphora Relic
+--------
+Relic
+--------
+Item Level: 68
+--------
+Unidentified
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Plentiful Amphora Relic of Worth
+--------
+Relic
+--------
+Item Level: 81
+--------
++18% to Honour Resistance
+The Merchant has an additional Choice
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Violator's Amphora Relic of Illumination
+--------
+Relic
+--------
+Item Level: 76
+--------
+Rare Monsters take 19% increased Damage
+An additional Room is revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Challenger's Amphora Relic of Charity
+--------
+Relic
+--------
+Item Level: 78
+--------
+Bosses take 14% increased Damage
+6% reduced Merchant Prices
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Principled Amphora Relic of Deserving
+--------
+Relic
+--------
+Item Level: 75
+--------
++21% to Honour Resistance
+30% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Revitalising Amphora Relic
+--------
+Relic
+--------
+Item Level: 24
+--------
+16% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Honourable Amphora Relic
+--------
+Relic
+--------
+Item Level: 82
+--------
+20% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Amphora Relic of Refreshment
+--------
+Relic
+--------
+Item Level: 24
+--------
+Restore 32 Honour on venerating a Maraketh Shrine
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Venerable Amphora Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 79
+--------
+2 additional Rooms are revealed on the Trial Map
+45% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Regicidal Amphora Relic of Entitlement
+--------
+Relic
+--------
+Item Level: 80
+--------
+Bosses take 30% increased Damage
++35% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Fortified Vase Relic of Prestige
+--------
+Relic
+--------
+Item Level: 74
+--------
+Monsters deal 7% reduced Damage
+9% chance to Avoid gaining an Affliction
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Punishing Vase Relic of Illumination
+--------
+Relic
+--------
+Item Level: 75
+--------
+Monsters take 20% increased Damage
+3 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Pilferer's Vase Relic of Donation
+--------
+Relic
+--------
+Item Level: 80
+--------
+When you gain a Key 8% chance to gain another
+Restore 25 Honour on picking up a Key
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Pilferer's Vase Relic of Prestige
+--------
+Relic
+--------
+Item Level: 82
+--------
+When you gain a Key 8% chance to gain another
+8% chance to Avoid gaining an Affliction
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Enhancing Vase Relic of Bestowing
+--------
+Relic
+--------
+Item Level: 74
+--------
+3% chance for each of your Keys to upgrade on completing a Floor
+Restore 53 Honour on picking up a Key
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Chronomancy Vase Relic of the Well
+--------
+Relic
+--------
+Item Level: 73
+--------
+Gain 11 Sacred Water when you complete a Room
+Monsters have 5% reduced Attack, Cast and Movement Speed
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Reforging Vase Relic of Donation
+--------
+Relic
+--------
+Item Level: 81
+--------
+5% chance for each of your Keys to upgrade on completing a Floor
+Restore 30 Honour on picking up a Key
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Annihilating Vase Relic of Illumination
+--------
+Relic
+--------
+Item Level: 82
+--------
+Monsters take 27% increased Damage
+2 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Deceiver's Vase Relic of Brilliance
+--------
+Relic
+--------
+Item Level: 78
+--------
++5% to Maximum Honour Resistance
+11% chance if you were to lose all your Honour to have 1 Honour instead
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Annihilating Vase Relic of Prestige
+--------
+Relic
+--------
+Item Level: 81
+--------
+Monsters take 27% increased Damage
+8% chance to Avoid gaining an Affliction
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Steadfast Seal Relic
+--------
+Relic
+--------
+Item Level: 29
+--------
+6% increased maximum Life
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Layered Seal Relic of Tenacity
+--------
+Relic
+--------
+Item Level: 76
+--------
+Hits against you have 16% reduced Critical Damage Bonus
+34% increased Armour, Evasion and Energy Shield
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Acrobatic Seal Relic of Saturating
+--------
+Relic
+--------
+Item Level: 77
+--------
+Traps deal 7% reduced Damage
+Monsters have 11% chance to drop double Sacred Water
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Acrobatic Seal Relic
+--------
+Relic
+--------
+Item Level: 22
+--------
+Traps deal 7% reduced Damage
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Enduring Seal Relic of Unrelenting
+--------
+Relic
+--------
+Item Level: 78
+--------
+13% reduced Slowing Potency of Debuffs on You
+10% increased maximum Life
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Commoner's Seal Relic of Dampening
+--------
+Relic
+--------
+Item Level: 28
+--------
+Monsters have 5% chance to drop double Sacred Water
+Gain 30 Sacred Water at the start of the Trial
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Galvanising Seal Relic of Unyielding
+--------
+Relic
+--------
+Item Level: 70
+--------
+9% reduced Slowing Potency of Debuffs on You
+13% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Venerable Seal Relic of Entry
+--------
+Relic
+--------
+Item Level: 80
+--------
+19% increased quantity of Keys dropped by Monsters
+29% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Commoner's Seal Relic of Flowing
+--------
+Relic
+--------
+Item Level: 24
+--------
+Fountains have 5% chance to grant double Sacred Water
+Gain 32 Sacred Water at the start of the Trial
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Djinn's Seal Relic of Investigation
+--------
+Relic
+--------
+Item Level: 81
+--------
+18% increased quantity of Relics dropped by Monsters
+Gain 58 Sacred Water at the start of the Trial
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Cheater's Coffer Relic of Brilliance
+--------
+Relic
+--------
+Item Level: 81
+--------
++5% to Maximum Honour Resistance
+8% chance if you were to lose all your Honour to have 1 Honour instead
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Crushing Coffer Relic of Brilliance
+--------
+Relic
+--------
+Item Level: 80
+--------
+Monsters take 15% increased Damage
++5% to Maximum Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Fortified Coffer Relic of Entrusting
+--------
+Relic
+--------
+Item Level: 80
+--------
+Monsters deal 8% reduced Damage
+Restore 43 Honour on picking up a Key
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Temporal Coffer Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 80
+--------
+Monsters have 6% reduced Attack, Cast and Movement Speed
+4 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Time-warping Coffer Relic of Illumination
+--------
+Relic
+--------
+Item Level: 81
+--------
+Monsters have 4% reduced Attack, Cast and Movement Speed
+3 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Deceiver's Coffer Relic of Illumination
+--------
+Relic
+--------
+Item Level: 81
+--------
+11% chance if you were to lose all your Honour to have 1 Honour instead
+2 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Picklock's Coffer Relic of Honour
+--------
+Relic
+--------
+Item Level: 81
+--------
+When you gain a Key 10% chance to gain another
+15% chance to Avoid gaining an Affliction
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Deceiver's Coffer Relic of the Fountain
+--------
+Relic
+--------
+Item Level: 82
+--------
+Gain 20 Sacred Water when you complete a Room
+12% chance if you were to lose all your Honour to have 1 Honour instead
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Annihilating Coffer Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 80
+--------
+Monsters take 27% increased Damage
+4 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Thief's Coffer Relic of Brilliance
+--------
+Relic
+--------
+Item Level: 78
+--------
+When you gain a Key 14% chance to gain another
++4% to Maximum Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Revitalising Tapestry Relic
+--------
+Relic
+--------
+Item Level: 24
+--------
+19% increased Honour restored
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Usurper's Tapestry Relic of Justification
+--------
+Relic
+--------
+Item Level: 67
+--------
+Bosses take 17% increased Damage
++26% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Respected Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 81
+--------
++38% to Honour Resistance
+31% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Honourable Tapestry Relic of Worth
+--------
+Relic
+--------
+Item Level: 22
+--------
++20% to Honour Resistance
+20% increased maximum Honour
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Regicidal Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 81
+--------
+Bosses take 30% increased Damage
++40% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Regicidal Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 80
+--------
+Bosses take 29% increased Damage
++40% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Regicidal Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 82
+--------
+Bosses take 23% increased Damage
++40% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Regicidal Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 80
+--------
+Bosses take 25% increased Damage
++39% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Challenger's Tapestry Relic of Merit
+--------
+Relic
+--------
+Item Level: 80
+--------
+Bosses take 12% increased Damage
++40% to Honour Resistance
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Plentiful Tapestry Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 79
+--------
+2 additional Rooms are revealed on the Trial Map
+The Merchant has an additional Choice
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Reforging Incense Relic of the Fountain
+--------
+Relic
+--------
+Item Level: 82
+--------
+Gain 20 Sacred Water when you complete a Room
+5% chance for each of your Keys to upgrade on completing a Floor
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Reforging Incense Relic of the Oasis
+--------
+Relic
+--------
+Item Level: 82
+--------
+Gain 28 Sacred Water when you complete a Room
+6% chance for each of your Keys to upgrade on completing a Floor
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Fortified Incense Relic
+--------
+Relic
+--------
+Item Level: 82
+--------
+Monsters deal 8% reduced Damage
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Incense Relic of Progress
+--------
+Relic
+--------
+Item Level: 73
+--------
+Restore 11 Honour on room completion
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Temporal Incense Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 81
+--------
+Monsters have 7% reduced Attack, Cast and Movement Speed
+4 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Temporal Incense Relic of the Oasis
+--------
+Relic
+--------
+Item Level: 80
+--------
+Gain 27 Sacred Water when you complete a Room
+Monsters have 7% reduced Attack, Cast and Movement Speed
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Enhancing Incense Relic of the Well
+--------
+Relic
+--------
+Item Level: 80
+--------
+Gain 11 Sacred Water when you complete a Room
+4% chance for each of your Keys to upgrade on completing a Floor
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Chronomancy Incense Relic of the Fountain
+--------
+Relic
+--------
+Item Level: 73
+--------
+Gain 16 Sacred Water when you complete a Room
+Monsters have 5% reduced Attack, Cast and Movement Speed
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Resilient Incense Relic of Entrusting
+--------
+Relic
+--------
+Item Level: 81
+--------
+Monsters deal 6% reduced Damage
+Restore 49 Honour on picking up a Key
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas
+
+=====
+
+Item Class: Relics
+Rarity: Magic
+Temporal Incense Relic of Clairvoyance
+--------
+Relic
+--------
+Item Level: 80
+--------
+Monsters have 7% reduced Attack, Cast and Movement Speed
+4 additional Rooms are revealed on the Trial Map
+--------
+Place this item on the Relic Altar at the start of the Trial of the Sekhemas

@@ -91,8 +91,8 @@
 
   function save(name?: string) {
     if (!compiled.query) return;
-    if (entry) regexes.update(entry.id, { query: compiled.query, vendor: picks });
-    else if (name !== undefined) editing = regexes.addVendor(name, compiled.query, picks);
+    if (entry) regexes.update(entry.id, { query: compiled.query, state: picks });
+    else if (name !== undefined) editing = regexes.addState("vendor", name, compiled.query, picks);
   }
 
   const chipText = (x: VendorStat) => `${gameLocale.statLine(x.text)}${x.min && picks.mins[x.id] ? ` ≥ ${picks.mins[x.id]}` : ""}`;

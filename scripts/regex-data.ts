@@ -1,7 +1,12 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { escapeRegex, solveShortestFragment } from "../src/lib/regex/fragment";
+import { compileAffix, emptyAffix, type AffixData, type AffixMod } from "../src/lib/regex/affix";
 import { compileVendor, emptyVendor, linkPick, type VendorData } from "../src/lib/regex/vendor";
+import { compileChaos, emptyChaos, type ChaosData } from "../src/lib/regex/chaos";
+import { compileUltimatum, emptyUltimatum, type UltimatumData, type UltimatumFamily } from "../src/lib/regex/ultimatum";
+import { compileHeist, emptyHeist, type HeistData } from "../src/lib/regex/heist";
+import { compileGems, emptyGems, type GemChoice, type GemKind, type GemsData } from "../src/lib/regex/gems";
 
 type Game = "poe1" | "poe2";
 type Row = Record<string, any>;
@@ -13,7 +18,28 @@ const flag = (name: string) => {
 };
 const games: Game[] = flag("--game") ? [flag("--game") as Game] : ["poe1", "poe2"];
 const reuse = args.includes("--reuse");
-const TABLES = ["ClientStrings", "Words", "ItemClasses"];
+const COMMON_TABLES = ["ClientStrings", "Words", "ItemClasses"];
+const TABLES: Record<Game, string[]> = {
+  poe1: [
+    ...COMMON_TABLES,
+    "UltimatumModifiers",
+    "UltimatumItemisedRewards",
+    "UltimatumEncounterTypes",
+    "HeistJobs",
+    "HeistJobsExperiencePerLevel",
+    "HeistNPCs",
+    "HeistObjectives",
+    "HeistObjectiveValueDescriptions",
+    "BaseItemTypes",
+    "FlavourText",
+    "SkillGems",
+    "GemEffects",
+    "GemTags",
+    "ActiveSkills",
+    "GrantedEffects",
+  ],
+  poe2: [...COMMON_TABLES, "UltimatumTrialLength"],
+};
 
 function explorer(): string {
   if (flag("--ggpk-explorer")) return flag("--ggpk-explorer")!;
@@ -43,10 +69,11 @@ function exportGame(game: Game): string {
   if (!reuse || !newestExport(root)) {
     mkdirSync(root, { recursive: true });
     run([explorer(), "export-data", `--${game}`, "--cdn", "--strip-null", "--only", "mods,stat_translations,base_items", "-o", root]);
-    const dir = newestExport(root)!;
-    run([explorer(), "export-tables", `--${game}`, "--cdn", "--flat", "--strip-null", "--only", TABLES.join(","), "-o", join(dir, "tables")]);
   }
-  return newestExport(root)!;
+  const dir = newestExport(root)!;
+  const missing = TABLES[game].filter((t) => !existsSync(join(dir, "tables", `${t}.json`)));
+  if (missing.length) run([explorer(), "export-tables", `--${game}`, "--cdn", "--flat", "--strip-null", "--only", missing.join(","), "-o", join(dir, "tables")]);
+  return dir;
 }
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
@@ -98,9 +125,9 @@ class Corpus {
   ) {
     this.lines = [...new Set(lines.flatMap(samples))];
   }
-  // Rare names are two words on one line, so a fragment with a space can straddle them.
-  private straddles(fragment: string): string[] {
-    if (!fragment.includes(" ")) return [];
+  // Rare names are two words on one line, so a fragment that can cross a space can straddle them.
+  straddles(fragment: string): string[] {
+    if (!/[ .]|\\s/.test(fragment)) return [];
     if (!this.pairs.length) for (const p of this.prefixes) for (const s of this.suffixes) this.pairs.push(s.startsWith(" ") ? p + s : `${p} ${s}`);
     const re = new RegExp(fragment, "i");
     return this.pairs.filter((l) => re.test(l));
@@ -122,6 +149,89 @@ class Corpus {
       if (wide && !this.straddles(wide).length) return { fragment: wide, collisions: 0 };
     }
     return solved;
+  }
+}
+
+const HANDLERS: Record<string, (v: number) => number> = {
+  negate: (v) => -v,
+  double: (v) => v * 2,
+  negate_and_double: (v) => -v * 2,
+  times_twenty: (v) => v * 20,
+  multiply_by_four: (v) => v * 4,
+  multiply_by_ten: (v) => v * 10,
+  plus_two_hundred: (v) => v + 200,
+  add_one: (v) => v + 1,
+  subtract_one: (v) => v - 1,
+  divide_by_two_0dp: (v) => Math.floor(v / 2),
+  divide_by_three: (v) => v / 3,
+  divide_by_four: (v) => v / 4,
+  divide_by_five: (v) => v / 5,
+  divide_by_fifty: (v) => v / 50,
+  divide_by_one_hundred_and_negate: (v) => -v / 100,
+};
+const handler = (name: string): ((v: number) => number) => {
+  if (HANDLERS[name]) return HANDLERS[name];
+  if (name.startsWith("divide_by_one_hundred")) return (v) => v / 100;
+  if (name.startsWith("divide_by_ten")) return (v) => v / 10;
+  if (name.startsWith("per_minute_to_per_second")) return (v) => v / 60;
+  if (name.startsWith("milliseconds_to_seconds")) return (v) => v / 1000;
+  if (name === "deciseconds_to_seconds") return (v) => v / 10;
+  return (v) => v;
+};
+const shown = (v: number) => String(Math.round(v * 100) / 100);
+
+class StatText {
+  private byStat = new Map<string, Row[]>();
+  constructor(dir: string) {
+    for (const f of readdirSync(join(dir, "stat_translations")).filter((f) => f.endsWith(".min.json")))
+      for (const e of rows(readJson(join(dir, "stat_translations", f)))) for (const id of e.ids ?? []) (this.byStat.get(id) ?? this.byStat.set(id, []).get(id)!).push(e);
+  }
+  // The game takes the first variant whose conditions hold, so a value an earlier variant covers never reaches a later one.
+  private render(entry: Row, values: Map<string, [number, number]>): string[] {
+    const out: string[] = [];
+    const ids = entry.ids as string[];
+    const clip = ([lo, hi]: [number, number], c: Row): [number, number][] => {
+      const [cl, ch] = [c.min ?? -Infinity, c.max ?? Infinity];
+      const parts: [number, number][] = c.negated ? [[lo, Math.min(hi, cl - 1)], [Math.max(lo, ch + 1), hi]] : [[Math.max(lo, cl), Math.min(hi, ch)]];
+      return parts.filter(([a, b]) => a <= b);
+    };
+    let left: [number, number][] = [values.get(ids[0]) ?? [0, 0]];
+    for (const v of entry.English ?? []) {
+      const firsts = left.flatMap((r) => clip(r, v.condition?.[0] ?? {}));
+      const rest = ids.slice(1).map((id, j) => clip(values.get(id) ?? [0, 0], v.condition?.[j + 1] ?? {})[0]);
+      if (!firsts.length || rest.some((r) => !r)) continue;
+      if (ids.length === 1) left = left.flatMap((r) => clip(r, { ...(v.condition?.[0] ?? {}), negated: !v.condition?.[0]?.negated }));
+      for (const first of firsts) {
+        const ranges = [first, ...rest];
+        const text = plain(String(v.string)).replace(/\{(\d+)\}/g, (_m, k) => {
+          const i = Number(k);
+          const fns = (v.index_handlers?.[i] ?? []).map(handler);
+          const [a, b] = ranges[i].map((x) => fns.reduce((acc, f) => f(acc), x));
+          const [lo, hi] = a <= b ? [a, b] : [b, a];
+          const body = lo === hi ? shown(lo) : `(${shown(lo)}-${shown(hi)})`;
+          return v.format?.[i] === "+#" && lo >= 0 ? `+${body}` : body;
+        });
+        out.push(...text.split("\n").map((l) => l.trim()).filter(Boolean));
+      }
+    }
+    return out;
+  }
+  alternates(mod: Row): string[] {
+    const primary = plain(String(mod.text ?? "")).split("\n").map((l) => l.trim()).filter(Boolean);
+    const shapes = new Set(primary.map((l) => template(l).toLowerCase()));
+    const values = new Map<string, [number, number]>((mod.stats ?? []).map((st: Row) => [st.id, [Math.min(st.min, st.max), Math.max(st.min, st.max)]]));
+    const out = new Set<string>();
+    const seen = new Set<Row>();
+    for (const id of values.keys()) {
+      for (const entry of this.byStat.get(id) ?? []) {
+        if (seen.has(entry)) continue;
+        const forms = this.render(entry, values);
+        if (!forms.some((l) => shapes.has(template(l).toLowerCase()))) continue;
+        seen.add(entry);
+        for (const l of forms) if (!shapes.has(template(l).toLowerCase())) out.add(l);
+      }
+    }
+    return [...out];
   }
 }
 
@@ -472,7 +582,7 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
       const foreign = [...foreignMods.flatMap(samples), ...corpus.lines];
       const valid = (expr: string) => {
         const re = new RegExp(expr, "i");
-        return ownSamples.every((o) => re.test(o)) && !foreign.some((f) => re.test(f));
+        return ownSamples.every((o) => re.test(o)) && !foreign.some((f) => re.test(f)) && !corpus.straddles(expr).length;
       };
       const numbers = text.split("#").length - 1;
       const solved = corpus.solve(own[0], foreignMods, (l) => !isForeign(l)).fragment;
@@ -535,6 +645,637 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
   return { links: data.links, stats, classes, labels, fixed };
 }
 
+type AffixSpec = { page: string; domain: string; classes: string[]; baseTag: RegExp; extra: string[]; property: string; rarity: boolean; uses: boolean };
+
+const AFFIX_PAGES: Record<Game, AffixSpec[]> = {
+  poe1: [],
+  poe2: [
+    { page: "tablets", domain: "tablet", classes: ["TowerAugmentation"], baseTag: /^tower_augment_/, extra: ["ItemDescriptionPrecursorTablet"], property: "Tablet", rarity: true, uses: true },
+    { page: "relics", domain: "sanctum_relic", classes: ["Relic"], baseTag: /_sanctum_relic$/, extra: ["ItemDescriptionSanctumRelic"], property: "SanctumMerchantItemTypeRelic", rarity: false, uses: false },
+  ],
+};
+
+function sharedPieces(line: string, others: string[], valid: (expr: string) => boolean): string[] {
+  const text = template(line).toLowerCase().replace(/#/g, "\u0000");
+  const singles = pieces(text, 2, 10).filter((p) => /[a-z]/.test(p) && !p.includes("\u0000"));
+  const lower = others.map((o) => o.toLowerCase());
+  const shared = singles.filter((p) => lower.every((o) => o.includes(p))).sort((a, b) => a.length - b.length);
+  const single = shared.map(escapeRegex).find(valid);
+  if (single) return [single];
+  const short = shared.filter((p) => p.length <= 5);
+  const pairs: string[] = [];
+  for (const a of short) for (const b of short) {
+    const i = text.indexOf(a);
+    if (i >= 0 && text.indexOf(b, i + a.length) >= 0) pairs.push(`${escapeRegex(a)}.*${escapeRegex(b)}`);
+  }
+  return [...new Set(pairs)].sort((x, y) => x.length - y.length).filter((e) => e.length <= 16).slice(0, 4000).filter(valid).slice(0, 1);
+}
+
+function rollsOn(mod: Row, tags: string[]): boolean {
+  for (const w of mod.spawn_weights ?? []) if (tags.includes(String(w.tag).trim())) return w.weight > 0;
+  return false;
+}
+
+function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "version"> {
+  const strings = new Map(rows(readJson(join(dir, "tables", "ClientStrings.json"))).map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const words = rows(readJson(join(dir, "tables", "Words.json")));
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classRows = rows(readJson(join(dir, "tables", "ItemClasses.json")));
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => spec.classes.includes(b.item_class) && b.release_state === "released");
+  const all = rows(readJson(join(dir, "mods.min.json"))).filter((m) => m.domain === spec.domain);
+  const linesOf = (text: unknown) => plain(String(text ?? "")).split("\n").map((l) => l.trim()).filter(Boolean);
+
+  const stats = new StatText(dir);
+  const rolling = all.filter((m) => (m.generation_type === "prefix" || m.generation_type === "suffix") && bases.some((b) => rollsOn(m, b.tags)));
+  const groups = new Map<string, { affix: "prefix" | "suffix"; ids: string[]; texts: string[][]; alt: Map<string, string>; on: Set<string> }>();
+  for (const m of rolling) {
+    const lines = linesOf(m.text);
+    if (!lines.length) continue;
+    const key = lines.map(template).join("\n").toLowerCase();
+    const g = groups.get(key) ?? { affix: m.generation_type, ids: [], texts: [], alt: new Map<string, string>(), on: new Set<string>() };
+    g.ids.push(m.id);
+    g.texts.push(lines);
+    for (const l of stats.alternates(m)) if (!g.alt.has(template(l).toLowerCase())) g.alt.set(template(l).toLowerCase(), l);
+    for (const b of bases) if (rollsOn(m, b.tags)) g.on.add(String(b.id));
+    groups.set(key, g);
+  }
+
+  const implicitLines = bases.flatMap((b) => (b.implicit_text ?? []).flatMap(linesOf));
+  const fixedLines = all.filter((m) => !rolling.includes(m)).flatMap((m) => [...linesOf(m.text), ...stats.alternates(m)]);
+  const rarityLabel = cs("ItemDisplayStringRarity");
+  const rarities = { normal: cs("ItemDisplayStringNormal"), magic: cs("ItemDisplayStringMagic"), rare: cs("ItemDisplayStringRare"), unique: cs("ItemDisplayStringUnique") };
+  const rarityLines = Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, `${rarityLabel}: ${v}`])) as Record<keyof typeof rarities, string>;
+  const className = String(classRows.find((c) => c.Id === spec.classes[0])!.Name);
+  const usesLabel = cs("AtlasModUsesRemainingPlural");
+  const background = [
+    `${cs("ItemDisplayStringClass")}: ${className}`,
+    className,
+    strings.get(spec.property) ?? spec.property,
+    ...Object.values(rarityLines),
+    `${cs("ItemDisplayStringItemLevel")}: 80`,
+    `${cs("ItemDisplayStringNote")}: ~price 5 exalted`,
+    cs("ItemPopupCorrupted"),
+    cs("ItemPopupMirrored"),
+    cs("ItemPopupUnidentified"),
+    ...spec.extra.map(cs),
+    ...bases.map((b) => String(b.name)),
+    ...implicitLines,
+    ...fixedLines,
+    ...all.map((m) => String(m.name ?? "")).filter(Boolean),
+    ...wordsOf("ITEM_PREFIX"),
+    ...wordsOf("ITEM_SUFFIX"),
+    ...wordsOf("UNIQUE_ITEM"),
+  ];
+  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+
+  const list = [...groups.values()].map((g) => ({ ...g, id: g.ids.sort()[0], text: mergedText(g.texts), alts: [...g.alt.values()] }));
+  const groupLines = (g: (typeof list)[number]) => [...g.texts.flat(), ...g.alts];
+  const mods: AffixMod[] = list.map((g, gi) => {
+    const otherLines = list.flatMap((o, oi) => (oi === gi ? [] : groupLines(o)));
+    const ownSamples = g.texts.flat().flatMap(samples);
+    const altSamples = g.text.length === 1 ? g.alts.flatMap(samples) : [];
+    const mine = new Set([...g.text, ...g.alts].map((l) => template(l).toLowerCase()));
+    const foreign = [...otherLines.flatMap(samples), ...corpus.lines].filter((l) => !mine.has(template(l).toLowerCase()));
+    const clean = (expr: string) => {
+      const re = new RegExp(expr, "i");
+      return !foreign.some((f) => re.test(f)) && !corpus.straddles(expr).length;
+    };
+    const hitsAll = (expr: string, need: string[]) => {
+      const re = new RegExp(expr, "i");
+      return need.every((x) => re.test(x));
+    };
+    const hitsText = (expr: string) => {
+      const re = new RegExp(expr, "i");
+      return g.texts.every((t) => t.some((l) => samples(l).every((x) => re.test(x))));
+    };
+    const shortest = (lines: string[][], ok: (expr: string) => boolean) => {
+      const options: string[] = [];
+      lines[0].forEach((line, li) => {
+        const own = lines.map((t) => t[li]).flatMap(samples);
+        const solved = corpus.solve(line, otherLines).fragment;
+        if (ok(solved)) options.push(solved);
+        const shape = line.replace(UNSIGNED, "#");
+        for (let i = 0; i < shape.split("#").length - 1; i++) {
+          const a = anchored(shape, i, own, foreign, true);
+          if (a && ok(a)) options.push(a);
+        }
+      });
+      return options.sort((a, b) => a.length - b.length)[0];
+    };
+    const both = (expr: string) => hitsText(expr) && hitsAll(expr, altSamples) && clean(expr);
+    const joint = [...(altSamples.length ? sharedPieces(g.text[0], altSamples, both) : []), shortest(g.texts, both)].filter((x): x is string => !!x).sort((a, b) => a.length - b.length)[0];
+    const main = joint ?? shortest(g.texts, (e) => hitsText(e) && clean(e));
+    const side = joint || !altSamples.length ? undefined : shortest(g.alts.map((l) => [l]), (e) => hitsAll(e, altSamples) && clean(e));
+    const frag = joint ?? (main && side ? `(${main}|${side})` : undefined);
+    if (!frag) throw new Error(`${game} ${spec.page} ${g.id}: no fragment`);
+    const shape = g.text[0].replace(UNSIGNED, "#");
+    const whole = g.text.length === 1 && shape.split("#").length === 2 && g.text[0].includes("(") && !ownSamples.some((l) => /\d\.\d/.test(l));
+    const bound = whole ? anchored(shape, 0, ownSamples, foreign, false) : undefined;
+    const at = bound?.indexOf("\\d+") ?? -1;
+    const on = g.on.size === bases.length ? undefined : bases.map((b) => String(b.id)).filter((id) => g.on.has(id));
+    return { id: g.id, affix: g.affix, text: g.text, ...(g.alts.length ? { alt: g.alts } : {}), frag, ...(bound && at >= 0 ? { min: [bound.slice(0, at), bound.slice(at + 3)] as [string, string] } : {}), ...(on ? { on } : {}) };
+  });
+  const sortKey = (m: AffixMod) => m.text[0].replace(/^[^A-Za-z]+/, "");
+  mods.sort((a, b) => (a.affix === b.affix ? sortKey(a).localeCompare(sortKey(b)) : a.affix === "prefix" ? -1 : 1));
+
+  const affixNames = (kind: string) => [...new Set(rolling.filter((m) => m.generation_type === kind).map((m) => String(m.name ?? "")).filter(Boolean))];
+  const [prefixNames, suffixNames] = [affixNames("prefix"), affixNames("suffix")];
+  const magicNames = (name: string) => [name, ...prefixNames.map((p) => `${p} ${name}`), ...suffixNames.map((x) => `${name} ${x}`), ...prefixNames.flatMap((p) => suffixNames.map((x) => `${p} ${name} ${x}`))];
+  const baseList = bases.map((b) => {
+    const id = String(b.id);
+    const name = String(b.name);
+    const exclusive = (g: (typeof list)[number]) => g.on.size === 1 && g.on.has(id);
+    const own = new Set([...(b.implicit_text ?? []).flatMap(linesOf), ...list.filter(exclusive).flatMap(groupLines)].flatMap(samples));
+    const elsewhere = [...bases.filter((o) => o !== b).flatMap((o) => [...magicNames(String(o.name)), ...(o.implicit_text ?? []).flatMap(linesOf)]), ...list.filter((g) => !exclusive(g)).flatMap(groupLines)].flatMap(samples);
+    const foreign = [...elsewhere, ...corpus.lines.filter((l) => !own.has(l) && l !== name)].filter((l) => !own.has(l)).map((l) => l.toLowerCase());
+    const mine = magicNames(name).map((l) => l.toLowerCase());
+    const lower = name.toLowerCase();
+    const singles = pieces(lower, 2, 10).filter((p) => /[a-z]/.test(p)).map(escapeRegex);
+    const short = pieces(lower, 2, 5).filter((p) => /[a-z]/.test(p));
+    const pairs = short.flatMap((a) => short.filter((x) => lower.indexOf(x, lower.indexOf(a) + a.length) >= 0).map((x) => `${escapeRegex(a)}.*${escapeRegex(x)}`));
+    const frag = [...new Set([...singles, ...pairs])]
+      .sort((x, y) => x.length - y.length)
+      .find((expr) => {
+        const re = new RegExp(expr, "i");
+        return mine.every((l) => re.test(l)) && !foreign.some((l) => re.test(l)) && !corpus.straddles(expr).length;
+      });
+    if (!frag) throw new Error(`${game} ${spec.page} base ${name}: no fragment`);
+    return { id, name, frag };
+  });
+
+  const fixed = spec.rarity
+    ? (Object.fromEntries(
+        (["normal", "magic", "rare"] as const).map((r) => {
+          const line = rarityLines[r];
+          return [r, corpus.solve(line, [...list.flatMap((g) => g.texts.flat()), ...background.filter((l) => l !== line)]).fragment];
+        }),
+      ) as AffixData["fixed"])
+    : undefined;
+
+  let uses: [string, string] | undefined;
+  if (spec.uses) {
+    const word = usesLabel.replace("{0}", "").trim().toLowerCase();
+    const allLines = [...list.flatMap((g) => g.texts.flat()).flatMap(samples), ...corpus.lines];
+    const own = allLines.filter((l) => /^\d+ uses? /i.test(l));
+    for (let n = 1; n <= word.length && !uses; n++) {
+      const tail = ` ${escapeRegex(word.slice(0, n))}`;
+      const re = new RegExp(`^\\d+${tail}`, "i");
+      if (own.every((l) => re.test(l) || / use /.test(l)) && !allLines.filter((l) => !own.includes(l)).some((l) => re.test(l))) uses = ["^", tail];
+    }
+    if (!uses) throw new Error(`${game} ${spec.page}: no uses fragment`);
+  }
+
+  const data: AffixData = { version: "", className, bases: baseList, mods, ...(fixed ? { fixed } : {}), ...(uses ? { uses } : {}) };
+  const allLines = [...list.flatMap((g) => g.texts.flat()).flatMap(samples), ...corpus.lines];
+  for (const b of baseList) {
+    const body = compileAffix(data, { ...emptyAffix(), bases: [b.id] }).query.replace(/^"|"$/g, "");
+    const re = new RegExp(body, "i");
+    const hit = allLines.find((l) => re.test(l) && !isOwnBase(b.id, l));
+    if (hit) throw new Error(`${game} ${spec.page} base ${b.id} ${body} also hits "${hit}"`);
+  }
+  function isOwnBase(id: string, l: string) {
+    const b = bases.find((x) => String(x.id) === id)!;
+    return samples(String(b.name)).includes(l) || (b.implicit_text ?? []).flatMap(linesOf).flatMap(samples).includes(l) || list.some((g) => g.on.size === 1 && g.on.has(id) && groupLines(g).flatMap(samples).includes(l));
+  }
+  return data;
+}
+
+function buildChaos(game: Game, dir: string): Omit<ChaosData, "version"> {
+  const strings = new Map(rows(readJson(join(dir, "tables", "ClientStrings.json"))).map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const words = rows(readJson(join(dir, "tables", "Words.json")));
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classes = new Map(rows(readJson(join(dir, "tables", "ItemClasses.json"))).map((c) => [c.Id as string, String(c.Name)]));
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
+  const base = bases.find((b) => b.id === "Metadata/Items/Ultimatum/ItemisedTrial");
+  if (!base) throw new Error(`${game} chaos: no Inscribed Ultimatum base`);
+  const lengths = rows(readJson(join(dir, "tables", "UltimatumTrialLength.json")))
+    .map((r) => ({ length: Number(r.Length), minLevel: Number(r.MinAreaLevel) }))
+    .sort((a, b) => a.length - b.length);
+  const levelLabel = cs("UltimatumItemisedTrialLevel");
+  const trialsLabel = cs("ItemDisplayUltimatumRooms");
+  const fateWords = (["Cowardly", "Deadly", "Victorious"] as const).map((k) => ({ id: k.toLowerCase(), name: cs(`ItemDisplayUltimatumBossHint${k}`) }));
+  const name = String(base.name);
+  const ownLines = [
+    `${cs("ItemDisplayStringClass")}: ${classes.get(base.item_class)}`,
+    `${cs("ItemDisplayStringRarity")}: ${cs("ItemDisplayStringNormal")}`,
+    name,
+    ...Array.from({ length: 100 }, (_, i) => `${levelLabel}: ${i + 1}`),
+    ...lengths.map((l) => `${trialsLabel}: ${l.length}`),
+    ...fateWords.map((f) => f.name),
+    ...Array.from({ length: 100 }, (_, i) => `${cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+    cs("ItemFunctionUltimatumKey"),
+  ];
+  const numbered = (label: string) => {
+    const foreign = ownLines.filter((l) => !l.startsWith(`${label}: `));
+    const frag = labelFrag(label, /: \d+$/, foreign);
+    return [`${frag}: `, "$"] as [string, string];
+  };
+  const level = numbered(levelLabel);
+  const trials = numbered(trialsLabel);
+  const small = new Corpus(ownLines, [], []);
+  const fates = fateWords.map((f) => ({ ...f, frag: small.solve(f.name, []).fragment }));
+  const mods = rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => plain(String(m.text ?? "")).split("\n")).map((l) => l.trim()).filter(Boolean);
+  const background = [
+    ...bases.map((b) => String(b.name)).filter((n) => n !== name),
+    ...[...classes.values()],
+    ...wordsOf("ITEM_PREFIX"),
+    ...wordsOf("ITEM_SUFFIX"),
+    ...wordsOf("UNIQUE_ITEM"),
+    ...[...strings].filter(([id]) => /^Item(Function|Description|Display|Popup)/.test(id)).map(([, v]) => v).filter((v) => v.length < 200 && !v.includes(name)),
+  ];
+  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const baseFrag = corpus.solve(name, mods.filter((l) => !l.includes(name))).fragment;
+  return { base: baseFrag, name, level, trials, lengths: lengths.map((l) => ({ length: l.length, minLevel: l.minLevel })), fates };
+}
+
+const ROMAN = ["", "I", "II", "III", "IV", "V"];
+const REWARD_KINDS: Record<number, string> = { 1: "currency", 2: "cards", 3: "mirror" };
+
+function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): { data?: Omit<UltimatumData, "version">; lines: string[] } {
+  const table = (name: string) => rows(readJson(join(dir, "tables", `${name}.json`)));
+  const strings = new Map(table("ClientStrings").map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const fill = (id: string, ...args: string[]) => cs(id).replace(/\{(\d)\}/g, (_m, i) => args[Number(i)] ?? "");
+  const words = table("Words");
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
+  const baseName = new Map(bases.map((b) => [String(b.id), String(b.name)]));
+  const base = bases.find((b) => b.id === "Metadata/Items/Ultimatum/ItemisedTrial");
+  if (!base) throw new Error(`${game} ultimatum: no Inscribed Ultimatum base`);
+  const name = String(base.name);
+  const mods = rows(readJson(join(dir, "mods.min.json")));
+  const modText = new Map(mods.map((m) => [String(m.id), plain(String(m.text ?? "")).split("\n").map((l) => l.trim()).filter(Boolean)]));
+  const uniques = wordsOf("UNIQUE_ITEM");
+  const cards = bases.filter((b) => b.item_class === "DivinationCard").map((b) => String(b.name));
+
+  const challenges = table("UltimatumEncounterTypes").filter((t) => t.InscribedAchievement).map((t) => ({ id: String(t.Id), name: String(t.Name) }));
+  const rewardRows = table("UltimatumItemisedRewards");
+  const rewards = Object.entries(REWARD_KINDS).map(([type, id]) => {
+    const row = rewardRows.find((r) => r.RewardType === Number(type) && r.RewardText);
+    if (!row) throw new Error(`${game} ultimatum: no reward of type ${type}`);
+    return { id, name: String(row.RewardText), sacrifice: String(row.SacrificeText ?? "") };
+  });
+  const sacrificeAmounts = new Map<string, Set<number>>();
+  for (const r of rewardRows.filter((x) => x.RewardType === 1 && x.SacrificeItem?.Id)) {
+    const id = String(r.SacrificeItem.Id);
+    (sacrificeAmounts.get(id) ?? sacrificeAmounts.set(id, new Set()).get(id)!).add(Number(r.SacrificeAmount));
+  }
+  const sacrifices = [...sacrificeAmounts].map(([id, amounts]) => ({ id, name: baseName.get(id) ?? id, amounts: [...amounts].sort((a, b) => a - b) }));
+  const sacrificeLine = (item: string, n?: number) => (n ? fill("UltimatumItemisedTrialItemRequirementQuantity", item, `x${n}`) : fill("UltimatumItemisedTrialItemRequirement", item));
+  const rewardLine = (text: string) => fill("UltimatumItemisedTrialReward", text);
+  const modRows = table("UltimatumModifiers");
+  const trialLines = [...new Set(rewardRows.flatMap((r) => (r.TrialMods?.Ids ?? []).flatMap((m: string) => modText.get(m) ?? [])))];
+
+  const families = new Map<string, { name: string; tiers: Map<number, { id: string; name: string; text: string }> }>();
+  for (const m of modRows.filter((x) => String(x.Name ?? "").trim())) {
+    const tier = Number(m.Tier) || 1;
+    const nm = String(m.Name);
+    const familyName = nm.endsWith(` ${ROMAN[tier]}`) ? nm.slice(0, -ROMAN[tier].length - 1) : nm;
+    const f = families.get(familyName) ?? families.set(familyName, { name: familyName, tiers: new Map() }).get(familyName)!;
+    if (!f.tiers.has(tier)) f.tiers.set(tier, { id: String(m.Id), name: nm, text: plain(String(m.Description ?? "")) });
+  }
+
+  const levelLabel = cs("UltimatumItemisedTrialLevel");
+  const lines = [
+    `${cs("ItemDisplayStringClass")}: ${classes.get(base.item_class)}`,
+    `${cs("ItemDisplayStringRarity")}: ${cs("ItemDisplayStringCurrency")}`,
+    name,
+    ...challenges.map((c) => `${cs("UltimatumItemisedTrialEncounter")}: ${c.name}`),
+    ...Array.from({ length: 100 }, (_, i) => `${levelLabel}: ${i + 1}`),
+    ...sacrifices.flatMap((x) => x.amounts.map((n) => sacrificeLine(x.name, n))),
+    ...cards.flatMap((c) => Array.from({ length: 10 }, (_, i) => sacrificeLine(c, i + 1))),
+    ...uniques.flatMap((u) => [sacrificeLine(u), rewardLine(u)]),
+    ...rewards.flatMap((r) => [rewardLine(r.name), ...(r.sacrifice ? [sacrificeLine(r.sacrifice)] : [])]),
+    ...[...families.values()].flatMap((f) => [...f.tiers.values()].map((t) => t.name)),
+    ...trialLines,
+    ...Array.from({ length: 100 }, (_, i) => `${cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+    cs("UltimatumItemisedTrialDescriptionText"),
+  ];
+  if (!otherItems) return { lines };
+  const lower = [...new Set(lines)].map((l) => [l, l.toLowerCase()] as const);
+  const solve = (template: string, own: string[], isOwn: (l: string) => boolean) => {
+    const foreign = lower.filter(([l]) => !isOwn(l)).map(([l]) => l);
+    const solved = solveShortestFragment(template, own, foreign).fragment;
+    const re = new RegExp(solved, "i");
+    if (!own.every((l) => re.test(l)) || foreign.some((l) => re.test(l))) throw new Error(`${game} ultimatum: no fragment for ${template}: ${solved} hits ${foreign.find((l) => re.test(l))}`);
+    return solved;
+  };
+  const challengeLine = (c: { name: string }) => `${cs("UltimatumItemisedTrialEncounter")}: ${c.name}`;
+  const outChallenges = challenges.map((c) => ({ ...c, frag: solve(challengeLine(c), [challengeLine(c)], (l) => l === challengeLine(c)) }));
+  const outRewards = rewards.map((r) => {
+    const own = new Set([rewardLine(r.name), ...(r.sacrifice ? [sacrificeLine(r.sacrifice)] : [])]);
+    if (r.id === "currency") for (const x of sacrifices) for (const n of x.amounts) own.add(sacrificeLine(x.name, n));
+    if (r.id === "cards") for (const c of cards) for (let i = 1; i <= 10; i++) own.add(sacrificeLine(c, i));
+    return { id: r.id, name: r.name, frag: solve(rewardLine(r.name), [rewardLine(r.name)], (l) => own.has(l)) };
+  });
+  const outSacrifices = sacrifices.map((x) => {
+    const own = x.amounts.map((n) => sacrificeLine(x.name, n));
+    return { id: x.id, name: x.name, frag: solve(sacrificeLine(x.name, x.amounts[0]), own, (l) => own.includes(l)) };
+  });
+  const outFamilies: UltimatumFamily[] = [...families.values()].map((f) => {
+    const tiers = [...f.tiers].sort((a, b) => a[0] - b[0]).map(([tier, t]) => ({ id: t.id, tier, name: t.name, text: t.text, frag: solve(t.name, [t.name], (l) => l === t.name) }));
+    const names = tiers.map((t) => t.name);
+    return { id: tiers[0].id, name: f.name, frag: tiers.length > 1 ? solve(f.name, names, (l) => names.includes(l)) : tiers[0].frag, tiers };
+  });
+  outFamilies.sort((a, b) => a.name.localeCompare(b.name));
+  const ownLevel = (l: string) => l.startsWith(`${levelLabel}: `);
+  const levelFrag = labelFrag(levelLabel, /: \d+$/, lines.filter((l) => !ownLevel(l)));
+  // A unique reward names a random unique, so its item is the one whose sacrifice has no amount and is not the mirror's.
+  const sacrificeLabel = sacrificeLine("").replace(/:\s*$/, "");
+  const sacrificeFrag = labelFrag(sacrificeLabel, /: /, lines.filter((l) => !l.startsWith(`${sacrificeLabel}: `)));
+  const mirror = rewards.find((r) => r.id === "mirror")!.sacrifice.toLowerCase();
+  const mirrorStart = [...mirror].map((_, i) => mirror.slice(0, i + 1)).find((p) => p.length >= 3 && !uniques.some((u) => u.toLowerCase().startsWith(p)))!;
+  const unique = `${sacrificeFrag}: (?!.* x\\d|${escapeRegex(mirrorStart)})`;
+  const uniqueRe = new RegExp(unique, "i");
+  const uniqueOwn = uniques.map((u) => sacrificeLine(u));
+  const uniqueHit = lines.find((l) => uniqueRe.test(l) !== uniqueOwn.includes(l));
+  if (uniqueHit !== undefined) throw new Error(`${game} ultimatum: unique fragment ${unique} is wrong for ${uniqueHit}`);
+
+  const background = [
+    ...bases.map((b) => String(b.name)).filter((n) => n !== name),
+    ...[...classes.values()],
+    ...wordsOf("ITEM_PREFIX"),
+    ...wordsOf("ITEM_SUFFIX"),
+    ...uniques,
+    ...otherItems,
+  ];
+  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const modLines = [...modText.values()].flat().filter((l) => !l.includes(name));
+  const data = {
+    base: corpus.solve(name, modLines).fragment,
+    level: [`${levelFrag}: `, "$"] as [string, string],
+    unique,
+    challenges: outChallenges,
+    rewards: outRewards,
+    sacrifices: outSacrifices,
+    families: outFamilies,
+  };
+  return { data, lines };
+}
+
+function solveLines(corpus: Corpus, line: string, own: string[], isOwn: (l: string) => boolean, extra: string[] = []): string {
+  const tmpl = template(line).replace(/#/g, "(0-0)");
+  const foreign = [...new Set([...extra.flatMap(samples), ...corpus.lines])].filter((l) => !isOwn(l));
+  let frag = solveShortestFragment(tmpl, own, foreign).fragment;
+  for (let i = 0; i < 4; i++) {
+    const hit = corpus.straddles(frag);
+    if (!hit.length) break;
+    foreign.push(...hit);
+    frag = solveShortestFragment(tmpl, own, foreign).fragment;
+  }
+  const wrong = (expr: string) => {
+    const re = new RegExp(expr, "i");
+    return own.find((l) => !re.test(l)) ?? foreign.find((l) => re.test(l)) ?? corpus.straddles(expr)[0];
+  };
+  const bad = wrong(frag);
+  if (bad === undefined) return frag;
+  const whole = `^${escapeRegex(line.toLowerCase())}$`;
+  if (own.length === 1 && wrong(whole) === undefined) return whole;
+  throw new Error(`no fragment for ${line}: ${frag} is wrong for ${bad}; ${whole} is wrong for ${wrong(whole)}`);
+}
+
+function buildHeist(game: Game, dir: string, otherItems: string[] | null): { data?: Omit<HeistData, "version">; lines: string[] } {
+  const table = (name: string) => rows(readJson(join(dir, "tables", `${name}.json`)));
+  const strings = new Map(table("ClientStrings").map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const fill = (id: string, ...args: (string | number)[]) => cs(id).replace(/\{(\d)\}/g, (_m, i) => String(args[Number(i)] ?? ""));
+  const words = table("Words");
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
+  const allBases = rows(readJson(join(dir, "base_items.min.json")));
+  const baseName = new Map(allBases.map((b) => [String(b.id), String(b.name)]));
+  const bases = allBases.filter((b) => b.release_state === "released");
+  const mods = rows(readJson(join(dir, "mods.min.json")));
+  const modLinesOf = (list: Row[]) => [...new Set(list.flatMap((m) => plain(String(m.text ?? "")).split("\n").map((l) => l.trim()).filter(Boolean)))];
+  const heistMods = mods.filter((m) => m.domain === "heist_area");
+  const enchants = modLinesOf(mods.filter((m) => m.domain !== "heist_area" && /^Heist(Blueprint|Contract)/.test(String(m.id))));
+  const prefixes = [...new Set(heistMods.filter((m) => m.generation_type === "prefix" && m.name).map((m) => String(m.name)))];
+  const suffixes = [...new Set(heistMods.filter((m) => m.generation_type === "suffix" && m.name).map((m) => String(m.name)))];
+
+  const TYPES = [
+    { id: "contract", cls: "HeistContract", descr: "ItemDescriptionHeistContract" },
+    { id: "blueprint", cls: "HeistBlueprint", descr: "ItemDescriptionHeistBlueprint" },
+  ];
+  const classLine = (cls: string) => `${cs("ItemDisplayStringClass")}: ${classes.get(cls)}`;
+  const typeLines = new Map(
+    TYPES.map((t) => {
+      const names = bases.filter((b) => b.item_class === t.cls).map((b) => String(b.name));
+      if (!names.length) throw new Error(`${game} heist: no ${t.cls} bases`);
+      const magic = names.flatMap((n) => [...prefixes.map((p) => `${p} ${n}`), ...suffixes.map((x) => `${n} ${x}`)]);
+      return [t.id, [classLine(t.cls), ...names, ...magic, cs(t.descr)]];
+    }),
+  );
+
+  const jobs = table("HeistJobs").map((j) => ({ id: String(j.Id), name: String(j.Name) }));
+  const maxJob = Math.max(...table("HeistJobsExperiencePerLevel").map((r) => Number(r.Tier) || 0));
+  const objectives = table("HeistObjectives");
+  const clients = [...new Set(objectives.map((o) => String(o.Client ?? "")).filter(Boolean))];
+  const targets = [...new Set(objectives.map((o) => baseName.get(String(o.BaseItemType?.Id)) ?? "").filter(Boolean))];
+  const tiers = table("HeistObjectiveValueDescriptions").filter((t) => t.Description).map((t) => ({ id: `t${t.Tier}`, name: String(t.Description) }));
+  const flavourOf = new Map(table("FlavourText").map((f) => [String(f.Id), plain(String(f.Text ?? ""))]));
+  const baseRows = new Map(table("BaseItemTypes").map((b) => [String(b.Id), b]));
+  const flavour = objectives.flatMap((o) => {
+    const key = baseRows.get(String(o.BaseItemType?.Id))?.FlavourTextKey?.Id;
+    return key ? (flavourOf.get(String(key)) ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean) : [];
+  });
+  const rogues = table("HeistNPCs")
+    .filter((n) => n.Equip_AchievementItemsKeys?.Ids?.length && n.SkillLevel_HeistJobsKeys?.Ids?.length)
+    .map((n) => {
+      const keys: string[] = n.SkillLevel_HeistJobsKeys.Ids;
+      const levels: number[] = n.SkillLevel_Values ?? [];
+      if (keys.length !== levels.length || keys.some((k) => !jobs.some((j) => j.id === k))) throw new Error(`${game} heist: bad rogue jobs for ${n.Name}`);
+      return { id: String(n.NPCsKey?.Id ?? n.Name).split("/").pop()!, name: String(n.Name).split(",")[0].trim(), jobs: Object.fromEntries(keys.map((k, i) => [k, levels[i]])) };
+    });
+
+  const rarity = (id: string) => `${cs("ItemDisplayStringRarity")}: ${cs(id)}`;
+  const levelLabel = cs("ItemDisplayHeistContractLevel");
+  const jobLine = (job: string, n: number) => fill("ItemDisplayHeistContractJob", n, job);
+  const targetLine = (target: string, tier: string) => fill("ItemDisplayHeistContractObjectiveWithValue", target, tier);
+  const revealed = (id: string, max: number) => Array.from({ length: max }, (_, b) => Array.from({ length: b + 2 }, (_, a) => `${cs(id)}: ${a}/${b + 1}`)).flat();
+  const heistLines = [
+    ...["ItemDisplayStringNormal", "ItemDisplayStringMagic", "ItemDisplayStringRare", "ItemDisplayStringUnique"].map(rarity),
+    ...[...typeLines.values()].flat(),
+    ...clients.map((c) => `${cs("ItemDisplayHeistClient")}: ${c}`),
+    ...targets.flatMap((t) => tiers.map((tier) => targetLine(t, tier.name))),
+    ...Array.from({ length: 100 }, (_, i) => `${levelLabel}: ${i + 1}`),
+    ...revealed("ItemDisplayHeistBlueprintWings", 6),
+    ...revealed("ItemDisplayHeistBlueprintEscapeRooms", 12),
+    ...revealed("ItemDisplayHeistBlueprintRewardRooms", 40),
+    ...jobs.flatMap((j) => Array.from({ length: maxJob }, (_, i) => jobLine(j.name, i + 1))),
+    ...["ItemDisplayMapRarityIncrease", "ItemDisplayHeistAlertLevelReduction", "ItemDisplayHeistLockdownTimeIncrease", "ItemDisplayHeistMaxReinforcements"].flatMap((id) => [10, 25, 74].map((n) => `${cs(id)}: +${n}% (augmented)`)),
+    ...Array.from({ length: 100 }, (_, i) => `${cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+    ...modLinesOf(heistMods),
+    ...enchants.flatMap((l) => [l, `${l} (enchant)`]),
+    ...flavour,
+    cs("ItemPopupUnidentified"),
+    cs("ItemPopupCorrupted"),
+    `${cs("ItemDisplayStringNote")}: ~price 5 chaos`,
+  ];
+  if (!otherItems) return { lines: heistLines };
+  const rare = [wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX")] as const;
+  const heist = new Corpus(heistLines, ...rare);
+  const world = new Corpus(
+    [...heistLines, ...[...classes.values()].map((c) => `${cs("ItemDisplayStringClass")}: ${c}`), ...bases.map((b) => String(b.name)), ...wordsOf("UNIQUE_ITEM"), ...rare.flat(), ...otherItems],
+    ...rare,
+  );
+  const everyMod = modLinesOf(mods);
+
+  const outTypes = TYPES.map((t) => {
+    const own = new Set(typeLines.get(t.id)!);
+    return { id: t.id, name: classes.get(t.cls)!, frag: solveLines(world, classLine(t.cls), [classLine(t.cls)], (l) => own.has(l), everyMod) };
+  });
+  const outJobs = jobs.map((j) => {
+    const own = Array.from({ length: maxJob }, (_, i) => jobLine(j.name, i + 1));
+    return { ...j, frag: solveLines(heist, own[0], own, (l) => own.includes(l)) };
+  });
+  const outValues = tiers.map((tier) => {
+    const own = targets.map((t) => targetLine(t, tier.name));
+    return { ...tier, frag: solveLines(heist, own[0], own, (l) => own.includes(l)) };
+  });
+  const levelFrag = labelFrag(levelLabel, /: \d+$/, heist.lines.filter((l) => !l.startsWith(`${levelLabel}: `)));
+  return { data: { types: outTypes, level: [`${levelFrag}: `, "$"], maxJob, jobs: outJobs, values: outValues, rogues }, lines: heistLines };
+}
+
+const GEM_MAX_LEVEL = 21;
+const GEM_MAX_QUALITY = 23;
+
+function buildGems(game: Game, dir: string, otherItems: string[] | null): { data?: Omit<GemsData, "version">; lines: string[] } {
+  const table = (name: string) => rows(readJson(join(dir, "tables", `${name}.json`)));
+  const clientStrings = table("ClientStrings");
+  const strings = new Map(clientStrings.map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
+  const cs = (id: string) => {
+    const v = strings.get(id);
+    if (!v) throw new Error(`ClientStrings ${id} missing`);
+    return v;
+  };
+  const words = table("Words");
+  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
+  const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
+  const baseById = new Map(bases.map((b) => [String(b.id), b]));
+  const effects = new Map(table("GemEffects").map((e) => [String(e.Id), e]));
+  const tagName = new Map(table("GemTags").map((t) => [String(t.Id), String(t.Tag ?? "")]));
+  const splitLines = (text: unknown) => plain(String(text ?? "")).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+
+  const gems: GemChoice[] = [];
+  const gemClasses = new Set<string>();
+  const tagLines = new Set<string>();
+  for (const g of table("SkillGems")) {
+    const base = baseById.get(String(g.BaseItemTypesKey?.Id));
+    if (!base) continue;
+    gemClasses.add(String(base.item_class));
+    const support = !!g.IsSupport;
+    const vaal = !!g.IsVaalVariant;
+    for (const id of g.GemVariants?.Ids ?? [String(base.id)]) {
+      const e = effects.get(String(id));
+      const tags = (e?.GemTags?.Ids ?? []).map((t: string) => tagName.get(t) ?? "").filter(Boolean);
+      if (tags.length) tagLines.add(tags.join(", "));
+      const name = String(e?.Name || base.name).trim();
+      if (!/[a-z]/i.test(name) || name.startsWith("[") || gems.some((x) => x.name === name)) continue;
+      const kinds: GemKind[] = [support ? "support" : "skill"];
+      if (support && /Plus$/.test(String(base.id))) kinds.push("awakened");
+      if (vaal) kinds.push("vaal");
+      else if (String(e?.ItemColor?.Id ?? "").startsWith("TRANSFIGURED")) kinds.push("transfigured");
+      gems.push({ id: String(id), name, frag: "", kinds });
+    }
+  }
+  if (gems.length < 500) throw new Error(`${game} gems: only ${gems.length} gems`);
+
+  const statDir = join(dir, "stat_translations");
+  const statFileLines = (f: string) =>
+    (readJson(join(statDir, f)) as Row[]).flatMap((entry) => (entry.English ?? []).flatMap((v: Row) => splitLines(String(v.string ?? "").replace(/\{\d+(?::[^}]*)?\}/g, "1"))));
+  const statLines = new Set(readdirSync(statDir).filter((f) => /^(?!passive_).*(skill|gem)_stat_descriptions\.min\.json$/.test(f)).flatMap(statFileLines));
+  const sharedStatLines = new Set(statFileLines("stat_descriptions.min.json").filter((l) => !statLines.has(l)));
+  const descriptions = [
+    ...table("ActiveSkills").flatMap((a) => splitLines(a.Description)),
+    ...table("GrantedEffects").flatMap((g) => splitLines(g.SupportDescription)),
+    ...[...effects.values()].flatMap((e) => splitLines(e.SupportText)),
+  ];
+  const levelWord = cs("Level");
+  const qualityWord = cs("Quality");
+  const rarityLine = `${cs("ItemDisplayStringRarity")}: ${cs("ItemDisplayStringGem")}`;
+  const maxLine = (n: number) => `${levelWord}: ${cs("ItemDisplaySkillGemMaxLevel").replace("{0}", String(n))}`;
+  const fromGemMax = ["ItemDisplaySkillGemLevelFromGemMaxLevel", "ItemDisplaySkillGemLevelsFromGemMaxLevel"].map((id) => `${levelWord}: ${cs(id).replace("{0}", "1")}`);
+  const itemStrings = clientStrings.filter((r) => /^Item(Display|Popup|Description)/.test(String(r.Id))).flatMap((r) => splitLines(String(r.Text ?? "").replace(/\{\d+(?::[^}]*)?\}/g, "1")));
+  const levelLines = Array.from({ length: 100 }, (_, i) => `${levelWord}: ${i + 1}`);
+  const maxLines = Array.from({ length: GEM_MAX_LEVEL }, (_, i) => maxLine(i + 1));
+  const qualityLines = Array.from({ length: 30 }, (_, i) => `${qualityWord}: +${i + 1}% (augmented)`);
+  const gemLines = [
+    ...[...gemClasses].map((c) => `${cs("ItemDisplayStringClass")}: ${classes.get(c)}`),
+    rarityLine,
+    ...gems.map((g) => g.name),
+    ...tagLines,
+    ...levelLines,
+    ...maxLines,
+    ...qualityLines,
+    ...descriptions,
+    ...statLines,
+    ...fromGemMax,
+    ...itemStrings,
+  ];
+  if (!otherItems) return { lines: gemLines };
+  const background = [
+    ...[...classes.values()].map((c) => `${cs("ItemDisplayStringClass")}: ${c}`),
+    ...["ItemDisplayStringNormal", "ItemDisplayStringMagic", "ItemDisplayStringRare", "ItemDisplayStringUnique", "ItemDisplayStringCurrency"].map((id) => `${cs("ItemDisplayStringRarity")}: ${cs(id)}`),
+    ...bases.map((b) => String(b.name)),
+    ...wordsOf("UNIQUE_ITEM"),
+    ...wordsOf("ITEM_PREFIX"),
+    ...wordsOf("ITEM_SUFFIX"),
+    ...otherItems,
+    ...Array.from({ length: 100 }, (_, i) => `${cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
+  ];
+  const corpus = new Corpus([...gemLines, ...sharedStatLines, ...background], wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const modLines = [...new Set(rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => splitLines(m.text)))];
+
+  const gemOnly = new Corpus([...gemLines, ...sharedStatLines], [], []);
+  for (const g of gems) g.frag = solveLines(gemOnly, g.name, [g.name], (l) => l.toLowerCase() === g.name.toLowerCase());
+  const notLevel = new Set([...levelLines, ...maxLines]);
+  const levelFrag = labelFrag(levelWord, /: \d+/, [...gemOnly.lines, ...background].filter((l) => !notLevel.has(l)));
+  const qualityFrag = labelFrag(qualityWord, /: \+\d+%/, [...gemOnly.lines, ...background].filter((l) => !qualityLines.includes(l)));
+  const maxOwn = [...maxLines, ...fromGemMax];
+  const max = solveLines(gemOnly, maxLines[19], maxOwn, (l) => maxOwn.includes(l) || /\(max\)$/i.test(l));
+  const data = {
+    scope: solveLines(corpus, rarityLine, [rarityLine], (l) => l === rarityLine, modLines),
+    level: [`${levelFrag}: `, "( |$)"] as [string, string],
+    max,
+    quality: [`${qualityFrag}: \\+`, "%"] as [string, string],
+    maxLevel: GEM_MAX_LEVEL,
+    maxQuality: GEM_MAX_QUALITY,
+    gems: gems.sort((a, b) => a.name.localeCompare(b.name)),
+  };
+  return { data, lines: gemLines };
+}
+
+function crossCheck(scopes: { page: string; frag: string; own: string[] }[]) {
+  for (const a of scopes) {
+    const re = new RegExp(a.frag, "i");
+    for (const b of scopes) {
+      if (b === a) continue;
+      const hit = b.own.find((l) => re.test(l));
+      if (hit !== undefined) throw new Error(`${a.page} scope ${a.frag} matches a ${b.page} line: ${hit}`);
+    }
+  }
+}
+
 for (const game of games) {
   const dir = exportGame(game);
   const version = dir.split(/[\\/]/).pop()!.replace(/-stripped$/, "");
@@ -549,4 +1290,42 @@ for (const game of games) {
   writeFileSync(join(outDir, "vendor.json"), JSON.stringify(vendor, null, 1) + "\n");
   const stats = vendor.stats.flat();
   console.log(`${game} ${version}: vendor ${stats.length} stats (${stats.filter((s) => s.min).length} with minimums), ${vendor.classes.length} classes`);
+  if (game === "poe1") {
+    const lines = { heist: buildHeist(game, dir, null).lines, ultimatum: buildUltimatum(game, dir, null).lines, gems: buildGems(game, dir, null).lines };
+    const others = (page: keyof typeof lines) => Object.entries(lines).flatMap(([k, v]) => (k === page ? [] : v));
+    const built = buildHeist(game, dir, others("heist"));
+    const heist = { version, ...built.data! };
+    writeFileSync(join(outDir, "heist.json"), JSON.stringify(heist, null, 1) + "\n");
+    const heistProbe = compileHeist(heist, { ...emptyHeist(), jobs: { [heist.jobs[0].id]: [2, 4] }, values: [heist.values[1].id] }).query;
+    console.log(`${game} ${version}: heist ${heist.jobs.length} jobs, ${heist.values.length} values, ${heist.rogues.length} rogues, types ${heist.types.map((t) => t.frag).join(" ")}, probe ${heistProbe}`);
+    const ultBuilt = buildUltimatum(game, dir, others("ultimatum"));
+    const gemsBuilt = buildGems(game, dir, others("gems"));
+    const gemsData = { version, ...gemsBuilt.data! };
+    writeFileSync(join(outDir, "gems.json"), JSON.stringify(gemsData, null, 1) + "\n");
+    const gemProbe = compileGems(gemsData, { ...emptyGems(), gems: [gemsData.gems[0].id], level: [20, null], quality: [null, 10] }).query;
+    const gemLongest = Math.max(...gemsData.gems.map((g) => g.frag.length));
+    console.log(`${game} ${version}: gems ${gemsData.gems.length}, scope ${gemsData.scope}, max ${gemsData.max}, longest fragment ${gemLongest}, probe ${gemProbe}`);
+    const ult = { version, ...ultBuilt.data! };
+    crossCheck([
+      { page: "heist", frag: heist.types.map((t) => t.frag).join("|"), own: built.lines },
+      { page: "ultimatum", frag: ult.base, own: ultBuilt.lines },
+      { page: "gems", frag: gemsData.scope, own: gemsBuilt.lines },
+    ]);
+    const probe = compileUltimatum(ult, { ...emptyUltimatum(), avoid: [ult.families[0].tiers[0].id], rewards: ["currency"], sacrifices: [ult.sacrifices[0].id] }).query;
+    writeFileSync(join(outDir, "ultimatum.json"), JSON.stringify(ult, null, 1) + "\n");
+    const longest = Math.max(...[...ult.families.flatMap((f) => [f.frag, ...f.tiers.map((t) => t.frag)]), ...ult.sacrifices.map((x) => x.frag)].map((f) => f.length));
+    console.log(`${game} ${version}: ultimatum ${ult.families.length} modifier families, ${ult.sacrifices.length} sacrifices, base ${ult.base}, longest fragment ${longest}, probe ${probe}`);
+  }
+  if (game === "poe2") {
+    const chaos = { version, ...buildChaos(game, dir) };
+    const probe = compileChaos(chaos, { ...emptyChaos(), level: [75, null], trials: [10], fates: ["victorious"] }).query;
+    writeFileSync(join(outDir, "chaos.json"), JSON.stringify(chaos, null, 1) + "\n");
+    console.log(`${game} ${version}: chaos ${chaos.lengths.map((l) => l.length).join("/")} trials, base ${chaos.base}, probe ${probe}`);
+  }
+  for (const spec of AFFIX_PAGES[game]) {
+    const data = { version, ...buildAffix(game, dir, spec) };
+    writeFileSync(join(outDir, `${spec.page}.json`), JSON.stringify(data, null, 1) + "\n");
+    const frags = data.mods.map((m) => m.frag.length);
+    console.log(`${game} ${version}: ${spec.page} ${data.mods.length} mods (${data.mods.filter((m) => m.min).length} with minimums), ${data.bases.length} bases, longest fragment ${Math.max(...frags)}`);
+  }
 }

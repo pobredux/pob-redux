@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^insc",
+ "name": "Inscribed Ultimatum",
+ "level": [
+  "a.level: ",
+  "$"
+ ],
+ "trials": [
+  "ls: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Cowardly",
+   "frag": "ard"
+  },
+  {
+   "id": "deadly",
+   "name": "Deadly",
+   "frag": "adl"
+  },
+  {
+   "id": "victorious",
+   "name": "Victorious",
+   "frag": "cto"
+  }
+ ]
+}

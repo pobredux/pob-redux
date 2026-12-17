@@ -1,0 +1,2427 @@
+Item Class: Skill Gems
+Rarity: Gem
+Rejuvenation Totem
+--------
+Totem, Aura, Spell, AoE, Vaal
+Level: 1
+Cost: 9 Mana
+Cast Time: 0.60 sec
+--------
+Requirements:
+Level: 4
+Str: 16
+--------
+Summons a totem that has an aura which regenerates life for you and your nearby allies.
+--------
+Totem lasts 8 seconds
+Summons a Totem which uses this Skill
+Regenerate 8.6 Life per second
+--------
+Vaal Rejuvenation Totem
+--------
+Souls Per Use: 50
+Can Store 1 Use
+Soul Gain Prevention: 12 sec
+Cast Time: 0.10 sec
+--------
+Summons a totem that has an aura which regenerates life for you and your nearby allies. When things affected by the aura are hit, the totem's life is removed instead for some of the damage.
+--------
++1 to maximum number of Summoned Totems
+Totem lasts 4 seconds
+Supported Skills have 50% increased Totem Life
+Modifiers to Totem Duration also apply to this Skill's Soul Gain Prevention
+Summons a Totem which uses this Skill
+30% less Area of Effect
+Regenerate 19.3 Life per second
+40% of Damage from Hits against targets affected by the Aura is taken from Totem's Life before the target
+--------
+Experience: 1/841
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Lightning Trap
+--------
+Trap, Critical, Spell, Projectile, Duration, Vaal, Lightning
+Level: 1
+Cost: 8 Mana
+Cast Time: 1.00 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 240%
+--------
+Requirements:
+Level: 12
+Dex: 14
+Int: 21
+--------
+Throws a trap that launches a ring of projectiles through the enemy that set it off, dealing lightning damage to them and subsequent targets.
+--------
+Deals 15 to 46 Lightning Damage
+Trap lasts 4 seconds
+Fires 9 Projectiles
+Fires Projectiles in a circle
+20% chance to Shock enemies
+80% increased Critical Strike Chance against Shocked Enemies
+--------
+Vaal Lightning Trap
+--------
+Souls Per Use: 20
+Can Store 3 Uses
+Soul Gain Prevention: 4 sec
+Cast Time: 1.00 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 250%
+--------
+Throws a trap that launches a ring of projectiles through the enemy that set it off, dealing lightning damage to them and subsequent targets and leaving a trail of shocked ground.
+--------
+Deals 26 to 79 Lightning Damage
+Projectiles Pierce all Targets
+Trap lasts 4 seconds
+Base duration is 4.00 seconds
+Fires 9 Projectiles
+Modifiers to Skill Effect Duration also apply to this Skill's Soul Gain Prevention
+Fires Projectiles in a circle
+Projectiles leave Shocked Ground
+Shocked Ground causes 15% increased Damage taken
+--------
+Experience: 1/15249
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Explosive Trap
+--------
+Trap, Spell, AoE, Fire, Physical
+Level: 1
+Cost: 6 Mana
+Cast Time: 1.00 sec
+Critical Strike Chance: 6.00%
+--------
+Requirements:
+Level: 1
+--------
+Throws a trap that creates an explosion when triggered, dealing spell damage in an area around it. A number of smaller explosions occur within a secondary area around the trap in quick succession after the first.
+--------
+Deals 4 to 6 Physical Damage
+Trap lasts 4 seconds
+50% of Physical Damage Converted to Fire Damage
+Base explosion radius is 1.2 metres
+Base secondary radius is 1.2 metres
+Base smaller explosion radius is 0.7 metres
+Causes 3 smaller explosions
+Smaller explosions have between 30% reduced and 30% increased base radius at random
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Detonate Dead
+--------
+Spell, AoE, Vaal, Fire
+Level: 1
+Cost: 5 Mana
+Cast Time: 0.60 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 160%
+--------
+Requirements:
+Level: 4
+--------
+Targets a corpse, and deals spell damage to enemies around the corpse, as well as causing the corpse to explode, dealing fire damage. The explosion is not affected by modifiers to spell damage and cannot be reflected.
+--------
+Deals 15 to 22 Fire Damage
+Explosion deals base Fire Damage equal to 6% of the corpse's Maximum Life
+Base radius is 2.2 metres
+--------
+Vaal Detonate Dead
+--------
+Souls Per Use: 30
+Can Store 1 Use
+Soul Gain Prevention: 8 sec
+Cast Time: 0.60 sec
+Critical Strike Chance: 5.00%
+Effectiveness of Added Damage: 200%
+--------
+Targets a corpse, and deals spell damage to enemies around the corpse, as well as causing the corpse to explode, dealing fire damage. The explosion is not affected by modifiers to spell damage and cannot be reflected. This will continue to target other corpses in the area, with an increasing delay between each one, until it runs out of corpses or has destroyed 22 corpses.
+--------
+Deals 23 to 33 Fire Damage
+Explosion deals base Fire Damage equal to 6% of the corpse's Maximum Life
+Base radius is 2.4 metres
+--------
+Experience: 1/841
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Frostbolt
+--------
+Spell, Projectile, Cold
+Level: 8
+Cost: 12 Mana
+Cast Time: 0.75 sec
+Critical Strike Chance: 7.50%
+Effectiveness of Added Damage: 280%
+--------
+Requirements:
+Level: 24
+Int: 58
+--------
+Fires a slow-moving projectile that pierces through enemies, dealing cold damage.
+--------
+Deals 81 to 121 Cold Damage
+Projectiles Pierce all Targets
+25% chance to Freeze enemies
+--------
+Experience: 169595/169595
+--------
+Next-level requirements:
+Level: 28
+Int: 67
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee, Vaal, Duration
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Vaal Cleave
+--------
+Souls Per Use: 25
+Can Store 3 Uses
+Soul Gain Prevention: 4 sec
+Attack Speed: 80% of base
+Attack Damage: 287.5% of base
+Effectiveness of Added Damage: 287%
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Killing Blows on Rare or Unique enemies grant a buff that improves Cleave for a duration. Killing Blows on Rare Enemies also steal their modifiers for a secondary duration. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+Base duration is 20.00 seconds
+Base secondary duration is 20.00 seconds
++0.8 seconds to Attack Time
+Modifiers to Skill Effect Duration also apply to this Skill's Soul Gain Prevention
++1.5 metres to radius
+Culling Strike
+Can't be Evaded
+Buff grants Culling Strike with Cleave
+Buff grants 60% more Cleave Area of Effect
+Buff grants 60% more Cleave Damage with Hits and Ailments to Enemies that are on Low Life
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Holy Flame Totem
+--------
+Totem, Spell, Projectile, Fire, Channelling, Physical, AoE
+Level: 15
+Cost: 33 Mana
+Cast Time: 0.25 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 35%
+--------
+Requirements:
+Level: 55
+Str: 78
+Int: 54
+--------
+Summons a totem that channels to fire a stream of flame at nearby enemies, and creates an area of consecrated ground around the totem.
+--------
+Deals 77 to 116 Physical Damage
+Projectiles Pierce all Targets
+Totem lasts 8 seconds
+Fires 5 Projectiles
+50% of Physical Damage Converted to Fire Damage
+Summons a Totem which uses this Skill
+Consecrated Ground grants Immunity to Curses to you and Allies
+--------
+Experience: 5329140/7611351
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Ambush
+--------
+Critical, Spell, Movement, Duration, Travel
+Level: 1
+Cost: 8 Mana
+Cooldown Time: 5.00 sec
+Cast Time: 0.30 sec
+--------
+Requirements:
+Level: 34
+Dex: 50
+Int: 35
+--------
+Teleports you to a nearby enemy, applying a buff to you for a short duration and blinding the enemy for a secondary duration. Performing a melee attack with a One-Handed Weapon removes the buff to exert that attack.
+--------
+Base duration is 1.50 seconds
+Buff is removed to Exert the next Melee Attack you perform
+Attacks Exerted by this Skill cannot be Exerted by other Skills
+Exerted Attacks have +25% to Critical Strike Chance
+Exerted Attacks have +100% to Critical Strike Multiplier
+Base Debuff Duration is 3.00 seconds
+--------
+Experience: 1/252595
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Lightning Warp
+--------
+Spell, AoE, Duration, Movement, Lightning, Travel
+Level: 1
+Cost: 11 Mana
+Cast Time: 0.60 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 90%
+--------
+Requirements:
+Level: 10
+Int: 29
+--------
+Waits for a duration before teleporting to a targeted destination, with the duration based on the distance and your movement speed. When the teleport occurs, lightning damage is dealt to the area around both where the player was and where they teleported to. Casting again will queue up multiple teleportations to occur in sequence.
+--------
+Deals 1 to 19 Lightning Damage
+Can queue up to 50 uses
+30% reduced Duration
+--------
+Experience: 1/9569
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Contagion
+--------
+Spell, AoE, Duration, Chaos
+Level: 1
+Cost: 5 Mana
+Cast Time: 0.60 sec
+--------
+Requirements:
+Level: 4
+--------
+Unleashes a vile contagion on enemies, dealing chaos damage over time. If an enemy dies while affected by Contagion, the debuff spreads to other enemies.
+--------
+Deals 3.4 Base Chaos Damage per second
+Base duration is 5.00 seconds
+Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
+Base radius is 1.7 metres
+Spreads when affected Enemy dies
+--------
+Experience: 1/841
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Hallow Support
+--------
+Physical, Fire, Support, Melee, Attack
+Level: 1
+Cost & Reservation Multiplier: 110%
+--------
+Requirements:
+Level: 1
+--------
+Supports melee attacks you use yourself. Does not modify skills used by minions.
+--------
+Supported Skills inflict Hallowing Flame on Melee Hit
+--------
+Experience: 45/70
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Summon Phantasm Support
+--------
+Support, Minion
+Level: 11
+Cost & Reservation Multiplier: 120%
+--------
+Requirements:
+Level: 40
+Int: 66
+--------
+Supports skills that can hit enemies, or create minions. When those skills or minions kill enemies, or hit rare or unique enemies they will have a chance to summon a Phantasm minion, which uses a piercing projectile spell that deals physical damage.
+--------
+60% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions
+from Supported Skills, deal a Killing Blow
+Maximum 8 Summoned Phantasm
+20% chance to Summon a Phantasm when Supported Skills, or Non-Phantasm Minions
+from Supported Skills, Hit a Rare or Unique Enemy
+Phantasms last 15 seconds
+--------
+Experience: 150919/1061223
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Iron Grip Support
+--------
+Projectile, Physical, Support
+Level: 1
+Cost & Reservation Multiplier: 110%
+--------
+Requirements:
+Level: 18
+Str: 33
+--------
+Supports attack skills that fire projectiles, making the increase to physical melee damage from strength also increase their physical projectile damage.
+--------
+Strength's Damage bonus applies to Projectile Attack Damage as well for Supported Skills
+--------
+Experience: 1/69833
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Fresh Meat Support
+--------
+Critical, Support, Minion
+Level: 1
+Cost & Reservation Multiplier: 140%
+--------
+Requirements:
+Level: 18
+Int: 33
+--------
+Supports skills that create minions.
+--------
+Minions created by Supported Skills gain Wakened Fury and Adrenaline for 10% of their Duration, up to a maximum of 10 seconds
+Wakened Fury grants +2% to Critical Strike Chance
+Wakened Fury grants +50% to Critical Strike Multiplier
+--------
+Experience: 1/69833
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Fire Penetration Support
+--------
+Fire, Support
+Level: 1
+Cost & Reservation Multiplier: 130%
+--------
+Requirements:
+Level: 31
+Str: 52
+--------
+Supports any skill that hits enemies, making those hits penetrate enemy fire resistance.
+--------
+Supported Skills Penetrate 20% Fire Resistance
+--------
+Experience: 1/285815
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Added Lightning Damage Support
+--------
+Lightning, Support
+Level: 11
+Cost & Reservation Multiplier: 120%
+--------
+Requirements:
+Level: 43
+Int: 70
+--------
+Supports any skill that hits enemies.
+--------
+Supported Skills have 5 to 88 added Lightning Damage
+--------
+Experience: 98208/1016533
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Prismatic Burst Support
+--------
+Support, Spell, AoE, Fire, Cold, Lightning, Prismatic, Trigger
+Level: 1
+Cost & Reservation Multiplier: 130%
+--------
+Requirements:
+Level: 1
+--------
+Supports attacks, causing them to trigger the Prismatic Burst spell. Cannot support triggered attacks or attacks used by things other than you. Cannot modify the skills of minions.
+--------
+Supported Skills will Trigger Prismatic Burst on Hit
+--------
+Prismatic Burst
+--------
+Cooldown Time: 0.80 sec
+Cast Time: 1.00 sec
+Critical Strike Chance: 5.00%
+--------
+Chooses an element at random and deals damage of that type in an area. Having higher strength makes it more likely to choose fire, higher dexterity makes it more likely to choose cold, and higher intelligence makes it more likely to choose lightning.
+--------
+Deals 3 to 5 Cold Damage
+Deals 1 to 7 Lightning Damage
+Deals 3 to 5 Fire Damage
+Deals 100% less Damage of each unchosen Damage Type
+--------
+Experience: 1/70
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Volley Support
+--------
+Support, Projectile
+Level: 3
+Cost & Reservation Multiplier: 130%
+--------
+Requirements:
+Level: 9
+Dex: 19
+--------
+Supports skills that fire projectiles from the user. Does not affect projectiles fired from other locations as secondary effects. Does not support skills that fire projectiles in a spiral.
+--------
+Supported Skills fire 2 additional Projectiles
+Supported Skills also fire Projectiles from up to 2 points on each side of you
+Supported Skills deal 11% less Projectile Damage
+--------
+Experience: 7433/7433
+--------
+Next-level requirements:
+Level: 12
+Dex: 24
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Mirage Archer Support
+--------
+Bow, Attack, Support, Duration
+Level: 4
+Cost & Reservation Multiplier: 130%
+--------
+Requirements:
+Level: 12
+Dex: 24
+--------
+Supports attack skills that can be used with bows. Supported skills can only be used with bows. Cannot support Vaal skills, minion skills, movement skills, or skills used by totems, traps, or mines.
+--------
+Maximum 1 Summoned Mirage Archer
+When you Hit an Enemy with an Arrow from a Supported Skill, Summon a Mirage Archer which uses that Skill
+Mirage Archer can use Triggered Attacks as though they were not Triggered
+Mirage Archer uses Supported Skill with 60% less Attack Speed
+Mirage Archer lasts 4 seconds
+Mirage Archer deals 39% less Damage with Supported Skills
+--------
+Experience: 21983/22895
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Prismatic Burst Support
+--------
+Support, Spell, AoE, Fire, Cold, Lightning, Prismatic, Trigger
+Level: 3
+Cost & Reservation Multiplier: 130%
+--------
+Requirements:
+Level: 4
+--------
+Supports attacks, causing them to trigger the Prismatic Burst spell. Cannot support triggered attacks or attacks used by things other than you. Cannot modify the skills of minions.
+--------
+Supported Skills will Trigger Prismatic Burst on Hit
+--------
+Prismatic Burst
+--------
+Cooldown Time: 0.80 sec
+Cast Time: 1.00 sec
+Critical Strike Chance: 5.00%
+--------
+Chooses an element at random and deals damage of that type in an area. Having higher strength makes it more likely to choose fire, higher dexterity makes it more likely to choose cold, and higher intelligence makes it more likely to choose lightning.
+--------
+Deals 5 to 7 Cold Damage
+Deals 1 to 11 Lightning Damage
+Deals 5 to 7 Fire Damage
++0.1 metres to radius
+Deals 100% less Damage of each unchosen Damage Type
+6% increased Cooldown Recovery Rate
+--------
+Experience: 563/1554
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee, Vaal, Duration
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Vaal Cleave
+--------
+Souls Per Use: 25
+Can Store 3 Uses
+Soul Gain Prevention: 4 sec
+Attack Speed: 80% of base
+Attack Damage: 287.5% of base
+Effectiveness of Added Damage: 287%
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Killing Blows on Rare or Unique enemies grant a buff that improves Cleave for a duration. Killing Blows on Rare Enemies also steal their modifiers for a secondary duration. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+Base duration is 20.00 seconds
+Base secondary duration is 20.00 seconds
++0.8 seconds to Attack Time
+Modifiers to Skill Effect Duration also apply to this Skill's Soul Gain Prevention
++1.5 metres to radius
+Culling Strike
+Can't be Evaded
+Buff grants Culling Strike with Cleave
+Buff grants 60% more Cleave Area of Effect
+Buff grants 60% more Cleave Damage with Hits and Ailments to Enemies that are on Low Life
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee, Vaal, Duration
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Vaal Cleave
+--------
+Souls Per Use: 25
+Can Store 3 Uses
+Soul Gain Prevention: 4 sec
+Attack Speed: 80% of base
+Attack Damage: 287.5% of base
+Effectiveness of Added Damage: 287%
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Killing Blows on Rare or Unique enemies grant a buff that improves Cleave for a duration. Killing Blows on Rare Enemies also steal their modifiers for a secondary duration. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+Base duration is 20.00 seconds
+Base secondary duration is 20.00 seconds
++0.8 seconds to Attack Time
+Modifiers to Skill Effect Duration also apply to this Skill's Soul Gain Prevention
++1.5 metres to radius
+Culling Strike
+Can't be Evaded
+Buff grants Culling Strike with Cleave
+Buff grants 60% more Cleave Area of Effect
+Buff grants 60% more Cleave Damage with Hits and Ailments to Enemies that are on Low Life
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 9
+Cost: 9 Mana
+Attack Speed: 80% of base
+Attack Damage: 278.3% of base
+Effectiveness of Added Damage: 278%
+--------
+Requirements:
+Level: 28
+Str: 42
+Dex: 29
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 265376/283759
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+Quality: +15% (augmented)
+--------
+Requirements:
+Level: 1
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+--------
+Note: ~price 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 2
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 188.7% of base
+Effectiveness of Added Damage: 188%
+--------
+Requirements:
+Level: 2
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 79/308
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 8
+Cost: 9 Mana
+Attack Speed: 80% of base
+Attack Damage: 263.1% of base
+Effectiveness of Added Damage: 263%
+--------
+Requirements:
+Level: 24
+Str: 37
+Dex: 25
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 53714/169595
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 5
+Cost: 8 Mana
+Attack Speed: 80% of base
+Attack Damage: 222.1% of base
+Effectiveness of Added Damage: 222%
+--------
+Requirements:
+Level: 11
+Str: 19
+Dex: 14
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 7815/26047
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 2
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 188.7% of base
+Effectiveness of Added Damage: 188%
+--------
+Requirements:
+Level: 2
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 1/308
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Transfigured
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+--------
+Note: ~price 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 3
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 198.9% of base
+Effectiveness of Added Damage: 198%
+--------
+Requirements:
+Level: 4
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 1109/1554
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 10
+Cost: 9 Mana
+Attack Speed: 80% of base
+Attack Damage: 294.3% of base
+Effectiveness of Added Damage: 294%
+--------
+Requirements:
+Level: 32
+Str: 47
+Dex: 33
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 429115/453996
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+--------
+Note: ~price 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave of Rage
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+Quality: +5% (augmented)
+--------
+Requirements:
+Level: 1
+--------
+The character swings both their weapons in an arc, damaging monsters in an area in front of them. Requires dual wielding both an Axe and a Sword.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
++0.1 metres to Radius per 5 Rage
+Gain 2 Rage on Attack Hit
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Transfigured
+--------
+Note: ~b/o 2 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+Quality: +8% (augmented)
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 2 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 5 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 1 alt
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+Quality: +12% (augmented)
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 7 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 59/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 1 regal
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Cleave
+--------
+Attack, AoE, Melee
+Level: 1
+Cost: 7 Mana
+Attack Speed: 80% of base
+Attack Damage: 179.4% of base
+Effectiveness of Added Damage: 179%
+--------
+Requirements:
+Level: 1
+--------
+The character swings their weapon (or both weapons if dual wielding) in an arc, damaging monsters in an area in front of them. Only works with Axes and Swords.
+--------
+When Dual Wielding, Deals 60% Damage from each Weapon combined
+--------
+Experience: 1/70
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Note: ~b/o 2 alt
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +1% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 5% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 100% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 3
+Cost & Reservation Multiplier: 120%
+--------
+Requirements:
+Level: 76
+Dex: 120
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
++16% to Quality of Supported Skill Gems
+--------
+Experience: 1/420882786
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 10 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 3
+Cost & Reservation Multiplier: 120%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 76
+Dex: 120
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 100% increased Experience
++16% to Quality of Supported Skill Gems
+--------
+Experience: 2022255/420882786
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~price 11 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +13% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 65% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 11 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +11% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 55% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 11 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +15% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 75% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 12 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +10% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 50% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 12 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Empower Support
+--------
+Exceptional, Support
+Level: 3
+Cost & Reservation Multiplier: 130%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 76
+Str: 120
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the level of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 100% increased Experience
++2 to Level of Supported Skill Gems
+--------
+Experience: 1/420882786
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 14 divine
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Awakened Enhance Support
+--------
+Exceptional, Support
+Level: 4 (Max)
+Cost & Reservation Multiplier: 120%
+Quality: +10% (augmented)
+--------
+Requirements:
+Level: 78
+Dex: 123
+--------
+Supports any skill gem. Once this gem reaches level 2 or above, will raise the quality of supported gems. Cannot support skills that don't come from gems.
+--------
+This Gem gains 50% increased Experience
++24% to Quality of Supported Skill Gems
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Twice Corrupted
+--------
+Note: ~b/o 15 divine
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Summon Holy Relic
+--------
+Minion, Spell
+Level: 21 (Max)
+Cost: 28 Mana
+Cooldown Time: 2.00 sec
+Cast Time: 1.00 sec
+--------
+Requirements:
+Level: 72
+Str: 70
+Int: 100
+--------
+Summon a Holy Relic that stays near you. When you hit an enemy with an attack, the Holy Relic triggers a nova spell with a short cooldown, that deals physical damage to enemies and grants life regeneration to allies in an area around it. This life regeneration is higher when applied to minions.
+--------
+Maximum 1 Summoned Holy Relic
+80% more Minion Movement Speed
+Holy Relic's Nova Skill grants 165.6 Life regenerated per second to Allies
+Holy Relic's Nova Skill grants 1087 Life regenerated per second to Minions
+Minions cannot Taunt Enemies
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Flicker Strike
+--------
+Attack, Melee, Strike, Movement, Duration
+Level: 21 (Max)
+Cost: 8 Mana
+Cooldown Time: 2.00 sec
+Attack Speed: 120% of base
+Attack Damage: 426.3% of base
+Effectiveness of Added Damage: 426%
+--------
+Requirements:
+Level: 72
+Dex: 159
+--------
+Teleports the character to a nearby monster and attacks with a melee weapon. If no specific monster is targeted, one is picked at random. Grants a buff that increases movement speed for a duration. The cooldown can be bypassed by expending a Frenzy Charge.
+--------
+Base duration is 3.00 seconds
+10% increased Attack Speed per Frenzy Charge
+15% chance to gain a Frenzy Charge on Hit
+Buff grants 20% increased Movement Speed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Venom Gyre
+--------
+Attack, Projectile, Chaos, Duration
+Level: 21 (Max)
+Cost: 8 Mana
+Attack Speed: 120% of base
+Attack Damage: 202.6% of base
+Effectiveness of Added Damage: 202%
+--------
+Requirements:
+Level: 72
+Dex: 100
+Int: 70
+--------
+Fires a returning projectile that can be caught. Caught projectiles spiral outwards when you use Whirling Blades and do not return. Requires a Dagger or Claw.
+--------
+Base duration is 12.00 seconds
+60% of Physical Damage Converted to Chaos Damage
+Projectiles Return to you
+40% chance to Poison on Hit
+Returning Projectiles deal 75% less Damage with Hits and Ailments
+Returning Projectiles Pierce all Targets
+Maximum 30 caught Projectiles
+40% chance to keep each caught Projectile fired with Whirling Blades
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Smoke Mine
+--------
+Mine, Spell, AoE, Duration, Movement, Travel, Blink
+Level: 21 (Max)
+Cost: 13 Mana
+Reservation: 13 Mana
+Cooldown Time: 5.00 sec (3 uses)
+Cast Time: 0.50 sec
+--------
+Requirements:
+Level: 72
+Dex: 100
+Int: 70
+--------
+Throws a mine that will teleport you to it when detonated. It covers both your escape and arrival with a cloud of smoke that Blinds enemies, and gives you a temporary buff to movement speed. Shares a cooldown with other Blink skills.
+--------
+Mine lasts 8 seconds
+Base duration is 5.00 seconds
+Base secondary duration is 1.00 seconds
+Increases and Reductions to Mine Duration also apply to this Skill's Buff Duration
+Only one Mine of this type can Detonate in each Detonation Sequence
+Mines cannot be Re-armed
+Mine Detonation is Instant
+Buff grants 30% increased Movement Speed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Protective Link
+--------
+Spell, Duration, Link
+Level: 21 (Max)
+Cost: 33.83 Mana per second
+Cast Time: 0.50 sec
+--------
+Requirements:
+Level: 72
+Str: 100
+Int: 70
+--------
+Targets an allied player to apply a buff which links you to them for a duration. While linked, they copy your block chance and recover life when they block. If the target dies while linked, you will also die. This skill cannot be triggered, or used by Totems, Traps, or Mines.
+--------
+Base duration is 10.00 seconds
+Linked target Recovers 322 Life when they Block
+Linked target's Chance to Block Attack Damage is equal to yours
+Linked target's Maximum Chance to Block Attack Damage is equal to yours
+Link breaks if target leaves range or line of sight for 4 seconds
+Maximum 1 Link from any source per target
+You die if Linked target dies
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Purifying Flame
+--------
+Fire, Spell, AoE, Duration, Physical
+Level: 21 (Max)
+Cost: 25 Mana
+Cast Time: 0.70 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 350%
+--------
+Requirements:
+Level: 72
+Str: 70
+Int: 100
+--------
+A wave of divine fire deals damage in a line, then creates Consecrated Ground and deals damage in an area around the targeted location. A larger shockwave then expands outwards, damaging enemies standing on Consecrated Ground that were not already hit.
+--------
+Deals 1604 to 2406 Physical Damage
+Base duration is 4.00 seconds
+50% of Physical Damage Converted to Fire Damage
++0.5 metres to radius
++0.7 metres to radius of Consecrated Ground
+Shockwave deals 25% less Damage
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Shrapnel Ballista
+--------
+Attack, Projectile, Totem, Bow
+Level: 21 (Max)
+Cost: 13 Mana
+Attack Speed: 50% of base
+Attack Damage: 53.2% of base
+Effectiveness of Added Damage: 54%
+Quality: +12% (augmented)
+--------
+Requirements:
+Level: 72
+Dex: 159
+--------
+Summons a ballista totem that fires multiple arrows with extreme force, breaking them apart into shrapnel. Enemies can be hit by multiple arrows from the same attack. Requires a Bow.
+--------
+Totem lasts 8 seconds
++3 to maximum number of Summoned Ballista Totems
+Fires 3 Arrows
+Summons a Ballista Totem which uses this Skill
+24% increased Projectile Speed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Assassin's Mark
+--------
+Critical, Spell, Curse, Mark
+Level: 21 (Max)
+Cost: 34 Mana
+Cast Time: 0.50 sec
+--------
+Requirements:
+Level: 72
+Dex: 70
+Int: 100
+--------
+Curses a single enemy, making them more vulnerable to Critical Strikes. Killing the cursed enemy will grant life and mana, and a power charge. You can only have one Mark at a time.
+--------
+Cursed enemies have a 100% chance to grant a Power Charge when slain
+Hits against Cursed Enemies have +1.5% to Critical Strike Chance
+Hits against Cursed Enemies have +50% to Critical Strike Multiplier
+Cursed enemies grant 623 Life when Killed
+Cursed enemies grant 82 Mana when Killed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Summon Carrion Golem
+--------
+Physical, Minion, Spell, Golem
+Level: 21 (Max)
+Cost: 56 Mana
+Cooldown Time: 6.00 sec
+Cast Time: 1.00 sec
+--------
+Requirements:
+Level: 72
+Int: 159
+--------
+Summons a Carrion Golem that grants added physical damage for your non-golem minions. The Carrion Golem attacks with a series of slashes that increase in speed and damage, as well as a cascade of bone spikes, and deals more damage for each of your non-golem minions near it.
+--------
+Maximum 1 Summoned Golem
+Golems deal 5% more Damage per Non-Golem Minion near them, up to 50%
+Golems grant 29 to 43 additional Physical Damage for Non-Golem Minions
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Shock Nova
+--------
+Spell, AoE, Lightning, Nova
+Level: 21 (Max)
+Cost: 30 Mana
+Cast Time: 0.60 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 220%
+--------
+Requirements:
+Level: 72
+Int: 159
+--------
+Casts a ring of Lightning around you, followed by a larger Lightning nova. Each effect hits enemies caught in their area with Lightning Damage.
+--------
+Deals 273 to 2456 Lightning Damage
+Ring always Shocks
++10% to Maximum Effect of Shock
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Mana Leech Support
+--------
+Support
+Level: 1
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 31
+Dex: 52
+--------
+Supports attack skills that hit enemies, causing those hits to leech mana based on damage dealt.
+--------
+Supported Attacks have 2% of Damage Leeched as Mana
+Supported Skills deal 11% increased Damage while Leeching Mana
+--------
+Experience: 1/285815
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chrome
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Charged Traps Support
+--------
+Critical, Support, Trap
+Level: 1
+Cost & Reservation Multiplier: 120%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 31
+Dex: 33
+Int: 23
+--------
+Supports skills which throw traps.
+--------
+Supported Skills have 20% chance to gain a Power Charge when your Trap is triggered by an Enemy
+Supported Skills have 20% chance to gain a Frenzy Charge when your Trap is triggered by an Enemy
+Supported Skills have +15% to Critical Strike Multiplier per Power Charge when used by Traps
+Supported Skills deal 11% increased Trap Damage
+Supported Skills have 10% increased Trap Throwing Speed per Frenzy Charge
+--------
+Experience: 1/285815
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Sadism Support
+--------
+Support
+Level: 1
+Cost & Reservation Multiplier: 130%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 18
+Str: 14
+Dex: 21
+--------
+Supports any skill that hits enemies.
+--------
+Supported Skills deal 11% increased Damage over Time
+Damaging Ailments inflicted with Supported Skills deal damage 60% Faster
+70% less Duration of Ailments inflicted with Supported Skills
+--------
+Experience: 1/69833
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Lifetap Support
+--------
+Support, Duration
+Level: 20 (Max)
+Cost & Reservation Multiplier: 300%
+Quality: +22% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 111
+--------
+Supports any non-blessing skill. Minions cannot gain the Lifetap buff.
+--------
+Supported Skills Cost Life instead of Mana
+Gain Lifetap after Spending a total of 273 Life on Upfront
+Costs and Effects of a Supported Skill
+Supported Skills deal 19% more Damage while you have Lifetap
+Lifetap lasts 6.2 seconds
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Locus Mine Support
+--------
+Bow, Attack, Support, Projectile, Mine
+Level: 1
+Cost & Reservation Multiplier: 50%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 8
+--------
+Supports attack skills that use bows or wands and fire projectiles ahead. Instead of using that skill, you will throw mines that will use the skill for you when you detonate them, targeting your location. Mines cannot use channelling skills.
+--------
+Supported Attack Skills cannot be used with Melee Weapons
+Supported Skills have 11% increased Mine Throwing Speed
+Supported Skills always fire at least 1 Projectile
+Supported Skills throw up to 2 additional Mines
+Supported Skills fire 30% less Projectiles
+Supported Skills gain a Base Reservation equal to Base Mana and Life Cost
+Mine lasts 5 seconds
+Mines from Supported Skills can't be Detonated while within 3 metres of you
+Supported Skills deal 30% less Damage
+Mines using Supported Skills always target your location
+Supported Skills throw Mines in an Arc
+Supported Skills have a Base Mine Detonation Time of 0.25 seconds
+--------
+Experience: 1/3231
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Blessed Call Support
+--------
+Support, Warcry, Duration
+Level: 1
+Cost & Reservation Multiplier: 115%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 31
+Str: 33
+Int: 23
+--------
+Supports Warcries that are not triggered. Supported Warcries create Consecrated Ground, but have lowered area of effect and cooldown recovery.
+--------
+Supported Warcries create Consecrated Ground lasting 4.1 seconds
+Supported Warcries have 49% less Area of Effect
+Supported Warcries have 20% reduced Cooldown Recovery Rate
+Supported Skills have 11% increased Warcry Speed
+--------
+Experience: 1/285815
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Decay Support
+--------
+Chaos, Support
+Level: 1
+Cost & Reservation Multiplier: 120%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 38
+Dex: 27
+Int: 39
+--------
+Supports any skill that hits enemies.
+--------
+Supported Skills deal 11% increased Chaos Damage
+Supported Skills inflict Decay on Hit, dealing 162 Chaos Damage per second for 8 seconds
+--------
+Experience: 1/388734
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Life Gain on Hit Support
+--------
+Attack, Support
+Level: 1
+Cost & Reservation Multiplier: 130%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 8
+Str: 18
+--------
+Supports attack skills.
+--------
+17 Life gained per Enemy Hit with Supported Attacks
+--------
+Experience: 1/3231
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Cast on Melee Kill Support
+--------
+Support, Melee, Attack, Spell, Trigger
+Level: 1
+Cost & Reservation Multiplier: 120%
+Cooldown Time: 0.15 sec
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 38
+Str: 39
+Int: 27
+--------
+Must support both a melee attack skill and a spell skill to work. The attack skill will trigger a spell when it kills an enemy. Cannot support totems, traps, or mines. Vaal skills, channelling skills, and skills with a reservation cannot be triggered.
+--------
+Supported Spells have 20% more Spell Damage
+Supported Melee Attacks will Trigger a Supported Spell on Kill
+Supported Skills deal 11% increased Attack Damage
+Supported Skills deal 11% increased Spell Damage
+--------
+Experience: 1/388734
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Support Gems
+Rarity: Gem
+Trap and Mine Damage Support
+--------
+Support, Trap, Mine
+Level: 1
+Cost & Reservation Multiplier: 130%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 18
+Dex: 21
+Int: 14
+--------
+Supports skills which throw Traps or Mines.
+--------
+Supported Skills deal 30% more Trap and Mine Damage
+Supported Skills deal 11% increased Damage
+Supported Skills have 10% less Mine Throwing Speed
+Supported Skills have 10% less Trap Throwing Speed
+--------
+Experience: 1/69833
+--------
+This is a Support Gem. It does not grant a bonus to your character, but to skills in sockets connected to it. Place into an item socket connected to a socket containing the Skill Gem you wish to augment. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Essence Drain
+--------
+Spell, Projectile, Duration, Chaos, AoE
+Level: 20 (Max)
+Cost: 23 Mana
+Cast Time: 0.70 sec
+Critical Strike Chance: 5.00%
+Effectiveness of Added Damage: 160%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Dex: 68
+Int: 98
+--------
+Fires a projectile that applies a damage over time debuff when it hits. You are healed for a portion of the debuff damage. The debuff is spread by Contagion.
+--------
+Deals 786 to 1179 Chaos Damage
+Deals 2729.1 Base Chaos Damage per second
+Base duration is 3.80 seconds
+Modifiers to Spell Damage apply to this Skill's Damage Over Time effect
+Regenerate 1.00% of Debuff Damage as Life
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Barrage
+--------
+Attack, Projectile, Bow
+Level: 20 (Max)
+Cost: 9 Mana
+Attack Speed: 115% of base
+Attack Damage: 54.6% of base
+Effectiveness of Added Damage: 55%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Dex: 155
+--------
+After a short preparation time, you fire individual projectiles repeatedly with a Bow or Wand. These projectiles have a small randomised spread. This skill cannot be Triggered.
+--------
+Fires 7 Projectiles
+Fires Projectiles sequentially
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Smoke Mine
+--------
+Mine, Spell, AoE, Duration, Movement, Travel, Blink
+Level: 20 (Max)
+Cost: 13 Mana
+Reservation: 13 Mana
+Cooldown Time: 5.00 sec (3 uses)
+Cast Time: 0.50 sec
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 70
+Dex: 98
+Int: 68
+--------
+Throws a mine that will teleport you to it when detonated. It covers both your escape and arrival with a cloud of smoke that Blinds enemies, and gives you a temporary buff to movement speed. Shares a cooldown with other Blink skills.
+--------
+Mine lasts 8 seconds
+Base duration is 5.00 seconds
+Base secondary duration is 1.00 seconds
+Increases and Reductions to Mine Duration also apply to this Skill's Buff Duration
+Only one Mine of this type can Detonate in each Detonation Sequence
+Mines cannot be Re-armed
+Mine Detonation is Instant
+Buff grants 52% increased Movement Speed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~price 1 chaos
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Shield Charge
+--------
+Attack, Melee, AoE, Movement, Travel, Physical
+Level: 20 (Max)
+Cost: 10 Mana
+Attack Time: 0.50 sec
+Critical Strike Chance: 5.00%
+Attack Damage: 100% of base
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 155
+--------
+Charges at a targeted location or enemy, pushing away enemies in your path and repeatedly dealing off-hand damage in a small area in front of you. You deal damage in a larger area when you reach the target. The further you travel, the more damage you deal, and the greater your chance of stunning enemies.
+--------
+252 to 378 Base Off Hand Physical Damage
+8 to 12 Added Physical Damage per 15 Armour or Evasion Rating on Shield
+75% increased Stun Threshold reduction on enemies at Maximum charge distance
+100% more Damage with Hits at Maximum Charge Distance
+129% increased Movement Speed
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Earthshatter
+--------
+Attack, AoE, Melee, Slam, Duration
+Level: 20 (Max)
+Cost: 13 Mana
+Attack Speed: 80% of base
+Attack Damage: 329.1% of base
+Effectiveness of Added Damage: 329%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 155
+--------
+Slam the ground, sending out rectangular fissures that deal area damage to enemies and thrust a spike from the ground when they end. Warcries or other Slam Attacks performed by you or allied players near any spike will cause them to shatter, damaging surrounding enemies. Works with Maces, Sceptres, Axes, Staves and Unarmed.
+--------
+Base duration is 6.00 seconds
+19% more Area of Effect
+Shattering Spikes deal 30% less damage
+Maximum 18 Spikes
+Creates 6 fissures
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Kinetic Blast
+--------
+Attack, Projectile, AoE
+Level: 20 (Max)
+Cost: 9 Mana
+Attack Speed: 115% of base
+Attack Damage: 155% of base
+Effectiveness of Added Damage: 155%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Int: 155
+--------
+Fires a projectile from a Wand that causes a series of area explosions in a secondary radius around its point of impact, each damaging enemies.
+--------
+Kinetic Blast creates 5 additional explosions
+150% Arcane Might
+40% less Area Damage
+Base explosion radius is 1.4 metres
+Base secondary radius is 2 metres
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Summon Skeletons
+--------
+Spell, Minion, Duration
+Level: 20 (Max)
+Cost: 16 Mana
+Cast Time: 0.50 sec
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 70
+Int: 155
+--------
+Summon Skeleton Warrior minions at the targeted location. They use a melee attack and die after a duration. If made aggressive, Skeleton Warriors will also dash towards nearby enemies.
+--------
+Base duration is 20.00 seconds
+Maximum 8 Summoned Skeletons
+Summons 3 Skeleton Warriors
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Purity of Fire
+--------
+Aura, Spell, AoE, Fire
+Level: 20 (Max)
+Reservation: 35% Mana
+Cooldown Time: 1.20 sec
+Cast Time: Instant
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 98
+Int: 68
+--------
+Casts an aura that grants fire resistance to you and your allies.
+--------
++1.9 metres to radius
+You and nearby allies gain 51% additional Fire Resistance
+You and nearby allies gain 4% additional maximum Fire Resistance
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Winter Orb
+--------
+Cold, Spell, Channelling, AoE, Duration, Projectile, Orb
+Level: 20 (Max)
+Cost: 4 Mana
+Cast Time: 0.25 sec
+Critical Strike Chance: 7.50%
+Effectiveness of Added Damage: 70%
+Quality: +23% (augmented)
+--------
+Requirements:
+Level: 70
+Int: 155
+--------
+Channel to conjure an orb above you, which pelts nearby enemies with projectiles that impact the ground and explode. Channelling for longer builds up stages on the skill. When you stop channelling, the stages decay over a duration.
+--------
+Deals 307 to 460 Cold Damage
+Base duration is 1.60 seconds
+Fires 2 Projectiles
+Increases and Reductions to Cast Speed also apply to Projectile Frequency
+25% chance to Freeze enemies
+Fires projectiles every 1.2 seconds
+30% increased Duration per Stage
+80% more Projectile Frequency while Channelling
+20% increased Projectile Frequency per Stage
+Maximum 10 Stages
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+
+=====
+
+Item Class: Skill Gems
+Rarity: Gem
+Absolution
+--------
+Spell, Minion, Duration, Physical, Lightning, AoE
+Level: 20 (Max)
+Cost: 26 Mana
+Cast Time: 0.65 sec
+Critical Strike Chance: 6.00%
+Effectiveness of Added Damage: 200%
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 70
+Str: 98
+Int: 68
+--------
+Damages enemies in an area, applying a debuff for a short duration. If a non-unique enemy dies while affected by the debuff, the corpse will be consumed to summon a Sentinel of Absolution for a secondary duration, or to refresh the duration and life of an existing one instead if you have the maximum number of them.
+--------
+Deals 873 to 1310 Physical Damage
+Base duration is 3.00 seconds
+Base secondary duration is 15.00 seconds
+Maximum 3 Summoned Sentinels of Absolution
++0.6 metres to radius
+25% chance to Summon a Sentinel of Absolution on Hitting a Rare or Unique Enemy
+Minions have 40% increased Cooldown Recovery Rate
+This Spell and Minions Convert 50% of Physical Damage to Lightning Damage
+--------
+Place into an item socket to gain this skill. Right click to remove from a socket.
+--------
+Corrupted
+--------
+Note: ~b/o 1 chaos

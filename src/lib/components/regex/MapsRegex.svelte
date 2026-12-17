@@ -90,8 +90,8 @@
 
   function save(name?: string) {
     if (!compiled.query) return;
-    if (entry) regexes.update(entry.id, { query: compiled.query, maps: picks });
-    else if (name !== undefined) editing = regexes.addMaps(name, compiled.query, picks);
+    if (entry) regexes.update(entry.id, { query: compiled.query, state: picks });
+    else if (name !== undefined) editing = regexes.addState("maps", name, compiled.query, picks);
   }
 
   const also = (x: MapsMod) => (x.shares?.length ? m.regex_maps_also({ mods: x.shares.map((id) => byId.get(id)?.text.join(" / ") ?? id).join("; ") }) : undefined);

@@ -1,0 +1,447 @@
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Stand in the Stone Circles
+Area Level: 83
+Requires Sacrifice: Vaal Orb x20
+Reward: Doubles sacrificed Currency
+--------
+Stalking Ruin
+Razor Dance II
+Drought
+Ailment and Curse Reflection
+Occasional Impotence
+Unstoppable Monsters
+Precise Monsters
+Dexterous Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Stand in the Stone Circles
+Area Level: 83
+Requires Sacrifice: Gemcutter's Prism x20
+Reward: Doubles sacrificed Currency
+--------
+Raging Dead
+Stalking Ruin II
+Totem of Costly Potency
+Hindering Flasks
+Lethal Rare Monsters
+Shielding Monsters
+Overwhelming Monsters
+Dexterous Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 83
+Requires Sacrifice: The Lord in Black x3
+Reward: Doubles sacrificed Divination Cards
+--------
+Stormcaller Runes
+Stalking Ruin
+Totem of Costly Potency
+Lessened Reach
+Escalating Damage Taken
+Hindering Flasks
+Siphoned Charges
+Unstoppable Monsters
+Prismatic Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 83
+Requires Sacrifice: Chaos Orb x20
+Reward: Doubles sacrificed Currency
+--------
+Blistering Cold
+Totem of Costly Might
+Reduced Recovery
+Escalating Damage Taken
+Escalating Monster Speed
+Ailment and Curse Reflection
+Siphoned Charges
+Precise Monsters
+Dexterous Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Defeat waves of enemies
+Area Level: 83
+Requires Sacrifice: Regal Orb x10
+Reward: Doubles sacrificed Currency
+--------
+Blistering Cold II
+Stalking Ruin II
+Buffs Expire Faster
+Ailment and Curse Reflection
+Lethal Rare Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Protect the Altar
+Area Level: 83
+Requires Sacrifice: Ancient Orb x4
+Reward: Doubles sacrificed Currency
+--------
+Choking Miasma III
+Blistering Cold
+Lessened Reach
+Buffs Expire Faster
+Escalating Monster Speed
+Drought
+Ailment and Curse Reflection
+Shattered Shield
+Dexterous Monsters
+20% increased Monster Damage
+70% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Stand in the Stone Circles
+Area Level: 83
+Requires Sacrifice: Orb of Scouring x15
+Reward: Doubles sacrificed Currency
+--------
+Raging Dead II
+Totem of Costly Might
+Shattered Shield
+Overwhelming Monsters
+Deadly Monsters
+Dexterous Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Stand in the Stone Circles
+Area Level: 83
+Requires Sacrifice: Vaal Orb x20
+Reward: Doubles sacrificed Currency
+--------
+Choking Miasma II
+Raging Dead
+Razor Dance IV
+Buffs Expire Faster
+Drought
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 83
+Requires Sacrifice: The Aylardex
+Reward: Ungil's Harmony
+--------
+Razor Dance IV
+Escalating Monster Speed
+Ailment and Curse Reflection
+Occasional Impotence
+Overwhelming Monsters
+Dexterous Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Defeat waves of enemies
+Area Level: 83
+Requires Sacrifice: Shackles of the Wretched
+Reward: Rashkaldor's Patience
+--------
+Stormcaller Runes II
+Blistering Cold II
+Escalating Monster Speed
+Profane Monsters
+Ailment and Curse Reflection
+Deadly Monsters
+Resistant Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Protect the Altar
+Area Level: 83
+Requires Sacrifice: Chaos Orb x10
+Reward: Doubles sacrificed Currency
+--------
+Blistering Cold IV
+Razor Dance
+Hindering Flasks
+Resistant Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Protect the Altar
+Area Level: 83
+Requires Sacrifice: Hiltless
+Reward: Trypanon
+--------
+Raging Dead II
+Blistering Cold
+Totem of Costly Potency
+Buffs Expire Faster
+Profane Monsters
+Shattered Shield
+Unstoppable Monsters
+Precise Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Defeat waves of enemies
+Area Level: 83
+Requires Sacrifice: The Fletcher x3
+Reward: Doubles sacrificed Divination Cards
+--------
+Blistering Cold IV
+Razor Dance
+Drought
+Unstoppable Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Protect the Altar
+Area Level: 83
+Requires Sacrifice: Orb of Unmaking x10
+Reward: Doubles sacrificed Currency
+--------
+Choking Miasma III
+Stormcaller Runes II
+Totem of Costly Might
+Lethal Rare Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Protect the Altar
+Area Level: 83
+Requires Sacrifice: Vaal Orb x10
+Reward: Doubles sacrificed Currency
+--------
+Choking Miasma
+Unlucky Criticals
+Drought
+Shattered Shield
+Unstoppable Monsters
+Shielding Monsters
+Resistant Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Defeat waves of enemies
+Area Level: 83
+Requires Sacrifice: Orb of Scouring x15
+Reward: Doubles sacrificed Currency
+--------
+Stormcaller Runes
+Stalking Ruin IV
+Profane Monsters
+Deadly Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Defeat waves of enemies
+Area Level: 83
+Requires Sacrifice: Ancient Orb x1
+Reward: Doubles sacrificed Currency
+--------
+Blistering Cold
+Razor Dance IV
+Less Cooldown Recovery
+Escalating Damage Taken
+Lightning Damage from Mana Costs
+Occasional Impotence
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 83
+Requires Sacrifice: Stormseeker
+Reward: Mystic Refractor
+--------
+Razor Dance
+Totem of Costly Potency
+Reduced Recovery
+Lessened Reach
+Less Cooldown Recovery
+Escalating Monster Speed
+Shattered Shield
+Lethal Rare Monsters
+Resistant Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Survive
+Area Level: 83
+Requires Sacrifice: Doedre's Damning
+Reward: Thousand Ribbons
+--------
+Raging Dead IV
+Blistering Cold III
+Shattered Shield
+Dexterous Monsters
+10% increased Monster Damage
+30% more Monster Life
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Currency
+Inscribed Ultimatum
+--------
+Challenge: Stand in the Stone Circles
+Area Level: 83
+Requires Sacrifice: Gemcutter's Prism x10
+Reward: Doubles sacrificed Currency
+--------
+Raging Dead
+Stalking Ruin IV
+Profane Monsters
+Dexterous Monsters
+--------
+Can be used in a personal map device to open portals to the Trialmaster's Domain and attempt his challenge. Portals will close once the challenge begins. While viewing your Atlas, Right-click this item to pinpoint its location.
+--------
+Note: ~b/o 1 alch

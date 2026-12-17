@@ -1,0 +1,2006 @@
+Item Class: Contracts
+Rarity: Rare
+Blight Orders
+Contract: Records Office
+--------
+Client: Bazira
+Heist Target: Incense of Keth (Moderate Value)
+Area Level: 62
+Requires Brute Force (Level 2)
+Item Rarity: +74% (augmented)
+Alert Level Reduction: +24% (augmented)
+Time Before Lockdown: +24% (augmented)
+Maximum Alive Reinforcements: +24% (augmented)
+--------
+Item Level: 62
+--------
+11% more Monster Life
+11% increased Monster Damage
+Monsters cannot be Stunned
+Reward Room Monsters take 16% reduced Damage
+Players have 5% less Armour per 25% Alert Level
+--------
+"Sap of the Aturi tree, known only to grow at the meeting point of the seven waters.
+Nothing since its disappearance has smelled as wondrous."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Pandemonium Writ
+Contract: Records Office
+--------
+Client: The Midnight Tinkerer
+Heist Target: Blood of Innocence (Precious)
+Area Level: 50
+Requires Trap Disarmament (Level 1)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 50
+--------
+13% increased Monster Damage
+Monsters have 46% chance to gain a Frenzy Charge on Hit
+Reinforcements have 10% increased Attack Speed
+Reinforcements have 12% increased Cast Speed
+Reinforcements have 8% increased Movement Speed
+Monsters have 20% increased Accuracy Rating
+Players have -5% to amount of Suppressed Spell Damage Prevented
+--------
+"In the early days of his religion, Innocence told his followers to drink of his blood and
+enjoy eternal life. If that power holds in his ancient ichor, I hope that it can resurrect as well."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Kraken Manifesto
+Contract: Bunker
+--------
+Client: Marcine Clavus
+Heist Target: Heart Coil (Moderate Value)
+Area Level: 68
+Requires Trap Disarmament (Level 2)
+Item Rarity: +62% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 68
+--------
+22% increased Magic Monsters
+Monsters have +30% chance to Suppress Spell Damage
+Players have 20% less Recovery Rate of Life and Energy Shield
+Players have 25% reduced effect of Non-Curse Auras from Skills
+--------
+"There are very few devices in this world that can act as a heart for a
+machine. This one is an ancient remnant of the work of Vaal engineers."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Brimstone Orders
+Contract: Mansion
+--------
+Client: Kondor Larcius
+Heist Target: Orbala's Fifth Adventure (Precious)
+Area Level: 53
+Requires Agility (Level 1)
+Item Rarity: +66% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 53
+--------
+Monsters have 148% increased Critical Strike Chance
++25% to Monster Critical Strike Multiplier
+Reward Rooms have 27% increased Monsters
+Players have 15% reduced effect of Non-Curse Auras from Skills
+Players have 15% less Armour
+Players have 10% reduced Chance to Block
+--------
+"The relief was the first ever depiction of some Maraketh girl named Orbala undertaking her
+fifth great adventure. I don't particularly care about the story, I just don't want Bazira to have it."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Woe Vow
+Contract: Bunker
+--------
+Client: Selwyn Eddard
+Heist Target: Mirror of Teklatipitzi (High Value)
+Area Level: 83
+Requires Demolition (Level 4)
+Item Rarity: +98% (augmented)
+Alert Level Reduction: +32% (augmented)
+Time Before Lockdown: +32% (augmented)
+Maximum Alive Reinforcements: +32% (augmented)
+--------
+Item Level: 83
+--------
+Area has patches of desecrated ground
+Players have -11% to all maximum Resistances
+Rare Monsters have Elemental Thorns reflecting 1500 Elemental Damage
+Monsters gain a Frenzy Charge on Hit
+Reward Room Monsters take 27% reduced Damage
+Reinforcements have 26% increased Attack Speed
+Reinforcements have 31% increased Cast Speed
+Reinforcements have 23% increased Movement Speed
+--------
+"I'll give it to her and tell her
+'It once held the reflection of a Queen, and now it will once more.'
+Anton can cross the Vastiri on his family fruits 
+if he thinks he loves her like I do."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Eagle Manifesto
+Contract: Smuggler's Den
+--------
+Client: Kondor Larcius
+Heist Target: The Goddess of Water (High Value)
+Area Level: 73
+Requires Trap Disarmament (Level 2)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 73
+--------
+20% increased Monster Damage
+24% increased Monster Movement Speed
+33% increased Monster Attack Speed
+35% increased Monster Cast Speed
++20% Monster Chaos Resistance
++30% Monster Elemental Resistances
+Buffs on Players expire 50% faster
+--------
+"The relief depicts some sort of forgotten Maraketh goddess. I have no idea what
+the context is. The important thing is that you steal it before Bazira does."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Corruption Orders
+Contract: Underbelly
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly A4 (Moderate Value)
+Area Level: 51
+Requires Demolition (Level 1)
+Item Rarity: +68% (augmented)
+Alert Level Reduction: +22% (augmented)
+Time Before Lockdown: +22% (augmented)
+Maximum Alive Reinforcements: +22% (augmented)
+--------
+Item Level: 51
+--------
+17% increased Total Heist Fee
+Reinforcements have 15% increased Attack Speed
+Reinforcements have 15% increased Cast Speed
+Reinforcements have 10% increased Movement Speed
+Players have 20% less Recovery Rate of Life and Energy Shield
+Players have 15% reduced effect of Non-Curse Auras from Skills
+--------
+"I currently possess four-hundred and forty-four pieces of this ancient
+and puzzling device. A few seem to be missing. This part is crucial."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Bramble Bond
+Contract: Underbelly
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly A4 (Moderate Value)
+Area Level: 56
+Requires Engineering (Level 1)
+Item Rarity: +68% (augmented)
+Alert Level Reduction: +22% (augmented)
+Time Before Lockdown: +22% (augmented)
+Maximum Alive Reinforcements: +22% (augmented)
+--------
+Item Level: 56
+--------
+28% increased number of Rare Monsters
+Reward Room Monsters deal 17% increased Damage
+Reinforcements have 15% increased Attack Speed
+Reinforcements have 20% increased Cast Speed
+Reinforcements have 10% increased Movement Speed
+Players have 10% less Area of Effect
+--------
+"I currently possess four-hundred and forty-four pieces of this ancient
+and puzzling device. A few seem to be missing. This part is crucial."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Magic
+Savage Contract: Underbelly of Expense
+--------
+Client: Count Geonor
+Heist Target: Urn of the Original Ashes (Moderate Value)
+Area Level: 45
+Requires Brute Force (Level 1)
+Item Rarity: +38% (augmented)
+Alert Level Reduction: +12% (augmented)
+Time Before Lockdown: +12% (augmented)
+Maximum Alive Reinforcements: +12% (augmented)
+--------
+Item Level: 45
+--------
+9% increased Monster Damage
+14% increased Total Heist Fee
+--------
+"A great fire once swept the land, and our leaders were turned to ash where they stood.
+The urn contains exactly what you think it does, and serves as proof of our long lineage."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Soul Vow
+Contract: Records Office
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly D1 (Moderate Value)
+Area Level: 52
+Requires Lockpicking (Level 1)
+Item Rarity: +66% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 52
+--------
+Monsters fire 2 additional Projectiles
+Monsters have 46% chance to gain a Frenzy Charge on Hit
+Monsters take 20% reduced Extra Damage from Critical Strikes
+Players have 10% less Area of Effect
+--------
+"My schematics are clear. Once the Enigmatic Assembly is complete, it
+will be a weapon to rival the gods! It must be... it has to be..."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Gloom Manifesto
+Contract: Bunker
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly A4 (Moderate Value)
+Area Level: 46
+Requires Engineering (Level 1)
+Item Rarity: +62% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 46
+--------
+Patrol Packs take 17% reduced damage
+17% increased Total Heist Fee
+Monsters have a 20% chance to avoid Poison, Impale, and Bleeding
+Players have 10% less Area of Effect
+--------
+"I currently possess four-hundred and forty-four pieces of this ancient
+and puzzling device. A few seem to be missing. This part is crucial."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Torment Deed
+Contract: Smuggler's Den
+--------
+Client: The Crimson Scribe
+Heist Target: The Golden Ibis (High Value)
+Area Level: 54
+Requires Brute Force (Level 1)
+Item Rarity: +56% (augmented)
+Alert Level Reduction: +18% (augmented)
+Time Before Lockdown: +18% (augmented)
+Maximum Alive Reinforcements: +18% (augmented)
+--------
+Item Level: 54
+--------
+28% increased Magic Monsters
+Monsters cannot be Taunted
+Monsters' Action Speed cannot be modified to below Base Value
+Monsters' Movement Speed cannot be modified to below Base Value
+Players have 10% less Accuracy Rating
+Players gain 20% reduced Flask Charges
+--------
+"It is said that the Golden Ibis was forged before time itself, before writing, or even
+oral history. That's nonsense, of course, but it's still very old, and therefore noteworthy."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Golem Covenant
+Contract: Underbelly
+--------
+Client: Bazira
+Heist Target: Urn of Farud (Moderate Value)
+Area Level: 52
+Requires Brute Force (Level 1)
+Item Rarity: +66% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 52
+--------
+13% more Monster Life
+13% increased Monster Movement Speed
+17% increased Monster Attack Speed
+18% increased Monster Cast Speed
+Monsters cannot be Stunned
+16% reduced Job speed
+Monsters Blind on Hit
+--------
+"The Faridun cannot earn burial in the sky.
+They have other ways of keeping the dead."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Plague Bond
+Contract: Tunnels
+--------
+Client: Bazira
+Heist Target: Incense of Keth (Moderate Value)
+Area Level: 68
+Requires Trap Disarmament (Level 2)
+Item Rarity: +58% (augmented)
+Alert Level Reduction: +19% (augmented)
+Time Before Lockdown: +19% (augmented)
+Maximum Alive Reinforcements: +19% (augmented)
+--------
+Item Level: 68
+--------
+Monsters have 181% increased Critical Strike Chance
++31% to Monster Critical Strike Multiplier
+Rare Monsters have Elemental Thorns reflecting 900 Elemental Damage
+Players gain 8% reduced Flask Charges per 25% Alert Level
+Monsters Hinder on Hit with Spells
+--------
+"Sap of the Aturi tree, known only to grow at the meeting point of the seven waters.
+Nothing since its disappearance has smelled as wondrous."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Vengeance Testament
+Contract: Smuggler's Den
+--------
+Client: Administrator Qotra
+Heist Target: Alchemical Chalice (Moderate Value)
+Area Level: 68
+Requires Brute Force (Level 1)
+Item Rarity: +96% (augmented)
+Alert Level Reduction: +37% (augmented)
+Time Before Lockdown: +27% (augmented)
+Maximum Alive Reinforcements: +37% (augmented)
+--------
+Item Level: 68
+--------
+15% increased Monster Damage
+Monsters gain an Endurance Charge on Hit
+Monsters' skills Chain 2 additional times
+21% increased Total Heist Fee
+Lockdown occurs immediately when Alert Level is full
+Monsters steal Power, Frenzy and Endurance charges on Hit
+--------
+"The chalice holds certain properties that make scientists quite possessive and irrational.
+It's best if you don't ask too many questions about this one."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Torment Bond
+Contract: Smuggler's Den
+--------
+Client: Count Geonor
+Heist Target: Urn of the Original Ashes (Moderate Value)
+Area Level: 61
+Requires Brute Force (Level 2)
+Item Rarity: +86% (augmented)
+Alert Level Reduction: +28% (augmented)
+Time Before Lockdown: +28% (augmented)
+Maximum Alive Reinforcements: +28% (augmented)
+--------
+Item Level: 61
+--------
+Monsters have 30% chance to Avoid Elemental Ailments
+Guards take 17% reduced Damage
+Patrol Packs have 13% increased chance to be replaced by an Elite Patrol Pack
+Players have 5% less Evasion per 25% Alert Level
+Reward Rooms have 13% increased Monsters
+--------
+"A great fire once swept the land, and our leaders were turned to ash where they stood.
+The urn contains exactly what you think it does, and serves as proof of our long lineage."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Maelström Bond
+Contract: Mansion
+--------
+Client: Aline Koltz
+Heist Target: Celestial Stone (Moderate Value)
+Area Level: 68
+Requires Deception (Level 1)
+Item Rarity: +70% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 68
+--------
+Monsters are Hexproof
+Reward Room Monsters take 19% reduced Damage
+Reinforcements have 10% increased Attack Speed
+Reinforcements have 14% increased Cast Speed
+Reinforcements have 5% increased Movement Speed
+Players have 20% less Cooldown Recovery Rate
+--------
+"This unassuming rock reportedly fell from the sky a few centuries ago. Sounds impossible,
+but the men who are guarding it obviously believe the tale, so I do, too."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Gloom Oath
+Contract: Smuggler's Den
+--------
+Client: The Crimson Scribe
+Heist Target: Seal of Lunaris (High Value)
+Area Level: 69
+Requires Trap Disarmament (Level 2)
+Item Rarity: +68% (augmented)
+Alert Level Reduction: +22% (augmented)
+Time Before Lockdown: +22% (augmented)
+Maximum Alive Reinforcements: +22% (augmented)
+--------
+Item Level: 69
+--------
+Monsters have 45% increased Area of Effect
+Guards take 19% reduced Damage
+Reinforcements have 24% increased Attack Speed
+Reinforcements have 23% increased Cast Speed
+Reinforcements have 17% increased Movement Speed
+Monsters gain 20% of Maximum Life as Extra Maximum Energy Shield
+--------
+"I have a suspicion that the Maraketh Sekhema of legend, Lundara, is the same historical
+figure as the Azmeri and Eternal goddess Lunaris. The Seal may prove that."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Damnation Orders
+Contract: Mansion
+--------
+Client: Remus Hestor
+Heist Target: Golden Matatl Idol (High Value)
+Area Level: 53
+Requires Lockpicking (Level 1)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 53
+--------
+Monsters fire 2 additional Projectiles
+Monsters are Hexproof
+Monsters have 20% increased Accuracy Rating
+Monsters have +20% chance to Suppress Spell Damage
+Players have -5% to amount of Suppressed Spell Damage Prevented
+--------
+"One must, as one should, admire the lasting works of those who came before.
+The Vaal were the uncontested greatest architects until we,
+and Matatl soared above their best." 
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Empyrean Testament
+Contract: Smuggler's Den
+--------
+Client: Grond Ironeye
+Heist Target: Golden Hetzapal Idol (High Value)
+Area Level: 72
+Requires Trap Disarmament (Level 2)
+Item Rarity: +98% (augmented)
+Alert Level Reduction: +32% (augmented)
+Time Before Lockdown: +32% (augmented)
+Maximum Alive Reinforcements: +32% (augmented)
+--------
+Item Level: 72
+--------
+17% increased Monster Damage
+Patrol Packs have 17% increased chance to be replaced by an Elite Patrol Pack
+Players have 6% less Evasion per 25% Alert Level
+-3% Player Fire Resistance per 25% Alert Level
+Players have 6% less Mana Recovery Rate per 25% Alert Level
+--------
+"I found the tomb in the first place, and they had the nerve to empty it without me! 
+Reckon it'll make a fine trophy for my efforts."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Maelström Manifesto
+Contract: Mansion
+--------
+Client: Administrator Qotra
+Heist Target: Sword of the Inverse Relic (Priceless)
+Area Level: 68
+Requires Agility (Level 2)
+Item Rarity: +62% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 68
+--------
+20% increased number of Rare Monsters
+Monsters take 28% reduced Extra Damage from Critical Strikes
+-3% Player Lightning Resistance per 25% Alert Level
+Players have 20% less Armour
+Players have 20% reduced Chance to Block
+--------
+"By all accounts, the Sword of the Inverse Relic was found aged and rusted,
+but is becoming less weathered over time. We really must study its properties."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Rapture Orders
+Contract: Smuggler's Den
+--------
+Client: Cardinal Uthelius
+Heist Target: Golden Slave Idol (Priceless)
+Area Level: 68
+Requires Trap Disarmament (Level 2)
+Item Rarity: +80% (augmented)
+Alert Level Reduction: +26% (augmented)
+Time Before Lockdown: +26% (augmented)
+Maximum Alive Reinforcements: +26% (augmented)
+--------
+Item Level: 68
+--------
+19% increased Monster Movement Speed
+24% increased Monster Attack Speed
+21% increased Monster Cast Speed
+Rare Monsters have Elemental Thorns reflecting 900 Elemental Damage
+Patrolling Monsters deal 20% increased Damage
+Monsters Blind on Hit
+Players have 15% less Accuracy Rating
+--------
+"Victims of war, the indebted, and the irredeemably shamed
+were to live their lives in servitude. Some rose above their station. 
+This individual, it seems, was all but deified."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Chimeric Pact
+Contract: Records Office
+--------
+Client: Cardinal Uthelius
+Heist Target: Golden Slave Idol (Priceless)
+Area Level: 69
+Requires Demolition (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 69
+--------
+Guards take 20% reduced Damage
+Monsters' Attacks have 25% chance to Impale on Hit
+Monsters Hinder on Hit with Spells
+Players have 15% less Accuracy Rating
+--------
+"Victims of war, the indebted, and the irredeemably shamed
+were to live their lives in servitude. Some rose above their station. 
+This individual, it seems, was all but deified."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Onslaught Orders
+Contract: Underbelly
+--------
+Client: Administrator Qotra
+Heist Target: Sword of the Inverse Relic (Priceless)
+Area Level: 54
+Requires Brute Force (Level 1)
+Item Rarity: +78% (augmented)
+Alert Level Reduction: +25% (augmented)
+Time Before Lockdown: +25% (augmented)
+Maximum Alive Reinforcements: +25% (augmented)
+--------
+Item Level: 54
+--------
+13% increased Monster Damage
+Monsters fire 2 additional Projectiles
+Monsters have 43% chance to gain an Endurance Charge on Hit
+Reinforcements have 45% increased Attack Speed
+Reinforcements have 42% increased Cast Speed
+Reinforcements have 27% increased Movement Speed
+--------
+"By all accounts, the Sword of the Inverse Relic was found aged and rusted,
+but is becoming less weathered over time. We really must study its properties."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Hypnotic Pact
+Contract: Bunker
+--------
+Client: Cardinal Uthelius
+Heist Target: Golden Slave Idol (Priceless)
+Area Level: 81
+Requires Agility (Level 3)
+Item Rarity: +66% (augmented)
+Alert Level Reduction: +22% (augmented)
+Time Before Lockdown: +22% (augmented)
+Maximum Alive Reinforcements: +22% (augmented)
+--------
+Item Level: 81
+--------
+Area has patches of Shocked Ground which increase Damage taken by 50%
+Guards deal 29% increased Damage
+Players have 8% less Armour per 25% Alert Level
+Reinforcements have 11% increased Attack Speed
+Reinforcements have 11% increased Cast Speed
+Reinforcements have 8% increased Movement Speed
+--------
+"Victims of war, the indebted, and the irredeemably shamed
+were to live their lives in servitude. Some rose above their station. 
+This individual, it seems, was all but deified."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Brood Pledge
+Contract: Prohibited Library
+--------
+Client: Castor Pollinius III
+Heist Target: Golden Xoplotli Idol (Priceless)
+Area Level: 62
+Requires Engineering (Level 1)
+Item Rarity: +60% (augmented)
+Alert Level Reduction: +19% (augmented)
+Time Before Lockdown: +19% (augmented)
+Maximum Alive Reinforcements: +19% (augmented)
+--------
+Item Level: 62
+--------
+Monsters have 30% increased Area of Effect
+18% increased Total Heist Fee
+15% less effect of Curses on Monsters
+Buffs on Players expire 20% faster
+--------
+"Heard if you put a drop of blood in its mouth,
+it'll whisper the secrets of immortality.
+Doesn't have to be your own blood, does it?"
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Loath Pledge
+Contract: Prohibited Library
+--------
+Client: Administrator Qotra
+Heist Target: Sword of the Inverse Relic (Priceless)
+Area Level: 72
+Requires Lockpicking (Level 1)
+Item Rarity: +84% (augmented)
+Alert Level Reduction: +28% (augmented)
+Time Before Lockdown: +28% (augmented)
+Maximum Alive Reinforcements: +28% (augmented)
+--------
+Item Level: 72
+--------
+Area has patches of Burning Ground
+Monsters' skills Chain 2 additional times
+Reward Room Monsters deal 20% increased Damage
+Players have 6% less Life Recovery Rate per 25% Alert Level
+Monsters' Attacks have 25% chance to Impale on Hit
+--------
+"By all accounts, the Sword of the Inverse Relic was found aged and rusted,
+but is becoming less weathered over time. We really must study its properties."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Gale Covenant
+Contract: Bunker
+--------
+Client: Cardinal Uthelius
+Heist Target: Golden Slave Idol (Priceless)
+Area Level: 72
+Requires Trap Disarmament (Level 1)
+Item Rarity: +102% (augmented)
+Alert Level Reduction: +33% (augmented)
+Time Before Lockdown: +33% (augmented)
+Maximum Alive Reinforcements: +33% (augmented)
+--------
+Item Level: 72
+--------
++20% Monster Physical Damage Reduction
+Monsters gain a Frenzy Charge on Hit
+Guards deal 20% increased Damage
+Reward Room Monsters deal 20% increased Damage
+Players gain 8% reduced Flask Charges per 25% Alert Level
+Players have 6% less Mana Recovery Rate per 25% Alert Level
+--------
+"Victims of war, the indebted, and the irredeemably shamed
+were to live their lives in servitude. Some rose above their station. 
+This individual, it seems, was all but deified."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Torment Manifesto
+Contract: Mansion
+--------
+Client: Cardinal Uthelius
+Heist Target: Golden Slave Idol (Priceless)
+Area Level: 68
+Requires Brute Force (Level 1)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 68
+--------
+28% increased number of Rare Monsters
+Patrol Packs have 18% increased chance to be replaced by an Elite Patrol Pack
+-3% Player Fire Resistance per 25% Alert Level
+Reward Rooms have 17% increased Monsters
+--------
+"Victims of war, the indebted, and the irredeemably shamed
+were to live their lives in servitude. Some rose above their station. 
+This individual, it seems, was all but deified."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Carrion Orders
+Contract: Records Office
+--------
+Client: Castor Pollinius III
+Heist Target: Golden Xoplotli Idol (Priceless)
+Area Level: 68
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +98% (augmented)
+Alert Level Reduction: +32% (augmented)
+Time Before Lockdown: +32% (augmented)
+Maximum Alive Reinforcements: +32% (augmented)
+--------
+Item Level: 68
+--------
+Players cannot inflict Exposure
++20% Monster Physical Damage Reduction
+Players have 6% less Evasion per 25% Alert Level
+-3% Player Fire Resistance per 25% Alert Level
+Reinforcements have 36% increased Attack Speed
+Reinforcements have 35% increased Cast Speed
+Reinforcements have 30% increased Movement Speed
+Reward Rooms have 14% increased Monsters
+--------
+"Heard if you put a drop of blood in its mouth,
+it'll whisper the secrets of immortality.
+Doesn't have to be your own blood, does it?"
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Fate Deed
+Contract: Smuggler's Den
+--------
+Client: The Midnight Tinkerer
+Heist Target: Hand of Arimor (Moderate Value)
+Area Level: 68
+Requires Perception (Level 1)
+Item Rarity: +68% (augmented)
+Alert Level Reduction: +22% (augmented)
+Time Before Lockdown: +22% (augmented)
+Maximum Alive Reinforcements: +22% (augmented)
+--------
+Item Level: 68
+--------
+43% more Monster Life
+Monsters cannot be Stunned
+Players have 6% less Armour per 25% Alert Level
+Players have 20% less Recovery Rate of Life and Energy Shield
+--------
+"Balabus Arimor was a little-known preacher during the days of Emperor Chitus,
+who believed eternal life could be achieved through ritual sacrifice.
+We shall see whether he was a prophet - or a charlatan."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 1 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Oblivion Pact
+Contract: Smuggler's Den
+--------
+Client: Kondor Larcius
+Heist Target: Orbala's Fifth Adventure (Precious)
+Area Level: 82
+Requires Perception (Level 2)
+Item Rarity: +60% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 82
+--------
+Players cannot inflict Exposure
+Rare Monsters have Elemental Thorns reflecting 1500 Elemental Damage
+Patrol Packs take 27% reduced damage
+-5% Player Fire Resistance per 25% Alert Level
+--------
+"The relief was the first ever depiction of some Maraketh girl named Orbala undertaking her
+fifth great adventure. I don't particularly care about the story, I just don't want Bazira to have it."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Damnation Deed
+Contract: Repository
+--------
+Client: The Crimson Scribe
+Heist Target: Ez Myrae Tome (Moderate Value)
+Area Level: 68
+Requires Perception (Level 1)
+Item Rarity: +98% (augmented)
+Alert Level Reduction: +32% (augmented)
+Time Before Lockdown: +32% (augmented)
+Maximum Alive Reinforcements: +32% (augmented)
+--------
+Item Level: 68
+--------
+Players cannot inflict Exposure
+Monsters deal 68% extra Physical Damage as Fire
+Players have 6% less Armour per 25% Alert Level
+Reinforcements have 22% increased Attack Speed
+Reinforcements have 20% increased Cast Speed
+Reinforcements have 17% increased Movement Speed
+Monsters have 30% increased Accuracy Rating
+Monsters gain 24% of Maximum Life as Extra Maximum Energy Shield
+Players have -10% to amount of Suppressed Spell Damage Prevented
+--------
+"A true curiosity. Matches no known language, yet its illustrations hint at knowledge 
+only rediscovered hundreds of years after the death of its unknown author."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Skull Writ
+Contract: Smuggler's Den
+--------
+Client: Bazira
+Heist Target: Urn of Farud (Moderate Value)
+Area Level: 68
+Requires Perception (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 68
+--------
+26% increased Magic Monsters
+17% more Monster Life
+Monsters cannot be Stunned
+Patrol Packs take 22% reduced damage
+Players have 20% less Recovery Rate of Life and Energy Shield
+--------
+"The Faridun cannot earn burial in the sky.
+They have other ways of keeping the dead."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Glyph Deed
+Contract: Laboratory
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly D1 (Moderate Value)
+Area Level: 68
+Requires Perception (Level 1)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 68
+--------
+17% increased Monster Movement Speed
+23% increased Monster Attack Speed
+25% increased Monster Cast Speed
+Monsters gain a Frenzy Charge on Hit
+20% reduced Job speed
+Reward Room Monsters take 19% reduced Damage
+--------
+"My schematics are clear. Once the Enigmatic Assembly is complete, it
+will be a weapon to rival the gods! It must be... it has to be..."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Rune Writ
+Contract: Mansion
+--------
+Client: Bazira
+Heist Target: Flask of Welakath (High Value)
+Area Level: 68
+Requires Perception (Level 2)
+Item Rarity: +76% (augmented)
+Alert Level Reduction: +31% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +31% (augmented)
+--------
+Item Level: 68
+--------
+Players cannot inflict Exposure
+Reward Room Monsters take 20% reduced Damage
+Lockdown occurs immediately when Alert Level is full
+Players have 6% less Armour per 25% Alert Level
+Monsters gain 26% of Maximum Life as Extra Maximum Energy Shield
+--------
+"Long ago, a traitor was promised this mythical elixir. We consider her a fool for
+believing it exists, but if it does... I would certainly like to take a sip and find out."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Sorrow Scripture
+Contract: Mansion
+--------
+Client: Kondor Larcius
+Heist Target: The Goddess of Water (High Value)
+Area Level: 68
+Requires Perception (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 68
+--------
+26% increased number of Rare Monsters
+22% more Monster Life
+Monsters gain a Frenzy Charge on Hit
+19% reduced Job speed
+--------
+"The relief depicts some sort of forgotten Maraketh goddess. I have no idea what
+the context is. The important thing is that you steal it before Bazira does."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Kraken Deed
+Contract: Prohibited Library
+--------
+Client: The Crimson Scribe
+Heist Target: Seal of Lunaris (High Value)
+Area Level: 68
+Requires Perception (Level 2)
+Item Rarity: +74% (augmented)
+Alert Level Reduction: +24% (augmented)
+Time Before Lockdown: +24% (augmented)
+Maximum Alive Reinforcements: +24% (augmented)
+--------
+Item Level: 68
+--------
+Monsters deal 52% extra Physical Damage as Fire
+Monsters take 28% reduced Extra Damage from Critical Strikes
+Monsters have 30% increased Accuracy Rating
+All Monster Damage from Hits always Ignites
+Players have 20% less Armour
+Players have 20% reduced Chance to Block
+Players have -10% to amount of Suppressed Spell Damage Prevented
+--------
+"I have a suspicion that the Maraketh Sekhema of legend, Lundara, is the same historical
+figure as the Azmeri and Eternal goddess Lunaris. The Seal may prove that."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Victory Orders
+Contract: Laboratory
+--------
+Client: Bazira
+Heist Target: Dekhara's Resolve (Precious)
+Area Level: 68
+Requires Perception (Level 2)
+Item Rarity: +72% (augmented)
+Alert Level Reduction: +23% (augmented)
+Time Before Lockdown: +23% (augmented)
+Maximum Alive Reinforcements: +23% (augmented)
+--------
+Item Level: 68
+--------
+Monsters fire 2 additional Projectiles
+Reinforcements have 16% increased Attack Speed
+Reinforcements have 16% increased Cast Speed
+Reinforcements have 12% increased Movement Speed
++15% Monster Chaos Resistance
++20% Monster Elemental Resistances
+Players have 15% less Area of Effect
+--------
+"A simple ornament from the days when Keth's trade empire was the
+glory of the world. Protectors at the massive toll gates wore these."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Magic
+Contract: Mansion of Deadliness
+--------
+Client: Remus Hestor
+Heist Target: Golden Matatl Idol (High Value)
+Area Level: 70
+Requires Perception (Level 2)
+Item Rarity: +18% (augmented)
+Alert Level Reduction: +6% (augmented)
+Time Before Lockdown: +6% (augmented)
+Maximum Alive Reinforcements: +6% (augmented)
+--------
+Item Level: 70
+--------
+Monsters have 189% increased Critical Strike Chance
++34% to Monster Critical Strike Multiplier
+--------
+"One must, as one should, admire the lasting works of those who came before.
+The Vaal were the uncontested greatest architects until we,
+and Matatl soared above their best." 
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 alt
+
+=====
+
+Item Class: Contracts
+Rarity: Magic
+Stoic Contract: Bunker of Wavering Will
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly B2 (Moderate Value)
+Area Level: 83
+Requires Counter-Thaumaturgy (Level 4)
+Item Rarity: +36% (augmented)
+Alert Level Reduction: +12% (augmented)
+Time Before Lockdown: +12% (augmented)
+Maximum Alive Reinforcements: +12% (augmented)
+--------
+Item Level: 83
+--------
+Guards take 30% reduced Damage
+Players have 16% less Energy Shield Recovery Rate per 25% Alert Level
+--------
+"There is no telling what this device may do when completed, but I
+have made it my life's work. There must be a deeper meaning!"
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 3 alch
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Victory Oath
+Contract: Bunker
+--------
+Client: Count Geonor
+Heist Target: Ogham Candelabra (Moderate Value)
+Area Level: 82
+Requires Counter-Thaumaturgy (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 82
+--------
+Area has patches of Chilled Ground
+23% increased Magic Monsters
+Guards take 28% reduced Damage
+-4% maximum Player Resistances per 25% Alert Level
+--------
+"Those Eternal bastards looted everything that wasn't bolted to the floor when we
+finally drove them from our island! That candelabra belongs with us!"
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Brimstone Deed
+Contract: Bunker
+--------
+Client: The Crimson Scribe
+Heist Target: Staff of the First Sin Eater (Precious)
+Area Level: 82
+Requires Counter-Thaumaturgy (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 82
+--------
+Area has patches of Burning Ground
+Patrol Packs take 28% reduced damage
+Reinforcements have 14% increased Attack Speed
+Reinforcements have 10% increased Cast Speed
+Reinforcements have 7% increased Movement Speed
+Players have 25% less Accuracy Rating
+--------
+"The history of the order of Sin Eaters is shrouded in secrecy and shame.
+Nevertheless, history demands truth, even if it takes centuries to be revealed."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Plague Orders
+Contract: Bunker
+--------
+Client: Administrator Qotra
+Heist Target: Impossible Crystal (High Value)
+Area Level: 68
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +62% (augmented)
+Alert Level Reduction: +20% (augmented)
+Time Before Lockdown: +20% (augmented)
+Maximum Alive Reinforcements: +20% (augmented)
+--------
+Item Level: 68
+--------
+Rare Monsters have Physical Thorns reflecting 400 Physical Damage
+Monsters deal 54% extra Physical Damage as Lightning
+Players gain 8% reduced Flask Charges per 25% Alert Level
+Reward Rooms have 27% increased Monsters
+--------
+"The world is governed by certain natural laws. Science and thaumaturgy are one
+and the same. But the crystal... it shouldn't exist. It's not from here. We must have it."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Honour Pact
+Contract: Laboratory
+--------
+Client: Bazira
+Heist Target: Dekhara's Resolve (Precious)
+Area Level: 70
+Requires Counter-Thaumaturgy (Level 2)
+Item Rarity: +64% (augmented)
+Alert Level Reduction: +21% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +21% (augmented)
+--------
+Item Level: 70
+--------
+Reward Room Monsters take 22% reduced Damage
+Players have 6% less Mana Recovery Rate per 25% Alert Level
+Reward Rooms have 15% increased Monsters
+Monsters Maim on Hit with Attacks
+--------
+"A simple ornament from the days when Keth's trade empire was the
+glory of the world. Protectors at the massive toll gates wore these."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Armageddon Manifesto
+Contract: Bunker
+--------
+Client: Remus Hestor
+Heist Target: Golden Matatl Idol (High Value)
+Area Level: 72
+Requires Counter-Thaumaturgy (Level 2)
+Item Rarity: +94% (augmented)
+Alert Level Reduction: +30% (augmented)
+Time Before Lockdown: +30% (augmented)
+Maximum Alive Reinforcements: +30% (augmented)
+--------
+Item Level: 72
+--------
+Rare Monsters have Physical Thorns reflecting 400 Physical Damage
++20% Monster Physical Damage Reduction
+22% reduced Job speed
+Players have 6% less Evasion per 25% Alert Level
+Players have 15% less Accuracy Rating
+Players gain 30% reduced Flask Charges
+--------
+"One must, as one should, admire the lasting works of those who came before.
+The Vaal were the uncontested greatest architects until we,
+and Matatl soared above their best." 
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 4 alt
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Onslaught Bond
+Contract: Records Office
+--------
+Client: Anton Laffrey
+Heist Target: Golden Napuatzi Idol (High Value)
+Area Level: 72
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +74% (augmented)
+Alert Level Reduction: +24% (augmented)
+Time Before Lockdown: +24% (augmented)
+Maximum Alive Reinforcements: +24% (augmented)
+--------
+Item Level: 72
+--------
+16% increased Monster Damage
+Monsters deal 58% extra Physical Damage as Cold
+Monsters gain 23% of Maximum Life as Extra Maximum Energy Shield
+Players have 20% less Recovery Rate of Life and Energy Shield
+--------
+"I believe she was a beautiful maiden. 
+Kind, virtuous and devout through-and-through.
+Such a gift will set me apart from all other suitors."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~price 5 alt
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Torment Pact
+Contract: Prohibited Library
+--------
+Client: Marcine Clavus
+Heist Target: Enigmatic Assembly B2 (Moderate Value)
+Area Level: 83
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +78% (augmented)
+Alert Level Reduction: +31% (augmented)
+Time Before Lockdown: +21% (augmented)
+Maximum Alive Reinforcements: +31% (augmented)
+--------
+Item Level: 83
+--------
+Lockdown occurs immediately when Alert Level is full
+Players gain 12% reduced Flask Charges per 25% Alert Level
+Monsters' Attacks have 60% chance to Impale on Hit
++25% Monster Chaos Resistance
++40% Monster Elemental Resistances
+Players have 25% less Accuracy Rating
+--------
+"There is no telling what this device may do when completed, but I
+have made it my life's work. There must be a deeper meaning!"
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Doom Testament
+Contract: Laboratory
+--------
+Client: Selwyn Eddard
+Heist Target: Mirror of Teklatipitzi (High Value)
+Area Level: 68
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +80% (augmented)
+Alert Level Reduction: +26% (augmented)
+Time Before Lockdown: +26% (augmented)
+Maximum Alive Reinforcements: +26% (augmented)
+--------
+Item Level: 68
+--------
+18% more Monster Life
+Rare Monsters have Elemental Thorns reflecting 900 Elemental Damage
+Monsters cannot be Stunned
+Monsters Poison on Hit
+Monsters gain a Power Charge on Hit
+Monsters' skills Chain 2 additional times
+--------
+"I'll give it to her and tell her
+'It once held the reflection of a Queen, and now it will once more.'
+Anton can cross the Vastiri on his family fruits 
+if he thinks he loves her like I do."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Contracts
+Rarity: Rare
+Beast Scripture
+Contract: Prohibited Library
+--------
+Client: Count Geonor
+Heist Target: Crest of Ezomyr (Moderate Value)
+Area Level: 68
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +58% (augmented)
+Alert Level Reduction: +25% (augmented)
+Time Before Lockdown: +15% (augmented)
+Maximum Alive Reinforcements: +25% (augmented)
+--------
+Item Level: 68
+--------
+Monsters deal 56% extra Physical Damage as Lightning
+Lockdown occurs immediately when Alert Level is full
+Monsters Blind on Hit
+25% less effect of Curses on Monsters
+--------
+"A symbol of my birthright and claim to my fiefdom. 
+I must have it if I am to return my family to its rightful place."
+--------
+Give this Contract to Adiyah in the Rogue Harbour to embark on the Heist.
+--------
+Note: ~b/o 1 chaos
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Secure Blueprint: Mansion of Wavering Will
+--------
+Area Level: 83
+Wings Revealed: 1/4
+Escape Routes Revealed: 1/8
+Reward Rooms Revealed: 3/28
+Requires Perception (Level 2)
+Requires Agility (Level 5)
+Requires Deception (Level 5)
+Item Rarity: +36% (augmented)
+Alert Level Reduction: +12% (augmented)
+Time Before Lockdown: +12% (augmented)
+Maximum Alive Reinforcements: +12% (augmented)
+--------
+Item Level: 83
+--------
+Patrolling Monsters deal 27% increased Damage
+Players have 16% less Energy Shield Recovery Rate per 25% Alert Level
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Fleet Blueprint: Tunnels of Insulation
+--------
+Area Level: 68
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/15
+Requires Counter-Thaumaturgy (Level 1)
+Requires Trap Disarmament (Level 1)
+Requires Agility (Level 2)
+Item Rarity: +34% (augmented)
+Alert Level Reduction: +11% (augmented)
+Time Before Lockdown: +11% (augmented)
+Maximum Alive Reinforcements: +11% (augmented)
+--------
+Item Level: 68
+--------
+Monsters have 30% chance to Avoid Elemental Ailments
+15% increased Monster Movement Speed
+24% increased Monster Attack Speed
+22% increased Monster Cast Speed
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Oppressive Blueprint: Tunnels of Flames
+--------
+Area Level: 81
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/21
+Requires Brute Force (Level 4)
+Requires Counter-Thaumaturgy (Level 1)
+Requires Trap Disarmament (Level 4)
+Item Rarity: +28% (augmented)
+Alert Level Reduction: +9% (augmented)
+Time Before Lockdown: +9% (augmented)
+Maximum Alive Reinforcements: +9% (augmented)
+--------
+Item Level: 81
+--------
+Area has patches of Burning Ground
+Monsters have +60% chance to Suppress Spell Damage
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Blueprint: Smuggler's Den of Clouded Judgement
+--------
+Area Level: 72
+Wings Revealed: 1/2
+Escape Routes Revealed: 1/4
+Reward Rooms Revealed: 2/10
+Requires Perception (Level 1)
+Requires Trap Disarmament (Level 2)
+Requires Deception (Level 1)
+Item Rarity: +18% (augmented)
+Alert Level Reduction: +6% (augmented)
+Time Before Lockdown: +6% (augmented)
+Maximum Alive Reinforcements: +6% (augmented)
+--------
+Item Level: 72
+--------
+Players have 6% less Mana Recovery Rate per 25% Alert Level
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Impervious Blueprint: Records Office
+--------
+Area Level: 53
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/14
+Requires Brute Force (Level 1)
+Requires Demolition (Level 1)
+Requires Trap Disarmament (Level 1)
+Item Rarity: +12% (augmented)
+Alert Level Reduction: +4% (augmented)
+Time Before Lockdown: +4% (augmented)
+Maximum Alive Reinforcements: +4% (augmented)
+--------
+Item Level: 50
+--------
+Monsters have a 20% chance to avoid Poison, Impale, and Bleeding
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Splitting Blueprint: Bunker
+--------
+Area Level: 68
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/15
+Requires Perception (Level 1)
+Requires Trap Disarmament (Level 2)
+Requires Engineering (Level 1)
+Item Rarity: +22% (augmented)
+Alert Level Reduction: +7% (augmented)
+Time Before Lockdown: +7% (augmented)
+Maximum Alive Reinforcements: +7% (augmented)
+--------
+Item Level: 68
+--------
+Monsters fire 2 additional Projectiles
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Impaling Blueprint: Records Office of Enervation
+--------
+Area Level: 68
+Wings Revealed: 1/2
+Escape Routes Revealed: 1/4
+Reward Rooms Revealed: 2/10
+Requires Lockpicking (Level 1)
+Requires Demolition (Level 2)
+Requires Counter-Thaumaturgy (Level 1)
+Item Rarity: +30% (augmented)
+Alert Level Reduction: +10% (augmented)
+Time Before Lockdown: +10% (augmented)
+Maximum Alive Reinforcements: +10% (augmented)
+--------
+Item Level: 68
+--------
+Monsters' Attacks have 25% chance to Impale on Hit
+Monsters steal Power, Frenzy and Endurance charges on Hit
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Savage Blueprint: Smuggler's Den of Transience
+--------
+Area Level: 72
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/15
+Requires Perception (Level 2)
+Requires Demolition (Level 2)
+Requires Trap Disarmament (Level 2)
+Item Rarity: +34% (augmented)
+Alert Level Reduction: +11% (augmented)
+Time Before Lockdown: +11% (augmented)
+Maximum Alive Reinforcements: +11% (augmented)
+--------
+Item Level: 72
+--------
+17% increased Monster Damage
+Buffs on Players expire 30% faster
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Supplemented Blueprint: Repository
+--------
+Area Level: 58
+Wings Revealed: 1/2
+Escape Routes Revealed: 1/4
+Reward Rooms Revealed: 2/9
+Requires Demolition (Level 1)
+Requires Trap Disarmament (Level 1)
+Requires Agility (Level 1)
+Item Rarity: +18% (augmented)
+Alert Level Reduction: +6% (augmented)
+Time Before Lockdown: +6% (augmented)
+Maximum Alive Reinforcements: +6% (augmented)
+--------
+Item Level: 56
+--------
+Reinforcements have 26% increased Attack Speed
+Reinforcements have 31% increased Cast Speed
+Reinforcements have 20% increased Movement Speed
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Indifferent Blueprint: Tunnels of Hair-Raising
+--------
+Area Level: 83
+Wings Revealed: 1/4
+Escape Routes Revealed: 1/8
+Reward Rooms Revealed: 3/28
+Requires Demolition (Level 5)
+Requires Counter-Thaumaturgy (Level 1)
+Requires Engineering (Level 4)
+Item Rarity: +36% (augmented)
+Alert Level Reduction: +12% (augmented)
+Time Before Lockdown: +12% (augmented)
+Maximum Alive Reinforcements: +12% (augmented)
+--------
+Item Level: 83
+--------
+Guards deal 30% increased Damage
+-5% Player Lightning Resistance per 25% Alert Level
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Blueprint: Bunker of Venom
+--------
+Area Level: 57
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/15
+Requires Demolition (Level 1)
+Requires Trap Disarmament (Level 1)
+Requires Agility (Level 1)
+Item Rarity: +18% (augmented)
+Alert Level Reduction: +6% (augmented)
+Time Before Lockdown: +6% (augmented)
+Maximum Alive Reinforcements: +6% (augmented)
+--------
+Item Level: 54
+--------
+Monsters Poison on Hit
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Deployed Blueprint: Repository of Anxiety
+--------
+Area Level: 68
+Wings Revealed: 1/2
+Escape Routes Revealed: 1/4
+Reward Rooms Revealed: 2/10
+Requires Perception (Level 1)
+Requires Trap Disarmament (Level 1)
+Requires Agility (Level 1)
+Item Rarity: +34% (augmented)
+Alert Level Reduction: +11% (augmented)
+Time Before Lockdown: +11% (augmented)
+Maximum Alive Reinforcements: +11% (augmented)
+--------
+Item Level: 68
+--------
+Players have 6% less Life Recovery Rate per 25% Alert Level
+Reward Rooms have 28% increased Monsters
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Normal
+Blueprint: Records Office
+--------
+Area Level: 83
+Wings Revealed: 3/3
+Escape Routes Revealed: 6/6
+Reward Rooms Revealed: 21/21
+Requires Lockpicking (Level 1)
+Requires Demolition (Level 4)
+Requires Counter-Thaumaturgy (Level 4)
+Requires Trap Disarmament (Level 4)
+Requires Deception (Level 4)
+--------
+Item Level: 83
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+--------
+Note: ~b/o 10000000 divine
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Fecund Blueprint: Records Office of Venom
+--------
+Area Level: 83
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/21
+Requires Brute Force (Level 2)
+Requires Trap Disarmament (Level 4)
+Requires Deception (Level 5)
+Item Rarity: +34% (augmented)
+Alert Level Reduction: +11% (augmented)
+Time Before Lockdown: +11% (augmented)
+Maximum Alive Reinforcements: +11% (augmented)
+--------
+Item Level: 83
+--------
+40% more Monster Life
+Monsters Poison on Hit
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+--------
+Note: ~b/o 11111111 chaos
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Freezing Blueprint: Laboratory of Toughness
+--------
+Area Level: 83
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/21
+Requires Perception (Level 5)
+Requires Counter-Thaumaturgy (Level 5)
+Requires Engineering (Level 5)
+Item Rarity: +30% (augmented)
+Alert Level Reduction: +10% (augmented)
+Time Before Lockdown: +10% (augmented)
+Maximum Alive Reinforcements: +10% (augmented)
+--------
+Item Level: 85
+--------
+Monsters deal 108% extra Physical Damage as Cold
+Monsters take 40% reduced Extra Damage from Critical Strikes
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Tempting Blueprint: Underbelly
+--------
+Area Level: 67
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/12
+Requires Brute Force (Level 2)
+Requires Agility (Level 2)
+Requires Deception (Level 1)
+Item Rarity: +18% (augmented)
+Alert Level Reduction: +6% (augmented)
+Time Before Lockdown: +6% (augmented)
+Maximum Alive Reinforcements: +6% (augmented)
+--------
+Item Level: 67
+--------
+Reward Room Monsters deal 18% increased Damage
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Inimicable Blueprint: Mansion of Vulnerability
+--------
+Area Level: 83
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/21
+Requires Perception (Level 2)
+Requires Agility (Level 2)
+Requires Deception (Level 3)
+Item Rarity: +34% (augmented)
+Alert Level Reduction: +11% (augmented)
+Time Before Lockdown: +11% (augmented)
+Maximum Alive Reinforcements: +11% (augmented)
+--------
+Item Level: 83
+--------
+Players are Cursed with Vulnerability
+Reward Room Monsters take 27% reduced Damage
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Unwavering Blueprint: Laboratory
+--------
+Area Level: 83
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/21
+Requires Perception (Level 2)
+Requires Demolition (Level 1)
+Requires Engineering (Level 5)
+Item Rarity: +16% (augmented)
+Alert Level Reduction: +5% (augmented)
+Time Before Lockdown: +5% (augmented)
+Maximum Alive Reinforcements: +5% (augmented)
+--------
+Item Level: 83
+--------
+Heist Targets are always Enchanted Armaments (enchant)
+--------
+29% more Monster Life
+Monsters cannot be Stunned
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+--------
+Note: ~b/o 3 mirror
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Impaling Blueprint: Bunker of Unravelling
+--------
+Area Level: 80
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 3/20
+Requires Lockpicking (Level 4)
+Requires Perception (Level 3)
+Requires Agility (Level 4)
+Item Rarity: +40% (augmented)
+Alert Level Reduction: +13% (augmented)
+Time Before Lockdown: +13% (augmented)
+Maximum Alive Reinforcements: +13% (augmented)
+--------
+Item Level: 80
+--------
+-4% maximum Player Resistances per 25% Alert Level
+Monsters' Attacks have 60% chance to Impale on Hit
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.
+
+=====
+
+Item Class: Blueprints
+Rarity: Magic
+Elite Blueprint: Mansion
+--------
+Area Level: 71
+Wings Revealed: 1/3
+Escape Routes Revealed: 1/6
+Reward Rooms Revealed: 2/15
+Requires Lockpicking (Level 1)
+Requires Brute Force (Level 2)
+Requires Perception (Level 1)
+Item Rarity: +22% (augmented)
+Alert Level Reduction: +7% (augmented)
+Time Before Lockdown: +7% (augmented)
+Maximum Alive Reinforcements: +7% (augmented)
+--------
+Item Level: 71
+--------
+Patrol Packs have 17% increased chance to be replaced by an Elite Patrol Pack
+--------
+Use Intelligence to Reveal additional Wings and Rooms by talking to certain NPCs in the Rogue Harbour. Give this Blueprint to Adiyah to embark on the Grand Heist.

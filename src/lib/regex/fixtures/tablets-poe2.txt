@@ -1,0 +1,1526 @@
+Item Class: Tablet
+Rarity: Rare
+Celestial Apex
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds Abysses to a Map
+10 uses remaining
+--------
+16% increased Experience gain in Map
+37% increased Quantity of Waystones found in Map
+Map has 19% increased Monster Rarity
+Map has 79% increased chance to contain Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Eerie Salvation
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Abysses to a Map
+10 uses remaining
+--------
+Abysses in Map spawn 28% increased Monsters
+15% increased Experience gain in Map
+Map has 94% increased chance to contain Essences
+Monsters have 13% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Planar Emblem
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 68
+--------
+Adds Abysses to a Map
+5 uses remaining
+--------
+2 additional Rare Monsters are spawned from Abysses in Map
+22% increased chance for Desecrated Currency from Abysses in Map
+12% increased Experience gain in Map
+25% increased Gold found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Phoenix Commandment
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds Abysses to a Map
+4 uses remaining
+--------
+12% increased Rarity of Items found in Map
+Abyss Pits in Map are twice as likely to have Rewards
+Map contains an additional Abyss
+Map has 20% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Celestial Incitement
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Abysses to a Map
+8 uses remaining
+--------
+2 additional Rare Monsters are spawned from Abysses in Map
+Abyss Pits in Map are twice as likely to have Rewards
+Monsters have 13% increased Effectiveness
+Map has 19% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Phoenix Provocation
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Abysses to a Map
+10 uses remaining
+--------
+2 additional Rare Monsters are spawned from Abysses in Map
+22% increased chance for Desecrated Currency from Abysses in Map
+Map has 25% increased number of Rare Monsters
+Map has 17% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Phoenix Injunction
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Abysses to a Map
+9 uses remaining
+--------
+Abysses in Map have 15% increased chance to lead to an Abyssal Depths
+Map has 27% chance to contain four additional Abysses
+17% increased Experience gain in Map
+Map has 18% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Empyrean Summons
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds Abysses to a Map
+2 uses remaining
+--------
+Abyss Pits in Map are twice as likely to have Rewards
+Map has 31% chance to contain four additional Abysses
+Map contains an additional Essence
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Mythical League
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Abysses to a Map
+9 uses remaining
+--------
+5% increased Pack Size in Map
+Abysses in Map have 19% increased chance to lead to an Abyssal Depths
+37% increased Quantity of Waystones found in Map
+Monsters have 15% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Mythic Decree
+Abyss Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds Abysses to a Map
+10 uses remaining
+--------
+Abyss Pits in Map are twice as likely to have Rewards
+Map has 27% chance to contain four additional Abysses
+18% increased Experience gain in Map
+Map contains an additional Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Godless Apex
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds an Otherworldy Breach to a Map
+6 uses remaining
+--------
+7% increased Pack Size in Map
+Unstable Breaches in Map have 46% increased chance to contain Vruun, Marshal of Xesht
+47% increased Quantity of Hiveblood found in Map
+Map has 35% increased Magic Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Legendary League
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds an Otherworldy Breach to a Map
+5 uses remaining
+--------
+Map contains 3 additional Rare Chests
+56% increased Quantity of Hiveblood found in Map
+Wombgifts have 14% chance to drop one Level higher in Map
+14% increased Experience gain in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Transcendental Instigation
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 76
+--------
+Adds an Otherworldy Breach to a Map
+7 uses remaining
+--------
+41% increased Quantity of Hiveblood found in Map
+14% increased Experience gain in Map
+Map has 18% increased Monster Rarity
+Unstable Breaches in Map spawn an additional Rare Monster when Stabilised
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Planar Decree
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds an Otherworldy Breach to a Map
+9 uses remaining
+--------
+59% increased Quantity of Hiveblood found in Map
+9% increased Effectiveness of Rare Breach Monsters in Map
+15% increased Experience gain in Map
+Monsters have 11% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Ancient Secrets
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds an Otherworldy Breach to a Map
+10 uses remaining
+--------
+9% increased Rarity of Items found in Map
+Map contains 3 additional Rare Chests
+47% increased Quantity of Hiveblood found in Map
+Map has 89% increased chance to contain Strongboxes
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Celestial Design
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 70
+--------
+Adds an Otherworldy Breach to a Map
+10 uses remaining
+--------
+12% increased Rarity of Items found in Map
+Wombgifts have 27% chance to drop one Level higher in Map
+Map has 88% increased chance to contain Essences
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Voidtouched Secrets
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds an Otherworldy Breach to a Map
+3 uses remaining
+--------
+11% increased Rarity of Items found in Map
+59% increased Quantity of Hiveblood found in Map
+9% increased Effectiveness of Rare Breach Monsters in Map
+14% increased Experience gain in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Phoenix Writ
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 76
+--------
+Adds an Otherworldy Breach to a Map
+3 uses remaining
+--------
+57% increased Quantity of Hiveblood found in Map
+9% increased Effectiveness of Rare Breach Monsters in Map
+18% increased Experience gain in Map
+Map has 31% increased number of Rare Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Eerie Instigation
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 73
+--------
+Adds an Otherworldy Breach to a Map
+3 uses remaining
+--------
+8% increased Rarity of Items found in Map
+Unstable Breaches in Map have 40% increased chance to contain Vruun, Marshal of Xesht
+55% increased Quantity of Hiveblood found in Map
+18% increased Experience gain in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Empyrean Project
+Breach Tablet
+--------
+Tablet
+--------
+Item Level: 70
+--------
+Adds an Otherworldy Breach to a Map
+10 uses remaining
+--------
+8% increased Rarity of Items found in Map
+Breaches in Map have 9% increased Pack Size
+37% increased Quantity of Waystones found in Map
+Map has 18% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Abounding Delirium Tablet
+--------
+Tablet
+--------
+Item Level: 68
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+Map has 19% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Bountiful Delirium Tablet of Spirits
+--------
+Tablet
+--------
+Item Level: 1
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+29% increased Gold found in Map
+Map has 87% increased chance to contain Azmeri Spirits
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Challenger's Delirium Tablet of Eternity
+--------
+Tablet
+--------
+Item Level: 69
+--------
+Adds a Mirror of Delirium to a Map
+5 uses remaining
+--------
+Delirium Fog in Map lasts 11 additional seconds before dissipating
+Monsters have 12% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Elevated Delirium Tablet of the Simulacrum
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+17% increased Stack size of Simulacrum Splinters found in Map
+14% increased Experience gain in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Delirium Tablet of the Simulacrum
+--------
+Tablet
+--------
+Item Level: 74
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+25% increased Stack size of Simulacrum Splinters found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Teeming Delirium Tablet
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+Map has 36% increased Magic Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Bountiful Delirium Tablet of the Simulacrum
+--------
+Tablet
+--------
+Item Level: 1
+--------
+Adds a Mirror of Delirium to a Map
+3 uses remaining
+--------
+22% increased Stack size of Simulacrum Splinters found in Map
+28% increased Gold found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Teeming Delirium Tablet
+--------
+Tablet
+--------
+Item Level: 1
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+Map has 33% increased Magic Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Brimming Delirium Tablet of Freeze Time
+--------
+Tablet
+--------
+Item Level: 76
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 5 seconds
+Map has 25% increased number of Rare Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Breeding Delirium Tablet
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds a Mirror of Delirium to a Map
+10 uses remaining
+--------
+7% increased Pack Size in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Expedition Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Expedition Tablet
+--------
+Tablet
+--------
+Item Level: 82
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Bountiful Expedition Tablet of the Demolition
+--------
+Tablet
+--------
+Item Level: 71
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+6% increased Expedition Explosive Area of Effect in Map
+34% increased Gold found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Brimming Expedition Tablet of Shrines
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+Map has 33% increased number of Rare Monsters
+Map has 95% increased chance to contain Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Expedition Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Expedition Tablet of the Demolition
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+9% increased Expedition Explosive Area of Effect in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Expedition Tablet of Knowledge
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+22% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Challenger's Expedition Tablet of the Demolition
+--------
+Tablet
+--------
+Item Level: 78
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+8% increased Expedition Explosive Area of Effect in Map
+Monsters have 13% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Treasurer's Expedition Tablet of Power
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+Map contains 3 additional Rare Chests
+24% increased Expedition Monster Rarity in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Breeding Expedition Tablet of Power
+--------
+Tablet
+--------
+Item Level: 75
+--------
+Adds a Kalguuran Expedition to a Map
+10 uses remaining
+--------
+7% increased Pack Size in Map
+23% increased Expedition Monster Rarity in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Irradiated Tablet of the Summoning
+--------
+Tablet
+--------
+Item Level: 82
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+Map has 91% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Challenger's Irradiated Tablet of the Devoted
+--------
+Tablet
+--------
+Item Level: 65
+--------
+Adds Irradiated to a Map
+4 uses remaining
+--------
+Monsters have 13% increased Effectiveness
+Map contains an additional Shrine
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Breeding Irradiated Tablet of the Summoning
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+5% increased Pack Size in Map
+Map has 81% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Elevated Irradiated Tablet of the Cartographer
+--------
+Tablet
+--------
+Item Level: 69
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+17% increased Experience gain in Map
+38% increased Quantity of Waystones found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Bountiful Irradiated Tablet
+--------
+Tablet
+--------
+Item Level: 72
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+29% increased Gold found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Bountiful Irradiated Tablet of the Cartographer
+--------
+Tablet
+--------
+Item Level: 67
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+33% increased Gold found in Map
+35% increased Quantity of Waystones found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Teeming Irradiated Tablet of Contest
+--------
+Tablet
+--------
+Item Level: 65
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+Unique Monsters have 1 additional Rare Modifier
+Map has 38% increased Magic Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Collector's Irradiated Tablet of Strongboxes
+--------
+Tablet
+--------
+Item Level: 66
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+11% increased Rarity of Items found in Map
+Map has 75% increased chance to contain Strongboxes
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Teeming Irradiated Tablet of the Summoning
+--------
+Tablet
+--------
+Item Level: 66
+--------
+Adds Irradiated to a Map
+10 uses remaining
+--------
+Map has 38% increased Magic Monsters
+Map has 94% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Brimming Irradiated Tablet of Shrines
+--------
+Tablet
+--------
+Item Level: 67
+--------
+Adds Irradiated to a Map
+7 uses remaining
+--------
+Map has 33% increased number of Rare Monsters
+Map has 89% increased chance to contain Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Void Invocation
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 82
+--------
+Empowers the Map Boss of a Map
+7 uses remaining
+--------
+Monsters have 12% increased Effectiveness
+Map has 38% increased Magic Monsters
+Map contains an additional Strongbox
+Map contains 2 additional Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Legendary Apex
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 77
+--------
+Empowers the Map Boss of a Map
+9 uses remaining
+--------
+Map Bosses grant 64% increased Experience
+39% increased Quantity of Waystones found in Map
+Map has 35% increased number of Rare Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Eerie Command
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+1 use remaining
+--------
+41% increased Rarity of Items dropped by Map Bosses
+14% increased Experience gain in Map
+32% increased Gold found in Map
+Map has 73% increased chance to contain Essences
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Empyrean Law
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+30% increased Gold found in Map
+Map has 96% increased chance to contain Essences
+Map has 32% increased number of Rare Monsters
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Mythical Writ
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+12% increased Rarity of Items found in Map
+34% increased Gold found in Map
+Map has 87% increased chance to contain Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Cosmic Project
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 73
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+34% increased Gold found in Map
+Map has 26% increased number of Rare Monsters
+Map has 79% increased chance to contain a Summoning Circle
+Map has 81% increased chance to contain Azmeri Spirits
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Void Myth
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+2 uses remaining
+--------
+13% increased Experience gain in Map
+40% increased Quantity of Waystones found in Map
+Map has 20% increased Monster Rarity
+Map contains 2 additional Shrines
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Empyrean Injunction
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+28% increased Gold found in Map
+30% increased Quantity of Waystones found in Map
+Monsters have 15% increased Effectiveness
+Map has 82% increased chance to contain Strongboxes
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Transcendental Anthem
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+16% increased Experience gain in Map
+18% increased Quantity of Waystones dropped by Map Bosses
+Map has 16% increased Monster Rarity
+Map has 84% increased chance to contain Azmeri Spirits
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Planar Myth
+Overseer Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Empowers the Map Boss of a Map
+10 uses remaining
+--------
+16% increased Quantity of Items dropped by Map Bosses
+Map Bosses grant 65% increased Experience
+18% increased Experience gain in Map
+Map has 18% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Otherworldly Mandate
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 81
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+Map contains 2 additional Rare Chests
+16% increased Experience gain in Map
+Map contains an additional Strongbox
+Map has 73% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Empyrean Apex
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Ritual Altars to a Map
+7 uses remaining
+--------
+15% increased Experience gain in Map
+35% increased Gold found in Map
+39% increased Quantity of Waystones found in Map
+Revived Monsters from Ritual Altars in Map have 48% increased chance to be Magic
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Cyclopean Design
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+Map has 18% increased Monster Rarity
+Rerolling Favours at Ritual Altars in Map costs 20% reduced Tribute
+Revived Monsters from Ritual Altars in Map have 32% increased chance to be Rare
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Mythic Abyss
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 73
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+9% increased Rarity of Items found in Map
+Map has 33% increased number of Rare Monsters
+Monsters Sacrificed at Ritual Altars in Map grant 26% increased Tribute
+Ritual Favours in Map have 56% increased chance to be Omens
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Cosmic Decree
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+15% increased Experience gain in Map
+30% increased Gold found in Map
+Rerolling Favours at Ritual Altars in Map costs 22% reduced Tribute
+Map has 77% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Celestial League
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+11% increased Rarity of Items found in Map
+36% increased Quantity of Waystones found in Map
+Map contains an additional Summoning Circle
+Map has 92% increased chance to contain Rogue Exiles
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Ancient Terraform
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+9% increased Rarity of Items found in Map
+13% increased Experience gain in Map
+Map has 70% increased chance to contain Essences
+Map has 85% increased chance to contain Azmeri Spirits
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Interdimensional Anthem
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 77
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+12% increased Rarity of Items found in Map
+Map contains 3 additional Rare Chests
+40% increased Quantity of Waystones found in Map
+Monsters Sacrificed at Ritual Altars in Map grant 29% increased Tribute
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Mythical Challenge
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 80
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+6% increased Pack Size in Map
+9% increased Rarity of Items found in Map
+Map has 1 additional random Modifier
+Monsters Sacrificed at Ritual Altars in Map grant 27% increased Tribute
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Rare
+Cosmic Design
+Ritual Tablet
+--------
+Tablet
+--------
+Item Level: 77
+--------
+Adds Ritual Altars to a Map
+10 uses remaining
+--------
+16% increased Experience gain in Map
+30% increased Gold found in Map
+Favours Deferred at Ritual Altars in Map reappear 33% sooner
+Map has 94% increased chance to contain Azmeri Spirits
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Temple Tablet of the Cartographer
+--------
+Tablet
+--------
+Item Level: 78
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+33% increased Quantity of Waystones found in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Challenger's Temple Tablet 
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+18% chance to add a Vaal Beacon Unique Monster to the Map
+Monsters have 15% increased Effectiveness
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Exiled Temple Tablet 
+--------
+Tablet
+--------
+Item Level: 67
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+56% increased chance Vaal Beacon Chests are Rare in Map
+Map is inhabited by 1 additional Rogue Exile
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Temple Tablet
+--------
+Tablet
+--------
+Item Level: 76
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Temple Tablet 
+--------
+Tablet
+--------
+Item Level: 66
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+15% increased Pack Size for Monsters around Vaal Beacons in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Abounding Temple Tablet 
+--------
+Tablet
+--------
+Item Level: 66
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+37% chance for an extra packs of Monsters around Vaal Beacons in Map
+Map has 18% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Abounding Temple Tablet
+--------
+Tablet
+--------
+Item Level: 70
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+Map has 17% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Challenger's Temple Tablet of the Summoning
+--------
+Tablet
+--------
+Item Level: 79
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+Monsters have 12% increased Effectiveness
+Map has 74% increased chance to contain a Summoning Circle
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Abounding Temple Tablet
+--------
+Tablet
+--------
+Item Level: 65
+--------
+Adds Vaal Beacons to a Map
+8 uses remaining
+--------
+Map has 19% increased Monster Rarity
+--------
+Can be used in a personal Map Device to add modifiers to a Map.
+
+=====
+
+Item Class: Tablet
+Rarity: Magic
+Collector's Temple Tablet 
+--------
+Tablet
+--------
+Item Level: 65
+--------
+Adds Vaal Beacons to a Map
+10 uses remaining
+--------
+12% increased Rarity of Items found in Map
+58% increased chance Vaal Beacon Chests are Rare in Map
+--------
+Can be used in a personal Map Device to add modifiers to a Map.

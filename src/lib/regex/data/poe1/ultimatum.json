@@ -1,0 +1,1308 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "ibed",
+ "level": [
+  "a.level: ",
+  "$"
+ ],
+ "unique": "ce: (?!.* x\\d|mirr)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "Defeat waves of enemies",
+   "frag": "mie"
+  },
+  {
+   "id": "Survival",
+   "name": "Survive",
+   "frag": "vive"
+  },
+  {
+   "id": "Defense",
+   "name": "Protect the Altar",
+   "frag": "ct t"
+  },
+  {
+   "id": "Conquer",
+   "name": "Stand in the Stone Circles",
+   "frag": "e ci"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "Doubles sacrificed Currency",
+   "frag": "ced c"
+  },
+  {
+   "id": "cards",
+   "name": "Doubles sacrificed Divination Cards",
+   "frag": "card"
+  },
+  {
+   "id": "mirror",
+   "name": "Item and Mirrored Copy",
+   "frag": " cop"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "Chaos Orb",
+   "frag": "os o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "Blessed Orb",
+   "frag": "ssed"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "Orb of Scouring",
+   "frag": "f sc"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "Orb of Fusing",
+   "frag": "fusi"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "Orb of Regret",
+   "frag": "gret "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "Gemcutter's Prism",
+   "frag": "ism x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "Vaal Orb",
+   "frag": "aal o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "Regal Orb",
+   "frag": "rega"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "Stacked Deck",
+   "frag": "acke"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "Divine Orb",
+   "frag": "e orb"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "Ancient Orb",
+   "frag": "t or"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "Orb of Annulment",
+   "frag": "nnu"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "Exalted Orb",
+   "frag": ": exa"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "Orb of Unmaking",
+   "frag": "nma"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "Harbinger's Orb",
+   "frag": "bing"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "Orb of Horizons",
+   "frag": "zons"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "Veiled Exalted Orb",
+   "frag": "eile"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "Cartographer's Chisel",
+   "frag": "chis"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "Sacred Orb",
+   "frag": "red o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "Fracturing Orb",
+   "frag": "g orb "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "Orb of Chance",
+   "frag": "hanc"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "Orb of Alteration",
+   "frag": "f alt"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "Orb of Alchemy",
+   "frag": "emy"
+  }
+ ],
+ "families": [
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "Ailment and Curse Reflection",
+   "frag": "^ail",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "Ailment and Curse Reflection",
+     "text": "Curses and Non-damaging Ailments you apply are Reflected\r\nMonsters are unaffected by Curses",
+     "frag": "^ail"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "Blistering Cold",
+   "frag": "^bli",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "Blistering Cold",
+     "text": "Frozen pustules will periodically appear and explode when you approach",
+     "frag": "cold$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "Blistering Cold II",
+     "text": "Many frozen pustules will periodically appear and rapidly explode when you approach",
+     "frag": "ld ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "Blistering Cold III",
+     "text": "Many frozen pustules will periodically appear, chill you, and rapidly explode when you approach",
+     "frag": "ld iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "Blistering Cold IV",
+     "text": "Many frozen pustules will periodically appear, chill you, and rapidly explode when you approach, freezing if they hit",
+     "frag": "ld iv"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "Blood Altar",
+   "frag": "^blo",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "Blood Altar",
+     "text": "A ring of Blood surrounds the Altar, dealing heavy Physical Damage over time",
+     "frag": "d altar$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "Blood Altar II",
+     "text": "A large ring of Blood surrounds the Altar, dealing heavy Physical Damage over time",
+     "frag": "ar i"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "Buffs Expire Faster",
+   "frag": "buf",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "Buffs Expire Faster",
+     "text": "Buffs expire five times faster on Players",
+     "frag": "buf"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "Catalysed Combat",
+   "frag": "^cat",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "Catalysed Combat I",
+     "text": "Rare Monsters have a 3% chance to drop a Catalyst when Slain",
+     "frag": "t i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "Catalysed Combat II",
+     "text": "Rare Monsters have a 6% chance to drop a Catalyst when Slain",
+     "frag": "t ii"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "Choking Miasma",
+   "frag": "asm",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "Choking Miasma",
+     "text": "A cloud that deals Chaos Damage over Time will follow you",
+     "frag": "sma$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "Choking Miasma II",
+     "text": "A large cloud that deals Chaos Damage over Time will follow you",
+     "frag": "a ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "Choking Miasma III",
+     "text": "A large and fast cloud that deals Chaos Damage over Time will follow you",
+     "frag": "a iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "Choking Miasma IV",
+     "text": "A large and very fast cloud that slows you and deals Chaos Damage over Time will follow you",
+     "frag": "a iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "Cranial Thievery",
+   "frag": "iev",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "Cranial Thievery",
+     "text": "You gain a Random Mod from Slain Rare Monsters for 20 seconds",
+     "frag": "iev"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "Deadly Monsters",
+   "frag": "^dea",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "Deadly Monsters",
+     "text": "Monster Hits are always Critical Strikes",
+     "frag": "^dea"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "Dexterous Monsters",
+   "frag": "xte",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "Dexterous Monsters",
+     "text": "Monsters Suppress Spell Damage and gain 500% increased Evasion Rating",
+     "frag": "xte"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "Divined Destiny",
+   "frag": "^div",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "Divined Destiny I",
+     "text": "Monsters have 80% increased chance to drop Divination Cards",
+     "frag": "y i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "Divined Destiny II",
+     "text": "Monsters have 120% increased chance to drop Divination Cards",
+     "frag": "ny ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "Drought",
+   "frag": "^dro",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "Drought",
+     "text": "Cannot gain Flask Charges",
+     "frag": "^dro"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "Escalating Damage Taken",
+   "frag": "ge t",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "Escalating Damage Taken",
+     "text": "For the remainder of the encounter, damage taken will slowly increase by 2% per second, up to 50%",
+     "frag": "ge t"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "Escalating Monster Speed",
+   "frag": "pee",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "Escalating Monster Speed",
+     "text": "Monsters gain 5% increased attack, cast, and movement speed per second they are alive, up to 50%",
+     "frag": "pee"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "Expansive Reach",
+   "frag": "siv",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "Expansive Reach",
+     "text": "You have 80% increased Area of Effect",
+     "frag": "siv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "Fountainous Wealth",
+   "frag": "^fou",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "Fountainous Wealth I",
+     "text": "Monsters convert 50% of Equipment Items dropped to Gold",
+     "frag": "h i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "Fountainous Wealth II",
+     "text": "Monsters convert Equipment Items dropped to Gold",
+     "frag": "h ii"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "Full Pockets",
+   "frag": "ket",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "Full Pockets I",
+     "text": "Monsters have 5% increased Quantity of Items Dropped",
+     "frag": "ts i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "Full Pockets II",
+     "text": "Monsters have 8% increased Quantity of Items Dropped",
+     "frag": "ts ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "Full Pockets III",
+     "text": "Monsters have 11% increased Quantity of Items Dropped",
+     "frag": "ts iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "Full Pockets IV",
+     "text": "Monsters have 14% increased Quantity of Items Dropped",
+     "frag": "ts iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "Glint of Blood",
+   "frag": "^gli",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "Glint of Blood I",
+     "text": "Monsters have 10% increased Rarity of Items Dropped",
+     "frag": "od i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "Glint of Blood II",
+     "text": "Monsters have 14% increased Rarity of Items Dropped",
+     "frag": "od ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "Glint of Blood III",
+     "text": "Monsters have 18% increased Rarity of Items Dropped",
+     "frag": "od iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "Glint of Blood IV",
+     "text": "Monsters have 22% increased Rarity of Items Dropped",
+     "frag": "od iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "Harsh Lessons",
+   "frag": "h l",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "Harsh Lessons I",
+     "text": "Monsters grant 10% increased Experience when slain",
+     "frag": "ns i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "Harsh Lessons II",
+     "text": "Monsters grant 15% increased Experience when slain",
+     "frag": "ns ii$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "Harsh Lessons III",
+     "text": "Monsters grant 20% increased Experience when slain",
+     "frag": "ns iii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "Harsh Lessons IV",
+     "text": "Monsters grant 25% increased Experience when slain",
+     "frag": "ns iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "Hindering Flasks",
+   "frag": "sks",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "Hindering Flasks",
+     "text": "Using a Flask Hinders you by 50% for 4 seconds",
+     "frag": "sks"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "Impenetrable Monsters",
+   "frag": "mpen",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "Impenetrable Monsters",
+     "text": "Monster Elemental Resistances cannot be Penetrated",
+     "frag": "mpen"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "Impurity",
+   "frag": "mpu",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "Impurity",
+     "text": "Players have -9% to all maximum Resistances",
+     "frag": "mpu"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "Less Cooldown Recovery",
+   "frag": "coo",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "Less Cooldown Recovery",
+     "text": "Cooldowns take five times longer to recharge",
+     "frag": "coo"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "Lessened Reach",
+   "frag": "sene",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "Lessened Reach",
+     "text": "Players have 60% less Area of Effect and Projectile Speed",
+     "frag": "sene"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "Lethal Rare Monsters",
+   "frag": "^let",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "Lethal Rare Monsters",
+     "text": "Rare Monsters have 2 additional Modifiers",
+     "frag": "^let"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "Lightning Damage from Mana Costs",
+   "frag": "^lig",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "Lightning Damage from Mana Costs",
+     "text": "Take 1000% of Mana costs as Lightning Damage",
+     "frag": "^lig"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "Limited Arena",
+   "frag": "^lim",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "Limited Arena",
+     "text": "The encounter area will be much smaller",
+     "frag": "^lim"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "Occasional Impotence",
+   "frag": "occ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "Occasional Impotence",
+     "text": "You and your Minions deal no damage for 2 seconds every 8 seconds",
+     "frag": "occ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "Overwhelming Monsters",
+   "frag": "^ove",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "Overwhelming Monsters",
+     "text": "Monster Hits Overwhelm all Physical Damage Reduction",
+     "frag": "^ove"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "Precise Monsters",
+   "frag": "^pre",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "Precise Monsters",
+     "text": "Monster Hits cannot be Evaded",
+     "frag": "^pre"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "Prismatic Monsters",
+   "frag": "^pri",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "Prismatic Monsters",
+     "text": "Monsters gain 50% of Physical Damage as Extra Damage of each Element",
+     "frag": "^pri"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "Profane Monsters",
+   "frag": "ne m",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "Profane Monsters",
+     "text": "Monsters deal 80% of Physical Damage Added as Chaos Damage",
+     "frag": "ne m"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "Protective Barrier",
+   "frag": "ve b",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "Protective Barrier",
+     "text": "You periodically gain a Proximity Shield",
+     "frag": "ve b"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "Putrid Monsters",
+   "frag": "^put",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "Putrid Monsters",
+     "text": "Monsters Poison and Bleed on Hit",
+     "frag": "^put"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "Quicksand",
+   "frag": "ksa",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "Quicksand I",
+     "text": "A pit of slowing Quicksand will periodically appear",
+     "frag": "nd i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "Quicksand II",
+     "text": "A large pit of slowing Quicksand will periodically appear",
+     "frag": "and ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "Quicksand III",
+     "text": "Many large pits of slowing Quicksand will periodically appear",
+     "frag": "and iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "Quicksand IV",
+     "text": "Many large pits of slowing Quicksand that reduce Life Recovery Rate by 50% will periodically appear",
+     "frag": "and iv"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "Raging Dead",
+   "frag": "^rag",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "Raging Dead",
+     "text": "Skulls will appear that spit Fire if you remain near them",
+     "frag": "g dead$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "Raging Dead II",
+     "text": "Many skulls will appear that spit Fire if you remain near them",
+     "frag": "ad ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "Raging Dead III",
+     "text": "Many skulls will appear that pursue you and spit Fire when near you",
+     "frag": "ad iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "Raging Dead IV",
+     "text": "Many skulls will appear that pursue you and quickly spit a large wave of Fire when near you",
+     "frag": "ad iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "Random Projectiles",
+   "frag": "^ran",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "Random Projectiles",
+     "text": "Your Projectiles fly in random directions\r\nMonsters fire additional Projectiles",
+     "frag": "^ran"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "Rapid Reactions",
+   "frag": "^rap",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "Rapid Reactions",
+     "text": "You have Onslaught",
+     "frag": "^rap"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "Razor Dance",
+   "frag": "^raz",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "Razor Dance",
+     "text": "Blades will periodically appear and fly at you, applying Corrupted Blood on Hit",
+     "frag": "r dance$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "Razor Dance II",
+     "text": "Many blades will periodically appear and fly at you, applying Corrupted Blood on Hit",
+     "frag": "e ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "Razor Dance III",
+     "text": "Swarms of blades will periodically appear and fly at you, applying Corrupted Blood on Hit",
+     "frag": "e iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "Razor Dance IV",
+     "text": "Swarms of blades will periodically appear and fly at you, applying Corrupted Blood on Hit and leaving a trail of Blood ground",
+     "frag": "ce iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "Reduced Recovery",
+   "frag": "duc",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "Reduced Recovery",
+     "text": "60% Reduced Life, Mana, and Energy Shield Recovery Rate",
+     "frag": "d recovery$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "Reduced Recovery II",
+     "text": "90% Reduced Life, Mana, and Energy Shield Recovery Rate",
+     "frag": "ry ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "Refracting Assault",
+   "frag": "^ref",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "Refracting Assault",
+     "text": "You gain 50% of Physical Damage as extra Damage of a random Element",
+     "frag": "^ref"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "Resistant Monsters",
+   "frag": "^resi",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "Resistant Monsters",
+     "text": "Monsters have +50% to all Resistances",
+     "frag": "^resi"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "Restless Ground",
+   "frag": "^rest",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "Restless Ground",
+     "text": "A patch of Unhallowed Ground will appear that Hinder players and cause slain Monsters to resurrect as Zombies",
+     "frag": "s ground$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "Restless Ground II",
+     "text": "Multiple patches of Unhallowed Ground will appear that Hinder players and cause slain Monsters to resurrect as Zombies",
+     "frag": "und ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "Restless Ground III",
+     "text": "Many patches of Unhallowed Ground will appear that Hinder players and cause slain Monsters to resurrect as Ruin-inflicting Zombies\r\nFail on reaching 7 Ruin",
+     "frag": "und iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "Restless Ground IV",
+     "text": "Many patches of Unhallowed Ground will appear that Hinder players and prevent them recovering Life and Energy Shield, and cause slain Monsters to resurrect as Ruin-inflicting Zombies\r\nFail on reaching 7 Ruin",
+     "frag": "und iv"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "Ruin",
+   "frag": "^rui",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "Ruin",
+     "text": "A Monster type will apply Ruin with its special ability\r\nFail on reaching 7 Ruin",
+     "frag": "^ruin$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "Ruin II",
+     "text": "A Monster type will apply double Ruin with its special ability\r\nFail on reaching 7 Ruin",
+     "frag": "^ruin ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "Ruin III",
+     "text": "Two Monster types will apply double Ruin with their special abilities\r\nFail on reaching 7 Ruin",
+     "frag": "^ruin iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "Ruin IV",
+     "text": "Two Monster types will apply quadruple Ruin with their special abilities\r\nFail on reaching 7 Ruin",
+     "frag": "^ruin iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "Shattered Shield",
+   "frag": "^sha",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "Shattered Shield",
+     "text": "You cannot Block",
+     "frag": "^sha"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "Shielding Monsters",
+   "frag": "^shi",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "Shielding Monsters",
+     "text": "Monsters have 50% chance to Block Attack and Spell Damage",
+     "frag": "^shi"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "Siphoned Charges",
+   "frag": "hone",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "Siphoned Charges",
+     "text": "Lose a Power, Frenzy, and Endurance Charge every second\r\nMonsters gain Power, Frenzy, and Endurance Charges on hit",
+     "frag": "hone"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "Siphoning Monsters",
+   "frag": "honi",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "Siphoning Monsters",
+     "text": "Monster Hits remove 10% of current Energy Shield and Mana",
+     "frag": "honi"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "Sluggish Foes",
+   "frag": "ggi",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "Sluggish Foes I",
+     "text": "Monsters have 10% reduced Attack, Cast and Movement Speed",
+     "frag": "h foes i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "Sluggish Foes II",
+     "text": "Monsters have 20% reduced Attack, Cast and Movement Speed",
+     "frag": "ish.*ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "Splintershot",
+   "frag": "^spl",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "Splintershot",
+     "text": "You fire 2 additional Projectiles",
+     "frag": "^spl"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "Stalking Ruin",
+   "frag": "lki",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "Stalking Ruin",
+     "text": "An invulnerable shade stalks you, inflicting Ruin with its Melee Attacks\r\nFail on reaching 7 Ruin",
+     "frag": " ruin$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "Stalking Ruin II",
+     "text": "An invulnerable shade stalks you, gaining speed and inflicting Ruin with Melee Attacks and Spells\r\nFail on reaching 7 Ruin",
+     "frag": " ruin ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "Stalking Ruin III",
+     "text": "An invulnerable shade stalks you, gaining further speed and inflicting Ruin with Melee Attacks and powerful Spells\r\nFail on reaching 7 Ruin",
+     "frag": "sta.*iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "Stalking Ruin IV",
+     "text": "An invulnerable shade stalks you, aggressively casting Spells that inflict Ruin while teleporting to random locations\r\nFail on reaching 7 Ruin",
+     "frag": "sta.*iv"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "Stormcaller Runes",
+   "frag": "^sto",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "Stormcaller Runes",
+     "text": "Runes will appear that will call deadly Lightning storms if you remain in them",
+     "frag": "unes$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "Stormcaller Runes II",
+     "text": "Large runes will appear that will call deadly Lightning storms if you remain in them",
+     "frag": "nes ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "Stormcaller Runes III",
+     "text": "Many large runes will appear that will call deadly Lightning storms if you remain in them",
+     "frag": "nes iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "Stormcaller Runes IV",
+     "text": "Many large runes will appear that will call deadly Lightning storms if you remain in them for a short amount of time",
+     "frag": "nes iv"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "The Trialmaster",
+   "frag": "^the",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "The Trialmaster",
+     "text": "",
+     "frag": "^the"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "Totem of Costly Might",
+   "frag": "ly mi",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "Totem of Costly Might",
+     "text": "An invulnerable Totem will appear that imbues both its allies and its enemies with Speed and powerful Physical Damage benefits, but causes enemies to take 10% of their maximum Life and Energy Shield as Physical Damage per second",
+     "frag": "ly mi"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "Totem of Costly Potency",
+   "frag": "y p",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "Totem of Costly Potency",
+     "text": "An invulnerable Totem will appear that imbues both its allies and its enemies with Speed and powerful Elemental Damage benefits, but causes enemies to take 15% of their maximum Life and Energy Shield as Fire Damage per second",
+     "frag": "y p"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "Treacherous Auras",
+   "frag": "^tre",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "Treacherous Auras",
+     "text": "Your Auras that affect Allies also affect Enemies",
+     "frag": "^tre"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "Unlucky Criticals",
+   "frag": "nlu",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "Unlucky Criticals",
+     "text": "Your Critical Strike Chance is Unlucky\r\nMonsters take 50% reduced Extra Damage from Critical Strikes",
+     "frag": "nlu"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "Unstoppable Monsters",
+   "frag": "pab",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "Unstoppable Monsters",
+     "text": "Monsters cannot be Slowed or Stunned",
+     "frag": "pab"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "Waning Spirit",
+   "frag": "^wan",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "Waning Spirit",
+     "text": "Players have 50% reduced effect of Non-Curse Auras from Skills",
+     "frag": "^wan"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "Weakened Foes",
+   "frag": "^wea",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "Weakened Foes I",
+     "text": "Monsters deal 8% reduced Damage",
+     "frag": "d foes i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "Weakened Foes II",
+     "text": "Monsters deal 12% reduced Damage",
+     "frag": "d foes ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "Weakened Foes III",
+     "text": "Monsters deal 16% reduced Damage",
+     "frag": "oes iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "Weakened Foes IV",
+     "text": "Monsters deal 20% reduced Damage and cannot inflict Critical Strikes",
+     "frag": "oes iv"
+    }
+   ]
+  }
+ ]
+}

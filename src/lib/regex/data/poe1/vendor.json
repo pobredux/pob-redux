@@ -6,7 +6,7 @@
    {
     "id": "life",
     "text": "+# to maximum Life",
-    "frag": "to.*ife",
+    "frag": "to.*lif",
     "min": [
      "\\+",
      " .*fe"
@@ -24,7 +24,7 @@
    {
     "id": "es",
     "text": "+# to maximum Energy Shield",
-    "frag": "to.*rgy",
+    "frag": "\\d .*gy",
     "min": [
      "\\+",
      " .*gy"
@@ -276,7 +276,7 @@
    {
     "id": "chaosDot",
     "text": "+#% to Chaos Damage over Time Multiplier",
-    "frag": "aos.*ier",
+    "frag": "aos.*ime",
     "min": [
      "\\+",
      "%.*s d"

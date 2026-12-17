@@ -1,0 +1,263 @@
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 48
+Number of Trials: 4
+--------
+Item Level: 48
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 70
+Number of Trials: 7
+--------
+Item Level: 70
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 41
+Number of Trials: 4
+--------
+Item Level: 41
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 56
+Number of Trials: 4
+--------
+Item Level: 56
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 71
+Number of Trials: 7
+--------
+Item Level: 71
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 47
+Number of Trials: 4
+--------
+Item Level: 47
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 43
+Number of Trials: 4
+--------
+Item Level: 43
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 80
+Number of Trials: 10
+Deadly
+--------
+Item Level: 82
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 54
+Number of Trials: 4
+--------
+Item Level: 54
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 63
+Number of Trials: 7
+--------
+Item Level: 63
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 74
+Number of Trials: 7
+--------
+Item Level: 74
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 49
+Number of Trials: 4
+--------
+Item Level: 49
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 69
+Number of Trials: 7
+--------
+Item Level: 69
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 80
+Number of Trials: 10
+Victorious
+--------
+Item Level: 80
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 79
+Number of Trials: 10
+Cowardly
+--------
+Item Level: 79
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 80
+Number of Trials: 10
+Cowardly
+--------
+Item Level: 80
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 80
+Number of Trials: 10
+Deadly
+--------
+Item Level: 82
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 64
+Number of Trials: 7
+--------
+Item Level: 64
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 78
+Number of Trials: 10
+Victorious
+--------
+Item Level: 78
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
+
+=====
+
+Item Class: Misc Map Items
+Rarity: Normal
+Inscribed Ultimatum
+--------
+Area Level: 67
+Number of Trials: 7
+--------
+Item Level: 67
+--------
+Take this item to The Temple of Chaos to participate in a Trial of Chaos.
