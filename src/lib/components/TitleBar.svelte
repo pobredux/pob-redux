@@ -12,6 +12,8 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import { goTo, sidebarWindow, tabList, tabs as tabWindows, tearable } from "$lib/state/tabs.svelte";
   import { layout } from "$lib/state/layout.svelte";
+  import { readLayoutCode } from "$lib/layout-code";
+  import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { viewShown, viewUsable } from "$lib/state/plugins.svelte";
   import { viewDef } from "$lib/view-registry";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -108,6 +110,8 @@
     }
     if (layout.data.pages.some((p) => p.hidden && p.id !== id)) items.push({ label: m.layout_show_hidden(), onclick: () => layout.showAll() });
     if (page.preset) items.push({ label: m.layout_reset_page(), disabled: !layout.canReset(page), onclick: () => layout.reset(id) });
+    items.push({ label: m.layout_code_copy(), separator: true, onclick: () => void copyCode(id) });
+    items.push({ label: m.layout_code_paste(), onclick: () => void pasteCode() });
     if (torn) {
       items.push({ label: m.tab_window_show(), separator: true, onclick: () => layout.openPage(id) });
       items.push({ label: m.tab_window_dock_menu(), onclick: () => layout.dock(id) });
@@ -118,6 +122,23 @@
     items.push({ label: m.layout_stop(), separator: true, onclick: () => layout.setOn(false) });
     return items;
   });
+
+  async function copyCode(id: string) {
+    const code = await layout.code(id);
+    if (!code) return;
+    try {
+      await writeText(code);
+      build.say(m.layout_code_copied());
+    } catch (e) {
+      build.say(String(e));
+    }
+  }
+
+  async function pasteCode() {
+    const shared = await readLayoutCode(await readText().catch(() => ""));
+    if (shared) layout.addShared(shared);
+    else build.say(m.layout_code_invalid());
+  }
 
   function openPageMenu(e: MouseEvent, id: string) {
     e.preventDefault();

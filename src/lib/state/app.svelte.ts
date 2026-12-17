@@ -13,6 +13,21 @@ import { webview } from "$lib/state/webview.svelte";
 import { SHARED_ITEMS_KEY } from "$lib/shared-items";
 import { m } from "$lib/paraglide/messages";
 
+const RELOAD_KEY = "pob-redux:reload";
+
+function takeReload(): { view: string; notice: string } | null {
+  const raw = sessionStorage.getItem(RELOAD_KEY);
+  sessionStorage.removeItem(RELOAD_KEY);
+  try {
+    const saved: unknown = raw ? JSON.parse(raw) : null;
+    if (!saved || typeof saved !== "object") return null;
+    const { view, notice } = saved as Record<string, unknown>;
+    return typeof view === "string" ? { view, notice: typeof notice === "string" ? notice : "" } : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The engine's boot state and the app's boot sequence. `boot()` runs once at
  * start and again after every game switch, since a switch replaces the
@@ -28,6 +43,12 @@ class AppStore {
   private timer = 0;
   private booted = false;
   private bootedGame: Game | null = null;
+
+  /** Reloads the window on the build the engine holds, as after a renderer crash. */
+  reload(notice = "") {
+    sessionStorage.setItem(RELOAD_KEY, JSON.stringify({ view: build.view, notice }));
+    location.reload();
+  }
 
   async refreshPaths() {
     this.paths = await appPaths().catch(() => this.paths);
@@ -58,6 +79,8 @@ class AppStore {
     const first = !this.booted;
     this.booted = true;
     const crash = first ? await webview.takeCrash() : null;
+    const reloaded = first && !crash ? takeReload() : null;
+    const kept = !!crash || !!reloaded;
     if (first) void webview.checkRuntime();
     this.paths = await appPaths().catch(() => null);
     await appOptions.init().catch(() => {});
@@ -70,7 +93,7 @@ class AppStore {
     if (first) appUpdate.init();
     // shared items added in this app are ours to restore (PoB's own
     // settings file, which also holds shared items, is never written)
-    if (!crash) {
+    if (!kept) {
       try {
         const raws: string[] = JSON.parse(localStorage.getItem(SHARED_ITEMS_KEY) ?? "[]");
         for (const raw of raws) await engine.addSharedItem({ raw }).catch(() => {});
@@ -80,7 +103,7 @@ class AppStore {
     const linked = first ? await links.init().catch(() => false) : false;
     let opened = true;
     let nothingSaved = false;
-    if (crash) {
+    if (kept) {
       await build.run(async () => {}, { sync: true });
       build.resumeBlank();
       opened = !build.blank;
@@ -105,16 +128,17 @@ class AppStore {
       opened = false;
       nothingSaved = true;
     }
-    if (!crash) build.markBlank(nothingSaved);
+    if (!kept) build.markBlank(nothingSaved);
     this.welcome = opened
       ? null
       : { firstRun: game.firstRun || !!this.welcome?.firstRun, generation: build.info?.generation };
-    build.view = stay ? "import" : ((first && this.paths?.initial_view) as typeof build.view) || (opened ? "overview" : "import");
+    build.view = stay ? "import" : ((reloaded?.view ?? (first && this.paths?.initial_view)) as typeof build.view) || (opened ? "overview" : "import");
+    if (reloaded?.notice) build.say(reloaded.notice);
     this.ready = true;
     if (first) {
       if (this.paths?.chat_allow) chat.allowWrites = true;
       if (this.paths?.chat_log) chat.logPath = this.paths.chat_log;
-      if (this.paths?.chat_ask && !crash) {
+      if (this.paths?.chat_ask && !kept) {
         const ask = this.paths.chat_ask;
         void chatReady.then(async () => {
           // A fresh thread, not the one reopened from last time.

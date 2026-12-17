@@ -91,8 +91,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 - **Pages**: the title bar shows the pages in place of the tabs. Ctrl+1 to Ctrl+9 open the first nine
   shown pages and Ctrl+Tab cycles them. Drag a page along the title bar to reorder it. Right-click a page for **Add view** (opens the picker and puts
   the choice along the page's right edge, with an equal share of the width), **Rename**, **Move left**, **Move right**, **Hide page**,
-  **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Open in new
-  window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
+  **Show hidden pages**, **Reset to default** (for pages that started as a tab), **Copy layout code**,
+  **Paste layout code**, **Open in new window**, **Delete** and **Turn off custom layout**. A hidden page keeps its arrangement; Settings >
   Appearance > **Pages** turns each page on or off. While editing, double-click a page to rename it.
 - **Right-click menu**: right-click a group of views (its strip of view tabs, any empty part of it,
   or anywhere in it while editing) for **Add view here…** (stacks it in the group), **Add view to
@@ -133,6 +133,12 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   docks them.
 - **Reset pages** (Settings > Appearance, next to the switch) returns every page to the default tabs
   and removes added pages.
+- **Layout codes**: **Copy layout code** puts the page on the clipboard as one line of text that starts
+  with `pobredux-layout:`, to paste into Discord or a guide. **Paste layout code** reads such a code from
+  the clipboard, also inside other text, and adds it as a new page. Views that do not exist in this app,
+  such as one from a plugin that is off, are left out.
+- **Settings file**: Settings > General > **Export settings** and **Import settings** carry the pages of both
+  games to another PC; see Settings.
 
 ### Builds
 
@@ -663,7 +669,16 @@ nothing until it closes.
   and trade** (on Windows, "Open PoE1 build links (pob://)" and "Open PoE2 build links (pob2://)"
   choose whether those links open in PoB Redux; each row says which app opens them now, and turning
   one off gives the links back to the previous app or Path of Building; plus "Open trade searches in
-  the app").
+  the app"), and **Settings file**: **Export settings** saves one .json file with six groups: layouts
+  (custom layout pages for both games, whether the custom layout is on, hidden tabs, sidebar side and
+  the tree toolbar position), appearance (theme, contrast, scale, font, cursor, tab icons, note colours),
+  panels (section order and open sections in Overview, Calcs, Config, Items, Builds and the sidebar),
+  build settings (tree options, number format, defaults, trade stat weights), hotkeys and overlays, and
+  saved regex. It leaves out sign-ins, the MCP token, assistant chats, characters, recent builds, folder
+  paths and window positions. **Import settings** opens such a file, lists the groups it holds with a
+  tick box each, and **Import and reload** replaces only the ticked groups: a setting the file does not
+  hold goes back to its default. The window then reloads and the open build stays open. A custom font
+  file is not in the file: the import names the font, to add again under Appearance.
 - **Appearance**: theme (System, Dark, Light, Wraeclast, Abyss, Breach, Ritual, Delirium, Ezomyr,
   Harvest, Wildwood, Kingsmarch), cursor, contrast, **Font** (Figtree, the default; the system font;
   or a custom font: choose a .ttf, .otf, .woff or .woff2 file under **Font file**, and **Remove**

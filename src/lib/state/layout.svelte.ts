@@ -36,6 +36,7 @@ import { viewDef } from "$lib/view-registry";
 import { ui, type Jump } from "$lib/state/ui.svelte";
 import { IS_MAIN_WINDOW, TAB_PAGE, WINDOW_LABEL } from "$lib/window";
 import { m } from "$lib/paraglide/messages";
+import { layoutCode, type SharedPage } from "$lib/layout-code";
 
 const pageKey = (g: string) => `pob-redux:layout-page:${g}`;
 
@@ -363,6 +364,33 @@ class LayoutStore {
     this.commit(defaultLayout());
     this.pageId = this.data.pages[0].id;
     this.follow(build.view);
+  }
+
+  async code(id: string) {
+    const page = this.find(id);
+    return page ? layoutCode({ title: this.title(page), root: page.root }) : null;
+  }
+
+  addShared(shared: SharedPage) {
+    const title = shared.title || m.layout_page_n({ n: this.data.pages.length + 1 });
+    const page: Page = { id: newPageId(this.data.pages), title, root: shared.root };
+    this.commit({ ...this.data, pages: [...this.data.pages, page] });
+    this.openPage(page.id);
+  }
+
+  async files() {
+    const read = (g: string) => invoke<string | null>("layout_load", { game: g }).catch(() => null);
+    const [poe1, poe2] = await Promise.all([read("poe1"), read("poe2")]);
+    return { poe1, poe2 };
+  }
+
+  async replaceFiles(layouts: Partial<Record<string, Layout>>) {
+    clearTimeout(this.saveTimer);
+    const torn = this.data.torn;
+    const next = this.game ? layouts[this.game] : undefined;
+    if (next) this.data = next;
+    for (const id of torn) await invoke("tab_window_close", { view: windowOf(id) }).catch(() => {});
+    for (const [g, value] of Object.entries(layouts)) await invoke("layout_save", { game: g, json: JSON.stringify(value, null, 2) });
   }
 
   async tearOff(id: string, atCursor = false) {

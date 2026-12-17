@@ -9,7 +9,7 @@
   import { FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, readTextFile, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, writeTextFile, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
   import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -23,6 +23,8 @@
   import { DEFAULT_OVERLAY_HOTKEYS, overlays } from "$lib/state/overlays.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import AssistantSettings from "$lib/components/AssistantSettings.svelte";
+  import SettingsImportDialog from "$lib/components/SettingsImportDialog.svelte";
+  import { collectSettings, parseSettingsFile, type SettingsFile } from "$lib/settings-file";
   import HotkeyInput from "$lib/components/HotkeyInput.svelte";
   import Kbd from "$lib/components/Kbd.svelte";
   import WakeSetup from "$lib/components/WakeSetup.svelte";
@@ -79,6 +81,35 @@
       reportNote = m.settings_report_saved();
     } catch (e) {
       reportNote = m.settings_report_failed({ error: String(e) });
+    }
+  }
+
+  let exportNote = $state("");
+  let importNote = $state("");
+  let importing = $state<SettingsFile | null>(null);
+  const settingsFilter = () => [{ name: m.settings_file_type(), extensions: ["json"] }];
+  async function exportSettings() {
+    exportNote = "";
+    try {
+      const path = await save({ defaultPath: "pob-redux-settings.json", filters: settingsFilter() });
+      if (!path) return;
+      const file = collectSettings(localStorage, await layout.files(), version || undefined);
+      await writeTextFile(path, JSON.stringify(file, null, 2));
+      exportNote = m.settings_report_saved();
+    } catch (e) {
+      exportNote = m.settings_report_failed({ error: String(e) });
+    }
+  }
+  async function importSettings() {
+    importNote = "";
+    try {
+      const path = await openDialog({ multiple: false, directory: false, filters: settingsFilter() });
+      if (typeof path !== "string") return;
+      const file = parseSettingsFile(await readTextFile(path));
+      if (file) importing = file;
+      else importNote = m.settings_file_invalid();
+    } catch (e) {
+      importNote = m.settings_file_read_failed({ error: String(e) });
     }
   }
 
@@ -562,6 +593,30 @@
             <input class="switch" type="checkbox" role="switch" checked={tradeWindow.inApp} onchange={(e) => tradeWindow.setInApp((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+        <h2 class="label ghead">{m.settings_file()}</h2>
+        <div class="rows">
+          <div class="opt">
+            <span>
+              {m.settings_export()}
+              <span class="hint">{m.settings_export_hint()}</span>
+            </span>
+            <div class="row">
+              {#if exportNote}<span class="dim">{exportNote}</span>{/if}
+              <button class="btn sm ghost" onclick={exportSettings}>{m.settings_export_button()}</button>
+            </div>
+          </div>
+          <div class="opt">
+            <span>
+              {m.settings_import()}
+              <span class="hint">{m.settings_import_hint()}</span>
+            </span>
+            <div class="row">
+              {#if importNote}<span class="dim">{importNote}</span>{/if}
+              <button class="btn sm ghost" onclick={importSettings}>{m.settings_import_button()}</button>
+            </div>
+          </div>
+        </div>
+        {#if importing}<SettingsImportDialog file={importing} onclose={() => (importing = null)} />{/if}
       {:else if active === "appearance"}
         {@render head(m.settings_appearance(), m.settings_appearance_desc())}
         <div class="rows">

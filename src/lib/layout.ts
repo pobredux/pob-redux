@@ -141,6 +141,13 @@ function parseNode(raw: unknown, seen: Set<ModuleId>): Node | null {
   return null;
 }
 
+export function parseRoot(raw: unknown): Node | null {
+  const root = parseNode(raw, new Set());
+  if (!root) return null;
+  const fixed = normalize(root);
+  return modules(fixed).length ? fixed : null;
+}
+
 export function parseLayout(text: string | null): Layout {
   let raw: unknown;
   try {
