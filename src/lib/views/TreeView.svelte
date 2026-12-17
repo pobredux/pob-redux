@@ -22,6 +22,8 @@
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
+  import SpecSwitch from "$lib/components/SpecSwitch.svelte";
   import KeywordPopup from "$lib/components/KeywordPopup.svelte";
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
   import { gameLocale } from "$lib/state/game-locale.svelte";
@@ -2331,8 +2333,9 @@
     if (r) urlPanel = null;
   }
 
-  async function onSpecChange(e: Event) {
-    await build.selectSpec(Number((e.target as HTMLSelectElement).value));
+  const specOptions = $derived(build.specs.map((s) => ({ value: String(s.index), label: `${stripPobText(s.title)} (${s.allocatedNodeCount})` })));
+  async function onSpecChange(index: number) {
+    await build.selectSpec(index);
     focusClass();
   }
   async function commitRename() {
@@ -2623,11 +2626,13 @@
           }}
         />
       {:else}
-        <select class="select spec" value={activeSpec?.index ?? 1} onchange={onSpecChange} disabled={build.busy > 0} title={m.tree_spec_title()}>
-          {#each build.specs as s}
-            <option value={s.index}>{stripPobText(s.title)} ({s.allocatedNodeCount})</option>
-          {/each}
-        </select>
+        <div class="spec">
+          <SearchSelect value={String(activeSpec?.index ?? 1)} options={specOptions} label={m.tree_spec_title()} disabled={build.busy > 0} onchange={(v) => onSpecChange(Number(v))}>
+            {#snippet aside(v)}
+              <SpecSwitch spec={build.specs.find((s) => String(s.index) === v)} />
+            {/snippet}
+          </SearchSelect>
+        </div>
       {/if}
       <MoreMenu label={m.tree_spec_menu()} items={specMenu} />
       <span class="vr"></span>
@@ -3157,6 +3162,9 @@
     max-width: 100%;
     height: 24px;
     font-size: var(--fs-xs);
+  }
+  .spec :global(.trigger) {
+    height: 24px;
   }
   .url {
     width: 420px;

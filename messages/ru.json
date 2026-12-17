@@ -1971,6 +1971,77 @@
   "tree_compare_title": "Наложить другое древо: зелёный = выделить для совпадения, красный = убрать для совпадения",
   "tree_compare_off": "Сравнение: выкл",
   "tree_compare_vs": "сравн. с {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} очко использовано",
+        "countPlural=few": "{count} очка использовано",
+        "countPlural=many": "{count} очков использовано",
+        "countPlural=*": "Использовано очков: {count}"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} гнездо самоцвета",
+        "countPlural=few": "{count} гнезда самоцветов",
+        "countPlural=many": "{count} гнёзд самоцветов",
+        "countPlural=*": "Гнёзд самоцветов: {count}"
+      }
+    }
+  ],
+  "tree_switch_current": "Это дерево используется.",
+  "tree_switch_same": "Характеристики как у текущего дерева.",
+  "tree_switch_gold": "{gold} золота за смену",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Возврат {count} пассивного умения",
+        "countPlural=few": "Возврат {count} пассивных умений",
+        "countPlural=many": "Возврат {count} пассивных умений",
+        "countPlural=*": "Возврат пассивных умений: {count}"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Возврат {count} умения восхождения",
+        "countPlural=few": "Возврат {count} умений восхождения",
+        "countPlural=many": "Возврат {count} умений восхождения",
+        "countPlural=*": "Возврат умений восхождения: {count}"
+      }
+    }
+  ],
   "tree_compare_effect": "В сравниваемом древе взято:",
   "tree_compare_effect_tag": "в сравниваемом древе",
   "tree_allocate_into": "Выделять в",
@@ -2228,6 +2299,7 @@
   "tt_gives_path_unalloc": "Снятие этого узла и всех зависящих от него узлов даст:",
   "tt_gives_gem_enable": "Включение этого камня даст:",
   "tt_gives_gem_disable": "Отключение этого камня даст:",
+  "tt_gives_spec_switch": "Переход на это дерево даст:",
   "tt_per_point": "{value} за очко",
   "items_equipment": "Экипировка",
   "wickerman_title": "Плетёный человек",

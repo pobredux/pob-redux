@@ -1578,6 +1578,69 @@
   "tree_compare_title": "Superposer un autre arbre : vert = allouer pour correspondre, rouge = retirer pour correspondre",
   "tree_compare_off": "Comparer : désactivé",
   "tree_compare_vs": "vs {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point utilisé",
+        "countPlural=*": "{count} points utilisés"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} emplacement de joyau",
+        "countPlural=*": "{count} emplacements de joyau"
+      }
+    }
+  ],
+  "tree_switch_current": "Cet arbre est utilisé.",
+  "tree_switch_same": "Mêmes statistiques que l'arbre utilisé.",
+  "tree_switch_gold": "{gold} or pour changer",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passif remboursé",
+        "countPlural=*": "{count} passifs remboursés"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passif d'ascendance remboursé",
+        "countPlural=*": "{count} passifs d'ascendance remboursés"
+      }
+    }
+  ],
   "tree_compare_effect": "L'arbre comparé prend",
   "tree_compare_effect_tag": "dans l'arbre comparé",
   "tree_allocate_into": "Allouer dans",
@@ -1803,6 +1866,7 @@
   "tt_gives_path_unalloc": "Désallouer ce nœud et tous les nœuds qui en dépendent vous donnera :",
   "tt_gives_gem_enable": "Activer cette gemme vous donnera :",
   "tt_gives_gem_disable": "Désactiver cette gemme vous donnera :",
+  "tt_gives_spec_switch": "Passer à cet arbre vous donnera :",
   "tt_per_point": "{value} par point",
   "items_equipment": "Équipement",
   "wickerman_title": "Homme d'osier",

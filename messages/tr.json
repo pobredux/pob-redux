@@ -2002,6 +2002,69 @@
   "tree_compare_title": "Başka bir ağacı üstüne bindir: yeşil = eşleşmek için alınacak, kırmızı = eşleşmek için kaldırılacak",
   "tree_compare_off": "Karşılaştırma: kapalı",
   "tree_compare_vs": "{title} ile",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} puan kullanıldı",
+        "countPlural=*": "{count} puan kullanıldı"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} mücevher yuvası",
+        "countPlural=*": "{count} mücevher yuvası"
+      }
+    }
+  ],
+  "tree_switch_current": "Bu ağaç kullanımda.",
+  "tree_switch_same": "Kullanımdaki ağaçla aynı değerler.",
+  "tree_switch_gold": "Geçiş için {gold} altın",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} pasif iade edilir",
+        "countPlural=*": "{count} pasif iade edilir"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} yükseliş pasifi iade edilir",
+        "countPlural=*": "{count} yükseliş pasifi iade edilir"
+      }
+    }
+  ],
   "tree_compare_effect": "Karşılaştırılan ağaçta",
   "tree_compare_effect_tag": "karşılaştırılan ağaçta",
   "tree_allocate_into": "Alınacak yer",
@@ -2263,6 +2326,7 @@
   "tt_gives_path_unalloc": "Bu düğümü ve ona bağlı tüm düğümleri bırakmak şunu verir:",
   "tt_gives_gem_enable": "Bu taşı etkinleştirmek şunu verir:",
   "tt_gives_gem_disable": "Bu taşı devre dışı bırakmak şunu verir:",
+  "tt_gives_spec_switch": "Bu ağaca geçmek şunu verir:",
   "tt_per_point": "Puan başına {value}",
   "items_equipment": "Ekipman",
   "wickerman_title": "Wickerman",

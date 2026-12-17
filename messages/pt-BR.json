@@ -1578,6 +1578,69 @@
   "tree_compare_title": "Sobrepor outra árvore: verde = alocar para igualar, vermelho = remover para igualar",
   "tree_compare_off": "Comparar: desl.",
   "tree_compare_vs": "vs {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} ponto usado",
+        "countPlural=*": "{count} pontos usados"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} encaixe de joia",
+        "countPlural=*": "{count} encaixes de joia"
+      }
+    }
+  ],
+  "tree_switch_current": "Esta árvore está em uso.",
+  "tree_switch_same": "Mesmos atributos da árvore em uso.",
+  "tree_switch_gold": "{gold} de ouro para trocar",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passiva reembolsada",
+        "countPlural=*": "{count} passivas reembolsadas"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passiva de ascendência reembolsada",
+        "countPlural=*": "{count} passivas de ascendência reembolsadas"
+      }
+    }
+  ],
   "tree_compare_effect": "A árvore comparada usa",
   "tree_compare_effect_tag": "na árvore comparada",
   "tree_allocate_into": "Alocar em",
@@ -1803,6 +1866,7 @@
   "tt_gives_path_unalloc": "Desalocar este nó e todos os que dependem dele resulta em:",
   "tt_gives_gem_enable": "Ativar esta gema resulta em:",
   "tt_gives_gem_disable": "Desativar esta gema resulta em:",
+  "tt_gives_spec_switch": "Trocar para esta árvore resulta em:",
   "tt_per_point": "{value} por ponto",
   "items_equipment": "Equipamento",
   "wickerman_title": "Wickerman",

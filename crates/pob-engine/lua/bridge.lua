@@ -3870,6 +3870,39 @@ M.list_specs = function()
 	return { specs = specs, activeSpec = build.treeTab.activeSpec }
 end
 
+-- PoB's tree list tooltip (TreeTab specSelect.tooltipFunc), read back from the lines PoB writes.
+M.spec_compare = function(p)
+	ensureBuild()
+	local treeTab = build.treeTab
+	local index = tonumber(p.index)
+	if not (index and treeTab.specList[index]) then error("unknown tree index", 0) end
+	local tt = new("Tooltip"):Tooltip()
+	treeTab.controls.specSelect.tooltipFunc(tt, "HOVER", index, nil)
+	local NL = string.char(10)
+	local used, _, _, sockets = treeTab.specList[index]:CountAllocNodes()
+	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = build.outputRevision }
+	local inCompare = false
+	for _, l in ipairs(tooltipPayload(tt).lines) do
+		local plain = tostring(l.text):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+		local gold = plain:match("^(.-) Gold required to switch")
+		local count, kind = plain:match("^%s*(%d+) (%a+) nodes? to be refunded")
+		if gold then
+			inCompare = false
+			out.gold = tonumber((gold:gsub("%D", "")))
+		elseif count then
+			if kind == "Ascendancy" then out.refundAscendancy = tonumber(count) else out.refund = tonumber(count) end
+		elseif plain:find("^Game Version:") then
+			inCompare = false
+		elseif inCompare or plain:find("^Switching to this tree will give you:") then
+			inCompare = true
+			for piece in tostring(l.text):gmatch("[^" .. NL .. "]+") do
+				out.lines[#out.lines + 1] = { size = l.size, text = piece, center = l.center, sep = l.sep, font = l.font, head = #out.lines == 0 }
+			end
+		end
+	end
+	return out
+end
+
 -- A loadout is the sets that share a name (Build.lua SyncLoadouts), so picking
 -- one set brings its namesakes in the other tabs along, as the loadout
 -- dropdown does. A set with no tree of its name leaves the others alone.

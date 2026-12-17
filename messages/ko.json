@@ -1578,6 +1578,69 @@
   "tree_compare_title": "다른 트리 겹쳐 보기: 초록색 = 일치시키려면 할당, 빨간색 = 일치시키려면 제거",
   "tree_compare_off": "비교: 꺼짐",
   "tree_compare_vs": "vs {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "포인트 {count} 사용",
+        "countPlural=*": "포인트 {count} 사용"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "주얼 소켓 {count}개",
+        "countPlural=*": "주얼 소켓 {count}개"
+      }
+    }
+  ],
+  "tree_switch_current": "사용 중인 트리입니다.",
+  "tree_switch_same": "사용 중인 트리와 스탯이 같습니다.",
+  "tree_switch_gold": "전환 비용 {gold} 골드",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "패시브 {count}개 환불",
+        "countPlural=*": "패시브 {count}개 환불"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "전직 패시브 {count}개 환불",
+        "countPlural=*": "전직 패시브 {count}개 환불"
+      }
+    }
+  ],
   "tree_compare_effect": "비교 중인 트리에서 할당됨",
   "tree_compare_effect_tag": "비교 중인 트리 기준",
   "tree_allocate_into": "할당 대상",
@@ -1803,6 +1866,7 @@
   "tt_gives_path_unalloc": "이 노드와 이에 의존하는 모든 노드의 할당을 해제하면:",
   "tt_gives_gem_enable": "이 젬을 활성화하면:",
   "tt_gives_gem_disable": "이 젬을 비활성화하면:",
+  "tt_gives_spec_switch": "이 트리로 전환하면:",
   "tt_per_point": "포인트당 {value}",
   "items_equipment": "장비",
   "wickerman_title": "위커맨",

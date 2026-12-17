@@ -1192,6 +1192,18 @@ export interface SpecInfo {
   active: boolean;
 }
 
+export interface SpecCompare {
+  index: number;
+  active: boolean;
+  points: number;
+  sockets: number;
+  gold: number | null;
+  refund: number;
+  refundAscendancy: number;
+  lines: (TooltipLine & { head?: boolean })[];
+  rev: number;
+}
+
 export interface JewelRadius {
   inner: number;
   outer: number;
@@ -2632,6 +2644,7 @@ export const engine = {
   treePowerStep: (budgetMs = 150) => call<{ done: boolean; progress: number }>("tree_power_step", { budgetMs }),
   treePowerResult: () => call<TreePower>("tree_power_result"),
   listSpecs: () => call<{ specs: SpecInfo[]; activeSpec: number }>("list_specs"),
+  specCompare: (index: number) => call<SpecCompare>("spec_compare", { index }),
   selectSpec: (index: number) => call<{ specs: SpecInfo[]; activeSpec: number }>("select_spec", { index }),
   createSpec: (title?: string) => call<{ specs: SpecInfo[]; activeSpec: number }>("create_spec", { title }),
   copySpec: (index?: number, title?: string) => call<{ specs: SpecInfo[]; activeSpec: number }>("copy_spec", { index, title }),

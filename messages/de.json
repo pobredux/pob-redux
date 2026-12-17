@@ -1578,6 +1578,69 @@
   "tree_compare_title": "Anderen Baum überlagern: Grün = zuweisen zum Angleichen, Rot = entfernen zum Angleichen",
   "tree_compare_off": "Vergleich: aus",
   "tree_compare_vs": "vs. {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Punkt verwendet",
+        "countPlural=*": "{count} Punkte verwendet"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Juwelsockel",
+        "countPlural=*": "{count} Juwelsockel"
+      }
+    }
+  ],
+  "tree_switch_current": "Dieser Baum ist aktiv.",
+  "tree_switch_same": "Gleiche Werte wie der aktive Baum.",
+  "tree_switch_gold": "{gold} Gold für den Wechsel",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Passivpunkt zurückerstattet",
+        "countPlural=*": "{count} Passivpunkte zurückerstattet"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Aszendenzpunkt zurückerstattet",
+        "countPlural=*": "{count} Aszendenzpunkte zurückerstattet"
+      }
+    }
+  ],
   "tree_compare_effect": "Der verglichene Baum wählt",
   "tree_compare_effect_tag": "im verglichenen Baum",
   "tree_allocate_into": "Zuweisen zu",
@@ -1803,6 +1866,7 @@
   "tt_gives_path_unalloc": "Entfernen dieses Knotens und aller davon abhängigen Knoten ergibt:",
   "tt_gives_gem_enable": "Aktivieren dieser Gemme ergibt:",
   "tt_gives_gem_disable": "Deaktivieren dieser Gemme ergibt:",
+  "tt_gives_spec_switch": "Wechseln zu diesem Baum ergibt:",
   "tt_per_point": "{value} pro Punkt",
   "items_equipment": "Ausrüstung",
   "wickerman_title": "Wickerman",

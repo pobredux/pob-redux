@@ -1973,6 +1973,69 @@
   "tree_compare_title": "Overlay another tree: green = allocate to match it, red = remove to match it",
   "tree_compare_off": "Compare: off",
   "tree_compare_vs": "vs {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} point used",
+        "countPlural=*": "{count} points used"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} jewel socket",
+        "countPlural=*": "{count} jewel sockets"
+      }
+    }
+  ],
+  "tree_switch_current": "This tree is in use.",
+  "tree_switch_same": "Same stats as the tree in use.",
+  "tree_switch_gold": "{gold} gold to switch",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} passive refunded",
+        "countPlural=*": "{count} passives refunded"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} ascendancy passive refunded",
+        "countPlural=*": "{count} ascendancy passives refunded"
+      }
+    }
+  ],
   "tree_compare_effect": "The compared tree takes",
   "tree_compare_effect_tag": "in the compared tree",
   "tree_allocate_into": "Allocate into",
@@ -2228,6 +2291,7 @@
   "tt_gives_path_unalloc": "Unallocating this node and all nodes depending on it will give you:",
   "tt_gives_gem_enable": "Enabling this gem will give you:",
   "tt_gives_gem_disable": "Disabling this gem will give you:",
+  "tt_gives_spec_switch": "Switching to this tree will give you:",
   "tt_per_point": "{value} per point",
   "items_equipment": "Equipment",
   "wickerman_title": "Wickerman",

@@ -1560,6 +1560,69 @@
   "tree_compare_title": "ซ้อนทับผังพาสซีฟอื่น: สีเขียว = ต้องอัปเพิ่มเพื่อให้ตรงกัน, สีแดง = ต้องถอดออกเพื่อให้ตรงกัน",
   "tree_compare_off": "เปรียบเทียบ: ปิด",
   "tree_compare_vs": "เทียบกับ {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "ใช้ {count} แต้ม",
+        "countPlural=*": "ใช้ {count} แต้ม"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "ช่องอัญมณี {count} ช่อง",
+        "countPlural=*": "ช่องอัญมณี {count} ช่อง"
+      }
+    }
+  ],
+  "tree_switch_current": "ต้นไม้นี้กำลังใช้งานอยู่",
+  "tree_switch_same": "ค่าสถานะเท่ากับต้นไม้ที่ใช้อยู่",
+  "tree_switch_gold": "ใช้ {gold} ทองในการเปลี่ยน",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "คืนพาสซีฟ {count} จุด",
+        "countPlural=*": "คืนพาสซีฟ {count} จุด"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "คืนพาสซีฟแอสเซนแดนซี {count} จุด",
+        "countPlural=*": "คืนพาสซีฟแอสเซนแดนซี {count} จุด"
+      }
+    }
+  ],
   "tree_compare_effect": "ผังที่นำมาเทียบเลือก",
   "tree_compare_effect_tag": "ในผังที่นำมาเทียบ",
   "tree_allocate_into": "อัปแต้มเข้าสู่",
@@ -1785,6 +1848,7 @@
   "tt_gives_path_unalloc": "ยกเลิกโหนดนี้และทุกโหนดที่ขึ้นกับโหนดนี้จะได้:",
   "tt_gives_gem_enable": "เปิดใช้หินนี้จะได้:",
   "tt_gives_gem_disable": "ปิดใช้หินนี้จะได้:",
+  "tt_gives_spec_switch": "เปลี่ยนเป็นต้นไม้นี้จะได้:",
   "tt_per_point": "{value} ต่อแต้ม",
   "items_equipment": "อุปกรณ์สวมใส่",
   "wickerman_title": "Wickerman",

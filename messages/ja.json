@@ -1578,6 +1578,69 @@
   "tree_compare_title": "別のツリーを重ねて比較: 緑 = 一致させるには取得、赤 = 一致させるには解除",
   "tree_compare_off": "比較: オフ",
   "tree_compare_vs": "vs {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} ポイント使用",
+        "countPlural=*": "{count} ポイント使用"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "ジュエルソケット {count} 個",
+        "countPlural=*": "ジュエルソケット {count} 個"
+      }
+    }
+  ],
+  "tree_switch_current": "使用中のツリーです。",
+  "tree_switch_same": "使用中のツリーと同じステータスです。",
+  "tree_switch_gold": "切り替えに {gold} ゴールド",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "パッシブ {count} 個を払い戻し",
+        "countPlural=*": "パッシブ {count} 個を払い戻し"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "アセンダンシーパッシブ {count} 個を払い戻し",
+        "countPlural=*": "アセンダンシーパッシブ {count} 個を払い戻し"
+      }
+    }
+  ],
   "tree_compare_effect": "比較ツリーで取得:",
   "tree_compare_effect_tag": "比較ツリー内",
   "tree_allocate_into": "割り当て先",
@@ -1803,6 +1866,7 @@
   "tt_gives_path_unalloc": "このノードとそれに依存する全ノードの割り当てを解除すると：",
   "tt_gives_gem_enable": "このジェムを有効にすると：",
   "tt_gives_gem_disable": "このジェムを無効にすると：",
+  "tt_gives_spec_switch": "このツリーに切り替えると：",
   "tt_per_point": "1ポイントあたり{value}",
   "items_equipment": "装備",
   "wickerman_title": "ウィッカーマン",

@@ -1420,6 +1420,69 @@
   "tree_compare_title": "叠加另一棵天赋树：绿色 = 需加点以匹配，红色 = 需移除以匹配",
   "tree_compare_off": "对比：关闭",
   "tree_compare_vs": "对比 {title}",
+  "tree_switch_points": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "已用 {count} 点",
+        "countPlural=*": "已用 {count} 点"
+      }
+    }
+  ],
+  "tree_switch_sockets": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} 个珠宝插槽",
+        "countPlural=*": "{count} 个珠宝插槽"
+      }
+    }
+  ],
+  "tree_switch_current": "正在使用此天赋树。",
+  "tree_switch_same": "与当前天赋树属性相同。",
+  "tree_switch_gold": "切换需要 {gold} 金币",
+  "tree_switch_refund": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "返还 {count} 个天赋点",
+        "countPlural=*": "返还 {count} 个天赋点"
+      }
+    }
+  ],
+  "tree_switch_refund_asc": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "返还 {count} 个升华天赋点",
+        "countPlural=*": "返还 {count} 个升华天赋点"
+      }
+    }
+  ],
   "tree_compare_effect": "对比天赋树选择了",
   "tree_compare_effect_tag": "对比天赋树中",
   "tree_allocate_into": "加点至",
@@ -1624,6 +1687,7 @@
   "tt_gives_path_unalloc": "取消此天赋及所有依赖它的天赋带来的变化：",
   "tt_gives_gem_enable": "启用此技能石带来的变化：",
   "tt_gives_gem_disable": "停用此技能石带来的变化：",
+  "tt_gives_spec_switch": "切换到此天赋树带来的变化：",
   "tt_per_point": "每点 {value}",
   "items_equipment": "装备",
   "wickerman_title": "柳条人",

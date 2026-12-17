@@ -89,6 +89,7 @@ const HEADS: Record<string, () => string> = {
   "Unallocating this node and all nodes depending on it will give you:": () => m.tt_gives_path_unalloc(),
   "Enabling this gem will give you:": () => m.tt_gives_gem_enable(),
   "Disabling this gem will give you:": () => m.tt_gives_gem_disable(),
+  "Switching to this tree will give you:": () => m.tt_gives_spec_switch(),
 };
 
 function pobSentence(line: string): string | null {
