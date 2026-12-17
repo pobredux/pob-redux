@@ -134,6 +134,9 @@ pub(crate) async fn plugins_set_enabled(app: AppHandle, id: String, enabled: boo
         return Err(format!("{id} is not a plugin id"));
     }
     let list = set_enabled(&id, enabled);
+    if !enabled {
+        crate::lan::plugin_switched_off(&app, &id);
+    }
     let path = CONFIG.get().ok_or("the app has no settings folder")?.clone();
     let bytes = serde_json::to_vec_pretty(&Config { enabled: list }).map_err(|e| e.to_string())?;
     let app2 = app.clone();
@@ -240,6 +243,15 @@ fn dev_store(id: &str) -> Option<PathBuf> {
 
 fn stored(app: &AppHandle, id: &str, key: &str) -> Option<PathBuf> {
     store_dir(app, id).into_iter().chain(dev_store(id)).map(|d| d.join(key)).find(|p| p.is_file())
+}
+
+pub(crate) fn stored_file(app: &AppHandle, id: &str, rel: &str, hash: &str) -> Option<PathBuf> {
+    let key = data_key(rel, &DataFile { hash: hash.to_string(), size: 0 })?;
+    (valid_id(id) && valid_key(&key)).then(|| stored(app, id, &key)).flatten()
+}
+
+pub(crate) fn is_enabled(id: &str) -> bool {
+    enabled(id)
 }
 
 /// Downloads the open game's files of an enabled plugin, reporting progress as `plugins:data` events.

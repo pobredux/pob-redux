@@ -755,6 +755,11 @@ M.refresh = function()
 	return { rev = build.outputRevision }
 end
 
+-- The build object's address changes when another build loads, where outputRevision starts over.
+M.build_rev = function()
+	return { rev = build and build.outputRevision or 0, build = build and tostring(build) or null, game = GAME }
+end
+
 -- ---------------------------------------------------------------------------
 -- Build lifecycle
 -- ---------------------------------------------------------------------------
