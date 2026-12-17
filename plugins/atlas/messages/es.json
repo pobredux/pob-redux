@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Pasiva notable",
   "atlas_kind_keystone": "Piedra angular",
   "atlas_kind_wormhole": "Agujero de gusano",
+  "atlas_kind_mastery": "Maestría",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Paso {at}",
   "atlas_tip_choose": "Mantén {key} para elegir una opción",
+  "atlas_tip_cluster": "Haz clic para resaltar todos los grupos de {name}",
+  "atlas_tip_cluster_clear": "Haz clic de nuevo o pulsa Esc para quitar el resaltado",
+  "atlas_unalloc_title": "Mostrar, atenuar u ocultar los nodos no asignados (u)",
   "atlas_patch": "Parche {patch}",
   "atlas_reset": "Restablecer",
   "atlas_reset_title": "Reembolsar todas las pasivas",
+  "atlas_optimise": "Optimizar",
+  "atlas_optimise_title": "Llegar a los mismos notables, piedras angulares y nodos finales con menos puntos",
+  "atlas_optimised": "Puntos ahorrados: {count}",
+  "atlas_optimal": "No hay un camino más corto",
   "atlas_link": "Código para compartir"
 }

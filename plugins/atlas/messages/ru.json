@@ -59,6 +59,7 @@
   "atlas_kind_notable": "Значимое умение",
   "atlas_kind_keystone": "Ключевое умение",
   "atlas_kind_wormhole": "Червоточина",
+  "atlas_kind_mastery": "Мастерство",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -96,8 +97,15 @@
   ],
   "atlas_tip_step": "Шаг {at}",
   "atlas_tip_choose": "Удерживайте {key}, чтобы выбрать вариант",
+  "atlas_tip_cluster": "Щелкните, чтобы выделить все группы «{name}»",
+  "atlas_tip_cluster_clear": "Щелкните ещё раз или нажмите Esc, чтобы снять выделение",
+  "atlas_unalloc_title": "Показать, приглушить или скрыть невыделенные узлы (u)",
   "atlas_patch": "Патч {patch}",
   "atlas_reset": "Сбросить",
   "atlas_reset_title": "Вернуть все пассивные умения",
+  "atlas_optimise": "Оптимизировать",
+  "atlas_optimise_title": "Дойти до тех же значимых, ключевых и конечных узлов за меньшее число очков",
+  "atlas_optimised": "Сэкономлено очков: {count}",
+  "atlas_optimal": "Более короткий путь не найден",
   "atlas_link": "Код плана"
 }

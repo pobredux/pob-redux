@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Passif notable",
   "atlas_kind_keystone": "Passif charnière",
   "atlas_kind_wormhole": "Trou de ver",
+  "atlas_kind_mastery": "Maîtrise",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Étape {at}",
   "atlas_tip_choose": "Maintenez {key} pour choisir une option",
+  "atlas_tip_cluster": "Cliquez pour mettre en évidence tous les groupes {name}",
+  "atlas_tip_cluster_clear": "Cliquez à nouveau ou appuyez sur Échap pour retirer la mise en évidence",
+  "atlas_unalloc_title": "Afficher, estomper ou masquer les nœuds non alloués (u)",
   "atlas_patch": "Patch {patch}",
   "atlas_reset": "Réinitialiser",
   "atlas_reset_title": "Rembourser tous les passifs",
+  "atlas_optimise": "Optimiser",
+  "atlas_optimise_title": "Atteindre les mêmes notables, clés de voûte et nœuds de fin avec moins de points",
+  "atlas_optimised": "Points économisés : {count}",
+  "atlas_optimal": "Aucun chemin plus court trouvé",
   "atlas_link": "Code de partage"
 }

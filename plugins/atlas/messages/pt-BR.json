@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Notável",
   "atlas_kind_keystone": "Pedra angular",
   "atlas_kind_wormhole": "Buraco de minhoca",
+  "atlas_kind_mastery": "Maestria",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Etapa {at}",
   "atlas_tip_choose": "Segure {key} para escolher uma opção",
+  "atlas_tip_cluster": "Clique para destacar todos os grupos de {name}",
+  "atlas_tip_cluster_clear": "Clique de novo ou pressione Esc para remover o destaque",
+  "atlas_unalloc_title": "Mostrar, esmaecer ou ocultar nós não alocados (u)",
   "atlas_patch": "Patch {patch}",
   "atlas_reset": "Redefinir",
   "atlas_reset_title": "Reembolsar todas as passivas",
+  "atlas_optimise": "Otimizar",
+  "atlas_optimise_title": "Chegar aos mesmos notáveis, pedras angulares e nós finais com menos pontos",
+  "atlas_optimised": "Pontos economizados: {count}",
+  "atlas_optimal": "Nenhum caminho mais curto encontrado",
   "atlas_link": "Código de compartilhamento"
 }

@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Önemli pasif",
   "atlas_kind_keystone": "Kilit taşı",
   "atlas_kind_wormhole": "Solucan deliği",
+  "atlas_kind_mastery": "Ustalık",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Adım {at}",
   "atlas_tip_choose": "Bir seçenek seçmek için {key} tuşunu basılı tutun",
+  "atlas_tip_cluster": "Tüm {name} kümelerini vurgulamak için tıklayın",
+  "atlas_tip_cluster_clear": "Vurguyu kaldırmak için yeniden tıklayın veya Esc'ye basın",
+  "atlas_unalloc_title": "Alınmamış düğümleri göster, soluklaştır veya gizle (u)",
   "atlas_patch": "Yama {patch}",
   "atlas_reset": "Sıfırla",
   "atlas_reset_title": "Tüm pasifleri iade et",
+  "atlas_optimise": "En iyile",
+  "atlas_optimise_title": "Aynı önemli, kilit ve uç düğümlere daha az puanla ulaş",
+  "atlas_optimised": "Kazanılan puan: {count}",
+  "atlas_optimal": "Daha kısa yol bulunamadı",
   "atlas_link": "Paylaşım kodu"
 }

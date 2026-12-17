@@ -19,7 +19,7 @@ const node = (id: number, links: number[], stats: string[] = [], extra: Partial<
 });
 
 // 1 is the start; 2-3-4 is a chain, 5 hangs off 2, 6 off 4, and 7 links to both 3 and 6.
-const atlas = new Atlas({
+const atlasFile: AtlasFile = {
   game: "poe1",
   patch: "3.30",
   points: 150,
@@ -40,8 +40,9 @@ const atlas = new Atlas({
     node(5, [2], ["Tier 1-15 Maps have 5% chance to become 1 tier higher"]),
     node(6, [4, 7], [], { choices: [{ id: 60, stats: ["Choice A"] }, { id: 61, stats: ["Choice B"] }] }),
     node(7, [3, 6]),
-  ] satisfies AtlasNode[],
-} as AtlasFile);
+  ],
+};
+const atlas = new Atlas(atlasFile);
 
 test("a path runs from the tree outwards and stops at what is taken", () => {
   assert.deepEqual(atlas.path(4, new Set([1])), [2, 3, 4]);
@@ -58,6 +59,26 @@ test("ordering keeps each step linked to an earlier one and drops the unreachabl
 test("refunding a node keeps what another route still connects", () => {
   assert.deepEqual([...atlas.connected(new Set([2, 3, 7, 6]))].sort(), [2, 3, 6, 7]);
   assert.deepEqual([...atlas.connected(new Set([3, 7, 6]))], []);
+});
+
+test("optimising keeps every goal and finds the shorter route", () => {
+  // 1 is the start; 2 links to 3 and 4; 3-5-6 and 4-6 both reach 6, the notable.
+  const ring = new Atlas({
+    ...atlasFile,
+    nodes: [
+      node(1, [2], [], { kind: "start" }),
+      node(2, [1, 3, 4]),
+      node(3, [2, 5]),
+      node(5, [3, 6]),
+      node(4, [2, 6]),
+      node(6, [5, 4, 7], [], { kind: "notable" }),
+      node(7, [6]),
+    ],
+  });
+  assert.deepEqual(ring.shorter([2, 3, 5, 6, 7], [6, 7]), [2, 4, 6, 7]);
+  assert.equal(ring.shorter([2, 4, 6, 7], [6, 7]), null);
+  assert.equal(atlas.shorter([2, 3, 7, 6], [6]), null);
+  assert.deepEqual(atlas.shorter([2, 3, 7, 6, 4], [6, 4]), [2, 3, 4, 6]);
 });
 
 test("effects add up single numbers and count other repeats", () => {

@@ -56,6 +56,7 @@
   "atlas_kind_notable": "ノータブル",
   "atlas_kind_keystone": "キーストーン",
   "atlas_kind_wormhole": "ワームホール",
+  "atlas_kind_mastery": "マスタリー",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -87,8 +88,15 @@
   ],
   "atlas_tip_step": "ステップ {at}",
   "atlas_tip_choose": "{key} を押したままオプションを選択",
+  "atlas_tip_cluster": "クリックで {name} のクラスターをすべてハイライト",
+  "atlas_tip_cluster_clear": "もう一度クリックするか Esc でハイライトを解除",
+  "atlas_unalloc_title": "未割り当てのノードを表示・薄く表示・非表示にする（u）",
   "atlas_patch": "パッチ {patch}",
   "atlas_reset": "リセット",
   "atlas_reset_title": "すべてのパッシブを払い戻し",
+  "atlas_optimise": "最適化",
+  "atlas_optimise_title": "同じノータブル、キーストーン、末端ノードに少ないポイントで到達します",
+  "atlas_optimised": "節約したポイント: {count}",
+  "atlas_optimal": "より短いルートは見つかりません",
   "atlas_link": "共有コード"
 }

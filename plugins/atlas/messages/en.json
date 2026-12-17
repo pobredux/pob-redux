@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Notable",
   "atlas_kind_keystone": "Keystone",
   "atlas_kind_wormhole": "Wormhole",
+  "atlas_kind_mastery": "Mastery",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Step {at}",
   "atlas_tip_choose": "Hold {key} to choose an option",
+  "atlas_tip_cluster": "Click to highlight all {name} clusters",
+  "atlas_tip_cluster_clear": "Click again or press Esc to clear the highlight",
+  "atlas_unalloc_title": "Show, fade or hide unallocated nodes (u)",
   "atlas_patch": "Patch {patch}",
   "atlas_reset": "Reset",
   "atlas_reset_title": "Refund every passive",
+  "atlas_optimise": "Optimize",
+  "atlas_optimise_title": "Reach the same notables, keystones and end nodes with fewer points",
+  "atlas_optimised": "Points saved: {count}",
+  "atlas_optimal": "No shorter route found",
   "atlas_link": "Share code"
 }

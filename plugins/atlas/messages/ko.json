@@ -56,6 +56,7 @@
   "atlas_kind_notable": "주요 패시브",
   "atlas_kind_keystone": "핵심노드",
   "atlas_kind_wormhole": "웜홀",
+  "atlas_kind_mastery": "특화",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -87,8 +88,15 @@
   ],
   "atlas_tip_step": "{at}단계",
   "atlas_tip_choose": "{key} 키를 누른 채 옵션 선택",
+  "atlas_tip_cluster": "클릭하면 모든 {name} 클러스터를 강조합니다",
+  "atlas_tip_cluster_clear": "다시 클릭하거나 Esc를 누르면 강조를 해제합니다",
+  "atlas_unalloc_title": "할당하지 않은 노드를 표시, 흐리게 또는 숨기기 (u)",
   "atlas_patch": "패치 {patch}",
   "atlas_reset": "초기화",
   "atlas_reset_title": "모든 패시브 환급",
+  "atlas_optimise": "최적화",
+  "atlas_optimise_title": "같은 특출, 핵심, 끝 노드에 더 적은 포인트로 도달합니다",
+  "atlas_optimised": "절약한 포인트: {count}",
+  "atlas_optimal": "더 짧은 경로가 없습니다",
   "atlas_link": "공유 코드"
 }

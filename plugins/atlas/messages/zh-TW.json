@@ -56,6 +56,7 @@
   "atlas_kind_notable": "核心天賦",
   "atlas_kind_keystone": "關鍵天賦",
   "atlas_kind_wormhole": "蟲洞",
+  "atlas_kind_mastery": "專精",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -87,8 +88,15 @@
   ],
   "atlas_tip_step": "第 {at} 步",
   "atlas_tip_choose": "按住 {key} 選擇選項",
+  "atlas_tip_cluster": "點擊以標示所有{name}群組",
+  "atlas_tip_cluster_clear": "再次點擊或按 Esc 清除標示",
+  "atlas_unalloc_title": "顯示、淡化或隱藏未加點的天賦點 (u)",
   "atlas_patch": "版本 {patch}",
   "atlas_reset": "重設",
   "atlas_reset_title": "退還全部天賦",
+  "atlas_optimise": "最佳化",
+  "atlas_optimise_title": "用更少的點數到達相同的重要天賦、基石天賦和末端天賦",
+  "atlas_optimised": "節省點數：{count}",
+  "atlas_optimal": "沒有更短的路線",
   "atlas_link": "分享碼"
 }

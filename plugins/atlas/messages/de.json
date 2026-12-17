@@ -57,6 +57,7 @@
   "atlas_kind_notable": "Bedeutender Passivpunkt",
   "atlas_kind_keystone": "Schlüsselstein",
   "atlas_kind_wormhole": "Wurmloch",
+  "atlas_kind_mastery": "Meisterschaft",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -90,8 +91,15 @@
   ],
   "atlas_tip_step": "Schritt {at}",
   "atlas_tip_choose": "{key} gedrückt halten, um eine Option zu wählen",
+  "atlas_tip_cluster": "Klicken, um alle {name}-Gruppen hervorzuheben",
+  "atlas_tip_cluster_clear": "Erneut klicken oder Esc drücken, um die Hervorhebung zu entfernen",
+  "atlas_unalloc_title": "Nicht zugewiesene Knoten anzeigen, abblenden oder ausblenden (u)",
   "atlas_patch": "Patch {patch}",
   "atlas_reset": "Zurücksetzen",
   "atlas_reset_title": "Alle Passivpunkte zurückerstatten",
+  "atlas_optimise": "Optimieren",
+  "atlas_optimise_title": "Dieselben bemerkenswerten Knoten, Schlüsselknoten und Endknoten mit weniger Punkten erreichen",
+  "atlas_optimised": "Gesparte Punkte: {count}",
+  "atlas_optimal": "Kein kürzerer Weg gefunden",
   "atlas_link": "Freigabecode"
 }

@@ -18,12 +18,17 @@
     type TreeLayers,
   } from "$lib/plugin-api";
   import { Planner, emptyPlan, type Atlas, type Plan } from "./planner.svelte";
-  import { below, graphOf, marks, nodes, preview } from "./scene";
+  import { below, clusterOf, graphOf, marks, nodes, preview } from "./scene";
   import { MAX_NOTES, MAX_TEXT, decodePlan, encodePlan } from "./share";
   import { effectLines, matches } from "./summary";
   import type { AtlasNode } from "./types";
 
   type PlanSummary = { id: string; title: string; steps: number; modified: number };
+  const UNPLANNED = ["show", "fade", "hide"] as const;
+  type UnplannedMode = (typeof UNPLANNED)[number];
+  const UNPLANNED_ALPHA: Record<UnplannedMode, number> = { show: 1, fade: 0.25, hide: 0 };
+  const UNPLANNED_LABEL: Record<UnplannedMode, () => string> = { show: m.tree_unalloc_show, fade: m.tree_unalloc_fade, hide: m.tree_unalloc_hide };
+  const UNPLANNED_KEY = "pobredux:atlas:unalloc";
   type PlanFile = { plan: Plan };
 
   let { atlas, host }: { atlas: Atlas; host: ReturnType<typeof pluginHost> } = $props();
@@ -61,16 +66,21 @@
   let treeH = $state(0);
   let pickW = $state(0);
   let pickH = $state(0);
+  let content = $state<string | null>(null);
+  let unplanned = $state<UnplannedMode>(readUnplanned());
 
   const timeline = $derived(planner.points === null);
   const used = $derived(planner.steps.length);
   const found = $derived(matches(atlas, query));
+  const cluster = $derived(content ? clusterOf(atlas, content) : NONE);
+  const lit = $derived(cluster.size ? new Set([...found, ...cluster]) : found);
+  const rest = $derived({ alpha: UNPLANNED_ALPHA[unplanned], keep: lit });
   const click = $derived(hovered === null ? null : planner.click(hovered));
-  const base = $derived(below(planner));
-  const drawn = $derived(nodes(planner));
+  const base = $derived(below(planner, rest));
+  const drawn = $derived(nodes(planner, rest));
   const shown = $derived(click ? preview(planner, click.ids, click.mode) : { edges: null, nodes: null });
   const ringed = $derived(
-    marks(atlas, { matches: found, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad }),
+    marks(atlas, { matches: lit, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad }),
   );
   const layers: TreeLayers = $derived({ below: base, hoverBelow: shown.edges, nodes: drawn, hoverNodes: shown.nodes, marks: ringed });
   const effects = $derived(effectLines(atlas, planner.steps.slice(0, planner.cursor), planner.choices));
@@ -96,7 +106,9 @@
   };
 
   const kindLabel = (n: AtlasNode) =>
-    n.kind === "keystone" ? m.atlas_kind_keystone() : n.kind === "notable" ? m.atlas_kind_notable() : n.kind === "wormhole" ? m.atlas_kind_wormhole() : m.atlas_kind_normal();
+    n.kind === "mastery"
+      ? m.atlas_kind_mastery()
+      : n.kind === "keystone" ? m.atlas_kind_keystone() : n.kind === "notable" ? m.atlas_kind_notable() : n.kind === "wormhole" ? m.atlas_kind_wormhole() : m.atlas_kind_normal();
 
   const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -186,6 +198,11 @@
     codeText = "";
   }
 
+  function optimise() {
+    const points = planner.optimise();
+    status = { text: points ? m.atlas_optimised({ count: points }) : m.atlas_optimal(), bad: false };
+  }
+
   function startRename() {
     renameDraft = planner.title;
     renaming = true;
@@ -220,9 +237,34 @@
     return () => el.removeEventListener("pointermove", move);
   }
 
+  function readUnplanned(): UnplannedMode {
+    const v = localStorage.getItem(UNPLANNED_KEY);
+    return (UNPLANNED as readonly string[]).includes(v ?? "") ? (v as UnplannedMode) : "show";
+  }
+
+  function setUnplanned(mode: UnplannedMode) {
+    unplanned = mode;
+    localStorage.setItem(UNPLANNED_KEY, mode);
+  }
+
+  function hidden(nid: number) {
+    if (unplanned !== "hide" || planner.inTree.has(nid) || lit.has(nid)) return false;
+    const n = atlas.byId.get(nid);
+    if (n?.kind !== "mastery") return true;
+    for (const id of planner.taken) if (atlas.byId.get(id)?.group === n.group) return false;
+    return true;
+  }
+
   function setHovered(v: number | null) {
-    hovered = v;
+    hovered = v !== null && hidden(v) ? null : v;
     if (altHeld) openPicker();
+  }
+
+  function onNode(nid: number) {
+    if (hidden(nid)) return;
+    const n = atlas.byId.get(nid);
+    if (n?.kind === "mastery") content = content === n.name ? null : n.name;
+    else planner.toggle(nid);
   }
 
   function releaseAlt() {
@@ -248,6 +290,11 @@
       e.preventDefault();
       return;
     }
+    if (e.key === "Escape" && content && !isTextField(e.target)) {
+      content = null;
+      e.preventDefault();
+      return;
+    }
     if (isTextField(e.target)) return;
     const key = e.key.toLowerCase();
     if (modKey(e) && !e.altKey && (key === "y" || (key === "z" && e.shiftKey))) planner.redo();
@@ -255,6 +302,7 @@
     else if (modKey(e) && !e.altKey && key === "f") searchEl?.focus();
     else if (e.ctrlKey || e.metaKey || e.altKey) return;
     else if (key === "f") canvas?.fit();
+    else if (key === "u") setUnplanned(UNPLANNED[(UNPLANNED.indexOf(unplanned) + 1) % UNPLANNED.length]);
     else if (key === "/") searchEl?.focus();
     else return;
     e.preventDefault();
@@ -323,7 +371,9 @@
         <span class="tip-name">{n.name}</span>
         <span class="tip-kind">{kindLabel(n)}</span>
       </div>
-      {#if n.choices?.length}
+      {#if n.kind === "mastery"}
+        <p class="tip-hint">{content === n.name ? m.atlas_tip_cluster_clear() : m.atlas_tip_cluster({ name: n.name })}</p>
+      {:else if n.choices?.length}
         {#each n.stats as line, i (i)}
           <p class="tip-lead">{line}</p>
         {/each}
@@ -419,6 +469,11 @@
         {#if !query}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if found.size}<span class="dim num">{m.atlas_matches({ count: found.size })}</span>{/if}
+      <select class="select sm" value={unplanned} onchange={(e) => setUnplanned(e.currentTarget.value as UnplannedMode)} title={m.atlas_unalloc_title()} aria-label={m.atlas_unalloc_title()}>
+        {#each UNPLANNED as v (v)}
+          <option value={v}>{UNPLANNED_LABEL[v]()}</option>
+        {/each}
+      </select>
       <button class="btn sm ghost icon" onclick={() => canvas?.fit()} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={() => planner.undo()} disabled={!planner.canUndo} title={osKeys(m.tree_undo_title())} aria-label={m.tree_undo()}>
@@ -427,6 +482,7 @@
       <button class="btn sm ghost icon" onclick={() => planner.redo()} disabled={!planner.canRedo} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}>
         <Icon name="arrow-clockwise" size={14} />
       </button>
+      <button class="btn sm ghost" onclick={optimise} disabled={!used} title={m.atlas_optimise_title()}>{m.atlas_optimise()}</button>
       <button class="btn sm ghost" onclick={() => planner.reset()} disabled={!used} title={m.atlas_reset_title()}>{m.atlas_reset()}</button>
       <MoreMenu label={m.atlas_link()} icon="link" items={linkMenu} />
     </div>
@@ -471,7 +527,7 @@
       {layers}
       sheet={sheetUrl}
       bind:hovered={() => hovered, setHovered}
-      onnode={(nid) => planner.toggle(nid)}
+      onnode={onNode}
       tooltip={picker ? undefined : tooltip}
       label={m.atlas_canvas_label()}
     />

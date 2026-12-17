@@ -626,9 +626,13 @@ A Tools sub-tab added by the Atlas planner plugin (Settings > Plugins); it opens
 atlas passive tree of the open game. Click a passive to take the path to it, and click a taken one
 to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pick one on the
 tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
-**New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), Fit
-(F), Undo and Redo (Ctrl+Z, Ctrl+Y), **Reset**, and the share code menu (**Copy share code**,
-**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE2 the side panel
+**New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), a dropdown that
+shows, fades or hides unallocated passives (U; search matches and highlights stay visible), Fit (F), Undo and Redo
+(Ctrl+Z, Ctrl+Y), **Optimize** (keeps the plan's notables, keystones, wormholes and end passives and finds a route
+to them with fewer points; Undo puts the old route back), **Reset**, and the share code menu (**Copy share code**,
+**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE1, click a mastery (the icon at the
+centre of a cluster) to highlight every cluster of that content, such as all Shrines clusters; click it again or
+press Esc to clear it. In PoE2 the side panel
 has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
 
 ### Phone

@@ -84,6 +84,96 @@ export class Atlas {
     return out;
   }
 
+  /** The nodes from `tree` out to the nearest of `goals`, nearest the tree first, through pathable nodes and `within` when given. */
+  private reach(tree: ReadonlySet<number>, goals: ReadonlySet<number>, within?: ReadonlySet<number>): number[] | null {
+    const prev = new Map<number, number | null>();
+    const queue: number[] = [];
+    for (const t of tree) {
+      prev.set(t, null);
+      queue.push(t);
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const cur = queue[i];
+      if (goals.has(cur) && !tree.has(cur)) {
+        const out: number[] = [];
+        for (let c: number | null = cur; c !== null && !tree.has(c); c = prev.get(c) ?? null) out.push(c);
+        return out.reverse();
+      }
+      for (const nb of this.byId.get(cur)?.links ?? []) {
+        if (prev.has(nb) || !this.pathable(nb) || (within && !within.has(nb))) continue;
+        prev.set(nb, cur);
+        queue.push(nb);
+      }
+    }
+    return null;
+  }
+
+  private grow(tree: Set<number>, goals: ReadonlySet<number>): Set<number> | null {
+    const left = new Set([...goals].filter((g) => !tree.has(g)));
+    while (left.size) {
+      const add = this.reach(tree, left);
+      if (!add) return null;
+      for (const id of add) {
+        tree.add(id);
+        left.delete(id);
+      }
+    }
+    return tree;
+  }
+
+  private prune(tree: Set<number>, goals: ReadonlySet<number>) {
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const id of tree) {
+        if (this.roots.has(id) || goals.has(id)) continue;
+        if (this.byId.get(id)!.links.filter((l) => tree.has(l)).length <= 1) {
+          tree.delete(id);
+          changed = true;
+        }
+      }
+    }
+  }
+
+  private reroute(tree: Set<number>, goals: ReadonlySet<number>): Set<number> {
+    let best = tree;
+    for (let round = 0, better = true; better && round < 8; round++) {
+      better = false;
+      for (const g of goals) {
+        const rest = new Set(best);
+        rest.delete(g);
+        const others = new Set([...goals].filter((x) => x !== g));
+        this.prune(rest, others);
+        const linked = this.connected(rest);
+        if ([...others].some((x) => !linked.has(x))) continue;
+        const add = this.reach(rest, new Set([g]));
+        if (add && rest.size + add.length < best.size) {
+          for (const id of add) rest.add(id);
+          best = rest;
+          better = true;
+        }
+      }
+    }
+    return best;
+  }
+
+  /** `steps` with fewer nodes that still reach every one of `goals`, the goals in their old order; null when none is shorter. */
+  shorter(steps: readonly number[], goals: readonly number[]): number[] | null {
+    const want = new Set(goals);
+    const current = new Set([...this.roots, ...steps]);
+    this.prune(current, want);
+    const tries = [this.reroute(current, want), this.grow(new Set(this.roots), want)].filter((t): t is Set<number> => !!t).map((t) => this.reroute(t, want));
+    const tree = tries.reduce((a, b) => (b.size < a.size ? b : a));
+    const placed = new Set(this.roots);
+    const out: number[] = [];
+    for (const g of goals) {
+      for (const id of this.reach(placed, new Set([g]), tree) ?? []) {
+        placed.add(id);
+        out.push(id);
+      }
+    }
+    return out.length < steps.length && goals.every((g) => placed.has(g)) ? out : null;
+  }
+
   /** The members of `allocated` still linked to a start through other members. */
   connected(allocated: ReadonlySet<number>): Set<number> {
     const keep = new Set<number>();
@@ -198,6 +288,38 @@ export class Planner {
     this.record();
     this.insert([...c.ids]);
     this.choices = { ...this.choices, [id]: effect };
+  }
+
+  /** The plan's notables, keystones, wormholes and end nodes, in plan order: what an optimised route has to keep. */
+  goals(): number[] {
+    const inPlan = new Set([...this.atlas.roots, ...this.steps]);
+    return this.steps.filter((id) => {
+      const n = this.atlas.byId.get(id)!;
+      return n.kind !== "normal" || n.links.filter((l) => inPlan.has(l)).length <= 1;
+    });
+  }
+
+  /** Swaps the plan for a shorter route to the same goals and returns the points saved. */
+  optimise(): number {
+    const goals = this.goals();
+    const next = this.atlas.shorter(this.steps, goals);
+    if (!next) return 0;
+    const saved = this.steps.length - next.length;
+    const want = new Set(goals);
+    const reached = (list: readonly number[], at: number) => list.slice(0, at).filter((id) => want.has(id)).length;
+    const after = (count: number) => {
+      if (count === 0) return 0;
+      let seen = 0;
+      for (let i = 0; i < next.length; i++) if (want.has(next[i]) && ++seen === count) return i + 1;
+      return next.length;
+    };
+    this.record();
+    this.milestones = this.milestones.map((m) => ({ ...m, at: after(reached(this.steps, m.at)) }));
+    this.cursor = this.cursor >= this.steps.length ? next.length : after(reached(this.steps, this.cursor));
+    const kept = new Set(next);
+    this.choices = Object.fromEntries(Object.entries(this.choices).filter(([k]) => kept.has(Number(k))));
+    this.steps = next;
+    return saved;
   }
 
   setCursor(k: number) {

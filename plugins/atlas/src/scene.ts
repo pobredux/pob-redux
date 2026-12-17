@@ -19,16 +19,23 @@ function draw(data: AtlasFile, l: Layer, key: string, x: number, y: number, o: S
 }
 
 function frameSize(data: AtlasFile, n: AtlasNode): number {
-  const key = frameKey(n, 0);
+  const key = frameKey(n, 0) ?? iconKey(n, false);
   const s = key ? data.sprites[key] : null;
   return s ? Math.max(s[3], s[4]) * data.sheets[s[0]].scale : 100;
+}
+
+export type Unplanned = { alpha: number; keep: ReadonlySet<number> };
+
+export function clusterOf(atlas: Atlas, name: string): Set<number> {
+  const groups = new Set(atlas.data.nodes.filter((n) => n.kind === "mastery" && n.name === name).map((n) => n.group));
+  return new Set(atlas.data.nodes.filter((n) => n.kind !== "start" && groups.has(n.group)).map((n) => n.id));
 }
 
 export function graphOf(atlas: Atlas): TreeGraph {
   const data = atlas.data;
   const nodes = new Map<number, { x: number; y: number; r: number }>();
   for (const n of data.nodes) {
-    const r = n.kind === "mastery" || n.kind === "start" ? 0 : frameSize(data, n) * 0.42;
+    const r = n.kind === "start" ? 0 : frameSize(data, n) * 0.42;
     nodes.set(n.id, { x: n.x, y: n.y, r });
   }
   const edges = data.edges.map((e) => ({
@@ -55,7 +62,7 @@ function passes(style: LineStyle, alpha = 1): EdgePass[] {
   ];
 }
 
-export function below(planner: Planner): DrawList {
+export function below(planner: Planner, rest: Unplanned): DrawList {
   const data = planner.atlas.data;
   const list = new DrawList();
   const back = list.layer();
@@ -63,15 +70,19 @@ export function below(planner: Planner): DrawList {
   if (tile) back.backdrop(tile[0], { x: tile[1] + 1, y: tile[2] + 1, w: tile[3] - 2, h: tile[4] - 2 }, tile[3] - 2);
   for (const a of data.under) art(data, back, a);
   const normal: number[] = [];
+  const faded: number[] = [];
   const future: number[] = [];
   const taken: number[] = [];
+  const kept = (id: number) => planner.inTree.has(id) || rest.keep.has(id);
   data.edges.forEach((e, i) => {
     if (planner.taken.has(e.a) && planner.taken.has(e.b)) taken.push(i);
     else if (planner.inTree.has(e.a) && planner.inTree.has(e.b)) future.push(i);
-    else normal.push(i);
+    else if (rest.alpha === 1 || (kept(e.a) && kept(e.b))) normal.push(i);
+    else faded.push(i);
   });
   const lines = list.layer();
   lines.edges(normal, passes("Normal"));
+  if (rest.alpha > 0) lines.edges(faded, passes("Normal", rest.alpha));
   lines.edges(future, passes("Intermediate", 0.6));
   lines.edges(taken, passes("Active"));
   return list;
@@ -84,7 +95,7 @@ function node(data: AtlasFile, icons: Layer, frames: Layer, n: AtlasNode, state:
   if (frame) draw(data, frames, frame, n.x, n.y, { alpha });
 }
 
-export function nodes(planner: Planner): DrawList {
+export function nodes(planner: Planner, rest: Unplanned): DrawList {
   const data = planner.atlas.data;
   const list = new DrawList();
   const over = list.layer();
@@ -104,12 +115,16 @@ export function nodes(planner: Planner): DrawList {
     }
     if (n.kind === "mastery") {
       const key = iconKey(n, false);
-      if (key) draw(data, icons, key, n.x, n.y, { alpha: litGroups.has(n.group) ? 1 : 0.45 });
+      const alpha = litGroups.has(n.group) || rest.keep.has(n.id) ? 1 : Math.min(0.45, rest.alpha);
+      if (key && alpha > 0) draw(data, icons, key, n.x, n.y, { alpha });
       continue;
     }
     if (planner.taken.has(n.id)) node(data, icons, frames, n, 2);
     else if (planner.inTree.has(n.id)) node(data, icons, frames, n, 2, 0.5);
-    else node(data, icons, frames, n, planner.open(n.id) ? 1 : 0);
+    else {
+      const alpha = rest.keep.has(n.id) ? 1 : rest.alpha;
+      if (alpha > 0) node(data, icons, frames, n, planner.open(n.id) ? 1 : 0, alpha);
+    }
   }
   return list;
 }
@@ -150,7 +165,7 @@ export function marks(
   const l = list.layer();
   const ring = (id: number, c: RGBA, w: number) => {
     const n = atlas.byId.get(id);
-    if (n && n.kind !== "mastery" && n.kind !== "start") l.circle(n.x, n.y, { r: frameSize(atlas.data, n) * 0.55, w, wMin: 1.5 }, c);
+    if (n && n.kind !== "start") l.circle(n.x, n.y, { r: frameSize(atlas.data, n) * 0.55, w, wMin: 1.5 }, c);
   };
   const accent = cssColor(o.accent);
   const bad = cssColor(o.bad);

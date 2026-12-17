@@ -56,6 +56,7 @@
   "atlas_kind_notable": "显著天赋",
   "atlas_kind_keystone": "核心天赋",
   "atlas_kind_wormhole": "虫洞",
+  "atlas_kind_mastery": "专精",
   "atlas_tip_take": [
     {
       "declarations": [
@@ -87,8 +88,15 @@
   ],
   "atlas_tip_step": "第 {at} 步",
   "atlas_tip_choose": "按住 {key} 选择选项",
+  "atlas_tip_cluster": "点击以高亮所有{name}群组",
+  "atlas_tip_cluster_clear": "再次点击或按 Esc 清除高亮",
+  "atlas_unalloc_title": "显示、淡化或隐藏未加点的天赋点 (u)",
   "atlas_patch": "版本 {patch}",
   "atlas_reset": "重置",
   "atlas_reset_title": "返还全部天赋",
+  "atlas_optimise": "优化",
+  "atlas_optimise_title": "用更少的点数到达相同的重要天赋、基石天赋和末端天赋",
+  "atlas_optimised": "节省点数：{count}",
+  "atlas_optimal": "没有更短的路线",
   "atlas_link": "分享码"
 }
