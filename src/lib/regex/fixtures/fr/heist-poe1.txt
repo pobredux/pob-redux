@@ -1,0 +1,292 @@
+Classe d'objet: Contrats
+Rareté: Rare
+ Concordat de l'assaut
+Contrat : Laboratoire
+--------
+Client : Aline Koltz
+Objectif du Casse : Pierre céleste (valeur : moyenne)
+Niveau de la zone : 68
+Prérequis : Ingénierie au niv. 2
+Rareté des objets: +56% (augmented)
+Réduction du Niveau d'alerte : +18% (augmented)
+Temps avant le Verrouillage : +18% (augmented)
+Renforts maximaux en vie: +18% (augmented)
+--------
+Niveau de l'objet: 68
+--------
+Vous ne pouvez pas infliger d'Expositions
+24% Davantage de Vie des Monstres
+Les Monstres ont 20% de chances de ne pas subir le Poison, l'Empalement et le Saignement
+Les Joueurs ont 25% de Réduction de l'Effet des Auras (Malédictions exceptées) générées par des Aptitudes
+--------
+« Cette pierre on ne peut plus modeste est tombée du ciel il y a quelques siècles.
+Même si cela peut paraître invraisemblable,
+ses gardiens, eux, sont convaincus de la véracité de cette histoire. Et moi aussi. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Testament du crépuscule
+Contrat : Bas-fonds
+--------
+Client : Marcine Clavus
+Objectif du Casse : Assemblage énigmatique A4 (valeur : moyenne)
+Niveau de la zone : 54
+Prérequis : Force brute au niv. 1
+Rareté des objets: +74% (augmented)
+Réduction du Niveau d'alerte : +24% (augmented)
+Temps avant le Verrouillage : +24% (augmented)
+Renforts maximaux en vie: +24% (augmented)
+--------
+Niveau de l'objet: 54
+--------
+11% d'Augmentation des Dégâts des Monstres
+Les Monstres gagnent une Réduction des Dégâts physiques de +15%
+Les joueurs ont 6% de Perte Récupération de Bouclier d'énergie tous les 25% de Niveau d'alerte
+Les joueurs ont 5% de Perte d'Évasion tous les 25% de Niveau d'alerte
+--------
+« J'ai actuellement en ma possession quatre cent quarante-quatre pièces
+de cet appareil aussi ancien que déconcertant.
+Il semble en manquer quelques-unes. Celle-ci est d'une importance cruciale. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Écrit chimérique
+Contrat : Bas-fonds
+--------
+Client : Bazira
+Objectif du Casse : Lampe interdite (valeur : élevée)
+Niveau de la zone : 68
+Prérequis : Ingénierie au niv. 1
+Rareté des objets: +80% (augmented)
+Réduction du Niveau d'alerte : +26% (augmented)
+Temps avant le Verrouillage : +26% (augmented)
+Renforts maximaux en vie: +26% (augmented)
+--------
+Niveau de l'objet: 68
+--------
+17% Davantage de Vie des Monstres
+Les Monstres gagnent une Réduction des Dégâts physiques de +20%
+Les Monstres ne peuvent pas être Étourdis
+-3% à la Résistance au feu des joueurs tous les 25% de Niveau d'alerte
+Les Attaques des Monstres ont 25% de chances d'Empaler au Toucher
+Les Effets bénéfiques expirent 30% plus rapidement sur les Joueurs
+--------
+« On dit que la lampe contiendrait Aziza, le Quatrième Serviteur de l'eau.
+Je doute que ce soit vrai, mais je ne peux laisser l'un de nos artefacts
+tomber entre les mains de Kondor. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+Promesse runique
+Contrat : Bas-fonds
+--------
+Client : Remus Hestor
+Objectif du Casse : Idole en or de Matatl (valeur : élevée)
+Niveau de la zone : 54
+Prérequis : Agilité au niv. 1
+Rareté des objets: +84% (augmented)
+Réduction du Niveau d'alerte : +27% (augmented)
+Temps avant le Verrouillage : +27% (augmented)
+Renforts maximaux en vie: +27% (augmented)
+--------
+Niveau de l'objet: 54
+--------
+24% d'Augmentation du nombre de Monstres Rares
+12% d'Augmentation des Dégâts des Monstres
+Les Monstres Empoisonnent au Toucher
+16% de Réduction de la Vitesse des Compétences
+Les Attaques des Monstres Mutilent au Toucher
+--------
+« On se doit d'admirer les ouvrages qui nous sont parvenus de ceux qui nous ont précédés.
+Les Vaal furent incontestablement les plus grands architectes avant notre avènement,
+et Matatl s'élevait bien au-dessus des meilleurs d'entre eux. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Magique
+Contrat : Bibliothèque interdite de la Dépense
+--------
+Client : Selwyn Eddard
+Objectif du Casse : Miroir de Teklatipitzi (valeur : élevée)
+Niveau de la zone : 75
+Prérequis : Crochetage au niv. 3
+Rareté des objets: +16% (augmented)
+Réduction du Niveau d'alerte : +5% (augmented)
+Temps avant le Verrouillage : +5% (augmented)
+Renforts maximaux en vie: +5% (augmented)
+--------
+Niveau de l'objet: 75
+--------
+25% d'Augmentation des Frais totaux des Casses
+--------
+« Je la lui offrirai et lui dirai :
+"Elle renvoyait autrefois l'image d'une reine,
+et elle recommencera à compter de ce jour."
+Anton peut aller traverser les plaines de Vastiri sur ses bijoux de famille
+s'il pense l'aimer davantage que je l'aime. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Serment animique
+Contrat : Bureau des archives
+--------
+Client : Marcine Clavus
+Objectif du Casse : Assemblage énigmatique D1 (valeur : moyenne)
+Niveau de la zone : 52
+Prérequis : Crochetage au niv. 1
+Rareté des objets: +66% (augmented)
+Réduction du Niveau d'alerte : +21% (augmented)
+Temps avant le Verrouillage : +21% (augmented)
+Renforts maximaux en vie: +21% (augmented)
+--------
+Niveau de l'objet: 52
+--------
+Les Monstres tirent 2 Projectiles supplémentaires
+Les Monstres ont 46% de chances de gagner une Charge de frénésie au Toucher
+Les monstres ont 20% de Réduction des Dégâts supplémentaires
+découlant de Coups critiques qu'ils subissent
+Les joueurs ont 10% de Perte de Zone d'effet
+--------
+« Mes schémas sont on ne peut plus clairs :
+une fois l'Assemblage énigmatique terminé,
+il s'agira d'une arme capable de rivaliser avec les dieux !
+Il le faut… Il ne peut en être autrement… »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Manifeste pestiféré
+Contrat : Tanière de contrebandier
+--------
+Client : Marcine Clavus
+Objectif du Casse : Assemblage énigmatique A4 (valeur : moyenne)
+Niveau de la zone : 74
+Prérequis : Force brute au niv. 2
+Rareté des objets: +70% (augmented)
+Réduction du Niveau d'alerte : +23% (augmented)
+Temps avant le Verrouillage : +23% (augmented)
+Renforts maximaux en vie: +23% (augmented)
+--------
+Niveau de l'objet: 74
+--------
+24% Davantage de Vie des Monstres
+Les Monstres ne peuvent pas être Étourdis
+Les joueurs ont 7% de Perte d'Évasion tous les 25% de Niveau d'alerte
+Les Renforts ont 16% d'Augmentation de Vitesse d'attaque
+Les Renforts ont 15% d'Augmentation de Vitesse d'incantation
+Les Renforts ont 14% d'Augmentation de Vitesse de déplacement
+Les Monstres Rajoutent 23% de leurs Dégâts physiques sous forme de Dégâts de chaos
+Les Monstres infligent Flétrissement au Toucher pendant 2 secondes
+--------
+« J'ai actuellement en ma possession quatre cent quarante-quatre pièces
+de cet appareil aussi ancien que déconcertant.
+Il semble en manquer quelques-unes. Celle-ci est d'une importance cruciale. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Liens de la fin du monde
+Contrat : Bas-fonds
+--------
+Client : Tsvet Matveï
+Objectif du Casse : Boîte de Tripyxis (valeur : moyenne)
+Niveau de la zone : 68
+Prérequis : Ingénierie au niv. 2
+Rareté des objets: +64% (augmented)
+Réduction du Niveau d'alerte : +20% (augmented)
+Temps avant le Verrouillage : +20% (augmented)
+Renforts maximaux en vie: +20% (augmented)
+--------
+Niveau de l'objet: 68
+--------
+16% Davantage de Vie des Monstres
+Les Monstres gagnent une Réduction des Dégâts physiques de +20%
+Les Monstres ne peuvent pas être Étourdis
+Les joueurs ont 8% de Réduction du Gain de Charges de Flacon tous les 25% de Niveau d'alerte
+Les Monstres Rajoutent 25% de leur Vie Maximale sous forme de Bouclier d'énergie
+--------
+« Censée transformer l'eau en Léthé. En d'autres termes, de la concurrence pour moi. Je n'aime pas la concurrence. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+ Manifeste du Kraken
+Contrat : Bunker
+--------
+Client : Marcine Clavus
+Objectif du Casse : Cœur hélicoïdal (valeur : moyenne)
+Niveau de la zone : 68
+Prérequis : Désamorçage de pièges au niv. 2
+Rareté des objets: +62% (augmented)
+Réduction du Niveau d'alerte : +20% (augmented)
+Temps avant le Verrouillage : +20% (augmented)
+Renforts maximaux en vie: +20% (augmented)
+--------
+Niveau de l'objet: 68
+--------
+22% d'Augmentation des Monstres Magiques
+Les Monstres ont +30% de chances de Réprimer les Dégâts des Sorts
+Les joueurs ont 20% de Perte de Récupération de Vie et de Bouclier d'énergie
+Les Joueurs ont 25% de Réduction de l'Effet des Auras (Malédictions exceptées) générées par des Aptitudes
+--------
+« Très peu d'appareils en ce monde peuvent servir de cœur à une machine.
+Celui-ci est un vestige antique du travail des ingénieurs vaal. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Contrats
+Rareté: Rare
+Promesse afflictive
+Contrat : Bunker
+--------
+Client : Remus Hestor
+Objectif du Casse : Idole en or de Matatl (valeur : élevée)
+Niveau de la zone : 63
+Prérequis : Désamorçage de pièges au niv. 1
+Rareté des objets: +66% (augmented)
+Réduction du Niveau d'alerte : +21% (augmented)
+Temps avant le Verrouillage : +21% (augmented)
+Renforts maximaux en vie: +21% (augmented)
+--------
+Niveau de l'objet: 63
+--------
+Les Monstres Empoisonnent au Toucher
+Les Monstres ont 50% de chances de gagner une Charge d'endurance au Toucher
+15% d'Augmentation du nombre de Monstres dans les Salles de récompenses
+15% de Perte d'Effet des Malédictions sur les Monstres
+--------
+« On se doit d'admirer les ouvrages qui nous sont parvenus de ceux qui nous ont précédés.
+Les Vaal furent incontestablement les plus grands architectes avant notre avènement,
+et Matatl s'élevait bien au-dessus des meilleurs d'entre eux. »
+--------
+Donnez ce contrat à Adiyah au Port des Malfaiteurs afin d'entamer un Casse.
+--------
+Commentaire: ~b/o 1 alch

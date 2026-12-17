@@ -1,0 +1,4755 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "七年霉運",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "魔鏡碎片",
+   "frag": "^七年霉"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "三者之誕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "女神的靈縛",
+   "frag": "^三者之"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "三聲道",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 精髓",
+   "frag": "^三聲道"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "上進執迷",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "飛掠之譫妄玉",
+   "frag": "^上進執"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "不休萃取器",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 油瓶",
+   "frag": "^不休萃"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "不守信",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已禁用",
+   "frag": "^不守信"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "不完美的回憶",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "星盤",
+   "frag": "的回憶$"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "不怕不怕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "復仇物品, 已汙染",
+   "frag": "^不怕不"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "不朽決心",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連胸甲, 勢力物品",
+   "frag": "^不朽決"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "不朽聖物",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連帝國之弓, 物品等級: 100",
+   "frag": "^不朽聖"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "不穩定的力量",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "瓦爾寶石, 品質： +20%, 已汙染",
+   "frag": "定的力量$"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "不許你胡說",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無情瓦爾巨斧, 物品等級: 100, 尊師之物",
+   "frag": "^不許你"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "不諧之音",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 破空精髓",
+   "frag": "^不諧之"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "亡靈智慧",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "召喚憤怒狂靈, 品質 +20%",
+   "frag": "^亡靈智"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "代伯之墨",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "學富之筆",
+   "frag": "^代伯之"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "仰慕者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里物品",
+   "frag": "^仰慕者"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "伯仲財庫",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 崇高石",
+   "frag": "^伯仲財"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "似曾相識",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "費爾羅的飾品, 物品等級: 100, 塑者+狩獵者物品",
+   "frag": "^似曾相"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "你這個騙子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "狡徒束腰, 已汙染",
+   "frag": "^你這個"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "來了兄弟",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x 破裂石",
+   "frag": "^來了兄"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "偏見",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "物品, 勢力之物",
+   "frag": "^偏見$"
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "傀儡",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "魅影射擊, 品質 +20%",
+   "frag": "^傀儡$"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "傭兵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "盾, 已汙染",
+   "frag": "^傭兵$"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "傳喚",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "超越物品",
+   "frag": "^傳喚$"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "傳訊者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "神諭物品",
+   "frag": "^傳訊者"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "傻男孩",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^傻男孩"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "元素之儀",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 的魔像寶石, 已汙染",
+   "frag": "素之儀$"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "兄弟之贈",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 神聖石",
+   "frag": "^兄弟之"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "先祖之物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "珠寶, 先祖",
+   "frag": "祖之物$"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "光與諦",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "水晶權杖",
+   "frag": "^光與諦"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "兔腳",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^兔腳$"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "典獄長",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "項鍊, 已汙染",
+   "frag": "^典獄長$"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "冒險之靈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "維多里奧之絕響",
+   "frag": "^冒險之"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "冒險犯難",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "追憶之物",
+   "frag": "^冒險犯"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "最後一博",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "降伏",
+   "frag": "後一博$"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "最後一票",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "實驗性珠寶, 物品等級: 86",
+   "frag": "後一票$"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "最後希望",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^最後希"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "最後晚宴",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "比諾的廚刀",
+   "frag": "^最後晚"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "最終一笑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "贗品．龍牙翱翔, 已汙染",
+   "frag": "^最終一"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "冬擁",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "恐懼之環, 三個固定詞綴, 追憶之",
+   "frag": "^冬擁$"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "冰冷愛戀",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "神感, 兩個固定詞綴, 已汙染",
+   "frag": "^冰冷愛"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "凋零玫瑰",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 光環寶石, 已汙染",
+   "frag": "^凋零玫"
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "凜冽之風",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 瓦爾．霜暴, 品質: +20%, 已汙染",
+   "frag": "^凜冽之"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "凝視前方",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "贗品",
+   "frag": "^凝視前"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "凝視者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "邪眼之冠",
+   "frag": "^凝視者"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "初始者的祝福",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獸獵寓言之物",
+   "frag": "者的祝福$"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "初始者的驕傲",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "費爾羅羽衣",
+   "frag": "者的驕傲$"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "刺客恩惠",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "匕首",
+   "frag": "^刺客恩"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "刺客的餽贈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "戒律之影, 兩個固定詞綴, 已汙染",
+   "frag": "的餽贈$"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "刺蝟",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連短弓, 物品等級: 50",
+   "frag": "^刺蝟$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "創痕之原",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "覆滅之兆",
+   "frag": "^創痕之"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "劍王之禮",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "德瑞索的戰禮",
+   "frag": "^劍王之"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "力量之道",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "密文單手武器, 物品等級： 100",
+   "frag": "量之道$"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "勘查員",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級： 14",
+   "frag": "^勘查員"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "勾鎖",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 變異寶石, 品質： +23%, 已汙染",
+   "frag": "^勾鎖$"
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "千變萬化",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 撤銷石",
+   "frag": "^千變萬"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "協約",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "誓約",
+   "frag": "^協約$"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "博學",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "均衡之符",
+   "frag": "^博學$"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "卡麥歷亞之割",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^卡麥歷"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "危機",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "賭神芬多",
+   "frag": "^危機$"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "友誼小船",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "奧爾的崛起",
+   "frag": "^友誼小"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "反被算計",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "隱匿崇高石",
+   "frag": "^反被算"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "召喚師",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "召喚物寶石, 品質： + 20%",
+   "frag": "^召喚師"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "吉祥之志",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "實驗性物品, 物品等級: 100, 雙勢力物品",
+   "frag": "^吉祥之"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "吟遊鏽才",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "4x 玷污的神話石",
+   "frag": "^吟遊鏽"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "呼喚初始者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "魔符",
+   "frag": "^呼喚初"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "命運之晶",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "生機的 珠寶",
+   "frag": "運之晶$"
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "命運大會",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "聯盟特殊物品, 雙勢力物品, 物品等級: 97, 兩個固定詞綴, 已汙染",
+   "frag": "運大會$"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "咒縛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "初始經文, 物品等級： 83",
+   "frag": "^咒縛$"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "咒語",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "冰點低語",
+   "frag": "^咒語$"
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "善",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x 後悔石",
+   "frag": "^善$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "單相思",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "19x 魔鏡碎片",
+   "frag": "^單相思"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "噬世士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "核星",
+   "frag": "^噬世士"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "囤積",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "飾品",
+   "frag": "^囤積$"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "地底叢林",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 宏偉異能靈液",
+   "frag": "^地底叢"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "地牢大師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "腰帶, 雙勢力之物",
+   "frag": "^地牢大"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "垂死之光",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "寶鑽戒指, 物品等級: 100, 塑者+尊師之物",
+   "frag": "死之光$"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "垂釣",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "釣魚竿, 物品等級: 99",
+   "frag": "^垂釣$"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "執行者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "釦釘手套 征服之 (撲殺), 物品等級: 86, 總督軍物品",
+   "frag": "^執行者"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "塔峰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "長杖",
+   "frag": "^塔峰$"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "塵封記憶",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "物品, 物品等級: 100, 已破裂",
+   "frag": "^塵封記"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "夕陽紅顏",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的映照",
+   "frag": "^夕陽紅"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "外科醫師",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "外科醫生的 藥劑",
+   "frag": "科醫師$"
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "多里亞尼的頓悟",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 變異寶石, 品質： +20%, 已汙染",
+   "frag": "尼的頓悟$"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "夢之國度",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "沉淪之間",
+   "frag": "^夢之國"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "夢想家",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "夏烏拉物品",
+   "frag": "^夢想家"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "大地吞食者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "堅岩藥劑",
+   "frag": "^大地吞"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "大奇術師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "薛朗的啟示之環, 已汙染",
+   "frag": "^大奇術"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "大師級",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "不可用",
+   "frag": "^大師級"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "大平台",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "時空之門, 品質: +1-20%",
+   "frag": "^大平台"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "大藝術家",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "薛朗物品",
+   "frag": "^大藝術"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "大軍閥",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連 花冠重錘, 物品等級： 83",
+   "frag": "^大軍閥"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "天堂執法官",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連星芒戰鎧",
+   "frag": "^天堂執"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "天啟",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "巨狼之眼, 物品等級: 82, 已汙染",
+   "frag": "^天啟$"
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "天文巫師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{永恆屍布, 兩個固定詞綴, 已汙染}",
+   "frag": "^天文巫"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "天選之人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "君主之膚, 已汙染",
+   "frag": "^天選之"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "失落帝國",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級： 15",
+   "frag": "^失落帝"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "失落的繁華",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "意義之光, 已汙染",
+   "frag": "^失落的"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "失落遺骨",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "聯盟特殊物品",
+   "frag": "^失落遺"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "奇蹟",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "覺醒卓越寶石",
+   "frag": "^奇蹟$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "奉獻",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "薛朗的護身長袍",
+   "frag": "^奉獻$"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "奉獻的代價",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔血, 品質: +20%, 兩個固定詞綴, 已汙染",
+   "frag": "^奉獻的代"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "套娃",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "物品, 殘存的, 物品等級： 86",
+   "frag": "^套娃$"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "奧薇莉亞的恩典",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "森林之后",
+   "frag": "^奧薇莉"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "女巫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "奇亞拉的決心",
+   "frag": "^女巫$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "女武神",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "復仇物品",
+   "frag": "^女武神"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "女王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的捷思",
+   "frag": "^女王$"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "她的面具",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^她的面"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "好運連連",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20 X 鏈結石",
+   "frag": "^好運連"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "孤軍奮戰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "拒絕命運",
+   "frag": "^孤軍奮"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "學者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "知識卷軸 X 40",
+   "frag": "^學者$"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "學術界",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "求知的熱情",
+   "frag": "^學術界"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "孿生",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "慶祝之雙子戰爪, 物品等級：83",
+   "frag": "^孿生$"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "守望特工",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "第四誓願",
+   "frag": "^守望特"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "守護的代價",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{尊師守護者佔據的地圖, 詞綴: 8, 已汙染}",
+   "frag": "^守護的代"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "守護者的挑戰",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "塑界者守護者地圖",
+   "frag": "者的挑戰$"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "守護者的腐敗",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:26>{尊師的喚骨頭盔 (集中效應), 物品等級: 89, 尊師之物}",
+   "frag": "的腐敗$"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "安賽娜絲贈禮",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "安賽娜絲的安撫之語, 兩個固定詞綴, 已汙染",
+   "frag": "絲贈禮$"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "完人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "英靈寶環, 已汙染",
+   "frag": "^完人$"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "完石",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "珠寶, 先祖的, 1-2 固定詞綴, 已汙染",
+   "frag": "^完石$"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "完美無瑕",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "飾品, 物品等級: 100, 塑者之物",
+   "frag": "^完美無"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "完美異能",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "物品, 物品等級: 100, 完美異能固定詞綴",
+   "frag": "美異能$"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "家園",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "卓越輔助寶石, 品質: +1-20%",
+   "frag": "^家園$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "寄生旅人",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已禁用",
+   "frag": "^寄生旅"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "寧靜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔暴之痕",
+   "frag": "^寧靜$"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "審判之聲",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "禁忌軍帽",
+   "frag": "判之聲$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "寶石匠的允諾",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "寶石, 品質： + 20%",
+   "frag": "的允諾$"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "寶石匠的憐憫",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "賦予、增幅、或啟蒙",
+   "frag": "的憐憫$"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "寶石皇后的贈禮",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 20 輔助寶石",
+   "frag": "^寶石皇"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "寶箱",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "崇高石",
+   "frag": "^寶箱$"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "將軍",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "76x 幻像斷片",
+   "frag": "^將軍$"
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "專家級",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "腐臭迴廊",
+   "frag": "^專家級"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "對峙",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "素布腰帶",
+   "frag": "^對峙$"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "小丑",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{「無情的」單手武器, 物品等級： 100}",
+   "frag": "^小丑$"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "屹立不敗之人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的刑刃",
+   "frag": "敗之人$"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "岩漿蟹",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 瓦爾．熔岩護盾, 已汙染",
+   "frag": "^岩漿蟹"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "工匠大師",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 品質通貨",
+   "frag": "^工匠大"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "巨獸",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獸腹",
+   "frag": "^巨獸$"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "巨著",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已禁用",
+   "frag": "^巨著$"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "巨變",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 法術寶石, 已汙染",
+   "frag": "^巨變$"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "巨龍",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "閃耀精華",
+   "frag": "^巨龍$"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "巫妖",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "冥約, 已汙染",
+   "frag": "^巫妖$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "市長",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "意義之光",
+   "frag": "^市長$"
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "希望",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "三相戒指, 已汙染",
+   "frag": "^希望$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "希望微光",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "金光戒指",
+   "frag": "^希望微"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "帝運",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 X 通貨物品",
+   "frag": "^帝運$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "平壤",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "海妖魅曲",
+   "frag": "^平壤$"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "平靜時刻",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "永恆珠寶",
+   "frag": "^平靜時"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "幸運壁壘",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "史瓦林",
+   "frag": "^幸運壁"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "幸運牌組",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 豐裕牌組",
+   "frag": "^幸運牌"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "幸運的人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x 神聖石",
+   "frag": "運的人$"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "龐然大物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "釋界物品, 兩個固定詞綴, 已汙染",
+   "frag": "^龐然大",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "弓匠的夢想",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連先驅者之弓, 物品等級： 91",
+   "frag": "的夢想$"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "後裔",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑞斯拉薩之纏",
+   "frag": "^後裔$"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "復仇者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "沉默之雷, 已汙染",
+   "frag": "復仇者$"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "德瑞競之狂",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "德瑞物品",
+   "frag": "^德瑞競"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "心之倒影",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "卡蘭德之觸",
+   "frag": "^心之倒"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "心心向榮",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "物品, 物品等級: 100, 尊師之物",
+   "frag": "^心心向"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "心靈之眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "星空之影",
+   "frag": "^心靈之眼",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "忍耐",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "生機的 赤紅珠寶",
+   "frag": "^忍耐$"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "忍辱",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "和平主義, 已汙染",
+   "frag": "^忍辱$"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "忠誠",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 鏈結石",
+   "frag": "^忠誠$"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "忠誠代價",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "忠誠之膚, <size:26>{物品等級: 25, 兩個固定詞綴, 已汙染}",
+   "frag": "^忠誠代"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "怒雷之空",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "暴雨之弦",
+   "frag": "^怒雷之"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "怨忿",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 X 混沌石",
+   "frag": "^怨忿$"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "怪異腐敗",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "終極尊師碎片",
+   "frag": "^怪異腐"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "恐懼之眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔血, <brequelmutated> {穢生}",
+   "frag": "^恐懼之眼",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "情人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "飾品, 物品等級： 79",
+   "frag": "^情人$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "惡夢",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "離異夢寐, 已汙染",
+   "frag": "^惡夢$"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "惡魔",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獵首, 兩個固定詞綴, 已汙染",
+   "frag": "^惡魔$"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "想要",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "無盡飢餓",
+   "frag": "^想要$"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "愚人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 機會石",
+   "frag": "^愚人$"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "愛我請舉手",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "費德利塔斯之鋒, 兩個固定詞綴, 已汙染",
+   "frag": "^愛我請"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "愛旅行",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "歷練紋身",
+   "frag": "^愛旅行"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "慶典之王",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "慶祝之權杖, 塑者之物",
+   "frag": "^慶典之"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "懺悔者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "潛能之戒",
+   "frag": "^懺悔者"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "我懷念的",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "先引之征, 已汙染",
+   "frag": "^我懷念"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "戰火鍛造",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "斧",
+   "frag": "^戰火鍛"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "手套",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "手套",
+   "frag": "^手套$"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "打破休戰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "寒鋼之刃",
+   "frag": "^打破休"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "披夢",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連星芒戰鎧, 物品等級: 100, 勢力之物",
+   "frag": "^披夢$"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "持盾者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "大地主",
+   "frag": "^持盾者"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "捕夢網",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "物品, 高尚之物, 勢力之物",
+   "frag": "^捕夢網"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "捷徑",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "獵豹之水銀藥劑, 物品等級: 100",
+   "frag": "^捷徑$"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "探尋者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 無效石",
+   "frag": "^探尋者"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "探險家",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 已汙染",
+   "frag": "探險家$"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "支線任務",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "化身迴響",
+   "frag": "^支線任"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "收割者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "收割者",
+   "frag": "^收割者",
+   "also": [
+    "貪婪"
+   ],
+   "shared": true
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "昂貴古玩",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "物品, 雙勢力物品",
+   "frag": "^昂貴古"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "昇華的賭注",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "無效石",
+   "frag": "的賭注$"
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "明珠投豕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "生育",
+   "frag": "^明珠投"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "明鏡",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "卡蘭德的魔鏡",
+   "frag": "^明鏡$",
+   "also": [
+    "永恆不朽"
+   ]
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "星際保護",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "盾牌, 塑者之物",
+   "frag": "際保護$"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "是誰",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "獨裁者的武器, 物品等級: 83, 已破裂",
+   "frag": "^是誰$"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "晦暗不明",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 異能混沌石",
+   "frag": "^晦暗不"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "晦澀",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^晦澀$"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "普羅米修斯的裝甲庫",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "單手武器, 物品等級: 100, 雙勢力物品",
+   "frag": "^普羅米"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "智慧啟蒙",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 3 啟蒙",
+   "frag": "^智慧啟"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "暗黑之王",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "巴曼斯之 戒指, 物品等級： 83",
+   "frag": "^暗黑之"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "暗黑孤單中",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "掘獄之物",
+   "frag": "^暗黑孤"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "暗黑的誘惑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "抹滅",
+   "frag": "^暗黑的"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "暮光之月",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "暮色神廟",
+   "frag": "^暮光之"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "暴君",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無情的 武器, 物品等級： 100",
+   "frag": "^暴君$"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "月影女祭司",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "破碎傳承者",
+   "frag": "^月影女"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "月神後嗣",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "滅日",
+   "frag": "^月神後"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "有毒信仰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "艾爾卡莉之牙, 已汙染",
+   "frag": "^有毒信"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "未連鎖",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "毀面者, 兩個固定詞綴, 已汙染",
+   "frag": "^未連鎖"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "束縛之鍊",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連護具",
+   "frag": "^束縛之"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "棄財求生",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 X 崇高石",
+   "frag": "^棄財求"
+  },
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "極度癲狂",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, <size:26>{地圖階級: 13, 譫妄: 100%, 詞綴: 8, 已汙染}",
+   "frag": "^極度癲"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "極致不凡",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連護甲, 物品等級： 100",
+   "frag": "^極致不"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "正氣",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "裂顱",
+   "frag": "^正氣$"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "正義之福",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "女神祭品",
+   "frag": "義之福$"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "正義野心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "追憶地圖",
+   "frag": "義野心$"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "武士之眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "看守之眼",
+   "frag": "^武士之"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "歷史",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2 個悉妮蔻拉的髮絲",
+   "frag": "^歷史$"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "死亡",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "凋零魔爪",
+   "frag": "^死亡$"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "殘墟",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "瓦爾密殿地圖, 已汙染",
+   "frag": "^殘墟$"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "殞落的命運",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "身體護甲, 物品等級: 100",
+   "frag": "^殞落的"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "母親的禮物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "豐富心靈, 已汙染",
+   "frag": "的禮物$"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "毒浪洶湧",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "箭毒蛙, 兩個固定詞綴, 已汙染",
+   "frag": "^毒浪洶"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "比死更慘的命運",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "深沉記憶, 已汙染",
+   "frag": "^比死更"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "永恆",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "開創者化身物品",
+   "frag": "^永恆$"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "永恆不朽",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "明鏡",
+   "frag": "恆不朽$"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "永恆之繫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "贗品．深沉記憶",
+   "frag": "恆之繫$"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "永恆戰爭",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "永恆珠寶, 兩個固定詞綴, 已汙染",
+   "frag": "恆戰爭$"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "求生專家",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 點金石",
+   "frag": "^求生專"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "汙穢之力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "滅世",
+   "frag": "穢之力$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "沉眠之獸",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "悉妮蔻拉的髮絲",
+   "frag": "^沉眠之"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "沉默與寒霜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "群魔殿",
+   "frag": "^沉默與"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "流亡兄弟會",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "一無所有, 已汙染",
+   "frag": "^流亡兄"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "海妖",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "冰點低語, 已汙染",
+   "frag": "^海妖$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "海洋學者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "賊窩",
+   "frag": "^海洋學"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "消逝之怒",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 19 技能寶石, 替代品質: +19%",
+   "frag": "^消逝之"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "淨白",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "戒指, 物品等級: 100",
+   "frag": "^淨白$"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "深埋祕寶",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^深埋祕"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "混亂代價",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔暴之痕, 已汙染",
+   "frag": "^混亂代"
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "混沌之雨",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "混沌石",
+   "frag": "沌之雨$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "清道夫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "致命之體",
+   "frag": "^清道夫"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "渴望學識",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "貪食腰",
+   "frag": "^渴望學"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "渾沌性情",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 X 混沌石",
+   "frag": "^渾沌性"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "湖泊",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "映像迷霧",
+   "frag": "^湖泊$"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "滅世之咒",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "碎魂者",
+   "frag": "世之咒$"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "漆黑夢魘",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "喚骨頭盔, 尊師之物",
+   "frag": "黑夢魘$"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "災變",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "瓦爾寶珠",
+   "frag": "^災變$"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "烈日",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "烈炎之翼",
+   "frag": "^烈日$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "無垠恐懼之密",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 魔像變異寶石, 品質： +23%, 已汙染",
+   "frag": "^無垠恐"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "無底深淵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "光明獵盜者",
+   "frag": "^無底深"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "無情的珊芎",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "梅吉諾德的力量泉源, 已汙染",
+   "frag": "的珊芎$"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "無情軍械",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{無情的 雙手武器, 物品等級： 100}",
+   "frag": "^無情軍"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "無痕",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "30x 重鑄石",
+   "frag": "^無痕$"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "無盡之境",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖",
+   "frag": "盡之境$"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "無盡之淵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "破浪者",
+   "frag": "盡之淵$"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "無盡的夜晚",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "馬洛尼的機關",
+   "frag": "的夜晚$"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "無盡黯黑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "核虛",
+   "frag": "^無盡黯"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "無罪救贖",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瓶中信仰",
+   "frag": "^無罪救"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "熊熊大火",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "亂矢之弦",
+   "frag": "^熊熊大"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "熊男",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^熊男$"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "熊腰雌背",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "豐饒的熊首皮盔, 總督軍物品",
+   "frag": "^熊腰雌"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "熱心民眾",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "維多里奧之絕響, 兩個固定詞綴, 已汙染",
+   "frag": "^熱心民"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "熾炎爆發",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "烈風暴, 品質： +20%, 已汙染",
+   "frag": "^熾炎爆"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "燃燒之血",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "索伏之血, 已汙染",
+   "frag": "^燃燒之"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "父愛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "崇高願景",
+   "frag": "^父愛$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "牧羊人的草鞋",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鞋子, 物品等級: 100, 兩個固定詞綴, 已汙染",
+   "frag": "^牧羊人"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "犧牲",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6 連祭禮束衣, 物品等級: 100",
+   "frag": "^犧牲$"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "狂妄",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "戒指",
+   "frag": "^狂妄$"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "狡狐",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 20 技能寶石",
+   "frag": "^狡狐$"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "狼之聖物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的秘寶庫",
+   "frag": "^狼之聖"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "狼咬",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑞佛之羽",
+   "frag": "^狼咬$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "狼獾",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "爪, 已汙染",
+   "frag": "^狼獾$"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "狼的影子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "海昂的狂怒",
+   "frag": "^狼的影"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "獵人的獎賞",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "元素之章",
+   "frag": "^獵人的獎"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "獵者之願",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "弓",
+   "frag": "者之願$"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "王座",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "岡姆的穩重之靴, 已汙染",
+   "frag": "^王座$"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "王者之刃",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{「嗜血的」永恆之劍, 物品等級： 66}",
+   "frag": "^王者之刃",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "王者之心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "岡姆的壯志",
+   "frag": "者之心$"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "珠寶",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "星團珠寶, 物品等級: 84",
+   "frag": "^珠寶$",
+   "also": [
+    "裝飾之力",
+    "龍眼",
+    "先祖之物",
+    "鐵骨心腸",
+    "完石"
+   ]
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "珠寶匠",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "寶石匠的稜鏡",
+   "frag": "^珠寶匠"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "珠寶商的施捨",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "五連胸甲, 勢力物品",
+   "frag": "^珠寶商"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "璀璨之石",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "蛋白石戒指, 物品等級: 100, 塑者之物",
+   "frag": "^璀璨之"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "瓦爾之傲",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "傳奇, 兩個固定詞綴, 已汙染",
+   "frag": "爾之傲$"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "瓦爾之運",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瓦爾護手, 已汙染",
+   "frag": "爾之運$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "瓦爾寶藏",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瓦爾珠寶, 兩個固定詞綴, 已汙染",
+   "frag": "爾寶藏$"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "生命之樹",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 神聖石",
+   "frag": "^生命之"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "畫筆、顏料和調色盤",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "藝者",
+   "frag": "^畫筆、"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "病患",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "護理師",
+   "frag": "^病患$"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "瘋狂恐喙",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "惡意的 雙子戰爪, 物品等級： 83",
+   "frag": "^瘋狂恐"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "瘋癲之王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "最後通牒祝福",
+   "frag": "癲之王$"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "瘋貓",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔血, 物品等級: 84, 已汙染",
+   "frag": "^瘋貓$"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "瘋醫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獵首",
+   "frag": "^瘋醫$",
+   "also": [
+    "護理師"
+   ]
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "癡呆症",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 譫妄玉",
+   "frag": "^癡呆症"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "發明家",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 X 瓦爾寶珠",
+   "frag": "^發明家"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "白化",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "卡斯普里的怨恨",
+   "frag": "^白化$"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "白騎士",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連星芒戰鎧, 物品等級: 100, 聖戰軍王物品",
+   "frag": "^白騎士"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "盛宴",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "羅米拉的潛力之環, 已汙染",
+   "frag": "^盛宴$"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "盲途",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "戒指, 已汙染",
+   "frag": "^盲途$"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "碎裂大帝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "福爾的忠誠之符, 已汙染",
+   "frag": "^碎裂大"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "碧藍之怒",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "懲戒的地圖, 地圖階級: 16",
+   "frag": "^碧藍之"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "社會的懊悔",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 改造石",
+   "frag": "^社會的"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "神判",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^神判$"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "神山",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "強力之珠寶",
+   "frag": "^神山$"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "神秘之火的起源",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "尼米斯",
+   "frag": "的起源$"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "神聖之美",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 神聖石",
+   "frag": "聖之美$"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "神聖碎片",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "眾神聖器",
+   "frag": "聖碎片$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "禁忌之力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "野火, 已汙染",
+   "frag": "忌之力$"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "禁忌之果",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "終極巔峰碎片",
+   "frag": "忌之果$"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "移花接木",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "「六翼天使的」護甲",
+   "frag": "^移花接"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "穆什的祝福",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 變異寶石, 已汙染",
+   "frag": "^穆什的"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "空想家",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獅眼的視線",
+   "frag": "^空想家"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "空虛",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已禁用",
+   "frag": "^空虛$"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "空靈",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連 瓦爾法衣",
+   "frag": "^空靈$"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "窒息內疚",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "扼殺之息",
+   "frag": "^窒息內"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "竊命者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "澤佛伊之心",
+   "frag": "^竊命者"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "童子軍",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 崇高石",
+   "frag": "^童子軍"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "競技場冠軍",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級: 12",
+   "frag": "場冠軍$"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "符文之運",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 個商人刷新通貨",
+   "frag": "^符文之"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "策略家",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "求知的熱情, 已汙染",
+   "frag": "^策略家"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "純潔帝王",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連的聖語鎖甲, 物品等級: 60",
+   "frag": "^純潔帝"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "紳士之風",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "劍, 已汙染",
+   "frag": "^紳士之"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "終點站",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "看守之眼, 兩個固定詞綴, 已汙染",
+   "frag": "^終點站"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "結婚禮物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "艾爾卡莉之牙",
+   "frag": "^結婚禮"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "絕境誘惑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "銀河星雲",
+   "frag": "^絕境誘"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "絕望遠征",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "元素的庇護",
+   "frag": "^絕望遠征",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "縛焰之契",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級21 連結：烈焰, 品質: +20%",
+   "frag": "^縛焰之"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "群聚之首",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "極地之嗥",
+   "frag": "^群聚之"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "老人與海",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "魚竿, 兩個固定詞綴, 已汙染",
+   "frag": "^老人與"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "老千",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^老千$"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "聖徒之財",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x 崇高石",
+   "frag": "^聖徒之"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "聯姻",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 X 寶石匠的稜鏡",
+   "frag": "^聯姻$"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "聽天由命",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級: 16, 未鑑定已汙染",
+   "frag": "^聽天由"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "背叛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "馬雷葛蘿的血染手套",
+   "frag": "^背叛$"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "背叛者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "法杖, 已汙染",
+   "frag": "^背叛者"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "能量之劍",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "影殞",
+   "frag": "量之劍$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "腐爛於血",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑞佛之羽, 兩個固定詞綴, 已汙染",
+   "frag": "^腐爛於"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "膽識",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "多里亞尼之拳, 已汙染",
+   "frag": "^膽識$"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "自我約束",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "聖物祭壇, 物品等級: 83",
+   "frag": "^自我約"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "致命喜悅",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "奔流之開拓, 兩個固定詞綴, 已汙染",
+   "frag": "^致命喜"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "致死記號",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 陷阱寶石, 品質: +23%, 已汙染",
+   "frag": "^致死記"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "與神同行",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "艾爾雷恩的飾品, 物品等級: 85",
+   "frag": "^與神同"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "興盛",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "普蘭德斯的 金光戒指",
+   "frag": "^興盛$"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "艾斯尤倫的報酬",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "三相珠寶, 已汙染",
+   "frag": "^艾斯尤"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "芙蘿拉的贈禮",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "五連長杖, 物品等級： 66",
+   "frag": "^芙蘿拉"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "苦澀綻放",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 混沌寶石, 品質: +23%, 已汙染",
+   "frag": "^苦澀綻"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "英勇射擊",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "17x 幻色石",
+   "frag": "^英勇射"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "茂爾．佈雷德",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "巨狼之眼",
+   "frag": "^茂爾．"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "荊棘中的狐狸",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "刺棘寶甲, 兩個固定詞綴, 已汙染",
+   "frag": "^荊棘中"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "莉莎之息",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑪瑙護身符, 已汙染",
+   "frag": "^莉莎之"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "莫測之海",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "黑鯊",
+   "frag": "^莫測之"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "菩提的智慧",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "無盡之衣, 兩個固定詞綴, 已汙染",
+   "frag": "^菩提的"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "菩提誓約",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^菩提誓"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "蔑視",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "譫妄玉",
+   "frag": "^蔑視$"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "薇妮雅的信物",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "後悔石 X 10",
+   "frag": "^薇妮雅"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "藍海",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "13x 改造石",
+   "frag": "^藍海$"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "藝者",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 4 增幅, 已汙染",
+   "frag": "^藝者$",
+   "also": [
+    "畫筆、顏料和調色盤"
+   ]
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "藥劑師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔血",
+   "frag": "^藥劑師"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "蘭塔朵迷惘之愛",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "雙玉戒指",
+   "frag": "^蘭塔朵"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "彪狼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑞佛物品",
+   "frag": "^彪狼$"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "虛榮",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "無盡之衣, 已汙染",
+   "frag": "^虛榮$"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "虛空",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^虛空$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "虛空元素",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "強盛的蛋白石戒指, 物品等級: 100, 尊師之物",
+   "frag": "^虛空元"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "蛛網",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "工藝打造武器",
+   "frag": "^蛛網$"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "蜂巢知識",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "詭計魔手, 兩個固定詞綴, 已汙染",
+   "frag": "^蜂巢知"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "血滴子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "血肉結合",
+   "frag": "^血滴子"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "血肉之軀",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "護甲",
+   "frag": "肉之軀$"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "被遺忘的寶藏",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "皮革腰帶, 雙勢力物品",
+   "frag": "忘的寶藏$"
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "裂痕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "裂痕物品",
+   "frag": "^裂痕$"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "裝飾之力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "珠寶",
+   "frag": "^裝飾之"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "製圖師",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "製圖師$"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "製圖師之喜悅",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級: 5",
+   "frag": "之喜悅$"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "製箭者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "穿心, 已汙染",
+   "frag": "^製箭者"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "褻瀆的美德",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級4卓越輔助寶石, 品質: +23%, 已汙染",
+   "frag": "的美德$"
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "覺醒",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "飾品, 物品等級: 86, 雙勢力物品",
+   "frag": "^覺醒$"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "記者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "頭盔, 雙倍隱匿的道具",
+   "frag": "^記者$"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "詐欺師",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "詐欺師$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "詛咒之王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑞佛詛咒",
+   "frag": "咒之王$"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "詩人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "墮落之血, 已汙染",
+   "frag": "^詩人$"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "誓言",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "冥使之體",
+   "frag": "^誓言$"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "誘惑之寶",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 崇高石",
+   "frag": "惑之寶$"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "誘惑之雨",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級：6",
+   "frag": "^誘惑之雨"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "誘餌之期待",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "釣魚道具",
+   "frag": "^誘餌之"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "談判",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^談判$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "謎",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^謎$"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "謙卑請求",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "妄想症, 已汙染",
+   "frag": "^謙卑請"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "謙遜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "無盡之衣",
+   "frag": "^謙遜$"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "識骨尋蹤",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 21 瓦爾．召喚骷髏, 已汙染",
+   "frag": "^識骨尋"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "護理師",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "瘋醫",
+   "frag": "^護理師",
+   "also": [
+    "病患"
+   ]
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "變動感知",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "幻像異界",
+   "frag": "^變動感"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "變形",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "玷污的神話石",
+   "frag": "^變形$"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "貓咪議會",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "費爾羅之物",
+   "frag": "^貓咪議"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "貪婪",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "收割者, 已汙染",
+   "frag": "^貪婪$"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "貪婪無盡",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^貪婪無"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "買賣",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^買賣$"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "賞金獵手",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的秘寶庫, 已汙染",
+   "frag": "^賞金獵"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "賭徒",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "命運卡",
+   "frag": "^賭徒$"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "賴以為生",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^賴以為"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "蹂躪之王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "阿茲里的刑刃, 已汙染",
+   "frag": "躪之王$"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "輕鬆漫步",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級: 15, 詞綴: 8, 已汙染",
+   "frag": "^輕鬆漫"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "輝煌寶藏",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "嗓音, 已汙染",
+   "frag": "^輝煌寶"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "追擊之翼",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1500 個靈現結晶生靈之力",
+   "frag": "^追擊之"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "逃脫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "贗品．凝息",
+   "frag": "^逃脫$"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "逃脫大師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "盟誓之跡",
+   "frag": "^逃脫大"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "進步發明",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "頭盔, 雙勢力之物, 物品等級: 100",
+   "frag": "^進步發"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "達拉之訓",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "輔助寶石, 品質: +23%, 已汙染",
+   "frag": "^達拉之"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "遠征",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "地圖, 地圖階級： 15, 已汙染",
+   "frag": "^遠征$"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "適者生存",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 改造石",
+   "frag": "^適者生"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "遺棄",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "不朽繫命",
+   "frag": "^遺棄$"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "邊緣之冠",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "喚骨頭盔, 物品等級: 100, 尊師之物",
+   "frag": "^邊緣之"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "酒醉貴族",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "寶視精華",
+   "frag": "^酒醉貴"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "重生",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "查蘭之劍",
+   "frag": "^重生$"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "重生與復興",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "簡純護身符, 物品等級： 86",
+   "frag": "^重生與"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "銲匠之桌",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 化石",
+   "frag": "^銲匠之"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "鋼之山谷",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^鋼之山"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "錢與權",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 4 啟蒙, 已汙染",
+   "frag": "^錢與權"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "鐵匠的贈禮",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "三相戒指",
+   "frag": "^鐵匠的贈"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "鐵骨心腸",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "珠寶, 固定詞綴:, 腐化之血不能影響你, 已汙染",
+   "frag": "^鐵骨心"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "長期詐騙",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "尊師殺手的崇高石",
+   "frag": "^長期詐"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "阿基爾的預言",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "權貴圓盾, 兩個固定詞綴, 已汙染",
+   "frag": "^阿基爾"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "阿茲里的武庫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "武器, 已汙染",
+   "frag": "的武庫$"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "降落",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "已停用",
+   "frag": "^降落$"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "陰陽眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "雙玉戒指",
+   "frag": "^陰陽眼"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "隨風飄記",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "安賽娜絲的迅敏之冠",
+   "frag": "^隨風飄"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "隱士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "生機之記",
+   "frag": "^隱士$"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "雄偉動機",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "救世主, 兩個固定詞綴, 已汙染",
+   "frag": "^雄偉動"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "雄獅",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獅眼 物品",
+   "frag": "^雄獅$"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "雙重性",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "胸甲, 物品等級: 100, 雙勢力物品",
+   "frag": "^雙重性"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "雷劈",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "電極的 飾品, 物品等級: 76",
+   "frag": "^雷劈$"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "雷火",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "貝雷克的火與雷之樂",
+   "frag": "^雷火$"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "雷針",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "多里亞尼之拳",
+   "frag": "^雷針$"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "靈魂",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "開膛斧",
+   "frag": "^靈魂$"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "靈魂和諧",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "9x 尖嘯精髓",
+   "frag": "魂和諧$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "靈魂安息",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "不可用",
+   "frag": "魂安息$"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "非黑即白",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "瓦爾多的謎盒",
+   "frag": "^非黑即"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "預知代價",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "瓦爾密殿, 譫妄: 100%, 已汙染",
+   "frag": "^預知代"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "頑強的戰鬥法",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無情的狂風法杖, 物品等級: 100",
+   "frag": "戰鬥法$"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "風",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "裂風",
+   "frag": "^風$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "風暴呼喚者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "雷霆聖杖",
+   "frag": "暴呼喚者$"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "風暴將至",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "雷語",
+   "frag": "^風暴將"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "風滾草",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{寶鑽戒指救贖者之, 物品等級: 100, 救贖者物品}",
+   "frag": "^風滾草"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "飛來橫財",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "能力轉化珠寶, 已汙染",
+   "frag": "^飛來橫"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "食腐掠鴉",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "附有生命詞綴的護具",
+   "frag": "^食腐掠"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "飢渴之佔",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 X 富豪石",
+   "frag": "^飢渴之"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "飢餓",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "恨意",
+   "frag": "^飢餓$"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "驕縱皇子",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "獨裁者預言法杖, 物品等級： 100",
+   "frag": "^驕縱皇"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "驕者必敗",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "岡姆的壯志, 已汙染",
+   "frag": "^驕者必"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "驚喜盒",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "物品",
+   "frag": "^驚喜盒"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "骨頭燒到灰燼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "里特拿馬乎, 兩個固定詞綴, 已汙染",
+   "frag": "^骨頭燒"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "骯髒",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "腰帶",
+   "frag": "^骯髒$"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "骷髏頭",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 1 召喚骷髏, 品質: +23%, 已汙染",
+   "frag": "^骷髏頭"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "髒話",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "頑皮裂齒獸",
+   "frag": "^髒話$"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "鬥士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "夢魘戰盔",
+   "frag": "^鬥士$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "魅魔",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "死神之手",
+   "frag": "^魅魔$"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "魔法師的右手",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "雕紋的箴言法杖, 物品等級: 100",
+   "frag": "的右手$"
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "魔符",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "攻不可破的 項鍊",
+   "frag": "^魔符$",
+   "also": [
+    "呼喚初始者"
+   ]
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "魔鬼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "獵首, 已汙染",
+   "frag": "^魔鬼$"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "魚販",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "白化的羽毛",
+   "frag": "^魚販$"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "魯莽的野心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "歐門悠根",
+   "frag": "^魯莽的野"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "鴻溝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "希望之絃, 兩個固定詞綴, 已汙染",
+   "frag": "^鴻溝$"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "黃金年代",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "迸出的月蝕長杖, 物品等級: 100",
+   "frag": "^黃金年"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "黑影纏繞",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鍊魔之物",
+   "frag": "^黑影纏"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "黑暗三面",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "混沌石 X 3",
+   "frag": "^黑暗三"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "黑暗中的苦難",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "晦暗的屍布",
+   "frag": "^黑暗中"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "黑暗來犯",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "地圖, 已汙染",
+   "frag": "^黑暗來"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "黑暗物質",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "藍圖, 區域等級: 83, 完全揭露",
+   "frag": "^黑暗物"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "黑暗王子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "優雅的高傲",
+   "frag": "^黑暗王"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "黑暗術者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "六連長杖, 物品等級： 55",
+   "frag": "^黑暗術"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "點睛之筆",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1x 富饒的催化劑",
+   "frag": "^點睛之"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "鼠歸",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "狂靈之怒",
+   "frag": "^鼠歸$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "鼠輩",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鼠巢",
+   "frag": "^鼠輩$"
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "龍之心",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "等級 4 賦予, 已汙染",
+   "frag": "^龍之心"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "龍眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "珠寶, 已汙染",
+   "frag": "^龍眼$"
+  }
+ ]
+}

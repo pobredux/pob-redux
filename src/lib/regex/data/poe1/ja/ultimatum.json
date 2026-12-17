@@ -1,0 +1,1315 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "の刻印",
+ "level": [
+  "アレベル: ",
+  "$"
+ ],
+ "unique": "生贄: (?!.* x\\d|ミラー)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "敵のウェーブを倒せ",
+   "frag": " 敵の"
+  },
+  {
+   "id": "Survival",
+   "name": "生き延びろ",
+   "frag": "き延び"
+  },
+  {
+   "id": "Defense",
+   "name": "祭壇を守れ",
+   "frag": " 祭壇"
+  },
+  {
+   "id": "Conquer",
+   "name": "ストーンサークルの中に立て",
+   "frag": "に立て"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "捧げたカレンシーを倍にする",
+   "frag": "げたカ"
+  },
+  {
+   "id": "cards",
+   "name": "捧げた占いカードを倍にする",
+   "frag": "いカー"
+  },
+  {
+   "id": "mirror",
+   "name": "アイテムおよびそのミラー化コピー",
+   "frag": "そのミ"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "カオスオーブ",
+   "frag": "オスオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "祝福のオーブ",
+   "frag": " 祝福"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "洗浄のオーブ",
+   "frag": " 洗浄"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "結合のオーブ",
+   "frag": " 結合"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "後悔のオーブ",
+   "frag": " 後悔"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "宝石細工師のプリズム",
+   "frag": "ズム "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "ヴァールオーブ",
+   "frag": "ルオー"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "王者のオーブ",
+   "frag": " 王者"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "スタックデッキ",
+   "frag": "キ x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "神のオーブ",
+   "frag": "神のオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "古代のオーブ",
+   "frag": "代のオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "消去のオーブ",
+   "frag": " 消去"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "高貴なオーブ",
+   "frag": " 高貴"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "解除のオーブ",
+   "frag": " 解除"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "ハービンジャーのオーブ",
+   "frag": "ハービ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "地平のオーブ",
+   "frag": " 地平"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "ヴェールの高貴なオーブ",
+   "frag": "の高貴"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "地図職人のチゼル",
+   "frag": "のチゼ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "聖なるオーブ",
+   "frag": " 聖な"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "フラクチャーオーブ",
+   "frag": "ャーオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "可能性のオーブ",
+   "frag": "性のオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "改変のオーブ",
+   "frag": "変のオ"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "錬金術のオーブ",
+   "frag": " 錬金"
+  }
+ ],
+ "families": [
+  {
+   "id": "Radius1",
+   "name": "アリーナ範囲制限",
+   "frag": "アリー",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "アリーナ範囲制限",
+     "text": "エンカウンターのエリアがより狭くなる",
+     "frag": "アリー"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "クールダウン短縮低下",
+   "frag": "ウン短",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "クールダウン短縮低下",
+     "text": "クールダウンのリチャージにかかる時間が5倍になる",
+     "frag": "ウン短"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "ストームコーラー・ルーン",
+   "frag": "ムコー",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "ストームコーラー・ルーン",
+     "text": "範囲内に留まると強力なライトニングストームを呼び出すルーンが出現する",
+     "frag": "ルーン$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "ストームコーラー・ルーン II",
+     "text": "範囲内に留まると強力なライトニングストームを呼び出す巨大なルーンが出現する",
+     "frag": "ン ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "ストームコーラー・ルーン III",
+     "text": "範囲内に留まると強力なライトニングストームを呼び出す複数の巨大なルーンが出現する",
+     "frag": "ン iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "ストームコーラー・ルーン IV",
+     "text": "範囲内に短時間留まると強力なライトニングストームを呼び出す複数の巨大なルーンが出現する",
+     "frag": "ン iv"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "トライアルマスター",
+   "frag": "^トライ",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "トライアルマスター",
+     "text": "",
+     "frag": "^トライ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "バフの消失が速まる",
+   "frag": "が速ま",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "バフの消失が速まる",
+     "text": "プレイヤーが持つバフが5倍速く消える",
+     "frag": "が速ま"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "フラスコの渇き",
+   "frag": "の渇き",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "フラスコの渇き",
+     "text": "フラスコチャージを獲得することができない",
+     "frag": "の渇き"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "プリズマチックモンスター",
+   "frag": "クモン",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "プリズマチックモンスター",
+     "text": "モンスターは物理ダメージの50%をそれぞれの元素属性の追加ダメージとして獲得する",
+     "frag": "クモン"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "マナコストから雷ダメージ",
+   "frag": "から雷",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "マナコストから雷ダメージ",
+     "text": "マナコストの1000%を雷ダメージとして受ける",
+     "frag": "から雷"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "モンスタースピード増大",
+   "frag": "スピー",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "モンスタースピード増大",
+     "text": "すべてのモンスターは生存している間アタック、キャストおよび移動スピードが毎秒5%ずつ、最大50%増加する",
+     "frag": "スピー"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "ランダムな投射物",
+   "frag": "な投射",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "ランダムな投射物",
+     "text": "放つ投射物がランダムな方向に飛ぶ\r\nモンスターは追加の投射物を放つ",
+     "frag": "な投射"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "不浄",
+   "frag": "^不浄$",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "不浄",
+     "text": "プレイヤーは全ての耐性の最大値が-9%される",
+     "frag": "^不浄$"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "不運なクリティカル",
+   "frag": "なクリ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "不運なクリティカル",
+     "text": "クリティカル率が不運になる\r\nモンスターがクリティカルストライクから受ける追加ダメージが50%減少する",
+     "frag": "なクリ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "俊敏なモンスター",
+   "frag": "俊敏な",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "俊敏なモンスター",
+     "text": "モンスターはスペルダメージを抑制し回避力が500％増加する",
+     "frag": "俊敏な"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "冒涜のモンスター",
+   "frag": "冒涜の",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "冒涜のモンスター",
+     "text": "モンスターは物理ダメージの80%を追加の混沌ダメージとして与える",
+     "frag": "冒涜の"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "刃の舞",
+   "frag": "刃の舞",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "刃の舞",
+     "text": "ヒット時に穢れた血を付与する刃が定期的に出現しプレイヤーに向かって飛ぶ",
+     "frag": "刃の舞$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "刃の舞 II",
+     "text": "ヒット時に穢れた血を付与する複数の刃が定期的に出現しプレイヤーに向かって飛ぶ",
+     "frag": "舞 ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "刃の舞 III",
+     "text": "ヒット時に穢れた血を付与する無数の刃が定期的に出現しプレイヤーに向かって飛ぶ",
+     "frag": "舞 iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "刃の舞 IV",
+     "text": "ヒット時に穢れた血を付与し、血の足跡を残す無数の刃が定期的に出現しプレイヤーに向かって飛ぶ",
+     "frag": "舞 iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "占いが示す運命",
+   "frag": "いが示",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "占いが示す運命 I",
+     "text": "モンスターは占いカードをドロップする確率が80%増加する",
+     "frag": "命 i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "占いが示す運命 II",
+     "text": "モンスターは占いカードをドロップする確率が120%増加する",
+     "frag": "命 ii"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "厳しい教訓",
+   "frag": "い教訓",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "厳しい教訓 I",
+     "text": "モンスターが倒された時に付与する経験値が10%増加する",
+     "frag": "訓 i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "厳しい教訓 II",
+     "text": "モンスターが倒された時に付与する経験値が15%増加する",
+     "frag": "訓 ii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "厳しい教訓 IV",
+     "text": "モンスターが倒された時に付与する経験値が25%増加する",
+     "frag": "訓 iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted3",
+   "name": "厳しい教訓 II",
+   "frag": "訓 ii",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "厳しい教訓 II",
+     "text": "モンスターが倒された時に付与する経験値が20%増加する",
+     "frag": "訓 ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "吸い取られるチャージ",
+   "frag": "い取ら",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "吸い取られるチャージ",
+     "text": "毎秒、パワーチャージ、フレンジーチャージおよびエンデュランスチャージを1個失う。\r\nモンスターはヒット時にパワーチャージ、フレンジーチャージおよびエンデュランスチャージを獲得する",
+     "frag": "い取ら"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "吸い取るモンスター",
+   "frag": "い取る",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "吸い取るモンスター",
+     "text": "モンスターのヒットは現在のマナおよびエナジーシールドを10％を取り除く",
+     "frag": "い取る"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "周期的な無力",
+   "frag": "な無力",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "周期的な無力",
+     "text": "プレイヤーとそのミニオンは8秒ごとに2秒間ダメージを与えることが出来ない",
+     "frag": "な無力"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "回復低下",
+   "frag": "回復低",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "回復低下",
+     "text": "ライフ、マナおよびエナジーシールドの回復レートが60%減少する",
+     "frag": "復低下$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "回復低下 II",
+     "text": "ライフ、マナおよびエナジーシールドの回復レートが90%減少する",
+     "frag": "下 i"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "圧倒するモンスター",
+   "frag": "するモ",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "圧倒するモンスター",
+     "text": "モンスターのヒットはすべての物理ダメージ軽減を圧倒する",
+     "frag": "するモ"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "安息の訪れぬ領域",
+   "frag": "ぬ領域",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "安息の訪れぬ領域",
+     "text": "冒涜された領域が出現し、プレイヤーに阻害を付与すると共に死んだモンスターをゾンビとして蘇生する",
+     "frag": "ぬ領域$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "安息の訪れぬ領域 II",
+     "text": "冒涜された領域が出現し、プレイヤーに阻害を付与すると共に死んだモンスターをゾンビとして蘇生する",
+     "frag": "域 ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "安息の訪れぬ領域 III",
+     "text": "冒涜された領域が出現し、プレイヤーに阻害を付与すると共に死んだモンスターを破滅を付与するゾンビとして蘇生する\r\n破滅が7に到達するとアルティメイタムに失敗する",
+     "frag": "域 iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "安息の訪れぬ領域 IV",
+     "text": "冒涜された領域が出現し、プレイヤーに阻害を付与すると共にライフおよびエナジシールドを回復できなくし、死んだモンスターを破滅を付与するゾンビとして蘇生する\r\n破滅が7に到達するとアルティメイタムに失敗する",
+     "frag": "域 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "屈折する襲撃",
+   "frag": "する襲",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "屈折する襲撃",
+     "text": "プレイヤーは物理ダメージの50%をランダムな元素属性の追加ダメージとして獲得する",
+     "frag": "する襲"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "広がる射程",
+   "frag": "がる射",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "広がる射程",
+     "text": "プレイヤーの効果範囲が80%増加する",
+     "frag": "がる射"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "弱体化した敵",
+   "frag": "した敵",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "弱体化した敵 I",
+     "text": "モンスターのダメージが8%減少する",
+     "frag": "た敵 i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "弱体化した敵 II",
+     "text": "モンスターのダメージが12%減少する",
+     "frag": "た敵 ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "弱体化した敵 III",
+     "text": "モンスターのダメージが16%減少する",
+     "frag": "敵 iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "弱体化した敵 IV",
+     "text": "モンスターのダメージが20%減少し、クリティカルストライクを与えられなくなる",
+     "frag": "敵 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "影響範囲縮小",
+   "frag": "囲縮小",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "影響範囲縮小",
+     "text": "プレイヤーの効果範囲および投射物スピードが60%低下する",
+     "frag": "囲縮小"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "忍び寄る破滅",
+   "frag": "び寄る",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "忍び寄る破滅",
+     "text": "近接アタックにより破滅を付与する不死身の影がプレイヤーを追跡する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "寄る破滅$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "忍び寄る破滅 II",
+     "text": "近接アタックおよびスペルにより破滅を付与する不死身の影がスピードを上げプレイヤーを追跡する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "る破滅 ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "忍び寄る破滅 III",
+     "text": "近接アタックおよび強力なスペルにより破滅を付与する不死身の影がさらにスピードを上げプレイヤーを追跡する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "る破滅 iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "忍び寄る破滅 IV",
+     "text": "破滅を付与するスペルを盛んにキャストする不死身の影がランダムな位置にテレポートしながらプレイヤーを追跡する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "る破滅 iv"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "怒れる死者",
+   "frag": "る死者",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "怒れる死者",
+     "text": "近くにいると火を吐く頭蓋骨が出現する",
+     "frag": "る死者$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "怒れる死者 II",
+     "text": "近くにいると火を吐く複数の頭蓋骨が出現する",
+     "frag": "者 ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "怒れる死者 III",
+     "text": "近くにいると火を吐く複数の頭蓋骨が出現し、プレイヤーを追跡する",
+     "frag": "者 iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "怒れる死者 IV",
+     "text": "近くにいると巨大な火の波を素早く吐く複数の頭蓋骨が出現し、プレイヤーを追跡する",
+     "frag": "者 iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "懐いっぱい",
+   "frag": "いっぱ",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "懐いっぱい I",
+     "text": "モンスターはドロップするアイテムの数量が5%増加する",
+     "frag": "い i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "懐いっぱい II",
+     "text": "モンスターはドロップするアイテムの数量が8%増加する",
+     "frag": "い ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "懐いっぱい III",
+     "text": "モンスターはドロップするアイテムの数量が11%増加する",
+     "frag": "い iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "懐いっぱい IV",
+     "text": "モンスターはドロップするアイテムの数量が14%増加する",
+     "frag": "い iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "止まらぬモンスター",
+   "frag": "らぬモ",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "止まらぬモンスター",
+     "text": "モンスターは減速せずスタンを受けなくなる",
+     "frag": "らぬモ"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "流砂",
+   "frag": "^流砂( [ivx]|$)",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "流砂 I",
+     "text": "減速を付与する流砂の穴が定期的に出現する",
+     "frag": "砂 i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "流砂 II",
+     "text": "減速を付与する流砂の巨大な穴が定期的に出現する",
+     "frag": "砂 ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "流砂 III",
+     "text": "減速を付与する流砂の巨大な穴が複数定期的に出現する",
+     "frag": "砂 iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "流砂 IV",
+     "text": "減速を付与しライフ回復レートを50%減少させる流砂の巨大な穴が複数定期的に出現する",
+     "frag": "砂 iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "湧き出る富",
+   "frag": "き出る",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "湧き出る富 I",
+     "text": "モンスターはドロップした装備アイテムの50%をゴールドに変換する",
+     "frag": "富 i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "湧き出る富 II",
+     "text": "モンスターはドロップした装備アイテムをゴールドに変換する",
+     "frag": "富 ii"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "犠牲の力のトーテム",
+   "frag": "の力の",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "犠牲の力のトーテム",
+     "text": "不死身のトーテムが出現しその味方および敵にスピードおよび強力な物理ダメージを付与するが、敵はその最大ライフおよびエナジーシールドの10％を毎秒物理ダメージとして受ける",
+     "frag": "の力の"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "犠牲の潜在力のトーテム",
+   "frag": "の潜在",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "犠牲の潜在力のトーテム",
+     "text": "不死身のトーテムが出現しその味方および敵にスピードおよび強力な元素ダメージを付与するが、敵はその最大ライフおよびエナジーシールドの15％を毎秒火ダメージとして受ける",
+     "frag": "の潜在"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "状態異常および呪い反射",
+   "frag": "い反射",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "状態異常および呪い反射",
+     "text": "プレイヤーが付与する呪いおよび非ダメージ性状態異常は反射される\r\nモンスターは呪いの影響を受けない",
+     "frag": "い反射"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "猛烈な氷泡",
+   "frag": "な氷泡",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "猛烈な氷泡",
+     "text": "凍った膿疱が定期的に出現し、近づくと爆発する",
+     "frag": "な氷泡$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "猛烈な氷泡 II",
+     "text": "複数の凍った膿疱が定期的に出現し、近づくと即座に爆発する",
+     "frag": "泡 ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "猛烈な氷泡 III",
+     "text": "複数の凍った膿疱が定期的に出現し、冷却を付与すると共に近づくと即座に爆発する",
+     "frag": "泡 iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "猛烈な氷泡 IV",
+     "text": "複数の凍った膿疱が定期的に出現し、冷却を付与すると共に近づくと即座に爆発し、ヒット時に凍結させる。",
+     "frag": "泡 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "盾のモンスター",
+   "frag": "盾のモ",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "盾のモンスター",
+     "text": "モンスターは50％の確率でアタックおよびスペルをブロックする",
+     "frag": "盾のモ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "砕けた盾",
+   "frag": "けた盾",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "砕けた盾",
+     "text": "ブロックできなくなる",
+     "frag": "けた盾"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "破滅",
+   "frag": "^破滅( [ivx]|$)",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "破滅",
+     "text": "1種類のモンスタータイプが特殊なアビリティにより破滅を付与する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "^破滅$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "破滅 II",
+     "text": "1種類のモンスタータイプが特殊なアビリティにより破滅を2倍付与する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "^破滅 ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "破滅 III",
+     "text": "2種類のモンスタータイプが特殊なアビリティにより破滅を2倍付与する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "^破滅 iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "破滅 IV",
+     "text": "2種類のモンスタータイプが特殊なアビリティにより破滅を4倍付与する\r\n破滅が7に達するとアルティメイタムに失敗する",
+     "frag": "^破滅 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "破片射撃",
+   "frag": "片射撃",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "破片射撃",
+     "text": "プレイヤーは投射物を追加で2個放つ",
+     "frag": "片射撃"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "窒息の瘴気",
+   "frag": "の瘴気",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "窒息の瘴気",
+     "text": "混沌継続ダメージを与えるガスがプレイヤーを追跡する",
+     "frag": "の瘴気$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "窒息の瘴気 II",
+     "text": "混沌継続ダメージを与える巨大なガスがプレイヤーを追跡する",
+     "frag": "気 ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "窒息の瘴気 III",
+     "text": "混沌継続ダメージを与える巨大で素早いガスがプレイヤーを追跡する",
+     "frag": "気 iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "窒息の瘴気 IV",
+     "text": "混沌継続ダメージを与えプレイヤーを遅くする巨大で非常に素早いガスがプレイヤーを追跡する",
+     "frag": "気 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "精密なモンスター",
+   "frag": "密なモ",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "精密なモンスター",
+     "text": "モンスターのヒットは回避することができない",
+     "frag": "密なモ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "耐性のモンスター",
+   "frag": "性のモ",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "耐性のモンスター",
+     "text": "モンスターの全ての耐性 +50%",
+     "frag": "性のモ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "致命のモンスター",
+   "frag": "命のモ",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "致命のモンスター",
+     "text": "モンスターのヒットは常にクリティカルストライクとなる",
+     "frag": "命のモ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "致死のレアモンスター",
+   "frag": "のレア",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "致死のレアモンスター",
+     "text": "レアモンスターはモッドを追加で2個持つ",
+     "frag": "のレア"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "血の煌めき",
+   "frag": "の煌め",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "血の煌めき I",
+     "text": "モンスターがドロップするアイテムレアリティが10%増加する",
+     "frag": "き i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "血の煌めき II",
+     "text": "モンスターがドロップするアイテムレアリティが14%増加する",
+     "frag": "き ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "血の煌めき III",
+     "text": "モンスターがドロップするアイテムレアリティが18%増加する",
+     "frag": "き iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "血の煌めき IV",
+     "text": "モンスターがドロップするアイテムレアリティが22%増加する",
+     "frag": "き iv"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "血の祭壇",
+   "frag": "の祭壇",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "血の祭壇",
+     "text": "血の環が祭壇を囲み、強力な物理継続ダメージを与える",
+     "frag": "の祭壇$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "血の祭壇 II",
+     "text": "血の巨大な環が祭壇を囲み、強力な物理継続ダメージを与える",
+     "frag": "壇 i"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "衰えるオーラ",
+   "frag": "えるオ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "衰えるオーラ",
+     "text": "プレイヤーはスキルによる呪い以外のオーラの効果が50%減少する",
+     "frag": "えるオ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "被ダメージ増大",
+   "frag": "ジ増大",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "被ダメージ増大",
+     "text": "エンカウンターの残りの時間、受けるダメージが毎秒2%ずつ、最大で50%まで増加する。",
+     "frag": "ジ増大"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "裏切りのオーラ",
+   "frag": "りのオ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "裏切りのオーラ",
+     "text": "味方に影響するプレイヤーのオーラは敵にも影響する",
+     "frag": "りのオ"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "触媒の戦闘",
+   "frag": "の戦闘",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "触媒の戦闘 I",
+     "text": "レアモンスターは倒された時に3%の確率でカタリストをドロップする",
+     "frag": "闘 i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "触媒の戦闘 II",
+     "text": "レアモンスターは倒された時に6%の確率でカタリストをドロップする",
+     "frag": "闘 ii"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "貫けぬモンスター",
+   "frag": "けぬモ",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "貫けぬモンスター",
+     "text": "モンスターの元素耐性を貫通できなくなる",
+     "frag": "けぬモ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "迅速な反応",
+   "frag": "な反応",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "迅速な反応",
+     "text": "プレイヤーは猛攻状態になる",
+     "frag": "な反応"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "邪悪なモンスター",
+   "frag": "悪なモ",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "邪悪なモンスター",
+     "text": "モンスターはヒット時に毒および出血を付与する",
+     "frag": "悪なモ"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "鈍重な敵",
+   "frag": "重な敵",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "鈍重な敵 I",
+     "text": "モンスターはアタックスピード、キャストスピードおよび移動スピードが10%減少する",
+     "frag": "な敵 i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "鈍重な敵 II",
+     "text": "モンスターはアタックスピード、キャストスピードおよび移動スピードが20%減少する",
+     "frag": "な敵 ii"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "防護障壁",
+   "frag": "護障壁",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "防護障壁",
+     "text": "プレイヤーは定期的に近接シールドを獲得する",
+     "frag": "護障壁"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "阻害のフラスコ",
+   "frag": "害のフ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "阻害のフラスコ",
+     "text": "フラスコを使用すると4秒間移動スピードが50%阻害される",
+     "frag": "害のフ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "頭蓋の盗み",
+   "frag": "の盗み",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "頭蓋の盗み",
+     "text": "プレイヤーは倒したレアモンスターからランダムなモッドを1個20秒間獲得する",
+     "frag": "の盗み"
+    }
+   ]
+  }
+ ]
+}

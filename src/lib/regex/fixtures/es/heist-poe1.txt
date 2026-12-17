@@ -1,0 +1,285 @@
+Clase de objeto: Contratos
+Rareza: Raro
+Testamento de bestia
+Contrato: Túneles
+--------
+Cliente: Marcine Clavus
+Objetivo del atraco: Ensamblaje enigmático A4 (valor moderado)
+Nivel del área: 68
+Requiere Agilidad (Nivel1)
+Rareza de objetos: +90% (augmented)
+Reducción del nivel de alerta: +29% (augmented)
+Tiempo antes del cierre de puertas: +29% (augmented)
+Refuerzos máximos: +29% (augmented)
+--------
+Nivel de objeto: 68
+--------
+Los monstruos disparan 2 proyectiles adicionales
+Costo total del atraco aumentado un 22%
+Los refuerzos tienen velocidad de ataque aumentada un 23%
+Los refuerzos tienen velocidad de lanzamiento de hechizos aumentada un 22%
+Los refuerzos tienen velocidad de movimiento aumentada un 16%
+Los jugadores tienen un 20% menos de velocidad de recuperación de vida y escudo de energía
+Los jugadores tienen un 15% menos de área de efecto
+--------
+"Actualmente tengo cuatrocientas cuarenta y cuatro piezas de este artilugio
+antiguo y desconcertante. Parece que faltan algunas. Esta parte es crucial."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Escritura de cólera
+Contrato: Depósito
+--------
+Cliente: Tsvet Matvei
+Objetivo del atraco: Pipa del Almirante Proclar (valor moderado)
+Nivel del área: 65
+Requiere Agilidad (Nivel2)
+Rareza de objetos: +66% (augmented)
+Reducción del nivel de alerta: +22% (augmented)
+Tiempo antes del cierre de puertas: +22% (augmented)
+Refuerzos máximos: +22% (augmented)
+--------
+Nivel de objeto: 65
+--------
+Cantidad de monstruos mágicos aumentada un 27%
+Los monstruos tienen Antimaleficios
+Los guardias infligen daño aumentado un 18%
+Los monstruos que patrullan infligen daño aumentado un 17%
+--------
+"El Almirante Proclar sembró el terror en mis rutas de contrabando durante dos décadas. Ahora que ha muerto, 
+es una cuestión de honor entre ladrones comprobar si mi producto estaba en su pipa."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Planos
+Rareza: Mágico
+Plano: Mansión Asegurada de Voluntad vacilante
+--------
+Nivel del área: 83
+Alas reveladas: 1/4
+Rutas de escape reveladas: 1/8
+Salas de recompensas reveladas: 3/28
+Requiere Percepción (Nivel2)
+Requiere Agilidad (Nivel5)
+Requiere Engaño (Nivel5)
+Rareza de objetos: +36% (augmented)
+Reducción del nivel de alerta: +12% (augmented)
+Tiempo antes del cierre de puertas: +12% (augmented)
+Refuerzos máximos: +12% (augmented)
+--------
+Nivel de objeto: 83
+--------
+Los monstruos que patrullan infligen daño aumentado un 27%
+Los jugadores tienen un 16% menos de velocidad de recuperación de escudo de energía por cada 25% de nivel de alerta
+--------
+Usa la Información para revelar Alas y Salas adicionales hablando con algunos PNJs en el Puerto de los renegados. Dale este plano a Adiyah para embarcarte en el Golpe.
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Juramento de condenación
+Contrato: Mansión
+--------
+Cliente: Conde Geonor
+Objetivo del atraco: Escudo de Ezomir (valor moderado)
+Nivel del área: 53
+Requiere Agilidad (Nivel1)
+Rareza de objetos: +64% (augmented)
+Reducción del nivel de alerta: +21% (augmented)
+Tiempo antes del cierre de puertas: +21% (augmented)
+Refuerzos máximos: +21% (augmented)
+--------
+Nivel de objeto: 53
+--------
+Los monstruos infligen el 37% de su daño físico extra como hielo
+Los monstruos tienen un 30% de probabilidad de ganar una carga de aguante con cada golpe
+Los monstruos tienen Antimaleficios
+Los monstruos reciben el daño extra de los golpes críticos reducido un 20%
+--------
+"Un símbolo de mi derecho de nacimiento y de mi derecho a mi feudo. 
+Debo tenerlo si quiero restituir a mi familia a su legítimo lugar."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Acto de destino
+Contrato: Guarida del contrabandista
+--------
+Cliente: El inventor de medianoche
+Objetivo del atraco: Mano de Arimor (valor moderado)
+Nivel del área: 68
+Requiere Percepción (Nivel1)
+Rareza de objetos: +68% (augmented)
+Reducción del nivel de alerta: +22% (augmented)
+Tiempo antes del cierre de puertas: +22% (augmented)
+Refuerzos máximos: +22% (augmented)
+--------
+Nivel de objeto: 68
+--------
+Los monstruos tienen un 43% más de vida
+Los monstruos no pueden ser aturdidos
+Los jugadores tienen un 6% menos de armadura por cada 25% de nivel de alerta
+Los jugadores tienen un 20% menos de velocidad de recuperación de vida y escudo de energía
+--------
+"Balabus Arimor fue un predicador poco conocido de la época del Emperador Chitus,
+que creía que la vida eterna se podía lograr mediante rituales sacrificiales.
+Ya veremos si era un profeta o, por el contrario, un charlatán."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Voto de corrupción
+Contrato: Oficina de registros
+--------
+Cliente: Conde Geonor
+Objetivo del atraco: Candelabro de Ogham (valor moderado)
+Nivel del área: 72
+Requiere Forzar cerraduras (Nivel1)
+Rareza de objetos: +70% (augmented)
+Reducción del nivel de alerta: +23% (augmented)
+Tiempo antes del cierre de puertas: +23% (augmented)
+Refuerzos máximos: +23% (augmented)
+--------
+Nivel de objeto: 72
+--------
+Los monstruos tienen un 19% más de vida
+Los monstruos tienen un 30% de probabilidad de evitar los estados alterados elementales
+Los monstruos no pueden ser aturdidos
+Los monstruos infligen el 63% de su daño físico extra como hielo
+Los Monstruos no pueden ser Provocados
+Los monstruos lisian al golpear con ataques
+La velocidad de acción de los monstruos no se puede modificar por debajo del valor base
+La velocidad de movimiento de los monstruos no se puede modificar por debajo del valor base
+--------
+"¡Esos bastardos Eternos saquearon todo lo que no estaba atornillado al suelo cuando
+por fin los echamos de nuestra isla! ¡Ese candelabro nos pertenece!"
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Acto de tormenta
+Contrato: Guarida del contrabandista
+--------
+Cliente: Bazira
+Objetivo del atraco: Urna de Farud (valor moderado)
+Nivel del área: 68
+Requiere Demolición (Nivel1)
+Rareza de objetos: +68% (augmented)
+Reducción del nivel de alerta: +22% (augmented)
+Tiempo antes del cierre de puertas: +22% (augmented)
+Refuerzos máximos: +22% (augmented)
+--------
+Nivel de objeto: 68
+--------
+Los monstruos envenenan con cada golpe
+Los monstruos ganan una carga de frenesí con cada golpe
+Los monstruos que patrullan infligen daño aumentado un 22%
+Las salas de recompensas tienen la cantidad de monstruos aumentada un 28%
+--------
+"Los faridun no pueden ganar entierros en el cielo.
+Tienen otros modos de mantener a los muertos."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Testamento de runa
+Contrato: Mansión
+--------
+Cliente: Tsvet Matvei
+Objetivo del atraco: Pipa del Almirante Proclar (valor moderado)
+Nivel del área: 68
+Requiere Fuerza bruta (Nivel1)
+Rareza de objetos: +56% (augmented)
+Reducción del nivel de alerta: +18% (augmented)
+Tiempo antes del cierre de puertas: +18% (augmented)
+Refuerzos máximos: +18% (augmented)
+--------
+Nivel de objeto: 68
+--------
+Los monstruos raros tienen espinas elementales que reflejan 900 de daño elemental
+Los monstruos reciben el daño extra de los golpes críticos reducido un 25%
++15% a la resistencia al caos de los monstruos
++20% a las resistencias elementales de los monstruos
+Los jugadores tienen un 20% menos de armadura
+Los jugadores tienen Probabilidad de Bloquear reducida un 20%
+--------
+"El Almirante Proclar sembró el terror en mis rutas de contrabando durante dos décadas. Ahora que ha muerto, 
+es una cuestión de honor entre ladrones comprobar si mi producto estaba en su pipa."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Juramento de cadáver
+Contrato: Guarida del contrabandista
+--------
+Cliente: Aline Koltz
+Objetivo del atraco: Piedra celestial (valor moderado)
+Nivel del área: 54
+Requiere Desarme de trampas (Nivel1)
+Rareza de objetos: +72% (augmented)
+Reducción del nivel de alerta: +23% (augmented)
+Tiempo antes del cierre de puertas: +23% (augmented)
+Refuerzos máximos: +23% (augmented)
+--------
+Nivel de objeto: 54
+--------
+Los monstruos disparan 2 proyectiles adicionales
+Los monstruos envenenan con cada golpe
+Los monstruos tienen un 32% de probabilidad de ganar una carga de frenesí con cada golpe
+Las salas de recompensas tienen la cantidad de monstruos aumentada un 26%
+--------
+"Esta modesta roca al parecer cayó del cielo hace algunos siglos. Parece imposible,
+pero los hombres que la protegen obviamente se creen la historia, y yo también lo hago."
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Contratos
+Rareza: Raro
+Juramento de aflicción
+Contrato: Búnker
+--------
+Cliente: Remus Hestor
+Objetivo del atraco: Ídolo dorado de Matatl (valor alto)
+Nivel del área: 63
+Requiere Desarme de trampas (Nivel1)
+Rareza de objetos: +66% (augmented)
+Reducción del nivel de alerta: +21% (augmented)
+Tiempo antes del cierre de puertas: +21% (augmented)
+Refuerzos máximos: +21% (augmented)
+--------
+Nivel de objeto: 63
+--------
+Los monstruos envenenan con cada golpe
+Los monstruos tienen un 50% de probabilidad de ganar una carga de aguante con cada golpe
+Las salas de recompensas tienen la cantidad de monstruos aumentada un 15%
+15% menos de efecto de las maldiciones sobre los monstruos
+--------
+"Uno tiene que, como debe ser, admirar el trabajo de aquellos que vinieron antes.
+Los vaal fueron indiscutiblemente los mejores arquitectos hasta que nosotros
+y Matatl nos alzamos por encima de los mejores de ellos." 
+--------
+Dale este contrato a Adiyah en el Puerto de los renegados para embarcarte en el atraco.
+--------
+Nota: ~b/o 1 alch

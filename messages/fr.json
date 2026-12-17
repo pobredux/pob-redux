@@ -2184,6 +2184,8 @@
   "regex_pick_also": "Peut aussi trouver {names}, qui affiche ce nom.",
   "regex_pick_shared": "D'autres objets peuvent porter ce nom exact et correspondent aussi.",
   "regex_pick_all": "Tous",
+  "regex_game_language": "Langue du jeu",
+  "regex_game_language_hint": "La langue de votre client de jeu. Les recherches ne trouvent le texte des objets que dans cette langue.",
   "regex_pick_part": "Partie {part} sur {parts}",
   "regex_pick_part_prev": "Partie précédente",
   "regex_pick_part_next": "Partie suivante",

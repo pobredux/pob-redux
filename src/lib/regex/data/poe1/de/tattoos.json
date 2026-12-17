@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "Ngamahu",
+   "Kitava": "Kitava",
+   "Tukohama": "Tukohama",
+   "Rongokurai": "Rongokurai",
+   "Tasalio": "Tasalio",
+   "Arohongui": "Arohongui",
+   "Ramako": "Ramako",
+   "Hinekora": "Hinekora",
+   "Tawhoa": "Tawhoa",
+   "Valako": "Valako"
+  },
+  "target": {
+   "small-strength": "Kleine Stärke-Passive",
+   "small-intelligence": "Kleine Intelligenz-Passive",
+   "small-dexterity": "Kleine Geschick-Passive",
+   "small-attribute": "Kleine Attribut-Passive",
+   "notable": "Bedeutende Passive mit",
+   "keystone": "Schlüsselfertigkeit",
+   "ascendancy-notable": "Bedeutende Aszendenzpassive"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "Ahnen-Tätowierung der Blutlinien",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "2% erhöhte Lebens-, Mana- und Energieschild-Wiederherstellungsrate, pro Stamm, von dem Ihr eine Tätowierung zugewiesen habt",
+   "frag": "-tä"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "Ehrenvolle Tätowierung der Eiche",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Monster haben 2% erhöhtes maximales Leben, 2% erhöhtes maximales Leben",
+   "frag": "r eic"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "Ehrenvolle Tätowierung der Flut",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Erhaltet bei Treffer mit Zaubern Arkane Woge",
+   "frag": "r flut$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "Ehrenvolle Tätowierung der Hatungo",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "1% erhöhte Reservierungseffizienz, Unterstützte Fertigkeiten haben 1% erhöhte Reservierungseffizienz, 1% erhöhte Reservierungseffizienz von Fertigkeiten",
+   "frag": "ngo$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "Ehrenvolle Tätowierung der Herde",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "1% erhöhte Aurawirkung, Auren von unterstützten Fertigkeiten haben 1% erhöhte Wirkung (Fluchauren ausgenommen), 1% erhöhte Wirkung von Auren Eurer Fertigkeiten (Fluchauren ausgenommen)",
+   "frag": "ehr.*herd"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "Ehrenvolle Tätowierung der Makanga",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Monster haben +2% zu allen maximalen Widerständen, +2% zu allen maximalen Widerständen",
+   "frag": "nga$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "Ehrenvolle Tätowierung der Schildkröte",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "3% erhöhte Defensiven, 3% erhöhte globale Defensiven",
+   "frag": "ung der sc"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "Ehrenvolle Tätowierung der Taube",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Verfluchte Gegner haben +4% zu Chaoswiderstand, Gegner erhalten +4% zu Chaoswiderstand, Gewährt Kreaturen +4% zu Chaoswiderstand, Gegner im Umkreis haben +4% zu Chaoswiderstand, +4% zu Chaoswiderstand",
+   "frag": "tät.*tau"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "Ehrenvolle Tätowierung des Barbaren",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Kältewiderstand, +1% zu maximalem Kältewiderstand, +1 zu maximaler Anzahl von Raserei-Ladungen",
+   "frag": "tät.*bar"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "Ehrenvolle Tätowierung des Berges",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Feuerwiderstand, +1% zu maximalem Feuerwiderstand, +1 zu maximaler Anzahl von Widerstands-Ladungen",
+   "frag": "tät.*berg"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "Ehrenvolle Tätowierung des Berserkers",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Ihr erhaltet bei Treffer für 4 Sekunden Ansturm",
+   "frag": "g des bers"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "Ehrenvolle Tätowierung des Himmels",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet +3% zu allen Elementarwiderständen, Verfluchte Gegner erhalten +3% zu Elementarwiderständen, Kreaturen erhalten +3% zu allen Elementarwiderständen, +3% zu allen Elementarwiderständen",
+   "frag": "ehr.*him"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "Ehrenvolle Tätowierung des Jägers",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 zur Stufe aller Geschick-Fertigkeitengemmen",
+   "frag": "g des j"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "Ehrenvolle Tätowierung des Kriegsfürsten",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 zur Stufe aller Stärke-Fertigkeitengemmen",
+   "frag": "ierung des kr"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "Ehrenvolle Tätowierung des Pa",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Nahkampftreffer verstärken",
+   "frag": " pa$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "Ehrenvolle Tätowierung des Plünderers",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+3% zur Gegenstandsseltenheit",
+   "frag": "g des pl"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "Ehrenvolle Tätowierung des Sturms",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Blitzwiderstand, +1% zu maximalem Blitzwiderstand, +1 zu maximaler Anzahl von Energie-Ladungen",
+   "frag": "ehre.*rms"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "Ehrenvolle Tätowierung des Tuatara",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+4 zu allen Attributen",
+   "frag": "tuat"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "Ehrenvolle Tätowierung des Weisen",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 zur Stufe aller Intelligenz-Fertigkeitengemmen",
+   "frag": "tät.*wei"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "Reisetätowierung der Makanui",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "Gewährt eine zufällige Schlüsselfertigkeit",
+   "frag": "anui"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "Reisetätowierung der Seele",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+40 zu maximalem Energieschild pro zugewiesener Reisetätowierung der Seele",
+   "frag": "^reisetätowierung der s"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "Reisetätowierung des Geists",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+30 zu maximalem Mana pro zugewiesener Reisetätowierung des Geists",
+   "frag": "^reisetätowierung des g"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "Reisetätowierung des Körpers",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+25 zu maximalem Leben pro zugewiesener Reisetätowierung des Körpers",
+   "frag": "^reisetätowierung des k"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "Stammestätowierung von Ahuana",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Löst die Fertigkeit 'Geist von Ahuana beschwören' Stufe 1 aus, wenn Ihr, Zauberschaden von einem einzigartigen Gegner unterdrückt",
+   "frag": "uana$"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "Stammestätowierung von Akoya",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Löst die Fertigkeit 'Geist von Akoya beschwören' Stufe 1 aus, wenn Ihr maximalen Rausch erreicht,, während sich ein einzigartiger Gegner in Eurer Präsenz befindet",
+   "frag": "oya$"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "Stammestätowierung von Ikiaho",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Löst die Fertigkeit 'Geist von Ikiaho beschwören' Stufe 1 aus, wenn Ihr eine Fortbewegungsfertigkeit benutzt,, während sich ein einzigartiger Gegner in Eurer Präsenz befindet",
+   "frag": "aho$"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "Stammestätowierung von Kahuturoa",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "Löst die Fertigkeit Geist von Kahuturoa beschwören Stufe 1 aus, wenn Ihr einen, kritischen Treffer von einem einzigartigen Gegner erleidet",
+   "frag": "roa$"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "Stammestätowierung von Kaom",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Löst die Fertigkeit Geist von Kaom beschwören Stufe 1 aus, wenn ein Totem stirbt,, während sich ein einzigartiger Gegner in Eurer Präsenz befindet",
+   "frag": "n kaom$"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "Stammestätowierung von Kiloava",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Löst die Fertigkeit Geist von Kiloava beschwören Stufe 1 aus, wenn Ihr Schaden von einem einzigartigen Gegner blockt",
+   "frag": "oava$"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "Stammestätowierung von Maata",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "Löst die Fertigkeit 'Geist von Maata beschwören' Stufe 1 aus, wenn Ihr niedriges Leben erreicht,, während sich ein einzigartiger Gegner in Eurer Präsenz befindet",
+   "frag": "aata$"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "Stammestätowierung von Rakiata",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "Löst die Fertigkeit Geist von Rakiata beschwören Stufe 1 aus, wenn Ihr einen kritischen Treffer bei einem Maltragenden einzigartigen Gegner verursacht",
+   "frag": "iata$"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "Stammestätowierung von Tawhanuku",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Löst die Fertigkeit 'Geist von Tawhanuku beschwören' Stufe 1 aus, wenn die Energieschild-Wiederaufladung beginnt,, während sich ein einzigartiger Gegner in Eurer Präsenz befindet",
+   "frag": "uku$"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "Stammestätowierung von Utula",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "Löst die Fertigkeit Geist von Utula beschwören Stufe 1 aus, wenn Ihr einen schweren Treffer von einem einzigartigen Gegner erleidet",
+   "frag": "utula$"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "Tätowierung des Arohongui-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "5% erhöhter Kälteschaden, Unterstützte Fertigkeiten verursachen 5% erhöhten Kälteschaden, Kreaturen verursachen 5% erhöhten Kälteschaden",
+   "frag": "ui-kriege"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "Tätowierung des Arohongui-Kriegstreibers",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5% Chance auf Einfrieren, Monstertreffer haben 5% Chance auf Einfrieren, Unterstützte Fertigkeiten haben 5% Chance auf Einfrieren, Dieser Angriff und Kreaturen haben 5% Chance, Gegner einzufrieren, Kreaturen haben 5% Chance, Gegner einzufrieren, Dieser Zauber und Kreaturen haben 5% Chance, Gegner einzufrieren, 5% Chance, Gegner einzufrieren",
+   "frag": "i-kriegs"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "Tätowierung des Arohongui-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Kältewiderstand, +1% zu maximalem Kältewiderstand",
+   "frag": "ui-ma"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "Tätowierung des Arohongui-Mondwächters",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 6% Kältewiderstand, Verfluchte Gegner erhalten +6% zu Kältewiderstand, Kälte-Anfälligkeit wendet +6% zu Kältewiderstand an, Gegner im Umkreis haben +6% zu Kältewiderstand, +6% zu Kältewiderstand",
+   "frag": "dwäc"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "Tätowierung des Arohongui-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5% erhöhte Wirkung von Herold-Stärkungen auf Euch",
+   "frag": "ui-sc"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "Tätowierung des Arohongui-Spähers",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Monster haben 10% Chance, Unterkühlen zu vermeiden, Vermeidet Unterkühlen, 10% Chance, Unterkühlen zu vermeiden, Ihr und Verbündete im Umkreis habt 10% Chance, Einfrierung zu vermeiden, Monster haben 10% Chance, Einfrieren zu vermeiden, Vermeidet Einfrieren, 10% Chance, Einfrieren zu vermeiden",
+   "frag": "i-sp"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "Tätowierung des Hinekora-Geschichtenerzählers",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Verfluchte Gegner haben +3% zu Chaoswiderstand, Gegner erhalten +3% zu Chaoswiderstand, Gewährt Kreaturen +3% zu Chaoswiderstand, Gegner im Umkreis haben +3% zu Chaoswiderstand, +3% zu Chaoswiderstand",
+   "frag": "hlers"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "Tätowierung des Hinekora-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "3% erhöhter maximaler Energieschild",
+   "frag": "ra-kriege"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "Tätowierung des Hinekora-Kriegstreibers",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Unterstützte Fertigkeiten haben 5% erhöhtes maximales Kreaturenleben, 5% erhöhtes maximales Kreaturenleben, Kreaturen haben 5% erhöhtes maximales Leben",
+   "frag": "ra-kriegs"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "Tätowierung des Hinekora-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "8% erhöhte Wirkung von unterstützten Flüchen, 8% erhöhte Wirkung von Flüchen, 8% erhöhte Wirkung Eurer Flüche",
+   "frag": "ra-m"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "Tätowierung des Hinekora-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "8% erhöhte Manaregenerations-Rate",
+   "frag": "ra-sc"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "Tätowierung des Hinekora-Totenwächters",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "6% verringerte Wirkung von Flüchen auf Euch",
+   "frag": "a-tot"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "Tätowierung des Kitava-Bluttrinkers",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "0.5% des Angriffsschadens werden als Leben geraubt, Unterstützte Fertigkeiten rauben 0.5% des Angriffsschadens als Leben",
+   "frag": "-blutt"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "Tätowierung des Kitava-Herzenfressers",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "Tödliche Schläge haben 4% Chance, Leichen zu verbrauchen und 10% des maximalen Lebens wiederherzustellen",
+   "frag": "zenf"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "Tätowierung des Kitava-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "5% erhöhter physischer Schaden, Ihr und Verbündete im Umkreis verursacht 5% erhöhten physischen Schaden, Unterstützte Fertigkeiten verursachen 5% erhöhten physischen Schaden, Kreaturen verursachen 5% erhöhten physischen Schaden, 5% erhöhter globaler physischer Schaden",
+   "frag": "tava-kr"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "Tätowierung des Kitava-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "80% erhöhte maximale Lebens-Gesamtwiederherstellung pro Sekunde durch Raub",
+   "frag": "tava-m"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "Tätowierung des Kitava-Rebels",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "10% Chance, Bluten zu vermeiden",
+   "frag": "rebel"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "Tätowierung des Kitava-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "Angriffstreffer von Monstern haben 5% Chance, Bluten zu verursachen, Unterstützte Angriffe haben 5% Chance, Bluten zu verursachen, Dieser Angriff und Kreaturen haben 5% Chance, Bluten zu verursachen, Dieser Angriff und Kreaturen verursachen Bluten, Dieser Angriff und Kreaturen können kein Bluten verursachen, Kreaturen haben 5% Chance, Bluten zu verursachen, Kreaturen verursachen Bluten, Kreaturen können kein Bluten verursachen, Angriffe der Kreatur haben 5% Chance, Bluten zu verursachen, Angriffe der Kreatur verursachen Bluten, Angriffe der Kreatur können kein Bluten verursachen, 5% Chance, Bluten zu verursachen, Angriffe haben 5% Chance, Bluten zu verursachen",
+   "frag": "tava-sc"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "Tätowierung des Ngamahu-Feuerläufers",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 6% Feuerwiderstand, Verfluchte Gegner erhalten +6% zu Feuerwiderstand, Feuer-Anfälligkeit wendet +6% zu Feuerwiderstand an, +6% zu Feuerwiderstand",
+   "frag": "u-f"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "Tätowierung des Ngamahu-Holzschnitzers",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Unterstützte Fertigkeiten haben 5% erhöhtes Totemleben, 5% erhöhtes Totemleben",
+   "frag": "u-h"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "Tätowierung des Ngamahu-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5% erhöhter Feuerschaden, Unterstützte Fertigkeiten verursachen 5% erhöhten Feuerschaden, Kreaturen verursachen 5% erhöhten Feuerschaden",
+   "frag": "u-kriege"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "Tätowierung des Ngamahu-Kriegstreibers",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5% Chance auf Entzünden, Monstertreffer haben 5% Chance auf Entzünden, Unterstützte Fertigkeiten haben 5% Chance auf Entzünden, Dieser Angriff und Kreaturen haben 5% Chance, Gegner zu entzünden, Kreaturen haben 5% Chance, Gegner zu entzünden, Dieser Zauber und Kreaturen haben 5% Chance, Gegner zu entzünden, 5% Chance, Gegner zu entzünden",
+   "frag": "u-kriegs"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "Tätowierung des Ngamahu-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Feuerwiderstand, +1% zu maximalem Feuerwiderstand",
+   "frag": "u-m"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "Tätowierung des Ngamahu-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Brenndauer bei verfluchten Gegnern ist um 10% verkürzt, 10% verkürzte Entzündungsdauer bei Euch",
+   "frag": "u-sc"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "Tätowierung des Ramako-Bogenschützen",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "5% erhöhte Treffgenauigkeit, Ihr und Verbündete im Umkreis erhaltet 5% erhöhte Treffgenauigkeit, Banner gewährt Euch und Euren Verbündeten 5% erhöhte Treffgenauigkeit, Verfluchte Gegner haben 5% erhöhte Treffgenauigkeit, Unterstützte Fertigkeiten haben 5% erhöhte Treffgenauigkeit, Dieser Angriff und Kreaturen haben 5% erhöhte Treffgenauigkeit, Kreaturen haben 5% erhöhte Treffgenauigkeit, 5% erhöhte globale Treffgenauigkeit",
+   "frag": "ko-b"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "Tätowierung des Ramako-Flinkfußes",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet 2% erhöhte Bewegungsgeschwindigkeit, Banner gewährt Euch und Euren Verbündeten 2% erhöhte Bewegungsgeschwindigkeit, Stärkung gewährt 2% erhöhte Bewegungsgeschwindigkeit, Monster haben 2% erhöhte Bewegungsgeschwindigkeit, Kreaturen haben 2% erhöhte Bewegungsgeschwindigkeit, Gewährt Kreaturen 2% erhöhte Bewegungsgeschwindigkeit, Ihr und Verbündete im Umkreis habt 2% erhöhte Bewegungsgeschwindigkeit, 2% erhöhte Bewegungsgeschwindigkeit",
+   "frag": "kfu"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "Tätowierung des Ramako-Heckenschützen",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "5% erhöhte Projektilgeschwindigkeit, Ihr und Verbündete im Umkreis habt 5% erhöhte Projektilgeschwindigkeit, Unterstützte Fertigkeiten haben 5% erhöhte Projektilgeschwindigkeit, Dieser Angriff und Kreaturen haben 5% erhöhte Projektilgeschwindigkeit, Kreaturen haben 5% erhöhte Projektilgeschwindigkeit",
+   "frag": "-hec"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "Tätowierung des Ramako-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Feuert ein zusätzliches Projektil, Unterstützte Fertigkeiten feuern ein zusätzliches Projektil, Kreaturen feuern 1 zusätzliches Projektil, Fertigkeiten feuern ein zusätzliches Projektil",
+   "frag": "mako-m"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "Tätowierung des Ramako-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Banner gewährt Euch und Euren Verbündeten +2% Chance, Zauberschaden zu unterdrücken, +2% Chance, Zauberschaden zu unterdrücken",
+   "frag": "mako-sc"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "Tätowierung des Ramako-Spähers",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "6% erhöhter Ausweichwert",
+   "frag": "mako-sp"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "Tätowierung des Rongokurai-Goliath",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "10% verlängerte Betäubungsdauer bei Gegnern, Unterstützte Fertigkeiten haben 10% verlängerte Betäubungsdauer bei Gegnern, Dieser Angriff und Kreaturen gewähren 10% verlängerte Betäubungsdauer bei Gegnern, Kreaturen haben 10% verlängerte Betäubungsdauer bei Gegnern, Dieser Zauber und Kreaturen haben 10% verlängerte Betäubungsdauer bei Gegnern",
+   "frag": "ai-g"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "Tätowierung des Rongokurai-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "Stärkung gewährt 6% erhöhte Rüstung, 6% erhöhte Rüstung",
+   "frag": "ai-k"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "Tätowierung des Rongokurai-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "8% Chance, mit 200% der Rüstung zu verteidigen",
+   "frag": "ai-m"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "Tätowierung des Rongokurai-Schildkröte",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "Verfluchte Gegner erleiden 5% verringerten extra Schaden von kritischen Treffern, Ihr erleidet 5% verringerten extra Schaden von kritischen Treffern",
+   "frag": "ai-sc"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "Tätowierung des Rongokurai-Wächters",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "Wächter-Fertigkeiten haben 6% verlängerte Dauer",
+   "frag": "i-wä"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "Tätowierung des Rongokurai-Wüstlings",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "10% erhöhte Betäubungsschwelle",
+   "frag": "-wüs"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "Tätowierung des Tasalio-Gezeitenwandlers",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "Ihr und Verbündete im Umkreis habt 10% Chance, Betäubung zu vermeiden, 10% Chance, Betäubung zu vermeiden",
+   "frag": "io-g"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "Tätowierung des Tasalio-Klingentänzers",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "Unterstützte Angriffe haben 5% Chance auf Verstümmeln bei Treffer, Dieser Angriff und Kreaturen haben bei Treffer 5% Chance auf Verstümmeln, Angriffe von Kreaturen haben 5% Chance, bei Treffer zu verstümmeln, 5% Chance, bei Treffer zu verstümmeln, Angriffe haben 5% Chance, bei Treffer zu verstümmeln",
+   "frag": "ntän"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "Tätowierung des Tasalio-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "5% Chance, Gegner bei Treffer mit Angriffen zu blenden",
+   "frag": "io-kr"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "Tätowierung des Tasalio-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "Unterstützte Fertigkeiten haben +8% beschleunigte Abklingzeit-Rate, Gegner im Umkreis haben 8% beschleunigte Abklingzeit-Rate, 8% beschleunigte Abklingzeit-Rate",
+   "frag": "io-m"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "Tätowierung des Tasalio-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "5% Chance, Gegner bei Treffer zu lähmen, 5% Chance, Gegner bei Treffer mit Zaubern zu lähmen",
+   "frag": "io-sc"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "Tätowierung des Tasalio-Spähers",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "4% erhöhte Wirkung des Mals, 4% erhöhte Wirkung von Malen von unterstützten Fertigkeiten, 4% erhöhte Wirkung Eurer Male",
+   "frag": "io-sp"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "Tätowierung des Tawhoa-Kräutersammlers",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "4% verlängerte Fläschchen-Wirkdauer",
+   "frag": "-krä"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "Tätowierung des Tawhoa-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "5% erhöhter Chaosschaden, Unterstützte Fertigkeiten verursachen 5% erhöhten Chaosschaden, Kreaturen verursachen 5% erhöhten Chaosschaden",
+   "frag": "oa-kri"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "Tätowierung des Tawhoa-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "Auf Euch angewendete Fläschchen haben 8% erhöhte Wirkung",
+   "frag": "oa-m"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "Tätowierung des Tawhoa-Naturalisten",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "8% erhöhte Lebenswiederherstellung von Fläschchen",
+   "frag": "-nat"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "Tätowierung des Tawhoa-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "Unterstützte Fertigkeiten haben 5% Chance, bei Treffer zu vergiften, Dieser Angriff und Kreaturen haben 5% Chance, bei Treffer zu vergiften, Kreaturen haben 5% Chance, bei Treffer zu vergiften, Dieser Zauber und Kreaturen haben 5% Chance, bei Treffer zu vergiften, 5% Chance, bei Treffer zu vergiften",
+   "frag": "oa-sc"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "Tätowierung des Tawhoa-Spähers",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "10% Chance, Vergiftung zu vermeiden",
+   "frag": "a-spä"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "Tätowierung des Tukohama-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Nahkampftreffer, die betäuben, haben 5% Chance zu verstärken",
+   "frag": "ma-kriege"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "Tätowierung des Tukohama-Kriegsrufers",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Unterstützte Kriegsschreie haben 8% beschleunigte Abklingzeit-Rate, 8% beschleunigte Abklingzeit-Rate von Kriegsschreien",
+   "frag": "gsruf"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "Tätowierung des Tukohama-Kriegstreibers",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "5% erhöhter Nahkampfschaden, Unterstützte Fertigkeiten verursachen 5% erhöhten Nahkampfschaden",
+   "frag": "ma-kriegst"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "Tätowierung des Tukohama-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Gegner im Umkreis haben 16% erhöhte Lebensregenerations-Rate, 16% erhöhte Lebensregenerations-Rate",
+   "frag": "ama-m"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "Tätowierung des Tukohama-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Ihr und Verbündete im Umkreis regeneriert 0.3% Leben pro Sekunde, Regeneriert 0.3% des Lebens pro Sekunde",
+   "frag": "ama-scha"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "Tätowierung des Tukohama-Schlägers",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "10% Chance, Gegner bei Treffer zurückzustoßen, Unterstützte Fertigkeiten haben 10% Chance, Gegner bei Treffer zurückzustoßen, Dieser Angriff und Kreaturen haben zusätzlich 10% Chance, Gegner bei Treffer zurückzustoßen, Kreaturen haben eine zusätzliche 10% Chance, Gegner bei Treffer zurückzustoßen, Dieser Zauber und Kreaturen haben zusätzlich 10% Chance, Gegner bei Treffer zurückzustoßen",
+   "frag": "ama-schl"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "Tätowierung des Valako-Kriegers",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5% erhöhter Blitzschaden, Unterstützte Fertigkeiten verursachen 5% erhöhten Blitzschaden, Kreaturen verursachen 5% erhöhten Blitzschaden",
+   "frag": "ko-k"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "Tätowierung des Valako-Makangas",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 1% zu maximalem Blitzwiderstand, +1% zu maximalem Blitzwiderstand",
+   "frag": "lako-m"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "Tätowierung des Valako-Schamanen",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5% Chance auf Schocken, Monstertreffer haben 5% Chance auf Schocken, Unterstützte Fertigkeiten haben 5% Chance auf Schocken, Dieser Angriff und Kreaturen haben 5% Chance, Gegner zu schocken, Kreaturen haben 5% Chance, Gegner zu schocken, Dieser Zauber und Kreaturen haben 5% Chance, Gegner zu schocken, 5% Chance, Gegner zu schocken",
+   "frag": "val.*nen"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "Tätowierung des Valako-Schildknappen",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "Banner gewährt Euch und Euren Verbündeten +1% Chance, Angriffsschaden zu blocken, +1% Chance, Angriffsschaden zu blocken",
+   "frag": "ko-schi"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "Tätowierung des Valako-Spähers",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "10% verringerte Schockwirkung auf Euch",
+   "frag": "lako-sp"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "Tätowierung des Valako-Sturmreiters",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Ihr und Verbündete im Umkreis erhaltet zusätzlich 6% Blitzwiderstand, Verfluchte Gegner erhalten +6% zu Blitzwiderstand, Blitz-Anfälligkeit wendet +6% zu Blitzwiderstand an, +6% zu Blitzwiderstand",
+   "frag": "-stur"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "Verbotene Tätowierung der Adelstochter",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive der Adelstochter",
+   "frag": "g der ad"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "Verbotene Tätowierung der Hexe",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive der Hexe",
+   "frag": "ene.*exe"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "Verbotene Tätowierung der Waldläuferin",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive der Waldläuferin",
+   "frag": "tät.*wal"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "Verbotene Tätowierung des Duellanten",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive des Duellanten",
+   "frag": "g des du"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "Verbotene Tätowierung des Marodeurs",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive des Marodeurs",
+   "frag": "tät.*mar"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "Verbotene Tätowierung des Schattens",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive des Schattens",
+   "frag": "g des schat"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "Verbotene Tätowierung des Templers",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Gewährt eine zufällige bedeutende Aszendenz-Passive des Templers",
+   "frag": "g des te"
+  }
+ ]
+}

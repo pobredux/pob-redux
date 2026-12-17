@@ -1,0 +1,525 @@
+{
+ "version": "1.0.0.5",
+ "links": false,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "+# de Vie maximale",
+    "frag": "\\d d.*le$",
+    "min": [
+     "\\+",
+     " .*vi"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "+# de Mana maximal",
+    "frag": "\\d .*a m",
+    "min": [
+     "\\+",
+     " .*na"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "+# de Bouclier d'énergie maximal",
+    "frag": "^\\+\\d+ .*bo",
+    "min": [
+     "^\\+",
+     " .*bo"
+    ]
+   },
+   {
+    "id": "spirit",
+    "text": "+# d'Esprit",
+    "frag": "\\d d'e",
+    "min": [
+     "\\+",
+     " d'e"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "+#% à la Résistance au feu",
+    "frag": "u feu$",
+    "min": [
+     "\\+",
+     "%.*eu$"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "+#% à la Résistance au froid",
+    "frag": "\\d% à.*id$",
+    "min": [
+     "\\+",
+     "% à.*id$"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "+#% à la Résistance à la foudre",
+    "frag": "\\d% à.*re$",
+    "min": [
+     "\\+",
+     "% à.*re$"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "+#% à la Résistance au chaos",
+    "frag": "\\d% à.*os$",
+    "min": [
+     "\\+",
+     "% à.*os$"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "+#% à toutes les Résistances Élémentaires",
+    "frag": "^\\+\\d+% à.*res$",
+    "min": [
+     "^\\+",
+     "% à.*res$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "+# de Force",
+    "frag": "e forc",
+    "min": [
+     "\\+",
+     " .*rc"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "+# de Dextérité",
+    "frag": "e dex",
+    "min": [
+     "\\+",
+     " .*ex"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "+# d'Intelligence",
+    "frag": "\\d d.*nce$",
+    "min": [
+     "\\+",
+     " .*nce$"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "+# à tous les Attributs",
+    "frag": " attri",
+    "min": [
+     "\\+",
+     " à t"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "#% d'Augmentation de la Vitesse de déplacement",
+    "frag": "^\\d+%.*a v.*nt$",
+    "min": [
+     "^",
+     "%.*a v.*nt$"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "#% d'Augmentation de la Vitesse d'Attaque",
+    "frag": "la.*d'at",
+    "min": [
+     "^",
+     "%.*aque$"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "#% d'Augmentation de la Vitesse d'incantation",
+    "frag": "^\\d+%.*tation$",
+    "min": [
+     "^",
+     "%.*tation$"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "#% d'Augmentation de la Rareté des Objets cédés",
+    "frag": "céd",
+    "min": [
+     "^",
+     "%.*cé"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "#% d'Augmentation des Dégâts Physiques",
+    "frag": "d'.*âts p",
+    "min": [
+     "^",
+     "% d'.*âts p"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Ajoute # à # Dégâts Physiques",
+    "frag": "^ajoute \\d+(\\.\\d+)?(\\([^)]+\\))? à \\d+(\\.\\d+)?(\\([^)]+\\))? dégâts physiques$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Ajoute # à # Dégâts de Feu",
+    "frag": "\\d d.*eu$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Ajoute # à # Dégâts de Froid",
+    "frag": "\\d d.*id$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Ajoute # à # Dégâts de Foudre",
+    "frag": "\\d d.*dre$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "#% d'Augmentation des Dégâts des Sorts",
+    "frag": "ts des sorts$",
+    "min": [
+     "^",
+     "%.*s dé.*ts$"
+    ]
+   },
+   {
+    "id": "extraFire",
+    "text": "Rajoute #% des Dégâts sous forme de Dégâts de Feu",
+    "frag": "for.*feu",
+    "min": [
+     " ",
+     "%.*eu$"
+    ]
+   },
+   {
+    "id": "extraCold",
+    "text": "Rajoute #% des Dégâts sous forme de Dégâts de Froid",
+    "frag": "for.*oid",
+    "min": [
+     " ",
+     "%.*id$"
+    ]
+   },
+   {
+    "id": "extraLightning",
+    "text": "Rajoute #% des Dégâts sous forme de Dégâts de Foudre",
+    "frag": "e \\d+%.*ud",
+    "min": [
+     "e ",
+     "%.*ud"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "#% d'Augmentation des Chances de Touche critique",
+    "frag": "^\\d+%.*tique$",
+    "min": [
+     "^",
+     "%.*tique$"
+    ]
+   },
+   {
+    "id": "critBonus",
+    "text": "#% d'Augmentation du Bonus de Dégâts Critiques",
+    "frag": "^\\d+%.*tiques$",
+    "min": [
+     "^",
+     "%.*tiques$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "+# au Niveau de toutes les Aptitudes de Sort",
+    "frag": "sort$",
+    "min": [
+     "\\+",
+     " .*rt$"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "+# au Niveau de toutes les Aptitudes de Sort de Feu",
+    "frag": "t de feu",
+    "min": [
+     "\\+",
+     " .*fe"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "+# au Niveau de toutes les Aptitudes de Sort de Froid",
+    "frag": "rt de fr",
+    "min": [
+     "\\+",
+     " .*t de fr"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "+# au Niveau de toutes les Aptitudes de Sort de Foudre",
+    "frag": "t de fo",
+    "min": [
+     "\\+",
+     " .*dr"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "+# au Niveau de toutes les Aptitudes de Sort de Chaos",
+    "frag": "rt de c",
+    "min": [
+     "\\+",
+     " .*ao"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "Toutes vos Gemmes d'Aptitudes de Sorts Physiques ont +# Niveaux",
+    "frag": "os g",
+    "min": [
+     "\\+",
+     " n"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "minionLevels",
+    "text": "+# au Niveau de toutes les Aptitudes de Créatures",
+    "frag": "niv.*cré",
+    "min": [
+     "\\+",
+     " a.*cr"
+    ]
+   },
+   {
+    "id": "meleeLevels",
+    "text": "+# au Niveau de toutes les Aptitudes de Mêlée",
+    "frag": "au.*mêl",
+    "min": [
+     "\\+",
+     " a.*mê"
+    ]
+   },
+   {
+    "id": "projectileLevels",
+    "text": "+# au Niveau de toutes les Aptitudes à Projectiles",
+    "frag": "des à",
+    "min": [
+     "\\+",
+     " .*oj"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Flacons de Vie",
+   "frag": ".*vie"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Flacons de Mana",
+   "frag": ".*ana"
+  },
+  {
+   "id": "Amulet",
+   "name": "Amulettes",
+   "frag": "am"
+  },
+  {
+   "id": "Ring",
+   "name": "Bagues",
+   "frag": "bagues"
+  },
+  {
+   "id": "Claw",
+   "name": "Griffes",
+   "frag": "gri"
+  },
+  {
+   "id": "Dagger",
+   "name": "Dagues",
+   "frag": "da"
+  },
+  {
+   "id": "Wand",
+   "name": "Baguettes",
+   "frag": ".*uet"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "Épées à une main",
+   "frag": "épées.à.u"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "Haches à une main",
+   "frag": ".*hes.à.u"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "Masses à une main",
+   "frag": ".*ses.à.u"
+  },
+  {
+   "id": "Bow",
+   "name": "Arcs",
+   "frag": "arc"
+  },
+  {
+   "id": "Staff",
+   "name": "Bâtons",
+   "frag": "bâtons$"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Épées à deux mains",
+   "frag": "épées.à.d"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Haches à deux mains",
+   "frag": ".*hes.à.d"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Masses à deux mains",
+   "frag": ".*ses.à.d"
+  },
+  {
+   "id": "Quiver",
+   "name": "Carquois",
+   "frag": "carq"
+  },
+  {
+   "id": "Belt",
+   "name": "Ceintures",
+   "frag": "ce"
+  },
+  {
+   "id": "Gloves",
+   "name": "Gants",
+   "frag": "ga"
+  },
+  {
+   "id": "Boots",
+   "name": "Bottes",
+   "frag": "bot"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Armures",
+   "frag": "arm"
+  },
+  {
+   "id": "Helmet",
+   "name": "Casques",
+   "frag": "cas"
+  },
+  {
+   "id": "TowerShield",
+   "name": "Pavois",
+   "frag": "pa"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Sceptres",
+   "frag": "sc"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Charmes",
+   "frag": "ch"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Bâtons de combat",
+   "frag": ".*om"
+  },
+  {
+   "id": "Spear",
+   "name": "Lances",
+   "frag": "l"
+  },
+  {
+   "id": "Crossbow",
+   "name": "Arbalètes",
+   "frag": "arb"
+  },
+  {
+   "id": "Focus",
+   "name": "Foci",
+   "frag": "fo"
+  },
+  {
+   "id": "Flail",
+   "name": "Fléaux d'armes",
+   "frag": "flé"
+  },
+  {
+   "id": "Buckler",
+   "name": "Bocles",
+   "frag": "boc"
+  },
+  {
+   "id": "TrapTool",
+   "name": "Pièges",
+   "frag": "pièg"
+  },
+  {
+   "id": "Talisman",
+   "name": "Talismans",
+   "frag": "tal"
+  },
+  {
+   "id": "Targe",
+   "name": "Targes",
+   "frag": "tar"
+  },
+  {
+   "id": "CrestShield",
+   "name": "Écus ",
+   "frag": "écu"
+  }
+ ],
+ "labels": {
+  "className": "t:.",
+  "sockets": "ses:",
+  "quality": "é:.\\+",
+  "itemLevel": "et:.",
+  "reqLevel": "s.:.niveau."
+ },
+ "fixed": {
+  "normal": " nor",
+  "magic": "agiq",
+  "rare": ": ra"
+ }
+}

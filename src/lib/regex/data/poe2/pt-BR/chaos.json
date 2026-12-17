@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "crito$",
+ "name": "Ultimato Inscrito",
+ "level": [
+  "ea: ",
+  "$"
+ ],
+ "trials": [
+  "es: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Covarde",
+   "frag": "ard"
+  },
+  {
+   "id": "deadly",
+   "name": "Mortal",
+   "frag": "mor"
+  },
+  {
+   "id": "victorious",
+   "name": "Triunfante",
+   "frag": "ant"
+  }
+ ]
+}

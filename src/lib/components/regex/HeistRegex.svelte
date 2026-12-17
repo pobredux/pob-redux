@@ -2,6 +2,7 @@
   import { compileHeist, emptyHeist, jobPiece, jobRange, type HeistData, type HeistRogue, type HeistState } from "$lib/regex/heist";
   import { MAX_AREA_LEVEL } from "$lib/regex/chaos";
   import { regexes } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
   import RegexTester from "./RegexTester.svelte";
@@ -16,8 +17,10 @@
 
   $effect(() => {
     let live = true;
-    import("$lib/regex/data/poe1/heist.json")
-      .then((mod) => live && (data = mod.default as unknown as HeistData))
+    data = null;
+    error = null;
+    loadRegexData<HeistData>("poe1", "heist", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

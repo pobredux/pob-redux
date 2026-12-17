@@ -1,0 +1,208 @@
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Cojera bronca el Estrepitoso
+Ursa Fárrico
+--------
+Género: Ursas emboscadores
+Grupo: Ursas
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 45
+--------
+Barrido Espectral
+Tormenta de Sátiros
+Suelo electrificado al morir
+Aura de entumecimiento
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Viuda de desgracia
+Viuda Fenumal
+--------
+Género: Arañas
+Grupo: Arácnidos
+Familia: Las Cavernas
+--------
+Nivel de objeto: 71
+--------
+Vientos Erupcionantes
+Presencia Fenumal
+Rastro de rayo
+Aura de daño físico extra
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Escalofrío vaal
+Sabueso de Magma Fárrico
+--------
+Género: Sabuesos karui
+Grupo: Caninos
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 71
+--------
+Aspecto de la Fiera
+Presencia Fértil
+Resiste daño de hielo, escarchamiento y congelamiento
+Acelerado
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Cojera de hierro
+Sabueso de Magma Fárrico
+--------
+Género: Sabuesos karui
+Grupo: Caninos
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 72
+--------
+Presa de Tigre
+Presencia Fértil
+Cristales explosivos al ser golpeado
+Acelerado
+Tocado por el Creador
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Rociador de veneno el Venenoso
+Viuda Fenumal
+--------
+Género: Arañas
+Grupo: Arácnidos
+Familia: Las Cavernas
+--------
+Nivel de objeto: 83
+--------
+Criadero Vil
+Tierra Infestada
+Presencia Fenumal
+Área de efecto aumentada
+No puede absorber vida
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Rugido de escoria
+Ursa Fárrico
+--------
+Género: Ursas emboscadores
+Grupo: Ursas
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 83
+--------
+Barrido Espectral
+Tormenta de Sátiros
+Presencia Fértil
+Invoca no muertos
+Regeneración de vida
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Lamento de ira el Amenazador
+Ursa Fárrico
+--------
+Género: Ursas emboscadores
+Grupo: Ursas
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 83
+--------
+Presencia Fértil
+Tormenta de Sátiros
+Aspecto de la Fiera
+Daño de rayo y exposición al rayo adicionales
+Acelerado
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Gemido oscuro el Alienado
+Sabueso de Magma Fárrico
+--------
+Género: Sabuesos karui
+Grupo: Caninos
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 83
+--------
+Barrido Espectral
+Tormenta de Sátiros
+Aspecto de la Fiera
+Daño de hielo y exposición al hielo adicionales
+Aura de daño físico extra
+Esbirros explotan con hielo al morir
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Aplastador de cartílago
+Viuda Fenumal
+--------
+Género: Arañas
+Grupo: Arácnidos
+Familia: Las Cavernas
+--------
+Nivel de objeto: 71
+--------
+Vientos Erupcionantes
+Tierra Infestada
+Vida extra
+Acelerado
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Raro
+Roer gris el Amenazador
+Gargantuan Fárrica
+--------
+Género: Gigantes
+Grupo: Ursas
+Familia: Las Tierras salvajes
+--------
+Nivel de objeto: 83
+--------
+Barrido Espectral
+Tormenta de Sátiros
+Presencia Fértil
+Aplasta con cada golpe
+Resiste daño físico
+Rastro de rayo
+Daño de caos extra
+--------
+Haz clic derecho para añadirla a tu Bestiario.
+--------
+Nota: ~b/o 1 alch

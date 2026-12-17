@@ -1,0 +1,7645 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "ィ: ジ",
+ "level": [
+  "レベル: ",
+  "( |$)"
+ ],
+ "max": "ベル:.*\\(最大",
+ "quality": [
+  "品質: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIPサポート",
+   "frag": "ipサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "アーク",
+   "frag": "^アーク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "アークティックアーマー",
+   "frag": "^アークティックアーマー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "アークメイジサポート",
+   "frag": "クメイジサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "アークメイジのパワーサイフォン",
+   "frag": "イジの",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "アーケインクローク",
+   "frag": "ローク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "アーケインサージサポート",
+   "frag": "サージサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "アーケインリンク",
+   "frag": "ンリン",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "アージェントオーダーサポート",
+   "frag": "アージ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "アースクエイク",
+   "frag": "^アースクエイク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "アースシャッター",
+   "frag": "^アースシャッター$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "アーティラリーバリスタ",
+   "frag": "^アーティラリーバリスタ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "アイアンウィルサポート",
+   "frag": "ィルサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "アイアングリップサポート",
+   "frag": "リップサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "アイオブウィンター",
+   "frag": "^アイオブウィンター$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "アイシクルマイン",
+   "frag": "^アイシクルマイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "アイスクラッシュ",
+   "frag": "^アイスクラッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "アイスゴーレム召喚",
+   "frag": "^アイスゴーレム召",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "アイスショット",
+   "frag": "^アイスショット$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "アイススピアー",
+   "frag": "^アイススピアー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "アイストラップ",
+   "frag": "^アイストラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "アイスノヴァ",
+   "frag": "^アイスノヴァ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "アイスバイトサポート",
+   "frag": "イスバ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "アイスファイヤー",
+   "frag": "イスフ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "アイテムレアリティ増加サポート",
+   "frag": "ィ増加",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "アイテム数量増加サポート",
+   "frag": "数量増",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "アサシンの呪印",
+   "frag": "ンの呪印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "アタックスピード増加サポート",
+   "frag": "クスピード増",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "アタック元素ダメージサポート",
+   "frag": "^アタック元",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "アニメイトウェポン",
+   "frag": "^アニメイトウェポン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "アニメイトガーディアン",
+   "frag": "^アニメイトガーディアン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "アブソリューション",
+   "frag": "^アブソリューション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "アルカニストブランド",
+   "frag": "トブランド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "アルケミストの呪印",
+   "frag": "トの呪印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "アルマゲドンブランド",
+   "frag": "^アルマゲドンブランド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "アローノヴァサポート",
+   "frag": "^アローノ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "アンアース",
+   "frag": "アース$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "アンガー",
+   "frag": "アンガー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "アンセストラルウォーチーフ",
+   "frag": "^アンセストラルウォーチーフ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "アンセストラルクライ",
+   "frag": "ラルクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "アンセストラルコールサポート",
+   "frag": "^アンセストラルコ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "アンセストラルブレードマスター",
+   "frag": "ドマスター$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "アンセストラルプロテクター",
+   "frag": "クター$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "アンブッシュ",
+   "frag": "ブッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "アンホーリートリニティーサポート",
+   "frag": "ィーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "アンリーシュサポート",
+   "frag": "^アンリーシュサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "イヴィセレイト",
+   "frag": "ィセレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "イグザングイネイト",
+   "frag": "^イグザングイネイト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "イグナイト",
+   "frag": "イグナ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "イシリアルナイフ",
+   "frag": "^イシリアルナイフ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "イモータルコール",
+   "frag": "^イモータルコール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "インシネレート",
+   "frag": "^インシネレート$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "インスピレーションサポート",
+   "frag": "ーションサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "インティミデーティングクライ",
+   "frag": "ィングクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "インテュイティブリンク",
+   "frag": "^インテュ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "インテンシファイサポート",
+   "frag": "ァイサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "インファーナルクライ",
+   "frag": "ナルクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "インファーナルスウィープ",
+   "frag": "ナルス",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "インファーナルブロウ",
+   "frag": "^インファーナルブロウ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "インファーナルリージョンサポート",
+   "frag": "ナルリ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "インペンディングドゥームサポート",
+   "frag": "ゥームサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "ヴァールアーク",
+   "frag": "ルアーク$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "ヴァールアークティックアーマー",
+   "frag": "ルアークテ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "ヴァールアースクエイク",
+   "frag": "ルアース",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "ヴァールアイスショット",
+   "frag": "ルアイスシ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "ヴァールアイスノヴァ",
+   "frag": "ルアイスノ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "ヴァールアニメイトウェポン",
+   "frag": "ルアニ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "ヴァールアブソリューション",
+   "frag": "ルアブ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "ヴァールアンセストラルウォーチーフ",
+   "frag": "ルアンセ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "ヴァールイモータルコール",
+   "frag": "ルイモ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "ヴァールインピュリティオブアイス",
+   "frag": "ンピュリティオブア",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "ヴァールインピュリティオブファイヤー",
+   "frag": "ンピュリティオブフ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "ヴァールインピュリティオブライトニング",
+   "frag": "ンピュリティオブラ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "ヴァールヴェノムジャイア",
+   "frag": "ルヴェ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "ヴァールヴォルカニックフィッシャー",
+   "frag": "ルヴォルカニックフィッシャー$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "ヴァールグラウンドスラム",
+   "frag": "ルグラウ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "ヴァールクラリティ",
+   "frag": "ルクラリ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "ヴァールクリーヴ",
+   "frag": "ルクリー",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "ヴァールグレース",
+   "frag": "ルグレー",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "ヴァールグレイシャルハンマー",
+   "frag": "ルグレイ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "ヴァールコースティックアロー",
+   "frag": "ルコース",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "ヴァールコールドスナップ",
+   "frag": "ルコールド",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "ヴァールサイクロン",
+   "frag": "ルサイク",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "ヴァールサクリファイスサポート",
+   "frag": "イスサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "ヴァールスウィープ",
+   "frag": "ールスウ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "ヴァールスケルトン召喚",
+   "frag": "ルスケ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "ヴァールストームコール",
+   "frag": "ルストームコール",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalStormCallAltX",
+   "name": "ヴァールストームコーン",
+   "frag": "コーン$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "ヴァールスパーク",
+   "frag": "ルスパ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "ヴァールスプリットアロー",
+   "frag": "ルスプ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "ヴァールスペクトラルスロー",
+   "frag": "^ヴァールスペク",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "ヴァールスマイト",
+   "frag": "ルスマ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "ヴァールソウルハーヴェスティング",
+   "frag": "ウルハ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "ヴァールダブルストライク",
+   "frag": "ルダブ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "ヴァールディシプリン",
+   "frag": "ルディ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "ヴァールデトネートデッド",
+   "frag": "ルデト",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "ヴァールドミネーション",
+   "frag": "ルドミ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "ヴァールの誘惑サポート",
+   "frag": "惑サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "ヴァールバーニングアロー",
+   "frag": "ールバ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "ヴァールパワーサイフォン",
+   "frag": "ルパワ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "ヴァールファイヤーストーム",
+   "frag": "ルファイヤース",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "ヴァールファイヤートラップ",
+   "frag": "ルファイヤート",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "ヴァールファイヤーボール",
+   "frag": "ルファイヤーボ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "ヴァールブライト",
+   "frag": "ルブラ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "ヴァールブリーチ",
+   "frag": "ルブリ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "ヴァールフリッカーストライク",
+   "frag": "ルフリ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "ヴァールブレードヴォーテックス",
+   "frag": "ルブレードヴ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "ヴァールブレードフラリー",
+   "frag": "フラリー",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurryAltX",
+   "name": "ヴァールブレードフラリィ",
+   "frag": "ヴァー.*ラリィ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblastAltY",
+   "name": "ヴァールフレイブラスト",
+   "frag": "イブラ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "ヴァールフレイムブラスト",
+   "frag": "ルフレイムブ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "ヴァールフレッシュオファリング",
+   "frag": "ルフレッ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "ヴァールヘイスト",
+   "frag": "ルヘイ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "ヴァールヘビーストライク",
+   "frag": "ルヘビ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "ヴァールモルテンシェル",
+   "frag": "ルモルテンシ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "ヴァールモルテンストライク",
+   "frag": "^ヴァールモルテンス",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "ヴァールライチャスファイヤー",
+   "frag": "ルライチ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "ヴァールライトニングアロー",
+   "frag": "ルライトニングア",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "ヴァールライトニングストライク",
+   "frag": "ルライトニングス",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "ヴァールライトニングトラップ",
+   "frag": "ルライトニングト",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "ヴァールライトニングワープ",
+   "frag": "ルライトニングワ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "ヴァールリーヴ",
+   "frag": "ルリーヴ$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "ヴァールリープ",
+   "frag": "ルリープ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "ヴァールリジュヴェネーショントーテム",
+   "frag": "ルリジ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "ヴァールレインオブアロー",
+   "frag": "ルレイ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "ヴァイパーストライク",
+   "frag": "^ヴァイパーストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "ヴァルネラビリティ",
+   "frag": "ラビリティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "ヴァンパイアリンク",
+   "frag": "ァンパ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "ウィザー",
+   "frag": "ィザー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "ウィザリングステップ",
+   "frag": "グステップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "ヴィジラントストライク",
+   "frag": "ラントストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "ウィンターオーブ",
+   "frag": "ーオーブ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "ウィンタータイドブランド",
+   "frag": "ドブランド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "ウィンドバーストサポート",
+   "frag": "^ウィンドバ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "ウェーブオブコンヴィクション",
+   "frag": "ブコンヴィクション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "ヴェノムジャイア",
+   "frag": "^ヴェノムジャイア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "ヴェンジフルクライ",
+   "frag": "ジフル",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "ヴォーテックス",
+   "frag": "^ヴォーテックス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "ヴォーテックスマイン",
+   "frag": "クスマイ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "ウォーバナー",
+   "frag": "ーバナー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "ウォールオブフォース",
+   "frag": "ォース$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "ウォーロードの呪印",
+   "frag": "ドの呪印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "ヴォイドショックウェーブサポート",
+   "frag": "^ヴォイドシ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "ヴォイドストームサポート",
+   "frag": "トームサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "ヴォイドスフィア",
+   "frag": "^ヴォイドスフィア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "ヴォイド操作サポート",
+   "frag": "^ヴォイド操",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "ヴォラタイルデッド",
+   "frag": "^ヴォラタイルデッド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "ヴォルカニックフィッシャー",
+   "frag": "^ヴォルカニックフィッシャー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "うねりのサイズミックトラップ",
+   "frag": "りのサ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "エクスプローシブアロー",
+   "frag": "シブアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "エクスプローシブコンコクション",
+   "frag": "^エクスプローシブコンコクション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "エクスプローシブトラップ",
+   "frag": "^エクスプローシブトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "エクリプスサポート",
+   "frag": "エクリ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "エターナルブレッシングサポート",
+   "frag": "ナルブレ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "エッセンスドレイン",
+   "frag": "^エッセンスドレイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "エナーヴェイティンググラスプ",
+   "frag": "ェイテ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "エナジーブレード",
+   "frag": "ーブレード$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "エナジーリーチサポート",
+   "frag": "ジーリ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "エネルギーのガルヴァニックアロー",
+   "frag": "ーのガ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "エフィカシーサポート",
+   "frag": "ィカシ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "エルドリッチの冒涜サポート",
+   "frag": "チの冒",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "エレメンタルウィークネス",
+   "frag": "クネス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "エレメンタルヒット",
+   "frag": "^エレメンタルヒット$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "エレメンタルプロジェクタイル",
+   "frag": "ェクタ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "エンスネアリングアロー",
+   "frag": "リングアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "エンデュアリングクライ",
+   "frag": "リングクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "エンパワーサポート",
+   "frag": "^エンパワーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "エンハンスサポート",
+   "frag": "^エンハ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "エンビー",
+   "frag": "ンビー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "エンフィーブル",
+   "frag": "ーブル$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "エンライテンサポート",
+   "frag": "^エンラ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "オーバーチャージドシニュー",
+   "frag": "シニュ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "オーバーヒートサポート",
+   "frag": "バーヒ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "オーバーロードインテンシティサポート",
+   "frag": "シティサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "オーブオブストーム",
+   "frag": "^オーブオブストーム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "カオスゴーレム召喚",
+   "frag": "^カオスゴーレム召",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "カタッシュの契約",
+   "frag": "ュの契",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "カタバシスのフロストブレード",
+   "frag": "カタバ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "カデンツのアイスクラッシュ",
+   "frag": "カデン",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "カリングストライクサポート",
+   "frag": "グストライクサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "ガルヴァニックアロー",
+   "frag": "^ガルヴァニックア",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "ガルヴァニックフィールド",
+   "frag": "^ガルヴァニックフィールド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "カルザウィークサポート",
+   "frag": "カルザ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "キネティックインスタビリティサポート",
+   "frag": "^キネティックイ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "キネティックフューシレイド",
+   "frag": "^キネティックフ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "キネティックブラスト",
+   "frag": "^キネティックブラスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "キネティックボルト",
+   "frag": "^キネティックボルト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "キネティックレイン",
+   "frag": "^キネティックレイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "キャストスピード増加サポート",
+   "frag": "トスピード増加サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "キャリオンゴーレム召喚",
+   "frag": "^キャリオンゴーレム召",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "クールダウン解消サポート",
+   "frag": "消サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "クイックステップ",
+   "frag": "クステ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "グラウンドスラム",
+   "frag": "^グラウンドスラム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "クラスタートラップサポート",
+   "frag": "タートラ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "クラックリングランス",
+   "frag": "^クラックリングランス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "クラッシングフィスト",
+   "frag": "グフィス",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "グラトニーサポート",
+   "frag": "ニーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "クラリティ",
+   "frag": "^クラリティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "クリーヴ",
+   "frag": "^クリーヴ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "クリーピングフロスト",
+   "frag": "^クリーピングフロスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "クリスタルフォールサポート",
+   "frag": "^クリス",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "クリティカルアフリクションサポート",
+   "frag": "カルア",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "クリティカルダメージ増加サポート",
+   "frag": "ジ増加",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "クリティカル時キャストサポート",
+   "frag": "^クリティカル時キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "クリティカル時パワーチャージサポート",
+   "frag": "カル時パ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "クリティカル率増加サポート",
+   "frag": "率増加サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "クルーエルティサポート",
+   "frag": "ルティサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "グレース",
+   "frag": "^グレース$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "グレーターアンセストラルコールサポート",
+   "frag": "ーアンセ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "グレーターアンリーシュサポート",
+   "frag": "ーアンリ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "グレーターキネティックインスタビリティサポート",
+   "frag": "^グレーターキ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "グレータースペルエコーサポート",
+   "frag": "ースペルエ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "グレータースペルカスケードサポート",
+   "frag": "ースペルカ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "グレーターデヴァウアーサポート",
+   "frag": "ァウア",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "グレーターボレーサポート",
+   "frag": "ーボレ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "グレーターマルチストライクサポート",
+   "frag": "ターマル",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "グレーター分岐サポート",
+   "frag": "ター分",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "グレーター投射物追加サポート",
+   "frag": "^グレーター投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "グレーター連鎖サポート",
+   "frag": "ター連",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "グレートアバランチ",
+   "frag": "トアバ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "グレイウィンドハウル",
+   "frag": "イウィ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "グレイシャルカスケード",
+   "frag": "^グレイシャルカスケード$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "グレイシャルシールドスワイプ",
+   "frag": "スワイ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "グレイシャルハンマー",
+   "frag": "^グレイシャルハンマー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "クレメーション",
+   "frag": "^クレメーション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "グローイングシルエット",
+   "frag": "エット",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "コースティックアロー",
+   "frag": "^コースティックアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "コールザパイア",
+   "frag": "パイア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "コールドスナップ",
+   "frag": "^コールドスナップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "ゴールの契約",
+   "frag": "ルの契",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "コブララッシュ",
+   "frag": "ララッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "コラプティングクライサポート",
+   "frag": "ライサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "コラプティングフィーバー",
+   "frag": "ィーバー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "コンヴァージョントラップ",
+   "frag": "ァージ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "コンヴォケーション",
+   "frag": "ケーション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "コンセクレイテッドパス",
+   "frag": "^コンセクレイテッドパス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "コンダクティビティ",
+   "frag": "ビティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "コンテージョン",
+   "frag": "テージョン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "コンテージョンのブライト",
+   "frag": "ョンのブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "コンパニオンシップサポート",
+   "frag": "オンシ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "コンフラグレーション",
+   "frag": "ラグレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "サージ電流のガルヴァニックアロー",
+   "frag": "ジ電流",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "サイクロン",
+   "frag": "^サイクロン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "サイズミッククライ",
+   "frag": "ククライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "サイズミックトラップ",
+   "frag": "^サイズミックトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "サイフォニングトラップ",
+   "frag": "^サイフォニングトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "サディズムサポート",
+   "frag": "ディズ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "サボタージュのアイシクルマイン",
+   "frag": "ジュのア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "サボタージュのパイロクラストマイン",
+   "frag": "のパイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "サンダー",
+   "frag": "^サンダー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "サンダーストーム",
+   "frag": "ダースト",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "シージバリスタ",
+   "frag": "^シージバリスタ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "シーズザフレッシュ",
+   "frag": "^シーズ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "シールドオブライト",
+   "frag": "ドオブラ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "シールドクラッシュ",
+   "frag": "^シールドクラッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "シールドチャージ",
+   "frag": "ドチャージ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "シアリングボンド",
+   "frag": "^シアリングボ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "ジェネラルズクライ",
+   "frag": "^ジェネ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "シギルオブパワー",
+   "frag": "ブパワー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "シャタリングスティール",
+   "frag": "^シャタリングスティール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "シャドウブレード",
+   "frag": "ウブレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "シュラプネルバリスタ",
+   "frag": "^シュラプネルバリスタ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "ショックウェーブサポート",
+   "frag": "^ショックウェーブサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "ショックウェーブトーテム",
+   "frag": "^ショックウェーブトーテム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "ショックノヴァ",
+   "frag": "^ショックノヴァ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "スウィープ",
+   "frag": "^スウィー",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "スウィフトアフリクションサポート",
+   "frag": "^スウィフトア",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "スウィフトブランドサポート",
+   "frag": "フトブ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "スカージアロー",
+   "frag": "^スカージアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "スキッターボット召喚",
+   "frag": "ボット召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "スケルトン召喚",
+   "frag": "^スケルトン召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "スコーチングレイ",
+   "frag": "^スコーチングレイ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "スコールのオーブオブストーム",
+   "frag": "スコール",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "スタティックストライク",
+   "frag": "^スタティックストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "スタティックテザー",
+   "frag": "クテザ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "スタンサポート",
+   "frag": "タンサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "スティールスキン",
+   "frag": "ルスキン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "ストームコール",
+   "frag": "^ストームコール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "ストームバースト",
+   "frag": "^ストームバースト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "ストームバインド",
+   "frag": "^ストームバインド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "ストームブラストマイン",
+   "frag": "ブラストマイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "ストームブランド",
+   "frag": "^ストームブランド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "ストームレイン",
+   "frag": "^ストームレイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "ストーンゴーレム召喚",
+   "frag": "^ストーンゴーレム召",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "スナイパーの呪印",
+   "frag": "パーの呪印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "スナイプ",
+   "frag": "ナイプ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "スパーク",
+   "frag": "^スパーク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "スピリットオファリング",
+   "frag": "トオファリング$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "スプリッティングスティール",
+   "frag": "^スプリッティングスティール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "スプリットアロー",
+   "frag": "^スプリットアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "スペクター蘇生",
+   "frag": "^スペクター蘇生$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "スペクトラルシールドスロー",
+   "frag": "^スペクトラルシールドスロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "スペクトラルスピニングウェポン",
+   "frag": "グウェ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "スペクトラルスロー",
+   "frag": "^スペクトラルスロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "スペクトラルヘリックス",
+   "frag": "^スペクトラルヘリックス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "スペルエコーサポート",
+   "frag": "^スペルエ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "スペルカスケードサポート",
+   "frag": "^スペルカ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "スペルスリンガー",
+   "frag": "リンガー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "スペルトーテムサポート",
+   "frag": "ルトーテムサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "スペルブレードサポート",
+   "frag": "ペルブレ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "スマイト",
+   "frag": "^スマイト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "スマイトのアニメイトガーディアン",
+   "frag": "イトのア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "スモークマイン",
+   "frag": "クマイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "スラムのゾンビ蘇生",
+   "frag": "ムのゾ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "セカンドウィンドサポート",
+   "frag": "ンドウ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "ゼロトリー",
+   "frag": "トリー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "ソードストーム",
+   "frag": "^ソード",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "ソウルリンク",
+   "frag": "ルリンク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "ソウルレンド",
+   "frag": "^ソウルレンド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "ソマティックシェル",
+   "frag": "クシェル$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "ゾンビ蘇生",
+   "frag": "^ゾンビ蘇生$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "ダークバーゲン",
+   "frag": "^ダークバーゲン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "ダッシュ",
+   "frag": "^ダッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "タッチオブゴッド",
+   "frag": "オブゴ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "ダブルストライク",
+   "frag": "^ダブルストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "ダメージインフュージョン",
+   "frag": "ジイン",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "ダンスインザホワイト",
+   "frag": "ザホワ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "チェーンフック",
+   "frag": "^チェーンフ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "チャージドダッシュ",
+   "frag": "^チャージドダッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "チャージドトラップサポート",
+   "frag": "ジドト",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "チャージドマインサポート",
+   "frag": "ジドマ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "チャネリングスケルトン召喚",
+   "frag": "グスケ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "チャネリング中キャストサポート",
+   "frag": "^チャネリング中キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "チャネリング注入サポート",
+   "frag": "グ注入",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "チャネリング集中サポート",
+   "frag": "グ集中",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "ディヴァインアイア",
+   "frag": "^ディヴァインアイア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "ディヴァインリトリビューション",
+   "frag": "ンリト",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "ディケイサポート",
+   "frag": "ケイサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "ディシプリン",
+   "frag": "^ディシプリン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "ディスコレクタングルスラム",
+   "frag": "ィスコ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "ディスチャージ",
+   "frag": "^ディスチャージ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "ディストラクティブリンク",
+   "frag": "ラクティブリンク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "ディスペア",
+   "frag": "スペア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "ディバインブラスト",
+   "frag": "^ディバインブラ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "ディバインブレッシングサポート",
+   "frag": "インブレ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "ディファイアンスバナー",
+   "frag": "スバナー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "デヴァワリングトーテム",
+   "frag": "グトーテム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "テクトニックスラム",
+   "frag": "^テクトニックスラム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "デコイトーテム",
+   "frag": "イトーテム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "デスオーラ",
+   "frag": "^デスオ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "デセクレート",
+   "frag": "クレート$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "デターミネーション",
+   "frag": "ーミネーション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "デトネートデッド",
+   "frag": "^デトネートデッド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "デュアルストライク",
+   "frag": "^デュアルストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "テンダーエンブレイス",
+   "frag": "ダーエ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "テンペストシールド",
+   "frag": "ペストシールド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "テンポラルチェーン",
+   "frag": "ェーン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "テンポラルリフト",
+   "frag": "リフト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "トキシックレイン",
+   "frag": "^トキシックレイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "ドミネイティングブロウ",
+   "frag": "^ドミネイティングブロウ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "トラーサスのウェーブオブコンビクション",
+   "frag": "コンビ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "トラーサスのサンダー",
+   "frag": "スのサ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "トラーサスのシージバリスタ",
+   "frag": "スのシ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "トラーサスのストームコール",
+   "frag": "スのスト",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "トラーサスのスペクトラルシールドスロー",
+   "frag": "スのスペクトラルシ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "トラーサスのスペクトラルスロー",
+   "frag": "スのスペクトラルス",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "トラーサスのスペクトラルヘリックス",
+   "frag": "のスペクトラルヘ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "トラーサスのダークバーゲン",
+   "frag": "のダー",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "トラーサスのチェーンフック",
+   "frag": "サスのチ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "トラーサスのブラストレイン",
+   "frag": "のブラス",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "トラーサスのブレードフォール",
+   "frag": "サスのブレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "トラーサスのヘビーストライク",
+   "frag": "スのヘ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "トラウマサポート",
+   "frag": "ウマサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "トラップ・マインダメージサポート",
+   "frag": "ップ・",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "トラップ化サポート",
+   "frag": "ップ化",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "トラップ改良サポート",
+   "frag": "ップ改",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "トリニティサポート",
+   "frag": "^トリニ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "トルネード",
+   "frag": "^トルネード$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "トルネードショット",
+   "frag": "^トルネードショット$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "ドレッドバナー",
+   "frag": "ドバナー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "ナイトブレードサポート",
+   "frag": "トブレードサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "ノヴァのスパーク",
+   "frag": "ァのス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "ノックバックサポート",
+   "frag": "ックサポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "バーサーク",
+   "frag": "サーク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "ハートオブフレイム",
+   "frag": "ートオ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "バーニングアロー",
+   "frag": "^バーニングアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "パーフォレイト",
+   "frag": "^パーフォレイト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "パイアサポート",
+   "frag": "イアサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "ハイヴボーンサポート",
+   "frag": "ボーンサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "バイオレントデザイア",
+   "frag": "イオレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "バイタリティ",
+   "frag": "タリティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "ハイドロスフィア",
+   "frag": "ロスフィア$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "ハイポサーミアサポート",
+   "frag": "イポサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "パイロクラストマイン",
+   "frag": "^パイロクラストマイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "バックスタッブ",
+   "frag": "タッブ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "バトルメイジズクライ",
+   "frag": "ジズクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "パニッシュメント",
+   "frag": "^パニッシュメント$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "バラージ",
+   "frag": "^バラージ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "バラージサポート",
+   "frag": "ラージサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "バリスタトーテムサポート",
+   "frag": "タトーテムサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "パワーサイフォン",
+   "frag": "^パワーサイフォン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "パンクチャー",
+   "frag": "^パンクチャー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "ハンマー落下のホーリースウィープ",
+   "frag": "マー落",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "ヒズバーニングメッセージ",
+   "frag": "グメッ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "ヒット時ライフ獲得サポート",
+   "frag": "イフ獲",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "ヒット時呪印サポート",
+   "frag": "印サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "ヒット時呪術サポート",
+   "frag": "^ヒット時呪術",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "ヒット時衰弱サポート",
+   "frag": "ト時衰",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "ピュリティオブアイス",
+   "frag": "^ピュリティオブアイス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "ピュリティオブエレメンツ",
+   "frag": "メンツ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "ピュリティオブファイヤー",
+   "frag": "^ピュリティオブファイヤー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "ピュリティオブライトニング",
+   "frag": "^ピュリティオブライトニング$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "ピュリファイングフレイム",
+   "frag": "イングフレイム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "ピンポイントサポート",
+   "frag": "ピンポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "ファイヤーウェポン",
+   "frag": "ヤーウ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "ファイヤーストーム",
+   "frag": "^ファイヤーストーム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "ファイヤートラップ",
+   "frag": "^ファイヤートラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "ファイヤーボール",
+   "frag": "^ファイヤーボール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "ファウルガスプサポート",
+   "frag": "ガスプサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "ファオーリングクリスタル",
+   "frag": "ァオー",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "ファンタズム召喚サポート",
+   "frag": "召喚サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "フィストオブウォーサポート",
+   "frag": "ォーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "フィッシャーサポート",
+   "frag": "^フィッ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "フェーズラン",
+   "frag": "ズラン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "フォーカスバリスタサポート",
+   "frag": "カスバ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "フォビドゥンライト",
+   "frag": "^フォビドゥンライト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "ブライト",
+   "frag": "^ブライト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "プライド",
+   "frag": "ライド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "ブラストレイン",
+   "frag": "^ブラストレイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "ブラッドアンドサンド",
+   "frag": "サンド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "ブラッドオファリング",
+   "frag": "ッドオ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "ブラッドサーストサポート",
+   "frag": "ドサー",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "ブラッドラストサポート",
+   "frag": "ドラス",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "ブラッドレイジ",
+   "frag": "レイジ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "フラマビリティ",
+   "frag": "マビリティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "ブランドリコール",
+   "frag": "リコール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "フリージングパルス",
+   "frag": "パルス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "プリザービングスティルネス",
+   "frag": "ィルネ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "プリズマチッククローンのブリンクアロー",
+   "frag": "ククローンのブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "プリズマチッククローンのミラーアロー",
+   "frag": "ククローンのミ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "プリズマティックバーストサポート",
+   "frag": "^プリズマティックバ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "フリッカーストライク",
+   "frag": "^フリッカーストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "ブリンクアロー",
+   "frag": "^ブリンクアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "ブルータリティサポート",
+   "frag": "^ブルータリ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "フルライフ時ダメージサポート",
+   "frag": "フ時ダ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "ブレードヴォーテックス",
+   "frag": "^ブレードヴォーテックス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "ブレードストーム",
+   "frag": "^ブレードストーム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "ブレードトラップ",
+   "frag": "^ブレードトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "ブレードフォール",
+   "frag": "^ブレードフォール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "ブレードブラスト",
+   "frag": "^ブレードブラスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "ブレードフラリィ",
+   "frag": "^ブレードフラリィ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurryRoyale",
+   "name": "ブレードフラリイ",
+   "frag": "フラリイ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "フレームスローワートラップ",
+   "frag": "ローワ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "プレイグベアラー",
+   "frag": "アラー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "ブレイジングサルヴォ",
+   "frag": "^ブレイジングサルヴォ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "プレイテストアタック",
+   "frag": "トアタ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "プレイテストスペル",
+   "frag": "ストスペ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "プレイテストスラム",
+   "frag": "トスラ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "フレイマブルショット",
+   "frag": "イマブ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "フレイムウォール",
+   "frag": "ムウォール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "フレイムウッドサポート",
+   "frag": "ウッドサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "フレイムゴーレム召喚",
+   "frag": "^フレイムゴーレム召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "フレイムサージ",
+   "frag": "^フレイムサージ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "フレイムダッシュ",
+   "frag": "^フレイムダッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "フレイムブラスト",
+   "frag": "^フレイムブラスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "フレイムリンク",
+   "frag": "ムリンク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "プレシジョン",
+   "frag": "シジョン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "フレッシュアンドストーン",
+   "frag": "トーン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "フレッシュオファリング",
+   "frag": "^フレッシュオファリング$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "フレッシュミートサポート",
+   "frag": "シュミ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "プレデターサポート",
+   "frag": "^プレデ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "フレンジー",
+   "frag": "^フレンジー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "フローズンリージョン",
+   "frag": "^フローズンリージョン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "フロストウォール",
+   "frag": "^フロストウォール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "フロストシールド",
+   "frag": "ロストシールド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "フロストバイト",
+   "frag": "バイト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "フロストブリンク",
+   "frag": "^フロストブリンク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "フロストブレード",
+   "frag": "^フロストブレード$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "フロストボム",
+   "frag": "^フロストボム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "フロストボルト",
+   "frag": "トボルト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "フロストボルトのアイスノヴァ",
+   "frag": "トのアイス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "フロストメイジサポート",
+   "frag": "トメイ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "ブロック率低下サポート",
+   "frag": "ク率低",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "プロテクティブリンク",
+   "frag": "テクティブリンク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "ベアトラップ",
+   "frag": "^ベアトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "ヘイスト",
+   "frag": "^ヘイスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "ベイダットの契約",
+   "frag": "トの契",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "ヘイトレッド",
+   "frag": "トレッド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "ベイン",
+   "frag": "^ベイン$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "ペスティレントストライク",
+   "frag": "レントストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "ヘックストードサポート",
+   "frag": "トードサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "ヘックスパスサポート",
+   "frag": "クスパ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "ヘックスブラスト",
+   "frag": "^ヘックスブラスト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "ペトリファイドブラッド",
+   "frag": "ドブラッド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "ペナンスブランド",
+   "frag": "^ペナンスブランド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "ヘビーストライク",
+   "frag": "^ヘビーストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "ヘラルドオブアイス",
+   "frag": "ドオブアイス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "ヘラルドオブアゴニー",
+   "frag": "ブアゴニー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "ヘラルドオブアッシュ",
+   "frag": "アッシュ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "ヘラルドオブサンダー",
+   "frag": "ブサンダー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "ヘラルドオブピュリティ",
+   "frag": "ュリティ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "ポータル",
+   "frag": "^ポータ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "ポーチャーの呪印",
+   "frag": "ャーの呪印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "ホーリースウィープ",
+   "frag": "^ホーリースウィープ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "ホーリーストライク",
+   "frag": "^ホーリースト",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "ホーリーハンマー",
+   "frag": "^ホーリーハンマー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "ホーリーフレイムトーテム",
+   "frag": "^ホーリーフレイムトーテム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "ホーリーレリック召喚",
+   "frag": "^ホーリーレリック召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "ボールライトニング",
+   "frag": "^ボールライトニング$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "ボーンオファリング",
+   "frag": "ンオファリング$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "ボーンシャッター",
+   "frag": "^ボーンシャッター$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "ボーンチルサポート",
+   "frag": "チルサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "ポイゾナスコンコクション",
+   "frag": "^ポイゾナスコンコクション$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "ポイントブランクサポート",
+   "frag": "ンクサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "ボディスワップ",
+   "frag": "^ボディスワップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "ボラティリティサポート",
+   "frag": "ボラテ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "ボルタキシックバースト",
+   "frag": "クバースト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "ボレーサポート",
+   "frag": "^ボレーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "マインフィールドサポート",
+   "frag": "インフィ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "マイン起爆",
+   "frag": "ン起爆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "マグネティズムサポート",
+   "frag": "グネテ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "マナインフューズスタッフ",
+   "frag": "ズスタ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "マナコスト少量低下サポート",
+   "frag": "スト少",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "マナフォージアローサポート",
+   "frag": "ローサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "マナボンド",
+   "frag": "ナボンド$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "マナリーチサポート",
+   "frag": "ナリーチサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "マルチストライクサポート",
+   "frag": "^マルチス",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "マルチトーテムサポート",
+   "frag": "チトー",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "マルチトラップサポート",
+   "frag": "チトラ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "マレヴォレンス",
+   "frag": "レンス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "マンバのヴァイパーストライク",
+   "frag": "バのヴ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "ミニオンスピードサポート",
+   "frag": "オンスピ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "ミニオンダメージサポート",
+   "frag": "^ミニオンダメージサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "ミニオンライフサポート",
+   "frag": "イフサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "ミラーアロー",
+   "frag": "^ミラーアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "ミラージュアーチャーサポート",
+   "frag": "チャーサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "モーメンタムサポート",
+   "frag": "タムサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "モーメンタムのダブルストライク",
+   "frag": "タムのダ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "モルテンシェル",
+   "frag": "^モルテンシェル$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "モルテンストライク",
+   "frag": "^モルテンストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "モンスター捕獲",
+   "frag": "ター捕",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "ラース",
+   "frag": "ラース$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "ライチャスファイヤー",
+   "frag": "^ライチャスファイヤー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "ライチャスライトニング",
+   "frag": "スライ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "ライトニングアロー",
+   "frag": "^ライトニングアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "ライトニングゴーレム召喚",
+   "frag": "^ライトニングゴーレム召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "ライトニングコンジット",
+   "frag": "^ライトニングコンジット$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "ライトニングサークル",
+   "frag": "ニングサー",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "ライトニングストライク",
+   "frag": "^ライトニングストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "ライトニングスパイアトラップ",
+   "frag": "^ライトニングスパイアトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "ライトニングチャネル",
+   "frag": "ャネル",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "ライトニングテンドリル",
+   "frag": "^ライトニングテンドリル$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "ライトニングトラップ",
+   "frag": "^ライトニングトラップ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "ライトニングワープ",
+   "frag": "^ライトニングワープ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "ライフタップサポート",
+   "frag": "タップサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "ライフリーチサポート",
+   "frag": "フリーチサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "ラセレイト",
+   "frag": "^ラセレイト$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "ラリイングクライ",
+   "frag": "イングクライ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "ランシングスティール",
+   "frag": "^ランシングスティール$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "リーヴ",
+   "frag": "^リーヴ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "リースドインザライト",
+   "frag": "ザライ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "リーパー召喚",
+   "frag": "^リーパー召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "リープ",
+   "frag": "^リープ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "リープスラム",
+   "frag": "^リープスラム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "リコールのアルマゲドンブランド",
+   "frag": "ルのアル",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "リシアの契約",
+   "frag": "アの契",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "リジュヴェネーショントーテム",
+   "frag": "^リジュヴェネーショントーテム$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "リターントゥダスト",
+   "frag": "ゥダス",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "リップタイド",
+   "frag": "ップタ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "リビングライトニングサポート",
+   "frag": "ニングサポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "ルースレスサポート",
+   "frag": "レスサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "レイジヴォーテックス",
+   "frag": "^レイジヴォーテックス$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "レイジングスピリット召喚",
+   "frag": "^レイジングスピリット召喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "レインオブアロー",
+   "frag": "^レインオブアロー$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "レンディングスティール",
+   "frag": "レンデ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "ローカスマインサポート",
+   "frag": "カスマ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "ローリングマグマ",
+   "frag": "マグマ$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "ワードサポート",
+   "frag": "ワードサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "ワード破壊時キャストサポート",
+   "frag": "ド破壊",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "ワーリングブレード",
+   "frag": "グブレード$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "ワイルドストライク",
+   "frag": "^ワイルドストライク$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "ワイルドファイア",
+   "frag": "ドファ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "ワンドテレポート",
+   "frag": "ドテレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "一斉爆破のブレードブラスト",
+   "frag": "一斉爆",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "一斉発射のバラージ",
+   "frag": "一斉発",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "一時性のアイオブウィンター",
+   "frag": "性のアイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "一時性のスペクター蘇生",
+   "frag": "時性のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "不安定性のフロストボム",
+   "frag": "不安定性",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "不確実性のブレードストーム",
+   "frag": "不確実",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "両利きのデュアルストライク",
+   "frag": "きのデ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "串のベアトラップ",
+   "frag": "串のベ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "串刺しサポート",
+   "frag": "しサポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "串刺しのダブルストライク",
+   "frag": "しのダブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "串刺しのブレードフォール",
+   "frag": "しのブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "乱射のランシングスティール",
+   "frag": "乱射の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "亀裂のグレイシャルカスケード",
+   "frag": "裂のグ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "予測不能のスパーク",
+   "frag": "能のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "二重性のパーフォレイト",
+   "frag": "二重性",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "交差掃射のアーティラリーバリスタ",
+   "frag": "交差掃",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "交感サポート",
+   "frag": "交感サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "伝導のペナンスブランド",
+   "frag": "伝導の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "伝染のイグザングイネイト",
+   "frag": "染のイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "伝染のコンテ―ジョン",
+   "frag": "染のコ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "保護のストーンゴーレム召喚",
+   "frag": "保護の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "信徒の集団サポート",
+   "frag": "の集団",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "信念のホーリーレリック召喚",
+   "frag": "信念の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "倦怠サポート",
+   "frag": "倦怠サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "傲慢サポート",
+   "frag": "傲慢サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "優柔不断のストームブランド",
+   "frag": "不断の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "元素ダメージ集中サポート",
+   "frag": "^元素ダメージ集",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "元素の乱流のトルネード",
+   "frag": "の乱流",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "元素の軍勢サポート",
+   "frag": "の軍勢",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "元素の飽食",
+   "frag": "の飽食",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "元素伝染サポート",
+   "frag": "元素伝",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "元素耐性貫通サポート",
+   "frag": "素耐性貫",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "光輝のディバインブラスト",
+   "frag": "輝のデ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "光輝のファイヤーボール",
+   "frag": "輝のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "冒涜サポート",
+   "frag": "^冒涜サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "冬の暴風のフロストブリンク",
+   "frag": "の暴風",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "冷気から火変換サポート",
+   "frag": "ら火変",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "冷気ダメージ追加サポート",
+   "frag": "^冷気ダメージ追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "冷気耐性貫通サポート",
+   "frag": "^冷気耐性貫通サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "凡庸サポート",
+   "frag": "凡庸サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "凶悪な投射物サポート",
+   "frag": "^凶悪な投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "凶悪な毒サポート",
+   "frag": "な毒サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "出血のラセレイト",
+   "frag": "血のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "出血付与サポート",
+   "frag": "出血付",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "刃物のパンクチャー",
+   "frag": "刃物の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "分光のエレメンタルヒット",
+   "frag": "のエレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "分岐サポート",
+   "frag": "^分岐サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameWallAltX",
+   "name": "分岐する投射物のフレイムフォール",
+   "frag": "物のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "分裂のアイススピアー",
+   "frag": "裂のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "分裂のスプリットアロー",
+   "frag": "裂のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "分解のクラックリングランス",
+   "frag": "解のク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "分解のディヴァインアイア",
+   "frag": "解のデ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "切開のブレードフラリィ",
+   "frag": "切開の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "刈り取りのソウルレンド",
+   "frag": "りのソ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "制御破壊サポート",
+   "frag": "^制御破",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "力のコールドスナップ",
+   "frag": "^力のコ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "力のフリッカーストライク",
+   "frag": "のフリ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "効果範囲増加サポート",
+   "frag": "^効果範囲増",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "動地のグラウンドスラム",
+   "frag": "動地の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "反発のストームバースト",
+   "frag": "反発の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "収縮のフレイムブラスト",
+   "frag": "収縮の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "呪い領域サポート",
+   "frag": "域サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "呪術伝染サポート",
+   "frag": "呪術伝",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "命中率追加サポート",
+   "frag": "中率追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "命令：来い！",
+   "frag": "令：来",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "啓示のピュリファイリングフレイム",
+   "frag": "のピュ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "嘲笑のヘラルドサポート",
+   "frag": "嘲笑の",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "困窮サポート",
+   "frag": "困窮サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "土砂降りのファイヤーストーム",
+   "frag": "りのフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "圧迫のフロストウォール",
+   "frag": "圧迫の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "地砕きサポート",
+   "frag": "きサポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "地砕きのサンダー",
+   "frag": "きのサ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "堅牢化サポート",
+   "frag": "牢化サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "増大のライトニングテンドリル",
+   "frag": "増大の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "増幅のアースクエイク",
+   "frag": "増幅の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "大剣のブレードトラップ",
+   "frag": "剣のブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "大渦巻のカオスゴーレム召喚",
+   "frag": "大渦巻",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "大災害のテクトニックスラム",
+   "frag": "のテク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "大群のアイスゴーレム召喚",
+   "frag": "群のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "大群のカオスゴーレム召喚",
+   "frag": "群のカ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "大群のキャリオンゴーレム召喚",
+   "frag": "群のキ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "大群のストーンゴーレム召喚",
+   "frag": "群のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "大群のフレイムゴーレム召喚",
+   "frag": "群のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "大群のライトニングゴーレム召喚",
+   "frag": "群のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "大規模のエクスプローシブトラップ",
+   "frag": "大規模",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "大鎌のブレードヴォーテックス",
+   "frag": "大鎌の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "天のライトニングコンジット",
+   "frag": "天のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "天頂のモルテンストライク",
+   "frag": "のモル",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "奇行のライトニングテンドリル",
+   "frag": "奇行の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "奔流サポート",
+   "frag": "奔流サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "奮起自動化",
+   "frag": "奮起自",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "守護者のブレッシングサポート",
+   "frag": "^守護者",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "安定性のフレイムスロワートラップ",
+   "frag": "^安定性",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "実体化のスペクトラルスロー",
+   "frag": "^実体化",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "寛大サポート",
+   "frag": "^寛大サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "屈折のリーヴ",
+   "frag": "屈折の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "屠殺のラセレイト",
+   "frag": "殺のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "屠殺のリープ",
+   "frag": "殺のリ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "帰還のフレイムダッシュ",
+   "frag": "帰還の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "弓使いのスケルトン召喚",
+   "frag": "いのス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "引き裂きのヴォイドスフィア",
+   "frag": "きのヴ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "弱毒化のコンテ―ジョン",
+   "frag": "化のコ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "強打サポート",
+   "frag": "強打サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "強烈なガルヴァニックフィールド",
+   "frag": "なガル",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "弾薬のシャタリングスティール",
+   "frag": "薬のシ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "弾薬のスプリッティングスティール",
+   "frag": "薬のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "徴税サポート",
+   "frag": "徴税サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "怒りのホーリーフレイムトーテム",
+   "frag": "りのホ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "急増のアーク",
+   "frag": "増のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "急速冷凍のアイスノヴァ",
+   "frag": "冷凍の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "悲惨のディスチャージ",
+   "frag": "悲惨の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "感電死のライトニングアロー",
+   "frag": "感電死",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "憤怒サポート",
+   "frag": "怒サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "憤怒のクリーヴ",
+   "frag": "怒のク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "戦慄の群れサポート",
+   "frag": "れサポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "扇形のアイシクルマイン",
+   "frag": "形のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "投射物低速化サポート",
+   "frag": "低速化",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "投射物分裂サポート",
+   "frag": "分裂サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "投射物回帰サポート",
+   "frag": "回帰サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "投射物追加サポート",
+   "frag": "^投射物追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "投射物高速化サポート",
+   "frag": "射物高",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "投影のヴォーテックス",
+   "frag": "影のヴ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "投影のチャージドダッシュ",
+   "frag": "影のチ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWallAltY",
+   "name": "押し寄せのフレイムフォール",
+   "frag": "せのフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "拘束のヴォラタイルデッド",
+   "frag": "拘束の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "拡大のインシネレート",
+   "frag": "大のイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "持続時間上昇サポート",
+   "frag": "上昇サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "持続時間低下サポート",
+   "frag": "時間低",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedDurationRoyale",
+   "name": "持続時間増加サポート",
+   "frag": "時間増",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "振動のアーク",
+   "frag": "動のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "捕食サポート",
+   "frag": "捕食サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "揮発性のアルマゲドンブランド",
+   "frag": "揮発性",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "放出のインシネレート",
+   "frag": "出のイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "放散のペナンスブランド",
+   "frag": "放散の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "放電のライトニングストライク",
+   "frag": "放電の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "教化サポート",
+   "frag": "教化サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "斉射のブレードフォール",
+   "frag": "射のブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "断片化のキネティックボルト",
+   "frag": "断片化",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "新ショックノヴァ",
+   "frag": "新ショ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewPunishment",
+   "name": "新パニッシュメント",
+   "frag": "新パニ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "新ブレードヴォーテックス",
+   "frag": "新ブレ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "族長のシールドクラッシュ",
+   "frag": "長のシ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "来るべき時のフロストボム",
+   "frag": "き時の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "枝分かれのクラックリングランス",
+   "frag": "かれの",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "極寒の絆サポート",
+   "frag": "の絆サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "極悪のレイジングスピリット召喚",
+   "frag": "悪のレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "極限のワイルドストライク",
+   "frag": "極限の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "模範サポート",
+   "frag": "模範サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "権威のショックウェーブトーテム",
+   "frag": "威のシ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "死亡時キャストサポート",
+   "frag": "亡時キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "死体堀りのクレメーション",
+   "frag": "りのク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "死体漁りのキャリオンゴーレム召喚",
+   "frag": "りのキ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "死体漁りのデトネートデッド",
+   "frag": "りのデ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "死霊のリーパー召喚",
+   "frag": "死霊の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "残存する刃のイシリアルナイフ",
+   "frag": "刃のイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "殲滅サポート",
+   "frag": "殲滅サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "殺戮のイシリアルナイフ",
+   "frag": "戮のイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "毒のコースティックアロー",
+   "frag": "毒のコ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "毒付与サポート",
+   "frag": "^毒付与",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "沸騰のヴォラタイルデッド",
+   "frag": "沸騰の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "法則反転サポート",
+   "frag": "反転サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "活力のバーニングアロー",
+   "frag": "活力の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "流氷のクリーピングフロスト",
+   "frag": "氷のク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "流血のパーフォレイト",
+   "frag": "流血の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "混沌ダメージ追加サポート",
+   "frag": "^混沌ダメージ追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "減衰サポート",
+   "frag": "減衰サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "火ダメージ追加サポート",
+   "frag": "^火ダメージ追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "火山のクレメーション",
+   "frag": "山のク",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "火炙りサポート",
+   "frag": "炙りサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "火炙りのスコーチングレイ",
+   "frag": "のスコ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "火耐性貫通サポート",
+   "frag": "^火耐性貫通サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "火花のライトニングトラップ",
+   "frag": "火花の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "無力サポート",
+   "frag": "無力サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "無効化サポート",
+   "frag": "効化サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "焼身のインファーナルブロウ",
+   "frag": "焼身の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "熟練の報復サポート",
+   "frag": "報復サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "燃焼ダメージサポート",
+   "frag": "^燃焼ダメージサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "燃焼促進サポート",
+   "frag": "促進サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "爆撃するクローンのブリンクアロー",
+   "frag": "るクローンのブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "爆撃するクローンのミラーアロー",
+   "frag": "るクローンのミ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "爆破のファイヤートラップ",
+   "frag": "破のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "物理から雷変換サポート",
+   "frag": "ら雷変",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "状態異常特化サポート",
+   "frag": "^状態異常特",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "状態異常解放サポート",
+   "frag": "^状態異常解",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "狂乱の餌付けサポート",
+   "frag": "餌付けサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "狂戦士化のレイジヴォーテックス",
+   "frag": "化のレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "猛攻のフレンジー",
+   "frag": "攻のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "生贄サポート",
+   "frag": "生贄サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "生贄のボディスワップ",
+   "frag": "のボデ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "発明サポート",
+   "frag": "明サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "発火伝染サポート",
+   "frag": "火伝染",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "発火制御サポート",
+   "frag": "制御サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "盲目オーラ",
+   "frag": "^盲目オ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "盲目付与サポート",
+   "frag": "目付与",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "着弾のキネティックレイン",
+   "frag": "弾のキ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "着火のフレイムサージ",
+   "frag": "火のフ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "瞬間移動のストームバインド",
+   "frag": "^瞬間移",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "矛盾のヘックスブラスト",
+   "frag": "盾のヘ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "短剣起爆のブレードブラスト",
+   "frag": "剣起爆",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "砲撃のレインオブアロー",
+   "frag": "撃のレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "破壊のエクスプローシブコンコクション",
+   "frag": "壊のエ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "破壊のヘックスブラスト",
+   "frag": "壊のヘ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "破片のエクスプローシブトラップ",
+   "frag": "片のエ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "破砕のシージバリスタ",
+   "frag": "砕のシ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "破門サポート",
+   "frag": "破門サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "祝福された呼び声サポート",
+   "frag": "た呼び",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "神のセンチネルサポート",
+   "frag": "ネルサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "神の裁きのスマイト",
+   "frag": "^神の裁",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "秘術信仰のライチャスファイヤー",
+   "frag": "仰のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "空洞のアイストラップ",
+   "frag": "洞のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "突出のアースシャッター",
+   "frag": "出のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "範囲ダメージ集中サポート",
+   "frag": "囲ダメージ集",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "粉砕のアイスゴーレム召喚",
+   "frag": "砕のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "粉砕のグレイシャルハンマー",
+   "frag": "砕のグ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "粉砕のスペクトラルシールドスロー",
+   "frag": "砕のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "糾弾のベイン",
+   "frag": "のベイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "終焉のアイオブウィンター",
+   "frag": "焉のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "結集のフローズンリージョン",
+   "frag": "結集の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "締め付けサポート",
+   "frag": "め付け",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "群化のキネティックブラスト",
+   "frag": "群化の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "耐久力のコンセクレイテッドパス",
+   "frag": "久力の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "聖なるウィスプサポート",
+   "frag": "ィスプサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "聖なる雷のディヴァインアイア",
+   "frag": "なる雷",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "聖別サポート",
+   "frag": "別サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "肉の壁サポート",
+   "frag": "の壁サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "胞子破裂のトキシックレイン",
+   "frag": "子破裂",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "脅威のスカージアロー",
+   "frag": "のスカ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "脆弱のアースシャッター",
+   "frag": "弱のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "脱力サポート",
+   "frag": "脱力サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "腸抜きのリーパー召喚",
+   "frag": "きのリ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "自動化",
+   "frag": "^自動化",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "自己投影のアニメイトウェポン",
+   "frag": "己投影",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "自棄のエッセンスドレイン",
+   "frag": "棄のエ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "致死量サポート",
+   "frag": "死量サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "苦痛のサイフォニングトラップ",
+   "frag": "痛のサ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "萎縮のブライト",
+   "frag": "縮のブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "落下のゾンビ蘇生",
+   "frag": "下のゾ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "虐殺のボーンシャッター",
+   "frag": "殺のボ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "蛇行のヴォルカニックフィッシャー",
+   "frag": "蛇行の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "螺旋のソウルレンド",
+   "frag": "旋のソ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "螺旋のホーリーハンマー",
+   "frag": "旋のホ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "血塗れのバナーサポート",
+   "frag": "れのバ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "行進のショックノヴァ",
+   "frag": "行進の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "衝撃強化マインサポート",
+   "frag": "化マイ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "衰弱のトキシックレイン",
+   "frag": "弱のト",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "被スタン時キャストサポート",
+   "frag": "ン時キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "被ダメージ時キャストサポート",
+   "frag": "ジ時キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "裂傷サポート",
+   "frag": "裂傷サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "裂傷のブレードトラップ",
+   "frag": "傷のブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "複雑性トラウマのボーンシャッター",
+   "frag": "マのボ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "覚醒のアタック元素ダメージサポート",
+   "frag": "醒のアタ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "覚醒のアローノヴァサポート",
+   "frag": "のアロ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "覚醒のアンセストラルコールサポート",
+   "frag": "醒のアンセ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "覚醒のアンリーシュサポート",
+   "frag": "のアンリ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "覚醒のヴォイド操作サポート",
+   "frag": "醒のヴ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "覚醒のエンパワーサポート",
+   "frag": "醒のエンパ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "覚醒のエンハンスサポート",
+   "frag": "のエンハ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "覚醒のエンライテンサポート",
+   "frag": "のエンラ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "覚醒のクリティカル時キャストサポート",
+   "frag": "醒のク",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "覚醒のグレーター投射物追加サポート",
+   "frag": "醒のグ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "覚醒のスウィフトアフリクションサポート",
+   "frag": "のスウ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "覚醒のスペルエコーサポート",
+   "frag": "のスペルエ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "覚醒のスペルカスケードサポート",
+   "frag": "のスペルカ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "覚醒のチャネリング中キャストサポート",
+   "frag": "醒のチ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "覚醒のヒット時呪術サポート",
+   "frag": "醒のヒ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "覚醒のブルータリティサポート",
+   "frag": "のブル",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "覚醒のマルチストライクサポート",
+   "frag": "のマル",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "覚醒のミニオンダメージサポート",
+   "frag": "醒のミ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "覚醒の元素ダメージ集中サポート",
+   "frag": "醒の元",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "覚醒の冒涜サポート",
+   "frag": "醒の冒",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "覚醒の冷気ダメージ追加サポート",
+   "frag": "醒の冷気ダ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "覚醒の冷気耐性貫通サポート",
+   "frag": "醒の冷気耐",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "覚醒の凶悪な投射物サポート",
+   "frag": "の凶悪",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "覚醒の分岐サポート",
+   "frag": "醒の分",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "覚醒の制御破壊サポート",
+   "frag": "の制御",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "覚醒の効果範囲増加サポート",
+   "frag": "醒の効",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "覚醒の寛大サポート",
+   "frag": "の寛大",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "覚醒の混沌ダメージ追加サポート",
+   "frag": "醒の混",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "覚醒の火ダメージ追加サポート",
+   "frag": "醒の火ダ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "覚醒の火耐性貫通サポート",
+   "frag": "醒の火耐",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "覚醒の燃焼ダメージサポート",
+   "frag": "醒の燃",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "覚醒の状態異常特化サポート",
+   "frag": "の状態異常特",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "覚醒の状態異常解放サポート",
+   "frag": "の状態異常解",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "覚醒の近接スプラッシュサポート",
+   "frag": "醒の近接ス",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "覚醒の近接物理ダメージサポート",
+   "frag": "醒の近接物",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "覚醒の連鎖サポート",
+   "frag": "醒の連",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "覚醒の雷ダメージ追加サポート",
+   "frag": "醒の雷ダ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "覚醒の雷耐性貫通サポート",
+   "frag": "醒の雷耐",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "豪雨のトルネードショット",
+   "frag": "豪雨の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "貧困サポート",
+   "frag": "困サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "貫通サポート",
+   "frag": "^貫通サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "貫通のアイスショット",
+   "frag": "貫通の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "贖罪サポート",
+   "frag": "罪サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "起爆のキネティックフューシレイド",
+   "frag": "爆のキ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "起爆のシアリングボンド",
+   "frag": "のシア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "跳ね返りのポイゾナスコンコクション",
+   "frag": "のポイ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "軌道周回のボールライトニング",
+   "frag": "周回の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "輸血サポート",
+   "frag": "血サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "迅速のフレイムブラスト",
+   "frag": "迅速の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "近接キル時キャストサポート",
+   "frag": "キル時キ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "近接スタン時エンデュランスチャージサポート",
+   "frag": "ン時エ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "近接スプラッシュサポート",
+   "frag": "^近接スプラッシュサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "近接物理ダメージサポート",
+   "frag": "^近接物理ダメージサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "近距離戦闘サポート",
+   "frag": "戦闘サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "逃走付与サポート",
+   "frag": "走付与",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "通電のライトニングスパイアトラップ",
+   "frag": "通電の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "連打のヘビーストライク",
+   "frag": "打のヘ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "連続爆破マインサポート",
+   "frag": "爆破マ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "連鎖サポート",
+   "frag": "^連鎖サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "連鎖反応のデトネートデッド",
+   "frag": "反応の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "過剰奮起サポート",
+   "frag": "剰奮起",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "過剰感電サポート",
+   "frag": "剰感電",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "過負荷のライトニングスパイアトラップ",
+   "frag": "荷のラ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "遠距離武器のアニメイトウェポン",
+   "frag": "器のアニ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "邪悪のエッセンスドレイン",
+   "frag": "悪のエ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "重傷サポート",
+   "frag": "重傷サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "重荷サポート",
+   "frag": "荷サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "野火のブレイジングサルヴォ",
+   "frag": "火のブ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "釣りのチェーンフック",
+   "frag": "りのチ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "鋼のシュラプネルバリスタ",
+   "frag": "鋼のシ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "鍬入れのリープスラム",
+   "frag": "入れの",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "鎮静化サポート",
+   "frag": "鎮静化",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "陰謀サポート",
+   "frag": "謀サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "隕石のファイヤーストーム",
+   "frag": "石のファ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "隕石のフレイムゴーレム召喚",
+   "frag": "石のフレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "集中砲火のアーティラリーバリスタ",
+   "frag": "中砲火",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "雷ダメージ追加サポート",
+   "frag": "^雷ダメージ追",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "雷耐性貫通サポート",
+   "frag": "^雷耐性貫通サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "雷集めのスタティックストライク",
+   "frag": "めのス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "電導管のストームレイン",
+   "frag": "導管の",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "電気刺激サポート",
+   "frag": "刺激サ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "電磁柵のストームレイン",
+   "frag": "柵のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "静止のボールライトニング",
+   "frag": "止のボ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "飽和のレインオブアロー",
+   "frag": "和のレ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "首狩りサポート",
+   "frag": "狩りサ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "騒動のサイクロン",
+   "frag": "動のサ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "骨の尖塔サポート",
+   "frag": "塔サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "高速組立サポート",
+   "frag": "立サポ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "魂の生贄のフォビドゥンライト",
+   "frag": "のフォ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "魔術師のスケルトン召喚",
+   "frag": "師のス",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "鼓舞のアブソリューション",
+   "frag": "舞のア",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "鼓舞のドミネイティングブロウ",
+   "frag": "舞のド",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  }
+ ]
+}

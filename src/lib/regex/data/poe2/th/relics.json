@@ -1,0 +1,607 @@
+{
+ "version": "",
+ "className": "วัตถุตกทอด",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "ไหตกทอด",
+   "frag": "ไห"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "โถตกทอด",
+   "frag": "โถ"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "แจกันตกทอด",
+   "frag": "จก"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "ตราตกทอด",
+   "frag": "ราต"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "กำปั่นตกทอด",
+   "frag": "ำป"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "พรมตกทอด",
+   "frag": "พรม"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "ธูปตกทอด",
+   "frag": "ธู"
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มพลังชีวิตสูงสุด (5-25)%"
+   ],
+   "frag": "งชี",
+   "min": [
+    "ตสูงสุด ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มเกียรติสูงสุด (9-45)%"
+   ],
+   "frag": "มเก",
+   "min": [
+    "ิสูงสุด ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มการรับเกียรติ (6-45)%"
+   ],
+   "frag": "มกา",
+   "min": [
+    "ิ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "ได้รับ วารีศักดิ์สิทธิ์ (30-59) เมื่อเริ่มบททดสอบ"
+   ],
+   "frag": "\\d .*เร",
+   "min": [
+    " ",
+    " .*เร"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ ได้รับความเสียหาย เพิ่มขึ้น (11-30)%"
+   ],
+   "frag": "อร์ ไ",
+   "min": [
+    "อร์ ได้รับความเสียหาย เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ ได้รับความเสียหาย เพิ่มขึ้น (11-30)%"
+   ],
+   "frag": "รร์ ไ",
+   "min": [
+    "รร์ ได้รับความเสียหาย เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "บอส ได้รับความเสียหาย เพิ่มขึ้น (11-30)%"
+   ],
+   "frag": "ส ไ",
+   "min": [
+    "ส ได้รับความเสียหาย เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "แม่ค้า มีตัวเลือก เพิ่มเติม 1 อย่าง"
+   ],
+   "frag": "ก เ",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ สร้างความเสียหาย ลดลง (6-12)%"
+   ],
+   "frag": "อร์ ส",
+   "min": [
+    "อร์ สร้างความเสียหาย ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ สร้างความเสียหาย ลดลง (5-10)%"
+   ],
+   "frag": "รร์ ส",
+   "min": [
+    "รร์ สร้างความเสียหาย ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "บอส สร้างความเสียหาย ลดลง (5-10)%"
+   ],
+   "frag": "ส ส",
+   "min": [
+    "ส สร้างความเสียหาย ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มค่าเกราะ, การหลบหลีก, โล่พลังงาน (20-70)%"
+   ],
+   "frag": "มค่",
+   "min": [
+    "าน ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "กับดัก สร้างความเสียหาย ลดลง (5-10)%"
+   ],
+   "frag": "ก ส",
+   "min": [
+    "ก สร้างความเสียหาย ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มความเร็วในการเคลื่อนที่ (3-10)%"
+   ],
+   "frag": "มคว",
+   "min": [
+    "่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "เมื่อคุณได้รับ กุญแจ 1 ดอก คุณมีโอกาสได้รับอีกดอกหนึ่ง (7-16)%"
+   ],
+   "frag": " คุ",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีความเร็วในการโจมตี, ร่าย, เคลื่อนที่ ลดลง (4-7)%"
+   ],
+   "frag": " ร่",
+   "min": [
+    "่ ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "หากคุณเสียเกียรติทั้งหมด มีโอกาสเหลือเกียรติ 1 แทน (5-12)%"
+   ],
+   "frag": "กคุ",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "กุญแจแต่ละดอกของคุณ มีโอกาสอัพเกรด (3-9)% เมื่อผ่านชั้น"
+   ],
+   "frag": "% เ",
+   "min": [
+    " ",
+    "% "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสดรอป วารีศักดิ์สิทธิ์ สองเท่า (5-15)%"
+   ],
+   "frag": "ป ว",
+   "min": [
+    "ป วารีศักดิ์สิทธิ์ สองเท่า ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "น้ำพุ มีโอกาสให้ วารีศักดิ์สิทธิ์ สองเท่า (5-15)%"
+   ],
+   "frag": "น้ำ",
+   "min": [
+    "้ วารีศักดิ์สิทธิ์ สองเท่า ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "ลดราคาของ แม่ค้า (6-10)%"
+   ],
+   "frag": " แม",
+   "min": [
+    "้า ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "รับเกียรติ (40-150) เมื่อสังหารบอส"
+   ],
+   "frag": "งหา",
+   "min": [
+    " ",
+    " .*ัง"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "รับเกียรติ (25-75) เมื่อสักการะ แท่นบูชามาราเค็ท"
+   ],
+   "frag": "กกา",
+   "min": [
+    " ",
+    " .*ัก"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "ได้รับ วารีศักดิ์สิทธิ์ (11-30) เมื่อคุณผ่านห้อง"
+   ],
+   "frag": "ณผ่",
+   "min": [
+    " ",
+    " .*อค"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "รับเกียรติ (10-30) เมื่อผ่านห้อง"
+   ],
+   "frag": "อผ่านห",
+   "min": [
+    " ",
+    " .*อผ"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "เผยห้อง เพิ่มเติม (1-4) ห้อง ใน แผนที่บททดสอบ"
+   ],
+   "frag": " ห้",
+   "min": [
+    " ",
+    " ห"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "มีโอกาสหลีกเลี่ยงการรับ ทัณฑ์ (6-15)%"
+   ],
+   "frag": "กเล",
+   "min": [
+    "ฑ์ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ วัตถุตกทอด ที่ดรอปจากมอนสเตอร์ (6-20)%"
+   ],
+   "frag": "ง ว",
+   "min": [
+    "ด ที่ดรอปจากมอนสเตอร์ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "ระยะการกลิ้งหลบ +(0.3-0.7) เมตร"
+   ],
+   "frag": "งหล",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "ลดศักยภาพความเชื่องช้าของ ดีบัฟ ต่อตัวคุณ (8-20)%"
+   ],
+   "frag": " ดี",
+   "min": [
+    "ณ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "การปะทะที่คุณได้รับ มีโบนัสความเสียหายคริติคอล ลดลง (12-25)%"
+   ],
+   "frag": "คริ",
+   "min": [
+    "ล ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "รับเกียรติ (25-75) เมื่อเก็บ กุญแจ"
+   ],
+   "frag": "ก็บ",
+   "min": [
+    " ",
+    " .*เก"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "ค่าต้านทาน เกียรติ +(8-40)%"
+   ],
+   "frag": "ิ \\+\\d+%$",
+   "min": [
+    "ิ \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "ค่าต้านทาน เกียรติ สูงสุด +(2-5)%"
+   ],
+   "frag": "ิ ส",
+   "min": [
+    "ด \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ กุญแจ ที่ดรอปจากมอนสเตอร์ (6-25)%"
+   ],
+   "frag": "ง ก",
+   "min": [
+    "จ ที่ดรอปจากมอนสเตอร์ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  }
+ ]
+}

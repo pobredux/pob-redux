@@ -1,0 +1,1827 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "고유 보스가 사로잡힘"
+   ],
+   "frag": "가 사로",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "고유 보스가 주는 피해 (15-25)% 증가",
+    "고유 보스의 공격 및 시전 속도 (20-30)% 증가"
+   ],
+   "frag": "격 및",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "고유 보스의 생명력 (25-35)% 증가",
+    "고유 보스의 효과 범위 (45-70)% 증가"
+   ],
+   "frag": "스의 생",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "모든 몬스터의 적중 피해가 항상 점화 유발"
+   ],
+   "frag": " 적중",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터 기절 면역",
+    "몬스터의 생명력 (15-30)% 증폭"
+   ],
+   "frag": " 기절",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터 피해 (14-40)% 증가"
+   ],
+   "frag": "터 피.*증가",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 (20-50)%의 확률로 중독, 꿰뚫기, 출혈 회피"
+   ],
+   "frag": " 출혈",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 (50-110)%의 추가 물리 피해를 냉기 속성으로 가함"
+   ],
+   "frag": "기 속",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 (50-110)%의 추가 물리 피해를 번개 속성으로 가함"
+   ],
+   "frag": "개 속",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 (50-110)%의 추가 물리 피해를 화염 속성으로 가함"
+   ],
+   "frag": "를 화",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 명중 시 (15-20)%의 확률로 점화, 동결, 감전 유발"
+   ],
+   "frag": "로 점",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 명중 시 점화, 동결, 감전 유발",
+    "몬스터가 주는 모든 피해가 점화, 동결, 감전 유발 가능"
+   ],
+   "frag": "시 점",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 명중 시 탐욕스러운 덩굴 2개 유발"
+   ],
+   "frag": "개 유",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 물리 피해의 (180-200)%를 추가 무작위 원소 피해로 획득"
+   ],
+   "frag": "위 원",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 물리 피해의 (21-35)%를 추가 카오스 피해로 획득",
+    "몬스터가 명중 시 2초 동안 위축 유발"
+   ],
+   "frag": " 위축",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 물리 피해의 (80-100)%를 추가 카오스 피해로 획득"
+   ],
+   "frag": "가 카",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 사술 방지 보유"
+   ],
+   "frag": "방지 ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 최대 생명력의 (20-80)%를 추가 에너지 보호막 최대치로 획득"
+   ],
+   "frag": "대치로",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 투사체 2개 추가 발사"
+   ],
+   "frag": " 발사",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 투사체 2개 추가 발사",
+    "몬스터의 효과 범위 100% 증가"
+   ],
+   "frag": " 발사",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터에게 걸리는 저주 효과 (25-60)% 감폭"
+   ],
+   "frag": " 걸리",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 공격 피해 막기 확률 +50%"
+   ],
+   "frag": "격 피",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 공격이 명중 시 (25-60)%의 확률로 꿰뚫음"
+   ],
+   "frag": "격이 ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 동작 속도가 기본 수치 밑으로 내려가지 않음",
+    "몬스터의 이동 속도가 기본 수치 밑으로 내려가지 않음",
+    "몬스터 도발 면역"
+   ],
+   "frag": " 도발",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 물리 피해 감소 +(20-40)%"
+   ],
+   "frag": "해 감",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 물리 피해 감소 +50%",
+    "몬스터의 원소 저항 +55%",
+    "몬스터의 카오스 저항 +35%"
+   ],
+   "frag": "해 감",
+   "shares": [
+    "MapMonsterPhysicalResistance2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 생명력 (20-100)% 증폭"
+   ],
+   "frag": "^몬스터의 생",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 스킬 2회 추가 연쇄"
+   ],
+   "frag": "회 추",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 스킬 3회 추가 연쇄",
+    "몬스터의 투사체가 지형과 충돌 시 연쇄 가능"
+   ],
+   "frag": " 지형",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 시전 속도 (35-45)% 증가",
+    "몬스터의 공격 속도 (35-45)% 증가",
+    "몬스터의 이동 속도 (25-30)% 증가"
+   ],
+   "frag": "격 속",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 이동 속도 (15-30)% 증가",
+    "몬스터의 공격 속도 (20-45)% 증가",
+    "몬스터의 시전 속도 (20-45)% 증가"
+   ],
+   "frag": "격 속",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 주문 피해 억제 확률 +(30-100)%"
+   ],
+   "frag": "제 확",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 카오스 저항 +(15-25)%",
+    "몬스터의 원소 저항 +(20-40)%"
+   ],
+   "frag": "의 카",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "지도 보스가 결합 보스 대동"
+   ],
+   "frag": " 대동",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "지역 내 희귀 몬스터가 쉐이퍼의 손길에 닿음"
+   ],
+   "frag": " 닿음",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 고유 보스 2마리 등장"
+   ],
+   "frag": "에 고유",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 다수의 토템 존재"
+   ],
+   "frag": "의 토",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 동물 서식"
+   ],
+   "frag": " 동물",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 등장하는 몬스터 종류 증가"
+   ],
+   "frag": "류 증",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 루나리스 광신도 거주"
+   ],
+   "frag": "에 루",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "지역에 미궁 위해 요소 등장"
+   ],
+   "frag": " 미궁",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 바다 마녀 및 유충 서식"
+   ],
+   "frag": "녀 및",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 솔라리스 광신도 거주"
+   ],
+   "frag": "에 솔",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 악마 서식"
+   ],
+   "frag": "마 서식",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 언데드 서식"
+   ],
+   "frag": " 언데",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 염소인간 서식"
+   ],
+   "frag": " 염소",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 원거리형 몬스터 서식"
+   ],
+   "frag": " 원거",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 인간형 적 서식"
+   ],
+   "frag": " 인간",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "지역에 작열의 총주교의 룬 등장"
+   ],
+   "frag": " 작열",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "지역에 질식의 구체 등장"
+   ],
+   "frag": "구체 ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 키타바 광신자 거주"
+   ],
+   "frag": "광신자",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "지역에 해골 서식"
+   ],
+   "frag": "에 해",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 혼 서식"
+   ],
+   "frag": "에 혼",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "지역에 흉물 서식"
+   ],
+   "frag": "에 흉",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "플레이어들이 피얼룩 톱날에 습격당함"
+   ],
+   "frag": " 톱날",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "플레이어에게 적용되는 플라스크 효과 40% 감폭"
+   ],
+   "frag": "크 효",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터 수 (20-30)% 증가"
+   ],
+   "frag": "터 수",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 각각 속성 1개 추가 보유",
+    "희귀 몬스터 수 (35-45)% 증가"
+   ],
+   "frag": " 각각",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 물리 가시를 보유하고 (400-800)의 물리 피해 반사"
+   ],
+   "frag": "리 가",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 물리 가시를 보유하고 1500의 물리 피해 반사",
+    "희귀 몬스터가 원소 가시를 보유하고 2500의 원소 피해 반사"
+   ],
+   "frag": "리 가",
+   "shares": [
+    "MapMonsterPhysicalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 원소 가시를 보유하고 (900-1500)의 원소 피해 반사"
+   ],
+   "frag": "소 가",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 폭발성 중심부 보유"
+   ],
+   "frag": "희귀.*중심부",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "고유 몬스터가 무작위 성소 버프 1개 보유"
+   ],
+   "frag": "개 보",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "동료에게 영향을 주는 플레이어의 오라 스킬이 적에게도 영향을 줌"
+   ],
+   "frag": " 적에",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "마법 몬스터 (20-30)% 증가"
+   ],
+   "frag": "^마법 ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "메이븐이 모든 보스를 한꺼번에 내보냄"
+   ],
+   "frag": " 내보",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "메이븐이 플레이어를 방해함"
+   ],
+   "frag": "를 방",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "몬스터 기절 면역",
+    "몬스터의 동작 속도가 기본 수치 밑으로 내려가지 않음",
+    "몬스터의 이동 속도가 기본 수치 밑으로 내려가지 않음"
+   ],
+   "frag": " 기절",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "몬스터 피해가 15%의 원소 저항 관통"
+   ],
+   "frag": "항 관",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 (30-70)%의 확률로 원소 상태 이상 긴급회피"
+   ],
+   "frag": " 긴급",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 공격 명중 시 힘줄 절단 유발"
+   ],
+   "frag": "시 힘",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 격분 충전 획득"
+   ],
+   "frag": "시 격",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 격분 충전 획득",
+    "몬스터의 격분 충전 최대치 +1"
+   ],
+   "frag": "의 격분",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 권능 충전 획득"
+   ],
+   "frag": "시 권능 ",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 권능 충전 획득",
+    "몬스터의 권능 충전 최대치 +1"
+   ],
+   "frag": "의 권능",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 권능, 격분, 인내 충전 강탈"
+   ],
+   "frag": " 강탈",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 실명 유발"
+   ],
+   "frag": " 실명",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 명중 시 인내 충전 획득"
+   ],
+   "frag": "중 시 인",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 치명타로 받는 추가 피해 (25-45)% 감소"
+   ],
+   "frag": "가 치",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터는 흡수 대상이 되지 않음"
+   ],
+   "frag": " 되지",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "몬스터에게 적용되는 디버프가 100% 더 빠르게 만료됨"
+   ],
+   "frag": "터에게 적",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 공격 명중 시 중독"
+   ],
+   "frag": "시 중",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 공격 명중 시 중독",
+    "몬스터의 중독 지속시간 100% 증가",
+    "몬스터의 모든 명중 피해가 중독 유발 가능"
+   ],
+   "frag": "독 지",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 인내 충전 최대치 +1",
+    "몬스터가 피격 시 인내 충전 획득"
+   ],
+   "frag": "터의 인",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 주문 명중 시 이동 방해 유발"
+   ],
+   "frag": "동 방",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 치명타 피해 배율 +(70-75)%",
+    "몬스터의 치명타 확률 (650-700)% 증가"
+   ],
+   "frag": " 배율",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 치명타 확률 (160-400)% 증가",
+    "몬스터의 치명타 피해 배율 +(30-45)%"
+   ],
+   "frag": "타 확",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 효과 범위 (45-100)% 증가"
+   ],
+   "frag": "터의 효",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "지역 내 희귀 몬스터가 사망 시 일시적으로 부활"
+   ],
+   "frag": " 일시",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 (20-50)%만큼 피해가 증가한 감전 지대 존재"
+   ],
+   "frag": "%만큼",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 고르의 환기자 1마리 등장"
+   ],
+   "frag": " 고르의",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 묻힌 거물 파수꾼 등장"
+   ],
+   "frag": "거물 ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 묻힌 대혼란 파수꾼 등장"
+   ],
+   "frag": "대혼란 ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 묻힌 추적자 파수꾼 등장"
+   ],
+   "frag": "적자 ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 베이다트의 환기자 1마리 등장"
+   ],
+   "frag": " 베이",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "지역에 불안정한 촉수 마귀 등장"
+   ],
+   "frag": " 마귀",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 신성화 지대 존재"
+   ],
+   "frag": "성화 ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 얼음 지대 존재"
+   ],
+   "frag": "에 얼",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "지역에 용암 지대 존재"
+   ],
+   "frag": "암 지대",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "지역에 움직이며 무작위 징표를 유발하는 징표 찍힌 지대 여러 개 등장"
+   ],
+   "frag": " 여러",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 취록의 야생림 등장"
+   ],
+   "frag": " 취록",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 크타쉬의 환기자 1마리 등장"
+   ],
+   "frag": " 크타",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 허상 등장"
+   ],
+   "frag": "에 허",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 환영의 거울 1개 등장"
+   ],
+   "frag": "에 환",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "지역에 훼손된 지대 존재"
+   ],
+   "frag": "에 훼",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 노출 유발 불가"
+   ],
+   "frag": " 노출",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 방지하는 억제된 주문 피해 -(10-20)%",
+    "몬스터의 정확도 (30-50)% 증가"
+   ],
+   "frag": "가 방",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 비-저주 오라 스킬로 받는 효과 (25-60)% 감소"
+   ],
+   "frag": "-저주",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 생명력, 마나 또는 에너지 보호막 재생 불가"
+   ],
+   "frag": " 재생",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 쇠약화 저주에 걸림"
+   ],
+   "frag": " 쇠약",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 시간의 사슬 저주에 걸림"
+   ],
+   "frag": "가 시",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 원소 약화 저주에 걸림"
+   ],
+   "frag": " 약화",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 취약성 저주에 걸림"
+   ],
+   "frag": " 취약",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 취약성 저주에 걸림",
+    "플레이어가 시간의 사슬 저주에 걸림",
+    "플레이어가 원소 약화 저주에 걸림"
+   ],
+   "frag": " 취약",
+   "shares": [
+    "MapPlayerCurseVulnerability1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "플레이어가 플라스크 사용 시 유성의 대상이 됨"
+   ],
+   "frag": "시 유",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "플레이어에게 적용되는 버프가 (30-100)% 더 빠르게 만료됨"
+   ],
+   "frag": " 버프가",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 막기 확률 (20-40)% 감소",
+    "플레이어의 방어도 (20-30)% 감폭"
+   ],
+   "frag": "방어도",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 모든 저항 최대치 (-12-20)%"
+   ],
+   "frag": "든 저",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 방어력 (25-30)% 감폭"
+   ],
+   "frag": "방어력",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 생명력 및 에너지 보호막 회복 속도 (20-60)% 감폭"
+   ],
+   "frag": "력 및",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 재사용 대기시간 회복 속도 (20-40)% 감폭"
+   ],
+   "frag": " 대기",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 정확도 (15-25)% 감폭"
+   ],
+   "frag": "어의 정",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 플라스크 충전량 (30-50)% 감소"
+   ],
+   "frag": "의 플",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 효과 범위 (15-30)% 감폭"
+   ],
+   "frag": "어의 효",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "흡수로 인한 플레이어의 초당 총 생명력, 마나, 에너지 보호막 회복량 최대치 (50-60)% 감소"
+   ],
+   "frag": " 인한",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "희귀 몬스터가 사망 시 25%의 확률로 분쇄됨"
+   ],
+   "frag": "로 분",
+   "tags": [
+    "uber_tier_map"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "아틀라스 획득물",
+   "frag": "득물:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "아이템 수량",
+   "frag": "수량:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "아이템 희귀도",
+   "frag": "귀도:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "몬스터 무리 규모",
+   "frag": "규모:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "지도 더 많음",
+   "frag": "도.더.많음:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "화폐 더 많음",
+   "frag": "폐.더.많음:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "실낱 더 많음",
+   "frag": "낱.더.많음:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "점술 카드 증폭",
+   "frag": "증폭:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "퀄리티",
+   "frag": "리티:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "^타락$",
+  "unidentified": "미확인",
+  "normal": ": 일",
+  "magic": " 마법$",
+  "rare": ": 희",
+  "unique": " 고유$"
+ },
+ "className": "지도",
+ "tier": [
+  "\\(",
+  "등"
+ ]
+}

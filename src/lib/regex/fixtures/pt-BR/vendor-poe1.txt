@@ -1,0 +1,276 @@
+Classe do Item: Adagas Rúnicas
+Raridade: Raro
+Bisturi do Pandemônio
+Adaga Imperial
+--------
+Adaga Rúnica
+Dano Físico: 18-73
+Chance de Crítico: 8.50%
+Ataques por Segundo: 1.50
+Alcance da Arma: 1 metro
+--------
+Requisitos:
+Nível: 66
+Des: 95
+Int: 131
+--------
+Encaixes: G-B-G 
+--------
+Nível do Item: 85
+--------
+Chance Global de Crítico aumentada em 41%
+--------
+Adiciona de 30 a 61 de dano de fogo a magias
+Chance de Golpe Crítico com Magias aumentada em 106%
+10% de chance de ganhar uma Carga de Frenesi ao Matar
+23% de chance de ganhar Agressividade por 4 segundos ao Matar
+--------
+Item do Redentor
+=====
+Classe do Item: Cetros
+Raridade: Raro
+Triturador Mórbido
+Cetro do Ritual
+--------
+Cetro
+Dano Físico: 21-50
+Dano Elemental: 18-41 (augmented)
+Chance de Crítico: 7.00%
+Ataques por Segundo: 1.20
+Alcance da Arma: 1.1 metros
+--------
+Requisitos:
+Nível: 28
+For: 51
+Int: 51
+--------
+Encaixes: W-W 
+--------
+Nível do Item: 35
+--------
+Dano Elemental aumentado em 16%
+--------
+Dano Mágico aumentado em 33%
+Adiciona de 18 a 41 de dano de fogo
++75 de mana máximo
+Velocidade de regeneração de mana aumentada em 13%
+=====
+Classe do Item: Espadas de Estocada de Uma Mão
+Raridade: Raro
+Voracidade da Devastação
+Florete Temperado
+--------
+Espada de Uma Mão
+Dano Físico: 35-65
+Dano Elemental: 10-218 (augmented)
+Chance de Crítico: 6.00%
+Ataques por Segundo: 1.40
+Alcance da Arma: 1.4 metros
+--------
+Requisitos:
+Nível: 60
+Des: 212
+--------
+Encaixes: G W W 
+--------
+Nível do Item: 83
+--------
+Dano Penetra 9% de Resistências Elementais
+15% de chance de ganhar Agressividade por 4 segundos ao matar
+--------
+Adiciona de 10 a 218 de dano elétrico
+Ponto de Atordoamento Inimigo reduzido em 12%
+Concede 24 de Vida por Inimigo Acertado
+Ganha 15 de Vida por Inimigo Morto
+--------
+Corrompido Duas Vezes
+=====
+Classe do Item: Cetros
+Raridade: Mágico
+Cetro de Opala Azul da Dissolução
+--------
+Cetro
+Dano Físico: 49-73
+Chance de Crítico: 8.00%
+Ataques por Segundo: 1.25
+Alcance da Arma: 1.1 metros
+--------
+Requisitos:
+Nível: 65
+For: 95
+Int: 131
+--------
+Encaixes: R-R-W 
+--------
+Nível do Item: 85
+--------
+Dano Elemental aumentado em 40%
+--------
++25% ao multiplicador do dano degenerativo
++130 de mana máximo
+=====
+Classe do Item: Cajados
+Raridade: Mágico
+Cajado Longo do Magistério da Ignição
+--------
+Cajado
+Dano Físico: 24-41
+Chance de Crítico: 7.50%
+Ataques por Segundo: 1.30
+Alcance da Arma: 1.3 metros
+--------
+Requisitos:
+Nível: 18
+For: 35
+Int: 35
+--------
+Encaixes: W-W-W 
+--------
+Nível do Item: 18
+--------
++20% de Chance de Bloquear Dano Mágico
+--------
++1 ao Nível de todas as Gemas Habilidades Mágicas
+28% de chance de Incendiar
+=====
+Classe do Item: Cajados
+Raridade: Raro
+Perdição da Alma
+Cajado Primitivo
+--------
+Cajado
+Dano Físico: 10-31
+Chance de Crítico: 8.00%
+Ataques por Segundo: 1.30
+Alcance da Arma: 1.3 metros
+--------
+Requisitos:
+Nível: 9
+For: 20
+Int: 20
+--------
+Encaixes: W W 
+--------
+Nível do Item: 12
+--------
++20% de Chance de Bloquear Dano Mágico
+--------
+Dano de Gelo aumentado em 45%
+Velocidade de conjuração aumentada em 9%
++1 ao Nível de todas as Gemas Habilidades Mágicas
++2 ao Nível de todas as Gemas Habilidades de Magias de Fogo
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Cajados
+Raridade: Raro
+Mastro da Dor
+Cajado Longo
+--------
+Cajado
+Dano Físico: 24-41
+Chance de Crítico: 7.50%
+Ataques por Segundo: 1.30
+Alcance da Arma: 1.3 metros
+--------
+Requisitos:
+Nível: 18
+For: 35
+Int: 35
+--------
+Encaixes: W-W-R 
+--------
+Nível do Item: 25
+--------
++20% de Chance de Bloquear Dano Mágico
+--------
++39% ao multiplicador de dano de caos degenerativo
+Dano de Raio aumentado em 38%
+Adiciona de 17 a 33 de dano de frio a magias
+Velocidade de conjuração aumentada em 16%
++2 ao Nível de todas as Gemas Habilidades de Magias de Fogo
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Machados de Duas Mãos
+Raridade: Raro
+Música Arremetida
+Alabarda
+--------
+Machado de Duas Mãos
+Dano Físico: 29-43
+Dano Elemental: 29-47 (augmented)
+Chance de Crítico: 5.00%
+Ataques por Segundo: 1.30
+Alcance da Arma: 1.3 metros
+--------
+Requisitos:
+Nível: 18
+For: 44
+Des: 25
+--------
+Encaixes: W-W-W 
+--------
+Nível do Item: 18
+--------
++1 ao Nível das Gemas Corpo a Corpo Encaixadas
+Adiciona de 29 a 47 de dano de fogo
+15% de aumento da Precisão Global
+Concede 3 de Vida por Inimigo Acertado
+24% de aumento do Raio de Iluminação
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Espadas de Uma Mão
+Raridade: Raro
+Extremidade do Ódio
+Espada do Corsário
+--------
+Espada de Uma Mão
+Dano Físico: 42-125 (augmented)
+Dano Elemental: 71-121 (augmented), 9-168 (augmented)
+Chance de Crítico: 5.00%
+Ataques por Segundo: 1.91 (augmented)
+Alcance da Arma: 1.1 metros
+--------
+Requisitos:
+Nível: 61
+For: 81
+Des: 117
+--------
+Encaixes: R-R-W 
+--------
+Nível do Item: 85
+--------
+40% de aumento da Precisão Global
+--------
+Adiciona de 22 a 45 de dano físico
+Adiciona de 71 a 121 de dano de fogo
+Adiciona de 9 a 168 de dano elétrico
+Velocidade de Ataque aumentada em 23%
+=====
+Classe do Item: Adagas
+Raridade: Mágico
+Estilete do Niilista de Facilidade
+--------
+Adaga
+Dano Físico: 7-27
+Chance de Crítico: 8.30%
+Ataques por Segundo: 1.64 (augmented)
+Alcance da Arma: 1 metro
+--------
+Requisitos:
+Nível: 15
+Des: 30
+Int: 30
+--------
+Encaixes: W-W W 
+--------
+Nível do Item: 18
+--------
+Chance Global de Crítico aumentada em 44%
+--------
++1 ao nível das gemas de caos encaixadas
+Velocidade de Ataque aumentada em 9%
+--------
+Nota: ~b/o 1 alch

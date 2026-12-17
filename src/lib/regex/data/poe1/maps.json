@@ -26,7 +26,7 @@
     "(20-45)% increased Monster Attack Speed",
     "(20-45)% increased Monster Cast Speed"
    ],
-   "frag": "r at",
+   "frag": "r mov",
    "shares": [
     "MapUberModTurbo"
    ],
@@ -96,7 +96,7 @@
     "(35-45)% increased Monster Attack Speed",
     "(25-30)% increased Monster Movement Speed"
    ],
-   "frag": "r at",
+   "frag": "er at",
    "shares": [
     "MapMonsterFast2MapWorlds"
    ],
@@ -245,7 +245,7 @@
    "text": [
     "Area is inhabited by Abominations"
    ],
-   "frag": " abom",
+   "frag": " by ab",
    "tags": [
     "default"
    ]
@@ -388,7 +388,7 @@
    "text": [
     "Map Boss is accompanied by a Synthesis Boss"
    ],
-   "frag": " sy",
+   "frag": "nie",
    "tags": [
     "uber_tier_map"
    ]
@@ -540,7 +540,7 @@
     "Monsters gain (21-35)% of their Physical Damage as Extra Chaos Damage",
     "Monsters Inflict Withered for 2 seconds on Hit"
    ],
-   "frag": "d for",
+   "frag": " withe",
    "tags": [
     "has_uber_map_prefix",
     "maven_map",
@@ -927,7 +927,7 @@
    "text": [
     "Area contains a buried Stalker Sentinel"
    ],
-   "frag": " stal",
+   "frag": "ker s",
    "tags": [
     "default",
     "has_uber_map_suffix"
@@ -951,7 +951,7 @@
    "text": [
     "Area contains a Mirror of Delirium"
    ],
-   "frag": "f del",
+   "frag": "a mirr",
    "tags": [
     "default",
     "has_uber_map_suffix"
@@ -1311,7 +1311,7 @@
    "text": [
     "Monsters have (30-70)% chance to Avoid Elemental Ailments"
    ],
-   "frag": " ail",
+   "frag": "d el",
    "tags": [
     "has_uber_map_suffix",
     "low_tier_map",
@@ -1496,7 +1496,7 @@
    "text": [
     "Players are Cursed with Vulnerability"
    ],
-   "frag": " vu",
+   "frag": "uln",
    "shares": [
     "MapUberModCurses"
    ],
@@ -1516,7 +1516,7 @@
     "Players are Cursed with Temporal Chains",
     "Players are Cursed with Elemental Weakness"
    ],
-   "frag": " vu",
+   "frag": "uln",
    "shares": [
     "MapPlayerCurseVulnerability1MapWorlds"
    ],
@@ -1649,7 +1649,7 @@
    "text": [
     "Players have (20-40)% less Cooldown Recovery Rate"
    ],
-   "frag": "coo",
+   "frag": "cool",
    "tags": [
     "has_uber_map_suffix",
     "low_tier_map",
@@ -1747,7 +1747,7 @@
    "text": [
     "The Maven interferes with Players"
    ],
-   "frag": " mav",
+   "frag": "es w",
    "tags": [
     "uber_tier_map"
    ]
@@ -1814,10 +1814,14 @@
  "fixed": {
   "corrupted": "pted$",
   "unidentified": "nide",
-  "normal": ": n",
+  "normal": ": no",
   "magic": "y: m",
-  "rare": ": r",
-  "unique": ": u"
+  "rare": "y: r",
+  "unique": "y: u"
  },
- "className": "Maps"
+ "className": "Maps",
+ "tier": [
+  "r.",
+  "\\)"
+ ]
 }

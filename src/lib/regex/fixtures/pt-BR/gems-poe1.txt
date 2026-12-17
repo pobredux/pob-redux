@@ -1,0 +1,295 @@
+Classe do Item: Gemas de Suporte
+Raridade: Gema
+Santificação (Reforço)
+--------
+Físico, Fogo, Suporte, Corpo a Corpo, Ataque
+Nível: 2
+Multiplicador de Custo & Reserva: 110%
+--------
+Requisitos:
+Nível: 2
+--------
+Reforça habilidades de ataque corpo a corpo usadas por você. Não afeta habilidades usadas por lacaios.
+--------
+Habilidades reforçadas infligem Chama Santificada ao atingir corpo a corpo
+--------
+Experiência: 223/308
+--------
+Esta é uma Gema de Suporte. Ela não concede um bônus para seu personagem, mas sim para as habilidades em encaixes conectados a ela. Coloque-a em um encaixe de item conectado a um encaixe contendo a Gema de Habilidade que você deseja melhorar. Clique com o botão direito para remover de um encaixe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Impacto Sísmico
+--------
+Ataque, Área, Corpo a Corpo, Impacto
+Nível: 1
+Custo: 6 Mana
+Velocidade de Ataque: 90% de base
+Dano de Ataque: 132.3% de base
+Eficácia do Dano Adicionado: 132%
+Qualidade: +15% (augmented)
+--------
+Requisitos:
+Nível: 1
+--------
+Bate no chão a sua frente, criando uma onda larga que viaja adiante e causa dano nos inimigos com uma chance aumentada de atordoamento. A onda causa mais dano aos inimigos próximos. Requer um Machado de Duas Mãos, Maça de Duas Mãos ou Cajado.
+--------
+Ponto de Atordoamento Inimigo reduzido em 25%
+Causa até 55% mais Dano com Acertos aos alvos próximos
+--------
+Experiência: 1/70
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Arremesso Espectral
+--------
+Ataque, Projétil, Vaal
+Nível: 1
+Custo: 5 Mana
+Velocidade de Ataque: 120% de base
+Dano de Ataque: 100% de base
+--------
+Requisitos:
+Nível: 1
+--------
+Lança uma cópia espectral de sua arma corpo a corpo. Ela voa e retorna para você em um ataque giratório que atinge inimigos em seu caminho.
+--------
+Arremesso Espectral Vaal
+--------
+Almas por Utilização: 15
+Pode Armazenar 1 Utilização
+Impedimento de Ganho de Almas: 4 seg
+Velocidade de Ataque: 120% de base
+Dano de Ataque: 100% de base
+--------
+Atira várias cópias da sua arma corpo a corpo. Elas voam e então voltam a você, em um ataque giratório que causa danos nos inimigos em seu caminho.
+--------
+Dispara 8 Projéteis em cada uma das duas espirais espelhadas
+Não pode ser Evadido
+--------
+Experiência: 1/70
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+--------
+Corrompido
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Avanço
+--------
+Magia, Movimento, Viajar, Ilusão
+Nível: 1
+Custo: 4 Mana
+Recarga: 2.50 seg
+Tempo de Conjuração: 0.15 seg
+--------
+Requisitos:
+Nível: 4
+Des: 16
+--------
+Realiza uma série de teleportes rápidos em direção ao local de intenção. Se estiver usando a opção "Atacar no Local", a direção é invertida. Compartilha recarga com outras habilidades Ilusórias.
+--------
+Velocidade de conjuração desta habilidade não pode ser modificada
+--------
+Experiência: 1/841
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Totem Rejuvenescedor
+--------
+Totem, Aura, Magia, Área
+Nível: 1
+Custo: 9 Mana
+Tempo de Conjuração: 0.60 seg
+--------
+Requisitos:
+Nível: 4
+For: 16
+--------
+Convoca um totem que tem uma aura que regenera vida em você e seus aliados próximos.
+--------
+Totem dura 8 segundos
+Invoca um Totem que usa esta habilidade
+8.6 de vida regenerada por segundo
+--------
+Experiência: 1/841
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Nova Glacial
+--------
+Magia, Área, Gelo, Nova
+Nível: 1
+Custo: 8 Mana
+Tempo de Conjuração: 0.70 seg
+Chance de Crítico: 7.50%
+Eficácia do Dano Adicionado: 230%
+--------
+Requisitos:
+Nível: 12
+Int: 33
+--------
+Um círculo se expande a partir do conjurador.
+--------
+Causa 25 a 38 de Dano de Gelo
+25% de chance de Congelar inimigos
+O raio Base é de 2.6 metros
+--------
+Experiência: 1/15249
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Suporte
+Raridade: Gema
+Suporte: Ganho de Vida no Acerto
+--------
+Ataque, Suporte
+Nível: 10
+Multiplicador de Custo & Reserva: 130%
+--------
+Requisitos:
+Nível: 40
+For: 66
+--------
+Suporta habilidades de ataque.
+--------
+24 de Vida recebida por Inimigo Acertado com Ataques Suportados
+--------
+Experiência: 755049/755049
+--------
+Requisitos do Próximo Nível:
+Nível: 43
+For: 70
+--------
+Esta é uma Gema de Suporte. Ela não concede um bônus para seu personagem, mas sim para as habilidades em encaixes conectados a ela. Coloque-a em um encaixe de item conectado a um encaixe contendo a Gema de Habilidade que você deseja melhorar. Clique com o botão direito para remover de um encaixe.
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Animar Arma
+--------
+Duração, Lacaio, Magia, Vaal, Físico
+Nível: 1
+Custo: 4 Mana
+Tempo de Conjuração: 0.60 seg
+--------
+Requisitos:
+Nível: 4
+--------
+Anima um Item Arma Corpo a Corpo ou Lâmina Persistente para lutar ao seu lado. Você não pode animar Armas não identificadas. Não animará armas com 6 encaixes. Não pode ser usado por Armadilhas ou Minas.
+--------
+Duração base é de 40.00 segundos
+Máximo de 5 Armas Animadas
+Pode usar itens que requerem até o nível 9
+Ataques de Lacaios causam 5 a 8 de Dano Físico adicional
+Lâminas Persistentes Animadas causam 1 a 2 de Dano Físico Adicional com Ataques
+--------
+Animar Arma Vaal
+--------
+Almas por Utilização: 50
+Pode Armazenar 1 Utilização
+Impedimento de Ganho de Almas: 40 seg
+Tempo de Conjuração: 0.60 seg
+--------
+Anima um Item Arma Corpo a Corpo ou Lâmina Persistente para lutar ao seu lado e as transforma em armas únicas diferentes. Você não pode animar Armas não identificadas. Não animará armas com 6 encaixes. Não pode ser usada por Armadilhas ou Minas.
+--------
+Duração base é de 15.00 segundos
+Máximo de 5 Armas Animadas
+Modificadores de duração do efeito de habilidades também se aplicam ao impedimento de ganho de almas da habilidade
+Pode usar itens que exigem até o nível 9
+Armas Animadas são transformadas em armas únicas
+aleatórias com requerimento de nível entre 1 e 9
+Anima até 5 Armas
+Lacaios causam 50% mais Dano
+--------
+Experiência: 1/841
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+--------
+Corrompido
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Animar Arma
+--------
+Duração, Lacaio, Magia, Vaal, Físico
+Nível: 1
+Custo: 4 Mana
+Tempo de Conjuração: 0.60 seg
+--------
+Requisitos:
+Nível: 4
+--------
+Anima um Item Arma Corpo a Corpo ou Lâmina Persistente para lutar ao seu lado. Você não pode animar Armas não identificadas. Não animará armas com 6 encaixes. Não pode ser usado por Armadilhas ou Minas.
+--------
+Duração base é de 40.00 segundos
+Máximo de 5 Armas Animadas
+Pode usar itens que requerem até o nível 9
+Ataques de Lacaios causam 5 a 8 de Dano Físico adicional
+Lâminas Persistentes Animadas causam 1 a 2 de Dano Físico Adicional com Ataques
+--------
+Animar Arma Vaal
+--------
+Almas por Utilização: 50
+Pode Armazenar 1 Utilização
+Impedimento de Ganho de Almas: 40 seg
+Tempo de Conjuração: 0.60 seg
+--------
+Anima um Item Arma Corpo a Corpo ou Lâmina Persistente para lutar ao seu lado e as transforma em armas únicas diferentes. Você não pode animar Armas não identificadas. Não animará armas com 6 encaixes. Não pode ser usada por Armadilhas ou Minas.
+--------
+Duração base é de 15.00 segundos
+Máximo de 5 Armas Animadas
+Modificadores de duração do efeito de habilidades também se aplicam ao impedimento de ganho de almas da habilidade
+Pode usar itens que exigem até o nível 9
+Armas Animadas são transformadas em armas únicas
+aleatórias com requerimento de nível entre 1 e 9
+Anima até 5 Armas
+Lacaios causam 50% mais Dano
+--------
+Experiência: 1/841
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.
+--------
+Corrompido
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Gemas de Habilidades
+Raridade: Gema
+Teleporte Relampejante
+--------
+Magia, Área, Duração, Movimento, Raio, Viajar
+Nível: 1
+Custo: 11 Mana
+Tempo de Conjuração: 0.60 seg
+Chance de Crítico: 6.00%
+Eficácia do Dano Adicionado: 90%
+--------
+Requisitos:
+Nível: 10
+Int: 29
+--------
+Aguarda por uma tempo antes de teleportar o destino alvo, com a duração sendo baseada na distância e sua velocidade de movimento. Quando o teleporte acontecer, o dano de raio é causado na área ao redor tanto de onde o jogador estava, quanto para onde ele teleportou. Conjurar novamente colocará vários teleportes na fila para acontecer em sequência.
+--------
+Causa 1 a 19 de Dano de Raio
+Permite até 50 usos
+Duração reduzida em 30%
+--------
+Experiência: 1/9569
+--------
+Coloque em um encaixe de item para ganhar esta habilidade. Clique com o botão direito para remover de um encaixe.

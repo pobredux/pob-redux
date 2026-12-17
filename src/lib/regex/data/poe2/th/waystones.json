@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "ความเสียหายของมอนสเตอร์ เจาะต้านทาน ธาตุ (6-16)%"
+   ],
+   "frag": " เจ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มความเสียหายของ มอนสเตอร์ (5-24)%"
+   ],
+   "frag": "มคว",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มพลังชีวิตของ มอนสเตอร์ อีก (10-30)%"
+   ],
+   "frag": "ตขอ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย (5-24)% ไปเสริมเป็น เคออส"
+   ],
+   "frag": "คออ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย (5-24)% ไปเสริมเป็น น้ำแข็ง"
+   ],
+   "frag": " น้",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย (5-24)% ไปเสริมเป็น ไฟ"
+   ],
+   "frag": " ไฟ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย (5-24)% ไปเสริมเป็น สายฟ้า"
+   ],
+   "frag": "น ส",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีการสะสมค่าสตัน เพิ่มขึ้น (50-110)%"
+   ],
+   "frag": "มค่",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีความเร็วในการโจมตี, ร่าย, เคลื่อนที่ เพิ่มขึ้น (10-15)%"
+   ],
+   "frag": " ร่",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีอัตราความแม่นยำ เพิ่มขึ้น (10-50)%"
+   ],
+   "frag": "ตรา",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสปะทะคริติคอล เพิ่มขึ้น (80-300)%",
+    "โบนัสความเสียหายคริติคอลของมอนสเตอร์ +(11-30)%"
+   ],
+   "frag": "ล เ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสสร้างสถานะ พิษ (13-40)% เมื่อปะทะ"
+   ],
+   "frag": "มีโ.*พิษ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสสร้างสถานะ เลือดไหล (5-25)% เมื่อปะทะ"
+   ],
+   "frag": " เล",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ หักเกราะ เท่ากับ (15-45)% ของความเสียหาย กายภาพ ที่สร้าง"
+   ],
+   "frag": " หั",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "ค่าต้านทาน ทุกชนิด สูงสุด ของผู้เล่น (-10--3)%"
+   ],
+   "frag": " สู",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "ค่าต้านทาน ธาตุ ของมอนสเตอร์ +(20-40)%"
+   ],
+   "frag": "ุ ข",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "ด่าน ถูกสาปด้วย โซ่กาลเวลา"
+   ],
+   "frag": " โซ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "ด่าน ถูกสาปด้วย แพ้ธาตุ"
+   ],
+   "frag": " แพ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "ด่าน ถูกสาปด้วย หมดเรี่ยวแรง"
+   ],
+   "frag": " หม",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นช็อค เป็นบางส่วน"
+   ],
+   "frag": "ค เ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นลุกไหม้ เป็นบางส่วน"
+   ],
+   "frag": "นลุ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นหนาวเย็น เป็นบางส่วน"
+   ],
+   "frag": "นหน",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ได้รับชาร์จขวดยา ลดลง (20-35)%"
+   ],
+   "frag": "ขวด",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีความเร็วในการ เติม พลังชีวิตและโล่พลังงาน ลดลง อีก (20-40)%"
+   ],
+   "frag": " เต",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีความเร็วในการฟื้นฟูคูลดาวน์ ลดลง อีก (15-30)%"
+   ],
+   "frag": "คูล",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับความเสียหายเพิ่มเติมจากการปะทะคริติคอล ลดลง (15-30)%"
+   ],
+   "frag": "กกา",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ นำ พลังชีวิตสูงสุด (12-25)% ไปเสริมเป็น โล่พลังงานสูงสุด"
+   ],
+   "frag": " โล",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีความยากในการติดสถานะ สตัน เพิ่มขึ้น (30-79)%",
+    "มอนสเตอร์ มีความยากในการติด สถานะเจ็บป่วย เพิ่มขึ้น (30-79)%"
+   ],
+   "frag": " สต",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีความสามารถในการสร้าง สถานะเจ็บป่วยธาตุ เพิ่มขึ้น (60-130)%"
+   ],
+   "frag": "ง ส",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ หลบหลีก"
+   ],
+   "frag": " หล",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ หุ้มเกราะ"
+   ],
+   "frag": " หุ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "ลดผลของคำสาป ต่อมอนสเตอร์ อีก (20-50)%"
+   ],
+   "frag": " ต่",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "ระดับความหายากของไอเทม",
+   "frag": "ทม:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "ขนาดกองมอนสเตอร์",
+   "frag": "กองมอนสเตอร์:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "ระดับความหายากของมอนสเตอร์",
+   "frag": "กของมอนสเตอร์:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "ประสิทธิภาพของมอนสเตอร์",
+   "frag": "พของมอนสเตอร์:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "โอกาสดรอปศิลานำทาง",
+   "frag": "าง:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "ค่าประสบการณ์ที่ได้รับ",
+   "frag": "ับ:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "มอนสเตอร์เมจิก",
+   "frag": "ิก:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "มอนสเตอร์แรร์",
+   "frag": "รร์:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "จำนวนสิทธิ์คืนชีพ",
+   "frag": "ีพ:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "ทิน",
+  "unidentified": "งไม",
+  "normal": " ปก",
+  "magic": ": เ",
+  "rare": " แร",
+  "unique": " ยู"
+ },
+ "className": "ศิลานำทาง",
+ "tier": [
+  "บ.",
+  "\\)"
+ ]
+}

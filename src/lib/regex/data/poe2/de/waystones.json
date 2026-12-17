@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(10-30)% mehr Monsterleben"
+   ],
+   "frag": "meh",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-24)% erhöhter Monsterschaden"
+   ],
+   "frag": "öhter",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (10-15)% erhöhte Angriffs-, Zauber- und Bewegungsgeschwindigkeit"
+   ],
+   "frag": ", z",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (10-50)% erhöhte Treffgenauigkeit"
+   ],
+   "frag": "aui",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (13-40)% Chance, bei Treffer zu vergiften"
+   ],
+   "frag": "r zu ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (5-25)% Chance, bei Treffer Bluten zu verursachen"
+   ],
+   "frag": "luten",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (50-110)% erhöhten Betäubungsaufbau"
+   ],
+   "frag": "gsa",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (80-300)% erhöhte kritische Trefferchance",
+    "Monster haben +(11-30)% zu Bonus für kritische Treffer"
+   ],
+   "frag": "erc",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Monster verursachen (5-24)% des Schadens als extra Blitzschaden"
+   ],
+   "frag": "a b",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Monster verursachen (5-24)% des Schadens als extra Chaosschaden"
+   ],
+   "frag": "a c",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Monster verursachen (5-24)% des Schadens als extra Feuerschaden"
+   ],
+   "frag": "a f",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Monster verursachen (5-24)% des Schadens als extra Kälteschaden"
+   ],
+   "frag": "käl",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Monster zerbrechen Rüstung in Höhe von (15-45)% des verursachten physischen Schadens"
+   ],
+   "frag": " hö",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "Monsterschaden durchdringt (6-16)% Elementarwiderstände"
+   ],
+   "frag": "chd",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "(-10--3)% maximale Spielerwiderstände"
+   ],
+   "frag": "% ma",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "(20-50)% weniger Wirkung von Flüchen auf Monster"
+   ],
+   "frag": "f m",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "+(20-40)% zu Monster-Elementarwiderständen"
+   ],
+   "frag": "-el",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "Gebiet hat stellenweise entzündeten Boden"
+   ],
+   "frag": "deten",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "Gebiet hat stellenweise schockenden Boden"
+   ],
+   "frag": " scho",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "Gebiet hat stellenweise unterkühlenden Boden"
+   ],
+   "frag": "rküh",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Monster erhalten (12-25)% des maximalen Lebens als extra maximalen Energieschild"
+   ],
+   "frag": "a m",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Monster erleiden (15-30)% verringerten extra Schaden von kritischen Treffern"
+   ],
+   "frag": "a sc",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Monster haben (30-79)% erhöhte Betäubungsschwelle",
+    "Monster haben (30-79)% erhöhte Schwelle für Beeinträchtigungen"
+   ],
+   "frag": "ür b",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "Monster haben (60-130)% erhöhte Anwendung von elementaren Beeinträchtigungen"
+   ],
+   "frag": " anwe",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Monster haben Rüstung"
+   ],
+   "frag": "ben r",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Monster sind ausweichend"
+   ],
+   "frag": "d a",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Spieler erhalten (20-35)% verringerte Fläschchenfüllungen"
+   ],
+   "frag": " flä",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Spieler haben (15-30)% weniger Abklingzeit-Rate"
+   ],
+   "frag": "-ra",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Spieler haben (20-40)% weniger Lebens-, Mana- und Energieschild-Wiederherstellungsrate"
+   ],
+   "frag": ", m",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "Spieler werden periodisch verflucht mit Elementarempfindlichkeit"
+   ],
+   "frag": "rem",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "Spieler werden periodisch verflucht mit Fesseln der Zeit"
+   ],
+   "frag": "t f",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "Spieler werden periodisch verflucht mit Schwächen"
+   ],
+   "frag": "hwäc",
+   "tags": [
+    "default"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Gegenstandsseltenheit",
+   "frag": "sseltenheit:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Monstergruppengröße",
+   "frag": "ße:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Monsterseltenheit",
+   "frag": "rseltenheit:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Monster-Schlagkraft",
+   "frag": "ft:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Chance auf fallen gelassene Wegsteine",
+   "frag": "ne:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Gewonnene Erfahrung",
+   "frag": "ng:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Magische Monster",
+   "frag": "he.monster:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Seltene Monster",
+   "frag": "ne.monster:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Wiederbelebungen verfügbar",
+   "frag": "ar:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "rbt$",
+  "unidentified": " ide",
+  "normal": ": no",
+  "magic": "t: m",
+  "rare": "t: s",
+  "unique": "t: e"
+ },
+ "className": "Wegsteine",
+ "tier": [
+  "l.",
+  "\\)"
+ ]
+}

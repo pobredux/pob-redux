@@ -1,0 +1,1236 @@
+{
+ "version": "",
+ "className": "Плитки",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "Плитка Разлома",
+   "frag": "пли.*ом"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "Плитка Экспедиции",
+   "frag": "ка эк"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "Плитка Делириума",
+   "frag": "а де"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "Плитка Ритуала",
+   "frag": "а ри"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "Заражённая плитка",
+   "frag": "ая пли"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "Плитка Смотрителя",
+   "frag": "а смо"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "Плитка Бездны",
+   "frag": "а безд"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "Плитка Храма",
+   "frag": "ка х"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "(10-15)% увеличение эффективности монстров"
+   ],
+   "frag": "и монстров$",
+   "min": [
+    "^",
+    "%.*ров$"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(8-12)% увеличение редкости находимых на карте предметов"
+   ],
+   "frag": "и нах",
+   "min": [
+    "^",
+    "%.*ти н"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-7)% увеличение размера групп монстров на карте"
+   ],
+   "frag": "ра.*в н",
+   "min": [
+    "^",
+    "% увеличение размера групп монстров н"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(30-40)% увеличение количества волшебных монстров на карте"
+   ],
+   "frag": "лш.*в ",
+   "min": [
+    "^",
+    "% увеличение количества волшебных монстров "
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(25-35)% увеличение количества редких монстров на карте"
+   ],
+   "frag": "а р.*в н",
+   "min": [
+    "^",
+    "% увеличение количества редких монстров н"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(15-20)% увеличение редкости монстров на карте"
+   ],
+   "frag": "ос.*в н",
+   "min": [
+    "^",
+    "% у.*кости м"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(25-35)% увеличение количества находимого на карте золота"
+   ],
+   "frag": " зол",
+   "min": [
+    "^",
+    "%.*зо"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(12-18)% увеличение количества получаемого опыта на карте"
+   ],
+   "frag": "чае",
+   "min": [
+    "^",
+    "%.*пы"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "На карте можно встретить дополнительных редких сундуков: (2-3)"
+   ],
+   "frag": "дуко",
+   "min": [
+    "уков: ",
+    "$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "На карте можно встретить дополнительную Сущность"
+   ],
+   "frag": "ю с"
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "На карте можно встретить дополнительных духов азмири: (1-2)"
+   ],
+   "alt": [
+    "На карте можно встретить дополнительного духа азмири"
+   ],
+   "frag": "ь .* ду",
+   "min": [
+    "ри: ",
+    "$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "На карте можно встретить дополнительных бродячих изгнанников: 1"
+   ],
+   "frag": "х бр"
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "На карте можно встретить дополнительный ритуальный круг"
+   ],
+   "frag": "доп.*рит"
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "(30-40)% увеличение количества находимых на карте путевых камней"
+   ],
+   "frag": "те пу",
+   "min": [
+    "^",
+    "%.*е пу"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить алтари"
+   ],
+   "frag": "ь ал",
+   "min": [
+    " ",
+    "%.*лт"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительный алтарь"
+   ],
+   "frag": "тарь"
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить ларцы"
+   ],
+   "frag": "рцы",
+   "min": [
+    " ",
+    "%.* л"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительный ларец"
+   ],
+   "frag": "арец$"
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить Сущности"
+   ],
+   "frag": "ь сущ",
+   "min": [
+    " ",
+    "%.*ущ"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить духов азмири"
+   ],
+   "frag": "ть ду",
+   "min": [
+    " ",
+    "%.*ух"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить бродячих изгнанников"
+   ],
+   "frag": "ить б",
+   "min": [
+    " ",
+    "%.*яч"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с увеличенным на (70-100)% шансом можно встретить ритуальный круг"
+   ],
+   "frag": "ить р",
+   "min": [
+    " ",
+    "%.*ту"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "Карта обладает 1 дополнительным случайным свойством"
+   ],
+   "frag": "адае"
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "Уникальные монстры имеют дополнительных свойств: 1"
+   ],
+   "frag": "тв:"
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% увеличение количества находимой на карте крови улья"
+   ],
+   "frag": "ви ",
+   "min": [
+    "^",
+    "%.*ья"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% увеличение количества находимых на карте даров утробы"
+   ],
+   "frag": "в у",
+   "min": [
+    "^",
+    "%.*бы$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "Дары утробы на карте с (10-30)% шансом могут выпасть на один уровень выше"
+   ],
+   "frag": " ур",
+   "min": [
+    " ",
+    "%.*вы"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "В нестабильных Разломах на карте с увеличенным на (20-50)% шансом может появиться Руун, маршал Ксешта"
+   ],
+   "frag": ", м",
+   "min": [
+    " ",
+    "%.*же"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "Нестабильные Разломы на карте порождают (1-2) дополнительных редких монстров при стабилизации"
+   ],
+   "alt": [
+    "Нестабильные Разломы на карте порождают дополнительного редкого монстра при стабилизации"
+   ],
+   "frag": "зац",
+   "min": [
+    " ",
+    " .*их"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "(5-20)% увеличение эффективности редких монстров Разлома на карте"
+   ],
+   "frag": "и ре",
+   "min": [
+    "^",
+    "%.*и р"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "(5-15)% увеличение размера групп монстров в Разломах на карте"
+   ],
+   "frag": "уве.*мах",
+   "min": [
+    "^",
+    "% ув.*мах"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% увеличение области действия взрывчатки Экспедиции на карте"
+   ],
+   "frag": " дей",
+   "min": [
+    "^",
+    "%.*йс"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% увеличение количества журналов Экспедиции, выпадающих из рунических монстров на карте"
+   ],
+   "frag": " жу",
+   "min": [
+    "^",
+    "%.* ж"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% увеличение количества меток с руническими монстрами на карте"
+   ],
+   "frag": "с р",
+   "min": [
+    "^",
+    "%.* ме"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% увеличение количества веризия, выпадающего из монстров веризиевых реликтов"
+   ],
+   "frag": "го и",
+   "min": [
+    "^",
+    "%.*зи"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "Первый (1-2) раскопанных рунический монстра(-ов) на карте будут редкими"
+   ],
+   "alt": [
+    "Первый раскопанный рунический монстр на карте будет редким"
+   ],
+   "frag": "те б",
+   "min": [
+    "й ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте содержат (1-2) дополнительных веризиевых стражей"
+   ],
+   "alt": [
+    "Экспедиции на карте содержат 1 дополнительного веризиевого стража"
+   ],
+   "frag": "эк.*ра",
+   "min": [
+    " ",
+    " .* в"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% повышение редкости монстров Экспедиции на карте"
+   ],
+   "frag": "% по",
+   "min": [
+    "^",
+    "% п"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте содержат 1 дополнительного заточенного босса"
+   ],
+   "frag": "аточ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте содержат закопанных ларцов: (1-2)"
+   ],
+   "frag": "ат з",
+   "min": [
+    "нных ларцов: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте содержат реликвий ваал: (1-2)"
+   ],
+   "frag": "ал:",
+   "min": [
+    "л: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте с +(30-40)% превосходящим шансом могут ссодержать дополнительный веризиевый реликт"
+   ],
+   "frag": " сс",
+   "min": [
+    "\\+",
+    "%.*сс"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "Экспедиции на карте с +(30-40)% превосходящим шансом могут продублировать рунических монстров"
+   ],
+   "frag": "лиро",
+   "min": [
+    "\\+",
+    "%.*ро"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "Веризиевые реликты с +(25-35)% шансом могут добавить на карту дополнительное руническое свойство"
+   ],
+   "frag": "ту ",
+   "min": [
+    "\\+",
+    "% ш"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-30)% увеличение размера находимых на карте стопок осколков Симулякра"
+   ],
+   "frag": "в си",
+   "min": [
+    "^",
+    "%.*му"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "Туман Делириума на карте длится (6-12) дополнительных секунд(-ы) перед рассеиванием"
+   ],
+   "frag": "д р",
+   "min": [
+    "я ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "Туман Делириума на карте рассеивается на (20-30)% медленнее"
+   ],
+   "frag": "% м",
+   "min": [
+    " ",
+    "% м"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "Туман Делириума на карте накладывает (15-30)% увеличение бредовости на игроков"
+   ],
+   "frag": "чение б",
+   "min": [
+    " ",
+    "% ув"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-30)% увеличение размера групп монстров Делириума на карте"
+   ],
+   "frag": "в де",
+   "min": [
+    "^",
+    "%.*ир"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "Туман Делириума на карте порождает увеличенное на (15-30)% количество хрупких зеркал"
+   ],
+   "frag": "о х",
+   "min": [
+    " ",
+    "%.* х"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "Убийство редких монстров на карте останавливает таймер Зеркала Делириума на (3-5) секунд(-ы)"
+   ],
+   "frag": "авли",
+   "min": [
+    " ",
+    " с"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "События Делириума на карте с на (15-30)% большим шансом могут породить уникальных боссов"
+   ],
+   "frag": "ьши",
+   "min": [
+    " ",
+    "%.*ши"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "Туман Делириума на карте порождает увеличенное на (12-26)% количество осколков зеркала"
+   ],
+   "frag": "в зе",
+   "min": [
+    " ",
+    "%.*ск"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Монстры, принесенные в жертву на алтарях Ритуала на карте, даруют увеличенное на (18-30)% количество дани"
+   ],
+   "frag": ", д",
+   "min": [
+    " ",
+    "%.*о д"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% уменьшение стоимости в дани для обновления наград в алтарях Ритуала на карте"
+   ],
+   "frag": "оим",
+   "min": [
+    "^",
+    "%.*ои"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% уменьшение количества дани, требуемой для откладывания наград в алтарях Ритуала на карте"
+   ],
+   "frag": ", т",
+   "min": [
+    "^",
+    "%.* т"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "Отложенные награды в адтарях Ритуала на карте появляются снова на (25-40)% быстрее"
+   ],
+   "frag": "тло",
+   "min": [
+    "а на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "Алтари Ритуала на карте позволяют обновить награды дополнительно (1-3) раза"
+   ],
+   "alt": [
+    "Алтари Ритуала на карте позволяют обновить награды дополнительно 1 раз"
+   ],
+   "frag": "позв",
+   "min": [
+    "о ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "Обновленные награды в адтарях Ритуала на карте с (3-6)% шансом могут не стоить дани"
+   ],
+   "frag": "^обн",
+   "min": [
+    " ",
+    "%.*то"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "Монстры, возрожденные у алтарей Ритуала на карте, с увеличенным на (35-70)% шансом могут стать волшебными"
+   ],
+   "frag": "ыми",
+   "min": [
+    " ",
+    "%.*лш"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Монстры, возрожденные у алтарей Ритуала на карте, с увеличенным на (25-40)% шансом могут стать редкими"
+   ],
+   "frag": "ть ре",
+   "min": [
+    " ",
+    "%.*ь ре"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "Награды Ритуала на карте с увеличенным на (35-70)% шансом могут оказаться предзнаменованиями"
+   ],
+   "frag": "иям",
+   "min": [
+    " ",
+    "%.*за"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalStrongbox",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительных ларцов: (1-2)"
+   ],
+   "alt": [
+    "На карте можно встретить дополнительный ларец"
+   ],
+   "frag": "ь .* ла",
+   "min": [
+    "ьных ларцов: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalShrine",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительных алтарей: (1-2)"
+   ],
+   "alt": [
+    "На карте можно встретить дополнительный алтарь"
+   ],
+   "frag": "ь .* ал",
+   "min": [
+    "й: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalEssence",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительные Сущности: (1-2)"
+   ],
+   "alt": [
+    "На карте можно встретить дополнительную Сущность"
+   ],
+   "frag": " д.*ущ",
+   "min": [
+    "ти: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "(18-30)% увеличение количества выпадающих из боссов карты путевых камней"
+   ],
+   "frag": "ы пу",
+   "min": [
+    "^",
+    "%.*рты"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "Боссы карт даруют на (40-80)% больше опыта"
+   ],
+   "frag": "рт ",
+   "min": [
+    " ",
+    "%.*пы"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "(35-60)% увеличение редкости предметов, выпадающих из боссов карт"
+   ],
+   "frag": "ти п",
+   "min": [
+    "^",
+    "%.*и п"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "(13-20)% увеличение количества предметов, выпадающих из боссов карт"
+   ],
+   "frag": "ва пр",
+   "min": [
+    "^",
+    "%.*а пр"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Бездны на карте порождают увеличенное на (20-30)% количество монстров"
+   ],
+   "frag": "ают у",
+   "min": [
+    " ",
+    "%.*о м"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Из Бездн на карте появляется дополнительных редких монстров: (2-3)"
+   ],
+   "frag": "яетс",
+   "min": [
+    "я дополнительных редких монстров: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "(8-12)% увеличение эффективности монстров Бездны за каждый закрытый провал, вплоть до 100%"
+   ],
+   "frag": " вп",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "Бездны  на карте с увеличенным на (10-20)% шансом могут привести к Глубинам Бездны"
+   ],
+   "frag": "  н",
+   "min": [
+    " ",
+    "%.*ив"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "На карте можно встретить дополнительную Бездну"
+   ],
+   "frag": "дну",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "В два раза выше шанс получнения наград в провалах Бездны на карте"
+   ],
+   "frag": "чне",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "На карте с (20-40)% шансом можно встретить четыре дополнительные Бездны"
+   ],
+   "frag": "ре ",
+   "min": [
+    " ",
+    "%.* ч"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "Монстры Бездны на ваших картах с увеличенным на (20-30)% шансом могут обладать свойствами Бездны"
+   ],
+   "frag": "ы б",
+   "min": [
+    " ",
+    "%.*тва"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% увеличение шанса получения очерняющей валюты из Бездн на карте"
+   ],
+   "frag": " оч",
+   "min": [
+    "^",
+    "%.*оч"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "(10-30)% увеличение размера групп монстров вокруг маяков ваал на карте"
+   ],
+   "frag": "ера.*аал",
+   "min": [
+    "^",
+    "% у.*уг"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "1 дополнительная группа монстров вокруг маяков ваал на карте"
+   ],
+   "frag": "па м",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% шанс появления дополнительных групп монстров вокруг маяков ваал на карте"
+   ],
+   "frag": "х г",
+   "min": [
+    "^",
+    "%.*оя"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "Маяки ваал на карте с увеличенным на (25-50)% шансом могут призвать дополнительных монстров"
+   ],
+   "frag": "^мая",
+   "min": [
+    " ",
+    "%.*зв"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% шанс получения дополнительного кристала от маяков ваал на карте"
+   ],
+   "frag": " от ",
+   "min": [
+    "^",
+    "%.*ис"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)% шанс добавить уникального монстра маяков ваал на карту"
+   ],
+   "frag": "с д",
+   "min": [
+    "^",
+    "%.*ба"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "Сундуки маяков ваал на карте с увеличенным на (30-60)% шансом будут редкими"
+   ],
+   "frag": "дуки",
+   "min": [
+    " ",
+    "%.*бу"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": ": о",
+  "magic": ": в",
+  "rare": ": ре"
+ },
+ "uses": [
+  "ь: ",
+  "$"
+ ]
+}

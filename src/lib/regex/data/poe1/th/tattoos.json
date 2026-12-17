@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "นามาฮู",
+   "Kitava": "คิทาวา",
+   "Tukohama": "ทูโคฮาม่า",
+   "Rongokurai": "รอนโงคูรัย",
+   "Tasalio": "ทาเซลีโอ",
+   "Arohongui": "อะโรฮอนงุย",
+   "Ramako": "รามาโค",
+   "Hinekora": "ฮิเนโครา",
+   "Tawhoa": "ทาฟัว",
+   "Valako": "วาลาโค"
+  },
+  "target": {
+   "small-strength": "Strength เล็ก",
+   "small-intelligence": "Intelligence เล็ก",
+   "small-dexterity": "Dexterity เล็ก",
+   "small-attribute": "ค่าคุณสมบัติเล็ก",
+   "notable": "กลาง",
+   "keystone": "คีย์สโตน",
+   "ascendancy-notable": "พาสซีฟกลางคลาสเสริม"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "ลายนัก คนทรงอะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มผลของบัฟจาก สาสน์ ที่คุณได้รับ 5%",
+   "frag": "งอะโ"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "ลายนัก นักรบฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มโล่พลังงานสูงสุด 3%",
+   "frag": "บฮิ"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "ลายสัก กบฏคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "มีโอกาสหลีกเลี่ยงสถานะ เลือดไหล 10%",
+   "frag": "กบฏ"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "ลายสัก คนเถื่อนรอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มความยากในการติดสถานะ สตัน 10%",
+   "frag": "นรอน"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "ลายสัก คนทรงคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "การปะทะด้วยการโจมตีของมอนสเตอร์ มีโอกาสสร้างสถานะ เลือดไหล 5%, การโจมตีที่เสริม มีโอกาสสร้างสถานะ เลือดไหล 5%, การโจมตีนี้และมิเนียน มีโอกาสสร้างสถานะ เลือดไหล 5%, การโจมตีนี้และมิเนียน สร้างสถานะ เลือดไหล, การโจมตีนี้และมิเนียน ไม่สามารถสร้างสถานะ เลือดไหล ได้, การโจมตีของมิเนียน มีโอกาสสร้างสถานะ เลือดไหล 5%, การโจมตีของมิเนียน สร้างสถานะ เลือดไหล, การโจมตีของมิเนียน ไม่สามารถสร้างสถานะ เลือดไหล ได้, มิเนียน ไม่สามารถสร้างสถานะ เลือดไหล ได้, มีโอกาสสร้างสถานะ เลือดไหล 5%, การโจมตี มีโอกาสสร้างสถานะ เลือดไหล 5%",
+   "frag": "งคิท"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "ลายสัก คนทรงทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "มีโอกาสสร้างสถานะ ขัดขวาง ต่อศัตรู 5% เมื่อปะทะ, มีโอกาสสร้างสถานะ ขัดขวาง ต่อศัตรู 5% เมื่อปะทะด้วยเวท",
+   "frag": "รงทาเ"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "ลายสัก คนทรงทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "สกิลที่เสริม มีโอกาสสร้างสถานะ พิษ 5% เมื่อปะทะ, การโจมตีนี้และมิเนียน มีโอกาสสร้างสถานะ พิษ 5% เมื่อปะทะ, มิเนียน มีโอกาสสร้างสถานะ พิษ 5% เมื่อปะทะ, เวทนี้และมิเนียน มีโอกาสสร้างสถานะ พิษ 5% เมื่อปะทะ, มีโอกาสสร้างสถานะ พิษ 5% เมื่อปะทะ",
+   "frag": "รงทาฟ"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "ลายสัก คนทรงทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ ฟื้นฟูพลังชีวิต 0.3% ต่อวินาที, ฟื้นฟูพลังชีวิต 0.3% ต่อวินาที",
+   "frag": "รงทู"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "ลายสัก คนทรงนามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "สถานะ ลุกไหม้ ต่อศัตรูที่ถูกสาป มีระยะเวลา ลดลง 10%, ลดระยะเวลาของสถานะ ลุกไหม้ ต่อตัวคุณ 10%",
+   "frag": "รงน"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "ลายสัก คนทรงรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "ธงมอบม็อด: โอกาสยับยั้งความเสียหาย เวท +2% ให้กับคุณและเพื่อน, โอกาสยับยั้งความเสียหาย เวท +2%",
+   "frag": "รงร"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "ลายสัก คนทรงวาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "มีโอกาสสร้างสถานะ ช็อค 5%, การปะทะของมอนสเตอร์ มีโอกาสสร้างสถานะ ช็อค 5%, สกิลที่เสริม มีโอกาสสร้างสถานะ ช็อค 5%, การโจมตีนี้และมิเนียน มีโอกาสสร้างสถานะ ช็อค ต่อศัตรู 5%, มิเนียน มีโอกาสสร้างสถานะ ช็อค ต่อศัตรู 5%, เวทนี้และมิเนียน มีโอกาสสร้างสถานะ ช็อค 5%, มีโอกาสสร้างสถานะ ช็อค ต่อศัตรู 5%",
+   "frag": "รงว"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "ลายสัก คนทรงฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มความเร็วในการ ฟื้นฟูมานา 8%",
+   "frag": "รงฮ"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "ลายสัก เต่ารอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "ศัตรูที่ถูกสาป รับความเสียหายเพิ่มเติมจากคริติคอล ลดลง 5%, คุณได้รับความเสียหายเพิ่มเติมจากคริติคอล ลดลง 5%",
+   "frag": "ก เต"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "ลายสัก นักซุ่มยิงรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มความเร็วโพรเจกไทล์ 5%, คุณและเพื่อนที่อยู่ใกล้ มีความเร็วโพรเจกไทล์ เพิ่มขึ้น 5%, สกิลที่เสริม มีความเร็วโพรเจกไทล์ เพิ่มขึ้น 5%, การโจมตีนี้และมิเนียน มีความเร็วโพรเจกไทล์ เพิ่มขึ้น 5%, มิเนียน มีความเร็วโพรเจกไทล์ เพิ่มขึ้น 5%",
+   "frag": "ิงรา"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "ลายสัก นักธนูรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มอัตราความแม่นยำ 5%, คุณและเพื่อนที่อยู่ใกล้ มีอัตราความแม่นยำ เพิ่มขึ้น 5%, ธงมอบม็อด: เพิ่มอัตราความแม่นยำ 5% ให้กับคุณและเพื่อน, ศัตรูที่ถูกสาป มีอัตราความแม่นยำ เพิ่มขึ้น 5%, สกิลที่เสริม มีอัตราความแม่นยำ เพิ่มขึ้น 5%, การโจมตีนี้และมิเนียน มีอัตราความแม่นยำ เพิ่มขึ้น 5%, มิเนียน มีอัตราความแม่นยำ เพิ่มขึ้น 5%, เพิ่มอัตราความแม่นยำ ของตัวละคร 5%",
+   "frag": "นูร"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "ลายสัก นักธรรมชาติวิทยาทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มความเร็วในการ เติมพลังชีวิต จากขวดยา 8%",
+   "frag": "ติว"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "ลายสัก นักรบคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มความเสียหาย กายภาพ 5%, คุณและเพื่อนที่อยู่ใกล้ มีความเสียหาย กายภาพ เพิ่มขึ้น 5%, สกิลที่เสริม สร้างความเสียหาย กายภาพ เพิ่มขึ้น 5%, มิเนียน สร้างความเสียหาย กายภาพ เพิ่มขึ้น 5%, เพิ่มความเสียหาย กายภาพ ของตัวละคร 5%",
+   "frag": "รบค"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "ลายสัก นักรบทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "มีโอกาสสร้างสถานะ ตาบอด ต่อศัตรู 5% เมื่อปะทะด้วยการโจมตี",
+   "frag": "รบทาเ"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "ลายสัก นักรบทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มความเสียหาย เคออส 5%, สกิลที่เสริม สร้างความเสียหาย เคออส เพิ่มขึ้น 5%, มิเนียน สร้างความเสียหาย เคออส เพิ่มขึ้น 5%",
+   "frag": "บทาฟ"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "ลายสัก นักรบทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "การปะทะ ประชิด ที่สร้างสถานะ สตัน มีโอกาสให้สถานะ ตั้งมั่น 5%",
+   "frag": "บทู"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "ลายสัก นักรบนามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มความเสียหาย ไฟ 5%, สกิลที่เสริม สร้างความเสียหาย ไฟ เพิ่มขึ้น 5%, มิเนียน สร้างความเสียหาย ไฟ เพิ่มขึ้น 5%",
+   "frag": "บนา"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "ลายสัก นักรบรอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "บัฟมอบม็อด: เพิ่มค่าเกราะ 6%, เพิ่มค่าเกราะ 6%",
+   "frag": "กรบร"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "ลายสัก นักรบวาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มความเสียหาย สายฟ้า 5%, สกิลที่เสริม สร้างความเสียหาย สายฟ้า เพิ่มขึ้น 5%, มิเนียน สร้างความเสียหาย สายฟ้า เพิ่มขึ้น 5%",
+   "frag": "กรบว"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "ลายสัก นักรบอะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มความเสียหาย น้ำแข็ง 5%, สกิลที่เสริม สร้างความเสียหาย น้ำแข็ง เพิ่มขึ้น 5%, มิเนียน สร้างความเสียหาย น้ำแข็ง เพิ่มขึ้น 5%",
+   "frag": "รบอ"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "ลายสัก นักระบำดาบทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "การโจมตีที่เสริม มีโอกาสสร้างสถานะ ขาหัก 5% เมื่อปะทะ, การโจมตีนี้และการโจมตีของมิเนียน มีโอกาสสร้างสถานะ ขาหัก 5% เมื่อปะทะ, การโจมตีของมิเนียน มีโอกาสสร้างสถานะ ขาหัก 5% เมื่อปะทะ, มีโอกาสสร้างสถานะ ขาหัก 5% เมื่อปะทะ, การโจมตี มีโอกาสสร้างสถานะ ขาหัก 5% เมื่อปะทะ",
+   "frag": "บำด"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "ลายสัก นักเล่าเรื่องฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "ศัตรูที่ถูกสาป มีค่าต้านทาน เคออส +3%, ศัตรู มีค่าต้านทาน เคออส +3%, มอบม็อดให้ มิเนียน: มีค่าต้านทาน เคออส +3%, ศัตรูที่อยู่ใกล้ มีค่าต้านทาน เคออส +3%, ค่าต้านทาน เคออส +3%",
+   "frag": "่องฮ"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "ลายสัก นักวิ่งรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีความเร็วในการเคลื่อนที่ เพิ่มขึ้น 2%, ธงมอบม็อด: เพิ่มความเร็วในการเคลื่อนที่ 2% ให้กับคุณและเพื่อน, บัฟมอบม็อด: เพิ่มความเร็วในการเคลื่อนที่ 2%, มอนสเตอร์ มีความเร็วในการเคลื่อนที่ เพิ่มขึ้น 2%, มิเนียน มีความเร็วในการเคลื่อนที่ เพิ่มขึ้น 2%, มอบม็อดให้ มิเนียน: เพิ่มความเร็วในการเคลื่อนที่ 2%, เพิ่มความเร็วในการเคลื่อนที่ 2%",
+   "frag": "กวิ่"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "ลายสัก นักสมุนไพรทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มระยะเวลาส่งผลของขวดยา 4%",
+   "frag": "กสม"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "ลายสัก นักสลักไม้นามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "สกิลที่เสริม มีพลังชีวิตของ โทเทม เพิ่มขึ้น 5%, เพิ่มพลังชีวิตของ โทเทม 5%",
+   "frag": "ม้นา"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "ลายสัก นักสอดแนมทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มผลของ สาปแช่ง 4%, เพิ่มผลของ สาปแช่งจากสกิลที่เสริม 4%, เพิ่มผลของ สาปแช่งของคุณ 4%",
+   "frag": "มทาเ"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "ลายสัก นักสอดแนมทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "มีโอกาสหลีกเลี่ยงสถานะ พิษ 10%",
+   "frag": "มทาฟ"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "ลายสัก นักสอดแนมรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "เพิ่มอัตราการหลบหลีก 6%",
+   "frag": "นมรา"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "ลายสัก นักสอดแนมวาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "ลดผลของสถานะ ช็อค ต่อตัวคุณ 10%",
+   "frag": "นมว"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "ลายสัก นักสอดแนมอะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "มอนสเตอร์ มีโอกาสหลีกเลี่ยงสถานะ หนาวเย็น 10%, หลีกเลี่ยงสถานะ หนาวเย็น, มีโอกาสหลีกเลี่ยงสถานะ หนาวเย็น 10%, คุณและเพื่อนที่อยู่ใกล้ มีโอกาสหลีกเลี่ยงสถานะ แช่แข็ง 10%, มอนสเตอร์ มีโอกาสหลีกเลี่ยงสถานะ แช่แข็ง 10%, หลีกเลี่ยงสถานะ แช่แข็ง, มีโอกาสหลีกเลี่ยงสถานะ แช่แข็ง 10%",
+   "frag": "นมอ"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "ลายสัก นักสู้ทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "มีโอกาส ผลักศัตรูออกไป 10% เมื่อปะทะ, สกิลที่เสริม มีโอกาส ผลักศัตรูออกไป 10% เมื่อปะทะ, การโจมตีนี้และมิเนียน มีโอกาส ผลักศัตรูออกไป เพิ่มเติม 10% เมื่อปะทะ, มิเนียน มีโอกาส ผลักศัตรูออกไป เพิ่มเติม 10% เมื่อปะทะ, เวทนี้และมิเนียน มีโอกาส ผลักศัตรูออกไป เพิ่มเติม 10% เมื่อปะทะ",
+   "frag": "้ทู"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "ลายสัก ผู้ก่อศึกทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มความเสียหาย ประชิด 5%, สกิลที่เสริม สร้างความเสียหาย ประชิด เพิ่มขึ้น 5%",
+   "frag": "อศึกท"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "ลายสัก ผู้ก่อศึกนามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "มีโอกาสสร้างสถานะ ลุกไหม้ 5%, การปะทะของมอนสเตอร์ มีโอกาสสร้างสถานะ ลุกไหม้ 5%, สกิลที่เสริม มีโอกาสสร้างสถานะ ลุกไหม้ 5%, การโจมตีนี้และมิเนียน มีโอกาสสร้างสถานะ ลุกไหม้ ต่อศัตรู 5%, มิเนียน มีโอกาสสร้างสถานะ ลุกไหม้ ต่อศัตรู 5%, เวทนี้และมิเนียน มีโอกาสสร้างสถานะ ลุกไหม้ ต่อศัตรู 5%, มีโอกาสสร้างสถานะ ลุกไหม้ ต่อศัตรู 5%",
+   "frag": "ศึกน"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "ลายสัก ผู้ก่อศึกอะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "มีโอกาสสร้างสถานะ แช่แข็ง 5%, การปะทะของมอนสเตอร์ มีโอกาสสร้างสถานะ แช่แข็ง 5%, สกิลที่เสริม มีโอกาสสร้างสถานะ แช่แข็ง 5%, การโจมตีนี้และมิเนียน มีโอกาสสร้างสถานะ แช่แข็ง ต่อศัตรู 5%, มิเนียน มีโอกาสสร้างสถานะ แช่แข็ง ต่อศัตรู 5%, เวทนี้และมิเนียน มีโอกาสสร้างสถานะ แช่แข็ง ต่อศัตรู 5%, มีโอกาสสร้างสถานะ แช่แข็ง ต่อศัตรู 5%",
+   "frag": "ศึกอ"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "ลายสัก ผู้ก่อศึกฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "สกิลที่เสริม มีพลังชีวิตสูงสุดของ มิเนียน เพิ่มขึ้น 5%, เพิ่มพลังชีวิตสูงสุดของ มิเนียน 5%, มิเนียน มีพลังชีวิตสูงสุด เพิ่มขึ้น 5%",
+   "frag": "ึกฮ"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "ลายสัก ผู้ก้าวเพลิงนามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน ไฟ เพิ่มเติม 6%, ศัตรูที่ถูกสาป มีค่าต้านทาน ไฟ +6%, สถานะ พ่ายแก่ไฟ ทำให้ ค่าต้านทาน ไฟ +6%, ค่าต้านทาน ไฟ +6%",
+   "frag": "ิงนา"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "ลายสัก ผู้กินหัวใจคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "การลงมือสังหาร มีโอกาส 4% ที่จะกลืนกินศพเพื่อ เติมพลังชีวิต 10%",
+   "frag": "จคิ"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "ลายสัก ผู้ขี่วายุวาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน สายฟ้า เพิ่มเติม 6%, ศัตรูที่ถูกสาป มีค่าต้านทาน สายฟ้า +6%, สถานะ พ่ายแก่สายฟ้า ทำให้ค่าต้านทาน สายฟ้า +6%, ค่าต้านทาน สายฟ้า +6%",
+   "frag": "ยุว"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "ลายสัก ผู้คุมความตายฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "ลดผลของคำสาป ต่อตัวคุณ 6%",
+   "frag": "ยฮิ"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "ลายสัก ผู้คุมดวงจันทร์อะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน น้ำแข็ง เพิ่มเติม 6%, ศัตรูที่ถูกสาป มีค่าต้านทาน น้ำแข็ง +6%, สถานะ พ่ายแก่น้ำแข็ง ทำให้ ค่าต้านทาน น้ำแข็ง +6%, ศัตรูที่อยู่ใกล้ มีค่าต้านทาน น้ำแข็ง +6%, ค่าต้านทาน น้ำแข็ง +6%",
+   "frag": "ุมด"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "ลายสัก ผู้เคลื่อนคลื่นทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีโอกาสหลีกเลี่ยงสถานะ สตัน 10%, มีโอกาสหลีกเลี่ยงสถานะ สตัน 10%",
+   "frag": "นทาเ"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "ลายสัก ผู้ดื่มเลือดคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "ดูดพลังชีวิต 0.5% จากความเสียหาย โจมตี, สกิลที่เสริม ดูดพลังชีวิต 0.5% จากความเสียหาย โจมตี",
+   "frag": "้ดื"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "ลายสัก ผู้ถือโล่วาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "ธงมอบม็อด: โอกาสบล็อคความเสียหาย โจมตี +1% ให้กับคุณและเพื่อน, โอกาสบล็อคความเสียหาย โจมตี +1%",
+   "frag": "้ถื"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "ลายสัก ผู้พิทักษ์รอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "สกิลคุ้มกัน มีระยะเวลา เพิ่มขึ้น 6%",
+   "frag": "ก ผู้พ"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "ลายสัก ผู้เรียกศึกทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "การคำรามที่เสริม มีความเร็วในการฟื้นฟูคูลดาวน์ เพิ่มขึ้น 8%, เพิ่มความเร็วในการฟื้นฟูคูลดาวน์ของ การคำราม 8%",
+   "frag": "กศึ"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "ลายสัก มนุษย์ยักษ์รอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มระยะเวลาของสถานะ สตัน ต่อศัตรู 10%, สกิลที่เสริม มีระยะเวลาของสถานะ สตัน ต่อศัตรู เพิ่มขึัน 10%, การโจมตีนี้และมิเนียน มีระยะเวลาของสถานะ สตัน ต่อศัตรู เพิ่มขึ้น 10%, มิเนียน มึระยะเวลาของสถานะ สตัน ต่อศัตรู เพิ่มขึ้น 10%, เวทนี้และมิเนียน มีระยะเวลาของสถานะ สตัน ต่อศัตรู เพิ่มขึ้น 10%",
+   "frag": "ย์ยั"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "ลายสัก มาคันกะคิทาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "เพิ่มปริมาณการเติมพลังชีวิตสูงสุด ต่อวินาทีของการดูด 80%",
+   "frag": "กะค"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "ลายสัก มาคันกะทาเซลีโอ",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "สกิลที่เสริม มีความเร็วในการฟื้นฟูคูลดาวน์ เพิ่มขึ้น +8%, ศัตรูที่อยู่ใกล้ มีความเร็วในการฟื้นฟูคูลดาวน์ เพิ่มขึ้น 8%, เพิ่มความเร็วในการฟื้นฟูคูลดาวน์ 8%",
+   "frag": "ะทาเ"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "ลายสัก มาคันกะทาฟัว",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "ขวดยาที่ส่งผลต่อคุณ มีผล เพิ่มขึ้น 8%",
+   "frag": "ะทาฟ"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "ลายสัก มาคันกะทูโคฮาม่า",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "ศัตรูที่อยู่ใกล้ มีความเร็วในการ ฟื้นฟูพลังชีวิต เพิ่มขึ้น 16%, เพิ่มความเร็วในการ ฟื้นฟูพลังชีวิต 16%",
+   "frag": "กะทู"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "ลายสัก มาคันกะนามาฮู",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน ไฟ สูงสุด เพิ่มเติม 1%, ค่าต้านทาน ไฟ สูงสุด +1%",
+   "frag": "กะน"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "ลายสัก มาคันกะรอนโงคูรัย",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "มีโอกาสป้องกันด้วยค่าเกราะ 200% ของค่าจริง 8%",
+   "frag": "กะรอ"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "ลายสัก มาคันกะรามาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "ยิงโพรเจกไทล์ เพิ่มเติม 1 ลูก, สกิลที่เสริม ยิงโพรเจกไทล์ เพิ่มเติม 1 ลูก, มิเนียน ยิงโพรเจกไทล์ เพิ่มเติม 1 ลูก, สกิล ยิงโพรเจกไทล์ เพิ่มเติม 1 ลูก",
+   "frag": "กะรา"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "ลายสัก มาคันกะวาลาโค",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน สายฟ้า สูงสุด เพิ่มเติม 1%, ค่าต้านทาน สายฟ้า สูงสุด +1%",
+   "frag": "กะว"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "ลายสัก มาคันกะอะโรฮอนงุย",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน น้ำแข็ง สูงสุด เพิ่มเติม 1%, ค่าต้านทาน น้ำแข็ง สูงสุด +1%",
+   "frag": "กะอ"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "ลายสัก มาคันกะฮิเนโครา",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "เพิ่มผลของ คำสาปที่เสริม 8%, เพิ่มผลของคำสาป 8%, เพิ่มผลของ คำสาปของคุณ 8%",
+   "frag": "กะฮ"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "ลายสักต้องห้าม Duelist",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Duelist แบบสุ่ม 1 อย่าง",
+   "frag": "ม du"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "ลายสักต้องห้าม Marauder",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Marauder แบบสุ่ม 1 อย่าง",
+   "frag": "าม m"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "ลายสักต้องห้าม Ranger",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Ranger แบบสุ่ม 1 อย่าง",
+   "frag": "าม r"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "ลายสักต้องห้าม Scion",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Scion แบบสุ่ม 1 อย่าง",
+   "frag": "ม sci"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "ลายสักต้องห้าม Shadow",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Shadow แบบสุ่ม 1 อย่าง",
+   "frag": "ม sha"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "ลายสักต้องห้าม Templar",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Templar แบบสุ่ม 1 อย่าง",
+   "frag": "ม te"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "ลายสักต้องห้าม Witch",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ได้รับ พาสซีฟกลางคลาสเสริมของ Witch แบบสุ่ม 1 อย่าง",
+   "frag": "าม w"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "ลายสักทรงเกียรติ ขุนศึก",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "เลเวลของ หินสกิล Strength ทุกเม็ด +1",
+   "frag": " ขุน"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "ลายสักทรงเกียรติ คนคลั่ง",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "คุณได้รับสถานะ เร่งราวี 4 วินาที เมื่อปะทะ",
+   "frag": "คนค"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "ลายสักทรงเกียรติ คนเถื่อน",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน น้ำแข็ง สูงสุด เพิ่มเติม 1%, ค่าต้านทาน น้ำแข็ง สูงสุด +1%, จำนวน Frenzy Charge สูงสุด +1",
+   "frag": "ิ คนเ"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "ลายสักทรงเกียรติ เต่า",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "เพิ่มค่าป้องกัน 3%, เพิ่มค่าป้องกัน ของตัวละคร 3%",
+   "frag": "ต่า$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "ลายสักทรงเกียรติ ทัวทารา",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "ค่าคุณสมบัติทั้งหมด +4",
+   "frag": "วทา"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "ลายสักทรงเกียรติ นภา",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน ทุกธาตุ +3%, ศัตรูที่ถูกสาป มีค่าต้านทาน ธาตุ +3%, มิเนียน มีค่าต้านทาน ทุกธาตุ +3%, ค่าต้านทาน ทุกธาตุ +3%",
+   "frag": " นภ"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "ลายสักทรงเกียรติ นักปล้นสะดม",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "ระดับความหายากของไอเทม +3%",
+   "frag": "นสะด"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "ลายสักทรงเกียรติ นักล่า",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "เลเวลของ หินสกิล Dexterity ทุกเม็ด +1",
+   "frag": "ิ นักล"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "ลายสักทรงเกียรติ ปา",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "การปะทะ ประชิด ให้สถานะ ตั้งมั่น",
+   "frag": "ิ ป"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "ลายสักทรงเกียรติ ผู้รอบรู้",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "เลเวลของ หินสกิล Intelligence ทุกเม็ด +1",
+   "frag": "ิ ผ"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "ลายสักทรงเกียรติ ฝูงสัตว์",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "เพิ่มผลของออร่า 1%, ออร่าที่ไม่ใช่คำสาป จากสกิลที่เสริม มีผล เพิ่มขึ้น 1%, เพิ่มผลของ ออร่าที่ไม่ใช่คำสาป จากสกิลของคุณ 1%",
+   "frag": "ิ ฝ"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "ลายสักทรงเกียรติ พิราบ",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "ศัตรูที่ถูกสาป มีค่าต้านทาน เคออส +4%, ศัตรู มีค่าต้านทาน เคออส +4%, มอบม็อดให้ มิเนียน: มีค่าต้านทาน เคออส +4%, ศัตรูที่อยู่ใกล้ มีค่าต้านทาน เคออส +4%, ค่าต้านทาน เคออส +4%",
+   "frag": "พิร"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "ลายสักทรงเกียรติ ภูเขา",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน ไฟ สูงสุด เพิ่มเติม 1%, ค่าต้านทาน ไฟ สูงสุด +1%, จำนวน Endurance Charge สูงสุด +1",
+   "frag": "ิ ภ"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "ลายสักทรงเกียรติ มาคันกะ",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "มอนสเตอร์ มีค่าต้านทาน ทุกชนิด สูงสุด +2%, ค่าต้านทาน ทุกชนิด สูงสุด +2%",
+   "frag": "นกะ$"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "ลายสักทรงเกียรติ วายุ",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "คุณและเพื่อนที่อยู่ใกล้ มีค่าต้านทาน สายฟ้า สูงสุด เพิ่มเติม 1%, ค่าต้านทาน สายฟ้า สูงสุด +1%, จำนวน Power Charge สูงสุด +1",
+   "frag": "ิ ว"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "ลายสักทรงเกียรติ อุทกภัย",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "ได้รับสถานะ กระแสอาคม เมื่อปะทะด้วยเวท",
+   "frag": " อุท"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "ลายสักทรงเกียรติ โอ๊ค",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "มอนสเตอร์ มีพลังชีวิตสูงสุด เพิ่มขึ้น 2%, เพิ่มพลังชีวิตสูงสุด 2%",
+   "frag": " โอ๊"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "ลายสักทรงเกียรติ ฮาทุนโก",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "เพิ่มประสิทธิภาพการสำรอง 1%, สกิลที่เสริม มีประสิทธิภาพการสำรอง เพิ่มขึ้น 1%, เพิ่มประสิทธิภาพการสำรองของ สกิล 1%",
+   "frag": " ฮาท"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "ลายสักบรรพชน สายเลือด",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "เพิ่มความเร็วในการ เติม พลังชีวิต, มานา, โล่พลังงาน 2%, ต่อจำนวนเผ่าที่คุณอัพ ลายสัก เอาไว้",
+   "frag": "ักบ"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "ลายสักภักดี คอมม์",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณคอมม์ (Summon Spirit of Kaom) เลเวล 1, เมื่อ โทเทมตาย ขณะที่ ศัตรูยูนิค อยู่ในระยะปรากฏกายของคุณ",
+   "frag": " คอม"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "ลายสักภักดี คาฮูทูรัว",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณคาฮูทูรัว (Summon Spirit of Kahuturoa) เลเวล 1, เมื่อคุณได้รับคริติคอลจาก ศัตรูยูนิค",
+   "frag": " คาฮ"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "ลายสักภักดี คีโลอาวา",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณคีโลอาวา (Summon Spirit of Kiloava) เลเวล 1, เมื่อคุณบล็อคการปะทะจาก ศัตรูยูนิค",
+   "frag": " คีโ"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "ลายสักภักดี ทาฟาทูคู",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณทาฟาทูคู (Spirit of Tawhanuku) เลเวล 1, เมื่อเริ่ม รีชาร์จโล่พลังงาน ขณะที่ ศัตรูยูนิค อยู่ในระยะปรากฏกายของคุณ",
+   "frag": "ดี ท"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "ลายสักภักดี มาอ์ตา",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณมาอ์ตา (Summon Spirit of Maata) เลเวล 1, เมื่อมี พลังชีวิตเหลือน้อย ขณะที่ ศัตรูยูนิค อยู่ในระยะปรากฏกายของคุณ",
+   "frag": "์ตา$"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "ลายสักภักดี ราคียาตา",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณราคียาตา (Summon Spirit of Rakiata) เลเวล 1, เมื่อคริติคอลต่อ ศัตรูยูนิคที่ถูกสาปแช่ง",
+   "frag": "ดี ร"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "ลายสักภักดี อะโคยา",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณอะโคยา (Summon Spirit of Akoya) เลเวล 1, เมื่อสถานะ คลั่ง เต็มขณะที่ ศัตรูยูนิค อยู่ในระยะปรากฏกายของคุณ",
+   "frag": "คยา$"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "ลายสักภักดี อะฮัวนา",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณอะฮัวนา (Summon Spirit of Ahuana) เลเวล 1, เมื่อยับยั้งความเสียหาย เวท จาก ศัตรูยูนิค",
+   "frag": " อะฮ"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "ลายสักภักดี อีคียาโฮ",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณอีคียาโฮ (Summon Spirit of Ikiaho) เลเวล 1, เมื่อคุณใช้ สกิลเดินทาง ขณะที่ ศัตรูยูนิค อยู่ในระยะปรากฏกายของคุณ",
+   "frag": " อีค"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "ลายสักภักดี อูทูล่า",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "ทริกเกอร์ อัญเชิญวิญญาณอูทูล่า (Summon Spirit of Utula) เลเวล 1, เมื่อได้รับ การปะทะที่ร้ายแรง จาก ศัตรูยูนิค",
+   "frag": " อูท"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "ลายสักสัญจร จิตใจ",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "มานาสูงสุด +30 ต่อจำนวนลายสักสัญจร จิตใจ ที่อัพ",
+   "frag": " จิตใจ$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "ลายสักสัญจร มาคานุย",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "ได้รับ คีย์สโตนแบบสุ่ม 1 อย่าง",
+   "frag": "นุย"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "ลายสักสัญจร ร่างกาย",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "พลังชีวิตสูงสุด +25 ต่อจำนวนลายสักสัญจร ร่างกาย ที่อัพ",
+   "frag": "งกาย$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "ลายสักสัญจร วิญญาณ",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "โล่พลังงานสูงสุด +40 ต่อจำนวนลายสักสัญจร วิญญาณ ที่อัพ",
+   "frag": "ร วิญญาณ$"
+  }
+ ]
+}

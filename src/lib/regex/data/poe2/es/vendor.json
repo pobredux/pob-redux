@@ -1,0 +1,525 @@
+{
+ "version": "1.0.0.5",
+ "links": false,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "+# a la vida máxima",
+    "frag": "a la vi",
+    "min": [
+     "\\+",
+     " .*vi"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "+# al maná máximo",
+    "frag": " al ma",
+    "min": [
+     "\\+",
+     " .*ná"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "+# al escudo de energía máximo",
+    "frag": "a máximo$",
+    "min": [
+     "^\\+",
+     " .*ud"
+    ]
+   },
+   {
+    "id": "spirit",
+    "text": "+# al espíritu",
+    "frag": " al esp",
+    "min": [
+     "\\+",
+     " .*sp"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "+#% a la resistencia al fuego",
+    "frag": "l fuego$",
+    "min": [
+     "\\+",
+     "%.*go$"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "+#% a la resistencia al hielo",
+    "frag": "a al hielo$",
+    "min": [
+     "\\+",
+     "%.*la .*lo$"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "+#% a la resistencia al rayo",
+    "frag": "a al rayo$",
+    "min": [
+     "\\+",
+     "%.*la .*yo$"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "+#% a la resistencia al caos",
+    "frag": "a al caos$",
+    "min": [
+     "\\+",
+     "%.*la .*os$"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "+#% a todas las resistencias elementales",
+    "frag": "^\\+\\d+%.*es$",
+    "min": [
+     "^\\+",
+     "%.*es$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "+# a la fuerza",
+    "frag": "a fue",
+    "min": [
+     "\\+",
+     " .*rz"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "+# a la destreza",
+    "frag": " la de",
+    "min": [
+     "\\+",
+     " .*est"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "+# a la inteligencia",
+    "frag": "a la i",
+    "min": [
+     "\\+",
+     " .*a i"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "+# a todos los atributos",
+    "frag": "odos",
+    "min": [
+     "\\+",
+     " a t"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "Velocidad de movimiento aumentada un #%",
+    "frag": "^velocidad de movimiento aumentada un \\d+%$",
+    "min": [
+     "^velocidad de movimiento aumentada un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "Velocidad de ataque aumentada un #%",
+    "frag": "^velocidad de at",
+    "min": [
+     "^velocidad de ataque aumentada un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "Velocidad de lanzamiento de hechizos aumentada un #%",
+    "frag": "^velocidad de lanzamiento de hechizos aumentada un \\d+%$",
+    "min": [
+     "^velocidad de lanzamiento de hechizos aumentada un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "Rareza de los objetos encontrados aumentada un #%",
+    "frag": "rados a",
+    "min": [
+     "rados aumentada un ",
+     "%$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "Daño físico aumentado un #%",
+    "frag": "sico au",
+    "min": [
+     "co aumentado un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Agrega de # a # de daño físico",
+    "frag": "\\d .*co$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Agrega de # a # de daño de fuego",
+    "frag": "\\d d.*ego$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Agrega de # a # de daño de hielo",
+    "frag": "\\d d.*elo$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Agrega de # a # de daño de rayo",
+    "frag": "\\d d.*yo$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "Daño de hechizos aumentado un #%",
+    "frag": "zos aumentado un \\d+%$",
+    "min": [
+     "zos aumentado un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "extraFire",
+    "text": "Ganas el #% del daño como daño de fuego extra",
+    "frag": "go ext",
+    "min": [
+     " ",
+     "%.*eg"
+    ]
+   },
+   {
+    "id": "extraCold",
+    "text": "Ganas el #% del daño como daño de hielo extra",
+    "frag": "lo ext",
+    "min": [
+     " ",
+     "%.*elo "
+    ]
+   },
+   {
+    "id": "extraLightning",
+    "text": "Ganas el #% del daño como daño de rayo extra",
+    "frag": "nas.*ayo",
+    "min": [
+     "s el ",
+     "%.* r"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "Probabilidad de impacto crítico aumentada un #%",
+    "frag": "^probabilidad de impacto crítico aumentada un",
+    "min": [
+     "^probabilidad de impacto crítico aumentada un ",
+     "%$"
+    ]
+   },
+   {
+    "id": "critBonus",
+    "text": "Bonificación de daño crítico aumentada un #%",
+    "frag": "^bonificación de daño crítico a",
+    "min": [
+     "^bonificación de daño crítico aumentada un ",
+     "%$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "+# al nivel de todas las habilidades de hechizos",
+    "frag": "\\d .*zos$",
+    "min": [
+     "\\+",
+     " .*zos$"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "+# al nivel de todas las habilidades de hechizos de fuego",
+    "frag": "zos de f",
+    "min": [
+     "\\+",
+     " .*go$"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "+# al nivel de todas las habilidades de hechizos de hielo",
+    "frag": "zos de h",
+    "min": [
+     "\\+",
+     " .*os de h"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "+# al nivel de todas las habilidades de hechizos de rayo",
+    "frag": "os de ra",
+    "min": [
+     "\\+",
+     " .*ay"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "+# al nivel de todas las habilidades de hechizos de caos",
+    "frag": "zos de c",
+    "min": [
+     "\\+",
+     " .*ao"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "+# al nivel de todas las habilidades de hechizos físicos",
+    "frag": "os fí",
+    "min": [
+     "\\+",
+     " .*fí"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "minionLevels",
+    "text": "+# al nivel de todas las habilidades de esbirros",
+    "frag": "das.*esb",
+    "min": [
+     "^\\+",
+     " .*sb"
+    ]
+   },
+   {
+    "id": "meleeLevels",
+    "text": "+# al nivel de todas las habilidades cuerpo a cuerpo",
+    "frag": "des cu",
+    "min": [
+     "\\+",
+     " a.*rp"
+    ]
+   },
+   {
+    "id": "projectileLevels",
+    "text": "+# al nivel de todas las habilidades de proyectiles",
+    "frag": "niv.*pro",
+    "min": [
+     "\\+",
+     " .*oy"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Frascos de vida",
+   "frag": ".*vid"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Frascos de maná",
+   "frag": ".*ná"
+  },
+  {
+   "id": "Amulet",
+   "name": "Amuletos",
+   "frag": "am"
+  },
+  {
+   "id": "Ring",
+   "name": "Anillos",
+   "frag": "an"
+  },
+  {
+   "id": "Claw",
+   "name": "Garras",
+   "frag": "ga"
+  },
+  {
+   "id": "Dagger",
+   "name": "Dagas",
+   "frag": "d"
+  },
+  {
+   "id": "Wand",
+   "name": "Varitas",
+   "frag": "va"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "Espadas a una mano",
+   "frag": ".*das.a.u"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "Hachas a una mano",
+   "frag": ".*has.a.u"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "Mazas a una mano",
+   "frag": "mazas.a.u"
+  },
+  {
+   "id": "Bow",
+   "name": "Arcos",
+   "frag": "arc"
+  },
+  {
+   "id": "Staff",
+   "name": "Báculos",
+   "frag": "bá"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Espadas a dos manos",
+   "frag": ".*das.a.d"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Hachas a dos manos",
+   "frag": ".*has.a.d"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Mazas a dos manos",
+   "frag": "mazas.a.d"
+  },
+  {
+   "id": "Quiver",
+   "name": "Carcajes",
+   "frag": "carc"
+  },
+  {
+   "id": "Belt",
+   "name": "Cinturones",
+   "frag": "ci"
+  },
+  {
+   "id": "Gloves",
+   "name": "Guantes",
+   "frag": "gu"
+  },
+  {
+   "id": "Boots",
+   "name": "Botas",
+   "frag": "bo"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Armaduras corporales",
+   "frag": "arm"
+  },
+  {
+   "id": "Helmet",
+   "name": "Cascos",
+   "frag": "cas"
+  },
+  {
+   "id": "TowerShield",
+   "name": "Escudos torre",
+   "frag": ".*s.t"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Cetros",
+   "frag": "cet"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Viales",
+   "frag": "vi"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Bastones",
+   "frag": "bas"
+  },
+  {
+   "id": "Spear",
+   "name": "Lanzas",
+   "frag": "la"
+  },
+  {
+   "id": "Crossbow",
+   "name": "Ballestas",
+   "frag": "bal"
+  },
+  {
+   "id": "Focus",
+   "name": "Focos",
+   "frag": "fo"
+  },
+  {
+   "id": "Flail",
+   "name": "Manguales",
+   "frag": "man"
+  },
+  {
+   "id": "Buckler",
+   "name": "Broqueles",
+   "frag": "broq"
+  },
+  {
+   "id": "TrapTool",
+   "name": "Trampas",
+   "frag": "tr"
+  },
+  {
+   "id": "Talisman",
+   "name": "Talismanes",
+   "frag": "tal"
+  },
+  {
+   "id": "Targe",
+   "name": "Targes",
+   "frag": "tar"
+  },
+  {
+   "id": "CrestShield",
+   "name": "Escudos heráldicos",
+   "frag": ".*rá"
+  }
+ ],
+ "labels": {
+  "className": "o:.",
+  "sockets": "ces:",
+  "quality": "d:.\\+",
+  "itemLevel": "to:.",
+  "reqLevel": "e:.nivel."
+ },
+ "fixed": {
+  "normal": " nor",
+  "magic": "mág",
+  "rare": ": ra"
+ }
+}

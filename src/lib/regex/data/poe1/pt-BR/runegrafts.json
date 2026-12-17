@@ -1,0 +1,274 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "Enxerto de Runa da Blasfêmia",
+   "kinds": [],
+   "facets": {},
+   "note": "30% de chance de Amaldiçoar Inimigos não Amaldiçoados com um Feitiço aleatório ao Acertar",
+   "frag": "da bl"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "Enxerto de Runa da Coagulação",
+   "kinds": [],
+   "facets": {},
+   "note": "Inimigos envenenados por você têm 10% do dano físico causado por eles convertido em caos",
+   "frag": "gulaç"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "Enxerto de Runa da Conexão",
+   "kinds": [],
+   "facets": {},
+   "note": "Habilidades de conexão têm o alcance aumentado em 50%",
+   "frag": "nexão$"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "Enxerto de Runa da Consagração",
+   "kinds": [],
+   "facets": {},
+   "note": "Seu chão consagrado concede velocidade de regeneração de mana aumentada em 30%, para você e seus aliados",
+   "frag": "sagraçã"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "Enxerto de Runa da Distorção",
+   "kinds": [],
+   "facets": {},
+   "note": "Buff faz com que Debuffs em você expirem 30% mais rápido, Debuffs em você expiram 30% mais rápido, Buffs em Você e Aliados próximos expiram 30% mais lento, Buffs em Você expiram 30% mais lentamente",
+   "frag": " distorç"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "Enxerto de Runa da Estabilidade",
+   "kinds": [],
+   "facets": {},
+   "note": "Seus efeitos de sorte ou azar se tornam desinteressantes",
+   "frag": "una da e"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "Enxerto de Runa da Fortaleza",
+   "kinds": [],
+   "facets": {},
+   "note": "Atributos reduzidos em 10%, Defesas aumentadas em 40%, Defesas Globais aumentadas em 40%",
+   "frag": "na da fo"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "Enxerto de Runa da Horrívalma",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganha 1 Alma Vaal por segundo",
+   "frag": "íva"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "Enxerto de Runa da Inspiração",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganha 1 de Fortificação por 5 de Bravura consumida para posicionar um estandarte",
+   "frag": "una da i"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "Enxerto de Runa da Lapidação",
+   "kinds": [],
+   "facets": {},
+   "note": "+1 ao Nível de todas as Gemas de Suporte não Excepcionais",
+   "frag": "a da lap"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "Enxerto de Runa da Lealdade",
+   "kinds": [],
+   "facets": {},
+   "note": "40% de chance de que as afecções elementais infligidas a você sejam,, em vez disso, infligidas a um lacaio a até 4 metros",
+   "frag": "a da lea"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "Enxerto de Runa da Marca da Bruxa",
+   "kinds": [],
+   "facets": {},
+   "note": "Magias custam +8% de vida, Magias causam Dano de Caos adicional igual a 2% da sua Vida Máxima",
+   "frag": "rca da b"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "Enxerto de Runa da Marca Mágica",
+   "kinds": [],
+   "facets": {},
+   "note": "Magias de nova são conjuradas em um alvo marcado em vez de ao seu redor, se possível",
+   "frag": "ca mág"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "Enxerto de Runa da Refração",
+   "kinds": [],
+   "facets": {},
+   "note": "Dispara no máximo 1 projétil, Projéteis se ramificam, Projéteis das Habilidades Suportadas se Difundem, Projéteis se propagam mais uma vez",
+   "frag": "a da ref"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "Enxerto de Runa da Ressurgência",
+   "kinds": [],
+   "facets": {},
+   "note": "Fúria Arcana também concede velocidade de regeneração de vida aumentada em 15% a você",
+   "frag": "urgê"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "Enxerto de Runa da Sorvedura",
+   "kinds": [],
+   "facets": {},
+   "note": "A Mana não-instantânea recuperada dos Frascos também recupera Vida, Mana Recuperada de Frascos reduzida em 25%",
+   "frag": "edur"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "Enxerto de Runa da Traição",
+   "kinds": [],
+   "facets": {},
+   "note": "Auras de suas habilidades que afetam os aliados também afetam os inimigos, Eficácia da Reserva aumentada em 15%, Habilidades Suportadas têm Eficácia da Reserva aumentada em 15%, Eficácia da Reserva das Habilidades aumentada em 15%",
+   "frag": "na da tr"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "Enxerto de Runa do Ágil",
+   "kinds": [],
+   "facets": {},
+   "note": "Durante os primeiros 2 segundos, o efeito de Elusividade em você é aumentado",
+   "frag": " ági"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "Enxerto de Runa do Amarrado",
+   "kinds": [],
+   "facets": {},
+   "note": "20% mais bônus recebidos das luvas equipadas, 20% menos bônus recebidos das botas equipadas",
+   "frag": "marrado"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "Enxerto de Runa do Canhoto",
+   "kinds": [],
+   "facets": {},
+   "note": "10% mais velocidade de ataque com a mão secundária",
+   "frag": "hoto"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "Enxerto de Runa do Combatente",
+   "kinds": [],
+   "facets": {},
+   "note": "Mais 50% de dano de ataque contra inimigos com uma porcentagem maior de vida remanescente do que você",
+   "frag": "na do co"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "Enxerto de Runa do Desajeitado",
+   "kinds": [],
+   "facets": {},
+   "note": "Dano de acerto com mão secundária trata os valores da resistência, elemental dos monstros inimigos como invertidos",
+   "frag": "saj"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "Enxerto de Runa do Enfeitiçado",
+   "kinds": [],
+   "facets": {},
+   "note": "Magias conjuradas têm o dano mágico adicionado equivalente a 30% do dano físico da arma de duas mãos equipada",
+   "frag": "una do e"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "Enxerto de Runa do Fole",
+   "kinds": [],
+   "facets": {},
+   "note": "Mais 100% de velocidade de clamor se você não tiver utilizado um clamor recentemente",
+   "frag": " fole"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "Enxerto de Runa do Furor",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganha 3 de fúria ao usar um frasco de vida",
+   "frag": "do furo"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "Enxerto de Runa do Imbuído",
+   "kinds": [],
+   "facets": {},
+   "note": "Tinturas que afetam você têm o efeito aumentado em 30%, se não estiver sob o efeito de frascos",
+   "frag": "o imb"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "Enxerto de Runa do Joalheiro",
+   "kinds": [],
+   "facets": {},
+   "note": "Mais 10% de dano para cada encaixe desconectado na arma de duas mãos equipada",
+   "frag": "na do j"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "Enxerto de Runa do Pescador",
+   "kinds": [],
+   "facets": {},
+   "note": "Todos os acertos são Golpes Críticos enquanto empunhando uma Vara de Pesca",
+   "frag": "una do p"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "Enxerto de Runa do Remendo",
+   "kinds": [],
+   "facets": {},
+   "note": "40% do dano recebido de golpes críticos é convertido em vida",
+   "frag": "mend"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "Enxerto de Runa do Rio",
+   "kinds": [],
+   "facets": {},
+   "note": "20% de chance de recuperar toda a vida ao atingir vida baixa",
+   "frag": "a do rio"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "Enxerto de Runa do Sofrimento",
+   "kinds": [],
+   "facets": {},
+   "note": "Dano com afecções danosas infligidas por você, enquanto você estiver sob efeito da mesma afecção, aumentado em 50%",
+   "frag": "una do s"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "Enxerto de Runa do Tempo",
+   "kinds": [],
+   "facets": {},
+   "note": "20% de chance de habilidades não consumirem tempo de recarga ao serem usadas",
+   "frag": "una do t"
+  },
+  {
+   "id": "RunegraftTest",
+   "name": "WIP",
+   "kinds": [],
+   "facets": {},
+   "note": "+1000 de vida máxima",
+   "frag": "^wip$",
+   "shared": true
+  }
+ ]
+}

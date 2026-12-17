@@ -1,0 +1,599 @@
+{
+ "version": "",
+ "className": "유물",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "단지 유물",
+   "frag": "단지 "
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "손잡이 항아리 유물",
+   "frag": "항아"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "화병 유물",
+   "frag": "화병"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "인장 유물",
+   "frag": "인장 "
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "궤짝 유물",
+   "frag": "짝 "
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "융단 유물",
+   "frag": "융단"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "향 유물",
+   "frag": "향 "
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "최대 생명력 (5-25)% 증가"
+   ],
+   "frag": " 생명",
+   "min": [
+    "명력 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "최대 명예 (9-45)% 증가"
+   ],
+   "frag": " 명.* 증",
+   "min": [
+    "예 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "명예 회복량 (6-45)% 증가"
+   ],
+   "frag": "회복량",
+   "min": [
+    "복량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "시련 시작 시 신성한 물 (30-59) 획득"
+   ],
+   "frag": "련 시",
+   "min": [
+    "작 시 신성한 물 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 받는 피해 (11-30)% 증가"
+   ],
+   "frag": "^몬스터가 받",
+   "min": [
+    "^몬스터가 받는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 받는 피해 (11-30)% 증가"
+   ],
+   "frag": " 몬스터가 받",
+   "min": [
+    " 몬스터가 받는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "보스가 받는 피해 (11-30)% 증가"
+   ],
+   "frag": "스가 받",
+   "min": [
+    "스가 받는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "상인이 선택지 1개 추가 보유"
+   ],
+   "frag": " 보유",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 주는 피해 (6-12)% 감소"
+   ],
+   "frag": "^몬스터가 주",
+   "min": [
+    "^몬스터가 주는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "희귀 몬스터가 주는 피해 (5-10)% 감소"
+   ],
+   "frag": " 몬스터가 주",
+   "min": [
+    " 몬스터가 주는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "보스가 주는 피해 (5-10)% 감소"
+   ],
+   "frag": "스가 주",
+   "min": [
+    "스가 주는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "방어도, 회피, 에너지 보호막 (20-70)% 증가"
+   ],
+   "frag": "^방어도",
+   "min": [
+    "막 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "덫이 주는 피해 (5-10)% 감소"
+   ],
+   "frag": "덫이 ",
+   "min": [
+    "이 주는 피해 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "이동 속도 (3-10)% 증가"
+   ],
+   "frag": "^이동 ",
+   "min": [
+    "도 ",
+    "% 증"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "열쇠 획득 시 (7-16)%의 확률로 1개 더 획득"
+   ],
+   "frag": "개 더",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 공격, 시전 및 이동 속도 (4-7)% 감소"
+   ],
+   "frag": " 시전",
+   "min": [
+    "도 ",
+    "% 감"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "명예를 모두 잃게 될 경우 (5-12)% 확률로 대신 명예 1 획득"
+   ],
+   "frag": " 대신",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "층 완료 시 각각의 열쇠가 (3-9)% 확률로 업그레이드"
+   ],
+   "frag": " 각각",
+   "min": [
+    "가 ",
+    "% "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 (5-15)%의 확률로 신성한 물을 2배로 떨어뜨림"
+   ],
+   "frag": " 물을",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "분수가 (5-15)%의 확률로 신성한 물 2배 제공"
+   ],
+   "frag": " 제공",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "상인 가격 (6-10)% 감소"
+   ],
+   "frag": " 가격",
+   "min": [
+    "격 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "보스 처치 시 명예 (40-150) 회복"
+   ],
+   "frag": "보스 ",
+   "min": [
+    "치 시 명예 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "마라케스 성소 숭배 시 명예 (25-75) 회복"
+   ],
+   "frag": " 성소",
+   "min": [
+    "배 시 명예 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "방 완료 시 신성한 물 (11-30) 획득"
+   ],
+   "frag": "료 시 신",
+   "min": [
+    "료 시 신성한 물 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "방 완료 시 명예 (10-30) 회복"
+   ],
+   "frag": "료 시 명",
+   "min": [
+    "료 시 명예 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "시련 지도에서 방 (1-4)개가 추가로 드러남"
+   ],
+   "frag": " 드러",
+   "min": [
+    " ",
+    "개가"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "고난을 획득해야 할 때 (6-15)%의 확률로 긴급회피"
+   ],
+   "frag": " 긴급",
+   "min": [
+    "때 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 떨어뜨리는 유물의 수량 (6-20)% 증가"
+   ],
+   "frag": "유물의",
+   "min": [
+    "물의 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "회피 구르기 거리 +(0.3-0.7)미터"
+   ],
+   "frag": " 거리",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "디버프의 감속 효력 (8-20)% 감소"
+   ],
+   "frag": " 감속",
+   "min": [
+    "효력 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "플레이어에 대한 명중의 치명타 피해 보너스 (12-25)% 감소"
+   ],
+   "frag": " 명중",
+   "min": [
+    "스 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "열쇠 획득 시 명예 (25-75) 회복"
+   ],
+   "frag": "득 시 명",
+   "min": [
+    "득 시 명예 ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "명예 저항 +(8-40)%"
+   ],
+   "frag": "^명예 저",
+   "min": [
+    "^명예 저항 \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "최대 명예 저항 +(2-5)%"
+   ],
+   "frag": " 명예 저",
+   "min": [
+    " 명예 저항 \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 떨어뜨리는 열쇠의 수량 (6-25)% 증가"
+   ],
+   "frag": "쇠의 ",
+   "min": [
+    "쇠의 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4827 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "red",
+  "harvest"
+ ],
+ "facets": [
+  "family",
+  "group",
+  "genus"
+ ],
+ "labels": {
+  "family": {
+   "the-wilds": "荒野",
+   "the-sands": "飛沙",
+   "the-deep": "深潭",
+   "the-caverns": "洞窟"
+  },
+  "group": {
+   "ursae": "熊類動物",
+   "primates": "靈長動物",
+   "canines": "犬科動物",
+   "felines": "貓科動物",
+   "avians": "飛禽動物",
+   "crustaceans": "甲殼動物",
+   "cephalopods": "頭足動物",
+   "reptiles": "爬行動物",
+   "arachnids": "蜘蛛",
+   "amphibians": "兩棲動物",
+   "insects": "昆蟲",
+   "unnaturals": "非自然"
+  },
+  "genus": {
+   "gargantuans": "巨人",
+   "goatmen": "羊人",
+   "goat-shamans": "羊人術師",
+   "wolves": "惡狼",
+   "hellions": "地獄犬",
+   "apes": "狂猿",
+   "ape-chieftains": "大酋長",
+   "rhoas": "恐喙鳥",
+   "sand-spitters": "噴砂爪蟹",
+   "sea-witches": "海妖",
+   "shield-crabs": "重盾巨蟹",
+   "snakes": "毒蛇",
+   "spawn": "幼蟲",
+   "spiders": "毒蛛",
+   "maws": "裂齒獸",
+   "chimerals": "龍蜥",
+   "gem-frogs": "寶石蛙",
+   "carrion-queens": "食腐蟲后",
+   "carrion-insects": "食腐蟲",
+   "retches": "反芻鳥",
+   "goliaths": "巨獸",
+   "devourers": "吞噬獸",
+   "watchers": "看守者",
+   "plummeting-ursae": "墜落熊",
+   "vultures": "禿鷹",
+   "leapers": "突躍獸",
+   "karui-hounds": "卡魯獵犬",
+   "pitbulls": "鬥牛犬",
+   "cockerels": "野雞",
+   "bulls": "野牛",
+   "crabs": "巨蟹",
+   "parasites": "寄生獸",
+   "hounds": "獵犬",
+   "arachnoscorpions": "蛛網毒蠍",
+   "lurchers": "奸細",
+   "rhexes": "雛鳥",
+   "scorpions": "毒蠍",
+   "octopuses": "章魚",
+   "lynxes": "山貓",
+   "tigers": "猛虎",
+   "spider-crabs": "蛛蛛蟹",
+   "frogs": "青蛙"
+  }
+ },
+ "items": [
+  {
+   "id": "common-frog",
+   "name": "一般的蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "青蛙",
+   "frag": "般的蛙"
+  },
+  {
+   "id": "sewer-drifter",
+   "name": "下水道漂泊者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "水道漂"
+  },
+  {
+   "id": "drifting-eye",
+   "name": "不祥之眼",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "祥之眼",
+   "shared": true
+  },
+  {
+   "id": "lurking-venom",
+   "name": "伏擊毒蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "伏擊毒"
+  },
+  {
+   "id": "quetzerxi",
+   "name": "侉澤西",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "侉澤西"
+  },
+  {
+   "id": "invading-crustacean",
+   "name": "侵略甲蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "侵略甲"
+  },
+  {
+   "id": "infested-ape",
+   "name": "侵略魔猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "略魔猿"
+  },
+  {
+   "id": "mindless-scavenger",
+   "name": "傀儡骨喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "傀儡骨"
+  },
+  {
+   "id": "aboriginal-chieftain",
+   "name": "元靈酋長",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "元靈酋"
+  },
+  {
+   "id": "foreseen-spawn",
+   "name": "先知蟲卵",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "先知蟲"
+  },
+  {
+   "id": "the-all-seeing-eye",
+   "name": "全知之眼",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "全知之"
+  },
+  {
+   "id": "ghostram",
+   "name": "冥府雷霆",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "冥府雷"
+  },
+  {
+   "id": "singing-siren",
+   "name": "冥曲海妖",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "冥曲海"
+  },
+  {
+   "id": "stygian-ape",
+   "name": "冥渡狂猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "冥渡狂"
+  },
+  {
+   "id": "stygian-silverback",
+   "name": "冥界銀背獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "冥界銀"
+  },
+  {
+   "id": "blood-stasis",
+   "name": "冷血之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "冷血之"
+  },
+  {
+   "id": "freezing-wolf",
+   "name": "凍冰狼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "惡狼",
+   "frag": "凍冰狼"
+  },
+  {
+   "id": "bladetooth",
+   "name": "刃牙",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "^刃牙$"
+  },
+  {
+   "id": "razorleaf",
+   "name": "刃牙之鱗",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "刃牙之"
+  },
+  {
+   "id": "farrul-first-of-the-plains",
+   "name": "初始之地費爾羅",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "猛虎",
+   "frag": "之地費"
+  },
+  {
+   "id": "fenumus-first-of-the-night",
+   "name": "初始之夜菲恩絲",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "蛛網毒蠍",
+   "frag": "之夜菲"
+  },
+  {
+   "id": "saqawal-first-of-the-sky",
+   "name": "初始之天斯卡沃",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "之天斯"
+  },
+  {
+   "id": "craiceann-first-of-the-deep",
+   "name": "初始之潭奎爾珊",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "奸細",
+   "frag": "之潭奎"
+  },
+  {
+   "id": "scrabbling-menace",
+   "name": "利爪沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "利爪沙"
+  },
+  {
+   "id": "genesis-paradisae",
+   "name": "創世聖靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "世聖靈"
+  },
+  {
+   "id": "poisonous-parasite",
+   "name": "劇毒寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "劇毒寄"
+  },
+  {
+   "id": "noxious-tarantula",
+   "name": "劇毒毛蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "劇毒毛"
+  },
+  {
+   "id": "venomous-spawn",
+   "name": "劇毒海蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "劇毒海"
+  },
+  {
+   "id": "toxic-crawler",
+   "name": "劇毒食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "劇毒食"
+  },
+  {
+   "id": "konu-maker-of-wind",
+   "name": "勁風之主寇努",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "主寇努"
+  },
+  {
+   "id": "blood-morpher",
+   "name": "化血之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "化血之"
+  },
+  {
+   "id": "primal-crushclaw",
+   "name": "原始之粉碎之爪",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "之粉碎"
+  },
+  {
+   "id": "primal-cystcaller",
+   "name": "原始之羊人",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "之羊人"
+  },
+  {
+   "id": "primal-rhex-matriarch",
+   "name": "原始之野雛女酋",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "卡魯獵犬",
+   "frag": "之野雛"
+  },
+  {
+   "id": "gorgol-alpha",
+   "name": "原始戈爾枸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "原始戈"
+  },
+  {
+   "id": "glade-mamba",
+   "name": "原野毒吻",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "原野毒"
+  },
+  {
+   "id": "infected-spiker",
+   "name": "受感染刺針獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "刺針獸"
+  },
+  {
+   "id": "infected-ambusher",
+   "name": "受感染的伏擊者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "染的伏"
+  },
+  {
+   "id": "infected-rhoa",
+   "name": "受感染的恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "染的恐"
+  },
+  {
+   "id": "infected-adder",
+   "name": "受感染的毒蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "染的毒"
+  },
+  {
+   "id": "infested-crab",
+   "name": "受感染的蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "染的蟹"
+  },
+  {
+   "id": "infected-beast",
+   "name": "受感染的野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "染的野"
+  },
+  {
+   "id": "infested-vulture",
+   "name": "受汙染的禿鷹",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "受汙染"
+  },
+  {
+   "id": "avian-retch",
+   "name": "叢林反芻鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "叢林反"
+  },
+  {
+   "id": "junglemare",
+   "name": "叢林夢魘",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "叢林夢"
+  },
+  {
+   "id": "thicket-hulk",
+   "name": "叢林巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "^叢林巨"
+  },
+  {
+   "id": "forest-beast",
+   "name": "叢林猛獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "叢林猛"
+  },
+  {
+   "id": "bramble-cobra",
+   "name": "叢林眼鏡蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "叢林眼"
+  },
+  {
+   "id": "devourer",
+   "name": "吞噬獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "^吞噬獸"
+  },
+  {
+   "id": "mutewind-lynx",
+   "name": "啞風山貓",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "山貓",
+   "frag": "啞風山"
+  },
+  {
+   "id": "rocco-the-bloodthirsty",
+   "name": "嗜殺者洛柯",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "獵犬",
+   "frag": "嗜殺者"
+  },
+  {
+   "id": "rock-spitter",
+   "name": "噴石爪蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "噴石爪"
+  },
+  {
+   "id": "ink-spinner",
+   "name": "噴墨巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "噴墨巨"
+  },
+  {
+   "id": "marrowcrush",
+   "name": "噬髓巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "噬髓巨"
+  },
+  {
+   "id": "raihara-tukohama-s-loyal",
+   "name": "圖克哈瑪的忠誠．萊哈拉",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "卡魯獵犬",
+   "frag": "哈瑪的"
+  },
+  {
+   "id": "tunnelworm",
+   "name": "地穴寄生獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "地穴寄"
+  },
+  {
+   "id": "tunnelfiend",
+   "name": "地穴惡靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "^地穴惡靈"
+  },
+  {
+   "id": "crypt-ambusher",
+   "name": "地穴潛伏者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "穴潛伏"
+  },
+  {
+   "id": "tamipin",
+   "name": "坦秘賓",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "坦秘賓"
+  },
+  {
+   "id": "tamulus",
+   "name": "坦莫勒斯",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "坦莫勒"
+  },
+  {
+   "id": "goatman",
+   "name": "堅蹄羊人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "^堅蹄羊人$"
+  },
+  {
+   "id": "goatman-fire-raiser",
+   "name": "堅蹄羊人咒炎者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "人咒炎"
+  },
+  {
+   "id": "bearded-skycaller",
+   "name": "堅蹄羊人喚空者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "人喚空"
+  },
+  {
+   "id": "goatman-shaman",
+   "name": "堅蹄羊人術師",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "蹄羊人術"
+  },
+  {
+   "id": "plummeting-ursa",
+   "name": "墮落之爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "落之爪$"
+  },
+  {
+   "id": "mutated-ursa",
+   "name": "墮落幼爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "墮落幼"
+  },
+  {
+   "id": "corrupted-arach",
+   "name": "墮魂巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "墮魂巨"
+  },
+  {
+   "id": "night-adder",
+   "name": "夜色毒蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "夜色毒"
+  },
+  {
+   "id": "nightmarish-crawler",
+   "name": "夢魘食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "食腐蟲",
+   "frag": "魘食腐蟲$"
+  },
+  {
+   "id": "nightmarish-carrion",
+   "name": "夢魘食腐蟲后",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "魘食腐蟲后"
+  },
+  {
+   "id": "maternal-rhex",
+   "name": "大腹雛鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "大腹雛"
+  },
+  {
+   "id": "craicic-vassal",
+   "name": "奎爾珊之奴",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "章魚",
+   "frag": "珊之奴"
+  },
+  {
+   "id": "craicic-sand-spitter",
+   "name": "奎爾珊噴砂爪蟹",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "爾珊噴"
+  },
+  {
+   "id": "craicic-savage-crab",
+   "name": "奎爾珊殘暴的蟹",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "爾珊殘"
+  },
+  {
+   "id": "craicic-squid",
+   "name": "奎爾珊烏賊",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "爾珊烏"
+  },
+  {
+   "id": "craicic-watcher",
+   "name": "奎爾珊看守者",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "爾珊看"
+  },
+  {
+   "id": "craicic-spider-crab",
+   "name": "奎爾珊蛛蛛蟹",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "spider-crabs"
+   },
+   "note": "蛛蛛蟹",
+   "frag": "爾珊蛛"
+  },
+  {
+   "id": "craicic-maw",
+   "name": "奎爾珊裂齒獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "爾珊裂"
+  },
+  {
+   "id": "craicic-shield-crab",
+   "name": "奎爾珊重盾巨蟹",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "爾珊重"
+  },
+  {
+   "id": "craicic-croaker",
+   "name": "奎爾珊鳴蛙",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "爾珊鳴"
+  },
+  {
+   "id": "enslaved-hellion",
+   "name": "奴役地獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "奴役地"
+  },
+  {
+   "id": "primordial-rhoa",
+   "name": "始祖恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "始祖恐"
+  },
+  {
+   "id": "spirit-of-nadia",
+   "name": "娜迪雅之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "迪雅之"
+  },
+  {
+   "id": "fated-siren",
+   "name": "宿命海妖",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "命海妖"
+  },
+  {
+   "id": "nadia-the-soothing",
+   "name": "寂靜之夢娜迪雅",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "之夢娜"
+  },
+  {
+   "id": "host-chieftain",
+   "name": "寄生獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "^寄生獸"
+  },
+  {
+   "id": "host-cobra",
+   "name": "寄生眼鏡蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "寄生眼"
+  },
+  {
+   "id": "host-adder",
+   "name": "寄生蟒蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "寄生蟒"
+  },
+  {
+   "id": "parasite",
+   "name": "寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "^寄生蟲"
+  },
+  {
+   "id": "vaulting-croaker",
+   "name": "寶庫財蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "寶庫財"
+  },
+  {
+   "id": "talon-archer",
+   "name": "射手之爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "野雞",
+   "frag": "手之爪"
+  },
+  {
+   "id": "elder-blessed-retch",
+   "name": "尊師寵召的反芻鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "召的反"
+  },
+  {
+   "id": "elder-blessed-hellion",
+   "name": "尊師寵召的地獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "召的地"
+  },
+  {
+   "id": "elder-blessed-goatman",
+   "name": "尊師寵召的堅蹄羊人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "召的堅"
+  },
+  {
+   "id": "elder-blessed-rhoa",
+   "name": "尊師寵召的恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "召的恐"
+  },
+  {
+   "id": "elder-blessed-cobra",
+   "name": "尊師寵召的眼鏡蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "召的眼"
+  },
+  {
+   "id": "hill-devil",
+   "name": "山丘魔人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "丘魔人"
+  },
+  {
+   "id": "mountain-lynx",
+   "name": "山脊猞猁",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "山貓",
+   "frag": "山脊猞"
+  },
+  {
+   "id": "avalanche-rider",
+   "name": "崩雪騎士",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "野牛",
+   "frag": "崩雪騎"
+  },
+  {
+   "id": "colossus-crusher",
+   "name": "巨像破壞者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "像破壞"
+  },
+  {
+   "id": "sheaq-maker-of-floods",
+   "name": "巨潮之主謝克",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "主謝克"
+  },
+  {
+   "id": "tyrannursus-maximus",
+   "name": "巨獸霸主",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "巨獸霸"
+  },
+  {
+   "id": "the-weaver",
+   "name": "巨蛛之母",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "巨蛛之母"
+  },
+  {
+   "id": "the-alpha-beast",
+   "name": "巨靈野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "巨靈野"
+  },
+  {
+   "id": "chimeric-croaker",
+   "name": "幻想冥蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "幻想冥"
+  },
+  {
+   "id": "hatchling",
+   "name": "幼蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "^幼蛛$"
+  },
+  {
+   "id": "q-uru",
+   "name": "庫魯",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "^庫魯$"
+  },
+  {
+   "id": "sulphuric-scorpion",
+   "name": "強酸毒蠍",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "強酸毒"
+  },
+  {
+   "id": "plumed-chimeral",
+   "name": "彩羽龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "彩羽龍"
+  },
+  {
+   "id": "the-hundred-foot-shadow",
+   "name": "影百足",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "影百足"
+  },
+  {
+   "id": "risen-infested-beast",
+   "name": "復甦的受感染野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "感染野"
+  },
+  {
+   "id": "dire-wolf",
+   "name": "恐懼之狼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "惡狼",
+   "frag": "懼之狼"
+  },
+  {
+   "id": "dread-primate",
+   "name": "恐懼狂猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "懼狂猿"
+  },
+  {
+   "id": "fetid-maw",
+   "name": "惡臭裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "惡臭裂"
+  },
+  {
+   "id": "rooster-demon",
+   "name": "惡魔公雞",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "野雞",
+   "frag": "惡魔公"
+  },
+  {
+   "id": "infested-serpent",
+   "name": "感染巨蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "感染巨"
+  },
+  {
+   "id": "infested-skitterer",
+   "name": "感染掠蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "感染掠"
+  },
+  {
+   "id": "adolescent-rhex",
+   "name": "成年雛鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "年雛鳥"
+  },
+  {
+   "id": "fighting-bull",
+   "name": "戰鬥公牛",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "野牛",
+   "frag": "戰鬥公"
+  },
+  {
+   "id": "eyepecker",
+   "name": "扎眼者",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "野雞",
+   "frag": "扎眼者"
+  },
+  {
+   "id": "twisted-chimeral",
+   "name": "扭曲的龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "曲的龍"
+  },
+  {
+   "id": "strangledrift",
+   "name": "扼靈之眼",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "扼靈之"
+  },
+  {
+   "id": "dirt-scrabbler",
+   "name": "撥土者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "撥土者"
+  },
+  {
+   "id": "dust-scrabbler",
+   "name": "撥塵者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "撥塵者"
+  },
+  {
+   "id": "saqawine-retch",
+   "name": "斯卡沃反芻鳥",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "卡沃反"
+  },
+  {
+   "id": "saqawine-blood-viper",
+   "name": "斯卡沃噬血毒蛇",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "卡沃噬"
+  },
+  {
+   "id": "saqawine-rhoa",
+   "name": "斯卡沃恐喙鳥",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "卡沃恐"
+  },
+  {
+   "id": "saqawine-cobra",
+   "name": "斯卡沃眼鏡蛇",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "卡沃眼"
+  },
+  {
+   "id": "saqawine-vulture",
+   "name": "斯卡沃禿鷹",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "卡沃禿"
+  },
+  {
+   "id": "saqawine-rhex",
+   "name": "斯卡沃雛鳥",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "卡沃雛"
+  },
+  {
+   "id": "saqawine-chimeral",
+   "name": "斯卡沃龍蜥",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "卡沃龍"
+  },
+  {
+   "id": "the-sunburst-queen",
+   "name": "日炎蟲后",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "日炎蟲"
+  },
+  {
+   "id": "lola-the-fierce",
+   "name": "暴徒羅拉",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "獵犬",
+   "frag": "徒羅拉"
+  },
+  {
+   "id": "the-burning-menace",
+   "name": "暴炎獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "暴炎獸"
+  },
+  {
+   "id": "bone-rhoa",
+   "name": "枯骨恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "^枯骨恐"
+  },
+  {
+   "id": "skeletal-beast",
+   "name": "枯骨野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "枯骨野"
+  },
+  {
+   "id": "infected-watcher",
+   "name": "染疫之眼",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "染疫之"
+  },
+  {
+   "id": "diseased-arachnid",
+   "name": "染病蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "染病蜘"
+  },
+  {
+   "id": "barb-serpent",
+   "name": "棘刺巨蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "棘刺巨"
+  },
+  {
+   "id": "arctic-wolf",
+   "name": "極地狼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "惡狼",
+   "frag": "極地狼"
+  },
+  {
+   "id": "paradisae-venenum",
+   "name": "樂園珍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "園珍蜥"
+  },
+  {
+   "id": "plated-parasite",
+   "name": "武裝寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "武裝寄"
+  },
+  {
+   "id": "vicious-parasite",
+   "name": "殘暴寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "暴寄生"
+  },
+  {
+   "id": "fury-hound",
+   "name": "殘暴獵犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "卡魯獵犬",
+   "frag": "暴獵犬"
+  },
+  {
+   "id": "savage-crab",
+   "name": "殘暴的蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "^殘暴的蟹"
+  },
+  {
+   "id": "wrigglechaw",
+   "name": "殘酷尖牙",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "殘酷尖牙"
+  },
+  {
+   "id": "scavenging-vulture",
+   "name": "殲滅禿鷹",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "殲滅禿"
+  },
+  {
+   "id": "carnage-ape",
+   "name": "殺戮狂猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "戮狂猿"
+  },
+  {
+   "id": "carnage-chieftain",
+   "name": "殺戮酋長",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "戮酋長"
+  },
+  {
+   "id": "ruins-hellion",
+   "name": "毀滅地獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "滅地獄"
+  },
+  {
+   "id": "armour-cruncher",
+   "name": "毀甲巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "毀甲巨"
+  },
+  {
+   "id": "shaggy-monstrosity",
+   "name": "毒息巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "息巨獸"
+  },
+  {
+   "id": "virulent-spider",
+   "name": "毒牙巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "毒牙巨"
+  },
+  {
+   "id": "acid-slitherer",
+   "name": "毒素滑行者",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "毒素滑"
+  },
+  {
+   "id": "brooding-tarantula",
+   "name": "毛蛛之母",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "毛蛛之母"
+  },
+  {
+   "id": "buried-tarantula",
+   "name": "毛蛛之葬",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "蛛之葬"
+  },
+  {
+   "id": "ventarus",
+   "name": "汎塔魯斯",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "塔魯斯"
+  },
+  {
+   "id": "scum-crawler",
+   "name": "汙泥食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "食腐蟲",
+   "frag": "汙泥食"
+  },
+  {
+   "id": "sewage-crawler",
+   "name": "汙穢食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "汙穢食"
+  },
+  {
+   "id": "filth-maw",
+   "name": "污穢裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "污穢裂"
+  },
+  {
+   "id": "dune-hellion",
+   "name": "沙丘獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "丘獄犬"
+  },
+  {
+   "id": "sand-skitterer",
+   "name": "沙地掠蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "地掠蛛"
+  },
+  {
+   "id": "sand-scorpion",
+   "name": "沙地毒蠍",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "地毒蠍"
+  },
+  {
+   "id": "sand-leaper",
+   "name": "沙地突躍獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "地突躍"
+  },
+  {
+   "id": "chrome-infused-goliath",
+   "name": "注鉻巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "注鉻巨"
+  },
+  {
+   "id": "chrome-infused-croaker",
+   "name": "注鉻蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "注鉻蛙"
+  },
+  {
+   "id": "chrome-infused-chimeral",
+   "name": "注鉻龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "注鉻龍"
+  },
+  {
+   "id": "cave-skitterer",
+   "name": "洞穴沙蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "洞穴沙"
+  },
+  {
+   "id": "cave-beast",
+   "name": "洞穴獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "洞穴獸"
+  },
+  {
+   "id": "cave-crustacean",
+   "name": "洞穴甲蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "洞穴甲"
+  },
+  {
+   "id": "slimy-bloodsucker",
+   "name": "洞窟吸血怪",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "吸血怪"
+  },
+  {
+   "id": "slimy-nemesis",
+   "name": "洞窟海蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "洞窟海"
+  },
+  {
+   "id": "sand-serpent",
+   "name": "流沙巨蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "沙巨蛇"
+  },
+  {
+   "id": "merveil-s-retainer",
+   "name": "海妖之僕",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "妖之僕"
+  },
+  {
+   "id": "merveil-s-daughter",
+   "name": "海妖之女",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "妖之女"
+  },
+  {
+   "id": "siren-s-spawn",
+   "name": "海妖幼體",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "妖幼體"
+  },
+  {
+   "id": "merveil-s-chosen",
+   "name": "海妖愛女",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "妖愛女"
+  },
+  {
+   "id": "brine-vassal",
+   "name": "海洋之奴",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "章魚",
+   "frag": "洋之奴"
+  },
+  {
+   "id": "brinecrack",
+   "name": "海洋裂隙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "奸細",
+   "frag": "洋裂隙"
+  },
+  {
+   "id": "the-duchess",
+   "name": "海潮之音",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "海潮之"
+  },
+  {
+   "id": "blinkflame",
+   "name": "海濱之炎",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "海濱之"
+  },
+  {
+   "id": "brood-princess",
+   "name": "海蟲之母",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "海蟲之"
+  },
+  {
+   "id": "purge-hound",
+   "name": "淨化獵犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "獵犬",
+   "frag": "化獵犬"
+  },
+  {
+   "id": "mountain-hellion",
+   "name": "深山地獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "山地獄犬$"
+  },
+  {
+   "id": "mountain-hellion-alpha",
+   "name": "深山地獄犬幻獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "山地獄犬幻"
+  },
+  {
+   "id": "the-dweller-of-the-deep",
+   "name": "深淵巨蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "淵巨蟹"
+  },
+  {
+   "id": "rima-deep-temptress",
+   "name": "深淵魅影莉瑪",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "影莉瑪"
+  },
+  {
+   "id": "deep-crustacean",
+   "name": "深潭甲蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "深潭甲"
+  },
+  {
+   "id": "crypt-weaver",
+   "name": "深穴巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "深穴巨"
+  },
+  {
+   "id": "hybrid-arachnid",
+   "name": "混血蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "蛛網毒蠍",
+   "frag": "^混血蜘蛛$"
+  },
+  {
+   "id": "black-scorpion",
+   "name": "漆黑毒蠍",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "漆黑毒"
+  },
+  {
+   "id": "black-death",
+   "name": "災疫之兆",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "災疫之"
+  },
+  {
+   "id": "the-conqueror-wurm",
+   "name": "烈戰之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "烈戰之"
+  },
+  {
+   "id": "nameless-beast",
+   "name": "無名野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "名野獸"
+  },
+  {
+   "id": "soulless-watcher",
+   "name": "無靈之眼",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "無靈之"
+  },
+  {
+   "id": "flame-hellion",
+   "name": "煉獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "煉獄犬"
+  },
+  {
+   "id": "scalding-arachnid",
+   "name": "熾熱蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "蛛網毒蠍",
+   "frag": "熱蜘蛛"
+  },
+  {
+   "id": "war-hound",
+   "name": "爭戰獵犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "卡魯獵犬",
+   "frag": "戰獵犬"
+  },
+  {
+   "id": "grazing-taurus",
+   "name": "牧金牛人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "野牛",
+   "frag": "牧金牛"
+  },
+  {
+   "id": "enraptured-arachnid",
+   "name": "狂怒猛蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "怒猛蛛"
+  },
+  {
+   "id": "bestial-maw",
+   "name": "狂野裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "狂野裂"
+  },
+  {
+   "id": "feral-chimeral",
+   "name": "狂野龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "狂野龍"
+  },
+  {
+   "id": "gluttonous-gull",
+   "name": "狂食反芻鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "狂食反"
+  },
+  {
+   "id": "crustacean-sniper",
+   "name": "狙影沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "影沙蟹"
+  },
+  {
+   "id": "vicious-hound",
+   "name": "狠毒獵犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "鬥牛犬",
+   "frag": "毒獵犬"
+  },
+  {
+   "id": "the-cadaver-bull",
+   "name": "狩心之喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "心之喙"
+  },
+  {
+   "id": "enraptured-beast",
+   "name": "猛獸野瘋狂",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "猛獸野"
+  },
+  {
+   "id": "spinesnap",
+   "name": "獵脊者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "獵脊者"
+  },
+  {
+   "id": "ungulath",
+   "name": "瓦古拉斯",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "古拉斯"
+  },
+  {
+   "id": "balah-duke",
+   "name": "瓦拉公爵",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "拉公爵"
+  },
+  {
+   "id": "vaal-recluse",
+   "name": "瓦爾遺靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "爾遺靈"
+  },
+  {
+   "id": "mutant-arach",
+   "name": "異變魔蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "異變魔"
+  },
+  {
+   "id": "strange-frog",
+   "name": "畸異之蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "青蛙",
+   "frag": "異之蛙"
+  },
+  {
+   "id": "sickly-spinner",
+   "name": "疫病腐蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "疫病腐"
+  },
+  {
+   "id": "plagued-arachnid",
+   "name": "疫病蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "^疫病蜘"
+  },
+  {
+   "id": "scrabbling-spitter",
+   "name": "疾行吐沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "吐沙蟹"
+  },
+  {
+   "id": "infested-ursa",
+   "name": "病態之爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "態之爪"
+  },
+  {
+   "id": "infested-tunnelfiend",
+   "name": "病態地穴惡靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "態地穴"
+  },
+  {
+   "id": "infested-rhoa",
+   "name": "病態恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "態恐喙"
+  },
+  {
+   "id": "infested-sniper",
+   "name": "病態沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "態沙蟹"
+  },
+  {
+   "id": "infested-crustacean",
+   "name": "病態甲蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "態甲蟹"
+  },
+  {
+   "id": "infested-maw",
+   "name": "病態裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "態裂齒"
+  },
+  {
+   "id": "infested-crawler",
+   "name": "病態食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "態食腐"
+  },
+  {
+   "id": "rabid-minion",
+   "name": "瘋狂的僕從",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "狂的僕"
+  },
+  {
+   "id": "rabid-rhoa",
+   "name": "瘋狂的恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "狂的恐"
+  },
+  {
+   "id": "crazed-flamebeast",
+   "name": "瘋狂的炎獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "狂的炎"
+  },
+  {
+   "id": "rabid-broodqueen",
+   "name": "瘋狂的育雛女王",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "狂的育"
+  },
+  {
+   "id": "rabid-maw",
+   "name": "瘋狂的裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "狂的裂"
+  },
+  {
+   "id": "crazed-chieftain",
+   "name": "瘋狂的酋長",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "狂的酋"
+  },
+  {
+   "id": "albino-rhoa",
+   "name": "白毛恐喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "毛恐喙"
+  },
+  {
+   "id": "bleached-crustacean",
+   "name": "白漆甲蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "漆甲蟹"
+  },
+  {
+   "id": "bleached-crawler",
+   "name": "白漆蝕腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "漆蝕腐"
+  },
+  {
+   "id": "the-great-white-beast",
+   "name": "白色巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "色巨獸"
+  },
+  {
+   "id": "the-great-white-bones",
+   "name": "白色巨骸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "色巨骸"
+  },
+  {
+   "id": "snow-wolf",
+   "name": "白雪狼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "惡狼",
+   "frag": "白雪狼"
+  },
+  {
+   "id": "bone-cruncher",
+   "name": "碎骨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "^碎骨獸"
+  },
+  {
+   "id": "azure-shrieker",
+   "name": "碧藍尖嘯者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "碧藍尖"
+  },
+  {
+   "id": "azurite-widow",
+   "name": "碧藍毒蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "碧藍毒"
+  },
+  {
+   "id": "sulphurspawn",
+   "name": "磺石爪牙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "奸細",
+   "frag": "磺石爪"
+  },
+  {
+   "id": "boulderback",
+   "name": "礫石巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "野牛",
+   "frag": "石巨獸"
+  },
+  {
+   "id": "mystic-devourer",
+   "name": "秘術吞噬獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "秘術吞"
+  },
+  {
+   "id": "cavestalker",
+   "name": "穴居者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "穴居者"
+  },
+  {
+   "id": "cavern-drifter",
+   "name": "穴洞漂泊者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "洞漂泊"
+  },
+  {
+   "id": "cave-weta",
+   "name": "穴蟀",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "^穴蟀$"
+  },
+  {
+   "id": "mutated-watcher",
+   "name": "突變的凝視者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "變的凝"
+  },
+  {
+   "id": "mutated-rhoa",
+   "name": "突變的恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "變的恐"
+  },
+  {
+   "id": "mutated-adder",
+   "name": "突變的毒蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "變的毒"
+  },
+  {
+   "id": "mutated-flamebeast",
+   "name": "突變的炎獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "變的炎"
+  },
+  {
+   "id": "mutated-croaker",
+   "name": "突變的異蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "的異蛙"
+  },
+  {
+   "id": "mutated-arachnid",
+   "name": "突變的異蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "的異蛛$"
+  },
+  {
+   "id": "mutated-broodqueen",
+   "name": "突變的育雛女王",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "變的育"
+  },
+  {
+   "id": "mutated-maw",
+   "name": "突變的裂齒獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "裂齒獸",
+   "frag": "變的裂"
+  },
+  {
+   "id": "mutated-chieftain",
+   "name": "突變的酋長",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "變的酋"
+  },
+  {
+   "id": "mutated-winterclaw",
+   "name": "突變的霜爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "的霜爪"
+  },
+  {
+   "id": "lowlands-hopper",
+   "name": "窪地蚱蜢",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "地蚱蜢"
+  },
+  {
+   "id": "escaped-rhex",
+   "name": "竄逃雛鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "竄逃雛"
+  },
+  {
+   "id": "cintiq-the-inescapable",
+   "name": "索命者辛提庫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "命者辛"
+  },
+  {
+   "id": "fathom-screamer",
+   "name": "絕域尖嘯者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "絕域尖嘯者",
+   "shared": true
+  },
+  {
+   "id": "woods-ursa",
+   "name": "綠蔭之爪",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "綠蔭之"
+  },
+  {
+   "id": "webbed-spider",
+   "name": "網床之母",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "床之母"
+  },
+  {
+   "id": "guardian-of-the-mound",
+   "name": "聖丘之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "丘之靈"
+  },
+  {
+   "id": "alpha-paradisae",
+   "name": "聖域元靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "域元靈"
+  },
+  {
+   "id": "predatory-scorpion",
+   "name": "肉食毒蠍",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "肉食毒"
+  },
+  {
+   "id": "spine-serpent",
+   "name": "脊刺巨蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "脊刺巨"
+  },
+  {
+   "id": "corrupted-beast",
+   "name": "腐化獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "腐化獸"
+  },
+  {
+   "id": "corrupted-rhoa",
+   "name": "腐化的恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "化的恐"
+  },
+  {
+   "id": "corrupted-spitter",
+   "name": "腐化魔蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "化魔蛛"
+  },
+  {
+   "id": "mother-of-the-swarm",
+   "name": "腐敗之源",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "敗之源"
+  },
+  {
+   "id": "zombie-rhoa",
+   "name": "腐敗恐喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "敗恐喙"
+  },
+  {
+   "id": "rotting-vulture",
+   "name": "腐敗禿鷹",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "敗禿鷹"
+  },
+  {
+   "id": "putrid-serpent",
+   "name": "腐爛的巨蛇",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "的巨蛇"
+  },
+  {
+   "id": "putrid-weaver",
+   "name": "腐爛的巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "的巨蛛"
+  },
+  {
+   "id": "putrid-chimeral",
+   "name": "腐爛的龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "爛的龍"
+  },
+  {
+   "id": "oozeback-bloom",
+   "name": "腐生恐喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "生恐喙"
+  },
+  {
+   "id": "echo-of-the-verdant",
+   "name": "自然之回音",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "之回音"
+  },
+  {
+   "id": "simi-the-nature-touched",
+   "name": "自然之聲希密",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "之聲希"
+  },
+  {
+   "id": "death-from-above",
+   "name": "致命之蹄",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "命之蹄"
+  },
+  {
+   "id": "deadly-tarantula",
+   "name": "致命毛蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "命毛蛛"
+  },
+  {
+   "id": "spirit-of-aidan",
+   "name": "艾丹之靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "丹之靈"
+  },
+  {
+   "id": "arakaali-s-daughter",
+   "name": "艾爾卡莉之女",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "莉之女"
+  },
+  {
+   "id": "the-faun",
+   "name": "范恩",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "^范恩$"
+  },
+  {
+   "id": "the-encephalophage",
+   "name": "茵賽羅吉",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "茵賽羅"
+  },
+  {
+   "id": "the-basilisk",
+   "name": "草莽巨蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "草莽巨"
+  },
+  {
+   "id": "ambrosia-daughter-of-merveil",
+   "name": "莫薇兒之女艾布蘿西雅",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "女艾布"
+  },
+  {
+   "id": "amarissa-daughter-of-merveil",
+   "name": "莫薇兒之女艾瑪莉莎",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "女艾瑪"
+  },
+  {
+   "id": "merveil-s-attendant",
+   "name": "莫薇兒的侍女",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "兒的侍"
+  },
+  {
+   "id": "merveil-s-blessed",
+   "name": "莫薇兒的寵愛",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "兒的寵"
+  },
+  {
+   "id": "merveil-s-favoured",
+   "name": "莫薇兒的幼女",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "海妖",
+   "frag": "兒的幼"
+  },
+  {
+   "id": "fenumal-devourer",
+   "name": "菲恩絲吞噬獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "恩絲吞"
+  },
+  {
+   "id": "fenumal-queen",
+   "name": "菲恩絲女皇",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "恩絲女"
+  },
+  {
+   "id": "fenumal-scrabbler",
+   "name": "菲恩絲搗亂者",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "恩絲搗"
+  },
+  {
+   "id": "fenumal-scorpion",
+   "name": "菲恩絲毒蠍",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "毒蠍",
+   "frag": "恩絲毒"
+  },
+  {
+   "id": "fenumal-hybrid-arachnid",
+   "name": "菲恩絲混血蜘蛛",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "蛛網毒蠍",
+   "frag": "恩絲混"
+  },
+  {
+   "id": "fenumal-plagued-arachnid",
+   "name": "菲恩絲疫病蜘蛛",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "恩絲疫"
+  },
+  {
+   "id": "fenumal-widow",
+   "name": "菲恩絲黑寡婦",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "恩絲黑"
+  },
+  {
+   "id": "thistlesage",
+   "name": "蒺藜獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "蒺藜獸"
+  },
+  {
+   "id": "azure-ape",
+   "name": "藍猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "^藍猿$"
+  },
+  {
+   "id": "blue-frog",
+   "name": "藍蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "青蛙",
+   "frag": "^藍蛙$"
+  },
+  {
+   "id": "waste-lurcher",
+   "name": "虐靈蝦獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "奸細",
+   "frag": "虐靈蝦"
+  },
+  {
+   "id": "hollowskull-the-willing-host",
+   "name": "虛空亡顱狂熱寄生獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "亡顱狂"
+  },
+  {
+   "id": "spider-crab",
+   "name": "蛛蛛蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "^蛛蛛蟹$"
+  },
+  {
+   "id": "fused-crawler",
+   "name": "融合食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "合食腐"
+  },
+  {
+   "id": "mother-of-the-hive",
+   "name": "蟹巢之母",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "巢之母"
+  },
+  {
+   "id": "inti-of-the-blood-moon",
+   "name": "血月之靈印提",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "之靈印"
+  },
+  {
+   "id": "blood-ape",
+   "name": "血面狂猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "血面狂"
+  },
+  {
+   "id": "blood-chieftain",
+   "name": "血面酋長",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "血面酋"
+  },
+  {
+   "id": "charged-shrieker",
+   "name": "衝鋒尖嘯者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "衝鋒尖"
+  },
+  {
+   "id": "skitterling",
+   "name": "裂齒毒蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "裂齒毒"
+  },
+  {
+   "id": "deathflutter",
+   "name": "覆滅之記",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "反芻鳥",
+   "frag": "滅之記"
+  },
+  {
+   "id": "chrome-touched-goliath",
+   "name": "觸鉻巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "觸鉻巨"
+  },
+  {
+   "id": "chrome-touched-croaker",
+   "name": "觸鉻蛙",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "寶石蛙",
+   "frag": "觸鉻蛙"
+  },
+  {
+   "id": "chrome-touched-chimeral",
+   "name": "觸鉻龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "觸鉻龍"
+  },
+  {
+   "id": "cursed-spawn",
+   "name": "詛咒海蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "咒海蟲"
+  },
+  {
+   "id": "farric-frost-hellion-alpha",
+   "name": "費爾羅冰霜犬幻獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "爾羅冰"
+  },
+  {
+   "id": "farric-pit-hound",
+   "name": "費爾羅坑穴獵犬",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "鬥牛犬",
+   "frag": "坑穴獵"
+  },
+  {
+   "id": "farric-lynx-alpha",
+   "name": "費爾羅山貓幻獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "山貓",
+   "frag": "山貓幻"
+  },
+  {
+   "id": "farric-magma-hound",
+   "name": "費爾羅岩漿獵犬",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "卡魯獵犬",
+   "frag": "岩漿獵"
+  },
+  {
+   "id": "farric-gargantuan",
+   "name": "費爾羅巨人",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "羅巨人"
+  },
+  {
+   "id": "farric-goliath",
+   "name": "費爾羅巨獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "羅巨獸"
+  },
+  {
+   "id": "farric-wolf-alpha",
+   "name": "費爾羅惡狼幻獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "惡狼",
+   "frag": "惡狼幻"
+  },
+  {
+   "id": "farric-ursa",
+   "name": "費爾羅暴熊",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "墜落熊",
+   "frag": "爾羅暴"
+  },
+  {
+   "id": "farric-flame-hellion-alpha",
+   "name": "費爾羅烈焰犬幻獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "烈焰犬"
+  },
+  {
+   "id": "farric-ape",
+   "name": "費爾羅狂猿",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "爾羅狂"
+  },
+  {
+   "id": "farric-tiger-alpha",
+   "name": "費爾羅猛虎幻獸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "猛虎",
+   "frag": "爾羅猛"
+  },
+  {
+   "id": "farric-goatman",
+   "name": "費爾羅羊人",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "爾羅羊"
+  },
+  {
+   "id": "farric-chieftain",
+   "name": "費爾羅酋長",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "爾羅酋"
+  },
+  {
+   "id": "farric-taurus",
+   "name": "費爾羅金牛人",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "野牛",
+   "frag": "爾羅金"
+  },
+  {
+   "id": "unstable-weta",
+   "name": "躁蟀",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "突躍獸",
+   "frag": "^躁蟀$"
+  },
+  {
+   "id": "leaping-spider",
+   "name": "躍影巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "影巨蛛"
+  },
+  {
+   "id": "aidan-the-frenzied",
+   "name": "迅捷之影艾丹",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "之影艾"
+  },
+  {
+   "id": "crustacean-pelter",
+   "name": "迅擲沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "擲沙蟹"
+  },
+  {
+   "id": "maze-needleback",
+   "name": "迷宮刺蝟",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "宮刺蝟"
+  },
+  {
+   "id": "maze-hatchling",
+   "name": "迷宮孵卵者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "孵卵者"
+  },
+  {
+   "id": "maze-slitherer",
+   "name": "迷宮滑行者",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "宮滑行"
+  },
+  {
+   "id": "maze-webspinner",
+   "name": "迷宮織網者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "宮織網"
+  },
+  {
+   "id": "enraptured-crab",
+   "name": "迷幻的蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "巨蟹",
+   "frag": "幻的蟹"
+  },
+  {
+   "id": "pewterfang",
+   "name": "迷霧刃牙",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "迷霧刃"
+  },
+  {
+   "id": "kamaq-soilmaker",
+   "name": "造地者卡馬克",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "卡馬克"
+  },
+  {
+   "id": "ancient-devourer",
+   "name": "遠古吞噬獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "吞噬獸",
+   "frag": "古吞噬"
+  },
+  {
+   "id": "primal-beast",
+   "name": "遠古野獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "古野獸"
+  },
+  {
+   "id": "barrow-ape",
+   "name": "遺塚狂猿",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "塚狂猿"
+  },
+  {
+   "id": "unstable-larva",
+   "name": "邪口之炎",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "口之炎"
+  },
+  {
+   "id": "stranglecreep",
+   "name": "邪語",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "幼蟲",
+   "frag": "^邪語$"
+  },
+  {
+   "id": "rooster-fiend",
+   "name": "邪靈公雞",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "野雞",
+   "frag": "邪靈公"
+  },
+  {
+   "id": "spitting-parasite",
+   "name": "酸液寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "液寄生"
+  },
+  {
+   "id": "shield-crab",
+   "name": "重盾巨蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "^重盾巨"
+  },
+  {
+   "id": "goatman-stomper",
+   "name": "重踏羊人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "踏羊人"
+  },
+  {
+   "id": "wild-brambleback",
+   "name": "野性之叢林巨獸",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "ape-chieftains"
+   },
+   "note": "大酋長",
+   "frag": "之叢林"
+  },
+  {
+   "id": "wild-hellion-alpha",
+   "name": "野性之地獄犬幻獸",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "之地獄"
+  },
+  {
+   "id": "wild-bristle-matron",
+   "name": "野性之毛刺看守獸",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "之毛刺"
+  },
+  {
+   "id": "wild-chimeral",
+   "name": "野生龍蜥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "龍蜥",
+   "frag": "生龍蜥"
+  },
+  {
+   "id": "wild-rhex",
+   "name": "野雛",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "雛鳥",
+   "frag": "^野雛$"
+  },
+  {
+   "id": "feral-fowl",
+   "name": "野雞",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "野雞",
+   "frag": "^野雞$"
+  },
+  {
+   "id": "porcupine-goliath",
+   "name": "針背巨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "背巨獸"
+  },
+  {
+   "id": "thornrunner",
+   "name": "針鱗",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "毒蛇",
+   "frag": "^針鱗$"
+  },
+  {
+   "id": "shackled-hellion",
+   "name": "鉤鏈地獄犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "地獄犬",
+   "frag": "鉤鏈地"
+  },
+  {
+   "id": "bladeback-guardian",
+   "name": "鋒背",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "^鋒背$"
+  },
+  {
+   "id": "steelchaw",
+   "name": "鋼嚼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "鬥牛犬",
+   "frag": "^鋼嚼$"
+  },
+  {
+   "id": "hairy-bonecruncher",
+   "name": "長毛碎骨獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "巨人",
+   "frag": "毛碎骨"
+  },
+  {
+   "id": "spindle-spider",
+   "name": "長足巨蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "足巨蛛"
+  },
+  {
+   "id": "bearded-shaman",
+   "name": "長鬚咒靈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "長鬚咒"
+  },
+  {
+   "id": "bearded-devil",
+   "name": "長鬚羊人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "長鬚羊"
+  },
+  {
+   "id": "murk-runner",
+   "name": "陰暗恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "暗恐喙"
+  },
+  {
+   "id": "tercel-rhoa",
+   "name": "雄性恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "雄性恐"
+  },
+  {
+   "id": "rhoa-mare",
+   "name": "雌性恐喙鳥",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "雌性恐"
+  },
+  {
+   "id": "primitive-ape",
+   "name": "靈猿之首",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "狂猿",
+   "frag": "猿之首"
+  },
+  {
+   "id": "vivid-watcher",
+   "name": "靈現之看守者",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "看守者",
+   "frag": "之看守"
+  },
+  {
+   "id": "vivid-vulture",
+   "name": "靈現之禿鷹",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "禿鷹",
+   "frag": "之禿鷹"
+  },
+  {
+   "id": "vivid-abberarach",
+   "name": "靈現之艾伯拉赫",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "蛛網毒蠍",
+   "frag": "之艾伯"
+  },
+  {
+   "id": "shivershell",
+   "name": "顫殼獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "重盾巨蟹",
+   "frag": "顫殼獸"
+  },
+  {
+   "id": "granite-eater",
+   "name": "食岩爪蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "岩爪蟹"
+  },
+  {
+   "id": "gravel-eater",
+   "name": "食礫爪蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "礫爪蟹"
+  },
+  {
+   "id": "carrion-minion",
+   "name": "食腐仔蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "食腐蟲",
+   "frag": "腐仔蟲"
+  },
+  {
+   "id": "carrion-burrower",
+   "name": "食腐掘地蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "食腐蟲",
+   "frag": "掘地蟲"
+  },
+  {
+   "id": "carrion-swarmer",
+   "name": "食腐蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "食腐蟲",
+   "frag": "^食腐蟲$"
+  },
+  {
+   "id": "carrion-queen",
+   "name": "食腐蟲后",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "食腐蟲后",
+   "frag": "^食腐蟲后$"
+  },
+  {
+   "id": "bone-scavenger",
+   "name": "食腐骨喙",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "恐喙鳥",
+   "frag": "腐骨喙"
+  },
+  {
+   "id": "fossil-eater",
+   "name": "食骸蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "食骸蟹"
+  },
+  {
+   "id": "ravenous-parasite",
+   "name": "饞癆寄生蟲",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "寄生獸",
+   "frag": "癆寄生"
+  },
+  {
+   "id": "maligaro-s-muse",
+   "name": "馬雷葛蘿的冥想",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "的冥想"
+  },
+  {
+   "id": "maligaro-s-inspiration",
+   "name": "馬雷葛蘿的啟發",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "毒蛛",
+   "frag": "的啟發"
+  },
+  {
+   "id": "alpine-devil",
+   "name": "高峰羊人",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "羊人",
+   "frag": "峰羊人"
+  },
+  {
+   "id": "alpine-shaman",
+   "name": "高峰術士",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "羊人術師",
+   "frag": "峰術士"
+  },
+  {
+   "id": "pitbull-demon",
+   "name": "鬥牛犬魔",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "鬥牛犬",
+   "frag": "牛犬魔$"
+  },
+  {
+   "id": "obsidian-eater",
+   "name": "黑曜沙蟹",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "噴砂爪蟹",
+   "frag": "曜沙蟹"
+  },
+  {
+   "id": "black-m-rrigan",
+   "name": "黑色莫里根",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "巨獸",
+   "frag": "^黑色莫"
+  },
+  {
+   "id": "swarthy-mollusc",
+   "name": "黑黝軟獸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "章魚",
+   "frag": "黑黝軟"
+  }
+ ]
+}

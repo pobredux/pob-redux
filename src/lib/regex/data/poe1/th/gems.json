@@ -1,0 +1,7643 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "ก: ห",
+ "level": [
+  "เลเวล: ",
+  "( |$)"
+ ],
+ "max": "วล:.*\\(สู|: เล",
+ "quality": [
+  "ค่าคุณภาพ: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "Backstab",
+   "name": "Backstab",
+   "frag": "^bac",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "Damage Infusion",
+   "frag": "^dam",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "Discorectangle Slam",
+   "frag": "^dis",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blitz",
+   "name": "DNT Blitz",
+   "frag": "itz$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HandcastRapidFireSupport",
+   "name": "DNT Handcast Rapid Fire",
+   "frag": "dca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ProjectilePortal",
+   "name": "DNT Projectile Portal",
+   "frag": "tal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "Fire Weapon",
+   "frag": "pon$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "Icefire",
+   "frag": "^ice",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "Ignite",
+   "frag": "^ign",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "Lightning Channel",
+   "frag": "nnel$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "Lightning Circle",
+   "frag": "ning ci",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "Rending Steel",
+   "frag": "^ren",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "Riptide",
+   "frag": "ipt",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "Vaal FireTrap",
+   "frag": "iret",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "Vaal Soul Harvesting",
+   "frag": "arv",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIP Support",
+   "frag": "ip s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "กระจ่าง (Clarity)",
+   "frag": "^กระจ่าง \\(clarity\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "กระโจนทุบ (Leap Slam)",
+   "frag": "p slam\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "กระโจนทุบแห่งการทลายปฐพี (Leap Slam of Groundbreaking)",
+   "frag": "dbre",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "กระดองกักพลัง (Somatic Shell)",
+   "frag": "c sh",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "กระดองหลอมละลาย (Molten Shell)",
+   "frag": "\\(molten shell\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "กระสุนธาตุ (Elemental Projectiles)",
+   "frag": "ุนธ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "กระแสมีดวน (Blade Vortex)",
+   "frag": "^กระแสมีดวน \\(blade vortex\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "กระแสมีดวนแห่งเคียวยาว (Blade Vortex of the Scythe)",
+   "frag": "e sc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "กระแสมีดวนใหม่ (New Blade Vortex)",
+   "frag": "ew b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "กระหน่ำจลนศาสตร์ (Kinetic Fusillade)",
+   "frag": "llade\\)",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "กระหน่ำจลนศาสตร์แห่งการจุดระเบิด (Kinetic Fusillade of Detonation)",
+   "frag": "lade o",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "กรีดเลือด (Puncture)",
+   "frag": "ture\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "กรีดเลือดแห่งการลอบแทง (Puncture of Shanking)",
+   "frag": "บแท",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "กล้ามเนื้ออาบประจุ (Overcharged Sinews)",
+   "frag": "ews",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "กองพันเยือกแข็ง (Frozen Legion)",
+   "frag": "egion\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "กองพันเยือกแข็งแห่งการรวมทัพ (Frozen Legion of Rallying)",
+   "frag": " ral",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "กับดักกระทุ้งปฐพี (Seismic Trap)",
+   "frag": "c trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "กับดักกระทุ้งปฐพีแห่งการโป่งพอง (Seismic Trap of Swells)",
+   "frag": "ป่ง",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "กับดักขดลวดสายฟ้า (Lightning Spire Trap)",
+   "frag": "pire trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "กับดักขดลวดสายฟ้าแห่งการจี้ไฟฟ้า (Lightning Spire Trap of Zapping)",
+   "frag": " za",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "กับดักขดลวดสายฟ้าแห่งพลังเหลือล้น (Lightning Spire Trap of Overloading)",
+   "frag": "f ov",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "กับดักเครื่องพ่นไฟ (Flamethrower Trap)",
+   "frag": "er trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "กับดักเครื่องพ่นไฟแห่งเสถียรภาพ (Flamethrower Trap of Stability)",
+   "frag": "งเสถ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "กับดักดูดพลัง (Siphoning Trap)",
+   "frag": "oning trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "กับดักดูดพลังแห่งความเจ็บปวด (Siphoning Trap of Pain)",
+   "frag": "บปว",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "กับดักน้ำแข็ง (Ice Trap)",
+   "frag": "ce trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "กับดักน้ำแข็งแห่งความกลวงเปล่า (Ice Trap of Hollowness)",
+   "frag": "wne",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "กับดักใบมีด (Blade Trap)",
+   "frag": "de trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "กับดักใบมีดแห่งการฉีกร่าง (Blade Trap of Laceration)",
+   "frag": " lac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "กับดักใบมีดแห่งดาบยักษ์ (Blade Trap of Greatswords)",
+   "frag": "tsw",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "กับดักแปรพักตร์ (Conversion Trap)",
+   "frag": "n trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "กับดักไฟ (Fire Trap)",
+   "frag": "fire trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "กับดักไฟแห่งระเบิด (Fire Trap of Blasting)",
+   "frag": "กไฟแห",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "กับดักระเบิด (Explosive Trap)",
+   "frag": "ve trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "กับดักระเบิดแห่งความใหญ่โต (Explosive Trap of Magnitude)",
+   "frag": "โต ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "กับดักระเบิดแห่งสะเก็ดระเบิด (Explosive Trap of Shrapnel)",
+   "frag": "็ดร",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "กับดักสายฟ้า (Lightning Trap)",
+   "frag": "\\(lightning trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "กับดักสายฟ้าแห่งประกายสายฟ้า (Lightning Trap of Sparking)",
+   "frag": "arki",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "กับดักหมี (Bear Trap)",
+   "frag": "ar trap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "กับดักหมีแห่งการเสียบ (Bear Trap of Skewers)",
+   "frag": "ยบ ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "ก้าวน้ำแข็งพริบตา (Frostblink)",
+   "frag": "^ก้าวน้ำแข็งพริบตา \\(frostblink\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "ก้าวน้ำแข็งพริบตาแห่งระเบิดเหมันต์ (Frostblink of Wintry Blast)",
+   "frag": "nk o",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "ก้าวเหี่ยวเฉา (Withering Step)",
+   "frag": " step\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "กำปั้นสนั่นธรณี (Crushing Fist)",
+   "frag": "ธรณ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "กำแพงน้ำแข็ง (Frost Wall)",
+   "frag": "t wall\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "กำแพงน้ำแข็งแห่งการรุกล้ำ (Frost Wall of Encroachment)",
+   "frag": "รรุ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "กำแพงพลังจลน์ (Wall of Force)",
+   "frag": "ลน์ ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "กำแพงไฟ (Flame Wall)",
+   "frag": "^กำแพงไฟ \\(flame wall\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWallAltX",
+   "name": "กำแพงไฟแห่งกระสุนแบ่งตัว (Flame Wall of Forking Projectiles)",
+   "frag": "orki",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWallAltY",
+   "name": "กำแพงไฟแห่งความฉับพลัน (Flame Wall of Surging)",
+   "frag": "มฉั",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "กำลังวังชา (Vitality)",
+   "frag": "^กำลังวังชา \\(vitality\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "เกราะน้ำแข็ง (Arctic Armour)",
+   "frag": "\\(arctic armour\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "เกลียดชัง (Hatred)",
+   "frag": "^เกลียดชัง \\(hatred\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "เกลียวอาวุธเงา (Spectral Helix)",
+   "frag": "ix\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "เกลียวอาวุธเงาแห่งทาร์ทัส (Spectral Helix of Trarthus)",
+   "frag": "ix ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "ขุดซาก (Unearth)",
+   "frag": "rth\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "ไข้ก่อมลทิน (Corrupting Fever)",
+   "frag": "ver\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "คลั่งศาสนา (Zealotry)",
+   "frag": "^คลั่งศาสนา \\(zealotry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "คลื่นพลังลงทัณฑ์ (Wave of Conviction)",
+   "frag": "e of conviction\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "คลื่นพลังลงทัณฑ์แห่งทาร์ทัส (Wave of Conviction of Trarthus)",
+   "frag": "ฑ์แ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "คลื่นเพลิง (Flame Surge)",
+   "frag": "urge\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "คลื่นเพลิงแห่งการสันดาป (Flame Surge of Combusting)",
+   "frag": "ดาป",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "คลื่นเยือกแข็ง (Freezing Pulse)",
+   "frag": "lse\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "ควง (Sweep)",
+   "frag": "\\(swe",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "ควงศักดิ์ศิทธิ์แห่งค้อนหล่น (Holy Sweep of Hammerfalls)",
+   "frag": "erfa",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "ควงศักดิ์สิทธิ์ (Holy Sweep)",
+   "frag": "^ควงศักดิ์สิทธิ์ \\(",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "ควงอเวจี (Infernal Sweep)",
+   "frag": "วงอเ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "คว้านไส้ (Eviscerate)",
+   "frag": "^คว้",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "ความคลั่งหมุนวน (Rage Vortex)",
+   "frag": "ge vortex\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "ความคลั่งหมุนวนแห่งความบ้าคลั่ง (Rage Vortex of Berserking)",
+   "frag": " ber",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "ค้อนเยือกแข็ง (Glacial Hammer)",
+   "frag": "^ค้อนเยือกแข็ง \\(glacial hammer\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "ค้อนเยือกแข็งแห่งการแตกสลาย (Glacial Hammer of Shattering)",
+   "frag": "mer ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "ค้อนศักดิ์ศิทธิ์แห่งเกลียว (Holy Sweep of Spirals)",
+   "frag": "rals",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "ค้อนศักดิ์สิทธิ์ (Holy Hammers)",
+   "frag": "ly h",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "คาถามรณะ (Bane)",
+   "frag": "^คาถามรณะ \\(bane\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "คาถามรณะแห่งการประณาม (Bane of Condemnation)",
+   "frag": "ณาม",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "คาถาล่อฟ้า (Lightning Conduit)",
+   "frag": "g conduit\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "คาถาล่อฟ้าแห่งสรวงสวรรค์ (Lightning Conduit of the Heavens)",
+   "frag": "สรว",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "คาถาอัตโนมัติ (Automation)",
+   "frag": "ถาอ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "คำแช่งขุนศึก (Warlord's Mark)",
+   "frag": "^คำแช่งข",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "คำแช่งนักฆ่า (Assassin's Mark)",
+   "frag": "^คำแช่งนักฆ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "คำแช่งนักซุ่มยิง (Sniper's Mark)",
+   "frag": "per's mark\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "คำแช่งนักแปรธาตุ (Alchemist's Mark)",
+   "frag": "^คำแช่งนักแ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "คำแช่งนายพราน (Poacher's Mark)",
+   "frag": "^คำแช่งนา",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "คำมั่นมืด (Dark Bargain)",
+   "frag": "gain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "คำมั่นมืดแห่งทาร์ทัส (Dark Bargain of Trarthus)",
+   "frag": "ืดแ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "คำรามก้องปฐพี (Seismic Cry)",
+   "frag": "c cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "คำรามข่มขู่ (Intimidating Cry)",
+   "frag": "ting cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "คำรามทนทาน (Enduring Cry)",
+   "frag": "ring cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "คำรามทวงแค้น (Vengeful Cry)",
+   "frag": "gef",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "คำรามนักรบเวท (Battlemage's Cry)",
+   "frag": "^คำรามนักรบเวท \\(battlemage's cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "คำรามบรรพชน (Ancestral Cry)",
+   "frag": "ral cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "คำรามแม่ทัพ (General's Cry)",
+   "frag": "^คำรามแม่ทัพ \\(general's cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "คำรามรวมทัพ (Rallying Cry)",
+   "frag": "ying cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "คำรามโลกันตร์ (Infernal Cry)",
+   "frag": "^คำรามโลกันตร์ \\(infernal cry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "คืนสู่ฝุ่นผง (Return to Dust)",
+   "frag": "o d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "เค้าโครงส่องสว่าง (Glowing Silhouette)",
+   "frag": "ilh",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "เคียวเก็บเกี่ยว (Reap)",
+   "frag": "\\(reap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "เคียวเก็บเกี่ยวแห่งการชำแหละ (Reap of Butchery)",
+   "frag": "hery",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "เฆี่ยนตี (Smite)",
+   "frag": "\\(smite\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "เฆี่ยนตีแห่งเทพพิพากษา (Smite of Divine Judgement)",
+   "frag": "^เฆี่ยนตีแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "เงื้อมมือสิ้นแรง (Enervating Grasp)",
+   "frag": "g gr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "จงอางฟาดหาง (Cobra Lash)",
+   "frag": "lash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "จับมอนสเตอร์ (Capture Monster)",
+   "frag": "aptu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "จิตเพลิง (Heart of Flame)",
+   "frag": "ตเพ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "จุดชนวนทุ่นระเบิด (Detonate Mines)",
+   "frag": "te mi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "ฉกฉวยเนื้อหนัง (Seize the Flesh)",
+   "frag": "^ฉกฉ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "ฉีกร่าง (Lacerate)",
+   "frag": "^ฉีกร่าง \\(lacerate\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "ฉีกร่างแห่งการชำแหละ (Lacerate of Butchering)",
+   "frag": "cheri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "ฉีกร่างแห่งการตกเลือด (Lacerate of Haemorrhage)",
+   "frag": "ตกเล",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "ฉีกวิญญาณ (Soulrend)",
+   "frag": "end\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "ฉีกวิญญาณแห่งการเก็บเกี่ยว (Soulrend of Reaping)",
+   "frag": "apin",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "ฉีกวิญญาณแห่งเกลียว (Soulrend of the Spiral)",
+   "frag": "ral\\)",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "ชาร์จพลังพุ่งตัว (Charged Dash)",
+   "frag": "^ชาร์จพลังพุ่งตัว \\(charged dash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "ชาร์จพลังพุ่งตัวแห่งการถอดจิต (Charged Dash)",
+   "frag": "จิต ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "แชนเนลอัญเชิญโครงกระดูก (Summon Skeletons Channelled)",
+   "frag": "นลอั",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "ซุ่มยิง (Snipe)",
+   "frag": "^ซุ่",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "เซ่นไหว้ด้วยกระดูก (Bone Offering)",
+   "frag": "e offering\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "เซ่นไหว้ด้วยเนื้อหนัง (Flesh Offering)",
+   "frag": "\\(flesh offering\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "เซ่นไหว้ด้วยเลือด (Blood Offering)",
+   "frag": "od o",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "เซ่นไหว้ด้วยวิญญาณ (Spirit Offering)",
+   "frag": "t offering\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "โซ่กาลเวลา (Temporal Chains)",
+   "frag": "^โซ่กาลเวลา \\(temporal chains\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "โซ่ล่ามตะขอ (Chain Hook)",
+   "frag": "ok\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "โซ่ล่ามตะขอแห่งการประมง (Chain Hook of Anglng)",
+   "frag": "gln",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "โซ่ล่ามตะขอแห่งทาร์ทัส (Chain Hook of Trarthus)",
+   "frag": "ส \\(c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "ฌาปนกิจ (Cremation)",
+   "frag": "emation\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "ฌาปนกิจแห่งการขุดศพ (Cremation of Exhuming)",
+   "frag": "exh",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "ฌาปนกิจแห่งภูเขาไฟ (Cremation of the Volcano)",
+   "frag": "งภู",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "ดวงตาเหมันต์ (Eye of Winter)",
+   "frag": "nter\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "ดวงตาเหมันต์แห่งการสิ้นสุด (Eye of Winter of Finality)",
+   "frag": " fin",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "ดวงตาเหมันต์แห่งความไม่จีรัง (Eye of Winter of Transience)",
+   "frag": "ง \\(ey",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "ดักโจมตี (Ambush)",
+   "frag": "^ดัก",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "ดาบพลังงาน (Energy Blade)",
+   "frag": "blade\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "ดีดนิ้วน้ำแข็ง (Cold Snap)",
+   "frag": "^ดีดนิ้วน้ำแข็ง \\(cold snap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "ดีดนิ้วน้ำแข็งแห่งพลัง (Cold Snap of Power)",
+   "frag": "nap ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "ดูดแก่นแท้ (Essence Drain)",
+   "frag": "drain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "ดูดแก่นแท้แห่งความจนตรอก (Essence Drain of Desperation)",
+   "frag": "จนต",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "ดูดแก่นแท้แห่งความโฉดชั่ว (Essence Drain of Wickedness)",
+   "frag": "dne",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "ดูดพลัง (Power Siphon)",
+   "frag": "^ดูดพลัง \\(power siphon\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "ดูดพลังแห่งจอมเวท (Power Siphon of the Archmage)",
+   "frag": "hon ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "ตราเวทผู้บำเพ็ญ (Penance Brand)",
+   "frag": "ce brand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "ตราเวทผู้บำเพ็ญแห่งการนำไฟฟ้า (Penance Brand of Conduction)",
+   "frag": "รนำไ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "ตราเวทผู้บำเพ็ญแห่งการสลายตัว (Penance Brand of Dissipation)",
+   "frag": "ipa",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "ตราเวทผู้สร้าง (Arcanist Brand)",
+   "frag": "t brand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "ตราเวทวันสิ้นโลก (Armageddon Brand)",
+   "frag": "n brand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "ตราเวทวันสิ้นโลกแห่งการเรียกคืน (Armageddon Brand of Recall)",
+   "frag": "f rec",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "ตราเวทวันสิ้นโลกแห่งความเปราะบาง (Armageddon Brand of Volatility)",
+   "frag": "มเปร",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "ตราเวทสายฟ้า (Storm Brand)",
+   "frag": "m brand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "ตราเวทสายฟ้าแห่งความลังเล (Storm Brand of Indecision)",
+   "frag": "มลั",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "ตราเวทหน้าหนาว (Wintertide Brand)",
+   "frag": "de brand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "ตราสัญลักษณ์แห่งพลัง (Sigil of Power)",
+   "frag": "l of power\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "ตะกละธาตุ (Gluttony of Elements)",
+   "frag": "^ตะก",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "ทดสอบโจมตี (Playtest Attack)",
+   "frag": "บโจ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "ทดสอบทุบ (Playtest Slam)",
+   "frag": "บทุบ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "ทดสอบเวท (Playtest Spell)",
+   "frag": "สอบเ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "ทุ่นระเบิดเกล็ดน้ำแข็ง (Icicle Mine)",
+   "frag": "le mine\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "ทุ่นระเบิดเกล็ดน้ำแข็งแห่งการบ่อนทำลาย (Icicle Mine of Sabotage)",
+   "frag": "ลาย \\(i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "ทุ่นระเบิดเกล็ดน้ำแข็งแห่งพัดกระพือ (Icicle Mine of Fanning)",
+   "frag": "fann",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "ทุ่นระเบิดควัน (Smoke Mine)",
+   "frag": "ke mine\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "ทุ่นระเบิดน้ำวน (Vortex Mine)",
+   "frag": "x mi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "ทุ่นระเบิดสะเก็ดไฟ (Pyroclast Mine)",
+   "frag": "clast mine\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "ทุ่นระเบิดสะเก็ดไฟแห่งการบ่อนทำลาย (Pyroclast Mine of Sabotage)",
+   "frag": "ดไฟแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "ทุ่นระเบิดสายฟ้า (Stormblast Mine)",
+   "frag": "blast mine\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "ทุบคลื่นน้ำแข็ง (Ice Crash)",
+   "frag": "rash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "ทุบคลื่นน้ำแข็งแห่งจังหวะ (Ice Crash of Cadence)",
+   "frag": "วะ ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "ทุบเปลือกโลกแยก (Tectonic Slam)",
+   "frag": "c slam\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "ทุบเปลือกโลกแยกแห่งมหาวิบัติ (Tectonic Slam of Cataclysm)",
+   "frag": "cly",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "ทุบพื้น (Ground Slam)",
+   "frag": "^ทุบพื้น \\(ground slam\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "ทุบพื้นแห่งแผ่นดินไหว (Ground Slam of Earthshaking)",
+   "frag": "hak",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "เทพพิโรธ (Divine Ire)",
+   "frag": "^เทพพิโรธ \\(divine ire\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "เทพพิโรธแห่งการแหลกสลาย (Divine Ire of Disintegration)",
+   "frag": "re of d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "เทพพิโรธแห่งสายฟ้าศักดิ์สิทธิ์ (Divine Ire of Holy Lightning)",
+   "frag": "้าศ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "เทพลงทัณฑ์ (Divine Retribution)",
+   "frag": "ทพล",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "เทเลพอร์ตไม้กายสิทธิ์ (Wand Teleport)",
+   "frag": "wan",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "เที่ยงตรง (Precision)",
+   "frag": "^เที่ยงตรง \\(precision\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "แทงทะลุ (Perforate)",
+   "frag": "orate\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "แทงทะลุแห่งการนองเลือด (Perforate of Bloodshed)",
+   "frag": "dsh",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "แทงทะลุแห่งภาวะคู่ (Perforate of Duality)",
+   "frag": "ภาว",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "โทเทมกินศพ (Devouring Totem)",
+   "frag": "g totem\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "โทเทมคลื่นกระแทก (Shockwave Totem)",
+   "frag": "ve totem\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "โทเทมคลื่นกระแทกแห่งอำนาจ (Shockwave Totem of Authority)",
+   "frag": "tho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "โทเทมฟื้นชีวิต (Rejuvenation Totem)",
+   "frag": "\\(rejuvenation totem\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "โทเทมไฟศักดิ์สิทธิ์ (Holy Flame Totem)",
+   "frag": "me totem\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "โทเทมไฟศักดิ์สิทธิ์แห่งความกริ้วโกรธ (Holy Flame Totem of Ire)",
+   "frag": "มกริ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "โทเทมล่อเป้า (Decoy Totem)",
+   "frag": "y totem\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "โทสะ (Anger)",
+   "frag": "^โทสะ \\(anger\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "ธงแข็งขืน (Defiance Banner)",
+   "frag": "e banner\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "ธงสงคราม (War Banner)",
+   "frag": "r banner\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "ธงหวาดกลัว (Dread Banner)",
+   "frag": "d banner\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "ธาตุพิสุทธิ์ (Purity of Elements)",
+   "frag": "^ธาตุพิสุทธิ์ \\(purity of elements\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "น้ำแข็งกระจาย (Ice Nova)",
+   "frag": "\\(ice nova\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "น้ำแข็งกระจายแห่งการแช่แข็ง (Ice Nova of Deep Freeze)",
+   "frag": "p f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "น้ำแข็งกระจายแห่งบอลเยือกแข็ง (Ice Nova of Frostbolts)",
+   "frag": "่งบอ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "น้ำแข็งกัด (Frostbite)",
+   "frag": "^น้ำแข็งกัด \\(frostbite\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "น้ำแข็งคืบคลาน (Creeping Frost)",
+   "frag": "ost\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "น้ำแข็งคืบคลานแห่งแพน้ำแข็ง (Creeping Frost of Floes)",
+   "frag": "loe",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "น้ำแข็งพิสุทธิ์ (Purity of Ice)",
+   "frag": "^น้ำแข็งพิสุทธิ์ \\(purity of ice\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "นำไฟฟ้า (Conductivity)",
+   "frag": "^นำไฟฟ้า \\(conductivity\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "น้ำยาพิษร้าย (Poisonous Concoction)",
+   "frag": "s concoction\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "น้ำยาพิษร้ายแห่งการกระดอน (Poisonous Concoction of Bouncing)",
+   "frag": " bou",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "น้ำยาระเบิด (Explosive Concoction)",
+   "frag": "e concoction\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "น้ำยาระเบิดแห่งการทำลายล้าง (Explosive Concoction of Destruction)",
+   "frag": "รทำล",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "น้ำวน (Vortex)",
+   "frag": "\\(vortex\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "น้ำวนแห่งการถ่ายทอด (Vortex of Projection)",
+   "frag": "ยทอ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "บรรพชนผู้ชำนาญดาบ (Ancestral Blademaster)",
+   "frag": "aster\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "บรรพชนผู้นำทัพ (Ancestral Warchief)",
+   "frag": "^บรรพชนผู้น",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "บรรพชนร่มโพธิ์ร่มไทร (Ancestral Protector)",
+   "frag": "tor\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "บอบบาง (Vulnerability)",
+   "frag": "^บอบบาง \\(vulnerability\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "บอลไฟ (Fireball)",
+   "frag": "\\(fireball\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "บอลไฟแห่งรังสี (Fireball of Radiation)",
+   "frag": "งสี ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "บอลเยือกแข็ง (Frostbolt)",
+   "frag": "^บอลเยือกแข็ง \\(frostbolt\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "บอลสายฟ้า (Ball Lightning)",
+   "frag": "l lightning\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "บอลสายฟ้าแห่งการโคจร (Ball Lightning of Orbiting)",
+   "frag": "rbit",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "บอลสายฟ้าแห่งความแน่นิ่ง (Ball Lightning of Static)",
+   "frag": "tic\\)",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "บ้าเลือด (Blood Rage)",
+   "frag": "d rage\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "ปฏิญาณแด่กอร์ (Pact of Ghorr)",
+   "frag": "ด่ก",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "ปฏิญาณแด่เค'แทช (Pact of K'Tash)",
+   "frag": " k'",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "ปฏิญาณแด่เบย์แดท (Pact of Beidat)",
+   "frag": "eid",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "ปฏิญาณแด่ไลเซีย (Pact of Lycia)",
+   "frag": " ly",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "ปณิธาน (Determination)",
+   "frag": "^ปณิธาน \\(determination\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "ประกายสายฟ้า (Spark)",
+   "frag": "^ประกายสายฟ้า \\(spark\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "ประกายสายฟ้าแห่งการไม่อาจคาดเดา (Spark of the Unpredictability)",
+   "frag": "npr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "ประกายสายฟ้าแห่งพลังกระจาย (Spark of the Nova)",
+   "frag": "he n",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "ประสานดูดกลืน (Vampiric Link)",
+   "frag": "^ประสานด",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "ประสานพิทักษ์ (Protective Link)",
+   "frag": "^ประสานพ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "ประสานเพลิง (Flame Link)",
+   "frag": "^ประสานเ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "ประสานวิญญาณ (Soul Link)",
+   "frag": "l link\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "ประสานวินาศ (Destructive Link)",
+   "frag": "^ประสานวิน",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "ประสานสัญชาตญาณ (Intuitive Link)",
+   "frag": "^ประสานส",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "ประสานอาคม (Arcane Link)",
+   "frag": "ne l",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "ปลดปล่อยความบ้าคลั่ง (Berserk)",
+   "frag": "erk\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "ปลดปล่อยพลัง (Discharge)",
+   "frag": "scharge\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "ปลดปล่อยพลังแห่งความทุกข์ยาก (Discharge of Misery)",
+   "frag": "ข์ย",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "ปลุกซอมบี้ (Raise Zombie)",
+   "frag": "ie\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "ปลุกซอมบี้แห่งการทุบ (Raise Zombie of Slamming)",
+   "frag": "mmi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "ปลุกซอมบี้แห่งการร่วงหล่น (Raise Zombie of Falling)",
+   "frag": " fal",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "ปลุกสเปคเตอร์ (Raise Spectre)",
+   "frag": "tre\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "ปลุกสเปคเตอร์แห่งความไม่จีรัง (Raise Spectre of Transience)",
+   "frag": "tre ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "ปลุกเสกผู้พิทักษ์ (Animate Guardian)",
+   "frag": "an\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "ปลุกเสกผู้พิทักษ์แห่งการเฆี่ยนตี (Animate Guardian of Smiting)",
+   "frag": "รเฆ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "ปลุกเสกอาวุธ (Animate Weapon)",
+   "frag": "\\(animate weapon\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "ปลุกเสกอาวุธแห่งการสะท้อนตน (Animate Weapon of Self Reflection)",
+   "frag": "lf ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "ปลุกเสกอาวุธแห่งสรรพาวุธระยะไกล (Animate Weapon of Ranged Arms)",
+   "frag": "พาว",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "ป้อมเครื่องยิงแตกอากาศ (Shrapnel Ballista)",
+   "frag": "l ballista\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "ป้อมเครื่องยิงแตกอากาศแห่งเหล็กกล้า (Shrapnel Ballista of Steel)",
+   "frag": "ศแห",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "ป้อมเครื่องยิงทลายกำแพง (Siege Ballista)",
+   "frag": "e ballista\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "ป้อมเครื่องยิงทลายกำแพงแห่งการแตกเศษ (Siege Ballista of Splintering)",
+   "frag": "กเศ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "ป้อมเครื่องยิงทลายกำแพงแห่งทาร์ทัส (Siege Ballista of Trarthus)",
+   "frag": "a of t",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "ป้อมเครื่องยิงปืนใหญ่ (Artillery Ballista)",
+   "frag": "y ballista\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "ป้อมเครื่องยิงปืนใหญ่แห่งกากบาทไขว้ (Artillery Ballista of Cross Strafe)",
+   "frag": "raf",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "ป้อมเครื่องยิงปืนใหญ่แห่งการรวมเป้าหมาย (Artillery Ballista of Focus Fire)",
+   "frag": "มเป้",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "ปะทะด้วยธาตุ (Elemental Hit)",
+   "frag": "hit\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "ปะทะด้วยธาตุแห่งสเปกตรัม (Elemental Hit of the Spectrum)",
+   "frag": "ตรั",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "ปาด (Cleave)",
+   "frag": "\\(cleave\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "ปาดแห่งความคลั่ง (Cleave of Rage)",
+   "frag": "ปาดแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "เปลวไฟชำระล้าง (Purifying Flame)",
+   "frag": "ying flame\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "เปลวไฟชำระล้างแห่งการเผยแผ่ (Purifying Flame of Revelations)",
+   "frag": "ela",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "เปิดวาร์ป (Portal)",
+   "frag": "์ป ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "ผลึกร่วงหล่น (Falling Crystals)",
+   "frag": "ึกร",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "ผิวเหล็ก (Steelskin)",
+   "frag": "kin\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "เผาให้สิ้น (Incinerate)",
+   "frag": "nerate\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "เผาให้สิ้นแห่งการขยายตัว (Incinerate of Expanse)",
+   "frag": "รขย",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "เผาให้สิ้นแห่งการระบายความร้อน (Incinerate of Venting)",
+   "frag": "บาย",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "แผ่นดินแยก (Sunder)",
+   "frag": "sunder\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "แผ่นดินแยกแห่งการทลายปฐพี (Sunder of Earthbreaking)",
+   "frag": "hbreaki",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "แผ่นดินแยกแห่งทาร์ทัส (Sunder of Trarthus)",
+   "frag": "กแห่งท",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "แผ่นดินไหว (Earthquake)",
+   "frag": "\\(earthquake\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "แผ่นดินไหวแห่งความทวีคูณ (Earthquake of Amplification)",
+   "frag": "ทวี",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "ฝนจลนศาสตร์ (Kinetic Rain)",
+   "frag": "tic rain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "ฝนจลนศาสตร์แห่งการกระทบ (Kinetic Rain of Impact)",
+   "frag": "ct\\)$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "ฝนพิษ (Toxic Rain)",
+   "frag": "xic rain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "ฝนพิษแห่งการเหี่ยวเฉา (Toxic Rain of Withering)",
+   "frag": "รเหี",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "ฝนพิษแห่งสปอร์แตก (Toxic Rain of Sporeburst)",
+   "frag": " spo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "ฝนระเบิด (Blast Rain)",
+   "frag": "t rain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "ฝนระเบิดแห่งทาร์ทัส (Blast Rain of Trarthus)",
+   "frag": "t rain ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "ฝนลูกธนู (Rain of Arrows)",
+   "frag": "\\(rain of arrows\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "ฝนลูกธนูแห่งการความท่วมท้น (Rain of Arrows of Saturation)",
+   "frag": "มท่",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "ฝนลูกธนูแห่งการปูพรม (Rain of Arrows of Artillery)",
+   "frag": "รปู",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "ฝนสายฟ้า (Storm Rain)",
+   "frag": "m rain\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "ฝนสายฟ้าแห่งการล่อฟ้า (Storm Rain of the Conduit)",
+   "frag": "รล่",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "ฝนสายฟ้าแห่งรั้ว (Storm Rain of the Fence)",
+   "frag": " fen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "พสุธาสะบั้น (Earthshatter)",
+   "frag": "hshatter\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "พสุธาสะบั้นแห่งความเด่นชัด (Earthshatter of Prominence)",
+   "frag": "nen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "พสุธาสะบั้นแห่งความบอบบาง (Earthshatter of Fragility)",
+   "frag": "agil",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "พันธะมานา (Manabond)",
+   "frag": "abond\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "พายุดาบ (Bladestorm)",
+   "frag": "destorm\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "พายุดาบ (Swordstorm)",
+   "frag": "dstorm\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "พายุดาบแห่งความไม่แน่นอน (Bladestorm of Uncertainty)",
+   "frag": "nty",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "พายุฟ้าผ่า (Thunderstorm)",
+   "frag": "rsto",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "พายุไฟ (Firestorm)",
+   "frag": "^พายุไฟ \\(firestorm\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "พายุไฟแห่งการเทถล่ม (Firestorm of Pelting)",
+   "frag": "ทถล",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "พายุไฟแห่งดาวตก (Firestorm of Meteors)",
+   "frag": "f met",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "พายุสลาตัน (Tornado)",
+   "frag": "do\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "พายุสลาตันแห่งธาตุระส่ำระสาย (Tornado of Elemental Turbulence)",
+   "frag": "bul",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "พายุหมุน (Cyclone)",
+   "frag": "^พายุหมุน ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "พายุหมุนแห่งความอลหม่าน (Cyclone of Tumult)",
+   "frag": "umu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "พาหะโรคระบาด (Plague Bearer)",
+   "frag": "rer\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "พิธีต้องห้าม (Forbidden Rite)",
+   "frag": "rite\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "พิธีต้องห้ามแห่งการสังเวยวิญญาณ (Forbidden Rite of Soul Sacrifice)",
+   "frag": "ul s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "พิโรธ (Wrath)",
+   "frag": "^พิโรธ \\(wrath\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "พุ่งตัว (Dash)",
+   "frag": "\\(dash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "พุ่งไฟ (Flame Dash)",
+   "frag": "e dash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "พุ่งไฟแห่งการหวนคืน (Flame Dash of Return)",
+   "frag": "รหวน",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "พุ่งเหล็กกล้า (Lancing Steel)",
+   "frag": "cing steel\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "เพลงดาบเกรียวกราว (Blade Flurry)",
+   "frag": "\\(blade flurry\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "เพลงดาบเกรียวกราวแห่งการลงมีด (Blade Flurry of Incision)",
+   "frag": "ncis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "แพ้ธาตุ (Elemental Weakness)",
+   "frag": "^แพ้ธาตุ \\(elemental weakness\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "แพร่โรคร้าย (Blight)",
+   "frag": "^แพร่โรคร้าย \\(blight\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "แพร่โรคร้ายแห่งการสิ้นสลาย (Blight of Atrophy)",
+   "frag": "f at",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "แพร่โรคร้ายแห่งโรคติดต่อ (Blight of Contagion)",
+   "frag": "งโรค",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "ฟาดคู่ (Dual Strike)",
+   "frag": "^ฟาดคู่ \\(dual strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "ฟาดคู่แห่งความถนัดสองมือ (Dual Strike of Ambidexterity)",
+   "frag": "ถนั",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "ฟาดเชื้อร้าย (Pestilent Strike)",
+   "frag": "ent strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "ฟาดพริบตา (Flicker Strike)",
+   "frag": "\\(flicker strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "ฟาดพริบตาแห่งพลัง (Flicker Strike of Power)",
+   "frag": "e of p",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "ฟาดศักดิ์สิทธิ์ (Holy Strike)",
+   "frag": "ly st",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "ฟาดสองที (Double Strike)",
+   "frag": "\\(double strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "ฟาดสองทีแห่งการทิ่มแทง (Double Strike of Impaling)",
+   "frag": "ง \\(do",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "ฟาดสองทีแห่งโมเมนตัม (Double Strike of Momentum)",
+   "frag": "งโม",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "ฟาดสายฟ้า (Lightning Strike)",
+   "frag": "\\(lightning strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "ฟาดสายฟ้าสถิต (Static Strike)",
+   "frag": "c strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "ฟาดสายฟ้าสถิตแห่งมรสุมสายฟ้า (Static Strike of Gathering Lightning)",
+   "frag": "งมร",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "ฟาดสายฟ้าแห่งสายฟ้าชิ่ง (Lightning Strike of Arcing)",
+   "frag": "f arci",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "ฟาดหนักหน่วง (Heavy Strike)",
+   "frag": "\\(heavy strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "ฟาดหนักหน่วงแห่งการกระหน่ำตี (Heavy Strike of Clobbering)",
+   "frag": "obb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "ฟาดหนักหน่วงแห่งทาร์ทัส (Heavy Strike of Trarthus)",
+   "frag": "ส \\(h",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "ฟาดหลอมละลาย (Molten Strike)",
+   "frag": "\\(molten strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "ฟาดหลอมละลายแห่งจุดสูงสุด (Molten Strike of the Zenith)",
+   "frag": " zen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "ฟาดอย่างบ้าคลั่ง (Wild Strike)",
+   "frag": "d strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "ฟาดอย่างบ้าคลั่งแห่งความสุดขั้ว (Wild Strike of Extremes)",
+   "frag": "emes",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "ฟาดอย่างระมัดระวัง (Vigilant Strike)",
+   "frag": "ant strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "ฟาดอสรพิษ (Viper Strike)",
+   "frag": "per strike\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "ฟาดอสรพิษแห่งงูแมมบา (Viper Strike of the Mamba)",
+   "frag": "mam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "ไฟธรรมะ (Righteous Fire)",
+   "frag": "\\(righteous fire\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "ไฟธรรมะแห่งการอุทิศแก่อาคม (Righteous Fire of Arcane Devotion)",
+   "frag": "vot",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "ไฟป่า (Wildfire)",
+   "frag": "^ไฟป",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "ไฟพิสุทธิ์ (Purity of Fire)",
+   "frag": "^ไฟพิสุทธิ์ \\(purity of fire\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "ภูเขาไฟผ่าแยก (Volcanic Fissure)",
+   "frag": "\\(volcanic fissure\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "ภูเขาไฟผ่าแยกแห่งการเลี้ยวลด (Volcanic Fissure of Snaking)",
+   "frag": "nak",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "ม่านพลังน้ำแข็ง (Frost Shield)",
+   "frag": "ost shield\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "ม่านอาคม (Arcane Cloak)",
+   "frag": "ak\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "มีดเงา (Shadow Blades)",
+   "frag": "ow b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "มีดน้ำแข็ง (Frost Blades)",
+   "frag": "^มีดน้ำแข็ง ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "มีดน้ำแข็งแห่งการเยือนปรโลก (Frost Blades of Katabasis)",
+   "frag": "aba",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "มีดบินอสรพิษ (Venom Gyre)",
+   "frag": "\\(venom gyre\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "มีดร่วง (Bladefall)",
+   "frag": "fall\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "มีดร่วงแห่งการทิ่มแทง (Bladefall of Impaling)",
+   "frag": "l of i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "มีดร่วงแห่งทาร์ทัส (Bladefall of Trarthus)",
+   "frag": "ส \\(blad",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "มีดร่วงแห่งระลอก (Bladefall of Volleys)",
+   "frag": "leys",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "มีดเวทมนตร์ (Ethereal Knives)",
+   "frag": "ves\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "มีดเวทมนตร์แห่งการสังหารหมู่ (Ethereal Knives of the Massacre)",
+   "frag": "มู่",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "มีดเวทมนตร์แห่งมีดค้างพื้น (Ethereal Knives of Lingering Blades)",
+   "frag": "geri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "มือเวทจอมขมัง (Spellslinger)",
+   "frag": "ขมั",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "ไม้พลองอาบมานา (Mana-Infused Staff)",
+   "frag": "-in",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "เยือกแข็งเรียงหลั่น (Glacial Cascade)",
+   "frag": "^เยือกแข็งเรียงหลั่น \\(glacial cascade\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "เยือกแข็งเรียงหลั่นแห่งรอยแยก (Glacial Cascade of the Fissure)",
+   "frag": "่นแห",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "โยนโล่เงา (Spectral Shield Throw)",
+   "frag": "d throw\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "โยนโล่เงาแห่งการแตกกระจาย (Spectral Shield Throw of Shattering)",
+   "frag": "รแตกก",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "โยนโล่เงาแห่งทาร์ทัส (Spectral Shield Trarthus)",
+   "frag": "ld tr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "โยนอาวุธเงา (Spectral Throw)",
+   "frag": "^โยนอาวุธเงา \\(spectral throw\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "โยนอาวุธเงาแห่งการปรากฏ (Spectral Throw of Materialising)",
+   "frag": "กฏ ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "โยนอาวุธเงาแห่งทาร์ทัส (Spectral Throw of Trarthus)",
+   "frag": "w of t",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "รอยแยกกาลเวลา (Temporal Rift)",
+   "frag": "ft\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "ระดมยิง (Barrage)",
+   "frag": "rrage\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "ระดมยิงแห่งยิงระลอก (Barrage of Volley Fire)",
+   "frag": "y fi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "ระเบิดคำสาป (Hexblast)",
+   "frag": "xblast\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "ระเบิดคำสาปแห่งความขัดแย้งกัน (Hexblast of Contradiction)",
+   "frag": "adic",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "ระเบิดคำสาปแห่งหายนะ (Hexblast of Havoc)",
+   "frag": "avoc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "ระเบิดจลนศาสตร์ (Kinetic Blast)",
+   "frag": "c blast\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "ระเบิดจลนศาสตร์แห่งการรวมระเบิด (Kinetic Blast of Clustering)",
+   "frag": "รวมร",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "ระเบิดเทวา (Divine Blast)",
+   "frag": "ทวา ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "ระเบิดเทวาแห่งการเปล่งแสง (Divine Blast of Radiance)",
+   "frag": "วาแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "ระเบิดน้ำแข็ง (Frost Bomb)",
+   "frag": "mb\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "ระเบิดน้ำแข็งแห่งการมาถึง (Frost Bomb of Forthcoming)",
+   "frag": "hco",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "ระเบิดน้ำแข็งแห่งความไม่เสถียร (Frost Bomb of Instability)",
+   "frag": "ยร \\(",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "ระเบิดเพลิง (Flameblast)",
+   "frag": "\\(flameblast\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "ระเบิดเพลิงแห่งการหดตัว (Flameblast of Contraction)",
+   "frag": "หดต",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "ระเบิดเพลิงแห่งความว่องไว (Flameblast of Celerity)",
+   "frag": "มว่",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "ระเบิดมรณะ (Detonate Dead)",
+   "frag": "^ระเบิดมรณะ \\(detonate dead\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "ระเบิดมรณะแห่งการเก็บซาก (Detonate Dead of Scavenging)",
+   "frag": "ก \\(de",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "ระเบิดมรณะแห่งปฏิกิริยาลูกโซ่ (Detonate Dead of Chain Reaction)",
+   "frag": "eact",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "ระเบิดมีด (Blade Blast)",
+   "frag": "de blast\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "ระเบิดมีดแห่งการจุดชนวนมีด (Blade Blast of Dagger Detonation)",
+   "frag": "dag",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "ระเบิดมีดแห่งการปลดปล่อย (Blade Blast of Unloading)",
+   "frag": "nlo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "ระเบิดวอลทาซิก (Voltaxic Burst)",
+   "frag": "c burst\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "ระเบิดสายฟ้าฉับพลัน (Storm Burst)",
+   "frag": "^ระเบิดสายฟ้าฉับพลัน \\(storm burst\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "ระเบิดสายฟ้าฉับพลันแห่งการขับไล่ (Storm Burst of Repulsion)",
+   "frag": "epu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "ระเบิดอเวจี (Infernal Blow)",
+   "frag": "l blow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "ระเบิดอเวจีแห่งการเผาทิ้ง (Infernal Blow of Immolation)",
+   "frag": "จีแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "ระห่ำ (Frenzy)",
+   "frag": "zy\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "ระห่ำแห่งการเร่งราวี (Frenzy of Onslaught)",
+   "frag": "่ำแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "ราคะรุนแรง (Violent Desire)",
+   "frag": "าคะ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "ร่ายรำขาวโพลน (Dance in the White)",
+   "frag": "พลน",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "รำมีดพุ่ง (Whirling Blades)",
+   "frag": "^รำม",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "ริษยา (Envy)",
+   "frag": "nvy",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "รีฟ (Reave)",
+   "frag": "^รีฟ ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "รีฟแห่งการหักเหแสง (Reave of Refraction)",
+   "frag": "efr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "เร่งฝีเท้า (Quickstep)",
+   "frag": "งฝี",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "เรียกความอมตะ (Immortal Call)",
+   "frag": "\\(immortal call\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "เรียกคืนตราเวท (Brand Recall)",
+   "frag": "d recall\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "เรียกเชิงตะกอน (Call the Pyre)",
+   "frag": "pyre\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "เรียกประชุม (Convocation)",
+   "frag": "ocation\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "เรียกสายฟ้า (Storm Call)",
+   "frag": "^เรียกสายฟ้า ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "เรียกสายฟ้าแห่งทาร์ทัส (Storm Call of Trarthus)",
+   "frag": "ส \\(st",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "โรคติดต่อ (Contagion)",
+   "frag": "^โรคติดต่อ ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "โรคติดต่อแห่งการทุเลา (Contagion of Subsiding)",
+   "frag": "bsi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "โรคติดต่อแห่งการส่งต่อ (Contagion of Transference)",
+   "frag": "sfe",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "ลงทัณฑ์ (Punishment)",
+   "frag": "^ลงทัณฑ์ \\(punishment\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewPunishment",
+   "name": "ลงทัณฑ์ใหม่ (NewPunishment)",
+   "frag": "ewp",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "ล่ามสายฟ้าสถิต (Static Tether)",
+   "frag": "tet",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "ลำแสงแผดเผา (Scorching Ray)",
+   "frag": "ay\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "ลำแสงแผดเผาแห่งการเผาทิ้ง (Scorching Ray of Immolation)",
+   "frag": "ay ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "ลูกแก้ววายุ (Orb of Storms)",
+   "frag": "orms\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "ลูกแก้ววายุแห่งลมกระหน่ำ (Orb of Storms of Squalls)",
+   "frag": "งลม",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "ลูกแก้วเหมันต์ (Winter Orb)",
+   "frag": "^ลูกแก้วเหมันต์ \\(winter orb\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "ลูกพลังจลนศาสตร์ (Kinetic Bolt)",
+   "frag": " bolt\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "ลูกพลังจลนศาสตร์แห่งการแบ่งส่วน (Kinetic Bolt of Fragmentation)",
+   "frag": "lt ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "ลูกพลังหินหลอม (Rolling Magma)",
+   "frag": "^ลูกพลังหินหลอม \\(rolling magma\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "ลูกไฟกระหน่ำยิง (Blazing Salvo)",
+   "frag": "vo\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "ลูกไฟกระหน่ำยิงแห่งไฟป่า (Blazing Salvo of WIldfire)",
+   "frag": "vo ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "ลูกศรหายนะ (Scourge Arrow)",
+   "frag": "ge arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "ลูกศรหายนะแห่งการคุกคาม (Scourge Arrow of Menace)",
+   "frag": "คาม",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "เลือดเนื้อและศิลา (Flesh and Stone)",
+   "frag": "tone\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "โล่บดขยี้ (Shield Crush)",
+   "frag": "rush\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "โล่บดขยี้แห่งหัวหน้าเผ่า (Shield Crush of the Chieftain)",
+   "frag": "eft",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "โล่พุ่งชน (Shield Charge)",
+   "frag": " charge\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "โล่วายุ (Tempest Shield)",
+   "frag": "est shield\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "โล่สาดแสง (Shield of Light)",
+   "frag": "ดแส",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "โลหิตชอนไช (Exsanguinate)",
+   "frag": "nate\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "โลหิตชอนไชแห่งการแพร่กระจาย (Exsanguinate of Transmission)",
+   "frag": "ชแห",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "โลหิตแน่นิ่ง (Petrified Blood)",
+   "frag": "ood\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "โลหิตและวาลุกา (Blood and Sand)",
+   "frag": "sand\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "วงวารี (Hydrosphere)",
+   "frag": "osphere\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "ว่องไว (Haste)",
+   "frag": "^ว่องไว \\(haste\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "วาร์ปสายฟ้า (Lightning Warp)",
+   "frag": "^วาร์ปสา",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "วาล์ กระจ่าง (Vaal Clarity)",
+   "frag": "l cla",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "วาล์ กระดองหลอมละลาย (Vaal Molten Shell)",
+   "frag": "ล์ กระด",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "วาล์ กระแสมีดวน (Vaal Blade Vortex)",
+   "frag": "์ กระแ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "วาล์ กับดักสายฟ้า (Vaal Lightning Trap)",
+   "frag": "ล์ กั",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "วาล์ เกราะน้ำแข็ง (Vaal Arctic Armour)",
+   "frag": " arct",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "วาล์ ควง (Vaal Sweep)",
+   "frag": "์ คว",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "วาล์ ค้อนเยือกแข็ง (Vaal Glacial Hammer)",
+   "frag": "l gl",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "วาล์ เคียวเก็บเกี่ยว (Vaal Reap)",
+   "frag": "์ เคี",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "วาล์ เฆี่ยนตี (Vaal Smite)",
+   "frag": "l sm",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "วาล์ เซ่นไหว้ด้วยเนื้อหนัง (Vaal Flesh Offering)",
+   "frag": "l fle",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "วาล์ ดีดนิ้วน้ำแข็ง (Vaal Cold Snap)",
+   "frag": "์ ดี",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "วาล์ ดูดพลัง (Vaal Power Siphon)",
+   "frag": "l po",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "วาล์ ทุบพื้น (Vaal Ground Slam)",
+   "frag": "l gro",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "วาล์ โทเทมฟื้นชีวิต (Vaal Rejuvenation Totem)",
+   "frag": " rej",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "วาล์ น้ำแข็งกระจาย (Vaal Ice Nova)",
+   "frag": "าล์ น",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "วาล์ บรรพชนผู้นำทัพ (Vaal Ancestral Warchief)",
+   "frag": "l anc",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "วาล์ บรีช (Vaal Breach)",
+   "frag": "ch\\)",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "วาล์ บอลไฟ (Vaal Fireball)",
+   "frag": "์ บอ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "วาล์ ประกายสายฟ้า (Vaal Spark)",
+   "frag": "l spa",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "วาล์ ปลุกเสกอาวุธ (Vaal Animate Weapon)",
+   "frag": " ani",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "วาล์ ปาด (Vaal Cleave)",
+   "frag": " cle",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "วาล์ แผ่นดินไหว (Vaal Earthquake)",
+   "frag": "l ea",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "วาล์ ฝนลูกธนู (Vaal Rain of Arrows)",
+   "frag": "l ra",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "วาล์ พายุไฟ (Firestorm)",
+   "frag": "วาล.*\\(fi",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestormAltX",
+   "name": "วาล์ พายุไฟ (Vaal Firestorm)",
+   "frag": " firest",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "วาล์ พายุหมุน (Vaal Cyclone)",
+   "frag": " cy",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "วาล์ เพลงดาบเกรียวกราว (Vaal Blade Flurry)",
+   "frag": "ล์ เพล",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "วาล์ แพร่โรคร้าย (Vaal Blight)",
+   "frag": "์ แพ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "วาล์ ฟาดพริบตา (Vaal Flicker Strike)",
+   "frag": " flic",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "วาล์ ฟาดสองที (Vaal Double Strike)",
+   "frag": " dou",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "วาล์ ฟาดสายฟ้า (Vaal Lightning Strike)",
+   "frag": "์ ฟาดสา",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "วาล์ ฟาดหนักหน่วง (Vaal Heavy Strike)",
+   "frag": "l hea",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "วาล์ ฟาดหลอมละลาย (Vaal Molten Strike)",
+   "frag": "^วาล์ ฟาดหล",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "วาล์ ไฟธรรมะ (Vaal Righteous Fire)",
+   "frag": "l rig",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "วาล์ ภูเขาไฟผ่าแยก (Vaal Volcanic Fissure)",
+   "frag": " volcanic fissure\\)$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "วาล์ มลทินน้ำแข็ง (Vaal Impurity of Ice)",
+   "frag": "ทินน",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "วาล์ มลทินไฟ (Vaal Impurity of Fire)",
+   "frag": "ทินไ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "วาล์ มลทินสายฟ้า (Vaal Impurity of Lightning)",
+   "frag": "ทินส",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "วาล์ มีดบินอสรพิษ (Vaal Venom Gyre)",
+   "frag": "l ve",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "วาล์ โยนอาวุธเงา (Vaal Spectral Throw)",
+   "frag": "l spe",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "วาล์ ระเบิดเพลิง (Vaal Flameblast)",
+   "frag": "l fla",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "วาล์ ระเบิดมรณะ (Vaal Detonate Dead)",
+   "frag": "l det",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "วาล์ รีฟ (Vaal Reave)",
+   "frag": "์ รี",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "วาล์ เรียกความอมตะ (Vaal Immortal Call)",
+   "frag": "l imm",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "วาล์ เรียกสายฟ้า (Vaal Storm Call)",
+   "frag": "l sto",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "วาล์ ว่องไว (Vaal Haste)",
+   "frag": " has",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "วาล์ วาร์ปสายฟ้า (Vaal Lightning Warp)",
+   "frag": "ล์ วา",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "วาล์ วินัย (Vaal Discipline)",
+   "frag": "l di",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "วาล์ ศรกัดกร่อน (Vaal Caustic Arrow)",
+   "frag": " cau",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "วาล์ ศรน้ำแข็ง (Vaal Ice Shot)",
+   "frag": "์ ศรน",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "วาล์ ศรไฟ (Vaal Burning Arrow)",
+   "frag": "al bu",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "วาล์ ศรแยก (Vaal Split Arrow)",
+   "frag": "l spl",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "วาล์ ศรสายฟ้า (Vaal Lightning Arrow)",
+   "frag": "์ ศรส",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "วาล์ สง่างาม (Vaal Grace)",
+   "frag": "์ สง",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "วาล์ สายฟ้าชิ่ง (Vaal Arc)",
+   "frag": " arc\\)",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "วาล์ แสดงอำนาจ (Vaal Domination)",
+   "frag": "์ แส",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "วาล์ อภัยบาป (Vaal Absolution)",
+   "frag": "l ab",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "วาล์ อัญเชิญโครงกระดูก (Vaal Summon Skeletons)",
+   "frag": "l sum",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "วิ่งทะลุมิติ (Phase Run)",
+   "frag": "un\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "วิชาผิดผี (Desecrate)",
+   "frag": "crate\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "วินัย (Discipline)",
+   "frag": "^วินัย \\(discipline\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "ไวไฟ (Flammability)",
+   "frag": "^ไวไฟ \\(flammability\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "ศพไล่ระเบิด (Volatile Dead)",
+   "frag": "le dead\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "ศพไล่ระเบิดแห่งการจองจำ (Volatile Dead of Confinement)",
+   "frag": "รจอ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "ศพไล่ระเบิดแห่งการพลุ่งพล่าน (Volatile Dead of Seething)",
+   "frag": "eet",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "ศรกระแสไฟ (Galvanic Arrow)",
+   "frag": "nic arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "ศรกระแสไฟแห่งกระแสฉับพลัน (Galvanic Arrow of Surging)",
+   "frag": "ัน \\(g",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "ศรกระแสไฟแห่งพลังงาน (Galvanic Arrow of Energy)",
+   "frag": "gy\\)$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "ศรกัดกร่อน (Caustic Arrow)",
+   "frag": "\\(caustic arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "ศรกัดกร่อนแห่งพิษ (Caustic Arrow of Poison)",
+   "frag": "งพิษ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "ศรเคลื่อนย้ายพริบตา (Blink Arrow)",
+   "frag": "^ศรเคลื่อนย้ายพริบตา \\(blink arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "ศรเคลื่อนย้ายพริบตาแห่งร่างปลอมถล่มยิง (Blink Arrow of Bombarding Clones)",
+   "frag": "ง \\(bli",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "ศรเคลื่อนย้ายพริบตาแห่งร่างปลอมสุ่มธาตุ (Blink Arrow of Prismatic Clones)",
+   "frag": "ุ \\(b",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "ศรเงาสะท้อน (Mirror Arrow)",
+   "frag": "^ศรเงาสะท้อน \\(mirror arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "ศรเงาสะท้อนแห่งร่างปลอมถล่มยิง (Mirror Arrow of Bombarding Clones)",
+   "frag": "ง \\(m",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "ศรเงาสะท้อนแห่งร่างปลอมสุ่มธาตุ (Mirror Arrow of Prismatic Clones)",
+   "frag": "ุ \\(m",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "ศรเชื้อไฟ (Flammable Shot)",
+   "frag": "อไฟ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "ศรน้ำแข็ง (Ice Shot)",
+   "frag": "^ศรน้ำแข็ง \\(ice shot\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "ศรน้ำแข็งแห่งการเจาะทะลุ (Ice Shot of Penetration)",
+   "frag": "f pen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "ศรนำอัคคี (Conflagration)",
+   "frag": "agr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "ศรบ่วง (Ensnaring Arrow)",
+   "frag": "ring arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "ศรไฟ (Burning Arrow)",
+   "frag": "\\(burning arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "ศรไฟแห่งพละกำลัง (Burning Arrow of Vigour)",
+   "frag": "f vi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "ศรแยก (Split Arrow)",
+   "frag": "\\(split arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "ศรแยกแห่งการแยก (Split Arrow of Splitting)",
+   "frag": "รแยกแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "ศรระเบิด (Explosive Arrow)",
+   "frag": "ve arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "ศรสลาตัน (Tornado Shot)",
+   "frag": "^ศรสลาตัน \\(tornado shot\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "ศรสลาตันแห่งฟ้ารั่ว (Tornado Shot of Cloudburst)",
+   "frag": "lou",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "ศรสายฟ้า (Lightning Arrow)",
+   "frag": "\\(lightning arrow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "ศรสายฟ้าแห่งการช็อตไฟฟ้า (Lightning Arrow of Electrocution)",
+   "frag": "ตไฟ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "สงวนความแน่นิ่ง (Preserving Stillness)",
+   "frag": "lln",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "สง่างาม (Grace)",
+   "frag": "^สง่างาม \\(grace\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "สนามกระแสไฟ (Galvanic Field)",
+   "frag": "field\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "สนามกระแสไฟแห่งความแรงกล้า (Galvanic Field of Intensity)",
+   "frag": "f int",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "สลับร่าง (Bodyswap)",
+   "frag": "wap\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "สลับร่างแห่งการสังเวย (Bodyswap of Sacrifice)",
+   "frag": "wap ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "สลายกระดูก (Boneshatter)",
+   "frag": "^สลายกระดูก \\(boneshatter\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "สลายกระดูกแห่งความโหดเหี้ยม (Boneshatter of Carnage)",
+   "frag": "nag",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "สลายกระดูกแห่งช้ำในซับซ้อน (Boneshatter of Complex Trauma)",
+   "frag": "x t",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "สั่งการ: มาหาข้า!",
+   "frag": "ร: ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "สายฟ้ากระจาย (Shock Nova)",
+   "frag": "^สายฟ้ากระจาย ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "สายฟ้ากระจายแห่งขบวน (Shock Nova of Procession)",
+   "frag": "oce",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "สายฟ้ากระจายใหม่ (New Shock Nova)",
+   "frag": "ew s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "สายฟ้าชิ่ง (Arc)",
+   "frag": "\\(arc\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "สายฟ้าชิ่งแห่งกระแสฉับพลัน (Arc of Surging)",
+   "frag": "c of s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "สายฟ้าชิ่งแห่งการกวัดแกว่ง (Arc of Oscillating)",
+   "frag": " os",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "สายฟ้าธรรมะ (Righteous Lightning)",
+   "frag": "าธร",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "สายฟ้าพิสุทธิ์ (Purity of Lightning)",
+   "frag": "^สายฟ้าพิสุทธิ์ \\(purity of lightning\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "สายฟ้าแลบ (Lightning Tendrils)",
+   "frag": "ils\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "สายฟ้าแลบแห่งการยกระดับ (Lightning Tendrils of Escalation)",
+   "frag": "รยก",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "สายฟ้าแลบแห่งความพิกล (Lightning Tendrils of Eccentricity)",
+   "frag": "ecc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "สายลมสีเทาหวีดหวิว (The Grey Wind Howls)",
+   "frag": "how",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "สายสัมพันธ์เร่าร้อน (Searing Bond)",
+   "frag": "^สายสัมพันธ์เร่าร้อน ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "สายสัมพันธ์เร่าร้อนแห่งการจุดระเบิด (Searing Bond of Detonation)",
+   "frag": "bond ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "สารโชติช่วงของเขาผู้นั้น (HIs Burning Message)",
+   "frag": "ขาผ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "สาสน์ทรมาน (Herald of Agony)",
+   "frag": "^สาสน์ทรมาน \\(herald of agony\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "สาสน์ธุลี (Herald of Ash)",
+   "frag": "^สาสน์ธุลี \\(herald of ash\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "สาสน์น้ำแข็ง (Herald of Ice)",
+   "frag": "^สาสน์น้ำแข็ง \\(herald of ice\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "สาสน์พิสุทธิ์ (Herald of Purity)",
+   "frag": "^สาสน์พิสุทธิ์ \\(herald of purity\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "สาสน์สายฟ้า (Herald of Thunder)",
+   "frag": "^สาสน์สายฟ้า \\(herald of thunder\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "สิ้นหวัง (Despair)",
+   "frag": "^สิ้นหวัง \\(despair\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "เส้นทางศักดิ์สิทธิ์ (Consecrated Path)",
+   "frag": "path\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "เส้นทางศักดิ์สิทธิ์แห่งความทรหด (Consecrated Path of Endurance)",
+   "frag": "th o",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "แสงห่มกาย (Wreathed in Light)",
+   "frag": "wre",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "แสดงอำนาจ (Dominating Blow)",
+   "frag": "g blow\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "แสดงอำนาจแห่งการบันดาลใจ (Dominating Blow of Inspiring)",
+   "frag": "าจแห",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "หมดเรี่ยวแรง (Enfeeble)",
+   "frag": "^หมดเรี่ยวแรง \\(enfeeble\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "หลุมต่างมิติ (Void Sphere)",
+   "frag": " sphere\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "หลุมต่างมิติแห่งการฉีกทึ้ง (Void Sphere of Rending)",
+   "frag": "กทึ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "หวดโล่เยือกแข็ง (Glacial Shield Swipe)",
+   "frag": "วดโ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "หอกน้ำแข็ง (Ice Spear)",
+   "frag": "^หอกน้ำแข็ง \\(ice spear\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "หอกน้ำแข็งแห่งการแยก (Ice Spear of Splitting)",
+   "frag": "ear o",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "หอกสายฟ้า (Crackling Lance)",
+   "frag": "lance\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "หอกสายฟ้าแห่งการแตกแขนง (Crackling Lance of Branching)",
+   "frag": "f br",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "หอกสายฟ้าแห่งการแหลกสลาย (Crackling Lance of Disintegration)",
+   "frag": "ย \\(cr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "หอกเหล็กกล้าแห่งการสาดสะเก็ด (Lancing Steel of Spraying)",
+   "frag": "ayi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "หัตถ์พระเจ้า (Touch Of God)",
+   "frag": "ถ์พ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "หิงสา (Malevolence)",
+   "frag": "^หิงสา \\(malevolence\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "หินเสริม Added Chaos Damage",
+   "frag": "ม added ch",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "หินเสริม Added Cold Damage",
+   "frag": "ม added co",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "หินเสริม Added Fire Damage",
+   "frag": "ม added f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "หินเสริม Added Lightning Damage",
+   "frag": "ม added l",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "หินเสริม Additional Accuracy",
+   "frag": "ccu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "หินเสริม Advanced Traps",
+   "frag": "ced t",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "หินเสริม Ancestral Call",
+   "frag": "ม anc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "หินเสริม Annihilation",
+   "frag": "ihi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "หินเสริม Arcane Surge",
+   "frag": "ane s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "หินเสริม Archmage",
+   "frag": "hmage$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "หินเสริม Arrogance",
+   "frag": "oga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "หินเสริม Arrow Nova",
+   "frag": "ม arrow",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "หินเสริม Ballista Totem",
+   "frag": "a to",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "หินเสริม Barrage",
+   "frag": " barr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "หินเสริม Behead",
+   "frag": "ehe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "หินเสริม Blasphemy",
+   "frag": "ม blasp",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "หินเสริม Blastchain Mine",
+   "frag": "stc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "หินเสริม Blessed Call",
+   "frag": "ม ble",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "หินเสริม Blind",
+   "frag": " blin",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "หินเสริม Block Chance Reduction",
+   "frag": "k c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "หินเสริม Bloodlust",
+   "frag": "dlu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "หินเสริม Bloodsoaked Banner",
+   "frag": "ner$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "หินเสริม Bloodthirst",
+   "frag": "dth",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "หินเสริม Bonechill",
+   "frag": "echi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "หินเสริม Bonespire",
+   "frag": "pire$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "หินเสริม Brutality",
+   "frag": "ม br",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "หินเสริม Burning Damage",
+   "frag": "ม bu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "หินเสริม Cast On Critical Strike",
+   "frag": "ม cast on c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "หินเสริม Cast on Death",
+   "frag": "t on d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "หินเสริม Cast on Melee Kill",
+   "frag": "ee k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "หินเสริม Cast on Ward Break",
+   "frag": "d br",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "หินเสริม Cast when Damage Taken",
+   "frag": "ken",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "หินเสริม Cast when Stunned",
+   "frag": "nned",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "หินเสริม Cast while Channelling",
+   "frag": "ม cast whi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "หินเสริม Chain",
+   "frag": "ม chai",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "หินเสริม Chance to Bleed",
+   "frag": "blee",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "หินเสริม Chance to Flee",
+   "frag": "flee",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "หินเสริม Chance to Poison",
+   "frag": "to p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "หินเสริม Charged Mines",
+   "frag": "ed mi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "หินเสริม Charged Traps",
+   "frag": "ged t",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "หินเสริม Close Combat",
+   "frag": "ม clo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "หินเสริม Cluster Traps",
+   "frag": "ม clu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "หินเสริม Cold Penetration",
+   "frag": "ม cold p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "หินเสริม Cold to Fire",
+   "frag": "d to f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "หินเสริม Combustion",
+   "frag": "stio",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "หินเสริม Communion",
+   "frag": "unio",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "หินเสริม Companionship",
+   "frag": "nsh",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "หินเสริม Concentrated Effect",
+   "frag": "ncen",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "หินเสริม Congregation",
+   "frag": "ngr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "หินเสริม Constriction",
+   "frag": "nstr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "หินเสริม Controlled Blaze",
+   "frag": "aze$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "หินเสริม Controlled Destruction",
+   "frag": "ม controlled d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "หินเสริม Cooldown Recovery",
+   "frag": "very$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "หินเสริม Corrupting Cry",
+   "frag": "cry$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "หินเสริม Coursing Current",
+   "frag": "curr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "หินเสริม Critical Strike Affliction",
+   "frag": "ke a",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "หินเสริม Cruelty",
+   "frag": "ม cru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "หินเสริม Crystalfall",
+   "frag": "fall$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "หินเสริม Cull the Weak",
+   "frag": "cull ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "หินเสริม Culling Strike",
+   "frag": "culli",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "หินเสริม Cursed Ground",
+   "frag": "d gr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "หินเสริม Damage on Full Life",
+   "frag": " ful",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "หินเสริม Deadly Ailments",
+   "frag": "ม dea",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "หินเสริม Decay",
+   "frag": "ม dec",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "หินเสริม Destitution",
+   "frag": "tut",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "หินเสริม Devour",
+   "frag": "ม dev",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "หินเสริม Diminishment",
+   "frag": "dim",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "หินเสริม Disempower",
+   "frag": "isem",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "หินเสริม Divine Blessing",
+   "frag": "e ble",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "หินเสริม Divine Sentinel",
+   "frag": "inel$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "หินเสริม Earthbreaker",
+   "frag": "ม ea",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "หินเสริม Eclipse",
+   "frag": "ecl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "หินเสริม Edify",
+   "frag": " ed",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "หินเสริม Efficacy",
+   "frag": "cac",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "หินเสริม Eldritch Blasphemy",
+   "frag": "h bl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "หินเสริม Elemental Army",
+   "frag": "rmy",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "หินเสริม Elemental Damage with Attacks",
+   "frag": "ม elemental d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "หินเสริม Elemental Focus",
+   "frag": "ม elemental f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "หินเสริม Elemental Penetration",
+   "frag": "l pe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "หินเสริม Elemental Proliferation",
+   "frag": "l prol",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "หินเสริม Empower",
+   "frag": "ม em",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "หินเสริม Encumbrance",
+   "frag": "cum",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "หินเสริม Endurance Charge on Melee Stun",
+   "frag": "e stu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "หินเสริม Energy Leech",
+   "frag": "gy l",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "หินเสริม Enhance",
+   "frag": "ม enh",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "หินเสริม Enlighten",
+   "frag": "ม enl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "หินเสริม Eternal Blessing",
+   "frag": "ม et",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "หินเสริม Excommunicate",
+   "frag": "exc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "หินเสริม Exemplar",
+   "frag": "xem",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "หินเสริม Expert Retaliation",
+   "frag": "rt r",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "หินเสริม Faster Attacks",
+   "frag": "ster a",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "หินเสริม Faster Casting",
+   "frag": "r ca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "หินเสริม Faster Projectiles",
+   "frag": "ster p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "หินเสริม Feeding Frenzy",
+   "frag": "nzy$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "หินเสริม Fire Penetration",
+   "frag": "ม fir",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "หินเสริม Fissure",
+   "frag": "ssure$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "หินเสริม Fist of War",
+   "frag": "war$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "หินเสริม Flamewood",
+   "frag": "ม fl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "หินเสริม Focused Ballista",
+   "frag": "sta$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "หินเสริม Focused Channelling",
+   "frag": "cused c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "หินเสริม Fork",
+   "frag": "ม fork",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "หินเสริม Fortify",
+   "frag": "tify$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "หินเสริม Foulgrasp",
+   "frag": "asp$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "หินเสริม Fresh Meat",
+   "frag": "fres",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "หินเสริม Frigid Bond",
+   "frag": "fri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "หินเสริม Frostmage",
+   "frag": "stm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "หินเสริม Generosity",
+   "frag": "ม ge",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "หินเสริม Gluttony",
+   "frag": "ม gl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "หินเสริม Greater Ancestral Call",
+   "frag": "r an",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "หินเสริม Greater Chain",
+   "frag": "ater c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "หินเสริม Greater Devour",
+   "frag": "r dev",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "หินเสริม Greater Fork",
+   "frag": "r fo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "หินเสริม Greater Kinetic Instability",
+   "frag": "ม greater k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "หินเสริม Greater Multiple Projectiles",
+   "frag": "ม greater multip",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "หินเสริม Greater Multistrike",
+   "frag": "r multis",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "หินเสริม Greater Spell Cascade",
+   "frag": "gre.*ade",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "หินเสริม Greater Spell Echo",
+   "frag": "gre.*cho",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "หินเสริม Greater Unleash",
+   "frag": "er u",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "หินเสริม Greater Volley",
+   "frag": "r v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "หินเสริม Guardian's Blessing",
+   "frag": "ม gu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "หินเสริม Hallow",
+   "frag": " hal",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "หินเสริม Harrowing Throng",
+   "frag": "harr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "หินเสริม Hexbloom",
+   "frag": "loom",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "หินเสริม Hexpass",
+   "frag": "ass$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "หินเสริม Hextoad",
+   "frag": "toad$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "หินเสริม Hextouch",
+   "frag": "ม hextou",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "หินเสริม High-Impact Mine",
+   "frag": "-im",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "หินเสริม Hiveborn",
+   "frag": "orn$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "หินเสริม Hypothermia",
+   "frag": "mia",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "หินเสริม Ice Bite",
+   "frag": "e bi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "หินเสริม Ignite Proliferation",
+   "frag": "te p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "หินเสริม Immolate",
+   "frag": "late$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "หินเสริม Impale",
+   "frag": "ale$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "หินเสริม Impending Doom",
+   "frag": "doom$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "หินเสริม Impotence",
+   "frag": "impo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "หินเสริม Increased Area of Effect",
+   "frag": "ม increased a",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "หินเสริม Increased Critical Damage",
+   "frag": "tical d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "หินเสริม Increased Critical Strikes",
+   "frag": "kes",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedDurationRoyale",
+   "name": "หินเสริม Increased Duration",
+   "frag": "ม increased d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "หินเสริม Infernal Legion",
+   "frag": "l le",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "หินเสริม Infused Channelling",
+   "frag": "ม infu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "หินเสริม Innervate",
+   "frag": " inn",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "หินเสริม Inspiration",
+   "frag": "ม ins",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "หินเสริม Intensify",
+   "frag": "sif",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "หินเสริม Invention",
+   "frag": "ntio",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "หินเสริม Invert the Rules",
+   "frag": "ules$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "หินเสริม Iron Grip",
+   "frag": " iron g",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "หินเสริม Iron Will",
+   "frag": " iron w",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "หินเสริม Item Quantity",
+   "frag": "m q",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "หินเสริม Item Rarity",
+   "frag": "em r",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "หินเสริม Kinetic Instability",
+   "frag": "ม ki",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "หินเสริม Knockback",
+   "frag": "ckb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "หินเสริม Less Duration",
+   "frag": "s du",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "หินเสริม Lesser Reduced Mana Cost",
+   "frag": "na c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "หินเสริม Lethal Dose",
+   "frag": "dos",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "หินเสริม Lethargy",
+   "frag": "argy",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "หินเสริม Life Gain on Hit",
+   "frag": "e ga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "หินเสริม Life Leech",
+   "frag": "e leech$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "หินเสริม Lifetap",
+   "frag": "tap",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "หินเสริม Lightning Penetration",
+   "frag": "ม lig",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "หินเสริม Living Lightning",
+   "frag": "ม liv",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "หินเสริม Locus Mine",
+   "frag": "locu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "หินเสริม Machinations",
+   "frag": "achi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "หินเสริม Magnetism",
+   "frag": "gne",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "หินเสริม Maim",
+   "frag": "aim",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "หินเสริม Mana Leech",
+   "frag": "a le",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "หินเสริม Manaforged Arrows",
+   "frag": "ม manaf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "หินเสริม Mark On Hit",
+   "frag": "k on",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "หินเสริม Meat Shield",
+   "frag": "at s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "หินเสริม Mediocrity",
+   "frag": "dio",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "หินเสริม Melee Physical Damage",
+   "frag": "ม melee p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "หินเสริม Melee Splash",
+   "frag": "ม melee s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "หินเสริม Minefield",
+   "frag": "nef",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "หินเสริม Minion Damage",
+   "frag": "ม minion d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "หินเสริม Minion Life",
+   "frag": "ion l",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "หินเสริม Minion Speed",
+   "frag": "ion s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "หินเสริม Mirage Archer",
+   "frag": "her$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "หินเสริม Momentum",
+   "frag": "ม mom",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "หินเสริม More Duration",
+   "frag": "e du",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "หินเสริม Multiple Projectiles",
+   "frag": "ม multiple p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "หินเสริม Multiple Totems",
+   "frag": "le tot",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "หินเสริม Multiple Traps",
+   "frag": "le tr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "หินเสริม Multistrike",
+   "frag": "ม multis",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "หินเสริม Nightblade",
+   "frag": "ม ni",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "หินเสริม Nullification",
+   "frag": " nul",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "หินเสริม Overcharge",
+   "frag": " overc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "หินเสริม Overexertion",
+   "frag": "rex",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "หินเสริม Overheat",
+   "frag": "erh",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "หินเสริม Overloaded Intensity",
+   "frag": "aded",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "หินเสริม Pacifism",
+   "frag": "cif",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "หินเสริม Penance",
+   "frag": "ม pe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "หินเสริม Physical to Lightning",
+   "frag": "o l",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "หินเสริม Pierce",
+   "frag": "erce$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "หินเสริม Pinpoint",
+   "frag": "inp",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "หินเสริม Point Blank",
+   "frag": "ม poi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "หินเสริม Poverty",
+   "frag": "pov",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "หินเสริม Power Charge On Critical",
+   "frag": "cal$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "หินเสริม Predator",
+   "frag": "dator$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "หินเสริม Prismatic Burst",
+   "frag": "ม pri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "หินเสริม Pulverise",
+   "frag": "ulv",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "หินเสริม Pyre",
+   "frag": "yre$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "หินเสริม Rage",
+   "frag": "ม ra",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "หินเสริม Returning Projectiles",
+   "frag": "ม re",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "หินเสริม Rupture",
+   "frag": " rup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "หินเสริม Ruthless",
+   "frag": "less$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "หินเสริม Sacred Wisps",
+   "frag": "sps$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "หินเสริม Sacrifice",
+   "frag": "ม sacri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "หินเสริม Sadism",
+   "frag": "dism",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "หินเสริม Scornful Herald",
+   "frag": "rnf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "หินเสริม Second Wind",
+   "frag": "nd w",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "หินเสริม Shockwave",
+   "frag": "ม sh",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "หินเสริม Slower Projectiles",
+   "frag": "ม sl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "หินเสริม Spell Cascade",
+   "frag": "ม spell c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "หินเสริม Spell Echo",
+   "frag": "ม spell e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "หินเสริม Spell Totem",
+   "frag": "l totem$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "หินเสริม Spellblade",
+   "frag": "lbl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "หินเสริม Split Projectiles",
+   "frag": "it p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "หินเสริม Stun",
+   "frag": "ม stu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "หินเสริม Summon Phantasm",
+   "frag": "asm$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "หินเสริม Swift Affliction",
+   "frag": "ม swift af",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "หินเสริม Swift Assembly",
+   "frag": "bly",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "หินเสริม Swiftbrand",
+   "frag": "ftb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "หินเสริม Taxation",
+   "frag": "axa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "หินเสริม Transfusion",
+   "frag": "sfu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "หินเสริม Trap",
+   "frag": " trap$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "หินเสริม Trap and Mine Damage",
+   "frag": "ap a",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "หินเสริม Trauma",
+   "frag": "uma$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "หินเสริม Trinity",
+   "frag": "ม tri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "หินเสริม Unbound Ailments",
+   "frag": "ม unb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "หินเสริม Unholy Trinity",
+   "frag": "y tr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "หินเสริม Unleash",
+   "frag": "ม unl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "หินเสริม Urgent Orders",
+   "frag": " ur",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "หินเสริม Vaal Sacrifice",
+   "frag": "al sa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "หินเสริม Vaal Temptation",
+   "frag": "pta",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "หินเสริม Vicious Projectiles",
+   "frag": "ม vic",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "หินเสริม Vile Toxins",
+   "frag": "xin",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "หินเสริม Void Manipulation",
+   "frag": "ม void m",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "หินเสริม Void Shockwave",
+   "frag": "ม void s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "หินเสริม Voidstorm",
+   "frag": "dstorm$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "หินเสริม Volatility",
+   "frag": "ม vola",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "หินเสริม Volley",
+   "frag": "ม voll",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "หินเสริม Ward",
+   "frag": "ม wa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "หินเสริม Windburst",
+   "frag": "ม win",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "หินเสริม Withering Touch",
+   "frag": "g tou",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "หินเสริมจุติ Added Chaos Damage",
+   "frag": "ุติ.*aos",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "หินเสริมจุติ Added Cold Damage",
+   "frag": "ิ added co",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "หินเสริมจุติ Added Fire Damage",
+   "frag": "ิ added f",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "หินเสริมจุติ Added Lightning Damage",
+   "frag": "ิ added l",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "หินเสริมจุติ Ancestral Call",
+   "frag": "ิ an",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "หินเสริมจุติ Arrow Nova",
+   "frag": "ิ ar",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "หินเสริมจุติ Blasphemy",
+   "frag": "ิ bl",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "หินเสริมจุติ Brutality",
+   "frag": "ิ br",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "หินเสริมจุติ Burning Damage",
+   "frag": "ิ bu",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "หินเสริมจุติ Cast On Critical Strike",
+   "frag": "ิ cast o",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "หินเสริมจุติ Cast While Channelling",
+   "frag": "ิ cast w",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "หินเสริมจุติ Chain",
+   "frag": "ิ ch",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "หินเสริมจุติ Cold Penetration",
+   "frag": "ิ col",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "หินเสริมจุติ Controlled Destruction",
+   "frag": "ิ con",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "หินเสริมจุติ Deadly Ailments",
+   "frag": "ิ d",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "หินเสริมจุติ Elemental Damage with Attacks",
+   "frag": "ุติ.*att",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "หินเสริมจุติ Elemental Focus",
+   "frag": "ุติ.*cus",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "หินเสริมจุติ Empower",
+   "frag": "ิ em",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "หินเสริมจุติ Enhance",
+   "frag": "ิ enh",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "หินเสริมจุติ Enlighten",
+   "frag": "ิ enl",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "หินเสริมจุติ Fire Penetration",
+   "frag": "ิ fi",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "หินเสริมจุติ Fork",
+   "frag": "ิ fo",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "หินเสริมจุติ Generosity",
+   "frag": "ิ ge",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "หินเสริมจุติ Greater Multiple Projectiles",
+   "frag": "ิ gr",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "หินเสริมจุติ Hextouch",
+   "frag": "ิ h",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "หินเสริมจุติ Increased Area of Effect",
+   "frag": "ิ i",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "หินเสริมจุติ Lightning Penetration",
+   "frag": "ิ l",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "หินเสริมจุติ Melee Physical Damage",
+   "frag": "ุติ.*phy",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "หินเสริมจุติ Melee Splash",
+   "frag": "ุติ.*spl",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "หินเสริมจุติ Minion Damage",
+   "frag": "ิ mi",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "หินเสริมจุติ Multistrike",
+   "frag": "ิ mu",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "หินเสริมจุติ Spell Cascade",
+   "frag": "ุติ.*ade",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "หินเสริมจุติ Spell Echo",
+   "frag": "ุติ.*cho",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "หินเสริมจุติ Swift Affliction",
+   "frag": "ิ sw",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "หินเสริมจุติ Unbound Ailments",
+   "frag": "ิ unb",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "หินเสริมจุติ Unleash",
+   "frag": "ิ unl",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "หินเสริมจุติ Vicious Projectiles",
+   "frag": "ิ vi",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "หินเสริมจุติ Void Manipulation",
+   "frag": "ิ vo",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "หิมะถาโถม (The Great Avalanche)",
+   "frag": "ถม ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "เหล็กกล้าแตกกระจาย (Shattering Steel)",
+   "frag": "ring steel\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "เหล็กกล้าแตกกระจายแห่งยุทธภัณฑ์ (Shattering Steel of Ammunition)",
+   "frag": "unit",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "เหล็กกล้าแยกตัว (Splitting Steel)",
+   "frag": "ting steel\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "เหล็กกล้าแยกตัวแห่งยุทโธปกรณ์ (Splitting Steel of Ammuniation)",
+   "frag": "nia",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "เหี่ยวเฉา (Wither)",
+   "frag": "ither\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "อภัยบาป (Absolution)",
+   "frag": "^อภัยบาป ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "อภัยบาปแห่งการบันดาลใจ (Absolution of Inspiring)",
+   "frag": "บาปแ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "อ้อมอกอ่อนโยน (Tender Embrace)",
+   "frag": "กอ่",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "ออร่าตาบอด (Blinding Aura)",
+   "frag": "^ออร่าต",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "ออร่ามรณะ (Death Aura)",
+   "frag": "^ออร่ามร",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "อักขระสายฟ้า (Stormbind)",
+   "frag": "ind\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "อักขระสายฟ้าแห่งการเทเลพอร์ต (Stormbind of Teleportation)",
+   "frag": "f te",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "อัญเชิญโกเลมเคออส (Summon Chaos Golem)",
+   "frag": "อส \\(",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "อัญเชิญโกเลมเคออสแห่งโขยง (Summon Chaos Golem of Hordes)",
+   "frag": "สแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "อัญเชิญโกเลมเคออสแห่งความโกลาหล (Summon Chaos Golem of the Maelström)",
+   "frag": "röm",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "อัญเชิญโกเลมซากศพ (Summon Carrion Golem)",
+   "frag": "พ \\(s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "อัญเชิญโกเลมซากศพแห่งการเก็บซาก (Summon Carrion Golem of Scavenging)",
+   "frag": "พแห่งก",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "อัญเชิญโกเลมซากศพแห่งโขยง (Summon Carrion Golem of Hordes)",
+   "frag": "พแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "อัญเชิญโกเลมน้ำแข็ง (Summon Ice Golem)",
+   "frag": "็ง \\(s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "อัญเชิญโกเลมน้ำแข็งแห่งการแตกสลาย (Summon Ice Golem of Shattering)",
+   "frag": "ย \\(su",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "อัญเชิญโกเลมน้ำแข็งแห่งโขยง (Summon Ice Golem of Hordes)",
+   "frag": "งแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "อัญเชิญโกเลมไฟ (Summon Flame Golem)",
+   "frag": "ฟ \\(s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "อัญเชิญโกเลมไฟแห่งโขยง (Summon Flame Golem of Hordes)",
+   "frag": "ฟแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "อัญเชิญโกเลมไฟแห่งดาวตก (Summon Flame Golem of the Meteor)",
+   "frag": "e met",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "อัญเชิญโกเลมศิลา (Summon Stone Golem)",
+   "frag": "ิลา \\(s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "อัญเชิญโกเลมศิลาแห่งการคุ้มกัน (Summon Stone Golem of Safeguarding)",
+   "frag": "egu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "อัญเชิญโกเลมศิลาแห่งโขยง (Summon Stone Golem of Hordes)",
+   "frag": "ลาแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "อัญเชิญโกเลมสายฟ้า (Summon Lightning Golem)",
+   "frag": "้า \\(su",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "อัญเชิญโกเลมสายฟ้าแห่งโขยง (Summon Lightning Golem of Hordes)",
+   "frag": "้าแห่งโ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "อัญเชิญโครงกระดูก (Summon Skeletons)",
+   "frag": "^อัญเชิญโครงกระดูก \\(summon skeletons\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "อัญเชิญโครงกระดูกแห่งนักธนู (Summon Skeletons of Archers)",
+   "frag": "hers",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "อัญเชิญโครงกระดูกแห่งนักเวท (Summon Skeletons of Mages)",
+   "frag": "ges",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "อัญเชิญยมทูต (Summon Reaper)",
+   "frag": "per\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "อัญเชิญยมทูตแห่งการคว้านไส้ (Summon Reaper of Eviscerating)",
+   "frag": "f ev",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "อัญเชิญยมทูตแห่งวิญญาณคืนถิ่น (Summon Reaper of Revenants)",
+   "frag": "ณคื",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "อัญเชิญวัตถุศักดิ์สิทธิ์ (Summon Holy Relic)",
+   "frag": "lic\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "อัญเชิญวัตถุศักดิ์สิทธิ์แห่งการลงทัณฑ์ (Summon Holy Relic of Conviction)",
+   "frag": "lic ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "อัญเชิญวิญญาณเกรี้ยวกราด (Summon Raging Spirit)",
+   "frag": "rit\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "อัญเชิญวิญญาณเกรี้ยวกราดแห่งความมหึมา (Summon Raging Spirit of Enormity)",
+   "frag": "nor",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "อัญเชิญหุ่นยนต์จิ๋ว (Summon Skitterbots)",
+   "frag": "ots\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "อาวุธเงาหมุน (Spectral Spinning Weapon)",
+   "frag": "งาห",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "โอหัง (Pride)",
+   "frag": "^โอหัง \\(pride\\)$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "ฮึกเหิมอัตโนมัติ (Autoexertion)",
+   "frag": "oex",
+   "kinds": [
+    "skill"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "Runengravur der Bindung",
+   "kinds": [],
+   "facets": {},
+   "note": "20% erhöhte erhaltene Boni von ausgerüsteten Handschuhen, 20% verringerte erhaltene Boni von ausgerüsteten Stiefeln",
+   "frag": "ur der bi"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "Runengravur der Blasphemie",
+   "kinds": [],
+   "facets": {},
+   "note": "30% Chance, nicht verfluchte Gegner bei Treffer mit einer zufälligen Verhexung zu verfluchen",
+   "frag": "vur.*bla"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "Runengravur der Brechung",
+   "kinds": [],
+   "facets": {},
+   "note": "Feuert maximal 1 Projektil, Projektile gabeln sich auf, Projektile von unterstützten Fertigkeiten gabeln sich auf, Projektile verketten sich ein zusätzliches Mal",
+   "frag": "vur.*bre"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "Runengravur der Festung",
+   "kinds": [],
+   "facets": {},
+   "note": "10% verringerte Attribute, 40% erhöhte Defensiven, 40% erhöhte globale Defensiven",
+   "frag": "r fes"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "Runengravur der Linksseitigkeit",
+   "kinds": [],
+   "facets": {},
+   "note": "10% mehr Angriffsgeschwindigkeit mit der Nebenhand",
+   "frag": "vur.*lin"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "Runengravur der Loyalität",
+   "kinds": [],
+   "facets": {},
+   "note": "40% Chance, dass bei Euch verursachte elementare Beeinträchtigungen, stattdessen bei einer Kreatur innerhalb von 4 Metern verursacht werden",
+   "frag": "r der lo"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "Runengravur der Seelenwanderung",
+   "kinds": [],
+   "facets": {},
+   "note": "Erhaltet 1 Vaal-Seele pro Sekunde",
+   "frag": "elenw"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "Runengravur der Stabilität",
+   "kinds": [],
+   "facets": {},
+   "note": "Eure 'günstigen' oder 'ungünstigen' Effekte sind stattdessen 'unspektakulär'",
+   "frag": "vur.*sta"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "Runengravur der Verbindung",
+   "kinds": [],
+   "facets": {},
+   "note": "Verbindungs-Fertigkeiten haben 50% erhöhte Reichweite",
+   "frag": "vur.*verb"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "Runengravur der Verstärkten",
+   "kinds": [],
+   "facets": {},
+   "note": "Auf Euch angewendete Tinkturen haben 30% erhöhte Wirkung, während keine Fläschchen auf Euch wirken",
+   "frag": "vur.*vers"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "Runengravur der Verzauberten",
+   "kinds": [],
+   "facets": {},
+   "note": "Zauber haben zusätzlichen Zauberschaden in Höhe von 30% des physischen Schadens Eurer ausgerüsteten Zweihandwaffe",
+   "frag": "berten"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "Runengravur der Verzerrung",
+   "kinds": [],
+   "facets": {},
+   "note": "Stärkung bewirkt, dass Schwächungen auf Euch 30% schneller abklingen, Schwächungen auf Euch klingen 30% schneller ab, Stärkungen auf Euch und auf Verbündeten im Umkreis klingen 30% langsamer ab, Stärkungen auf Euch klingen 30% langsamer ab",
+   "frag": "r verze"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "Runengravur der Weihe",
+   "kinds": [],
+   "facets": {},
+   "note": "Von Euch erzeugter geweihter Boden gewährt Euch und Euren Verbündeten, 30% erhöhte Manaregenerations-Rate",
+   "frag": "vur.*ihe"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "Runengravur der Wendigen",
+   "kinds": [],
+   "facets": {},
+   "note": "Die Wirkung von Schattenhaft auf Euch wird stattdessen für die ersten 2 Sekunden erhöht",
+   "frag": "ndigen$"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "Runengravur der Zeit",
+   "kinds": [],
+   "facets": {},
+   "note": "20% Chance, dass Fertigkeiten bei Nutzung keine Abklingzeit verbrauchen",
+   "frag": "ur der z"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "Runengravur des Anglers",
+   "kinds": [],
+   "facets": {},
+   "note": "Alle Treffer sind beim Tragen einer Angelrute kritische Treffer",
+   "frag": "nglers"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "Runengravur des Fäulnisbluts",
+   "kinds": [],
+   "facets": {},
+   "note": "Von Euch vergiftete Gegner wandeln 10% ihres verursachten physischen Schadens in Chaosschaden um",
+   "frag": "nisb"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "Runengravur des Flusses",
+   "kinds": [],
+   "facets": {},
+   "note": "20% Chance, beim Erreichen niedrigen Lebens volles Leben wiederherzustellen",
+   "frag": "vur.*flu"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "Runengravur des Gauklers",
+   "kinds": [],
+   "facets": {},
+   "note": "Trefferschaden mit Eurer Nebenhand behandelt die, Werte von gegnerischen Elementarwiderständen als invertiert",
+   "frag": "aukl"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "Runengravur des Gemmenschneiders",
+   "kinds": [],
+   "facets": {},
+   "note": "+1 zur Stufe aller Unterstützungsgemmen (außergewöhnliche ausgenommen)",
+   "frag": "vur.*gem"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "Runengravur des Geschreis",
+   "kinds": [],
+   "facets": {},
+   "note": "100% erhöhte Kriegsschrei-Geschwindigkeit, wenn Ihr kürzlich keinen Kriegsschrei benutzt habt",
+   "frag": "vur.*eis"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "Runengravur des Goldschmieds",
+   "kinds": [],
+   "facets": {},
+   "note": "10% erhöhter Schaden für jede nicht verbundene Fassung in ausgerüsteter Zweihandwaffe",
+   "frag": "vur.*eds"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "Runengravur des Hexenmals",
+   "kinds": [],
+   "facets": {},
+   "note": "Zauber kosten +8% des Lebens, Zauber verursachen zusätzlichen Chaosschaden in Höhe von 2% Eures maximalen Lebens",
+   "frag": "nmals"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "Runengravur des Kämpfers",
+   "kinds": [],
+   "facets": {},
+   "note": "50% erhöhter Angriffsschaden gegen Gegner, die einen höheren Prozentsatz ihres Lebens übrig haben als Ihr",
+   "frag": "r des kä"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "Runengravur des Leids",
+   "kinds": [],
+   "facets": {},
+   "note": "50% erhöhter Schaden mit schädigenden Beeinträchtigungen, die Ihr verursacht, während Ihr von derselben Beeinträchtigung betroffen seid",
+   "frag": "run.*ids"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "Runengravur des Neuflickens",
+   "kinds": [],
+   "facets": {},
+   "note": "40% des erlittenen Schadens von kritischen Treffern werden als Leben wiedergewonnen",
+   "frag": "neuf"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "Runengravur des Novamals",
+   "kinds": [],
+   "facets": {},
+   "note": "Nova-Zauber werden an einem Maltragenden Ziel gewirkt statt um Euch herum, falls möglich",
+   "frag": "ovam"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "Runengravur des Schlachtrufs",
+   "kinds": [],
+   "facets": {},
+   "note": "Erhaltet 1 Verstärkung pro 5 verbrauchtem Heldenmut zum Platzieren eines Banners",
+   "frag": "ur des s"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "Runengravur des Verrats",
+   "kinds": [],
+   "facets": {},
+   "note": "Auren von Euren Fertigkeiten, die auf Verbündete wirken, wirken auch auf Gegner, 15% erhöhte Reservierungseffizienz, Unterstützte Fertigkeiten haben 15% erhöhte Reservierungseffizienz, 15% erhöhte Reservierungseffizienz von Fertigkeiten",
+   "frag": "vur.*ats"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "Runengravur des Wiederaufstiegs",
+   "kinds": [],
+   "facets": {},
+   "note": "Arkane Woge gewährt Euch auch 15% erhöhte Lebensregenerations-Rate",
+   "frag": "ur des w"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "Runengravur des Zechens",
+   "kinds": [],
+   "facets": {},
+   "note": "Nicht sofortige Manawiederherstellung von Fläschchen wird auch als Leben wiederhergestellt, 25% verringerte Manawiederherstellung von Fläschchen",
+   "frag": "zec"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "Runengravur des Zorns",
+   "kinds": [],
+   "facets": {},
+   "note": "Erhaltet 3 Rausch, wenn Ihr ein Lebensfläschchen benutzt",
+   "frag": "r des zo"
+  }
+ ]
+}

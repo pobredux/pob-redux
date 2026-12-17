@@ -1,0 +1,244 @@
+Classe do Item: Mapas
+Raridade: Raro
+Território Solitário
+Mapa (Nível 7)
+--------
+Itens do Atlas: +74% (augmented)
+Raridade de Itens: +43% (augmented)
+Tamanho do Grupo de Monstros: +28% (augmented)
+--------
+Nível do Item: 81
+--------
+Nível dos Monstros: 74
+--------
+Monstros Envenenam ao Acertar
+Chefe único causa dano aumentado em 20%
+Chefe Único tem 25% de sua Velocidade de Conjuração aumentada
+Chefes Únicos são Possuídos
+Jogadores têm -20% de precisão
+Jogadores têm 25% menos Armadura
+Jogadores têm uma chance bloqueio reduzida em 30%
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Nexo do Esquecimento
+Mapa (Nível 5)
+--------
+Itens do Atlas: +56% (augmented)
+Raridade de Itens: +34% (augmented)
+Tamanho do Grupo de Monstros: +22% (augmented)
+--------
+Nível do Item: 73
+--------
+Nível dos Monstros: 72
+--------
+Monstros raros têm espinhos físicos que refletem 400 de dano físico
+Monstros raros têm espinhos elementais que refletem 900 de dano elemental
+ㅤ+20% de redução de dano físico para monstros
+Monstros ganham uma carga de frenesi ao atingir
+Buff em jogadores expiram 30% mais rápido
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Pedra Medonha
+Mapa (Nível 7)
+--------
+Itens do Atlas: +68% (augmented)
+Raridade de Itens: +41% (augmented)
+Tamanho do Grupo de Monstros: +26% (augmented)
+--------
+Nível do Item: 85
+--------
+Nível dos Monstros: 74
+--------
+Área possui poças de Solo Eletrizado que aumenta o Dano sofrido em 35%
+Área é habitada por esqueletos
+Monstros têm a área de efeito aumentada em 70%
+Velocidade de movimento de monstro aumentada em 22%
+Velocidade de Ataque dos Monstros aumentada em 31%
+Velocidade de conjuração de monstro aumentada em 31%
+Jogadores têm 25% menos Armadura
+Jogadores têm uma chance bloqueio reduzida em 30%
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Instigação da Mente
+Mapa (Nível 7)
+--------
+Itens do Atlas: +49% (augmented)
+Raridade de Itens: +30% (augmented)
+Tamanho do Grupo de Monstros: +19% (augmented)
+--------
+Nível do Item: 79
+--------
+Nível dos Monstros: 74
+--------
+Área tem variedade de monstros aumentada
+Monstros têm 15% de chance de Incendiar, Congelar e Eletrizar ao Acertar
+Jogadores têm o efeito das auras não maldições das habilidades reduzido em 40%
+Jogadores têm 25% menos Armadura
+Jogadores têm uma chance bloqueio reduzida em 30%
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+EscolhaMalevolente
+Mapa (Nível 6)
+--------
+Itens do Atlas: +43% (augmented)
+Raridade de Itens: +26% (augmented)
+Tamanho do Grupo de Monstros: +17% (augmented)
+--------
+Nível do Item: 73
+--------
+Nível dos Monstros: 73
+--------
+Área tem muitos totens
+Jogadores não podem infligir Exposição
+Monstros raros têm espinhos elementais que refletem 1200 de dano elemental
+ㅤ+20% de resistência a dano de caos para monstros
+ㅤ+30% de resistências elementais para monstros
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Mapa (Nível 1)
+--------
+Nível do Item: 85
+--------
+Nível dos Monstros: 68
+--------
+Não Identificado
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Rumo Esculpido
+Mapa (Nível 7)
+--------
+Itens do Atlas: +55% (augmented)
+Raridade de Itens: +33% (augmented)
+Tamanho do Grupo de Monstros: +21% (augmented)
+--------
+Nível do Item: 84
+--------
+Nível dos Monstros: 74
+--------
+Jogadores são Amaldiçoados com Debilitar
+ㅤ+31% de vida de monstro
+Chefe único tem a vida aumentada em 30%
+Chefe único tem a área de efeito aumentada em 55%
+Chefes Únicos são Possuídos
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Mapas
+Raridade: Raro
+da PaisagemEterno
+Mapa de Valdo
+--------
+Área do Mapa: Vale Espinhento
+Recompensa: Laminado (Pilar do Deus Aprisionado)
+Itens do Atlas: +200% (augmented)
+Tamanho do Grupo de Monstros: +21% (augmented)
+--------
+Chance dos Mapas derrubados serem convertidos para:
+Mapa de Conquistador: 7% (augmented)
+Segmentos: 56% (augmented)
+--------
+Nível do Item: 100
+--------
+Nível dos Monstros: 84
+--------
+Monstros infligem Petrificação por 4 segundos ao acertar
+Área contém O Temido
+Jogadores têm a velocidade de movimento reduzida em 50%
+Habilidades de Deslocamento dos Jogadores são Desabilitadas
+Jogadores ganham Instabilidade ao Matar
+Jogadores Instáveis são detonados eventualmente
+Número Máximo de Jogadores na Área é um
+A Maven interfere com os Jogadores
+--------
+Viaje até este Mapa abrindo-o em um Dispositivo de Mapas pessoal. Mapas só podem ser usados uma vez. Derrote 90% dos monstros do Mapa, incluindo todos os inimigos Raros e Únicos, para obter a Recompensa. A área criada não será afetada pela sua Árvore Passiva do Atlas e não pode ser aprimorada via Dispositivo de Mapas.
+--------
+Não Modificável
+--------
+Laminado (Rubi Celestial)
+--------
+Nota: ~b/o 1 fusing
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Crista Remota
+Mapa de Valdo
+--------
+Área do Mapa: Núcleo
+Recompensa: Laminado (A Colheita)
+Itens do Atlas: +144% (augmented)
+Tamanho do Grupo de Monstros: +24% (augmented)
+--------
+Chance dos Mapas derrubados serem convertidos para:
+Segmentos: 45% (augmented)
+--------
+Nível do Item: 100
+--------
+Nível dos Monstros: 84
+--------
+Área contém 3 grupos adicionais de quatro Chefes de Mapas
+Jogadores têm a velocidade de movimento reduzida em 50%
+Habilidades de Deslocamento dos Jogadores são Desabilitadas
+Jogadores não podem ganhar Cargas de Frascos
+Monstros Raros têm 20% de chance de criarem uma Duplicata do Chefe do Mapa ao Morrer
+Número Máximo de Jogadores na Área é um
+Jogadores na área são 100% delirantes
+--------
+Viaje até este Mapa abrindo-o em um Dispositivo de Mapas pessoal. Mapas só podem ser usados uma vez. Derrote 90% dos monstros do Mapa, incluindo todos os inimigos Raros e Únicos, para obter a Recompensa. A área criada não será afetada pela sua Árvore Passiva do Atlas e não pode ser aprimorada via Dispositivo de Mapas.
+--------
+Não Modificável
+--------
+Laminado (Quartzo Celestial)
+--------
+Nota: ~b/o 1 fusing
+=====
+Classe do Item: Mapas
+Raridade: Raro
+Controle da Runa
+Mapa (Nível 13)
+--------
+Itens do Atlas: +61% (augmented)
+Raridade de Itens: +35% (augmented)
+Tamanho do Grupo de Monstros: +23% (augmented)
+--------
+Nível do Item: 81
+--------
+Nível dos Monstros: 80
+--------
+Chefes Únicos são Possuídos
+Ataques dos Monstros têm 60% de chance de Empalar ao Acertar
+Área é habitada por Abominações
+Jogadores têm o efeito das auras não maldições das habilidades reduzido em 60%
+--------
+Use isto em um Dispositivo de Mapas pessoal para ir a um mapa deste nível ou inferior. Mapas são de uso único.
+--------
+Nota: ~b/o 20 alch

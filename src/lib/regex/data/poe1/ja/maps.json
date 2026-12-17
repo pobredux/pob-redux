@@ -1,0 +1,1827 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアには2体のユニークボスがいる"
+   ],
+   "frag": "がいる",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはアボミネーションが出現する"
+   ],
+   "frag": "はアボ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアにはアンデッドが生息している"
+   ],
+   "frag": "はアン",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアにはキタヴァの崇拝者が出現する"
+   ],
+   "frag": "の崇拝",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはゴーストが出現する"
+   ],
+   "frag": "トが出",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはゴートマンが生息している"
+   ],
+   "frag": "ゴート",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはシーウィッチとその幼体が生息している"
+   ],
+   "frag": "その幼",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "エリアにはシアリング・エグザークのルーンが出現する"
+   ],
+   "frag": "はシア",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアにはスケルトンが生息している"
+   ],
+   "frag": "にはス",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアにはソラリスの狂信者が出現する"
+   ],
+   "frag": "にはソ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはデーモンが生息している"
+   ],
+   "frag": "にはデ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアにはヒューマノイドが生息している"
+   ],
+   "frag": "にはヒ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "エリアにはラビリンスの罠が出現する"
+   ],
+   "frag": "の罠が",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアにはルナリスの狂信者が出現する"
+   ],
+   "frag": "にはル",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアには動物が生息している"
+   ],
+   "frag": "には動",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアには多数のトーテムが出現する"
+   ],
+   "frag": "には多",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "エリアには溺死のオーブが出現する"
+   ],
+   "frag": "には溺",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "エリアには遠距離攻撃を行うモンスターが生息している"
+   ],
+   "frag": "うモン",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "エリアのモンスターの種類が増える"
+   ],
+   "frag": "が増え",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "エリアのレアモンスターはシェイパーに触れられている"
+   ],
+   "frag": "パーに",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "それぞれのレアモンスターはモッドを追加で1個持つ",
+    "レアモンスターの数が(35-45)%増加する"
+   ],
+   "frag": "それぞ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "プレイヤーは血塗れのノコギリに襲われる"
+   ],
+   "frag": "のノコ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "プレイヤーは適用されるフラスコの効果が40%低下する"
+   ],
+   "frag": "は適用",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "マップボスはシンセシスボスを伴う"
+   ],
+   "frag": "はシン",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターアタックはヒット時に(25-60)%の確率で串刺しを付与する"
+   ],
+   "frag": "しを付",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターに対する呪いの効果が(25-60)%低下する"
+   ],
+   "frag": "いの効",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "モンスターのアクションスピードは基礎値よりも低く修正されることがない",
+    "モンスターの移動スピードは基礎値よりも低く修正されることがない",
+    "モンスターは挑発を受けることがない"
+   ],
+   "frag": "は挑発",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "モンスターのアタックダメージブロック確率 +50%"
+   ],
+   "frag": "クダメ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "モンスターのキャストスピードが(35-45)%増加する",
+    "モンスターのアタックスピードが(35-45)%増加する",
+    "モンスターの移動スピードが(25-30)%増加する"
+   ],
+   "frag": "ターのキ",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターのスキルは追加で2回連鎖する"
+   ],
+   "frag": "のスキ",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "モンスターのスキルは追加で3回連鎖する",
+    "モンスターの投射物は地形と衝突した時に連鎖することができる"
+   ],
+   "frag": "と衝突",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターのスペルダメージ抑制確率 +(30-100)%"
+   ],
+   "frag": "のスペ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターのダメージが(14-40)%増加する"
+   ],
+   "frag": "ーのダ.*%増",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターのライフが(20-100)%上昇する"
+   ],
+   "frag": "^モンスターのラ",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "モンスターの全てのダメージにより発火が付与される"
+   ],
+   "frag": "により",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターの混沌耐性 +(15-25)%",
+    "モンスターの元素耐性 +(20-40)%"
+   ],
+   "frag": "の混沌",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターの物理ダメージ軽減率 +(20-40)%"
+   ],
+   "frag": "ジ軽減",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "モンスターの物理ダメージ軽減率 +50%",
+    "モンスターの元素耐性 +55%",
+    "モンスターの混沌耐性 +35%"
+   ],
+   "frag": "ジ軽減",
+   "shares": [
+    "MapMonsterPhysicalResistance2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターの移動スピードが(15-30)%増加する",
+    "モンスターのアタックスピードが(20-45)%増加する",
+    "モンスターのキャストスピードが(20-45)%増加する"
+   ],
+   "frag": "ターのキ",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターは(20-50)%の確率で毒、串刺しおよび出血を無効化する"
+   ],
+   "frag": "、串刺",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターはスタンを受けることがない",
+    "モンスターのライフが(15-30)%上昇する"
+   ],
+   "frag": "はスタ",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "モンスターはその物理ダメージの(180-200)%をランダムな元素属性の追加ダメージとして獲得する"
+   ],
+   "frag": "%をラ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターはその物理ダメージの(21-35)%を追加混沌ダメージとして獲得する",
+    "モンスターによるヒット時に衰弱を2秒間付与する"
+   ],
+   "frag": "に衰弱",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "モンスターはその物理ダメージの(80-100)%を追加混沌ダメージとして獲得する"
+   ],
+   "frag": "加混沌",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヒット時に(15-20)%の確率で発火、凍結および感電を付与する"
+   ],
+   "frag": "の確率で発",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヒット時に束縛する蔓を2スタック付与する"
+   ],
+   "frag": "に束縛",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヒット時に確率で発火、凍結および感電を付与する",
+    "モンスターは全てのダメージで発火、凍結および感電を付与できる"
+   ],
+   "frag": "に確率",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヘックスプルーフを持つ"
+   ],
+   "frag": "はヘッ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "モンスターは最大ライフの(20-80)%を追加最大エナジーシールドとして獲得する"
+   ],
+   "frag": "は最大",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターは投射物を追加で2個放つ"
+   ],
+   "frag": "は投射",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "モンスターは投射物を追加で2個放つ",
+    "モンスターの効果範囲が100%増加する"
+   ],
+   "frag": "は投射",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターは物理ダメージの(50-110)%を追加冷気ダメージとして与える"
+   ],
+   "frag": "冷気ダ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "モンスターは物理ダメージの(50-110)%を追加火ダメージとして与える"
+   ],
+   "frag": "加火ダ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "モンスターは物理ダメージの(50-110)%を追加雷ダメージとして与える"
+   ],
+   "frag": "加雷ダ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ユニークボスのダメージが(15-25)%増加する",
+    "ユニークボスのアタックスピードおよびキャストスピードが(20-30)%増加する"
+   ],
+   "frag": "スのダ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ユニークボスのライフが(25-35)%増加する",
+    "ユニークボスの効果範囲が(45-70)%増加する"
+   ],
+   "frag": "スの効",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ユニークボスは取り憑かれている"
+   ],
+   "frag": "かれて",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターの数が(20-30)%増加する"
+   ],
+   "frag": "アモンスターの数",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターはボラタイルコアを持つ"
+   ],
+   "frag": "はボラ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターは元素の棘を持ち(900-1500)の元素ダメージを反射する"
+   ],
+   "frag": "は元素",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターは物理の棘を持ち(400-800)の物理ダメージを反射する"
+   ],
+   "frag": "物理の",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターは物理の棘を持ち1500の物理ダメージを反射する",
+    "レアモンスターは元素の棘を持ち2500の元素ダメージを反射する"
+   ],
+   "frag": "物理の",
+   "shares": [
+    "MapMonsterPhysicalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "25%の確率でレアモンスターは死亡時にフラクチャー化する"
+   ],
+   "frag": "でレア",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにヴィリディアンワイルドウッドが出現する"
+   ],
+   "frag": "にヴィ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにカタッシュの召喚者が出現する"
+   ],
+   "frag": "にカタ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにゴールの召喚者が出現する"
+   ],
+   "frag": "にゴー",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにデリリウムの鏡が出現する"
+   ],
+   "frag": "にデリ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにはまだら状に神聖領域がある"
+   ],
+   "frag": "だら状",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "エリアには不安定な触手の悪魔が出現する"
+   ],
+   "frag": "な触手",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアには冒涜領域がまだらに存在する"
+   ],
+   "frag": "には冒",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアには冷却領域がまだらに存在する"
+   ],
+   "frag": "には冷",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアには感電領域がまだらに存在し受けるダメージを(20-50)%増加させる"
+   ],
+   "frag": "けるダ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "エリアには燃焼領域がまだらに存在する"
+   ],
+   "frag": "には燃",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにベイダットの召喚者が出現する"
+   ],
+   "frag": "にベイ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアにミラージュが出現する"
+   ],
+   "frag": "にミラ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアに土に埋もれたエイペックスセンチネルが出現する"
+   ],
+   "frag": "たエイ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアに土に埋もれたストーカーセンチネルが出現する"
+   ],
+   "frag": "カーセ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "エリアに土に埋もれたパンデモニウムセンチネルが出現する"
+   ],
+   "frag": "たパン",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "エリアのレアモンスターは死亡時に一時的に生き返る"
+   ],
+   "frag": "き返る",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "エリアの移動する呪印領域がパッチ状に存在し、ランダムな呪印を付与する"
+   ],
+   "frag": "、ラン",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーの全ての耐性の最大値 (-12-20)%"
+   ],
+   "frag": "ての耐",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーの防御力が(25-30)%低下する"
+   ],
+   "frag": "の防御",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはヴァルネラビリティの呪いを受ける"
+   ],
+   "frag": "ァルネ",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはヴァルネラビリティの呪いを受ける",
+    "プレイヤーはテンポラルチェーンの呪いを受ける",
+    "プレイヤーはエレメンタルウィークネスの呪いを受ける"
+   ],
+   "frag": "ァルネ",
+   "shares": [
+    "MapPlayerCurseVulnerability1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはエレメンタルウィークネスの呪いを受ける"
+   ],
+   "frag": "はエレ",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはエンフィーブルの呪いを受ける"
+   ],
+   "frag": "はエン",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはテンポラルチェーンの呪いを受ける"
+   ],
+   "frag": "はテン",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはフラスコを使用した時に隕石の対象となる"
+   ],
+   "frag": "となる",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーはリーチによるライフ、マナおよびエナジーシールドの最大合計回復量が(50-60)%減少する"
+   ],
+   "frag": "よるラ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーは曝露を付与することができない"
+   ],
+   "frag": "は曝露",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "マジックモンスターの数が(20-30)%増加する"
+   ],
+   "frag": "^マジッ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "メイヴェンはプレイヤーに干渉する"
+   ],
+   "frag": "に干渉",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "メイヴェンは全てのボスを同時に解き放つ"
+   ],
+   "frag": "き放つ",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターがクリティカルストライクから受ける追加ダメージが(25-45)%減少する"
+   ],
+   "frag": "から受",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターからリーチできない"
+   ],
+   "frag": "からリ",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "モンスターに対するデバフは100%速く消える"
+   ],
+   "frag": "するデ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "モンスターのクリティカルダメージ倍率 +(70-75)%",
+    "モンスターのクリティカル率が(650-700)%増加する"
+   ],
+   "frag": "カルダ",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターのクリティカル率が(160-400)%増加する",
+    "モンスターのクリティカルダメージ倍率 +(30-45)%"
+   ],
+   "frag": "カル率",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "モンスターのダメージは15%の元素耐性を貫通する"
+   ],
+   "frag": "%の元",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "モンスターの最大エンデュランスチャージ数が+1される",
+    "モンスターはヒットを受けた時にエンデュランスチャージを1個獲得する"
+   ],
+   "frag": "大エン",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターの効果範囲が(45-100)%増加する"
+   ],
+   "frag": "ターの効",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターは(30-70)%の確率で元素系状態異常を無効化する"
+   ],
+   "frag": "で元素",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはアタックによるヒット時に重傷を付与する"
+   ],
+   "frag": "に重傷",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "モンスターはスタンを受けることがない",
+    "モンスターのアクションスピードは基礎値よりも低く修正されることがない",
+    "モンスターの移動スピードは基礎値よりも低く修正されることがない"
+   ],
+   "frag": "はスタ",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはスペルによるヒット時に阻害を付与する"
+   ],
+   "frag": "に阻害",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にエンデュランスチャージを1個獲得する"
+   ],
+   "frag": "ト時にエ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にパワーチャージ、フレンジーチャージおよびエンデュランスチャージのスタックを盗む"
+   ],
+   "frag": "、フレ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にパワーチャージを1個獲得する"
+   ],
+   "frag": "ワーチャージを",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にパワーチャージを1個獲得する",
+    "モンスターの最大パワーチャージ数が+1される"
+   ],
+   "frag": "大パワ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にフレンジーチャージを1個獲得する"
+   ],
+   "frag": "にフレ",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時にフレンジーチャージを1個獲得する",
+    "モンスターの最大フレンジーチャージ数が+1される"
+   ],
+   "frag": "大フレ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時に毒を付与する"
+   ],
+   "frag": "に毒を",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時に毒を付与する",
+    "モンスターによる毒の持続時間が100%増加する",
+    "モンスターのヒットによる全てのダメージが毒を付与できる"
+   ],
+   "frag": "よる毒",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "モンスターはヒット時に盲目を付与する"
+   ],
+   "frag": "に盲目",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "ユニークモンスターはランダムなシュラインバフを1個持つ"
+   ],
+   "frag": "なシュ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーに対するバフは(30-100)%速く消える"
+   ],
+   "frag": "るバフ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーのクールダウン解消レートが(20-40)%低下する"
+   ],
+   "frag": "のクー",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーのブロック率が(20-40)%減少する",
+    "全てのプレイヤーのアーマーが(20-30)%低下する"
+   ],
+   "frag": "のブロ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーのライフとエナジーシールドの回復レートが(20-60)%低下する"
+   ],
+   "frag": "とエナ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーの効果範囲が(15-30)%低下する"
+   ],
+   "frag": "ヤーの効",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーの命中力が(15-25)%低下する"
+   ],
+   "frag": "ヤーの命",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーの獲得フラスコチャージが(30-50)%減少する"
+   ],
+   "frag": "の獲得",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーはスキルによる呪い以外のオーラの効果が(25-60)%減少する"
+   ],
+   "frag": "い以外",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーはスペルダメージを抑制して防ぐダメージ割合が-(10-20)%される",
+    "モンスターの命中力が(30-50)%増加する"
+   ],
+   "frag": "%され",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーはライフ、マナおよびエナジーシールドを自動回復することができない"
+   ],
+   "frag": "を自動",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "味方に影響する、プレイヤースキルによるオーラは敵にも影響する"
+   ],
+   "frag": "、プレ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "アトラスドロップ",
+   "frag": "ップ:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "アイテム数量",
+   "frag": "数量:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "アイテムレアリティ",
+   "frag": "ティ:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "モンスターパックサイズ",
+   "frag": "イズ:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "マップ量が上昇",
+   "frag": "プ量が上昇:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "カレンシー量が上昇",
+   "frag": "ー量が上昇:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "スレッド量が上昇",
+   "frag": "ド量が上昇:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "占いカード増加",
+   "frag": "増加:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "品質",
+   "frag": "品質:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "ト状態$",
+  "unidentified": "未鑑定",
+  "normal": ": ノ",
+  "magic": " マジ",
+  "rare": " レア",
+  "unique": " ユニ"
+ },
+ "className": "マップ",
+ "tier": [
+  "ア.",
+  "\\)"
+ ]
+}

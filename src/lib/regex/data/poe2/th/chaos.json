@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "รึก$",
+ "name": "คำขาดจารึก",
+ "level": [
+  "วล: ",
+  "$"
+ ],
+ "trials": [
+  "อบ: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "อันตราย",
+   "frag": "ตรา"
+  },
+  {
+   "id": "deadly",
+   "name": "ขี้ขลาด",
+   "frag": "ขลา"
+  },
+  {
+   "id": "victorious",
+   "name": "นำชัย",
+   "frag": "ชัย"
+  }
+ ]
+}

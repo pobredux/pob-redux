@@ -1,0 +1,209 @@
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Schlick-Zerkleinerer
+Fenumale Witwe
+--------
+Gattung: Spinnen
+Gruppe: Arachniden
+Familie: Höhlen
+--------
+Gegenstandsstufe: 71
+--------
+Verseuchte Erde
+Fenumale Präsenz
+Lebensregeneration
+Ausweichend
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Weißer Harker
+Farrischer Ursa
+--------
+Gattung: Fallende Ursae
+Gruppe: Ursae
+Familie: Wildnis
+--------
+Gegenstandsstufe: 69
+--------
+Satyrsturm
+Aspekt des Biests
+Spur aus Blitzen
+Verhindert Wiederherstellung über 50%
+Vergrößerter Wirkungsbereich
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Schreck-Harker
+Saqawale Kobra
+--------
+Gattung: Schlangen
+Gruppe: Reptilien
+Familie: Sande
+--------
+Gegenstandsstufe: 71
+--------
+Rabenrufer
+Blutrote Schar
+Extra Leben
+Kreaturen verursachen bei Tod Blitz-Explosion
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Dunkles Stöhnen die Irre
+Farrischer Magmahund
+--------
+Gattung: Karui-Hunde
+Gruppe: Hunde
+Familie: Wildnis
+--------
+Gegenstandsstufe: 83
+--------
+Spektraler Schlag
+Satyrsturm
+Aspekt des Biests
+Extra Kälteschaden und Anfälligkeit
+Aura mit extra physischem Schaden
+Kreaturen verursachen bei Tod Kälte-Explosion
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Eisen-Schlitzer
+Saqawale Chimäre
+--------
+Gattung: Chimären
+Gruppe: Reptilien
+Familie: Sande
+--------
+Gegenstandsstufe: 83
+--------
+Spektrale Stampede
+Seuchenflug
+Blutgeysir
+Widersteht Feuer und Entzünden
+Unterkühlender Boden bei Tod
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Untergangs-Klappe
+Fenumaler Skorpion
+--------
+Gattung: Skorpione
+Gruppe: Arachniden
+Familie: Höhlen
+--------
+Gegenstandsstufe: 83
+--------
+Instabiler Schwarm
+Fenumale Präsenz
+Ausbrechende Winde
+Energie-Ladung beim Wirken
+Schockender Boden bei Tod
+Lauert
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Ebenholz-Jäger der Haarige
+Farrisches Alpha-Flammenbiest
+--------
+Gattung: Biester
+Gruppe: Katzen
+Familie: Wildnis
+--------
+Gegenstandsstufe: 71
+--------
+Farrische Präsenz
+Satyrsturm
+Präzision-Aura
+Widersteht Blitz und Schock
+Seelenfresser
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Grober Schlurfer der Grollende
+Farrischer Ursa
+--------
+Gattung: Fallende Ursae
+Gruppe: Ursae
+Familie: Wildnis
+--------
+Gegenstandsstufe: 45
+--------
+Spektraler Schlag
+Satyrsturm
+Schockender Boden bei Tod
+Lähmende Aura
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Gift-Harker der Toxische
+Fenumale Witwe
+--------
+Gattung: Spinnen
+Gruppe: Arachniden
+Familie: Höhlen
+--------
+Gegenstandsstufe: 83
+--------
+Abscheuliche Brutstätte
+Verseuchte Erde
+Fenumale Präsenz
+Vergrößerter Wirkungsbereich
+Kein Lebensraub möglich
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Selten
+Schmerz-Rücken
+Saqawaler Würger
+--------
+Gattung: Würger
+Gruppe: Vögel
+Familie: Sande
+--------
+Gegenstandsstufe: 83
+--------
+Spektrale Stampede
+Blutgeysir
+Saqawale Präsenz
+Zielgenau
+Ausweichend
+Heilt Verbündete und unterdrückt gegnerische Wiederherstellung
+--------
+Füge diese Bestie mit Rechtsklick deinem Bestiarium hinzu.
+--------
+Hinweis: ~b/o 1 alch

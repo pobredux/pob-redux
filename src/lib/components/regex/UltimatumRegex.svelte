@@ -2,6 +2,7 @@
   import { avoidFrags, compileUltimatum, emptyUltimatum, UNIQUE_REWARD, type UltimatumData, type UltimatumFamily, type UltimatumState } from "$lib/regex/ultimatum";
   import { MAX_AREA_LEVEL } from "$lib/regex/chaos";
   import { regexes } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
   import RegexTester from "./RegexTester.svelte";
@@ -19,8 +20,10 @@
 
   $effect(() => {
     let live = true;
-    import("$lib/regex/data/poe1/ultimatum.json")
-      .then((mod) => live && (data = mod.default as UltimatumData))
+    data = null;
+    error = null;
+    loadRegexData<UltimatumData>("poe1", "ultimatum", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

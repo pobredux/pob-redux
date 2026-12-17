@@ -48,6 +48,9 @@ const TABLES: Record<Game, string[]> = {
     "PassiveSkillTattoos",
     "PassiveSkillTattooTargetSets",
     "PassiveSkillOverrides",
+    "AncestralTrialTribes",
+    "WorldAreas",
+    "RelicItemEffectVariations",
   ],
   poe2: [...COMMON_TABLES, "UltimatumTrialLength"],
 };
@@ -87,8 +90,190 @@ function exportGame(game: Game): string {
   return dir;
 }
 
+type Lang = { code: string; folder: string; csd: string };
+const LANGS: Lang[] = [
+  { code: "de", folder: "german", csd: "German" },
+  { code: "es", folder: "spanish", csd: "Spanish" },
+  { code: "fr", folder: "french", csd: "French" },
+  { code: "ja", folder: "japanese", csd: "Japanese" },
+  { code: "ko", folder: "korean", csd: "Korean" },
+  { code: "pt-BR", folder: "portuguese", csd: "Portuguese" },
+  { code: "ru", folder: "russian", csd: "Russian" },
+  { code: "th", folder: "thai", csd: "Thai" },
+  { code: "tr", folder: "turkish", csd: "Turkish" },
+  { code: "zh-TW", folder: "traditional chinese", csd: "Traditional Chinese" },
+];
+const DOMAIN_FILES: Record<string, string> = { tablet: "tablet", sanctum_relic: "sanctum_relic", expedition_relic: "expedition_relic", area: "map", atlas: "atlas", leaguestone: "leaguestone", sentinel: "sentinel", graft: "graft", tincture: "tincture" };
+const STAT_DIRS: Record<Game, string> = { poe1: "Metadata/StatDescriptions", poe2: "Data/StatDescriptions" };
+
+function localTemplate(dir: string, text: string): string {
+  if (!existsSync(join(dir, "lines.json"))) return text;
+  const map = readJson(join(dir, "lines.json")) as Record<string, string[]>;
+  const want = text.toLowerCase();
+  const votes = new Map<string, number>();
+  const cased = new Map<string, string>();
+  for (const [en, local] of Object.entries(map))
+    if (signedTemplate(en) === want && !/\(-/.test(en))
+      for (const l of local.filter((x) => !/\(-/.test(x))) {
+        votes.set(signedTemplate(l), (votes.get(signedTemplate(l)) ?? 0) + 1);
+        if (!cased.has(signedTemplate(l))) cased.set(signedTemplate(l), l.replace(UNSIGNED, "#"));
+      }
+  const best = [...votes].sort((a, b) => b[1] - a[1])[0];
+  if (!best) throw new Error(`no translation for "${text}" in ${dir}`);
+  return cased.get(best[0])!;
+}
+
+const statKey = (dir: string) => (existsSync(join(dir, "lang.json")) ? String(readJson(join(dir, "lang.json")).csd) : "English");
+
+function parseCondition(token: string): Row {
+  const num = (x: string) => (/^-?\d+$/.test(x) ? Number(x) : undefined);
+  if (token.startsWith("!")) return { min: num(token.slice(1)), max: num(token.slice(1)), negated: true };
+  const bar = token.indexOf("|");
+  const [a, b] = bar >= 0 ? [token.slice(0, bar), token.slice(bar + 1)] : [token, token];
+  return { min: a === "#" ? undefined : num(a), max: b === "#" ? undefined : num(b) };
+}
+
+function convertSub(sub: Row, count: number): Row {
+  const tokens = String(sub.operator ?? "").split(/\s+/).filter(Boolean);
+  const condition = Array.from({ length: count }, (_, i) => parseCondition(tokens[i] ?? "#"));
+  const format: string[] = Array(count).fill("ignore");
+  const chars = [...String(sub.description ?? "")];
+  let string = "";
+  let anonymous = 0;
+  for (let i = 0; i < chars.length; i++) {
+    if (chars[i] === "{" && chars[i - 1] !== "{") {
+      const rel = chars.slice(i).indexOf("}");
+      const token = rel >= 0 ? chars.slice(i + 1, i + rel).join("") : "";
+      const head = token.split(":")[0];
+      if (rel >= 0 && (head === "" || /^\d+$/.test(head))) {
+        const index = head === "" ? anonymous++ : Number(head);
+        const colon = token.indexOf(":");
+        string += `{${index}}`;
+        if (index < count) format[index] = colon >= 0 && token.slice(colon + 1) === "+d" ? "+#" : "#";
+        i += rel;
+        continue;
+      }
+    }
+    string += chars[i];
+  }
+  const index_handlers: string[][] = Array.from({ length: count }, () => []);
+  for (const q of sub.parameters ?? []) if (q.value >= 1 && q.value <= count) index_handlers[q.value - 1].push(String(q.name));
+  return { condition, format, index_handlers, string };
+}
+
+// A file can state the same stat ids twice; a second, different statement replaces the first.
+function keptEntries(entries: Row[]): Row[] {
+  const kept: Row[] = [];
+  for (const e of entries.filter((x) => x.descriptions?.length)) {
+    const ids = JSON.stringify(e.ids);
+    if (kept.some((k) => JSON.stringify(k.ids) === ids && JSON.stringify(k.descriptions) !== JSON.stringify(e.descriptions)))
+      kept.splice(0, kept.length, ...kept.filter((k) => JSON.stringify(k.ids) !== ids));
+    kept.push(e);
+  }
+  return kept;
+}
+
+async function exportFile(game: Game, path: string, out: string): Promise<void> {
+  const p = Bun.spawn([explorer(), "export", path, `--${game}`, "--cdn", "--data", "json", "-o", out], { stdout: "ignore", stderr: "ignore" });
+  await p.exited;
+}
+
+const MARKUP = /<if:[^>]+>\{\{?[^{}]*\}?\}(?:<elif:[^>]+>\{\{?[^{}]*\}?\})*(?:<else>\{\{?[^{}]*\}?\})?/g;
+const MARKUP_FORM = /<(if:[^>]+|elif:[^>]+|else)>\{\{?([^{}]*)\}?\}/g;
+const shownForm = (s: string) => s.replace(MARKUP, (g) => {
+  const forms = [...g.matchAll(MARKUP_FORM)];
+  return (forms.find((f) => f[1] === "else") ?? forms[0])[2];
+});
+
+const overlay = (en: Row[], loc: Row[], show: (s: string) => string): Row[] =>
+  en.map((row, i) => {
+    const l = loc[i];
+    if (!l || (row.Id !== undefined && l.Id !== row.Id)) return row;
+    const out = { ...row };
+    for (const [k, v] of Object.entries(l)) {
+      if (typeof v === "string") out[k] = show(v);
+      else if (Array.isArray(v) && v.every((x) => typeof x === "string")) out[k] = v.map(show);
+    }
+    return out;
+  });
+
+async function exportLang(game: Game, dir: string, lang: Lang): Promise<string | null> {
+  const ldir = join(dir, "lang", lang.code);
+  if (reuse && existsSync(join(ldir, "lang.json")) && TABLES[game].every((t) => existsSync(join(ldir, "tables", `${t}.json`)))) return ldir;
+  const rawStats = join(dir, "raw");
+  if (!existsSync(join(rawStats, STAT_DIRS[game].toLowerCase()))) run([explorer(), "export", STAT_DIRS[game], `--${game}`, "--cdn", "--data", "json", "-o", rawStats]);
+  const names = [...new Set([...TABLES[game], "Mods", "BaseItemTypes"])];
+  const rawTables = join(ldir, "raw");
+  const found = (t: string) => ["data", "data/balance"].map((d) => join(rawTables, d, lang.folder, `${t.toLowerCase()}.json`)).find(existsSync);
+  for (let i = 0; i < names.length; i += 6) await Promise.all(names.slice(i, i + 6).map((t) => (found(t) ? null : exportFile(game, `data/${lang.folder}/${t.toLowerCase()}.datc64`, rawTables))));
+  for (const t of names.filter((t) => !found(t))) await exportFile(game, `data/balance/${lang.folder}/${t.toLowerCase()}.datc64`, rawTables);
+  if (!found("BaseItemTypes")) return null;
+  mkdirSync(join(ldir, "tables"), { recursive: true });
+  for (const t of TABLES[game]) {
+    const en = rows(readJson(join(dir, "tables", `${t}.json`)));
+    const at = found(t);
+    writeFileSync(join(ldir, "tables", `${t}.json`), JSON.stringify(at ? overlay(en, readJson(at), t === "Words" ? (x) => x : shownForm) : en));
+  }
+  const nameOf = (t: string) => new Map((readJson(found(t)!) as Row[]).map((r) => [String(r.Id), r.Name == null ? undefined : shownForm(String(r.Name))]));
+  const modNames = nameOf("Mods");
+  const baseNames = nameOf("BaseItemTypes");
+
+  const statOut = join(ldir, "stat_translations");
+  mkdirSync(statOut, { recursive: true });
+  const rawDir = join(rawStats, STAT_DIRS[game].toLowerCase());
+  let untranslated = 0;
+  for (const f of readdirSync(rawDir).filter((f) => f.endsWith(".json"))) {
+    const entries = keptEntries(readJson(join(rawDir, f)).entries ?? []).map((e) => {
+      const own = e.descriptions.filter((d: Row) => d.language === lang.csd);
+      if (!own.length) untranslated++;
+      return { ids: e.ids, [lang.csd]: (own.length ? own : e.descriptions.filter((d: Row) => d.language == null)).map((d: Row) => convertSub(d, e.ids.length)) };
+    });
+    writeFileSync(join(statOut, f.replace(/\.json$/, ".min.json")), JSON.stringify(entries));
+  }
+  writeFileSync(join(ldir, "lang.json"), JSON.stringify({ code: lang.code, csd: lang.csd, en: dir }));
+
+  const english = new StatText(dir);
+  const local = new StatText(ldir);
+  const localAt = local.byPlace();
+  const mods = readJson(join(dir, "mods.min.json"));
+  const lineMap: Record<string, string[]> = {};
+  let lost = 0;
+  for (const [id, m] of Object.entries(mods) as [string, Row][]) {
+    if (modNames.get(id)) m.name = modNames.get(id);
+    if (!m.text) continue;
+    const values = new Map<string, [number, number]>((m.stats ?? []).map((st: Row) => [st.id, [Math.min(st.min, st.max), Math.max(st.min, st.max)]]));
+    const own = DOMAIN_FILES[String(m.domain)];
+    const rank = (e: Row) => (String(e.at).startsWith(`${own}_stat_descriptions.`) ? 0 : String(e.at).startsWith("stat_descriptions.") ? 1 : 2);
+    const candidates = english.entriesFor([...values.keys()]).sort((a, b) => rank(a) - rank(b));
+    const out: string[] = [];
+    for (const line of plain(String(m.text)).split("\n").map((l) => l.trim()).filter(Boolean)) {
+      const shape = template(line).toLowerCase();
+      const source = candidates.find((e) => english.renderEntry(e, values).some((f) => template(f).toLowerCase() === shape));
+      const target = source && localAt.get(source.at);
+      const whole = source && english.renderFull(source, values).some((f) => f === line);
+      const lines = !target ? [] : whole ? local.renderFull(target, values) : local.renderEntry(target, values);
+      if (!lines.length) lost++;
+      for (const l of lines.length ? lines : [line]) if (!out.includes(l)) out.push(l);
+      if (lines.length) lineMap[line] = lines;
+    }
+    m.text = out.join("\n");
+  }
+  writeFileSync(join(ldir, "mods.min.json"), JSON.stringify(mods));
+  writeFileSync(join(ldir, "lines.json"), JSON.stringify(lineMap));
+  const bases = readJson(join(dir, "base_items.min.json"));
+  const localLines = (t: unknown) => plain(String(t)).split("\n").map((l) => l.trim()).filter(Boolean).flatMap((l) => lineMap[l] ?? [l]);
+  for (const [id, b] of Object.entries(bases) as [string, Row][]) {
+    if (baseNames.get(id)) b.name = baseNames.get(id);
+    if (Array.isArray(b.implicit_text)) b.implicit_text = b.implicit_text.flatMap(localLines);
+  }
+  writeFileSync(join(ldir, "base_items.min.json"), JSON.stringify(bases));
+  console.log(`${game} ${lang.code}: ${untranslated} stat descriptions fall back to English, ${lost} mod lines kept English`);
+  return ldir;
+}
+
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const rows = (v: any): Row[] => (Array.isArray(v) ? v : Object.entries(v).map(([id, r]) => ({ id, ...(r as Row) })));
+const hasLetter = (s: string) => /\p{L}/u.test(s);
 const plain = (s: string) => s.replace(/\[([^\]|]+)\|([^\]]+)\]/g, "$2").replace(/\[([^\]]+)\]/g, "$1");
 const RANGE = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g;
 const NUMBER = /[+-]?\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|[+-]?\d+(?:\.\d+)?/g;
@@ -107,7 +292,7 @@ function widePair(target: string, own: string[], foreign: string[], limit: numbe
     for (let len = 2; len <= 6; len++)
       for (let i = 0; i + len <= chunk.length; i++) {
         const text = chunk.slice(i, i + len);
-        if (/[a-z]/.test(text)) pieces.push({ text, start: offset + i, end: offset + i + len });
+        if (hasLetter(text)) pieces.push({ text, start: offset + i, end: offset + i + len });
       }
     offset += chunk.length + 1;
   }
@@ -126,22 +311,48 @@ function widePair(target: string, own: string[], foreign: string[], limit: numbe
   return null;
 }
 
+const WORD_FORM = /<(?:if|elif):(\w+)>\{([^}]*)\}/g;
+const wordForms = (w: Row): Record<string, string> => {
+  const text = String(w.Text2 || w.Text || "");
+  const forms = [...text.matchAll(WORD_FORM)].filter((m) => !m[2].includes("NONEXISTENT"));
+  return forms.length ? Object.fromEntries(forms.map((m) => [m[1], m[2]])) : { "": text };
+};
+const wordList = (words: Row[], list: string) => [...new Set(words.filter((w) => w.Wordlist?.Id === list).flatMap((w) => Object.values(wordForms(w))))];
+const GENDER: Record<string, string> = { M: "MS", F: "FS", N: "NS" };
+const langOf = (dir: string) => (existsSync(join(dir, "lang.json")) ? String(readJson(join(dir, "lang.json")).code) : "en");
+const spaceless = (dir: string) => ["ja", "zh-TW"].includes(langOf(dir));
+const unwrap = (s: string) => s.replace(/<[^<>{}]+>\{/g, "").replace(/[{}]/g, "");
+type RareNames = [names: string[], glued: boolean];
+function rareNames(words: Row[], dir: string): RareNames {
+  const glued = spaceless(dir);
+  const suffixes = words.filter((w) => w.Wordlist?.Id === "ITEM_SUFFIX").map((w) => ({ text: Object.values(wordForms(w))[0], gender: GENDER[String(w.Inflection)] ?? String(w.Inflection ?? "") }));
+  const prefixes = words.filter((w) => w.Wordlist?.Id === "ITEM_PREFIX").map(wordForms);
+  const names = new Set<string>();
+  for (const forms of prefixes)
+    for (const sfx of suffixes) {
+      const p = forms[sfx.gender] ?? forms[""] ?? Object.values(forms)[0];
+      if (p.startsWith(" ")) names.add(sfx.text.trim() + p);
+      else if (/[\s-]$/.test(p) || sfx.text.startsWith(" ")) names.add(p + sfx.text);
+      else names.add(`${p} ${sfx.text}`);
+      if (glued) names.add(p.trim() + sfx.text.trim());
+    }
+  return [[...names], glued];
+}
+
 class Corpus {
   lines: string[] = [];
-  private pairs: string[] = [];
   constructor(
     lines: string[],
-    private prefixes: string[],
-    private suffixes: string[],
+    private names: string[] = [],
+    private glued = false,
   ) {
     this.lines = [...new Set(lines.flatMap(samples))];
   }
   // Rare names are two words on one line, so a fragment that can cross a space can straddle them.
   straddles(fragment: string): string[] {
-    if (!/[ .]|\\s/.test(fragment)) return [];
-    if (!this.pairs.length) for (const p of this.prefixes) for (const s of this.suffixes) this.pairs.push(s.startsWith(" ") ? p + s : `${p} ${s}`);
+    if (!this.glued && !/[ .]|\\s/.test(fragment)) return [];
     const re = new RegExp(fragment, "i");
-    return this.pairs.filter((l) => re.test(l));
+    return this.names.filter((l) => re.test(l));
   }
   solve(target: string, others: string[], isOwn?: (line: string) => boolean): { fragment: string; collisions: number } {
     const own = samples(target);
@@ -193,9 +404,14 @@ const shown = (v: number) => String(Math.round(v * 100) / 100);
 
 class StatText {
   private byStat = new Map<string, Row[]>();
+  private key: string;
   constructor(dir: string) {
+    this.key = statKey(dir);
     for (const f of readdirSync(join(dir, "stat_translations")).filter((f) => f.endsWith(".min.json")))
-      for (const e of rows(readJson(join(dir, "stat_translations", f)))) for (const id of e.ids ?? []) (this.byStat.get(id) ?? this.byStat.set(id, []).get(id)!).push(e);
+      rows(readJson(join(dir, "stat_translations", f))).forEach((e, i) => {
+        e.at = `${f}#${i}`;
+        for (const id of e.ids ?? []) (this.byStat.get(id) ?? this.byStat.set(id, []).get(id)!).push(e);
+      });
   }
   // The game takes the first variant whose conditions hold, so a value an earlier variant covers never reaches a later one.
   private render(entry: Row, values: Map<string, [number, number]>): string[] {
@@ -207,28 +423,50 @@ class StatText {
       return parts.filter(([a, b]) => a <= b);
     };
     let left: [number, number][] = [values.get(ids[0]) ?? [0, 0]];
-    for (const v of entry.English ?? []) {
+    for (const v of entry[this.key] ?? []) {
       const firsts = left.flatMap((r) => clip(r, v.condition?.[0] ?? {}));
       const rest = ids.slice(1).map((id, j) => clip(values.get(id) ?? [0, 0], v.condition?.[j + 1] ?? {})[0]);
       if (!firsts.length || rest.some((r) => !r)) continue;
       if (ids.length === 1) left = left.flatMap((r) => clip(r, { ...(v.condition?.[0] ?? {}), negated: !v.condition?.[0]?.negated }));
-      for (const first of firsts) {
-        const ranges = [first, ...rest];
-        const text = plain(String(v.string)).replace(/\{(\d+)\}/g, (_m, k) => {
-          const i = Number(k);
-          const fns = (v.index_handlers?.[i] ?? []).map(handler);
-          const [a, b] = ranges[i].map((x) => fns.reduce((acc, f) => f(acc), x));
-          const [lo, hi] = a <= b ? [a, b] : [b, a];
-          const body = lo === hi ? shown(lo) : `(${shown(lo)}-${shown(hi)})`;
-          return v.format?.[i] === "+#" && lo >= 0 ? `+${body}` : body;
-        });
-        out.push(...text.split("\n").map((l) => l.trim()).filter(Boolean));
-      }
+      for (const first of firsts) out.push(...this.fill(v, [first, ...rest]));
     }
     return out;
   }
+  private fill(v: Row, ranges: [number, number][]): string[] {
+    const text = plain(String(v.string)).replace(/\{(\d+)\}/g, (_m, k) => {
+      const i = Number(k);
+      const fns = (v.index_handlers?.[i] ?? []).map(handler);
+      const [a, b] = ranges[i].map((x) => fns.reduce((acc, f) => f(acc), x));
+      const [lo, hi] = a <= b ? [a, b] : [b, a];
+      const body = lo === hi ? shown(lo) : `(${shown(lo)}-${shown(hi)})`;
+      return v.format?.[i] === "+#" && lo >= 0 ? `+${body}` : body;
+    });
+    return text.split("\n").map((l) => l.trim()).filter(Boolean);
+  }
+  // The export prints a range with the variant its largest value takes.
+  renderFull(entry: Row, values: Map<string, [number, number]>): string[] {
+    const ids = entry.ids as string[];
+    const ranges = ids.map((id) => values.get(id) ?? ([0, 0] as [number, number]));
+    const holds = (c: Row | undefined, x: number) => {
+      const inside = (c?.min ?? -Infinity) <= x && x <= (c?.max ?? Infinity);
+      return c?.negated ? !inside : inside;
+    };
+    const v = (entry[this.key] ?? []).find((v: Row) => ranges.every(([, hi], j) => holds(v.condition?.[j], hi)));
+    return v ? this.fill(v, ranges) : [];
+  }
+  byPlace(): Map<string, Row> {
+    return new Map([...this.byStat.values()].flat().map((e) => [e.at as string, e]));
+  }
+  entriesFor(ids: string[]): Row[] {
+    return [...new Set(ids.flatMap((id) => this.byStat.get(id) ?? []))];
+  }
+  renderEntry(entry: Row, values: Map<string, [number, number]>): string[] {
+    return this.render(entry, values);
+  }
   lines(stats: [string, number][]): string[] {
-    const values = new Map<string, [number, number]>(stats.map(([id, v]) => [id, [v, v]]));
+    return this.rendered(new Map(stats.map(([id, v]) => [id, [v, v]])));
+  }
+  private rendered(values: Map<string, [number, number]>): string[] {
     const out = new Set<string>();
     const seen = new Set<Row>();
     for (const id of values.keys())
@@ -262,10 +500,11 @@ function propertyFilter(game: Game, dir: string): (line: string) => boolean {
   const isProperty = game === "poe1" ? (id: string) => /^map_(drop_scaling|pack_size|item_drop_rarity)_\+%$|_final_from_uber_mod$/.test(id) : (id: string) => /_final_from_map$/.test(id);
   const files = readdirSync(join(dir, "stat_translations")).filter((f) => f.endsWith(".min.json"));
   const entries = files.flatMap((f) => rows(readJson(join(dir, "stat_translations", f))));
+  const key = statKey(dir);
   const patterns: RegExp[] = [];
   for (const e of entries) {
     if (!(e.ids as string[]).some(isProperty)) continue;
-    for (const v of e.English ?? []) {
+    for (const v of e[key] ?? []) {
       for (const line of plain(v.string).split("\n")) {
         const body = escapeRegex(line.trim()).replace(/\\\{\d+\\\}|\{\d+\}/g, "[+-]?(?:\\(\\d+(?:\\.\\d+)?-\\d+(?:\\.\\d+)?\\)|\\d+(?:\\.\\d+)?)");
         patterns.push(new RegExp(`^${body}$`));
@@ -299,6 +538,38 @@ function mergedText(members: string[][]): string[] {
   });
 }
 
+function foilLines(dir: string, strings: Map<string, string>): string[] {
+  const file = join(dir, "tables", "RelicItemEffectVariations.json");
+  if (!existsSync(file) || !strings.has("ItemPopupFoilVariant")) return [];
+  const names = rows(readJson(file)).map((r) => String(r.Description ?? "")).filter(Boolean);
+  return names.flatMap((n) => ["ItemPopupFoilVariant", "ItemPopupFoilUniqueVariant"].filter((id) => strings.has(id)).map((id) => strings.get(id)!.replace("{0}", n)));
+}
+
+function valdoLines(dir: string, strings: Map<string, string>, uniques: string[]): string[] {
+  const areas = join(dir, "tables", "WorldAreas.json");
+  const reward = strings.get("ItemDisplayCompletionReward");
+  const foil = strings.get("ItemDisplayFoilReliquaryReward");
+  const areaLabel = strings.get("MapKeyWorldArea");
+  return [
+    ...foilLines(dir, strings),
+    ...(reward && foil ? uniques.map((u) => `${reward}: ${foil.replace("{0}", u)}`) : []),
+    ...(areaLabel && existsSync(areas) ? [...new Set(rows(readJson(areas)).filter((w) => w.IsMapArea && w.Name).map((w) => `${areaLabel}: ${w.Name}`))] : []),
+    ...["ItemDisplayReliquaryMapDescriptionOverride", "ItemPopupUnmodifiable"].filter((id) => strings.has(id)).map((id) => strings.get(id)!),
+  ];
+}
+
+function followedBy(name: string, mine: string[], foreign: string[], fits: (expr: string) => boolean): string | undefined {
+  const after = (lines: string[], word: boolean) =>
+    lines.flatMap((l) => [...l.matchAll(new RegExp(escapeRegex(name), "gi"))].filter((m) => !word || m.index === 0 || /\s/.test(l[m.index! - 1])).map((m) => l.slice(m.index! + name.length)));
+  for (const word of [false, true]) {
+    const ownTails = after(mine, word);
+    const stops = [...new Set(after(foreign, word).map((t) => [...t].map((_, k) => t.slice(0, k + 1)).find((stop) => !ownTails.some((o) => o.startsWith(stop))) ?? ""))];
+    if (stops.includes("")) continue;
+    const expr = `${word ? "(^|\\s)" : ""}${escapeRegex(name)}${stops.length ? `(?!${stops.map(escapeRegex).join("|")})` : ""}`;
+    if (fits(expr)) return expr;
+  }
+}
+
 function buildMaps(game: Game, dir: string) {
   const strings = new Map(rows(readJson(join(dir, "tables", "ClientStrings.json"))).map((r) => [r.Id as string, plain(String(r.Text ?? ""))]));
   const cs = (id: string) => {
@@ -307,7 +578,7 @@ function buildMaps(game: Game, dir: string) {
     return s;
   };
   const words = rows(readJson(join(dir, "tables", "Words.json")));
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classes = rows(readJson(join(dir, "tables", "ItemClasses.json")));
   const bases = rows(readJson(join(dir, "base_items.min.json")));
   const isProperty = propertyFilter(game, dir);
@@ -378,6 +649,9 @@ function buildMaps(game: Game, dir: string) {
     ...Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, `${rarityLabel}: ${v}`])),
   } as Record<string, string>;
   const baseNames = bases.filter((b) => P.baseClasses.includes(b.item_class)).map((b) => String(b.name));
+  const tierFormat = strings.get("MapKeyNameAndTierFormat");
+  const tierStems = [...new Set(baseNames.map((n) => n.match(/^(.*?)\s*[(（][^)）]*\d+[^)）]*[)）]$/)?.[1]).filter((x): x is string => !!x))];
+  const shownNames = tierFormat ? tierStems.flatMap((stem) => Array.from({ length: 17 }, (_, i) => tierFormat.replace("{0}", stem).replace("{1}", String(i + 1)))) : [];
   const propLines = Object.values(P.props).map((l) => `${l}: +25%`);
   const background = [
     `${cs("ItemDisplayStringClass")}: ${P.className}`,
@@ -388,12 +662,15 @@ function buildMaps(game: Game, dir: string) {
     ...propLines,
     ...Object.values(fixedLines),
     ...baseNames,
+    ...shownNames,
+    ...(strings.has("MonsterLevelPopup") ? [strings.get("MonsterLevelPopup")!.replace("{0}", "68")] : []),
     ...wordsOf("ITEM_PREFIX"),
     ...wordsOf("ITEM_SUFFIX"),
     ...wordsOf("UNIQUE_ITEM"),
     ...areaLines,
+    ...valdoLines(dir, strings, wordsOf("UNIQUE_ITEM")),
   ];
-  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus(background, ...rareNames(words, dir));
 
   const list = [...groups.values()].map((g) => ({ ...g, id: g.ids.sort()[0], templates: g.texts[0].map((l) => template(l).toLowerCase()) }));
   const owners = new Map<string, string[]>();
@@ -439,7 +716,15 @@ function buildMaps(game: Game, dir: string) {
     }
     return { id, label, frag: `${escapeRegex(lower).replace(/ /g, ".")}:.` };
   });
-  return { mods, props, ...(counts.length ? { counts } : {}), fixed, className: P.className };
+  const tierNames = (shownNames.length ? shownNames : baseNames).map((n) => n.match(/([(（][^)）\d]*?)(\s?)\d+(\s?)([^)）\d]*[)）])$/)).filter((x): x is RegExpMatchArray => !!x);
+  const tierShape = new Set(tierNames.map((x) => x.slice(1).join("|")));
+  if (tierShape.size !== 1) throw new Error(`${game} maps: tier names disagree ${[...tierShape]}`);
+  const [, open, gapBefore, gapAfter, close] = tierNames[0];
+  const tier: [string, string] = [`${escapeRegex(open.slice(-1).toLowerCase())}${gapBefore ? "." : ""}`, `${gapAfter ? "." : ""}${escapeRegex(close[0].toLowerCase())}`];
+  const tierRe = new RegExp(`${tier[0]}\\d+${tier[1]}`, "i");
+  const tierHits = [...allModLines, ...background].filter((l) => tierRe.test(l) && !tierNames.some((x) => x.input === l) && !baseNames.includes(l));
+  if (tierHits.length) throw new Error(`${game} maps: tier pattern ${tierRe} also finds ${tierHits[0]}`);
+  return { mods, props, ...(counts.length ? { counts } : {}), fixed, className: P.className, tier };
 }
 
 const VENDOR_STATS: Record<Game, [string, string][][]> = {
@@ -501,7 +786,7 @@ function anchored(text: string, index: number, own: string[], foreign: string[],
       return own.every((o) => re.test(o)) && !lower.some((f) => re.test(f));
     });
   };
-  const single: string[] = [];
+  const single: string[] = post === "" && last ? ["$"] : [];
   const double: string[] = [];
   for (let k = 1; k <= post.length; k++) {
     const head = escapeRegex(post.slice(0, k));
@@ -543,7 +828,7 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
   };
   const csMaybe = (id: string) => strings.get(id);
   const words = rows(readJson(join(dir, "tables", "Words.json")));
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classRows = rows(readJson(join(dir, "tables", "ItemClasses.json")));
   const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.domain === "item" || b.domain === "flask");
   const mods = rows(readJson(join(dir, "mods.min.json"))).filter(sellable);
@@ -575,7 +860,7 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
     ...Object.values(rarityLines),
     ...props.flatMap((p) => [`${p}: 25`, `${p}: 12-24`, `${p}: 5.00%`]),
     `${qualityLabel}: +20%`,
-    ...["StrengthShort", "DexterityShort", "IntelligenceShort"].map(cs).flatMap((attr) => [`${requires}${levelWord} 12, 30 ${attr}`, `${attr}: 30`]),
+    ...["StrengthShort", "DexterityShort", "IntelligenceShort", "Strength", "Dexterity", "Intelligence"].map(cs).flatMap((attr) => [`${requires}${levelWord} 12, 30 ${attr}`, `${attr}: 30`]),
     `${cs("ItemPopupRequirements")}:`,
     `${levelWord}: 12`,
     socketSample,
@@ -590,10 +875,11 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
     ...wordsOf("ITEM_PREFIX"),
     ...wordsOf("ITEM_SUFFIX"),
   ];
-  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus(background, ...rareNames(words, dir));
   const allLines = [...modLines, ...corpus.lines];
   const stats = VENDOR_STATS[game].map((group) =>
-    group.map(([id, text]) => {
+    group.map(([id, english]) => {
+      const text = localTemplate(dir, english);
       const k = text.toLowerCase();
       const loose = template(text.replace(/#/g, "0")).toLowerCase();
       const isOwn = (l: string) => signedTemplate(l) === k && !/\(-/.test(l);
@@ -620,13 +906,14 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
   );
 
   const classForeign = allLines.filter((l) => !l.startsWith(`${classLabel}: `));
-  const label = labelFrag(`${classLabel}:`, /.[a-z]/, classForeign);
+  const label = labelFrag(`${classLabel}:`, /.[^\s\d:]/, classForeign);
   const head = `${label}.`;
   const classLines = classRows.map((c) => classLine(String(c.Name)).toLowerCase());
   const classes = forSale.map((c) => {
     const own = classLine(String(c.Name)).toLowerCase();
     const name = String(c.Name).toLowerCase();
-    const options = [...[...name].map((_, n) => escapeRegex(name.slice(0, n + 1)).replace(/ /g, ".")), ...pieces(name, 2, 8).map((p) => `.*${escapeRegex(p).replace(/ /g, ".")}`)];
+    const tail = (p: string) => escapeRegex(p).replace(/ /g, ".");
+    const options = [...[...name].map((_, n) => tail(name.slice(0, n + 1))), ...pieces(name, 2, 8).map((p) => `.*${tail(p)}`), `${tail(name)}$`, ...pieces(name, 2, 8).filter((p) => name.endsWith(p)).map((p) => `.*${tail(p)}$`)];
     options.sort((a, b) => a.length - b.length);
     const frag = options.find((o) => {
       const re = new RegExp(head + o, "i");
@@ -680,7 +967,7 @@ const AFFIX_PAGES: Record<Game, AffixSpec[]> = {
 
 function sharedPieces(line: string, others: string[], valid: (expr: string) => boolean): string[] {
   const text = template(line).toLowerCase().replace(/#/g, "\u0000");
-  const singles = pieces(text, 2, 10).filter((p) => /[a-z]/.test(p) && !p.includes("\u0000"));
+  const singles = pieces(text, 2, 10).filter((p) => hasLetter(p) && !p.includes("\u0000"));
   const lower = others.map((o) => o.toLowerCase());
   const shared = singles.filter((p) => lower.every((o) => o.includes(p))).sort((a, b) => a.length - b.length);
   const single = shared.map(escapeRegex).find(valid);
@@ -707,7 +994,7 @@ function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "
     return v;
   };
   const words = rows(readJson(join(dir, "tables", "Words.json")));
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classRows = rows(readJson(join(dir, "tables", "ItemClasses.json")));
   const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => spec.classes.includes(b.item_class) && b.release_state === "released");
   const all = rows(readJson(join(dir, "mods.min.json"))).filter((m) => m.domain === spec.domain);
@@ -735,6 +1022,7 @@ function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "
   const rarityLines = Object.fromEntries(Object.entries(rarities).map(([k, v]) => [k, `${rarityLabel}: ${v}`])) as Record<keyof typeof rarities, string>;
   const className = String(classRows.find((c) => c.Id === spec.classes[0])!.Name);
   const usesLabel = cs("AtlasModUsesRemainingPlural");
+  const usesSingular = cs("AtlasModUsesRemaining");
   const background = [
     `${cs("ItemDisplayStringClass")}: ${className}`,
     className,
@@ -754,7 +1042,7 @@ function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "
     ...wordsOf("ITEM_SUFFIX"),
     ...wordsOf("UNIQUE_ITEM"),
   ];
-  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus(background, ...rareNames(words, dir));
 
   const list = [...groups.values()].map((g) => ({ ...g, id: g.ids.sort()[0], text: mergedText(g.texts), alts: [...g.alt.values()] }));
   const groupLines = (g: (typeof list)[number]) => [...g.texts.flat(), ...g.alts];
@@ -818,15 +1106,14 @@ function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "
     const foreign = [...elsewhere, ...corpus.lines.filter((l) => !own.has(l) && l !== name)].filter((l) => !own.has(l)).map((l) => l.toLowerCase());
     const mine = magicNames(name).map((l) => l.toLowerCase());
     const lower = name.toLowerCase();
-    const singles = pieces(lower, 2, 10).filter((p) => /[a-z]/.test(p)).map(escapeRegex);
-    const short = pieces(lower, 2, 5).filter((p) => /[a-z]/.test(p));
+    const singles = pieces(lower, 2, 10).filter(hasLetter).map(escapeRegex);
+    const short = pieces(lower, 2, 5).filter(hasLetter);
     const pairs = short.flatMap((a) => short.filter((x) => lower.indexOf(x, lower.indexOf(a) + a.length) >= 0).map((x) => `${escapeRegex(a)}.*${escapeRegex(x)}`));
-    const frag = [...new Set([...singles, ...pairs])]
-      .sort((x, y) => x.length - y.length)
-      .find((expr) => {
-        const re = new RegExp(expr, "i");
-        return mine.every((l) => re.test(l)) && !foreign.some((l) => re.test(l)) && !corpus.straddles(expr).length;
-      });
+    const fits = (expr: string) => {
+      const re = new RegExp(expr, "i");
+      return mine.every((l) => re.test(l)) && !foreign.some((l) => re.test(l)) && !corpus.straddles(expr).length;
+    };
+    const frag = [...new Set([...singles, ...pairs])].sort((x, y) => x.length - y.length).find(fits) ?? followedBy(lower, mine, foreign, fits);
     if (!frag) throw new Error(`${game} ${spec.page} base ${name}: no fragment`);
     return { id, name, frag };
   });
@@ -842,14 +1129,17 @@ function buildAffix(game: Game, dir: string, spec: AffixSpec): Omit<AffixData, "
 
   let uses: [string, string] | undefined;
   if (spec.uses) {
-    const word = usesLabel.replace("{0}", "").trim().toLowerCase();
-    const allLines = [...list.flatMap((g) => g.texts.flat()).flatMap(samples), ...corpus.lines];
-    const own = allLines.filter((l) => /^\d+ uses? /i.test(l));
-    for (let n = 1; n <= word.length && !uses; n++) {
-      const tail = ` ${escapeRegex(word.slice(0, n))}`;
-      const re = new RegExp(`^\\d+${tail}`, "i");
-      if (own.every((l) => re.test(l) || / use /.test(l)) && !allLines.filter((l) => !own.includes(l)).some((l) => re.test(l))) uses = ["^", tail];
-    }
+    const [pre, post] = usesLabel.toLowerCase().split("{0}");
+    const shapes = [usesLabel, usesSingular].map((t) => new RegExp(`^${t.split("{0}").map(escapeRegex).join("\\d+")}$`, "i"));
+    const allLines = [...list.flatMap((g) => g.texts.flat()).flatMap(samples), ...corpus.lines].filter((l) => !shapes.some((r) => r.test(l)));
+    const own = Array.from({ length: 29 }, (_, i) => usesLabel.replace("{0}", String(i + 2)));
+    const lefts = pre ? [...[...pre].map((_, k) => escapeRegex(pre.slice(pre.length - 1 - k))), `^${escapeRegex(pre)}`] : ["^"];
+    const rights = post ? [...[...post].map((_, k) => escapeRegex(post.slice(0, k + 1))), `${escapeRegex(post)}$`] : ["$"];
+    const options = lefts.flatMap((l) => rights.map((r) => [l, r] as [string, string])).filter((o) => hasLetter(o.join(""))).sort((x, y) => x.join("").length - y.join("").length);
+    uses = options.find(([l, r]) => {
+      const re = new RegExp(`${l}\\d+${r}`, "i");
+      return own.every((x) => re.test(x)) && !allLines.some((x) => re.test(x));
+    });
     if (!uses) throw new Error(`${game} ${spec.page}: no uses fragment`);
   }
 
@@ -876,7 +1166,7 @@ function buildChaos(game: Game, dir: string): Omit<ChaosData, "version"> {
     return v;
   };
   const words = rows(readJson(join(dir, "tables", "Words.json")));
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classes = new Map(rows(readJson(join(dir, "tables", "ItemClasses.json"))).map((c) => [c.Id as string, String(c.Name)]));
   const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
   const base = bases.find((b) => b.id === "Metadata/Items/Ultimatum/ItemisedTrial");
@@ -905,7 +1195,7 @@ function buildChaos(game: Game, dir: string): Omit<ChaosData, "version"> {
   };
   const level = numbered(levelLabel);
   const trials = numbered(trialsLabel);
-  const small = new Corpus(ownLines, [], []);
+  const small = new Corpus(ownLines);
   const fates = fateWords.map((f) => ({ ...f, frag: small.solve(f.name, []).fragment }));
   const mods = rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => plain(String(m.text ?? "")).split("\n")).map((l) => l.trim()).filter(Boolean);
   const background = [
@@ -916,7 +1206,7 @@ function buildChaos(game: Game, dir: string): Omit<ChaosData, "version"> {
     ...wordsOf("UNIQUE_ITEM"),
     ...[...strings].filter(([id]) => /^Item(Function|Description|Display|Popup)/.test(id)).map(([, v]) => v).filter((v) => v.length < 200 && !v.includes(name)),
   ];
-  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus(background, ...rareNames(words, dir));
   const baseFrag = corpus.solve(name, mods.filter((l) => !l.includes(name))).fragment;
   return { base: baseFrag, name, level, trials, lengths: lengths.map((l) => ({ length: l.length, minLevel: l.minLevel })), fates };
 }
@@ -934,7 +1224,7 @@ function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): {
   };
   const fill = (id: string, ...args: string[]) => cs(id).replace(/\{(\d)\}/g, (_m, i) => args[Number(i)] ?? "");
   const words = table("Words");
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
   const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
   const baseName = new Map(bases.map((b) => [String(b.id), String(b.name)]));
@@ -991,12 +1281,16 @@ function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): {
   ];
   if (!otherItems) return { lines };
   const lower = [...new Set(lines)].map((l) => [l, l.toLowerCase()] as const);
-  const solve = (template: string, own: string[], isOwn: (l: string) => boolean) => {
+  const solve = (template: string, own: string[], isOwn: (l: string) => boolean, fallbacks: string[] = []) => {
     const foreign = lower.filter(([l]) => !isOwn(l)).map(([l]) => l);
+    const fits = (frag: string) => {
+      const re = new RegExp(frag, "i");
+      return own.every((l) => re.test(l)) && !foreign.some((l) => re.test(l));
+    };
     const solved = solveShortestFragment(template, own, foreign).fragment;
-    const re = new RegExp(solved, "i");
-    if (!own.every((l) => re.test(l)) || foreign.some((l) => re.test(l))) throw new Error(`${game} ultimatum: no fragment for ${template}: ${solved} hits ${foreign.find((l) => re.test(l))}`);
-    return solved;
+    const frag = [solved, ...fallbacks].find(fits);
+    if (!frag) throw new Error(`${game} ultimatum: no fragment for ${template}: ${solved}`);
+    return frag;
   };
   const challengeLine = (c: { name: string }) => `${cs("UltimatumItemisedTrialEncounter")}: ${c.name}`;
   const outChallenges = challenges.map((c) => ({ ...c, frag: solve(challengeLine(c), [challengeLine(c)], (l) => l === challengeLine(c)) }));
@@ -1013,7 +1307,9 @@ function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): {
   const outFamilies: UltimatumFamily[] = [...families.values()].map((f) => {
     const tiers = [...f.tiers].sort((a, b) => a[0] - b[0]).map(([tier, t]) => ({ id: t.id, tier, name: t.name, text: t.text, frag: solve(t.name, [t.name], (l) => l === t.name) }));
     const names = tiers.map((t) => t.name);
-    return { id: tiers[0].id, name: f.name, frag: tiers.length > 1 ? solve(f.name, names, (l) => names.includes(l)) : tiers[0].frag, tiers };
+    const roman = `^${escapeRegex(f.name.toLowerCase())}( [ivx]|$)`;
+    const frag = tiers.length > 1 ? solve(f.name, names, (l) => names.includes(l), [roman, `(${tiers.map((t) => t.frag).join("|")})`]) : tiers[0].frag;
+    return { id: tiers[0].id, name: f.name, frag, tiers };
   });
   outFamilies.sort((a, b) => a.name.localeCompare(b.name));
   const ownLevel = (l: string) => l.startsWith(`${levelLabel}: `);
@@ -1037,7 +1333,7 @@ function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): {
     ...uniques,
     ...otherItems,
   ];
-  const corpus = new Corpus(background, wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus(background, ...rareNames(words, dir));
   const modLines = [...modText.values()].flat().filter((l) => !l.includes(name));
   const data = {
     base: corpus.solve(name, modLines).fragment,
@@ -1082,7 +1378,7 @@ function buildHeist(game: Game, dir: string, otherItems: string[] | null): { dat
   };
   const fill = (id: string, ...args: (string | number)[]) => cs(id).replace(/\{(\d)\}/g, (_m, i) => String(args[Number(i)] ?? ""));
   const words = table("Words");
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
   const allBases = rows(readJson(join(dir, "base_items.min.json")));
   const baseName = new Map(allBases.map((b) => [String(b.id), String(b.name)]));
@@ -1114,7 +1410,7 @@ function buildHeist(game: Game, dir: string, otherItems: string[] | null): { dat
   const clients = [...new Set(objectives.map((o) => String(o.Client ?? "")).filter(Boolean))];
   const targets = [...new Set(objectives.map((o) => baseName.get(String(o.BaseItemType?.Id)) ?? "").filter(Boolean))];
   const tiers = table("HeistObjectiveValueDescriptions").filter((t) => t.Description).map((t) => ({ id: `t${t.Tier}`, name: String(t.Description) }));
-  const flavourOf = new Map(table("FlavourText").map((f) => [String(f.Id), plain(String(f.Text ?? ""))]));
+  const flavourOf = new Map(table("FlavourText").map((f) => [String(f.Id), unwrap(plain(String(f.Text ?? "")))]));
   const baseRows = new Map(table("BaseItemTypes").map((b) => [String(b.Id), b]));
   const flavour = objectives.flatMap((o) => {
     const key = baseRows.get(String(o.BaseItemType?.Id))?.FlavourTextKey?.Id;
@@ -1154,10 +1450,10 @@ function buildHeist(game: Game, dir: string, otherItems: string[] | null): { dat
     `${cs("ItemDisplayStringNote")}: ~price 5 chaos`,
   ];
   if (!otherItems) return { lines: heistLines };
-  const rare = [wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX")] as const;
+  const rare = rareNames(words, dir);
   const heist = new Corpus(heistLines, ...rare);
   const world = new Corpus(
-    [...heistLines, ...[...classes.values()].map((c) => `${cs("ItemDisplayStringClass")}: ${c}`), ...bases.map((b) => String(b.name)), ...wordsOf("UNIQUE_ITEM"), ...rare.flat(), ...otherItems],
+    [...heistLines, ...[...classes.values()].map((c) => `${cs("ItemDisplayStringClass")}: ${c}`), ...bases.map((b) => String(b.name)), ...wordsOf("UNIQUE_ITEM"), ...wordsOf("ITEM_PREFIX"), ...wordsOf("ITEM_SUFFIX"), ...otherItems],
     ...rare,
   );
   const everyMod = modLinesOf(mods);
@@ -1191,7 +1487,7 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
     return v;
   };
   const words = table("Words");
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
   const bases = rows(readJson(join(dir, "base_items.min.json"))).filter((b) => b.release_state === "released");
   const baseById = new Map(bases.map((b) => [String(b.id), b]));
@@ -1213,7 +1509,7 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
       const tags = (e?.GemTags?.Ids ?? []).map((t: string) => tagName.get(t) ?? "").filter(Boolean);
       if (tags.length) tagLines.add(tags.join(", "));
       const name = String(e?.Name || base.name).trim();
-      if (!/[a-z]/i.test(name) || name.startsWith("[") || gems.some((x) => x.name === name)) continue;
+      if (!hasLetter(name) || name.startsWith("[") || gems.some((x) => x.name === name)) continue;
       const kinds: GemKind[] = [support ? "support" : "skill"];
       if (support && /Plus$/.test(String(base.id))) kinds.push("awakened");
       if (vaal) kinds.push("vaal");
@@ -1225,7 +1521,7 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
 
   const statDir = join(dir, "stat_translations");
   const statFileLines = (f: string) =>
-    (readJson(join(statDir, f)) as Row[]).flatMap((entry) => (entry.English ?? []).flatMap((v: Row) => splitLines(String(v.string ?? "").replace(/\{\d+(?::[^}]*)?\}/g, "1"))));
+    (readJson(join(statDir, f)) as Row[]).flatMap((entry) => (entry[statKey(dir)] ?? []).flatMap((v: Row) => splitLines(String(v.string ?? "").replace(/\{\d+(?::[^}]*)?\}/g, "1"))));
   const statLines = new Set(readdirSync(statDir).filter((f) => /^(?!passive_).*(skill|gem)_stat_descriptions\.min\.json$/.test(f)).flatMap(statFileLines));
   const sharedStatLines = new Set(statFileLines("stat_descriptions.min.json").filter((l) => !statLines.has(l)));
   const descriptions = [
@@ -1266,16 +1562,23 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
     ...otherItems,
     ...Array.from({ length: 100 }, (_, i) => `${cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
   ];
-  const corpus = new Corpus([...gemLines, ...sharedStatLines, ...background], wordsOf("ITEM_PREFIX"), wordsOf("ITEM_SUFFIX"));
+  const corpus = new Corpus([...gemLines, ...sharedStatLines, ...background], ...rareNames(words, dir));
   const modLines = [...new Set(rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => splitLines(m.text)))];
 
-  const gemOnly = new Corpus([...gemLines, ...sharedStatLines], [], []);
+  const gemOnly = new Corpus([...gemLines, ...sharedStatLines]);
   for (const g of gems) g.frag = solveLines(gemOnly, g.name, [g.name], (l) => l.toLowerCase() === g.name.toLowerCase());
   const notLevel = new Set([...levelLines, ...maxLines]);
   const levelFrag = labelFrag(levelWord, /: \d+/, [...gemOnly.lines, ...background].filter((l) => !notLevel.has(l)));
   const qualityFrag = labelFrag(qualityWord, /: \+\d+%/, [...gemOnly.lines, ...background].filter((l) => !qualityLines.includes(l)));
   const maxOwn = [...maxLines, ...fromGemMax];
-  const max = solveLines(gemOnly, maxLines[19], maxOwn, (l) => maxOwn.includes(l) || /\(max\)$/i.test(l));
+  const isMax = (l: string) => maxOwn.includes(l) || /\(max\)$/i.test(l);
+  const max = (() => {
+    try {
+      return solveLines(gemOnly, maxLines[19], maxOwn, isMax);
+    } catch {
+      return [...new Set([solveLines(gemOnly, maxLines[19], maxLines, isMax), solveLines(gemOnly, fromGemMax[0], fromGemMax, isMax)])].join("|");
+    }
+  })();
   const data = {
     scope: solveLines(corpus, rarityLine, [rarityLine], (l) => l === rarityLine, modLines),
     level: [`${levelFrag}: `, "( |$)"] as [string, string],
@@ -1288,7 +1591,9 @@ function buildGems(game: Game, dir: string, otherItems: string[] | null): { data
   return { data, lines: gemLines };
 }
 
-type PickSpec = { items: (Omit<PickItem, "frag"> & { shows: string[] })[]; lines: string[]; facets: string[]; kinds: string[] };
+type PickSpec = { items: (Omit<PickItem, "frag"> & { shows: string[] })[]; lines: string[]; facets: string[]; labels: Record<string, Record<string, string>>; kinds: string[] };
+const englishDir = (dir: string) => (existsSync(join(dir, "lang.json")) ? String(readJson(join(dir, "lang.json")).en) : dir);
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const stripMarkup = (s: string) => {
   let out = s;
@@ -1307,16 +1612,16 @@ function pickTables(dir: string) {
   const classes = new Map(table("ItemClasses").map((c) => [c.Id as string, String(c.Name)]));
   const baseTypes = new Map(table("BaseItemTypes").map((b) => [String(b.Id), b]));
   const currency = new Map(table("CurrencyItems").map((c) => [String(c.BaseItemTypesKey?.Id), c]));
-  const flavour = new Map(table("FlavourText").map((f) => [String(f.Id), String(f.Text ?? "")]));
+  const flavour = new Map(table("FlavourText").map((f) => [String(f.Id), unwrap(String(f.Text ?? ""))]));
   const words = table("Words");
-  const wordsOf = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => String(w.Text));
+  const wordsOf = (list: string) => wordList(words, list);
   const splitLines = (text: unknown) => plain(String(text ?? "")).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const classLine = (id: string) => `${cs("ItemDisplayStringClass")}: ${classes.get(id)}`;
   const rarityLine = (id: string) => `${cs("ItemDisplayStringRarity")}: ${cs(id)}`;
   const stackLines = (max: number) => [...new Set([1, 2, max].filter((n) => n <= max))].map((n) => `${cs("ItemDisplayStackSize")}: ${n}/${max}`);
   const flavourOf = (base: Row | undefined) => splitLines(flavour.get(String(base?.FlavourTextKey?.Id)) ?? "");
   const common = [cs("ItemDisplayStackDescription"), `${cs("ItemDisplayStringNote")}: ~price 5 chaos`, `${cs("ItemDisplayStringNote")}: ~b/o 1 divine`];
-  return { table, cs, classes, baseTypes, currency, flavourOf, wordsOf, splitLines, classLine, rarityLine, stackLines, common };
+  return { table, cs, classes, baseTypes, currency, flavourOf, words, wordsOf, splitLines, classLine, rarityLine, stackLines, common };
 }
 
 function cardSpec(dir: string): PickSpec {
@@ -1331,7 +1636,7 @@ function cardSpec(dir: string): PickSpec {
   for (const b of t.baseTypes.values()) {
     if (b.ItemClassesKey?.Id !== "DivinationCard" || !released.has(String(b.Id))) continue;
     const name = String(b.Name ?? "").trim();
-    if (!/[a-z]/i.test(name) || name.startsWith("[") || items.some((x) => x.name === name)) continue;
+    if (!hasLetter(name) || name.startsWith("[") || items.some((x) => x.name === name)) continue;
     const c = t.currency.get(String(b.Id));
     const desc = String(c?.Description ?? "");
     const raw = desc.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -1341,7 +1646,7 @@ function cardSpec(dir: string): PickSpec {
     lines.push(name, ...shows);
   }
   if (items.length < 400) throw new Error(`cards: only ${items.length}`);
-  return { items, lines, facets: [], kinds: ["currency", "unique", "gem", "item", "card", "other"] };
+  return { items, lines, facets: [], labels: {}, kinds: ["currency", "unique", "gem", "item", "card", "other"] };
 }
 
 function beastSpec(dir: string): PickSpec {
@@ -1350,27 +1655,35 @@ function beastSpec(dir: string): PickSpec {
   const genus = new Map(t.table("BestiaryGenus").map((g) => [String(g.Id), g]));
   const groups = new Map(t.table("BestiaryGroups").map((g) => [String(g.Id), g]));
   const families = new Map(t.table("BestiaryFamilies").map((f) => [String(f.Id), f]));
+  const englishNames = new Map(rows(readJson(join(englishDir(dir), "tables", "MonsterVarieties.json"))).map((m) => [String(m.Id), String(m.Name ?? "").trim()]));
+  const englishLabel = new Map(["BestiaryGenus", "BestiaryGroups", "BestiaryFamilies"].flatMap((n) => rows(readJson(join(englishDir(dir), "tables", `${n}.json`))).map((r) => [`${n}/${r.Id}`, slug(String(r.Name ?? ""))] as const)));
   const label = (id: string, v: unknown) => `${t.cs(id)}: ${v}`;
+  const labels: PickSpec["labels"] = { family: {}, group: {}, genus: {} };
   const items: PickSpec["items"] = [];
   for (const r of t.table("BestiaryCapturableMonsters")) {
     const id = String(r.MonsterVarietiesKey?.Id ?? "");
     const name = String(varieties.get(id)?.Name ?? "").trim();
-    if (!/[a-z]/i.test(name) || name.startsWith("[")) continue;
+    const english = englishNames.get(id) ?? "";
+    if (!hasLetter(name) || !hasLetter(english) || name.startsWith("[")) continue;
     const ge = genus.get(String(r.BestiaryGenusKey?.Id));
     const gr = groups.get(String(r.BestiaryGroupsKey?.Id ?? ge?.BestiaryGroupsKey?.Id));
     const fa = families.get(String(gr?.BestiaryFamiliesKey?.Id));
     const kinds = [/\/LeagueBestiary\//.test(id) ? "red" : "", /\/LeagueHarvest\//.test(id) ? "harvest" : ""].filter(Boolean);
-    const known = items.find((x) => x.name === name);
+    const known = items.find((x) => x.id === slug(english) || x.name === name);
     if (known) {
       for (const k of kinds) if (!known.kinds.includes(k)) known.kinds.push(k);
       continue;
     }
     const facets: Record<string, string> = {};
-    if (fa?.Name) facets.family = String(fa.Name);
-    if (gr?.Name) facets.group = String(gr.Name);
-    if (ge?.Name) facets.genus = String(ge.Name);
+    for (const [f, n, row] of [["family", "BestiaryFamilies", fa], ["group", "BestiaryGroups", gr], ["genus", "BestiaryGenus", ge]] as const) {
+      const key = englishLabel.get(`${n}/${row?.Id}`);
+      if (row?.Name && key) {
+        facets[f] = key;
+        labels[f][key] ??= String(row.Name);
+      }
+    }
     const shows = [ge && label("ItemDisplayMonsterGenus", ge.Name), gr && label("ItemDisplayMonsterGroup", gr.Name), fa && label("ItemDisplayMonsterFamily", fa.Name)].filter((l): l is string => !!l);
-    items.push({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, kinds, facets, ...(ge?.Name ? { note: String(ge.Name) } : {}), shows });
+    items.push({ id: slug(english), name, kinds, facets, ...(ge?.Name ? { note: String(ge.Name) } : {}), shows });
   }
   if (items.length < 300) throw new Error(`beasts: only ${items.length}`);
   const modNames = [
@@ -1389,7 +1702,7 @@ function beastSpec(dir: string): PickSpec {
     t.cs("ItemDescriptionItemisedCapturedMonster"),
     ...t.common,
   ];
-  return { items, lines, facets: ["family", "group", "genus"], kinds: ["red", "harvest"] };
+  return { items, lines, facets: ["family", "group", "genus"], labels, kinds: ["red", "harvest"] };
 }
 
 function tattooSpec(dir: string, stats: StatText, runegrafts: boolean): PickSpec {
@@ -1400,12 +1713,15 @@ function tattooSpec(dir: string, stats: StatText, runegrafts: boolean): PickSpec
     !set ? [] : set.Qualifier
       ? [`${set.Qualifier} (augmented)`, String(set.Qualifier)].map((q) => t.cs("TattooDisplayReplacesSpecific").replace("{0}", q).replace("{1}", String(set.Name)))
       : [t.cs("TattooDisplayReplaces").replace("{0}", String(set.Name))];
+  const tribes = new Map(t.table("AncestralTrialTribes").map((r) => [String(r.Id), r]));
+  const englishTargets = rows(readJson(join(englishDir(dir), "tables", "PassiveSkillTattooTargetSets.json")));
+  const labels: PickSpec["labels"] = { group: {}, target: {} };
   const items: PickSpec["items"] = [];
   const lines = [t.classLine("StackableCurrency"), t.rarityLine("ItemDisplayStringCurrency"), ...t.common];
   for (const r of t.table("PassiveSkillTattoos")) {
     const base = t.baseTypes.get(String(r.Tattoo?.Id));
     const name = String(base?.Name ?? "").trim();
-    if (!/[a-z]/i.test(name) || name.startsWith("[") || /^runegraft/i.test(name) !== runegrafts || items.some((x) => x.name === name)) continue;
+    if (!hasLetter(name) || name.startsWith("[") || String(r.Tattoo?.Id).includes("/Runegraft") !== runegrafts || items.some((x) => x.name === name)) continue;
     const o = overrides[r.Override?.RowIndex] ?? {};
     const set = targets[r.Set?.RowIndex];
     const ids: string[] = o.Stats?.Ids ?? [];
@@ -1413,29 +1729,58 @@ function tattooSpec(dir: string, stats: StatText, runegrafts: boolean): PickSpec
     const c = t.currency.get(String(r.Tattoo?.Id));
     const shows = [...replaces(set), ...statLines, ...t.splitLines(c?.Directions), ...t.stackLines(Number(c?.StackSize ?? 1)), ...t.flavourOf(base)];
     const facets: Record<string, string> = {};
-    if (!runegrafts) facets.group = name.match(/^Tattoo of the (\S+)/)?.[1] ?? name.split(" ")[0];
-    if (set?.Name) facets.target = String(set.Name);
+    const tribe = tribes.get(String(r.Tattoo?.Id).match(/\/AncestralTattoo([A-Z][a-z]+)\d+$/)?.[1] ?? "");
+    if (tribe?.Name) {
+      facets.group = String(tribe.Id);
+      labels.group[String(tribe.Id)] = String(tribe.Name);
+    }
+    const target = slug(String(englishTargets[r.Set?.RowIndex]?.Name ?? ""));
+    if (set?.Name && target) {
+      facets.target = target;
+      labels.target[target] ??= String(set.Name);
+    }
     items.push({ id: String(r.Tattoo?.Id).split("/").pop()!, name, kinds: [], facets, note: statLines.join(", "), shows });
     lines.push(name, ...shows);
   }
   if (items.length < (runegrafts ? 20 : 80)) throw new Error(`${runegrafts ? "runegrafts" : "tattoos"}: only ${items.length}`);
   const facets = ["group", "target"].filter((f) => new Set(items.map((x) => x.facets[f]).filter(Boolean)).size > 1);
   for (const x of items) for (const f of Object.keys(x.facets)) if (!facets.includes(f)) delete x.facets[f];
-  return { items, lines, facets, kinds: [] };
+  return { items, lines, facets, labels: Object.fromEntries(facets.map((f) => [f, labels[f]])), kinds: [] };
+}
+
+function monsterNames(words: Row[], dir: string): [names: string[], titled: string[]] {
+  const english = langOf(dir) === "en";
+  const listed = (list: string) => words.filter((w) => w.Wordlist?.Id === list).map((w) => ({ forms: wordForms(w), gender: GENDER[String(w.Inflection)] ?? String(w.Inflection ?? "") }));
+  const formFor = (forms: Record<string, string>, gender: string) => forms[gender] ?? forms[""] ?? Object.values(forms)[0];
+  const [prefixes, suffixes, titles] = ["MONSTER_PREFIX", "MONSTER_SUFFIX", "MONSTER_TITLE"].map(listed);
+  const names = new Set<string>();
+  const titled = new Set<string>();
+  for (const sfx of suffixes) {
+    const tail = Object.values(sfx.forms)[0];
+    for (const pre of prefixes) {
+      const p = formFor(pre.forms, sfx.gender);
+      if (p.startsWith(" ")) names.add(tail.trim() + p);
+      else names.add(p + tail);
+      if (!english && !/[\s-]$/.test(p) && !p.startsWith(" ")) names.add(`${p} ${tail.trim()}`);
+    }
+    for (const t of titles) {
+      const x = formFor(t.forms, sfx.gender);
+      titled.add(tail + x);
+      if (!english) titled.add(x + tail);
+    }
+  }
+  if (!english) for (const pre of prefixes) for (const t of titles) for (const p of new Set(Object.values(pre.forms))) titled.add(p + formFor(t.forms, ""));
+  return [[...names], [...titled]];
 }
 
 class NameCorpus {
   private glued: string;
   private titled: string;
   private spaced: string;
-  constructor(
-    item: [string[], string[]],
-    monster: [string[], string[], string[]],
-  ) {
-    const [mp, ms, mt] = monster;
-    this.glued = mp.flatMap((p) => ms.map((s) => p + s)).join("\n");
-    this.titled = ms.flatMap((s) => mt.map((x) => s + x)).join("\n");
-    this.spaced = item[0].flatMap((p) => item[1].map((s) => (s.startsWith(" ") ? p + s : `${p} ${s}`))).join("\n");
+  constructor(item: string[], monster: [string[], string[]]) {
+    this.glued = monster[0].join("\n");
+    this.titled = monster[1].join("\n");
+    this.spaced = item.join("\n");
   }
   straddles(frag: string): string[] {
     const re = new RegExp(frag, "im");
@@ -1454,6 +1799,7 @@ function pickBackground(dir: string): { lines: string[]; bases: string[] } {
     ...Array.from({ length: 100 }, (_, i) => `${t.cs("ItemDisplayStringItemLevel")}: ${i + 1}`),
     ...new Set(rows(readJson(join(dir, "mods.min.json"))).flatMap((m) => t.splitLines(m.text))),
     ...magicNames(dir),
+    ...valdoLines(dir, new Map(t.table("ClientStrings").map((r) => [String(r.Id), plain(String(r.Text ?? ""))])), t.wordsOf("UNIQUE_ITEM")),
   ];
   return { lines, bases };
 }
@@ -1465,7 +1811,7 @@ function magicNames(dir: string): string[] {
 
 function pickNames(dir: string): NameCorpus {
   const t = pickTables(dir);
-  return new NameCorpus([t.wordsOf("ITEM_PREFIX"), t.wordsOf("ITEM_SUFFIX")], [t.wordsOf("MONSTER_PREFIX"), t.wordsOf("MONSTER_SUFFIX"), t.wordsOf("MONSTER_TITLE")]);
+  return new NameCorpus(rareNames(t.words, dir)[0], monsterNames(t.words, dir));
 }
 
 function solvePicks(spec: PickSpec, others: string[], names: NameCorpus): PickItem[] {
@@ -1511,20 +1857,17 @@ function crossCheck(scopes: { page: string; frag: string; own: string[] }[]) {
   }
 }
 
-for (const game of games) {
-  const dir = exportGame(game);
-  const version = dir.split(/[\\/]/).pop()!.replace(/-stripped$/, "");
+function buildPages(game: Game, dir: string, version: string, outDir: string, tag: string) {
   const page = game === "poe1" ? "maps" : "waystones";
   const out = { version, ...buildMaps(game, dir) };
-  const outDir = join("src", "lib", "regex", "data", game);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, `${page}.json`), JSON.stringify(out, null, 1) + "\n");
   const clashes = out.mods.filter((m) => m.clash).length;
-  console.log(`${game} ${version}: ${page} ${out.mods.length} mods, ${clashes} without a unique fragment`);
+  console.log(`${tag}: ${page} ${out.mods.length} mods, ${clashes} without a unique fragment`);
   const vendor = { version, ...buildVendor(game, dir) };
   writeFileSync(join(outDir, "vendor.json"), JSON.stringify(vendor, null, 1) + "\n");
   const stats = vendor.stats.flat();
-  console.log(`${game} ${version}: vendor ${stats.length} stats (${stats.filter((s) => s.min).length} with minimums), ${vendor.classes.length} classes`);
+  console.log(`${tag}: vendor ${stats.length} stats (${stats.filter((s) => s.min).length} with minimums), ${vendor.classes.length} classes`);
   if (game === "poe1") {
     const stats = new StatText(dir);
     const specs = { cards: cardSpec(dir), beasts: beastSpec(dir), tattoos: tattooSpec(dir, stats, false), runegrafts: tattooSpec(dir, stats, true) };
@@ -1542,14 +1885,14 @@ for (const game of games) {
     const heist = { version, ...built.data! };
     writeFileSync(join(outDir, "heist.json"), JSON.stringify(heist, null, 1) + "\n");
     const heistProbe = compileHeist(heist, { ...emptyHeist(), jobs: { [heist.jobs[0].id]: [2, 4] }, values: [heist.values[1].id] }).query;
-    console.log(`${game} ${version}: heist ${heist.jobs.length} jobs, ${heist.values.length} values, ${heist.rogues.length} rogues, types ${heist.types.map((t) => t.frag).join(" ")}, probe ${heistProbe}`);
+    console.log(`${tag}: heist ${heist.jobs.length} jobs, ${heist.values.length} values, ${heist.rogues.length} rogues, types ${heist.types.map((t) => t.frag).join(" ")}, probe ${heistProbe}`);
     const ultBuilt = buildUltimatum(game, dir, others("ultimatum"));
     const gemsBuilt = buildGems(game, dir, others("gems"));
     const gemsData = { version, ...gemsBuilt.data! };
     writeFileSync(join(outDir, "gems.json"), JSON.stringify(gemsData, null, 1) + "\n");
     const gemProbe = compileGems(gemsData, { ...emptyGems(), gems: [gemsData.gems[0].id], level: [20, null], quality: [null, 10] }).query;
     const gemLongest = Math.max(...gemsData.gems.map((g) => g.frag.length));
-    console.log(`${game} ${version}: gems ${gemsData.gems.length}, scope ${gemsData.scope}, max ${gemsData.max}, longest fragment ${gemLongest}, probe ${gemProbe}`);
+    console.log(`${tag}: gems ${gemsData.gems.length}, scope ${gemsData.scope}, max ${gemsData.max}, longest fragment ${gemLongest}, probe ${gemProbe}`);
     const ult = { version, ...ultBuilt.data! };
     crossCheck([
       { page: "heist", frag: heist.types.map((t) => t.frag).join("|"), own: built.lines },
@@ -1562,26 +1905,38 @@ for (const game of games) {
     for (const [page, spec] of Object.entries(specs) as [keyof typeof specs, PickSpec][]) {
       const own = new Set(spec.items.map((x) => x.name.toLowerCase()));
       const items = solvePicks(spec, [...others(page), ...background.lines, ...background.bases.filter((b) => !own.has(b.toLowerCase()))], names);
-      const picks: PickData = { version, scope: "", kinds: spec.kinds, facets: spec.facets, items };
+      const picks: PickData = { version, scope: "", kinds: spec.kinds, facets: spec.facets, labels: spec.labels, items };
       writeFileSync(join(outDir, `${page}.json`), JSON.stringify(picks, null, 1) + "\n");
       const longest = items.reduce((a, b) => (b.frag.length > a.frag.length ? b : a));
-      console.log(`${game} ${version}: ${page} ${items.length}, longest ${longest.name} ${longest.frag}, ${items.filter((x) => x.also).length} find other ${page}, ${items.filter((x) => x.shared).length} share a name`);
+      console.log(`${tag}: ${page} ${items.length}, longest ${longest.name} ${longest.frag}, ${items.filter((x) => x.also).length} find other ${page}, ${items.filter((x) => x.shared).length} share a name`);
     }
     const probe = compileUltimatum(ult, { ...emptyUltimatum(), avoid: [ult.families[0].tiers[0].id], rewards: ["currency"], sacrifices: [ult.sacrifices[0].id] }).query;
     writeFileSync(join(outDir, "ultimatum.json"), JSON.stringify(ult, null, 1) + "\n");
     const longest = Math.max(...[...ult.families.flatMap((f) => [f.frag, ...f.tiers.map((t) => t.frag)]), ...ult.sacrifices.map((x) => x.frag)].map((f) => f.length));
-    console.log(`${game} ${version}: ultimatum ${ult.families.length} modifier families, ${ult.sacrifices.length} sacrifices, base ${ult.base}, longest fragment ${longest}, probe ${probe}`);
+    console.log(`${tag}: ultimatum ${ult.families.length} modifier families, ${ult.sacrifices.length} sacrifices, base ${ult.base}, longest fragment ${longest}, probe ${probe}`);
   }
   if (game === "poe2") {
     const chaos = { version, ...buildChaos(game, dir) };
     const probe = compileChaos(chaos, { ...emptyChaos(), level: [75, null], trials: [10], fates: ["victorious"] }).query;
     writeFileSync(join(outDir, "chaos.json"), JSON.stringify(chaos, null, 1) + "\n");
-    console.log(`${game} ${version}: chaos ${chaos.lengths.map((l) => l.length).join("/")} trials, base ${chaos.base}, probe ${probe}`);
+    console.log(`${tag}: chaos ${chaos.lengths.map((l) => l.length).join("/")} trials, base ${chaos.base}, probe ${probe}`);
   }
   for (const spec of AFFIX_PAGES[game]) {
     const data = { version, ...buildAffix(game, dir, spec) };
     writeFileSync(join(outDir, `${spec.page}.json`), JSON.stringify(data, null, 1) + "\n");
     const frags = data.mods.map((m) => m.frag.length);
-    console.log(`${game} ${version}: ${spec.page} ${data.mods.length} mods (${data.mods.filter((m) => m.min).length} with minimums), ${data.bases.length} bases, longest fragment ${Math.max(...frags)}`);
+    console.log(`${tag}: ${spec.page} ${data.mods.length} mods (${data.mods.filter((m) => m.min).length} with minimums), ${data.bases.length} bases, longest fragment ${Math.max(...frags)}`);
+  }
+}
+
+const only = flag("--lang");
+for (const game of games) {
+  const dir = exportGame(game);
+  const version = dir.split(/[\\/]/).pop()!.replace(/-stripped$/, "");
+  const outDir = join("src", "lib", "regex", "data", game);
+  if (!only || only === "en") buildPages(game, dir, version, outDir, `${game} ${version}`);
+  for (const lang of LANGS.filter((l) => !only || l.code === only)) {
+    const ldir = await exportLang(game, dir, lang);
+    if (ldir) buildPages(game, ldir, version, join(outDir, lang.code), `${game} ${version} ${lang.code}`);
   }
 }

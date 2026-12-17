@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "ナマフ",
+   "Kitava": "キタヴァ",
+   "Tukohama": "トゥコハマ",
+   "Rongokurai": "ロンゴクライ",
+   "Tasalio": "タサリオ",
+   "Arohongui": "アロホングイ",
+   "Ramako": "ラマコ",
+   "Hinekora": "ヒネコラ",
+   "Tawhoa": "タウホア",
+   "Valako": "ヴァラコ"
+  },
+  "target": {
+   "small-strength": "スモール筋力",
+   "small-intelligence": "スモール知性",
+   "small-dexterity": "スモール器用さ",
+   "small-attribute": "スモール能力値",
+   "notable": "ノータブル",
+   "keystone": "キーストーン",
+   "ascendancy-notable": "アセンダンシーノータブル"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "アコヤの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "ユニークの敵がプレイヤーの存在下に存在する時にプレイヤーの憤怒が最大値に達した時に, レベル1アコヤの魂召喚をトリガーする",
+   "frag": "ヤの忠"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "アフアナの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "ユニークの敵からのスペルダメージを抑制した時にレベル1アフアナの魂召喚をトリガーする",
+   "frag": "ナの忠"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "アロホングイのウォーモンガーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5%の確率で敵を凍結させる, モンスターのヒットは5%の確率で凍結を付与する, サポートされたスキルは5%の確率で敵を凍結させる, このアタックおよびミニオンは5%の確率で敵を凍結させる, ミニオンは5%の確率で敵を凍結させる, このスペルおよびミニオンは5%の確率で敵を凍結させる",
+   "frag": "イのウ"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "アロホングイのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーに対するヘラルドのバフの効果が5%増加する",
+   "frag": "イのシャ"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "アロホングイのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "プレイヤーおよび近くの味方は冷気耐性の最大値を追加で1%獲得する, 冷気耐性の最大値 +1%",
+   "frag": "グイのマ"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "アロホングイの偵察者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "モンスターは10%の確率で冷却を無効化する, 確率で冷却無効化, 10%の確率で冷却を無効化する, プレイヤーおよび近くの味方は10%の確率で凍結を無効化する, モンスターは10%の確率で凍結を無効化する, 確率で凍結無効化, 10%の確率で凍結を無効化する",
+   "frag": "イの偵"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "アロホングイの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "冷気ダメージが5%増加する, サポートされたスキルの冷気ダメージが5%増加する, ミニオンの冷気ダメージが5%増加する",
+   "frag": "グイの戦"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "アロホングイの月の監視者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "プレイヤーおよび近くの味方は冷気耐性を追加で6%獲得する, 呪い状態の敵の冷気耐性 +6%, 冷気の曝露は冷気耐性+6%を付与する, 近くの敵の冷気耐性が+6%される, 冷気耐性 +6%",
+   "frag": "イの月"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "イキアホの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "ユニークの敵がプレイヤーの存在下に存在する時にプレイヤーがトラベルスキルを使用した時に, レベル1アコヤの魂召喚をトリガーする",
+   "frag": "ホの忠"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "ヴァラコのシールドベアラーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "バナーはプレイヤーと味方にアタックダメージブロック率 +1%を付与する, アタックブロック率 +1%",
+   "frag": "コのシー"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "ヴァラコのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5%の確率で敵を感電させる, モンスターのヒットは5%の確率で感電を付与する, サポートされたスキルは5%の確率で敵を感電させる, このアタックおよびミニオンは5%の確率で敵を感電させる, ミニオンは5%の確率で敵を感電させる, このスペルおよびミニオンは5%の確率で敵を感電させる",
+   "frag": "ラコのシャ"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "ヴァラコのストームライダーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーおよび近くの味方は雷耐性を追加で6%獲得する, 呪い状態の敵の雷耐性 +6%, 雷の曝露は冷気耐性+6%を付与する, 雷耐性 +6%",
+   "frag": "コのス"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "ヴァラコのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーおよび近くの味方は雷耐性の最大値を追加で1%獲得する, 雷耐性の最大値 +1%",
+   "frag": "ラコのマ"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "ヴァラコの偵察者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーに対する感電の効果が10%減少する",
+   "frag": "ラコの偵"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "ヴァラコの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "雷ダメージが5%増加する, サポートされたスキルの雷ダメージが5%増加する, ミニオンの雷ダメージが5%増加する",
+   "frag": "コの戦"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "ウィッチの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなウィッチアセンダンシーノータブルを1個付与する",
+   "frag": "チの禁"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "ウトゥーラの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "ユニークの敵からサベージヒットを受けた時にレベル1ウトゥーラの魂召喚をトリガーする",
+   "frag": "ラの忠"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "カオムの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "ユニークの敵がプレイヤーの存在下に存在する時にトーテムが死亡した時に, レベル1カオムの魂召喚をトリガーする",
+   "frag": "ムの忠"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "カフトゥロアの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "プレイヤーがユニークの敵からクリティカルストライクを受けた時に, レベル1カフトゥロアの魂召喚をトリガーする",
+   "frag": "アの忠"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "キタヴァのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "モンスターのアタックによるヒットは5%の確率で出血を付与する, サポートされたアタックスキルは5%の確率で出血を付与する, このアタックおよびミニオンは5%の確率で出血を付与する, このアタックおよびミニオンは出血を付与する, このアタックおよびミニオンは出血を付与できない, ミニオンのアタックは5%の確率で出血を付与する, ミニオンのアタックは出血を付与する, ミニオンのアタックは出血を付与できない, ミニオンは出血を付与できない, 5%の確率で出血を付与する, アタックは5%の確率で出血を付与する",
+   "frag": "ァのシ"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "キタヴァのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "リーチによる秒間最大合計ライフ回復量が80%増加する",
+   "frag": "ァのマ"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "キタヴァの反逆者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "10%の確率で出血を無効化する",
+   "frag": "の反逆"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "キタヴァの心臓喰らいのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "キリングブローは4%の確率で死体を消費し最大ライフの10%を回復する",
+   "frag": "ァの心"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "キタヴァの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "物理ダメージが5%増加する, プレイヤーおよび近くの味方の物理ダメージが5%増加する, サポートされたスキルの物理ダメージが5%増加する, ミニオンの物理ダメージが5%増加する, グローバル物理ダメージが5%増加する",
+   "frag": "ァの戦"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "キタヴァの血飲みのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "アタックダメージの0.5%をライフとしてリーチする, サポートされたスキルはアタックダメージの0.5%をライフとしてリーチする",
+   "frag": "の血飲"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "キロアヴァの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーがユニークの敵からのダメージをブロックした時にレベル1キロアヴァの魂召喚をトリガーする",
+   "frag": "ァの忠"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "サイオンの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなサイオンアセンダンシーノータブルを1個付与する",
+   "frag": "ンの禁"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "シャドウの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなシャドウアセンダンシーノータブルを1個付与する",
+   "frag": "ウの禁"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "タウハヌクの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "ユニークの敵がプレイヤーの存在下に存在する時にエナジーシールドのリチャージが開始した時にレベル1タウハヌクの魂召喚をトリガーする",
+   "frag": "クの忠"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "タウホアシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "サポートされたスキルはヒット時に5%の確率で毒を付与する, このアタックおよびミニオンはヒット時に5%の確率で毒を付与する, ミニオンはヒット時に5%の確率で毒を付与する, このスペルおよびミニオンはヒット時に5%の確率で毒を付与する, ヒット時に5%の確率で毒を付与する",
+   "frag": "ホアシ"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "タウホアのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "プレイヤーに対して使用されたフラスコの効果が8%増加する",
+   "frag": "アのマカ"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "タウホアの偵察者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "10%の確率で毒を無効化する",
+   "frag": "アの偵"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "タウホアの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "混沌ダメージが5%増加する, サポートされたスキルの混沌ダメージが5%増加する, ミニオンの混沌ダメージが5%増加する",
+   "frag": "アの戦"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "タウホアの自然主義者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "フラスコによるライフ回復量が8%増加する",
+   "frag": "の自然"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "タウホアの薬草師のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "フラスコ効果の持続時間が4%増加する",
+   "frag": "の薬草"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "タサリオのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "ヒット時に5%の確率で敵に阻害を与える, スペルによるヒット時に5%の確率で敵を阻害する",
+   "frag": "オのシ"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "タサリオのタイドシフターのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "プレイヤーおよび近くの味方は10%の確率でスタンを無効化する, 10%の確率でスタンを無効化する",
+   "frag": "シフタ"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "タサリオのブレードダンサーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "サポートされたアタックスキルはヒット時に5%の確率で重傷を付与する, このアタックおよびミニオンはヒット時に5%の確率で重傷を付与する, ミニオンはヒット時に5%の確率で重傷を付与する, ヒット時に5%の確率で重傷を付与する, アタックはヒット時に5%の確率で敵に重傷を付与する",
+   "frag": "オのブ"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "タサリオのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "サポートされたスキルのクールダウン解消レートが+8%増加する, 近くの敵のクールダウン解消レートが8%増加する, クールダウン解消レートが8%増加する",
+   "frag": "オのマ"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "タサリオの偵察者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "呪印の効果が4%増加する, サポートされたスキルによる呪印の効果が4%増加する",
+   "frag": "オの偵"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "タサリオの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "アタックによるヒット時に5%の確率で敵を盲目にする",
+   "frag": "オの戦"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "デュエリストの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなデュエリストアセンダンシーノータブルを1個付与する",
+   "frag": "トの禁"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "テンプラーの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなテンプラーアセンダンシーノータブルを1個付与する",
+   "frag": "ラーの禁"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "トゥアタラの誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "全ての能力値 +4",
+   "frag": "アタラ"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "トゥコハマのウォーコーラーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "サポートされたウォークライはクールダウン解消レートが8%増加する, ウォークライクールダウン解消レートが8%増加する",
+   "frag": "のウォーコ"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "トゥコハマのウォーモンガーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "近接ダメージが5%増加する, サポートされたスキルの近接ダメージが5%増加する",
+   "frag": "マのウォーモ"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "トゥコハマのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "プレイヤーおよび近くの味方は毎秒ライフの0.3%を自動回復する, 毎秒ライフの0.3%を自動回復する",
+   "frag": "マのシ"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "トゥコハマのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "近くの敵のライフ自動回復レートが16%増加する, ライフ自動回復レートが16%増加する",
+   "frag": "マのマ"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "トゥコハマの喧嘩屋のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "ヒット時に10%の確率で敵をノックバックする, サポートされたスキルはヒット時に10%の確率で敵をノックバックする, このアタックおよびミニオンはヒット時に10%追加された確率で敵をノックバックする, ミニオンはヒット時に10%追加された確率で敵をノックバックする, このスペルおよびミニオンはヒット時に10%の確率で敵をノックバックする",
+   "frag": "の喧嘩"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "トゥコハマの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "スタンを与えた近接ヒットは5%の確率で堅牢化する",
+   "frag": "マの戦"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "ナマフのウォーモンガーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5%の確率で敵を発火させる, モンスターのヒットは5%の確率で発火を付与する, サポートされたスキルは5%の確率で敵を発火させる, このアタックおよびミニオンは5%の確率で敵を発火させる, ミニオンは5%の確率で敵を発火させる, このスペルおよびミニオンは5%の確率で敵を発火させる",
+   "frag": "フのウ"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "ナマフのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "呪い状態の敵に対する発火の持続時間が10%減少する, 受ける発火の持続時間が10%減少する",
+   "frag": "フのシ"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "ナマフのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "プレイヤーおよび近くの味方は火耐性の最大値を追加で1%獲得する, 火耐性の最大値 +1%",
+   "frag": "フのマ"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "ナマフの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "火ダメージが5%増加する, サポートされたスキルの火ダメージが5%増加する, ミニオンの火ダメージが5%増加する",
+   "frag": "フの戦"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "ナマフの木彫り師のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "サポートされたスキルのトーテムライフが5%増加する, トーテムのライフが5%増加する",
+   "frag": "の木彫"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "ナマフの火歩きのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "プレイヤーおよび近くの味方は火耐性を追加で6%獲得する, 呪い状態の敵の火耐性 +6%, 火の曝露は火耐性+6%を付与する, 火耐性 +6%",
+   "frag": "きのタ"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "ハトゥンゴの誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "リザーブ効率が1%増加する, サポートされたスキルのリザーブ効率が1%増加する, スキルのリザーブ効率が1%増加する",
+   "frag": "ゴの誇"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "パの誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "近接ヒットにより堅牢化する",
+   "frag": "パの誇"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "ヒネコラのウォーモンガーのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "サポートされたスキルによるミニオンの最大ライフが5%増加する, ミニオン最大ライフが5%増加する, ミニオンの最大ライフが5%増加する",
+   "frag": "ラのウ"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "ヒネコラのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "マナ自動回復レートが8%増加する",
+   "frag": "コラのシ"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "ヒネコラのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "サポートされた呪いスキルの効果が8%増加する, 呪いの効果が8%増加する",
+   "frag": "コラのマ"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "ヒネコラの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "最大エナジーシールドが3%増加する",
+   "frag": "ラの戦"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "ヒネコラの死の番人のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "プレイヤーに対する呪いの効果が6%減少する",
+   "frag": "の死の"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "ヒネコラの語り部のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "呪い状態の敵の混沌耐性 +3%, 敵の混沌耐性 +3%, ミニオンに混沌耐性+3%を付与する, 近くの敵の混沌耐性が+3%される, 混沌耐性 +3%",
+   "frag": "の語り"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "マアタの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "ユニークの敵がプレイヤーの存在下に存在する時に, プレイヤーが低ライフ状態になった時にレベル1マアタの魂召喚をトリガーする",
+   "frag": "マアタの忠"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "マカヌイの旅のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "ランダムなキーストーンを付与する",
+   "frag": "イの旅"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "マカンガの誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "モンスターの全ての耐性の最大値 +2%, 全ての耐性の最大値 +2%",
+   "frag": "ガの誇"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "マローダーの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなマローダーアセンダンシーノータブルを1個付与する",
+   "frag": "ダーの禁"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "ラキアタの忠誠のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "呪印状態のユニークの敵へのクリティカル時にレベル1ラキアタの魂召喚をトリガーする",
+   "frag": "キアタの忠"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "ラマコのシャーマンのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "バナーはプレイヤーと味方にスペルダメージ抑制確率 +2%を付与する, スペルダメージ抑制確率 +2%",
+   "frag": "マコのシ"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "ラマコのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "追加の投射物を1個放つ, サポートされたスキルが放つ投射物が1つ増える, ミニオンは追加の投射物を1個放つ, スキルは投射物を追加で1個放つ",
+   "frag": "マコのマ"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "ラマコの俊足のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "プレイヤーおよび近くの味方の移動スピードが2%増加する, バナーはプレイヤーと味方に移動スピードの2%増加を付与する, バフは移動スピード2%増加を付与する, モンスターの移動スピードが2%増加する, ミニオンの移動スピードが2%増加する, ミニオンに移動スピード2%増加を付与する, プレイヤーおよびその近くの味方の移動スピードが2%増加する, 移動スピードが2%増加する",
+   "frag": "の俊足"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "ラマコの偵察者のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "回避力が6%増加する",
+   "frag": "マコの偵"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "ラマコの射手のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "命中力が5%増加する, プレイヤーおよび近くの味方の命中力が5%増加する, バナーはプレイヤーと味方に命中力の5%増加を付与する, 呪い状態の敵の命中力が5%増加する, サポートされたスキルの命中力が5%増加する, このアタックおよびミニオンの命中力が5%増加する, ミニオンの命中力が5%増加する, グローバル命中力が5%増加する",
+   "frag": "の射手"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "ラマコの狙撃手のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "投射物スピードが5%増加する, プレイヤーおよび近くの味方の投射物スピードが5%増加する, サポートされたスキルの投射物スピードが5%増加する, このアタックおよびミニオンは投射物スピードが5%増加する, ミニオンの投射物スピードが5%増加する",
+   "frag": "の狙撃"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "レンジャーの禁断のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "ランダムなレンジャーアセンダンシーノータブルを1個付与する",
+   "frag": "ャーの禁"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "ロンゴクライのゴライアスのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "敵に対するスタン持続時間が10%増加する, サポートされたスキルが敵に対するスタン持続時間が10%増加する, このアタックおよびミニオンの敵に対するスタン持続時間が10%増加する, ミニオンの敵に対するスタン持続時間が10%増加する, このスペルおよびミニオンによる敵に対するスタン持続時間が10%増加する",
+   "frag": "イのゴ"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "ロンゴクライのマカンガのタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "8%の確率で200%のアーマーで防御する",
+   "frag": "ライのマ"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "ロンゴクライの亀のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "呪い状態の敵はクリティカルストライクから受ける追加のダメージが5%減少する, クリティカルストライクから受ける追加ダメージが5%減少する",
+   "frag": "の亀の"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "ロンゴクライの戦士のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "バフはアーマー6%増加を付与する, アーマーが6%増加する",
+   "frag": "ライの戦"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "ロンゴクライの蛮人のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "スタン閾値が10%増加する",
+   "frag": "の蛮人"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "ロンゴクライの衛兵のタトゥー",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "ガードスキルの持続時間が6%増加する",
+   "frag": "イの衛"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "亀の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "防御力が3%増加する, グローバル防御力が3%増加する",
+   "frag": "亀の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "将軍の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全ての筋力スキルジェムのレベル +1",
+   "frag": "軍の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "山の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "プレイヤーおよび近くの味方は火耐性の最大値を追加で1%獲得する, 火耐性の最大値 +1%, エンデュランスチャージの最大数 +1",
+   "frag": "山の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "嵐の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "プレイヤーおよび近くの味方は雷耐性の最大値を追加で1%獲得する, 雷耐性の最大値 +1%, パワーチャージの最大数 +1",
+   "frag": "嵐の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "樫の木の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "モンスターの最大ライフが2%増加する, 最大ライフが2%増加する",
+   "frag": "の木の"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "洪水の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "スペルによるヒット時にアーケインサージを獲得する",
+   "frag": "水の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "狂人の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "ヒット時に猛攻を4秒間獲得する",
+   "frag": "^狂人の"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "狩人の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全ての器用さスキルジェムのレベル +1",
+   "frag": "狩人の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "略奪者の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "アイテムレアリティ +3%",
+   "frag": "者の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "空の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "プレイヤーおよび近くの味方の全ての元素耐性 +3%, 呪い状態の敵の元素耐性 +3%, ミニオンに全ての元素耐性+3%を付与する, 全ての元素耐性 +3%",
+   "frag": "空の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "精神の旅のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "割り当てられた精神の旅のタトゥー1個ごとに最大マナ +30",
+   "frag": "^精神の旅の"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "群れの誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "オーラの効果が1%増加する, サポートされたスキルによる呪い以外のオーラの効果が1%増加する, スキルによる呪い以外のオーラの効果が1%増加する",
+   "frag": "れの誇"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "肉体の旅のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "割り当てられた肉体の旅のタトゥー1個ごとに最大ライフ +25",
+   "frag": "^肉体の旅の"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "蛮族の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "プレイヤーおよび近くの味方は冷気耐性の最大値を追加で1%獲得する, 冷気耐性の最大値 +1%, フレンジーチャージの最大数 +1",
+   "frag": "族の誇"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "血統の先祖のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "割り当てられたタトゥーの部族の数ごとにライフ、マナおよびエナジーシールドの回復レートが2%増加する",
+   "frag": "の先祖"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "賢人の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全ての知性スキルジェムのレベル +1",
+   "frag": "賢人の"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "魂の旅のタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "割り当てられた魂の旅のタトゥー1個ごとに最大エナジーシールド +40",
+   "frag": "^魂の旅の"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "鳩の誇り高きタトゥー",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "呪い状態の敵の混沌耐性 +4%, 敵の混沌耐性 +4%, ミニオンに混沌耐性+4%を付与する, 近くの敵の混沌耐性が+4%される, 混沌耐性 +4%",
+   "frag": "鳩の誇"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "m gravé$",
+ "name": "Ultimatum gravé",
+ "level": [
+  "ne.: ",
+  "$"
+ ],
+ "trials": [
+  "es: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Lâche",
+   "frag": "che"
+  },
+  {
+   "id": "deadly",
+   "name": "Mortel",
+   "frag": "mor"
+  },
+  {
+   "id": "victorious",
+   "name": "Victorieux",
+   "frag": "cto"
+  }
+ ]
+}

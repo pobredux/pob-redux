@@ -12,7 +12,9 @@ import { emptyGems, parseGems, type GemsState } from "$lib/regex/gems";
 import { emptyPicks, parsePicks, type PickState } from "$lib/regex/picks";
 import { emptyMaps, parseMaps, type MapsState } from "$lib/regex/maps";
 import { emptyVendor, parseVendor, type VendorState } from "$lib/regex/vendor";
+import { regexLanguages } from "$lib/regex/data";
 import { game, GAMES, type Game } from "$lib/state/game.svelte";
+import { locale } from "$lib/state/locale.svelte";
 import { OVERLAY_KIND } from "$lib/window";
 
 export type RegexTypePicks = {
@@ -66,7 +68,7 @@ export const REGEX_PAGES: RegexPage[] = ["items", ...STATE_PAGES];
 
 const emptyStates = (): PageStates => ({ maps: emptyMaps(), vendor: emptyVendor(), tablets: emptyAffix(), relics: emptyAffix(), chaos: emptyChaos(), ultimatum: emptyUltimatum(), heist: emptyHeist(), gems: emptyGems(), cards: emptyPicks(), beasts: emptyPicks(), tattoos: emptyPicks(), runegrafts: emptyPicks() });
 
-export type SavedRegex = { id: string; name: string; query: string; page: RegexPage; draft: RegexDraft; state?: PageStates[StatePage]; at: number };
+export type SavedRegex = { id: string; name: string; query: string; page: RegexPage; draft: RegexDraft; state?: PageStates[StatePage]; lang?: string; at: number };
 
 export type RegexTarget = { slot: string; slotTitle: string; itemId: number | null };
 
@@ -96,6 +98,7 @@ export function emptyDraft(): RegexDraft {
 }
 
 const PREFIX = "pob-redux:regex:";
+const LANG_KEY = "pob-redux:regex-lang";
 
 const str = (v: unknown, f: string) => (typeof v === "string" ? v : f);
 const bool = (v: unknown) => v === true;
@@ -154,7 +157,8 @@ function read(g: Game): SavedRegex[] {
       const r = e as Record<string, unknown>;
       if (typeof r.id !== "string" || typeof r.name !== "string" || typeof r.query !== "string") return [];
       const at = typeof r.at === "number" ? r.at : 0;
-      if (isStatePage(r.page)) return [{ id: r.id, name: r.name, query: r.query, page: r.page, draft: emptyDraft(), state: PAGE_STATE[r.page].parse(r.state ?? r[r.page]), at }];
+      const lang = typeof r.lang === "string" && r.lang !== "en" ? { lang: r.lang } : {};
+      if (isStatePage(r.page)) return [{ id: r.id, name: r.name, query: r.query, page: r.page, draft: emptyDraft(), state: PAGE_STATE[r.page].parse(r.state ?? r[r.page]), ...lang, at }];
       return [{ id: r.id, name: r.name, query: r.query, page: "items", draft: parseDraft(r.draft), at }];
     });
   } catch {
@@ -180,12 +184,26 @@ class RegexStore {
   private editingBy = $state<Record<RegexPage, string | null>>(Object.fromEntries(REGEX_PAGES.map((p) => [p, null])) as Record<RegexPage, string | null>);
   /** Changes when the Tools builder starts over on another entry, so it reloads that entry's pool. */
   session = $state(0);
+  private langChoice = $state<string | null>(localStorage.getItem(LANG_KEY));
 
   constructor() {
     window.addEventListener("storage", (e) => {
       const g = GAMES.find((x) => e.key === PREFIX + x);
       if (g) this.byGame[g] = read(g);
     });
+  }
+
+  get lang(): string {
+    const have = regexLanguages(game.current);
+    if (this.langChoice && have.includes(this.langChoice)) return this.langChoice;
+    return have.includes(locale.current) ? locale.current : "en";
+  }
+
+  setLang(lang: string) {
+    this.langChoice = lang;
+    try {
+      localStorage.setItem(LANG_KEY, lang);
+    } catch {}
   }
 
   get list(): SavedRegex[] {
@@ -214,7 +232,7 @@ class RegexStore {
   }
 
   addState<P extends StatePage>(page: P, name: string, query: string, state: PageStates[P]): string {
-    return this.insert({ name, query, page, draft: emptyDraft(), state: $state.snapshot(state) as PageStates[P] });
+    return this.insert({ name, query, page, draft: emptyDraft(), state: $state.snapshot(state) as PageStates[P], ...(this.lang !== "en" ? { lang: this.lang } : {}) });
   }
 
   update(id: string, patch: Partial<Pick<SavedRegex, "name" | "query" | "draft" | "state">>) {
@@ -223,7 +241,9 @@ class RegexStore {
         if (e.id !== id) return e;
         const draft = patch.draft ? $state.snapshot(patch.draft) : e.draft;
         const state = patch.state ? ($state.snapshot(patch.state) as PageStates[StatePage]) : e.state;
-        return { ...e, ...patch, name: patch.name?.trim() || e.name, draft, state, at: Date.now() };
+        const lang = patch.query !== undefined && isStatePage(e.page) ? this.lang : (e.lang ?? "en");
+        const { lang: _old, ...rest } = e;
+        return { ...rest, ...patch, name: patch.name?.trim() || e.name, draft, state, ...(lang !== "en" ? { lang } : {}), at: Date.now() };
       }),
     );
   }
@@ -238,6 +258,7 @@ class RegexStore {
     if (!entry) return;
     this.page = entry.page;
     this.editingBy[entry.page] = id;
+    if (isStatePage(entry.page) && (entry.lang ?? "en") !== this.lang) this.setLang(entry.lang ?? "en");
     if (isStatePage(entry.page)) this.load(entry.page, entry.state);
     else this.draft = $state.snapshot(entry.draft);
     this.session++;

@@ -1,0 +1,7594 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": " 寶石$",
+ "level": [
+  "等級: ",
+  "( |$)"
+ ],
+ "max": "等級:.*等級）| 透過",
+ "quality": [
+  "品質: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIP 支援",
+   "frag": " 支援",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "三相爆發輔助",
+   "frag": "^三相爆",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "三體輔助",
+   "frag": "^三體輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "不朽怒嚎",
+   "frag": "^不朽怒",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "不潔三體輔助",
+   "frag": "不潔三",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "亢奮輔助",
+   "frag": "亢奮輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "他的焚炎句語",
+   "frag": "他的焚",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "伏擊",
+   "frag": "^伏擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "低階魔力減免輔助",
+   "frag": "低階魔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "保護破碎時施放輔助",
+   "frag": "碎時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "保護輔助",
+   "frag": "保護輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "信念浪湧",
+   "frag": "^信念浪湧$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "倦怠輔助",
+   "frag": "倦怠輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "傲慢輔助",
+   "frag": "傲慢輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "傷害灌注",
+   "frag": "傷害灌",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "優雅",
+   "frag": "^優雅$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "元素打擊",
+   "frag": "素打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "元素打擊．光譜",
+   "frag": "擊．光",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "元素投射物",
+   "frag": "元素投",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "元素擴散輔助",
+   "frag": "元素擴",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "元素攻擊傷害輔助",
+   "frag": "^元素攻",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "元素暴食",
+   "frag": "元素暴",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "元素淨化",
+   "frag": "素淨化$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "元素穿透輔助",
+   "frag": "元素穿",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "元素要害",
+   "frag": "素要害$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "元素軍隊輔助",
+   "frag": "元素軍",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "元素集中輔助",
+   "frag": "^元素集",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "充能打擊",
+   "frag": "能打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "充能打擊．聚雷",
+   "frag": "擊．聚",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "先祖大劍師",
+   "frag": "大劍師$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "先祖怒嚎輔助",
+   "frag": "^先祖怒",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "先祖戰吼",
+   "frag": "祖戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "先祖戰士長",
+   "frag": "^先祖戰士長$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "先祖衛士",
+   "frag": "祖衛士$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "光暈纏繞",
+   "frag": "光暈纏",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "克塔什誓約",
+   "frag": "什誓約",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "共融輔助",
+   "frag": "共融輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "典範輔助",
+   "frag": "典範輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "冬潮烙印",
+   "frag": "潮烙印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "冰冷穿透輔助",
+   "frag": "^冰冷穿",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "冰凍陷阱",
+   "frag": "凍陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "冰凍陷阱．空心",
+   "frag": "阱．空",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "冰寒之繫輔助",
+   "frag": "之繫輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "冰川之刺",
+   "frag": "川之刺$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "冰川之刺．裂隙",
+   "frag": "之刺．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "冰川盾擊",
+   "frag": "冰川盾",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "冰牆",
+   "frag": "^冰牆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "冰牆．侵襲",
+   "frag": "冰牆．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "冰矛",
+   "frag": "^冰矛$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "冰矛．裂化",
+   "frag": "冰矛．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "冰雹地雷",
+   "frag": "雹地雷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "冰雹地雷．扇動",
+   "frag": "雷．扇",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "冰雹地雷．破壞",
+   "frag": "雹地雷．破",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "冰霜之刃",
+   "frag": "霜之刃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "冰霜之刃．降臨",
+   "frag": "之刃．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "冰霜之捷",
+   "frag": "霜之捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "冰霜之錘",
+   "frag": "^冰霜之錘$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "冰霜之錘．粉碎",
+   "frag": "錘．粉",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "冰霜射擊",
+   "frag": "^冰霜射擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "冰霜射擊 ．穿透",
+   "frag": " ．穿",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "冰霜新星",
+   "frag": "^冰霜新星$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "冰霜新星．寒冰彈",
+   "frag": "星．寒",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "冰霜新星．深層冰凍",
+   "frag": "層冰凍",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "冰霜淨化",
+   "frag": "霜淨化$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "冰霜脈衝",
+   "frag": "霜脈衝$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "冷卻恢復輔助",
+   "frag": "^冷卻恢",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "凋零之步",
+   "frag": "零之步$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "凋零之觸輔助",
+   "frag": "之觸輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "凍傷",
+   "frag": "^凍傷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "凜冬之球",
+   "frag": "冬之球$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "凜冬之眼",
+   "frag": "冬之眼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "凜冬之眼．終結",
+   "frag": "眼．終",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "凜冬之眼．轉瞬",
+   "frag": "眼．轉",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "刀鋒亂舞",
+   "frag": "^刀鋒亂舞$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "刀鋒亂舞．切割",
+   "frag": "亂舞．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "刀鋒陷阱",
+   "frag": "鋒陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "刀鋒陷阱．巨劍",
+   "frag": "阱．巨",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "刀鋒陷阱．撕裂",
+   "frag": "阱．撕",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "分裂輔助",
+   "frag": "^分裂輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "利希亞誓約",
+   "frag": "亞誓約",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "刺客印記",
+   "frag": "^刺客印",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "剔骨",
+   "frag": "^剔骨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "創傷輔助",
+   "frag": "傷輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "劈砍",
+   "frag": "^劈砍$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "劈砍．盛怒",
+   "frag": "劈砍．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "劍刃爆破",
+   "frag": "刃爆破$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "劍刃爆破．匕首爆炸",
+   "frag": "匕首爆",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "劍刃爆破．卸載",
+   "frag": "破．卸",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "劍刃風暴",
+   "frag": "^劍刃風",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "力量之壁",
+   "frag": "量之壁",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "力量抽取",
+   "frag": "^力量抽取$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "力量抽取．大法師",
+   "frag": "取．大",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "力量爆破",
+   "frag": "量爆破$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "力量爆破．聚集",
+   "frag": "破．聚",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "力量猛射",
+   "frag": "量猛射$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "力量猛射．引爆",
+   "frag": "射．引",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "力量穿引",
+   "frag": "量穿引$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "力量穿引．碎片",
+   "frag": "引．碎",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "力量紊亂輔助",
+   "frag": "^力量紊",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "力量驟雨",
+   "frag": "量驟雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "力量驟雨．衝擊",
+   "frag": "雨．衝",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "匱乏輔助",
+   "frag": "乏輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "去吧！捕獸網",
+   "frag": "去吧！",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "反抗之旗",
+   "frag": "抗之旗$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "受傷時施放輔助",
+   "frag": "傷時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "召喚奪魂鐮",
+   "frag": "^召喚奪魂鐮$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "召喚奪魂鐮．亡靈",
+   "frag": "鐮．亡",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "召喚奪魂鐮．剜剖",
+   "frag": "鐮．剜",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "召喚寒冰魔像",
+   "frag": "冰魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "召喚寒冰魔像．粉碎",
+   "frag": "像．粉",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "召喚寒冰魔像．部落",
+   "frag": "冰魔像．部",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "召喚巨石魔像",
+   "frag": "石魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "召喚巨石魔像．保安",
+   "frag": "像．保",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "召喚巨石魔像．部落",
+   "frag": "石魔像．部",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "召喚幻影輔助",
+   "frag": "幻影輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "召喚憤怒狂靈",
+   "frag": "^召喚憤怒狂靈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "召喚憤怒狂靈．巨型",
+   "frag": "狂靈．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "召喚探測機獸",
+   "frag": "喚探測機獸$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "召喚混沌魔像",
+   "frag": "沌魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "召喚混沌魔像．漩渦",
+   "frag": "像．漩",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "召喚混沌魔像．部落",
+   "frag": "沌魔像．部",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "召喚烈焰魔像",
+   "frag": "焰魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "召喚烈焰魔像．部落",
+   "frag": "焰魔像．部",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "召喚烈焰魔像．隕石",
+   "frag": "像．隕",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "召喚物傷害輔助",
+   "frag": "^召喚物傷害輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "召喚物生命輔助",
+   "frag": "命輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "召喚物速度輔助",
+   "frag": "喚物速",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "召喚聖物",
+   "frag": "喚聖物$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "召喚聖物．信念",
+   "frag": "物．信",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "召喚閃電魔像",
+   "frag": "電魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "召喚閃電魔像．部落",
+   "frag": "電魔像．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "召喚食腐魔像",
+   "frag": "腐魔像$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "召喚食腐魔像．清洗",
+   "frag": "像．清",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "召喚食腐魔像．部落",
+   "frag": "腐魔像．部",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "召喚骷髏",
+   "frag": "^召喚骷髏$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "召喚骷髏．巫術",
+   "frag": "髏．巫",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "召喚骷髏．箭術",
+   "frag": "髏．箭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "吞噬圖騰",
+   "frag": "噬圖騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "吞噬輔助",
+   "frag": "^吞噬輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "命令：過來！",
+   "frag": "令：過",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "和善輔助",
+   "frag": "^和善輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "和平輔助",
+   "frag": "和平輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "咒符之力",
+   "frag": "符之力$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "咒蟾輔助",
+   "frag": "^咒蟾輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "咒術枯萎",
+   "frag": "術枯萎$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "咒術枯萎．浩劫",
+   "frag": "萎．浩",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "咒術枯萎．矛盾",
+   "frag": "萎．矛",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "咒術綻放輔助",
+   "frag": "咒術綻",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "咒術降臨輔助",
+   "frag": "^咒術降",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "咒閃輔助",
+   "frag": "咒閃輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "哀慟群集輔助",
+   "frag": "哀慟群",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "喚醒幽魂",
+   "frag": "醒幽魂$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "喚醒幽魂．轉瞬",
+   "frag": "幽魂．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "嗜血輔助",
+   "frag": "嗜血輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "噴火陷阱",
+   "frag": "火陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "噴火陷阱．穩定",
+   "frag": "阱．穩",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "回春圖騰",
+   "frag": "^回春圖騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "回歸塵土",
+   "frag": "回歸塵",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "地獄火群",
+   "frag": "地獄火",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "地破輔助",
+   "frag": "地破輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "地裂陷阱",
+   "frag": "地裂陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "地裂陷阱．膨脹",
+   "frag": "阱．膨",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "地雷充能輔助",
+   "frag": "地雷充",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "地雷網輔助",
+   "frag": "地雷網",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "堅定",
+   "frag": "^堅定$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "堅決戰吼",
+   "frag": "^堅決戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "增加暴擊傷害輔助",
+   "frag": "加暴擊傷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "增加暴擊率輔助",
+   "frag": "擊率輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "增加範圍輔助",
+   "frag": "圍輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "增幅輔助",
+   "frag": "^增幅輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "多重圖騰輔助",
+   "frag": "多重圖",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "多重打擊輔助",
+   "frag": "^多重打",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "多重投射物輔助",
+   "frag": "^多重投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "多重陷阱輔助",
+   "frag": "多重陷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "夜刃輔助",
+   "frag": "^夜刃輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "大地震擊",
+   "frag": "^大地震擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "大地震擊．地破",
+   "frag": "震擊．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "天譴之拳",
+   "frag": "譴之拳",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "天譴之箭",
+   "frag": "譴之箭$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "天譴之箭．威脅",
+   "frag": "之箭．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "天雷之珠",
+   "frag": "雷之珠$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "天雷之珠．軌跡",
+   "frag": "珠．軌",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "天雷之珠．靜電",
+   "frag": "珠．靜",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "天雷暴雨",
+   "frag": "天雷暴",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "奉獻之路",
+   "frag": "獻之路$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "奉獻之路．持久",
+   "frag": "之路．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "奧術烙印",
+   "frag": "術烙印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "奪權輔助",
+   "frag": "奪權輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "奪魂勾索",
+   "frag": "^奪魂勾索$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "奪魂勾索．開釣",
+   "frag": "勾索．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "威嚇戰吼",
+   "frag": "^威嚇戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "守護者的祝福輔助",
+   "frag": "^守護者",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "定位地雷輔助",
+   "frag": "位地雷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "寒冰刺骨輔助",
+   "frag": "冰刺骨",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "寒冰彈",
+   "frag": "^寒冰彈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "寒冰衝擊",
+   "frag": "冰衝擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "寒冰衝擊．節奏",
+   "frag": "擊．節",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "寒冰轉烈焰輔助",
+   "frag": "冰轉烈",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "寒霜滲透",
+   "frag": "霜滲透$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "寒霜滲透．浮冰",
+   "frag": "滲透．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "寒霜爆",
+   "frag": "寒霜爆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "寒霜爆．不定",
+   "frag": "爆．不",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "寒霜爆．來臨",
+   "frag": "爆．來",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "寒霜護盾",
+   "frag": "霜護盾$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "將軍戰吼",
+   "frag": "軍戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "專家復仇輔助",
+   "frag": "仇輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "專注引導輔助",
+   "frag": "專注引",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "專注砲塔輔助",
+   "frag": "塔輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "導雷",
+   "frag": "^導雷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "導雷．天堂",
+   "frag": "導雷．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "導電",
+   "frag": "^導電$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "屍術傳送",
+   "frag": "^屍術傳送$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "屍術傳送．獻祭",
+   "frag": "傳送．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "屍術矢",
+   "frag": "屍術矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "屍體爆破",
+   "frag": "^屍體爆破$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "屍體爆破．清洗",
+   "frag": "破．清",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "屍體爆破．連鎖",
+   "frag": "破．連",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "巢裔輔助",
+   "frag": "^巢裔輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "平庸輔助",
+   "frag": "平庸輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "幻化守衛",
+   "frag": "^幻化守衛$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "幻化守衛．重擊",
+   "frag": "守衛．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "幻化武器",
+   "frag": "^幻化武器$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "幻化武器．反射",
+   "frag": "器．反",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "幻化武器．遠程",
+   "frag": "器．遠",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "幻影刀刃",
+   "frag": "幻影刀",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "幻影射手輔助",
+   "frag": "射手輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "幻步",
+   "frag": "^幻步$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "引導召喚骷髏",
+   "frag": "導召喚",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "引導時施放輔助",
+   "frag": "^引導時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "引爆地雷",
+   "frag": "^引爆地雷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "弱者撲殺輔助",
+   "frag": "弱者撲",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "強化輔助",
+   "frag": "^強化輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "彈幕",
+   "frag": "^彈幕$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "彈幕．齊射",
+   "frag": "幕．齊",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "彈幕輔助",
+   "frag": "幕輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "彈片砲塔",
+   "frag": "片砲塔$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "彈片砲塔．鋼鐵",
+   "frag": "塔．鋼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "復仇之嚎",
+   "frag": "仇之嚎",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "心靈壁壘",
+   "frag": "^心靈壁",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "忌妒",
+   "frag": "^忌妒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "快速投射輔助",
+   "frag": "快速投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "快速攻擊輔助",
+   "frag": "快速攻",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "快速施放輔助",
+   "frag": "快速施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "怒焰奔騰",
+   "frag": "焰奔騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "怒焰奔騰．燃燒",
+   "frag": "奔騰．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "急凍輔助",
+   "frag": "凍輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "恐懼之旗",
+   "frag": "懼之旗$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "恢復輔助",
+   "frag": "^恢復輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "惡意",
+   "frag": "^惡意$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "慈愛之擁",
+   "frag": "愛之擁",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "憎恨",
+   "frag": "^憎恨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "憤怒",
+   "frag": "^憤怒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "懲戒",
+   "frag": "^懲戒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "戈沃誓約",
+   "frag": "戈沃誓",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "戒備打擊",
+   "frag": "備打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "戰亂．凍結",
+   "frag": "．凍結$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "戰亂．凍結．號召",
+   "frag": "凍結．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "戰法戰吼",
+   "frag": "法戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "戰爭之旗",
+   "frag": "爭之旗$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "投射物減速輔助",
+   "frag": "減速輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "投射物裂化輔助",
+   "frag": "裂化輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "投射物返回輔助",
+   "frag": "回輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "抽血",
+   "frag": "^抽血$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "抽血．傳染",
+   "frag": "抽血．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "拳霸輔助",
+   "frag": "^拳霸輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "持續時間延長輔助",
+   "frag": "延長輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "持續時間縮短輔助",
+   "frag": "短輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "捕熊陷阱",
+   "frag": "熊陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "捕熊陷阱．串燒",
+   "frag": "阱．串",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "掠奪者輔助",
+   "frag": "^掠奪者",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "撲殺輔助",
+   "frag": "^撲殺輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "擊中時印記輔助",
+   "frag": "中時印",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "擊中生命回復輔助",
+   "frag": "回復輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "擊暈輔助",
+   "frag": "擊暈輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "擊退輔助",
+   "frag": "擊退輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "收割",
+   "frag": "^收割$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "收割．屠戮",
+   "frag": "割．屠",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "攻城炮台",
+   "frag": "^攻城炮台$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "攻城炮台．碎片",
+   "frag": "台．碎",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "放血",
+   "frag": "^放血$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "放逐輔助",
+   "frag": "放逐輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "效能輔助",
+   "frag": "效能輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "啟發輔助",
+   "frag": "啟發輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "啟蒙輔助",
+   "frag": "^啟蒙輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "教化輔助",
+   "frag": "教化輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "散彈陷阱輔助",
+   "frag": "彈陷阱",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "斬首輔助",
+   "frag": "斬首輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "新式閃電新星",
+   "frag": "式閃電",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewPunishment",
+   "name": "新懲戒",
+   "frag": "新懲戒",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "新飛刃風暴",
+   "frag": "新飛刃",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "施放迴響輔助",
+   "frag": "^施放迴",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "旋天劍舞",
+   "frag": "天劍舞$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "旋天劍舞．未知",
+   "frag": "劍舞．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "旋風斬",
+   "frag": "^旋風斬$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "旋風斬．騷動",
+   "frag": "斬．騷",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "易燃",
+   "frag": "^易燃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "易變輔助",
+   "frag": "易變輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "時空之門",
+   "frag": "^時空之",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "時空裂隙",
+   "frag": "空裂隙$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "時空鎖鏈",
+   "frag": "^時空鎖鏈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "晶墜輔助",
+   "frag": "^晶墜輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "暈眩時施放輔助",
+   "frag": "眩時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "暗夜血契",
+   "frag": "^暗夜血",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "暗影迷蹤",
+   "frag": "^暗影迷",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "暴力渴望",
+   "frag": "力渴望",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "暴擊時施放輔助",
+   "frag": "^暴擊時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "暴擊獲得暴擊球輔助",
+   "frag": "擊球輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "暴擊苦痛輔助",
+   "frag": "擊苦痛",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "暴風之盾",
+   "frag": "風之盾$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "暴風雷雨",
+   "frag": "風雷雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "暴風雷雨．導管",
+   "frag": "雨．導",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "暴風雷雨．籬笆",
+   "frag": "雨．籬",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "暴食輔助",
+   "frag": "暴食輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "朔望輔助",
+   "frag": "朔望輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "末日厄運輔助",
+   "frag": "^末日厄",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "末日烙印",
+   "frag": "日烙印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "末日烙印．呼喚",
+   "frag": "印．呼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "末日烙印．揮發",
+   "frag": "印．揮",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "束縛輔助",
+   "frag": "束縛輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "枯竭輔助",
+   "frag": "枯竭輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "極地裝甲",
+   "frag": "^極地裝甲$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "極速苦痛輔助",
+   "frag": "^極速苦",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "機率中毒輔助",
+   "frag": "中毒輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "機率流血輔助",
+   "frag": "機率流",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "機率逃跑輔助",
+   "frag": "機率逃",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "橫掃",
+   "frag": "^橫掃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "正義之火",
+   "frag": "^正義之火$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "正義之火．秘能奉獻",
+   "frag": "之火．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "正義怒雷",
+   "frag": "正義怒",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "死亡光環",
+   "frag": "^死亡光",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "死亡凋零",
+   "frag": "亡凋零$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "死亡時施放輔助",
+   "frag": "亡時施",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "殘暴輔助",
+   "frag": "^殘暴輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "殘破輔助",
+   "frag": "殘破輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "殘虐輔助",
+   "frag": "^殘虐輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "殘酷輔助",
+   "frag": "^殘酷輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "殭屍復甦",
+   "frag": "屍復甦$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "殭屍復甦．殞落",
+   "frag": "甦．殞",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "殭屍復甦．重擊",
+   "frag": "甦．重",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "毒藥",
+   "frag": "^毒藥$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "毒藥 ．彈炸",
+   "frag": " ．彈",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "毒蛇打擊",
+   "frag": "蛇打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "毒蛇打擊．曼巴",
+   "frag": "擊．曼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "毒蛇鞭笞",
+   "frag": "蛇鞭笞$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "氣勢輔助",
+   "frag": "勢輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "水弒界",
+   "frag": "^水弒界$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "永恆祝福輔助",
+   "frag": "恆祝福",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "汙染戰吼輔助",
+   "frag": "吼輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "沉重之擊",
+   "frag": "^沉重之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "沉重之擊．破壞",
+   "frag": "擊．破",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "法杖傳送",
+   "frag": "杖傳送",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "法術回音",
+   "frag": "^法術回",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "法術圖騰輔助",
+   "frag": "^法術圖",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "注入引導輔助",
+   "frag": "入引導",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "活力",
+   "frag": "^活力$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "活栓輔助",
+   "frag": "栓輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "活體閃電輔助",
+   "frag": "體閃電輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "浩劫雪崩",
+   "frag": "劫雪崩",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "浸血鬥旗輔助",
+   "frag": "旗輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "淨化烈焰",
+   "frag": "化烈焰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "淨化烈焰．啟示",
+   "frag": "烈焰．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "清晰",
+   "frag": "^清晰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "減少格擋率輔助",
+   "frag": "少格擋",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "測試攻擊",
+   "frag": "測試攻",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "測試法術",
+   "frag": "測試法",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "測試重擊",
+   "frag": "測試重",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "渴血輔助",
+   "frag": "渴血輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "湮滅輔助",
+   "frag": "湮滅輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "滿血傷害輔助",
+   "frag": "滿血傷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "漩渦",
+   "frag": "^漩渦$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "漩渦．投射",
+   "frag": "渦．投",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "漩渦地雷",
+   "frag": "渦地雷",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "激勵戰吼",
+   "frag": "勵戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "激流",
+   "frag": "^激流$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "火焰淨化",
+   "frag": "焰淨化$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "火焰穿透輔助",
+   "frag": "^火焰穿",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "火焰陷阱",
+   "frag": "^火焰陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "火焰陷阱．爆發",
+   "frag": "阱．爆",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "火球",
+   "frag": "^火球$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "火球．輻射",
+   "frag": "火球．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "火砲砲塔",
+   "frag": "砲砲塔$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "火砲砲塔 ．掃射",
+   "frag": " ．掃",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "火砲砲塔 ．集火",
+   "frag": " ．集",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "火葬輔助",
+   "frag": "^火葬輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "灰燼之捷",
+   "frag": "燼之捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "灰風咆嘯",
+   "frag": "灰風咆",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "灼熱連結",
+   "frag": "熱連結$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "灼熱連結．引爆",
+   "frag": "結．引",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "災厄",
+   "frag": "^災厄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "災厄．譴責",
+   "frag": "厄．譴",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "炎火脈動",
+   "frag": "^炎火脈動$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "炎火脈動．蜿蜒",
+   "frag": "動．蜿",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "炎爆新星地雷",
+   "frag": "星地雷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "炎爆新星地雷．破壞",
+   "frag": "星地雷．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "炎葬之喚",
+   "frag": "^炎葬之",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "烈炎之心",
+   "frag": "炎之心",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "烈炎風暴",
+   "frag": "^烈炎風暴$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "烈炎風暴．猛擲",
+   "frag": "暴．猛",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "烈炎風暴．隕石",
+   "frag": "暴．隕",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "烈焰之牆",
+   "frag": "焰之牆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWallAltX",
+   "name": "烈焰之牆．分裂投射",
+   "frag": "分裂投",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWallAltY",
+   "name": "烈焰之牆．波動",
+   "frag": "牆．波",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "烈焰武器",
+   "frag": "烈焰武",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "烈焰爆破",
+   "frag": "^烈焰爆破$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "烈焰爆破．緊縮",
+   "frag": "破．緊",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "烈焰爆破．迅速",
+   "frag": "破．迅",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "烈焰衝刺",
+   "frag": "^烈焰衝刺$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "烈焰衝刺．返回",
+   "frag": "刺．返",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "烙印呼喚",
+   "frag": "印呼喚$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "焚木輔助",
+   "frag": "焚木輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "無效輔助",
+   "frag": "效輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "無邊異能輔助",
+   "frag": "^無邊異",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "煉獄之擊",
+   "frag": "獄之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "煉獄之擊．自焚",
+   "frag": "擊．自",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "煉獄戰吼",
+   "frag": "獄戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "煉獄襲擊",
+   "frag": "煉獄襲",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "煉獄軍團輔助",
+   "frag": "團輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "煉金術士印記",
+   "frag": "^煉金術",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "煙霧地雷",
+   "frag": "霧地雷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "熔岩之擊",
+   "frag": "^熔岩之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "熔岩之擊．極盛",
+   "frag": "．極盛",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "熔岩翻騰",
+   "frag": "^熔岩翻騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "熔岩護盾",
+   "frag": "^熔岩護盾$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "熔炎送葬",
+   "frag": "炎送葬$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "熔炎送葬．深掘",
+   "frag": "葬．深",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "熔炎送葬．火山",
+   "frag": "葬．火",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "熾灼奔流",
+   "frag": "灼奔流$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "熾灼奔流．焚燒",
+   "frag": "奔流．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "熾熱魔炮",
+   "frag": "熱魔炮$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "熾熱魔炮．野火",
+   "frag": "炮．野",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "燃燒傷害輔助",
+   "frag": "^燃燒傷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "燃燒射擊",
+   "frag": "燃燒射",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "燃燒箭矢",
+   "frag": "^燃燒箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "燃燒箭矢．活力",
+   "frag": "矢．活",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "燃燒輔助",
+   "frag": "燃燒輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "燎原箭矢",
+   "frag": "原箭矢",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "燒毀",
+   "frag": "^燒毀$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "燒毀．蔓延",
+   "frag": "毀．蔓",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "燒毀．通風",
+   "frag": "毀．通",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "爆炸箭矢",
+   "frag": "炸箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "爆裂物",
+   "frag": "爆裂物$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "爆裂物．破壞",
+   "frag": "物．破",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "爆裂箭雨",
+   "frag": "^爆裂箭雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "爆裂陷阱",
+   "frag": "爆裂陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "爆裂陷阱．彈片",
+   "frag": "阱．彈",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "爆裂陷阱．量級",
+   "frag": "阱．量",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "物品數量增幅輔助",
+   "frag": "量增幅",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "物品稀有度增幅輔助",
+   "frag": "度增幅",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "物理轉閃電輔助",
+   "frag": "物理轉",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "特拉特斯信念浪湧",
+   "frag": "斯信念",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "特拉特斯大地震擊",
+   "frag": "斯大地",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "特拉特斯奪魂勾索",
+   "frag": "斯奪魂",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "特拉特斯攻城炮台",
+   "frag": "斯攻城",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "特拉特斯暗夜血契",
+   "frag": "斯暗夜",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "特拉特斯沉重之擊",
+   "frag": "斯沉重",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "特拉特斯爆裂箭雨",
+   "frag": "斯爆裂",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "特拉特斯盾靈投擲",
+   "frag": "斯盾靈",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "特拉特斯虛空刀雨",
+   "frag": "斯虛空",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "特拉特斯靈體投擲",
+   "frag": "斯靈體投",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "特拉特斯靈體旋武",
+   "frag": "斯靈體旋",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "特拉特斯風暴呼喚",
+   "frag": "斯風暴",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "犧牲輔助",
+   "frag": "^犧牲輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "狂怒",
+   "frag": "^狂怒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "狂怒．猛攻",
+   "frag": "怒．猛",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "狂戰",
+   "frag": "^狂戰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "狂熱",
+   "frag": "^狂熱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "狙擊",
+   "frag": "^狙擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "狙擊者印記",
+   "frag": "擊者印記$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "猛毒投射物輔助",
+   "frag": "^猛毒投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "猛毒迴旋",
+   "frag": "^猛毒迴旋$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "獻祭輔助",
+   "frag": "獻祭輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "瓦爾．不朽怒嚎",
+   "frag": "．不朽",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "瓦爾．不淨之冰",
+   "frag": "淨之冰",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "瓦爾．不淨之火",
+   "frag": "淨之火",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "瓦爾．不淨之雷",
+   "frag": "淨之雷",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "瓦爾．優雅",
+   "frag": "爾．優",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "瓦爾．先祖戰士長",
+   "frag": "爾．先",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "瓦爾．冰霜之錘",
+   "frag": "．冰霜之",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "瓦爾．冰霜射擊",
+   "frag": "．冰霜射",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "瓦爾．冰霜新星",
+   "frag": "．冰霜新",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "瓦爾．刀鋒亂舞",
+   "frag": "爾．刀",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "瓦爾．劈砍",
+   "frag": "爾．劈",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "瓦爾．力量抽取",
+   "frag": "爾．力",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "瓦爾．召喚骷髏",
+   "frag": "爾．召",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "瓦爾．回春圖騰",
+   "frag": "爾．回",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "瓦爾．屍體爆破",
+   "frag": "爾．屍",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "瓦爾．幻化武器",
+   "frag": "爾．幻",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "瓦爾．收割",
+   "frag": "爾．收",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "瓦爾．旋風斬",
+   "frag": "爾．旋",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "瓦爾．極地裝甲",
+   "frag": "爾．極",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "瓦爾．橫掃",
+   "frag": "爾．橫",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "瓦爾．正義之火",
+   "frag": "爾．正",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "瓦爾．沉重之擊",
+   "frag": "爾．沉",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "瓦爾．清晰",
+   "frag": "爾．清",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "瓦爾．火焰陷阱",
+   "frag": "爾．火焰",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "瓦爾．火球",
+   "frag": "．火球",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "瓦爾．炎火脈動",
+   "frag": "．炎火脈動$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "瓦爾．烈炎風暴",
+   "frag": "．烈炎",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "瓦爾．烈焰爆破",
+   "frag": "．烈焰",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "瓦爾．熔岩之擊",
+   "frag": "．熔岩之擊$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "瓦爾．熔岩護盾",
+   "frag": "．熔岩護",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "瓦爾．燃燒箭矢",
+   "frag": "爾．燃",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "瓦爾．猛毒迴旋",
+   "frag": "爾．猛",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "瓦爾．箭雨",
+   "frag": "爾．箭",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "瓦爾．紀律",
+   "frag": "爾．紀",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "瓦爾．腐蝕箭矢",
+   "frag": "爾．腐",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "瓦爾．萎滅",
+   "frag": "爾．萎",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "瓦爾．血肉奉獻",
+   "frag": "爾．血",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "瓦爾．衝擊波",
+   "frag": "^瓦爾．衝",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "瓦爾．裂化箭矢",
+   "frag": "爾．裂化",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "瓦爾．裂地之擊",
+   "frag": "．裂地",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "瓦爾．裂痕",
+   "frag": "．裂痕",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "瓦爾．赦免",
+   "frag": "爾．赦",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "瓦爾．迅捷",
+   "frag": "爾．迅",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "瓦爾．閃現打擊",
+   "frag": "．閃現",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "瓦爾．閃電傳送",
+   "frag": "．閃電傳",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "瓦爾．閃電打擊",
+   "frag": "．閃電打",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "瓦爾．閃電箭矢",
+   "frag": "．閃電箭",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "瓦爾．閃電陷阱",
+   "frag": "．閃電陷",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "瓦爾．雙重打擊",
+   "frag": "爾．雙",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "瓦爾．雷鳴重擊",
+   "frag": "爾．雷",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "瓦爾．電弧",
+   "frag": "爾．電弧",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "瓦爾．電球",
+   "frag": "爾．電球",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "瓦爾．震地",
+   "frag": "爾．震",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "瓦爾．霜暴",
+   "frag": "爾．霜",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "瓦爾．霸氣",
+   "frag": "爾．霸",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "瓦爾．靈體投擲",
+   "frag": "^瓦爾．靈體",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "瓦爾．靈魂收割",
+   "frag": "靈魂收",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "瓦爾．風暴呼喚",
+   "frag": "爾．風",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "瓦爾．飛刃風暴",
+   "frag": "爾．飛",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "瓦爾犧牲輔助",
+   "frag": "爾犧牲",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "瓦爾誘惑輔助",
+   "frag": "惑輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "生命偷取輔助",
+   "frag": "^生命偷取輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "異界詛咒光環輔助",
+   "frag": "界詛咒",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "病疫之難",
+   "frag": "疫之難$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "瘟疫",
+   "frag": "^瘟疫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "瘟疫．消退",
+   "frag": "疫．消",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "瘟疫．移轉",
+   "frag": "疫．移",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "瘟疫打擊",
+   "frag": "疫打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "癱瘓輔助",
+   "frag": "瘓輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "發明輔助",
+   "frag": "明輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "白中之舞",
+   "frag": "中之舞",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "盛怒漩渦",
+   "frag": "怒漩渦$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "盛怒漩渦．狂暴",
+   "frag": "渦．狂",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "盛怒輔助",
+   "frag": "怒輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "盜獵者印記",
+   "frag": "^盜獵者",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "盾靈投擲",
+   "frag": "^盾靈投擲$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "盾靈投擲．粉碎",
+   "frag": "擲．粉",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "督軍印記",
+   "frag": "^督軍印",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "石化之血",
+   "frag": "石化之血$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "砲塔圖騰輔助",
+   "frag": "塔圖騰輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "破空斬",
+   "frag": "破空斬$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "破空斬．出血",
+   "frag": "斬．出",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "破空斬．屠宰",
+   "frag": "斬．屠",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "破體之擊",
+   "frag": "體之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "破體之擊．災變",
+   "frag": "擊．災",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "碎地重擊",
+   "frag": "地重擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "碎地重擊．卓越",
+   "frag": "擊．卓",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "碎地重擊．易碎",
+   "frag": "擊．易",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "碎晶墜落",
+   "frag": "晶墜落",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "碎雷電閃",
+   "frag": "雷電閃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "碎雷電閃．分支",
+   "frag": "閃．分",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "碎雷電閃．毀滅",
+   "frag": "閃．毀",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "碎骨",
+   "frag": "^碎骨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "碎骨．創傷",
+   "frag": "骨．創",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "碎骨．屠殺",
+   "frag": "骨．屠",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "磁能輔助",
+   "frag": "磁能輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "磨鍊輔助",
+   "frag": "磨鍊輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "神聖之錘",
+   "frag": "^神聖之錘$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "神聖之錘．螺旋",
+   "frag": "錘．螺",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "神聖制裁",
+   "frag": "神聖制",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "神聖打擊",
+   "frag": "^神聖打",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "神聖橫掃",
+   "frag": "聖橫掃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "神聖橫掃．錘落",
+   "frag": "掃．錘",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "神聖火舌圖騰",
+   "frag": "舌圖騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "神聖火舌圖騰．怒火",
+   "frag": "騰．怒",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "神聖爆破",
+   "frag": "聖爆破$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "神聖爆破．輝耀",
+   "frag": "破．輝",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "神聖祝福輔助",
+   "frag": "神聖祝",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "禁忌儀式",
+   "frag": "忌儀式$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "禁忌儀式．靈魂獻祭",
+   "frag": "儀式．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "禮贈呼喚輔助",
+   "frag": "呼喚輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "秘能披風",
+   "frag": "秘能披",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "秘能波動輔助",
+   "frag": "動輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "秘能爆發輔助",
+   "frag": "^秘能爆",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "穿刺輔助",
+   "frag": "穿刺輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "穿透輔助",
+   "frag": "^穿透輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "竭盡全力輔助",
+   "frag": "全力輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "箭矢新星輔助",
+   "frag": "^箭矢新",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "箭雨",
+   "frag": "^箭雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "箭雨．火炮",
+   "frag": "雨．火",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "箭雨．飽和",
+   "frag": "雨．飽",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "粉碎之拳",
+   "frag": "碎之拳",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "精準",
+   "frag": "^精準$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "精準烈火輔助",
+   "frag": "準烈火",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "精準破壞輔助",
+   "frag": "^精準破",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "精確輔助",
+   "frag": "確輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "紀律",
+   "frag": "^紀律$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "純淨之捷",
+   "frag": "淨之捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "絕望",
+   "frag": "^絕望$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "緊急詔令輔助",
+   "frag": "令輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "罪惡毒素輔助",
+   "frag": "惡毒素",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "羈絆輔助",
+   "frag": "絆輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "聖光盾擊",
+   "frag": "光盾擊",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "聖徒輔助",
+   "frag": "徒輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "聖怒",
+   "frag": "^聖怒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "聖怒．毀滅",
+   "frag": "怒．毀",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "聖怒．雷神",
+   "frag": "怒．雷",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "聖潔妖精輔助",
+   "frag": "^聖潔妖",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "聖潔守望輔助",
+   "frag": "守望輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "聚眾輔助",
+   "frag": "眾輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "肉盾輔助",
+   "frag": "盾輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "肉身奪取",
+   "frag": "^肉身奪",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "背刺",
+   "frag": "^背刺$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "能量之刃",
+   "frag": "量之刃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "能量偷取輔助",
+   "frag": "能量偷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "脆弱",
+   "frag": "^脆弱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "腐化潮",
+   "frag": "腐化潮$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "腐化輔助",
+   "frag": "腐化輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "腐蝕毒雨",
+   "frag": "^腐蝕毒雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "腐蝕毒雨．凋零",
+   "frag": "雨．凋",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "腐蝕毒雨．爆發",
+   "frag": "雨．爆",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "腐蝕箭矢",
+   "frag": "^腐蝕箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "腐蝕箭矢．中毒",
+   "frag": "矢．中",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "腿脛放血",
+   "frag": "脛放血",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "自動化",
+   "frag": "自動化",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "自動竭盡",
+   "frag": "動竭盡",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "致命之息",
+   "frag": "命之息$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "致命之息．沸騰",
+   "frag": "息．沸",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "致命之息．禁閉",
+   "frag": "息．禁",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "致命劑量輔助",
+   "frag": "劑量輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "致命異常輔助",
+   "frag": "^致命異",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "致盲光環",
+   "frag": "^致盲光",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "致盲輔助",
+   "frag": "盲輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "苛稅輔助",
+   "frag": "稅輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "苦痛之捷",
+   "frag": "痛之捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "萎滅",
+   "frag": "^萎滅$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "萎滅．瘟疫",
+   "frag": "滅．瘟",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "萎滅．萎縮",
+   "frag": "滅．萎",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "虐待輔助",
+   "frag": "待輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "虛弱之握",
+   "frag": "弱之握",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "虛無玉",
+   "frag": "虛無玉$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "虛無玉．撕裂",
+   "frag": "無玉．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "虛空刀雨",
+   "frag": "^虛空刀雨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "虛空刀雨．穿刺",
+   "frag": "雨．穿",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "虛空刀雨．齊射",
+   "frag": "雨．齊",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "虛空匕首",
+   "frag": "空匕首$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "虛空匕首．屠殺",
+   "frag": "首．屠",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "虛空匕首．餘刃",
+   "frag": "首．餘",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "虛空操縱輔助",
+   "frag": "^虛空操",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "虛空震波輔助",
+   "frag": "^虛空震",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "虛空風暴輔助",
+   "frag": "^虛空風暴輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "號召",
+   "frag": "^號召$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "虹吸陷阱",
+   "frag": "吸陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "虹吸陷阱．苦痛",
+   "frag": "阱．苦",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "血肉奉獻",
+   "frag": "^血肉奉獻$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "血肉骸骨",
+   "frag": "肉骸骨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "血腥沙戮",
+   "frag": "腥沙戮$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "衝擊波",
+   "frag": "^衝擊波$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "衝擊波．折射",
+   "frag": "擊波．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "衰弱",
+   "frag": "^衰弱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "衰減輔助",
+   "frag": "減輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "裂化箭矢",
+   "frag": "^裂化箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "裂化箭矢．裂化",
+   "frag": "矢．裂",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "裂地之擊",
+   "frag": "^裂地之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "裂地之擊．地震",
+   "frag": "．地震",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "裂地刺穿",
+   "frag": "地刺穿$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "裂地刺穿．流血",
+   "frag": "穿．流",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "裂地刺穿．雙持",
+   "frag": "穿．雙",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "裂地戰吼",
+   "frag": "地戰吼$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "裂隙輔助",
+   "frag": "^裂隙輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "褻瀆",
+   "frag": "^褻瀆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "規則逆反輔助",
+   "frag": "^規則逆",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "覺醒．元素攻擊傷害輔助",
+   "frag": "．元素攻",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "覺醒．元素集中輔助",
+   "frag": "．元素集",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "覺醒．先祖怒嚎輔助",
+   "frag": "醒．先",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "覺醒．冰冷穿透輔助",
+   "frag": "醒．冰",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "覺醒．分裂輔助",
+   "frag": "醒．分",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "覺醒．召喚物傷害輔助",
+   "frag": "醒．召",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "覺醒．和善輔助",
+   "frag": "醒．和",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "覺醒．咒術降臨輔助",
+   "frag": "醒．咒",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "覺醒．增加範圍效果輔助",
+   "frag": "效果輔",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "覺醒．增幅輔助",
+   "frag": "醒．增幅",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "覺醒．多重打擊輔助",
+   "frag": "醒．多",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "覺醒．引導時施放輔助",
+   "frag": "醒．引",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "覺醒．啟蒙輔助",
+   "frag": "醒．啟",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "覺醒．施放迴響輔助",
+   "frag": "醒．施",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "覺醒．暴擊時施放輔助",
+   "frag": "醒．暴",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "覺醒．極速苦痛輔助",
+   "frag": "醒．極",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "覺醒．殘虐輔助",
+   "frag": "醒．殘",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "覺醒．火焰穿透輔助",
+   "frag": "醒．火",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "覺醒．無邊異能輔助",
+   "frag": "醒．無",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "覺醒．燃燒傷害輔助",
+   "frag": "醒．燃",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "覺醒．猛毒投射物輔助",
+   "frag": "醒．猛",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "覺醒．秘能爆發輔助",
+   "frag": "醒．秘",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "覺醒．箭矢新星輔助",
+   "frag": "醒．箭",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "覺醒．精準破壞輔助",
+   "frag": "醒．精",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "覺醒．致命異常輔助",
+   "frag": "醒．致",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "覺醒．虛空操縱輔助",
+   "frag": "醒．虛",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "覺醒．詛咒光環輔助",
+   "frag": "醒．詛",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "覺醒．賦予輔助",
+   "frag": "醒．賦",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "覺醒．近戰傷害擴散輔助",
+   "frag": "．近戰傷",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "覺醒．近戰物理傷害輔助",
+   "frag": "．近戰物",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "覺醒．連鎖輔助",
+   "frag": "醒．連",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "覺醒．釋放輔助",
+   "frag": "醒．釋",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "覺醒．閃電穿透輔助",
+   "frag": "醒．閃",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "覺醒．附加冰冷傷害輔助",
+   "frag": "．附加冰",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "覺醒．附加混沌傷害輔助",
+   "frag": "．附加混",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "覺醒．附加火焰傷害輔助",
+   "frag": "．附加火",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "覺醒．附加閃電傷害輔助",
+   "frag": "．附加閃",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "覺醒．高階多重投射輔助",
+   "frag": "醒．高",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "解放",
+   "frag": "^解放$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "解放．苦痛",
+   "frag": "放．苦",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "詛咒光環輔助",
+   "frag": "^詛咒光環輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "詛咒地面輔助",
+   "frag": "地面輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "詭計輔助",
+   "frag": "計輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "誘捕箭矢",
+   "frag": "捕箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "誘餌圖騰",
+   "frag": "餌圖騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "護體輔助",
+   "frag": "護體輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "豢養狂熱輔助",
+   "frag": "狂熱輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "貝達特誓約",
+   "frag": "特誓約",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "負載輔助",
+   "frag": "負載輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "賦予輔助",
+   "frag": "^賦予輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "贖罪烙印",
+   "frag": "罪烙印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "贖罪烙印．傳導",
+   "frag": "印．傳",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "贖罪烙印．消散",
+   "frag": "印．消",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "贖罪輔助",
+   "frag": "罪輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "赤貧輔助",
+   "frag": "貧輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "赦免",
+   "frag": "^赦免$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "赦免．啟發",
+   "frag": "免．啟",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "超負荷輔助",
+   "frag": "荷輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "超載強化輔助",
+   "frag": "^超載強",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "躍擊",
+   "frag": "^躍擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "躍擊．地破",
+   "frag": "躍擊．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "輕蔑先鋒輔助",
+   "frag": "先鋒輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "輸血輔助",
+   "frag": "輸血輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "迅捷",
+   "frag": "^迅捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "迅捷步伐",
+   "frag": "捷步伐",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "迅速烙印輔助",
+   "frag": "印輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "迅速組裝輔助",
+   "frag": "組裝輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "近戰傷害擴散輔助",
+   "frag": "^近戰傷害擴",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "近戰擊暈獲得耐力球輔助",
+   "frag": "力球輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "近戰擊殺時施放輔助",
+   "frag": "殺時施放輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "近戰物理傷害輔助",
+   "frag": "^近戰物",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "近身戰輔助",
+   "frag": "^近身戰",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "迴旋之刃",
+   "frag": "^迴旋之",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "迷魅陷阱",
+   "frag": "魅陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "連結：保護",
+   "frag": "：保護$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "連結：吸血",
+   "frag": "：吸血$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "連結：烈焰",
+   "frag": "：烈焰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "連結：直覺",
+   "frag": "：直覺$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "連結：破壞",
+   "frag": "：破壞$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "連結：秘能",
+   "frag": "結：秘",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "連結：靈魂",
+   "frag": "：靈魂$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "連鎖爆破地雷輔助",
+   "frag": "爆破地",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "連鎖輔助",
+   "frag": "^連鎖輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "進階陷阱輔助",
+   "frag": "進階陷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "過熱輔助",
+   "frag": "過熱輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "過載筋腱",
+   "frag": "載筋腱",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "邪穢之握輔助",
+   "frag": "^邪穢之",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "釋放輔助",
+   "frag": "^釋放輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "重盾粉碎",
+   "frag": "盾粉碎$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "重盾粉碎．酋長",
+   "frag": "碎．酋",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "重盾衝鋒",
+   "frag": "^重盾衝",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "野性打擊",
+   "frag": "性打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "野性打擊．極致",
+   "frag": "．極致",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "鋒雷陷阱",
+   "frag": "雷陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "鋒雷陷阱．殘喘",
+   "frag": "阱．殘",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "鋒雷陷阱．過載",
+   "frag": "阱．過",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "鋼之碎擊",
+   "frag": "之碎擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "鋼之碎擊．彈藥",
+   "frag": "擊．彈",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "鋼之突刺",
+   "frag": "之突刺$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "鋼之突刺．噴射",
+   "frag": "刺．噴",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "鋼之裂化",
+   "frag": "之裂化$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "鋼之裂化．彈藥",
+   "frag": "化．彈",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "鋼筋鐵骨",
+   "frag": "筋鐵骨$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "鋼鐵之握輔助",
+   "frag": "鐵之握",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "鋼鐵意志輔助",
+   "frag": "志輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "閃爍剪影",
+   "frag": "爍剪影",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "閃現射擊",
+   "frag": "^閃現射擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "閃現射擊．炸彈客",
+   "frag": "現射擊．炸",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "閃現射擊．神秘客",
+   "frag": "現射擊．神",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "閃現打擊",
+   "frag": "^閃現打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "閃現打擊．暴擊",
+   "frag": "擊．暴",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "閃電之捷",
+   "frag": "電之捷$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "閃電傳送",
+   "frag": "^閃電傳",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "閃電打擊",
+   "frag": "^閃電打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "閃電打擊．電弧",
+   "frag": "擊．電",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "閃電新星",
+   "frag": "^閃電新星$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "閃電新星．行進",
+   "frag": "星．行",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "閃電淨化",
+   "frag": "電淨化$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "閃電穿透輔助",
+   "frag": "^閃電穿",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "閃電箭矢",
+   "frag": "^閃電箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "閃電箭矢．電刑",
+   "frag": "矢．電",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "閃電鏈結",
+   "frag": "閃電鏈",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "閃電陷阱",
+   "frag": "^閃電陷阱$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "閃電陷阱．電球",
+   "frag": "阱．電",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "附加冰冷傷害輔助",
+   "frag": "^附加冰",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "附加混沌傷害輔助",
+   "frag": "^附加混",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "附加火焰傷害輔助",
+   "frag": "^附加火",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "附加閃電傷害輔助",
+   "frag": "^附加閃",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "陷阱充能輔助",
+   "frag": "阱充能",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "陷阱及地雷傷害輔助",
+   "frag": "及地雷傷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "陷阱輔助",
+   "frag": "^陷阱輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "集中效應輔助",
+   "frag": "中效應",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "雙持打擊",
+   "frag": "持打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "雙持打擊．靈活",
+   "frag": "擊．靈",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "雙重打擊",
+   "frag": "^雙重打擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "雙重打擊．氣勢",
+   "frag": "擊．氣",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "雙重打擊．穿刺",
+   "frag": "擊．穿",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "零點射擊輔助",
+   "frag": "射擊輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "雷霆",
+   "frag": "^雷霆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "雷霆之環",
+   "frag": "霆之環",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "雷霆衝鋒",
+   "frag": "霆衝鋒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "雷霆衝鋒．投射",
+   "frag": "衝鋒．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "雷鳴湍流輔助",
+   "frag": "流輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "雷鳴重擊",
+   "frag": "^雷鳴重擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "雷鳴重擊．聖判",
+   "frag": "．聖判$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "電光領域",
+   "frag": "光領域$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "電光領域．強度",
+   "frag": "域．強",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "電弧",
+   "frag": "^電弧$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "電弧．波動",
+   "frag": "弧．波",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "電弧．震盪",
+   "frag": "弧．震",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "電流箭矢",
+   "frag": "流箭矢$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "電流箭矢．波動",
+   "frag": "矢．波",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "電流箭矢．能量",
+   "frag": "矢．能",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "電球",
+   "frag": "^電球$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "電球．新星",
+   "frag": "球．新",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "電球．未知",
+   "frag": "球．未",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "電能釋放",
+   "frag": "能釋放$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "電能釋放．擴大",
+   "frag": "放．擴",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "電能釋放．異變",
+   "frag": "放．異",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "震地",
+   "frag": "^震地$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "震地．增幅",
+   "frag": "地．增",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "震波圖騰",
+   "frag": "波圖騰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "震波圖騰．威權",
+   "frag": "騰．威",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "震波輔助",
+   "frag": "^震波輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "霜咬輔助",
+   "frag": "咬輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "霜暴",
+   "frag": "^霜暴$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "霜暴．暴擊",
+   "frag": "暴．暴",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "霜法輔助",
+   "frag": "霜法輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "霜漣之瞬",
+   "frag": "漣之瞬$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "霜漣之瞬．寒風",
+   "frag": "之瞬．",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "霜火",
+   "frag": "^霜火$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "霸氣之擊",
+   "frag": "氣之擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "霸氣之擊．啟發",
+   "frag": "擊．啟",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "靈製武器",
+   "frag": "製武器",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "靈體投擲",
+   "frag": "^靈體投擲$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "靈體投擲．具現化",
+   "frag": "具現化",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "靈體撕裂",
+   "frag": "體撕裂$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "靈體撕裂．收割",
+   "frag": "裂．收",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "靈體撕裂．螺旋",
+   "frag": "裂．螺",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "靈體旋武",
+   "frag": "^靈體旋武$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "靈魂吸取",
+   "frag": "魂吸取$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "靈魂吸取．絕望",
+   "frag": "取．絕",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "靈魂吸取．邪惡",
+   "frag": "取．邪",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "靈魂奉獻",
+   "frag": "^靈魂奉獻$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "靜守不移",
+   "frag": "守不移",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "靜電鎖鏈",
+   "frag": "電鎖鏈",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "額外命中輔助",
+   "frag": "命中輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "風暴呼喚",
+   "frag": "^風暴呼",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "風暴地雷",
+   "frag": "暴地雷",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "風暴漩渦",
+   "frag": "暴漩渦$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "風暴漩渦．颮風",
+   "frag": "渦．颮",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "風暴烙印",
+   "frag": "暴烙印$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "風暴烙印．躊躇",
+   "frag": "印．躊",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "風暴術符",
+   "frag": "暴術符$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "風暴術符．傳送",
+   "frag": "符．傳",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "風爆",
+   "frag": "^風爆$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "風爆．排斥",
+   "frag": "爆．排",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "風破輔助",
+   "frag": "^風破輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "飛刃風暴",
+   "frag": "^飛刃風暴$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "飛刃風暴．鐮刀",
+   "frag": "暴．鐮",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "驕傲",
+   "frag": "^驕傲$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "骨刺輔助",
+   "frag": "^骨刺輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "骸骨奉獻",
+   "frag": "骨奉獻$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "高能地雷輔助",
+   "frag": "能地雷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "高階先祖怒嚎輔助",
+   "frag": "階先祖",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "高階分裂輔助",
+   "frag": "階分裂",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "高階力量紊亂輔助",
+   "frag": "^高階力",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "高階吞噬輔助",
+   "frag": "階吞噬",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "高階多重打擊輔助",
+   "frag": "階多重打",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "高階多重投射輔助",
+   "frag": "^高階多重投",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "高階施放迴響輔助",
+   "frag": "階施放",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "高階秘能爆發輔助",
+   "frag": "階秘能",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "高階連鎖輔助",
+   "frag": "階連鎖",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "高階釋放輔助",
+   "frag": "階釋放",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "高階齊射輔助",
+   "frag": "階齊射",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "魅影射擊",
+   "frag": "^魅影射擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "魅影射擊．炸彈客",
+   "frag": "影射擊．炸",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "魅影射擊．神秘客",
+   "frag": "影射擊．神",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "魔刃輔助",
+   "frag": "魔刃輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "魔力偷取輔助",
+   "frag": "^魔力偷",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "魔幻輔助",
+   "frag": "幻輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "魔改箭矢輔助",
+   "frag": "^魔改箭",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "魔方之擊",
+   "frag": "方之擊",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "魔痕爆發",
+   "frag": "^魔痕爆",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "魔能束縛",
+   "frag": "能束縛$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "魔能長杖",
+   "frag": "能長杖",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "鮮肉輔助",
+   "frag": "肉輔助",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "鮮血奉獻",
+   "frag": "血奉獻",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "鮮血狂怒",
+   "frag": "^鮮血狂怒$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "點燃",
+   "frag": "^點燃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "點燃擴散輔助",
+   "frag": "^點燃擴",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "齊射輔助",
+   "frag": "^齊射輔",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "龍捲射擊",
+   "frag": "捲射擊$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "龍捲射擊．雲爆",
+   "frag": "擊．雲",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "龍捲風",
+   "frag": "^龍捲風$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "龍捲風 ．湍流",
+   "frag": " ．湍",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  }
+ ]
+}

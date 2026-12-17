@@ -1,0 +1,7676 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "za: g",
+ "level": [
+  "el: ",
+  "( |$)"
+ ],
+ "max": "el:.*\\(má",
+ "quality": [
+  "calidad: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "GraftUulnetolFour",
+   "name": "Abrazo tierno",
+   "frag": "^abr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "Absolución",
+   "frag": "^absolución$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "Absolución de inspiración",
+   "frag": "n de ins",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "Absolución vaal",
+   "frag": "ución v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "Acero desgarrador",
+   "frag": "ro des",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "Acero devastador",
+   "frag": "o devastador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "Acero devastador de munición",
+   "frag": "r de muni",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "Acero empalador",
+   "frag": "o empalador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "Acero empalador de pulverización",
+   "frag": "r de pu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "Acero explosivo",
+   "frag": "osivo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "Acero explosivo de munición",
+   "frag": "osivo d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "Agarrar la carne",
+   "frag": "^agarra",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "Agarre enervador",
+   "frag": "rre e",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "Aluvión",
+   "frag": "^aluvión$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "Aluvión de filos",
+   "frag": "^aluvión de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "Aluvión de filos de incisión",
+   "frag": "incis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "Aluvión de filos vaal",
+   "frag": "alu.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "Aluvión de salvas",
+   "frag": "n de sal",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "Animar arma",
+   "frag": "^animar arma$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "Animar arma a distancia",
+   "frag": "r arma a ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "Animar arma de autoreflejo",
+   "frag": "oref",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "Animar arma vaal",
+   "frag": "arma v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "Animar guardián",
+   "frag": "r guardián$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "Animar guardián de aniquilación",
+   "frag": "ián de ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "Aniquilación",
+   "frag": "^aniquilación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "Aniquilación del juicio divino",
+   "frag": "cio divino$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "Aniquilación vaal",
+   "frag": "lación v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "Arco eléctrico",
+   "frag": "trico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "Arco eléctrico de oscilación",
+   "frag": "cila",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "Arco eléctrico de surgimiento",
+   "frag": "arc.*sur",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "Arco eléctrico vaal",
+   "frag": "rico v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "Arma espectral giratoria",
+   "frag": "ma esp",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "Armadura ártica",
+   "frag": "rtica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "Armadura ártica vaal",
+   "frag": "rtica v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "Asistencia de Absorción de energía",
+   "frag": "rción de en",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "Asistencia de Absorción de maná",
+   "frag": "a de absorción de m",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "Asistencia de Absorción de vida",
+   "frag": "a de absorción de v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "Asistencia de Aflicción por golpe crítico",
+   "frag": "icción p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "Asistencia de Aflicción veloz",
+   "frag": "ia de aflicción v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "Asistencia de agarre vil",
+   "frag": "e aga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "Asistencia de Aluvión",
+   "frag": "a de alu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "Asistencia de Ansias de sangre",
+   "frag": "nsia",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "Asistencia de anulación",
+   "frag": "a de anu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "Asistencia de Archimago",
+   "frag": "e archim",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "Asistencia de Área de efecto aumentada",
+   "frag": "to ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "Asistencia de armado rápido",
+   "frag": "do rá",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "Asistencia de Arquero ilusorio",
+   "frag": "sorio$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "Asistencia de Arrogancia",
+   "frag": "ogan",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "Asistencia de Atadura frígida",
+   "frag": "ríg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "Asistencia de Ataques rápidos",
+   "frag": "ia de ataq",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "Asistencia de Aturdir",
+   "frag": "ia de atu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "Asistencia de Balista precisa",
+   "frag": "ta pre",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "Asistencia de barrera",
+   "frag": "ia de bar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "Asistencia de Bendición del guardián",
+   "frag": "asi.*ián",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "Asistencia de Bendición divina",
+   "frag": "ición di",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "Asistencia de Bendición eterna",
+   "frag": "n et",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "Asistencia de Bifurcar",
+   "frag": "ia de bifurcar$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "Asistencia de bifurcar superior",
+   "frag": "rcar s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "Asistencia de Blasfemia",
+   "frag": "ia de blasfemia$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "Asistencia de blasfemia sobrenatural",
+   "frag": "emia ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "Asistencia de Brutalidad",
+   "frag": "ia de brut",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "Asistencia de caída cristalina",
+   "frag": "talina$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "Asistencia de Campo de minas",
+   "frag": "e camp",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "Asistencia de Canalización concentrada",
+   "frag": "n conc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "Asistencia de Canalización imbuida",
+   "frag": "ón im",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "Asistencia de Cantidad de objetos",
+   "frag": "a de cant",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "Asistencia de Carga de aguante al aturdir cuerpo a cuerpo",
+   "frag": "ir cue",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "Asistencia de Carga de poder en golpe crítico",
+   "frag": " en go",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "Asistencia de Carne fresca",
+   "frag": " fres",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "Asistencia de Cascada de hechizos",
+   "frag": "ia de cascada de hechizos$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "Asistencia de cascada de hechizos superior",
+   "frag": "os sup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "Asistencia de Cegar",
+   "frag": "a de ceg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "Asistencia de centinela divino",
+   "frag": "ela di",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "Asistencia de Combate cercano",
+   "frag": "ia de comba",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "Asistencia de Combustión",
+   "frag": "a de combu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "Asistencia de compañerismo",
+   "frag": "eris",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "Asistencia de comunión",
+   "frag": "e comu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "Asistencia de Concentración elemental",
+   "frag": "ia de conce",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "Asistencia de Concisión",
+   "frag": "oncis",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "Asistencia de congregación",
+   "frag": "ongr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "Asistencia de constricción",
+   "frag": "ricció",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "Asistencia de Coste de maná reducido menor",
+   "frag": "coste",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "Asistencia de Crueldad",
+   "frag": "a de cru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "Asistencia de Daño con vida llena",
+   "frag": "n vida l",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "Asistencia de Daño crítico aumentado",
+   "frag": "ño crí",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "Asistencia de Daño de caos agregado",
+   "frag": "ia de daño de c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "Asistencia de Daño de esbirros",
+   "frag": "ia de daño de e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "Asistencia de Daño de fuego agregado",
+   "frag": "ia de daño de f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "Asistencia de Daño de hielo agregado",
+   "frag": "ia de daño de h",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "Asistencia de Daño de incendio",
+   "frag": "ia de daño de i",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "Asistencia de Daño de rayo agregado",
+   "frag": "ia de daño de r",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "Asistencia de Daño de trampas y minas",
+   "frag": "a de daño de t",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "Asistencia de Daño elemental con ataques",
+   "frag": "tal con ataques$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "Asistencia de daño elemental con ataques despertada",
+   "frag": "s despe",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "Asistencia de Daño físico cuerpo a cuerpo",
+   "frag": "ia de daño f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "Asistencia de Decaimiento",
+   "frag": "aimiento$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "Asistencia de Decapitación",
+   "frag": "apit",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "Asistencia de Depredación",
+   "frag": "dación$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "Asistencia de Descarga",
+   "frag": "ia de descarga$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "Asistencia de descarga superior",
+   "frag": "ga sup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "Asistencia de desempoderamiento",
+   "frag": "esem",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "Asistencia de destitución",
+   "frag": "ituc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "Asistencia de Destrucción controlada",
+   "frag": "ia de destr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "Asistencia de Devorar",
+   "frag": "vorar$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "Asistencia de devorar superior",
+   "frag": "rar sup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "Asistencia de disminución",
+   "frag": "nuc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "Asistencia de dosis letal",
+   "frag": "dosi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedDurationRoyale",
+   "name": "Asistencia de Duración aumentada",
+   "frag": "n aumentada$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "Asistencia de Duración reducida",
+   "frag": "cida$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "Asistencia de eclipse",
+   "frag": "pse",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "Asistencia de Eco de hechizo",
+   "frag": "ia de eco de hechizo$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "Asistencia de eco de hechizo superior",
+   "frag": "zo su",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "Asistencia de edificación",
+   "frag": "e ed",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "Asistencia de Efecto concentrado",
+   "frag": "to conc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "Asistencia de Eficacia",
+   "frag": "cacia",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "Asistencia de Ejército elemental",
+   "frag": "de ej",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "Asistencia de Empalar",
+   "frag": "a de empa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "Asistencia de Empoderar",
+   "frag": "ia de empo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "Asistencia de Empujar",
+   "frag": "a de empuja",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "Asistencia de Encadenamiento",
+   "frag": "ia de encadenamiento$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "Asistencia de encadenamiento superior",
+   "frag": "nto su",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "Asistencia de escudo de carne",
+   "frag": "udo de c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "Asistencia de Estados alterados desatados",
+   "frag": "ia de estados alterados d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "Asistencia de Estados alterados mortales",
+   "frag": "ia de estados alterados m",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "Asistencia de Estallido de viento",
+   "frag": "o de viento$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "Asistencia de Estallido prismático",
+   "frag": "e estallido p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "Asistencia de estandarte ensangrentado",
+   "frag": "te ens",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "Asistencia de excomunión",
+   "frag": "e exco",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "Asistencia de explosión de minas en cadena",
+   "frag": "as en ca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "Asistencia de filo de la noche",
+   "frag": "e filo d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "Asistencia de Filo encantado",
+   "frag": "ilo en",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "Asistencia de Físico a rayo",
+   "frag": "e fí",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "Asistencia de fisura",
+   "frag": "ia de fis",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "Asistencia de Flechas manaforjadas",
+   "frag": "cia.*mana",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "Asistencia de flujo de corriente",
+   "frag": "e flu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "Asistencia de Fortificar",
+   "frag": "a de fort",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "Asistencia de frenesí voraz",
+   "frag": "ia de fr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "Asistencia de Fuegos fatuos sagrados",
+   "frag": "ia de fuegos",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "Asistencia de Furia",
+   "frag": "ia de fur",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "Asistencia de Generosidad",
+   "frag": "ia de ge",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "Asistencia de Golpe colateral",
+   "frag": "ia de golpe c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "Asistencia de Golpe de gracia",
+   "frag": "cia.*grac",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "Asistencia de Golpes críticos aumentados",
+   "frag": "umentados$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "Asistencia de Golpes múltiples",
+   "frag": "ia de golpes múltiples$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "Asistencia de golpes múltiples superior",
+   "frag": "pes.*sup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "Asistencia de Grito corruptor",
+   "frag": "ptor$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "Asistencia de gula",
+   "frag": "gula$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "Asistencia de heraldo desdeñoso",
+   "frag": "deñ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "Asistencia de Hielo al fuego",
+   "frag": "o al f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "Asistencia de Hipotermia",
+   "frag": "hipo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "Asistencia de huesos retorcidos",
+   "frag": "ia de hu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "Asistencia de Iluminar",
+   "frag": "ia de il",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "Asistencia de impedimento",
+   "frag": "dime",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "Asistencia de Implacabilidad",
+   "frag": "cabilidad$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "Asistencia de impotencia",
+   "frag": "mpot",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "Asistencia de Inervar",
+   "frag": "e iner",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "Asistencia de Inestabilidad cinética",
+   "frag": "e inestabilidad cinética$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "Asistencia de inestabilidad cinética superior",
+   "frag": "ca superior$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "Asistencia de Inmolar",
+   "frag": "molar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "Asistencia de Inspiración",
+   "frag": "ia de ins",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "Asistencia de intensidad sobrecargada",
+   "frag": "ia de intensid",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "Asistencia de Intensificación",
+   "frag": "sificac",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "Asistencia de invención",
+   "frag": "nvenc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "Asistencia de inversión de reglas",
+   "frag": "glas$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "Asistencia de Invocar fantasma",
+   "frag": "sma$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "Asistencia de la colmena",
+   "frag": "cia.*colm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "Asistencia de lanzamiento con barrera rota",
+   "frag": "on ba",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "Asistencia de Lanzamiento rápido de hechizos",
+   "frag": "to rá",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "Asistencia de Lanzar al canalizar",
+   "frag": "ia de lanzar al c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "Asistencia de Lanzar al infligir golpes críticos",
+   "frag": "ia de lanzar al i",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "Asistencia de Lanzar al morir",
+   "frag": "zar al mo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "Asistencia de Lanzar al recibir daño",
+   "frag": "l r",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "Asistencia de Lanzar al ser aturdido",
+   "frag": "ar al s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "Asistencia de legión infernal",
+   "frag": "gión i",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "Asistencia de Leña",
+   "frag": "e leñ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "Asistencia de letargo",
+   "frag": "etarg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "Asistencia de Lisiar",
+   "frag": "a de lis",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "Asistencia de Llamado ancestral",
+   "frag": "ia de llamado ancestral$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "Asistencia de llamado ancestral superior",
+   "frag": "al sup",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "Asistencia de llamado bendito",
+   "frag": "do be",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "Asistencia de Llamarada controlada",
+   "frag": "amara",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "Asistencia de magnetismo",
+   "frag": "agne",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "Asistencia de mago de escarcha",
+   "frag": "e mago ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "Asistencia de Manipulación del vacío",
+   "frag": "ia de man",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "Asistencia de maquinaciones",
+   "frag": "maq",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "Asistencia de Marca veloz",
+   "frag": "rca v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "Asistencia de Más duración",
+   "frag": "ás du",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "Asistencia de matanza de los débiles",
+   "frag": "bile",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "Asistencia de mediocridad",
+   "frag": "crid",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "Asistencia de mejorar",
+   "frag": "ia de mej",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "Asistencia de mina de alto impacto",
+   "frag": "lto i",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "Asistencia de Mina de epicentro",
+   "frag": "e ep",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "Asistencia de minas cargadas",
+   "frag": "inas ca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "Asistencia de Momentum",
+   "frag": "a de mom",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "Asistencia de Mordida de hielo",
+   "frag": "ordid",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "Asistencia de multitud espeluznante",
+   "frag": "uzn",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "Asistencia de nova de flechas",
+   "frag": "cia de n",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "Asistencia de obliteración",
+   "frag": " obl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "Asistencia de onda expansiva de vacío",
+   "frag": "e onda e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "Asistencia de Onda sísmica",
+   "frag": "cia.*sís",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "Asistencia de Órdenes urgentes",
+   "frag": "e ó",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "Asistencia de pacifismo",
+   "frag": "fism",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "Asistencia de parangón",
+   "frag": "gón",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "Asistencia de paso maléfico",
+   "frag": "e paso",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "Asistencia de Penetración de fuego",
+   "frag": "ia de penetración de f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "Asistencia de Penetración de hielo",
+   "frag": "ia de penetración de h",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "Asistencia de Penetración de rayo",
+   "frag": "ia de penetración de r",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "Asistencia de Penetración elemental",
+   "frag": "etración e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "Asistencia de penitencia",
+   "frag": "asi.*peni",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "Asistencia de Perdición inminente",
+   "frag": "inente$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "Asistencia de Perforar",
+   "frag": " de perf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "Asistencia de pira",
+   "frag": "e pira$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "Asistencia de pobreza",
+   "frag": "pob",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "Asistencia de Precisión adicional",
+   "frag": "a de pre",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "Asistencia de Probabilidad de envenenar",
+   "frag": "a de probabilidad de e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "Asistencia de Probabilidad de huir",
+   "frag": "e hui",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "Asistencia de Probabilidad de reducción de bloqueo",
+   "frag": "n de bl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "Asistencia de Probabilidad de sangrado",
+   "frag": "ad de sa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "Asistencia de Proliferación de quemadura",
+   "frag": "prol.*de",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "Asistencia de Proliferación elemental",
+   "frag": "prol.*ele",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "Asistencia de Proliferación maléfica",
+   "frag": "ación ma",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "Asistencia de Proyectiles despiadados",
+   "frag": "ia de proyectiles de",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "Asistencia de Proyectiles divididos",
+   "frag": "ididos$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "Asistencia de Proyectiles lentos",
+   "frag": "es len",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "Asistencia de Proyectiles múltiples",
+   "frag": "les múltiples$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "Asistencia de Proyectiles múltiples superior",
+   "frag": "ia de proyectiles múltiples ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "Asistencia de Proyectiles rápidos",
+   "frag": "les rá",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "Asistencia de Pulverizar",
+   "frag": "erizar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "Asistencia de Puño de guerra",
+   "frag": "e puñ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "Asistencia de Quemarropa",
+   "frag": "cia.*opa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "Asistencia de Rareza de objetos",
+   "frag": "a de rar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "Asistencia de Rayo viviente",
+   "frag": "ia de ray",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "Asistencia de recuperación del enfriamiento",
+   "frag": "cia.*enf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "Asistencia de Regreso de proyectiles",
+   "frag": "egreso ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "Asistencia de represalia experta",
+   "frag": "lia e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "Asistencia de Rompesuelos",
+   "frag": "pesu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "Asistencia de ruptura",
+   "frag": "ia de ru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "Asistencia de Sacrificio",
+   "frag": "a de sacrificio$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "Asistencia de sacrificio vaal",
+   "frag": "cio va",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "Asistencia de Sadismo",
+   "frag": " sad",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "Asistencia de Salva",
+   "frag": "e salva$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "Asistencia de Salva superior",
+   "frag": "lva s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "Asistencia de santificación",
+   "frag": "e santi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "Asistencia de sapo maléfico",
+   "frag": "e sap",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "Asistencia de Sed de sangre",
+   "frag": " sed ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "Asistencia de Segundo aliento",
+   "frag": "de seg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "Asistencia de Señalar al golpear",
+   "frag": "ñalar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "Asistencia de sobrecalentamiento",
+   "frag": "cale",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "Asistencia de Sobrecarga",
+   "frag": "a de sobrecarga$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "Asistencia de Sobrecarga arcana",
+   "frag": "a de sobrecarga ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "Asistencia de Sobresfuerzo",
+   "frag": "esfu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "Asistencia de Suelo maldito",
+   "frag": "ia de sue",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "Asistencia de Sujeción de hierro",
+   "frag": " suj",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "Asistencia de tentación vaal",
+   "frag": "e tenta",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "Asistencia de Toque maléfico",
+   "frag": "ia de toque ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "Asistencia de Toque marchitante",
+   "frag": "e m",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "Asistencia de tormenta del vacío",
+   "frag": "cia de tor",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "Asistencia de Tótem balista",
+   "frag": "balista$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "Asistencia de Tótem de hechizos",
+   "frag": "e tótem de h",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "Asistencia de Tótems múltiples",
+   "frag": "ms mú",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "Asistencia de Toxinas viles",
+   "frag": "tox",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "Asistencia de Trampa",
+   "frag": "e trampa$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "Asistencia de Trampas avanzadas",
+   "frag": "pas av",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "Asistencia de Trampas cargadas",
+   "frag": "mpas ca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "Asistencia de Trampas en grupo",
+   "frag": "s en g",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "Asistencia de Trampas múltiples",
+   "frag": "pas mú",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "Asistencia de transfusión",
+   "frag": "sfusión$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "Asistencia de Transfusión de vida",
+   "frag": "a de transfusión ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "Asistencia de Traumatismo",
+   "frag": "a de trau",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "Asistencia de tributación",
+   "frag": "buta",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "Asistencia de Trinidad",
+   "frag": "rinidad$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "Asistencia de trinidad impía",
+   "frag": "ad im",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "Asistencia de Velocidad de esbirros",
+   "frag": "a de vel",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "Asistencia de Vida de esbirros",
+   "frag": "ia de vida d",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "Asistencia de Vida ganada por golpe",
+   "frag": "r golpe$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "Asistencia de Volatilidad",
+   "frag": "a de vola",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "Asistencia de Voluntad de hierro",
+   "frag": "a de volu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "Asistencia despertada de Aflicción veloz",
+   "frag": "da de af",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "Asistencia despertada de bifurcar",
+   "frag": "da de bi",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "Asistencia despertada de Blasfemia",
+   "frag": "des.*bla",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "Asistencia despertada de Brutalidad",
+   "frag": "da de br",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "Asistencia despertada de Cascada de hechizos",
+   "frag": "da de cas",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "Asistencia despertada de Concentración elemental",
+   "frag": "da de conc",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "Asistencia despertada de Daño de caos agregado",
+   "frag": "desp.*aos",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "Asistencia despertada de Daño de esbirros",
+   "frag": "da de daño de e",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "Asistencia despertada de Daño de fuego agregado",
+   "frag": "da de daño de f",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "Asistencia despertada de daño de hielo agregado",
+   "frag": "da de daño de h",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "Asistencia despertada de Daño de incendio agregado",
+   "frag": "io ag",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "Asistencia despertada de Daño de rayo agregado",
+   "frag": "da de daño de r",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "Asistencia despertada de daño físico cuerpo a cuerpo",
+   "frag": "da de daño f",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "Asistencia despertada de Descarga",
+   "frag": "da de desc",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "Asistencia despertada de Destrucción controlada",
+   "frag": "da de dest",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "Asistencia despertada de Eco de hechizo",
+   "frag": "da de ec",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "Asistencia despertada de Empoderar",
+   "frag": "da de em",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "Asistencia despertada de encadenamiento",
+   "frag": "da de en",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "Asistencia despertada de Estados alterados desatados",
+   "frag": "da de estados alterados d",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "Asistencia despertada de Estados alterados mortales",
+   "frag": "desp.*mort",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "Asistencia despertada de generosidad",
+   "frag": "da de ge",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "Asistencia despertada de golpe colateral",
+   "frag": "da de golpe ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "Asistencia despertada de golpes múltiples",
+   "frag": "da de golpes",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "Asistencia despertada de Iluminar",
+   "frag": "da de i",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "Asistencia despertada de Lanzar al canalizar",
+   "frag": "da de lanzar al c",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "Asistencia despertada de lanzar al infligir golpes críticos",
+   "frag": "da de lanzar al i",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "Asistencia despertada de Llamado ancestral",
+   "frag": "tada de ll",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "Asistencia despertada de Manipulación del vacío",
+   "frag": "da de man",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "Asistencia despertada de Mejorar",
+   "frag": "da de me",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "Asistencia despertada de nova de flechas",
+   "frag": "ada de n",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "Asistencia despertada de penetración de fuego",
+   "frag": "da de penetración de f",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "Asistencia despertada de penetración de hielo",
+   "frag": "da de penetración de h",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "Asistencia despertada de Penetración de rayo",
+   "frag": "da de penetración de r",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "Asistencia despertada de Proyectiles despiadados",
+   "frag": "da de proyectiles d",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "Asistencia despertada de Proyectiles múltiples superior",
+   "frag": "desp.*sup",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "Asistencia despertada de Toque maléfico",
+   "frag": "da de toq",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "Asistencia Hielahuesos",
+   "frag": "lah",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "Asitencia de área de efecto aumentada despertada",
+   "frag": "site",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "Atadura abrasadora",
+   "frag": "^atadura abrasadora$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "Atadura abrasadora de detonación",
+   "frag": "ora de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "Atadura estática",
+   "frag": "ra estát",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "Ataque por la espalda",
+   "frag": "lda$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "Aura cegadora",
+   "frag": "^aura c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "Aura de Muerte",
+   "frag": "^aura d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "Automatización",
+   "frag": "^aut",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "Báculo infundido con maná",
+   "frag": "^bác",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "Baile en el blanco",
+   "frag": "ile e",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "Balista de artillería",
+   "frag": "a de artillería$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "Balista de artillería de bombardeo cruzado",
+   "frag": "deo c",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "Balista de artillería de fuego concentrado",
+   "frag": "go conc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "Balista de asedio",
+   "frag": "^balista de asedio$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "Balista de asedio de astillamiento",
+   "frag": "illam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "Balista de asedio de Trarthus",
+   "frag": "ase.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "Balista de metralla",
+   "frag": "^balista de metralla$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "Balista de metralla de acero",
+   "frag": "lla de a",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "Barbarie",
+   "frag": "^barbarie$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "Barrido",
+   "frag": "arrido$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "Barrido con escudo",
+   "frag": "o con escudo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "Barrido con escudo del jefe de guerra",
+   "frag": "do del j",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "Barrido de escudo glacial",
+   "frag": "bar.*gla",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "Barrido Infernal",
+   "frag": "rido i",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "Barrido sagrado",
+   "frag": "^barrido sagrado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "Barrido sagrado de caídas de martillos",
+   "frag": "e caídas",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "Barrido vaal",
+   "frag": "rido v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "Bola de fuego",
+   "frag": "la de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "Bola de fuego de radiación",
+   "frag": "diac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "Bola de fuego vaal",
+   "frag": "bol.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "Bola de magma",
+   "frag": "^bola de magma$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "Bola de rayos",
+   "frag": "a de rayos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "Bola de rayos de estática",
+   "frag": "s de está",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "Bola de rayos en órbita",
+   "frag": "n ó",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "Bomba de escarcha",
+   "frag": "ba de escarcha$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "Bomba de escarcha de advenimiento",
+   "frag": "dven",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "Bomba de escarcha de inestabilidad",
+   "frag": "ha de i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestralWarchiefRoyale",
+   "name": "Cacique ancestral",
+   "frag": "ue ancestral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "Cacique ancestral",
+   "frag": "e a",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "Cacique ancestral vaal",
+   "frag": "stral v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "Cadenas temporales",
+   "frag": "^cadenas temporales$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "Caída de cristales",
+   "frag": "stales$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "Caída de filos",
+   "frag": "da de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "Caída de filos de empalamiento",
+   "frag": "caí.*emp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "Caída de filos de salvas",
+   "frag": "os de sal",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "Caída de filos de Trarthus",
+   "frag": "caí.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "Camino consagrado",
+   "frag": "no consagrado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "Camino consagrado de aguante",
+   "frag": "ado de ag",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "Campo galvánico",
+   "frag": "ánico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "Campo galvánico de intensidad",
+   "frag": "co de i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "Canalizar Invocar esqueletos",
+   "frag": "zar i",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "Canalizar rayo",
+   "frag": "zar r",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "Capturar monstruo",
+   "frag": "^cap",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "Carga con escudo",
+   "frag": "a con escudo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "Carne y piedra",
+   "frag": "y piedra$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "Cascada glacial",
+   "frag": "^cascada glacial$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "Cascada glacial de la fisura",
+   "frag": "cas.*fis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "Castigo",
+   "frag": "^castigo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "Celeridad",
+   "frag": "^celeridad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "Celeridad vaal",
+   "frag": "eridad v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "Centellas",
+   "frag": "^centellas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "Centellas de escalada",
+   "frag": "calad",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "Centellas de excentricidad",
+   "frag": "xcen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "Chispa",
+   "frag": "spa$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "Chispa de impredecibilidad",
+   "frag": "cibil",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "Chispa de la nova",
+   "frag": "la nov",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "Chispa vaal",
+   "frag": "pa v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "Choque de hielo",
+   "frag": "e de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "Choque de hielo de cadencia",
+   "frag": " cadenc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "Ciclón",
+   "frag": "lón$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "Ciclón de tumulto",
+   "frag": "tumu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "Ciclón vaal",
+   "frag": "lón v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "Círculo de rayo",
+   "frag": "^cír",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "Claridad",
+   "frag": "^claridad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "Claridad vaal",
+   "frag": "aridad v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "Cólera",
+   "frag": "^cólera$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "Condenación",
+   "frag": "^condenación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "Condenación de censura",
+   "frag": "cens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "Conductividad",
+   "frag": "^conductividad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "Conducto de rayo",
+   "frag": "to de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "Conducto de rayo de los cielos",
+   "frag": "ielos",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "Conflagración",
+   "frag": "flag",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "Congelación",
+   "frag": "^congelación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "Contagio",
+   "frag": "^contagio$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "Contagio de aminoración",
+   "frag": " ami",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "Contagio de transferencia",
+   "frag": "rencia$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "Convocatoria",
+   "frag": "catoria$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "Coraza fundida",
+   "frag": "ndida$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "Coraza fundida vaal",
+   "frag": "ndida v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "Coraza somática",
+   "frag": "a som",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "Corazón de la llama",
+   "frag": "^corazó",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "Corriente",
+   "frag": "^corri",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "Cosecha de Alma vaal",
+   "frag": "secha ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "Cremación",
+   "frag": "emación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "Cremación de exhumación",
+   "frag": "umac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "Cremación del volcán",
+   "frag": "cán$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "Cuchillos etéreos",
+   "frag": "reos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "Cuchillos etéreos de filos persistentes",
+   "frag": "eos de f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "Cuchillos etéreos de la masacre",
+   "frag": "acre",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "Debilidad elemental",
+   "frag": "^debilidad elemental$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "Debilitar",
+   "frag": "^debilitar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "Desangrar",
+   "frag": "grar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "Desangrar de transmisión",
+   "frag": "smis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "Descarga",
+   "frag": "^descarga$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "Descarga cinética",
+   "frag": "rga cinética$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "Descarga cinética de fragmentación",
+   "frag": "ca de fr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "Descarga de escarcha",
+   "frag": "^descarga de escarcha$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "Descarga de miseria",
+   "frag": "de mis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "Deseo violento",
+   "frag": "seo ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "Desesperación",
+   "frag": "^desesperación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "Desgarrador de almas",
+   "frag": "rrador de almas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "Desgarrador de almas de la espiral",
+   "frag": "alm.*espi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "Desgarrador de almas de siega",
+   "frag": " siega$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "Desgarro",
+   "frag": "^desgarro$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "Desgarro de refracción",
+   "frag": "efr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "Desgarro vaal",
+   "frag": "ro vaal$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "Destello de escarcha",
+   "frag": "^destello de escarcha$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "Destello de escarcha de explosión invernal",
+   "frag": "ha de ex",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "Destrozahuesos",
+   "frag": "^destrozahuesos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "Destrozahuesos de matanza",
+   "frag": "sos de m",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "Destrozahuesos de traumatismo complejo",
+   "frag": "plej",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "Determinación",
+   "frag": "^determinación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "Detonar minas",
+   "frag": "nar min",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "Detonar muertos",
+   "frag": "^detonar muertos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "Detonar muertos de carroña",
+   "frag": "det.*oña",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "Detonar muertos de reacción en cadena",
+   "frag": "e reac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "Detonar muertos vaal",
+   "frag": "rtos va",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "Disciplina",
+   "frag": "^disciplina$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "Disciplina vaal",
+   "frag": "ina v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "Discorectangle Slam",
+   "frag": "angl",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "Disparo certero",
+   "frag": "^disparo c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "Disparo de hielo",
+   "frag": "^disparo de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "Disparo de hielo de penetración",
+   "frag": "lo de pe",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "Disparo de hielo vaal",
+   "frag": "aro.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "Disparo de tornado",
+   "frag": "^disparo de tornado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "Disparo de tornado de ráfaga",
+   "frag": "de rá",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "Disparo inflamable",
+   "frag": "paro i",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "Dominación vaal",
+   "frag": "^dom",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "Drenar esencia",
+   "frag": "r esencia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "Drenar esencia de desesperación",
+   "frag": "dre.*dese",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "Drenar esencia de maldad",
+   "frag": "aldad$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "El viento gris aúlla",
+   "frag": "aúl",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "Embate dominante",
+   "frag": "e dominante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "Embate dominante de inspiración",
+   "frag": "te de i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalBlowRoyale",
+   "name": "Embate infernal",
+   "frag": "ate inf",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "Embate tectónico",
+   "frag": "ónico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "Embate tectónico de cataclismo",
+   "frag": "acli",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DashRoyale",
+   "name": "Embestida",
+   "frag": "estida$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "Embestida cargada",
+   "frag": "^embestida cargada$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "Embestida cargada de proyección",
+   "frag": "gada de",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "Embestida de llamas",
+   "frag": "ida de llamas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "Embestida de llamas de regreso",
+   "frag": "reso$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "Emboscada",
+   "frag": "^embo",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "Encender arma",
+   "frag": "^ence",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "Envidia",
+   "frag": "idia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "Envuelto en luz",
+   "frag": "^envu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "Escarcha acechante",
+   "frag": "ha acechante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "Escarcha acechante de témpano",
+   "frag": "émp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "Escudo de escarcha",
+   "frag": "do de escarcha$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "Escudo de luz",
+   "frag": "e luz$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "Escudo de tempestad",
+   "frag": "o de tempestad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "Esfera de vacío",
+   "frag": "^esfera de vacío$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "Esfera de vacío de desgarro",
+   "frag": "ío de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "Espiral de veneno",
+   "frag": "l de veneno$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalVenomGyreAltX",
+   "name": "Espiral de veneno vaal",
+   "frag": "espi.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "Estallido de tormenta",
+   "frag": "^estallido de tormenta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "Estallido de tormenta de repulsión",
+   "frag": "lsió",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "Estallido voltáxico",
+   "frag": "do voltáxico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "Estandarte de desafío",
+   "frag": "e de desafío$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "Estandarte de guerra",
+   "frag": "te de guerra$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "Estandarte de pavor",
+   "frag": "te de pavor$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "Eviscerar",
+   "frag": "^evis",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "Evocar marcas",
+   "frag": "r marcas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "Exaltación",
+   "frag": "^exaltación$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "Exhumar",
+   "frag": "umar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "Explosión cinética",
+   "frag": " cinética$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "Explosión cinética de agrupación",
+   "frag": "agru",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "Explosión de filos",
+   "frag": "sión de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "Explosión de filos de descarga",
+   "frag": "fil.*desc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "Explosión de filos de detonación de dagas",
+   "frag": "e dagas",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "Explosión de llamas",
+   "frag": "n de llamas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "Explosión de llamas de celeridad",
+   "frag": "as de ce",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "Explosión de llamas de contracción",
+   "frag": "ntracc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "Explosión de llamas vaal",
+   "frag": "amas v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "Explosión divina",
+   "frag": "sión divina$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "Explosión divina de resplandor",
+   "frag": "ndor$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "Explosión maléfica",
+   "frag": "sión maléfica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "Explosión maléfica de caos",
+   "frag": "ca de cao",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "Explosión maléfica de contradicción",
+   "frag": "dicc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "Fiebre corruptora",
+   "frag": "bre corruptora$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "Filo de energía",
+   "frag": "lo de energía$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesRoyale",
+   "name": "Filos de escarcha",
+   "frag": "^filos de es",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "Filos de escarcha",
+   "frag": " de escarcha$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "Filos de escarcha de catábasis",
+   "frag": "táb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "Filos de sombra",
+   "frag": "mbra$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "Filos giratorios",
+   "frag": "^filos g",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "Finta",
+   "frag": "inta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "Fisura vaal",
+   "frag": "sura va",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "Fisura volcánica",
+   "frag": "lcánica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "Fisura volcánica de serpenteo",
+   "frag": "nteo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "Fisura volcánica vaal",
+   "frag": "nica vaal$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "Fisurar",
+   "frag": "urar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "Fisurar de agrietamiento",
+   "frag": "etami",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "Fisurar de Trarthus",
+   "frag": "fis.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "Flecha ardiente",
+   "frag": "ha ardiente$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "Flecha ardiente de vigor",
+   "frag": "e de vig",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "Flecha ardiente vaal",
+   "frag": "diente v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "Flecha atrapante",
+   "frag": "pante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "Flecha cáustica",
+   "frag": "ustica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "Flecha cáustica de veneno",
+   "frag": "ca de ve",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "Flecha cáustica vaal",
+   "frag": "stica v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "Flecha de espinas",
+   "frag": "^flecha de espinas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "Flecha de espinas de amenaza",
+   "frag": "e ame",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "Flecha de rayo",
+   "frag": "ha de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "Flecha de rayo de electrocución",
+   "frag": "ha de rayo d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "Flecha de rayo vaal",
+   "frag": "ha de rayo v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "Flecha dividida",
+   "frag": "idida$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "Flecha dividida de división",
+   "frag": "a de div",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "Flecha dividida vaal",
+   "frag": "idida v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "Flecha espejo",
+   "frag": "^flecha espejo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "Flecha espejo de clones bombarderos",
+   "frag": "ejo.*bom",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "Flecha espejo de clones prismáticos",
+   "frag": "ejo.*pri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "Flecha explosiva",
+   "frag": "ha explosiva$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "Flecha galvánica",
+   "frag": "vánica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "Flecha galvánica de energía",
+   "frag": "ca de en",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "Flecha galvánica de surgimiento",
+   "frag": "a de sur",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "Flecha parpadeante",
+   "frag": "^flecha parpadeante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "Flecha parpadeante de clones bombarderos",
+   "frag": "nte.*bom",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "Flecha parpadeante de clones prismáticos",
+   "frag": "parp.*cos",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "Foco sísmico",
+   "frag": "co sísmico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "Foco sísmico de fragilidad",
+   "frag": "e fragi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "Foco sísmico de prominencia",
+   "frag": "nenc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "Frenesí",
+   "frag": "^frenesí$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "Frenesí de fervor",
+   "frag": "í de f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "Fuego frío",
+   "frag": "frío$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "Fuego incontrolado",
+   "frag": "^fuego i",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "Fuego justo",
+   "frag": "go justo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "Fuego justo de devoción arcana",
+   "frag": "oción ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "Fuego justo vaal",
+   "frag": "sto v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "Furia de sangre",
+   "frag": "ria de sangre$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "Gancho de cadena",
+   "frag": "e cadena$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "Gancho de cadena de pesca",
+   "frag": "ena de p",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "Gancho de cadena de Trarthus",
+   "frag": "cad.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "Giro de veneno vaal",
+   "frag": "gir.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "Golpe de alerta",
+   "frag": "e de alerta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "Golpe de estática",
+   "frag": "e de estática$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "Golpe de estática de recolección de rayos",
+   "frag": "ca de r",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "Golpe de rayo",
+   "frag": "pe de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "Golpe de rayo de electricidad",
+   "frag": "ctricidad$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "Golpe de rayo vaal",
+   "frag": "pe de rayo v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "Golpe de víbora",
+   "frag": "bora$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "Golpe de víbora de la mamba",
+   "frag": " mam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "Golpe doble",
+   "frag": "e doble$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "Golpe doble de empalamiento",
+   "frag": "e de em",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "Golpe doble de impulso",
+   "frag": "e impu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "Golpe doble vaal",
+   "frag": "ble v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "Golpe dual",
+   "frag": "^golpe dual$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "Golpe dual de ambidestreza",
+   "frag": "bide",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "Golpe elemental",
+   "frag": "e elemental$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "Golpe elemental del espectro",
+   "frag": "al del e",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "Golpe fundido",
+   "frag": "e fundido$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "Golpe fundido del cenit",
+   "frag": "nit$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "Golpe fundido vaal",
+   "frag": "dido vaal$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "Golpe infernal",
+   "frag": "pe infernal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "Golpe infernal de inmolación",
+   "frag": "rnal d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "Golpe pesado",
+   "frag": "e pesado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "Golpe pesado de aplastamiento",
+   "frag": "stam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "Golpe pesado de Trarthus",
+   "frag": "gol.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "Golpe pesado vaal",
+   "frag": "ado va",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "Golpe pestilente",
+   "frag": "lente$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "Golpe preciso",
+   "frag": "^golpe preciso$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "Golpe repentino",
+   "frag": "tino$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "Golpe repentino de poder",
+   "frag": "no de p",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "Golpe repentino vaal",
+   "frag": "ino v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "Golpe sagrado",
+   "frag": "^golpe sag",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "Golpe salvaje",
+   "frag": "^golpe salvaje$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "Golpe salvaje de extremos",
+   "frag": "emos$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "Gracia",
+   "frag": "^gracia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "Gracia vaal",
+   "frag": "acia v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "Grieta temporal",
+   "frag": "a temporal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "Grito ancestral",
+   "frag": "to ancestral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "Grito de aguante",
+   "frag": "to de aguante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "Grito del general",
+   "frag": "^grito del general$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "Grito del mago de batalla",
+   "frag": "^grito del mago de batalla$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "Grito infernal",
+   "frag": "^grito infernal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "Grito inspirador",
+   "frag": "pirador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "Grito intimidatorio",
+   "frag": "datorio$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "Grito sísmico",
+   "frag": "ito sísmico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "Grito vengativo",
+   "frag": "ngat",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "Gula de elementos",
+   "frag": "^gul",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "Haz abrasador",
+   "frag": "^haz abrasador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "Haz abrasador de inmolación",
+   "frag": "or de i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "Hélice espectral",
+   "frag": "e espectral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "Hélice espectral de Trarthus",
+   "frag": "hél.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "Hendidura",
+   "frag": "^hendidura$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "Hendidura de furia",
+   "frag": "idura de",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "Hendidura vaal",
+   "frag": "dura v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "Heraldo de agonía",
+   "frag": "^heraldo de agonía$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "Heraldo de ceniza",
+   "frag": "^heraldo de ceniza$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "Heraldo de hielo",
+   "frag": "^heraldo de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "Heraldo de pureza",
+   "frag": "^heraldo de pureza$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "Heraldo de trueno",
+   "frag": "^heraldo de trueno$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "Hidroesfera",
+   "frag": "fera$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "Impacto sísmico",
+   "frag": "^impacto sísmico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "Impacto sísmico de sacudida",
+   "frag": "udida$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "Impacto sísmico vaal",
+   "frag": "mico v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "Impureza de fuego vaal",
+   "frag": "impu.*ego",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "Impureza de hielo vaal",
+   "frag": "impu.*elo",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "Impureza de rayo vaal",
+   "frag": "impu.*ayo",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "Incinerar",
+   "frag": "^incinerar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "Incinerar de expansión",
+   "frag": "ansió",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "Incinerar de ventilación",
+   "frag": "ntil",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "Inflamabilidad",
+   "frag": "^inflamabilidad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "Infusión de daño",
+   "frag": "sión de d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "Intercambio de cuerpos",
+   "frag": "rpos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "Intercambio de cuerpos de sacrificio",
+   "frag": "pos de s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "Invocar desgarrador",
+   "frag": "r desgarrador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "Invocar desgarrador de apariciones",
+   "frag": "or de ap",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "Invocar desgarrador de evisceración",
+   "frag": "scerac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "Invocar espíritus encolerizados",
+   "frag": "r espíritus encolerizados$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "Invocar espíritus encolerizados de enormidad",
+   "frag": "rmid",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "Invocar esqueletos",
+   "frag": "^invocar esqueletos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "Invocar esqueletos de arqueros",
+   "frag": "ueros$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "Invocar esqueletos de magos",
+   "frag": "os de mag",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "Invocar esqueletos vaal",
+   "frag": "letos v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "Invocar gólem carroñero",
+   "frag": "ñero$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "Invocar gólem carroñero de carroña",
+   "frag": "ero de c",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "Invocar gólem carroñero de hordas",
+   "frag": "ro de ho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "Invocar Gólem de caos",
+   "frag": "r gólem de caos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "Invocar gólem de caos de hordas",
+   "frag": "s de ho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "Invocar gólem de caos de la vorágine",
+   "frag": "aos.*ine",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "Invocar Gólem de fuego",
+   "frag": "r gólem de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "Invocar gólem de fuego de hordas",
+   "frag": "go de ho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "Invocar gólem de fuego del meteorito",
+   "frag": "l met",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "Invocar Gólem de hielo",
+   "frag": "r gólem de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "Invocar gólem de hielo de fracturación",
+   "frag": "elo de f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "Invocar gólem de hielo de hordas",
+   "frag": "lo de ho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "Invocar Gólem de piedra",
+   "frag": "r gólem de piedra$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "Invocar gólem de piedra de hordas",
+   "frag": "dra de h",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "Invocar gólem de piedra de salvaguardia",
+   "frag": "lvag",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "Invocar Gólem de rayo",
+   "frag": "r gólem de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "Invocar gólem de rayo de hordas",
+   "frag": "yo de ho",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "Invocar reliquia sagrada",
+   "frag": "ia sagrada$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "Invocar reliquia sagrada de convicción",
+   "frag": " convic",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "Invocar robots escurridizos",
+   "frag": "dizos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "Ira divina",
+   "frag": "^ira divina$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "Ira divina de desintegración",
+   "frag": "na de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "Ira divina del rayo sagrado",
+   "frag": "yo sa",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "La gran avalancha",
+   "frag": " aval",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "Lacerar",
+   "frag": "^lacerar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "Lacerar de carnicería",
+   "frag": "rar de c",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "Lacerar de hemorragia",
+   "frag": "e hem",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "Lanza de hielo",
+   "frag": "^lanza de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "Lanza de hielo de división",
+   "frag": "lo de di",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "Lanza electrizante",
+   "frag": "zante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "Lanza electrizante de desintegración",
+   "frag": "ante de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "Lanza electrizante de ramificación",
+   "frag": "nte de r",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "Lanzahechizos",
+   "frag": "^lanzah",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "Lanzamiento de escudo espectral",
+   "frag": "do espectral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "Lanzamiento de escudo espectral de fracturación",
+   "frag": "ral de fr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "Lanzamiento de escudo espectral de Trarthus",
+   "frag": "esc.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "Lanzamiento espectral",
+   "frag": "to espectral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "Lanzamiento espectral de materialización",
+   "frag": "rial",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "Lanzamiento espectral de Trarthus",
+   "frag": "to espectral de t",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "Lanzamiento espectral vaal",
+   "frag": "^lanzamiento espectral v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "Lanzar al matar cuerpo a cuerpo",
+   "frag": "^lanzar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "Latigazo de cobra",
+   "frag": "obra$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "Lazo de maná",
+   "frag": "zo de maná$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "Legión helada",
+   "frag": "ón helada$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "Legión helada de movilización",
+   "frag": " movil",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "Levantar espectro",
+   "frag": "^levantar espectro$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "Levantar espectro de transitoriedad",
+   "frag": "ctro d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "Levantar zombi",
+   "frag": "^levantar zombi$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "Levantar zombi de caída",
+   "frag": "i de c",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "Levantar zombi de embate",
+   "frag": "i de e",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "Llama purificadora",
+   "frag": "cadora$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "Llama purificadora de revelaciones",
+   "frag": "a de rev",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "Llamada de la pira",
+   "frag": "a pira$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "Llamado de tormenta",
+   "frag": "ado de tormenta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "Llamado de tormenta de Trarthus",
+   "frag": "ta de tr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "Llamado de tormenta vaal",
+   "frag": "enta v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "Llamado inmortal",
+   "frag": "do inmortal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "Llamado inmortal vaal",
+   "frag": "tal v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "Lluvia cinética",
+   "frag": "^lluvia cinética$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "Lluvia cinética de impacto",
+   "frag": "ca de i",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "Lluvia de estallidos",
+   "frag": "e estallidos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "Lluvia de estallidos de Trarthus",
+   "frag": "dos.*hus",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "Lluvia de flechas",
+   "frag": "ia de flechas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "Lluvia de flechas de artillería",
+   "frag": "has de a",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "Lluvia de flechas de saturación",
+   "frag": " sat",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "Lluvia de flechas vaal",
+   "frag": "chas v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "Lluvia de tormenta",
+   "frag": "ia de tormenta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "Lluvia de tormenta de la alambrada",
+   "frag": "lamb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "Lluvia de tormenta del conducto",
+   "frag": "el cond",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "Lluvia tóxica",
+   "frag": "xica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "Lluvia tóxica de estallido de esporas",
+   "frag": "llu.*ras",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "Lluvia tóxica de marchitamiento",
+   "frag": "ca de m",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "Maestro de armas ancestral",
+   "frag": "s ancestral$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "Malevolencia",
+   "frag": "^malevolencia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "Manto arcano",
+   "frag": "nto arcano$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "Marca de armagedón",
+   "frag": "dón$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "Marca de armagedón de evocación",
+   "frag": "e evo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "Marca de armagedón de volatilidad",
+   "frag": "n de vo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "Marca de Ola invernal",
+   "frag": "a invernal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "Marca de penitencia",
+   "frag": "ca de penitencia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "Marca de penitencia de conductividad",
+   "frag": "mar.*cond",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "Marca de penitencia de disipación",
+   "frag": "a de disi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "Marca de tormentas",
+   "frag": "a de tormentas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "Marca de tormentas de indecisión",
+   "frag": "decis",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "Marca del arcanista",
+   "frag": "a del arcanista$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "Marchitar",
+   "frag": "hitar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "Martillo glacial",
+   "frag": "^martillo glacial$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "Martillo glacial de fracturación",
+   "frag": "ial de f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "Martillo glacial vaal",
+   "frag": "ial v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "Martillos sagrados",
+   "frag": "los sagrados$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "Martillos sagrados de espirales",
+   "frag": "irales$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "Mina de carámbano",
+   "frag": "a d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "Mina de carámbano de disipación",
+   "frag": "no de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "Mina de carámbano de sabotaje",
+   "frag": "ano de s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "Mina de humo",
+   "frag": "umo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "Mina de tormenta explosiva",
+   "frag": "ta explosiva$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "Mina del vórtice",
+   "frag": "del vó",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "Mina piroclástica",
+   "frag": "ástica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "Mina piroclástica de sabotaje",
+   "frag": "a de sab",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "Muertos volátiles",
+   "frag": "tos volátiles$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "Muertos volátiles de confinamiento",
+   "frag": "finam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "Muertos volátiles de ebullición",
+   "frag": " eb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "Muro de fuego",
+   "frag": "^muro de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWallAltX",
+   "name": "Muro de fuego de proyectiles de bifurcación",
+   "frag": "go de p",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWallAltY",
+   "name": "Muro de fuego de surgimiento",
+   "frag": "ego de s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "Muro de fuerza",
+   "frag": "^muro de fuer",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "Muro de hielo",
+   "frag": "uro de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "Muro de hielo de intrusión",
+   "frag": "ntru",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "Nova de hielo",
+   "frag": "va de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "Nova de hielo de descarga de escarcha",
+   "frag": "nov.*esc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "Nova de hielo de ultracongelación",
+   "frag": "ltr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "Nova de hielo vaal",
+   "frag": "nov.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "Nova de rayo",
+   "frag": "^nova de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "Nova de rayo de procesión",
+   "frag": "ocesi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "Nueva Nova de Rayo",
+   "frag": "^nueva",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewPunishment",
+   "name": "Nuevo Castigo",
+   "frag": "evo c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "Odio",
+   "frag": "^odio$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "Ofrenda de carne",
+   "frag": "a de carne$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "Ofrenda de carne vaal",
+   "frag": "rne v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "Ofrenda de hueso",
+   "frag": "da de hueso$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "Ofrenda de sangre",
+   "frag": "da de sa",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "Ofrenda del espíritu",
+   "frag": "l espíritu$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "Ojo del invierno",
+   "frag": "vierno$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "Ojo del invierno de finalidad",
+   "frag": "nalid",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "Ojo del invierno de transitoriedad",
+   "frag": "no de tr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionRoyale",
+   "name": "Ola de condena",
+   "frag": " condena$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "Ola de condena",
+   "frag": "de c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "Ola de condena de Trarthus",
+   "frag": "ndena d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "Oleada de llamas",
+   "frag": "ada de llamas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "Oleada de llamas de combustión",
+   "frag": "s de com",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "Orbe de tormentas",
+   "frag": "be de tormentas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "Orbe de tormentas de aguacero",
+   "frag": "uac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "Orbe invernal",
+   "frag": "^orbe invernal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "Orden: ¡A mí!",
+   "frag": " ¡a",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "Orgullo",
+   "frag": "^orgullo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "Pacto de Beidat",
+   "frag": "to de be",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "Pacto de Ghorr",
+   "frag": "o de gh",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "Pacto de K'Tash",
+   "frag": "o de k'",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "Pacto de Lycia",
+   "frag": " ly",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "Paso marchitante",
+   "frag": " marchitante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "Paso rápido",
+   "frag": "aso r",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "Perforación",
+   "frag": "foración$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "Perforación de dualidad",
+   "frag": "duali",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "Perforación de sangría",
+   "frag": "grí",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "Piel de acero",
+   "frag": "l de acero$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "Plaga",
+   "frag": "^plaga$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "Plaga de atrofia",
+   "frag": "fia$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "Plaga de contagio",
+   "frag": "aga de c",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "Plaga vaal",
+   "frag": "aga v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "Portador de plaga",
+   "frag": "dor de plaga$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "Portal",
+   "frag": "^portal",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "Preservación de la quietud",
+   "frag": "etud",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "Profanar",
+   "frag": "anar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "Protector ancestral",
+   "frag": "^protect",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "Proyectiles elementales",
+   "frag": "iles el",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "Prueba de ataque",
+   "frag": "ba de a",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "Prueba de embate",
+   "frag": "ba de em",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "Prueba de hechizo",
+   "frag": "ba de he",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "Pulso congelante",
+   "frag": " congelante$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "Punción",
+   "frag": "unción$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "Punción de pinchazo",
+   "frag": "azo$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "Puño aplastante",
+   "frag": "^puñ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "Pureza de fuego",
+   "frag": "^pureza de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "Pureza de hielo",
+   "frag": "^pureza de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "Pureza de los elementos",
+   "frag": "^pureza de los elementos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "Pureza de rayo",
+   "frag": "^pureza de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "Quemadura",
+   "frag": "^quemad",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "Rabia",
+   "frag": "^rabia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "Ráfaga cinética",
+   "frag": "aga cinética$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "Ráfaga cinética de detonación",
+   "frag": "ca de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "Rayo justo",
+   "frag": "yo j",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "Regresar al polvo",
+   "frag": "lvo",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "Retribución divina",
+   "frag": "^ret",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "Rito de tormenta",
+   "frag": "to de tormenta$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "Rito de tormenta de teletransporte",
+   "frag": "orte$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "Ritual prohibido",
+   "frag": "hibido$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "Ritual prohibido de sacrificio de almas",
+   "frag": "ido de s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "Robo de poder",
+   "frag": "^robo de poder$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "Robo de poder del archimago",
+   "frag": "l arch",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "Robo de poder vaal",
+   "frag": "r vaa",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "Runa de poder",
+   "frag": "na de poder$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "Ruptura de hielo",
+   "frag": "^ruptura de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "Ruptura de hielo de poder",
+   "frag": "lo de po",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "Ruptura de hielo vaal",
+   "frag": "ra de hielo v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "Salto con impacto",
+   "frag": "n impacto$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "Salto con impacto de quebrantamiento",
+   "frag": "e queb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "Salva ardiente",
+   "frag": "va ardiente$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "Salva ardiente de fuego incontrolado",
+   "frag": "ard.*inco",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "Sangre petrificada",
+   "frag": "trificada$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "Sangre y arena",
+   "frag": "y arena$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "Señal del alquimista",
+   "frag": "^señal del al",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "Señal del asesino",
+   "frag": "sino$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "Señal del cazador furtivo",
+   "frag": "^señal del c",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMarkRoyale",
+   "name": "Señal del jefe de guerra",
+   "frag": "^señal del j",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "Señal del Jefe de guerra",
+   "frag": "^señal del j",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "Señal del tirador",
+   "frag": "tirador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "Siega",
+   "frag": "^siega$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "Siega de carnicería",
+   "frag": "iega d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "Siega vaal",
+   "frag": "ega v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "Silueta brillante",
+   "frag": "^sil",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "Sobreagotamiento",
+   "frag": "eag",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "Su mensaje ardiente",
+   "frag": "je ar",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "Sustancia explosiva",
+   "frag": "ia explosiva$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "Sustancia explosiva de destrucción",
+   "frag": "va de d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "Sustancia venenosa",
+   "frag": "nosa$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "Sustancia venenosa de rebote",
+   "frag": "ote$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "Teletransporte de rayo",
+   "frag": "te de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "Teletransporte de rayo vaal",
+   "frag": "tel.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "Teletransporte de varita",
+   "frag": "rte de v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "Tendones sobrecargados",
+   "frag": "done",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "Terremoto",
+   "frag": "oto$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "Terremoto de amplificación",
+   "frag": "oto d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "Terremoto vaal",
+   "frag": "oto v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "Toque de Dios",
+   "frag": "^toq",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "Tormenta atronadora",
+   "frag": "onadora$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "Tormenta de espadas",
+   "frag": "e espadas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "Tormenta de filos",
+   "frag": "ta de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "Tormenta de filos de incertidumbre",
+   "frag": "idum",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "Tormenta de fuego",
+   "frag": "ta de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "Tormenta de fuego de bombardeo",
+   "frag": "deo$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "Tormenta de fuego de meteoritos",
+   "frag": "go de m",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "Tormenta de fuego vaal",
+   "frag": "ta de fuego v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "Tornado",
+   "frag": "^tornado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "Tornado de turbulencia elemental",
+   "frag": "rbu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "Tótem de llamas sagradas",
+   "frag": "gradas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "Tótem de llamas sagradas de ira",
+   "frag": " ira$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "Tótem de onda sísmica",
+   "frag": "m de onda sísmica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "Tótem de onda sísmica de autoridad",
+   "frag": "torid",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "Tótem de rejuvenecimiento",
+   "frag": "necimiento$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "Tótem de Rejuvenecimiento vaal",
+   "frag": "ento v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "Tótem de señuelo",
+   "frag": "ñuelo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "Tótem devorador",
+   "frag": "orador$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "Trampa de absorción",
+   "frag": "a de absorción$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "Trampa de absorción de dolor",
+   "frag": "e dol",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "Trampa de conversión",
+   "frag": "versión$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "Trampa de filos",
+   "frag": "pa de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "Trampa de filos de laceración",
+   "frag": "acerac",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "Trampa de filos de mandobles",
+   "frag": "ndob",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "Trampa de fuego",
+   "frag": "pa de fuego$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "Trampa de fuego de explosión",
+   "frag": "go de ex",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "Trampa de fuego vaal",
+   "frag": "pa de fuego v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "Trampa de hielo",
+   "frag": "pa de hielo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "Trampa de hielo de oquedad",
+   "frag": " oq",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "Trampa de lanzallamas",
+   "frag": "allamas$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "Trampa de lanzallamas de estabilidad",
+   "frag": "de estab",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "Trampa de osos",
+   "frag": " osos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "Trampa de osos de pinchos",
+   "frag": " osos d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "Trampa de pararrayos",
+   "frag": "rrayos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "Trampa de pararrayos de electrificación",
+   "frag": "s de ele",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "Trampa de pararrayos de sobrecarga",
+   "frag": "yos de s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "Trampa de rayo",
+   "frag": "pa de rayo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "Trampa de rayo de chispas",
+   "frag": "spas$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalLightningTrapAltX",
+   "name": "Trampa de rayo vaal",
+   "frag": "pa de rayo v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "Trampa de rayos vaal",
+   "frag": "yos va",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "Trampa explosiva",
+   "frag": "pa explosiva$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "Trampa explosiva de magnitud",
+   "frag": "itud$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "Trampa explosiva de metralla",
+   "frag": "va de me",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "Trampa sísmica",
+   "frag": "pa sísmica$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "Trampa sísmica de hinchazón",
+   "frag": "hazó",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "Traspasar",
+   "frag": "^traspasar$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "Trato oscuro",
+   "frag": "to oscuro$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "Trato oscuro de Trarthus",
+   "frag": "curo d",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "Vínculo arcano",
+   "frag": "ulo ar",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "Vínculo de llamas",
+   "frag": "^vínculo de ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "Vínculo del alma",
+   "frag": "o del alma$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "Vínculo destructor",
+   "frag": "uctor$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "Vínculo intuitivo",
+   "frag": "itivo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "Vínculo protector",
+   "frag": "ector$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "Vínculo vampírico",
+   "frag": "írico$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "Vitalidad",
+   "frag": "^vitalidad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "Vórtice",
+   "frag": "^vórtice$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "Vórtice de filos",
+   "frag": "^vórtice de filos$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "Vórtice de filos de la guadaña",
+   "frag": "daña$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "Vórtice de Filos Nuevo",
+   "frag": "evo$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "Vórtice de filos vaal",
+   "frag": "ice.*aal",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "Vórtice de furia",
+   "frag": "ce de furia$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "Vórtice de furia de berserker",
+   "frag": "erk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "Vórtice de proyección",
+   "frag": "ce de pr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "Vulnerabilidad",
+   "frag": "^vulnerabilidad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIP support",
+   "frag": "ip ",
+   "kinds": [
+    "support"
+   ]
+  }
+ ]
+}

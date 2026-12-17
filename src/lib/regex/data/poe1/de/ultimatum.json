@@ -1,0 +1,1308 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "ft des u",
+ "level": [
+  "tsstufe: ",
+  "$"
+ ],
+ "unique": "er: (?!.* x\\d|spie)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "Vernichtet Wellen von Gegnern",
+   "frag": "nern"
+  },
+  {
+   "id": "Survival",
+   "name": "Überlebt",
+   "frag": "lebt"
+  },
+  {
+   "id": "Defense",
+   "name": "Schützt den Altar",
+   "frag": "zt "
+  },
+  {
+   "id": "Conquer",
+   "name": "Steht in den Steinkreisen",
+   "frag": "eht"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "Verdoppelt geopferte Währung",
+   "frag": "e wä"
+  },
+  {
+   "id": "cards",
+   "name": "Verdoppelt geopferte Weissagungskarten",
+   "frag": "gsk"
+  },
+  {
+   "id": "mirror",
+   "name": "Gegenstand und gespiegelte Kopie",
+   "frag": "d u"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "Chaossphäre",
+   "frag": "aoss"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "Gesegnete Sphäre",
+   "frag": "eseg"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "Sphäre der Läuterung",
+   "frag": " läu"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "Verbindungssphäre",
+   "frag": "dungs"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "Sphäre der Reue",
+   "frag": " reue x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "Prisma des Gemmenschneiders",
+   "frag": "ma "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "Vaalsphäre",
+   "frag": "aals"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "Hoheitliche Sphäre",
+   "frag": "ohei"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "Kartenstapel",
+   "frag": "apel"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "Göttliche Sphäre",
+   "frag": "göt.*sph"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "Uralte Sphäre",
+   "frag": "lte s"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "Sphäre der Annullierung",
+   "frag": " ann"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "Erhabene Sphäre",
+   "frag": ": erh"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "Sphäre der Umkehr",
+   "frag": "hr x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "Sphäre des Vorboten",
+   "frag": "orbo"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "Sphäre der Horizonte",
+   "frag": "onte"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "Verhüllte Erhabene Sphäre",
+   "frag": "rhü"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "Meißel des Kartographen",
+   "frag": "meiß"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "Heilige Sphäre",
+   "frag": ": heil"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "Brüchige Sphäre",
+   "frag": "hig"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "Sphäre der Möglichkeiten",
+   "frag": " mög"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "Veränderungssphäre",
+   "frag": "rungss"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "Sphäre der Alchemie",
+   "frag": "alc"
+  }
+ ],
+ "families": [
+  {
+   "id": "GraveyardDaemon1",
+   "name": "Aufgewühlter Boden",
+   "frag": "ewü",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "Aufgewühlter Boden",
+     "text": "Es erscheint eine Fläche von unheiligem Boden, die Spieler lähmen und getötete Monster als Zombies wiederbeleben",
+     "frag": "oden$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "Aufgewühlter Boden II",
+     "text": "Es erscheinen Flächen von unheiligem Boden, die Spieler lähmen und getötete Monster als Zombies wiederbeleben",
+     "frag": "den ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "Aufgewühlter Boden III",
+     "text": "Es erscheinen viele Flächen von unheiligem Boden, die Spieler lähmen und die getötete Monster als Zombies wiederbeleben, die Verderben verursachen\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "den iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "Aufgewühlter Boden IV",
+     "text": "Es erscheinen viele Flächen von unheiligem Boden, die Spieler lähmen und verhindern, dass diese Leben und Energieschild wiederherstellen, und die getötete Monster als Zombies wiederbeleben, die Verderben verursachen\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "den iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "Ausgedehnte Reichweite",
+   "frag": "hnt",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "Ausgedehnte Reichweite",
+     "text": "Ihr habt 80% vergrößerten Wirkungsbereich",
+     "frag": "hnt"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "Begrenzte Arena",
+   "frag": "nzt",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "Begrenzte Arena",
+     "text": "Die Arena der Begegnung ist viel kleiner",
+     "frag": "nzt"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "Blitzschaden von Manakosten",
+   "frag": "nak",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "Blitzschaden von Manakosten",
+     "text": "Erleidet 1000% der Manakosten als Blitzschaden",
+     "frag": "nak"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "Blutaltar",
+   "frag": "^blu",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "Blutaltar",
+     "text": "Ein Ring aus Blut umgibt den Altar und verursacht schweren physischen Schaden über Zeit",
+     "frag": "taltar$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "Blutaltar II",
+     "text": "Ein großer Ring aus Blut umgibt den Altar und verursacht schweren physischen Schaden über Zeit",
+     "frag": "ar "
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "Der Prüfungsmeister",
+   "frag": "^der",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "Der Prüfungsmeister",
+     "text": "",
+     "frag": "^der"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "Diebischer Angriff",
+   "frag": "^die",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "Diebischer Angriff",
+     "text": "Ihr erhaltet für 20 Sekunden einen zufälligen Modifikator von einem getöteten seltenen Monster",
+     "frag": "^die"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "Drohendes Verderben",
+   "frag": "dro",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "Drohendes Verderben",
+     "text": "Euch verfolgt ein unverwundbarer Schatten, der mit seinen Nahkampfangriffen Verderben verursacht\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": " verderben$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "Drohendes Verderben II",
+     "text": "Euch verfolgt ein unverwundbarer Schatten, der schneller wird und mit seinen Nahkampfangriffen und Zaubern Verderben verursacht\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": " verderben ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "Drohendes Verderben III",
+     "text": "Euch verfolgt ein unverwundbarer Schatten, der schneller wird und mit seinen Nahkampfangriffen und mächtigen Zaubern Verderben verursacht\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "dro.*iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "Drohendes Verderben IV",
+     "text": "Euch verfolgt ein unverwundbarer Schatten, der aggressiv Zauber wirkt, die Verderben verursachen, während er sich zu zufälligen Zielorten teleportiert\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "dro.*iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "Dürre",
+   "frag": "dür",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "Dürre",
+     "text": "Ihr könnt keine Fläschchenfüllungen erhalten",
+     "frag": "dür"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "Eisige Kälte",
+   "frag": "käl",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "Eisige Kälte",
+     "text": "Es erscheinen regelmäßig eisige Pusteln, die explodieren, wenn Ihr Euch nähert",
+     "frag": "lte$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "Eisige Kälte II",
+     "text": "Es erscheinen regelmäßig viele eisige Pusteln, die explodieren, wenn Ihr Euch nähert",
+     "frag": "e ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "Eisige Kälte III",
+     "text": "Es erscheinen regelmäßig viele eisige Pusteln, die Euch unterkühlen und schnell explodieren, wenn Ihr Euch nähert",
+     "frag": "e iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "Eisige Kälte IV",
+     "text": "Es erscheinen regelmäßig viele eisige Pusteln, die Euch unterkühlen und schnell explodieren, wenn Ihr Euch nähert und bei Treffer einfrieren",
+     "frag": "e iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "Entziehende Monster",
+   "frag": "^ent",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "Entziehende Monster",
+     "text": "Monstertreffer entfernen 10% des derzeitigen Energieschilds und Manas",
+     "frag": "^ent"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "Erstickender Gifthauch",
+   "frag": "fth",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "Erstickender Gifthauch",
+     "text": "Euch verfolgt eine Wolke, die Chaosschaden über Zeit verursacht",
+     "frag": "fthauch$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "Erstickender Gifthauch II",
+     "text": "Euch verfolgt eine große Wolke, die Chaosschaden über Zeit verursacht",
+     "frag": "h ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "Erstickender Gifthauch III",
+     "text": "Euch verfolgt eine große schnelle Wolke, die Chaosschaden über Zeit verursacht",
+     "frag": "h iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "Erstickender Gifthauch IV",
+     "text": "Euch verfolgt eine große und sehr schnelle Wolke, die Euch verlangsamt und Chaosschaden über Zeit verursacht",
+     "frag": "h iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "Faulende Monster",
+   "frag": "^fau",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "Faulende Monster",
+     "text": "Monster vergiften und verursachen Bluten bei Treffer",
+     "frag": "^fau"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "Gelegentliche Schwäche",
+   "frag": "^gel",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "Gelegentliche Schwäche",
+     "text": "Ihr und Eure Kreaturen verursachen alle 8 Sekunden für 2 Sekunden keinen Schaden",
+     "frag": "^gel"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "Geschickte Monster",
+   "frag": "hickt",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "Geschickte Monster",
+     "text": "Monster unterdrücken Zauberschaden und erhalten 500% erhöhten Ausweichwert",
+     "frag": "hickt"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "Geschützte Monster",
+   "frag": "eschü",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "Geschützte Monster",
+     "text": "Monster haben 50% Chance, Angriffsschaden und Zauberschaden zu blocken",
+     "frag": "eschü"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "Geschwächte Gegner",
+   "frag": "hte g",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "Geschwächte Gegner I",
+     "text": "Monster verursachen 8% verringerten Schaden",
+     "frag": "te gegner i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "Geschwächte Gegner II",
+     "text": "Monster verursachen 12% verringerten Schaden",
+     "frag": "te gegner ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "Geschwächte Gegner III",
+     "text": "Monster verursachen 16% verringerten Schaden",
+     "frag": "r iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "Geschwächte Gegner IV",
+     "text": "Monster verursachen 20% verringerten Schaden und können keine kritischen Treffer landen",
+     "frag": "r iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "Glänzendes Blut",
+   "frag": "^glä",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "Glänzendes Blut I",
+     "text": "Monster haben 10% erhöhte Seltenheit fallen gelassener Gegenstände",
+     "frag": "t i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "Glänzendes Blut II",
+     "text": "Monster haben 14% erhöhte Seltenheit fallen gelassener Gegenstände",
+     "frag": "t ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "Glänzendes Blut III",
+     "text": "Monster haben 18% erhöhte Seltenheit fallen gelassener Gegenstände",
+     "frag": "t iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "Glänzendes Blut IV",
+     "text": "Monster haben 22% erhöhte Seltenheit fallen gelassener Gegenstände",
+     "frag": "t iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "Harte Lektionen",
+   "frag": " lek",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "Harte Lektionen I",
+     "text": "Monster gewähren bei Tötung 10% erhöhte Erfahrung",
+     "frag": "nen i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "Harte Lektionen II",
+     "text": "Monster gewähren bei Tötung 15% erhöhte Erfahrung",
+     "frag": "onen ii$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "Harte Lektionen III",
+     "text": "Monster gewähren bei Tötung 20% erhöhte Erfahrung",
+     "frag": "onen iii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "Harte Lektionen IV",
+     "text": "Monster gewähren bei Tötung 25% erhöhte Erfahrung",
+     "frag": "onen iv"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "Höllenschädel",
+   "frag": "^höl",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "Höllenschädel",
+     "text": "Es erscheinen Schädel, die Feuer spucken, wenn Ihr in der Nähe seid",
+     "frag": "lenschädel$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "Höllenschädel II",
+     "text": "Es erscheinen viele Schädel, die Feuer spucken, wenn Ihr in der Nähe seid",
+     "frag": "l ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "Höllenschädel III",
+     "text": "Es erscheinen viele Schädel, die Euch verfolgen und Feuer spucken, wenn Ihr in der Nähe seid",
+     "frag": "l iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "Höllenschädel IV",
+     "text": "Es erscheinen viele Schädel, die Euch verfolgen und eine schnelle große Feuerwelle spucken, wenn Ihr in der Nähe seid",
+     "frag": "l iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "Katalysierter Kampf",
+   "frag": "^kat",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "Katalysierter Kampf I",
+     "text": "Seltene Monster haben 3% Chance, bei Tötung einen Katalysator fallen zu lassen",
+     "frag": "f i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "Katalysierter Kampf II",
+     "text": "Seltene Monster haben 6% Chance, bei Tötung einen Katalysator fallen zu lassen",
+     "frag": "f ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "Lähmende Fläschchen",
+   "frag": "läh",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "Lähmende Fläschchen",
+     "text": "Das Benutzen eines Fläschchens lähmt Euch für 4 Sekunden um 50%",
+     "frag": "läh"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "Messertanz",
+   "frag": "^mes",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "Messertanz",
+     "text": "Es erscheinen regelmäßig Klingen, die auf Euch zufliegen und bei Treffer verderbtes Blut anwenden",
+     "frag": "rtanz$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "Messertanz II",
+     "text": "Es erscheinen regelmäßig viele Klingen, die auf Euch zufliegen und bei Treffer verderbtes Blut anwenden",
+     "frag": "z ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "Messertanz III",
+     "text": "Es erscheinen regelmäßig Schwärme von Klingen, die auf Euch zufliegen und bei Treffer verderbtes Blut anwenden",
+     "frag": "z iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "Messertanz IV",
+     "text": "Es erscheinen regelmäßig Schwärme von Klingen, die auf Euch zufliegen und bei Treffer verderbtes Blut anwenden und eine Spur aus blutigem Boden hinterlassen",
+     "frag": "z iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "Präzise Monster",
+   "frag": "räz",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "Präzise Monster",
+     "text": "Monstertreffern kann nicht ausgewichen werden",
+     "frag": "räz"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "Prismatische Monster",
+   "frag": "^pri",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "Prismatische Monster",
+     "text": "Monster verursachen 50% des physischen Schadens als extra Schaden jedes Elements",
+     "frag": "^pri"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "Profane Monster",
+   "frag": "ofa",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "Profane Monster",
+     "text": "Monster verursachen 80% des physischen Schadens als zusätzlichen Chaosschaden",
+     "frag": "ofa"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "Reflektierte Beeinträchtigungen und Flüche",
+   "frag": "d f",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "Reflektierte Beeinträchtigungen und Flüche",
+     "text": "Von Euch angewendete Flüche und nicht schädigende Beeinträchtigungen werden reflektiert\r\nMonster sind unbeeinflusst von Flüchen",
+     "frag": "d f"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "Schicksalhafte Weissagung",
+   "frag": "^schi",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "Schicksalhafte Weissagung I",
+     "text": "Monster haben 80% Chance, Weissagungskarten fallen zu lassen",
+     "frag": "g i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "Schicksalhafte Weissagung II",
+     "text": "Monster haben 120% Chance, Weissagungskarten fallen zu lassen",
+     "frag": "gung ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "Schnelle Reaktionen",
+   "frag": "eak",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "Schnelle Reaktionen",
+     "text": "Ihr habt Ansturm",
+     "frag": "eak"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "Schützende Barriere",
+   "frag": "^schü",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "Schützende Barriere",
+     "text": "Ihr erhaltet in regelmäßigen Abständen einen Annäherungsschild",
+     "frag": "^schü"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "Schwindende Ladungen",
+   "frag": " lad",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "Schwindende Ladungen",
+     "text": "Verliert jede Sekunde eine Energie-, Raserei- und Widerstands-Ladung\r\nMonster erhalten bei Treffer Energie-, Raserei- und Widerstands-Ladungen",
+     "frag": " lad"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "Schwindender Geist",
+   "frag": "nder ge",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "Schwindender Geist",
+     "text": "Spieler haben 50% verringerte Wirkung der Auren von Fertigkeiten (Fluchauren ausgenommen)",
+     "frag": "nder ge"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "Splitterschuss",
+   "frag": "^spl",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "Splitterschuss",
+     "text": "Ihr feuert 2 zusätzliche Projektile",
+     "frag": "^spl"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "Stärkungen laufen schneller aus",
+   "frag": " lau",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "Stärkungen laufen schneller aus",
+     "text": "Stärkungen laufen auf Spielern fünfmal schneller aus",
+     "frag": " lau"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "Sturmbeschwörer-Runen",
+   "frag": "r-r",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "Sturmbeschwörer-Runen",
+     "text": "Es erscheinen Runen, die tödliche Blitzstürme beschwören, wenn Ihr auf ihnen steht",
+     "frag": "unen$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "Sturmbeschwörer-Runen II",
+     "text": "Es erscheinen große Runen, die tödliche Blitzstürme beschwören, wenn Ihr auf ihnen steht",
+     "frag": "unen ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "Sturmbeschwörer-Runen III",
+     "text": "Es erscheinen viele große Runen, die tödliche Blitzstürme beschwören, wenn Ihr auf ihnen steht",
+     "frag": "unen iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "Sturmbeschwörer-Runen IV",
+     "text": "Es erscheinen viele große Runen, die tödliche Blitzstürme beschwören, wenn Ihr für kurze Zeit auf ihnen steht",
+     "frag": "unen iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "Tödliche Monster",
+   "frag": "iche mo",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "Tödliche Monster",
+     "text": "Monstertreffer sind immer kritische Treffer",
+     "frag": "iche mo"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "Tödliche seltene Monster",
+   "frag": "e sel",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "Tödliche seltene Monster",
+     "text": "Seltene Monster haben 2 zusätzliche Modifikatoren",
+     "frag": "e sel"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "Totem der zwiespältigen Kraft",
+   "frag": "gen k",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "Totem der zwiespältigen Kraft",
+     "text": "Es erscheint ein unverwundbares Totem, das Verbündete und Gegner mit Geschwindigkeit und Elementarschaden verstärkt, aber bewirkt, dass Gegner 15% ihres maximalen Lebens und Energieschilds als Feuerschaden pro Sekunde erleiden",
+     "frag": "gen k"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "Totem der zwiespältigen Macht",
+   "frag": "gen m",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "Totem der zwiespältigen Macht",
+     "text": "Es erscheint ein unverwundbares Totem, das Verbündete und Gegner mit Geschwindigkeit und physischem Schaden verstärkt, aber bewirkt, dass Gegner 10% ihres maximalen Lebens und Energieschilds als physischen Schaden pro Sekunde erleiden",
+     "frag": "gen m"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "Träge Gegner",
+   "frag": "^trä",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "Träge Gegner I",
+     "text": "Monster haben 10% verringerte Antriffs-, Zauber- und Bewegungsgeschwindigkeit",
+     "frag": "ge gegner i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "Träge Gegner II",
+     "text": "Monster haben 20% verringerte Antriffs-, Zauber- und Bewegungsgeschwindigkeit",
+     "frag": "trä.*ii"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "Treibsand",
+   "frag": "bsa",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "Treibsand I",
+     "text": "Eine Grube aus verlangsamendem Treibsand erscheint regelmäßig.",
+     "frag": "d i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "Treibsand II",
+     "text": "Eine große Grube aus verlangsamendem Treibsand erscheint regelmäßig.",
+     "frag": "d ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "Treibsand III",
+     "text": "Viele große Gruben aus verlangsamendem Treibsand erscheinen regelmäßig.",
+     "frag": "d iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "Treibsand IV",
+     "text": "Viele große Gruben aus verlangsamendem Treibsand erscheinen, die die Lebenswiederherstellungs-Rate um 50% verringern.",
+     "frag": "d iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "Tückische Auren",
+   "frag": "cki",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "Tückische Auren",
+     "text": "Eure Auren, die auf Verbündete wirken, wirken auch auf Gegner",
+     "frag": "cki"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "Überwältigende Monster",
+   "frag": "^übe",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "Überwältigende Monster",
+     "text": "Monstertreffer überwältigen sämtliche physische Schadensminderung",
+     "frag": "^übe"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "Unaufhaltbare Monster",
+   "frag": "^una",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "Unaufhaltbare Monster",
+     "text": "Monster können nicht verlangsamt oder betäubt werden",
+     "frag": "^una"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "Undurchdringbare Monster",
+   "frag": "chd",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "Undurchdringbare Monster",
+     "text": "Elementarwiderstände von Monstern können nicht durchdrungen werden",
+     "frag": "chd"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "Ungünstige kritische Treffer",
+   "frag": "gün",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "Ungünstige kritische Treffer",
+     "text": "Eure kritische Trefferchance ist ungünstig\r\nMonster erleiden 50% verringerten extra Schaden von kritischen Treffern",
+     "frag": "gün"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "Unreinheit",
+   "frag": "nre",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "Unreinheit",
+     "text": "Spieler haben -9% zu allen maximalen Widerständen",
+     "frag": "nre"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "Üppiger Reichtum",
+   "frag": "pig",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "Üppiger Reichtum I",
+     "text": "Monster wandeln 50% der fallen gelassenen Ausrüstungsgegenstände in Gold um",
+     "frag": "m i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "Üppiger Reichtum II",
+     "text": "Monster wandeln fallen gelassene Ausrüstungsgegenstände in Gold um",
+     "frag": "m ii"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "Verderben",
+   "frag": "^verd",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "Verderben",
+     "text": "Ein Monstertyp verursacht mit seiner besonderen Fähigkeit Verderben\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "^verderben$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "Verderben II",
+     "text": "Ein Monstertyp verursacht mit seiner besonderen Fähigkeit doppeltes Verderben\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "^verderben ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "Verderben III",
+     "text": "Zwei Monstertypen verursachen mit ihrer besonderen Fähigkeit doppeltes Verderben\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "^verderben iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "Verderben IV",
+     "text": "Zwei Monstertypen verursachen mit ihrer besonderen Fähigkeit vierfaches Verderben\r\nIhr scheitert beim Erreichen von 7 Verderben",
+     "frag": "^verderben iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "Verringerte Reichweite",
+   "frag": "rte r",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "Verringerte Reichweite",
+     "text": "Spieler haben 60% weniger Wirkungsbereich und Projektilgeschwindigkeit",
+     "frag": "rte r"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "Verringerte Wiederherstellung",
+   "frag": "derh",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "Verringerte Wiederherstellung",
+     "text": "60% verringerte Wiederherstellungsrate von Leben, Mana und Energieschild",
+     "frag": "ellung$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "Verringerte Wiederherstellung II",
+     "text": "90% verringerte Wiederherstellungsrate von Leben, Mana und Energieschild",
+     "frag": "llung "
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "Volle Taschen",
+   "frag": "^vol",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "Volle Taschen I",
+     "text": "Monster haben 5% erhöhte Menge fallen gelassener Gegenstände",
+     "frag": "hen i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "Volle Taschen II",
+     "text": "Monster haben 8% erhöhte Menge fallen gelassener Gegenstände",
+     "frag": "hen ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "Volle Taschen III",
+     "text": "Monster haben 11% erhöhte Menge fallen gelassener Gegenstände",
+     "frag": "hen iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "Volle Taschen IV",
+     "text": "Monster haben 14% erhöhte Menge fallen gelassener Gegenstände",
+     "frag": "hen iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "Wandelbarer Angriff",
+   "frag": "^wan",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "Wandelbarer Angriff",
+     "text": "Ihr verursacht 50% des physischen Schadens als extra Schaden eines zufälligen Elements",
+     "frag": "^wan"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "Weniger Abklingzeit-Erholungsdauer",
+   "frag": "-er",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "Weniger Abklingzeit-Erholungsdauer",
+     "text": "Abklingzeiten erfordern eine fünfmal längere Erholungsdauer",
+     "frag": "-er"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "Widerstehende Monster",
+   "frag": "^wid",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "Widerstehende Monster",
+     "text": "Monster haben +50% zu allen Widerständen",
+     "frag": "^wid"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "Zerschmetterter Schild",
+   "frag": "^zer",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "Zerschmetterter Schild",
+     "text": "Ihr könnt nicht blocken",
+     "frag": "^zer"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "Zufällige Projektile",
+   "frag": "ufä",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "Zufällige Projektile",
+     "text": "Eure Projektile werden in zufällige Richtungen abgefeuert\r\nMonster feuern zusätzliche Projektile",
+     "frag": "ufä"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "Zunehmende Monstergeschwindigkeit",
+   "frag": "ndigk",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "Zunehmende Monstergeschwindigkeit",
+     "text": "Alle Monster erhalten 5% erhöhte Angriffs-, Zauber- und Bewegungsgeschwindigkeit pro Sekunde, die sie am Leben sind, bis zu 50%",
+     "frag": "ndigk"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "Zunehmender erlittener Schaden",
+   "frag": "rlit",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "Zunehmender erlittener Schaden",
+     "text": "Der erlittene Schaden wird für die verbleibende Zeit der Begegnung um 2% pro Sekunde langsam erhöht, bis zu 50%",
+     "frag": "rlit"
+    }
+   ]
+  }
+ ]
+}

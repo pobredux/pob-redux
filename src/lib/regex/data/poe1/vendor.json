@@ -82,7 +82,7 @@
    {
     "id": "str",
     "text": "+# to Strength",
-    "frag": "\\d .*th$",
+    "frag": "\\d t.*th$",
     "min": [
      "\\+",
      " .*th$"

@@ -1,0 +1,57 @@
+47% erhöhter physischer Schaden
+Fügt 11 bis 22 Feuerschaden hinzu
+Fügt 1 bis 8 Blitzschaden hinzu
++12% zu Bonus für kritische Treffer
+Erhaltet 7 Leben pro getötetem Gegner
+=====
+Physischer Schaden kann festsetzen
+45% erhöhter physischer Schaden
++31 zu Treffgenauigkeit
++9 zu Intelligenz
+Erhaltet 4 Leben pro getötetem Gegner
+15% erhöhte kritische Trefferchance
+=====
+Fügt 2 bis 5 physischen Schaden hinzu
+Fügt 1 bis 3 Kälteschaden hinzu
+7% erhöhte Angriffsgeschwindigkeit
+Bewirkt 27% erhöhten Betäubungsaufbau
+15% erhöhte kritische Trefferchance
+=====
+Fügt 2 bis 7 physischen Schaden hinzu
++18 zu Stärke
+=====
+44% erhöhter physischer Schaden
+Fügt 2 bis 4 physischen Schaden hinzu
+Fügt 1 bis 4 Blitzschaden hinzu
+5% erhöhte Angriffsgeschwindigkeit
+Erhaltet 4 Leben pro getötetem Gegner
+11% erhöhte kritische Trefferchance
+=====
+Bewirkt 37% erhöhten Betäubungsaufbau
+Fügt 5 bis 10 physischen Schaden hinzu
+Fügt 2 bis 7 Feuerschaden hinzu
+Fügt 1 bis 6 Blitzschaden hinzu
++2 zur Stufe aller Nahkampf-Fertigkeiten
+Gewährt 2 Leben pro getroffenem Gegner
+Erhaltet 3 Mana pro getötetem Gegner
+=====
+12% erhöhte kritische Trefferchance
+=====
+84% erhöhter physischer Schaden
++16 zu Treffgenauigkeit
+11% erhöhte Angriffsgeschwindigkeit
+Erhaltet 8 Leben pro getötetem Gegner
+=====
+Lässt Gegner bei kritischer Tötung explodieren und 10% ihres Lebens als physischen Schaden verursachen
+Fügt 2 bis 6 physischen Schaden hinzu
+Fügt 6 bis 15 Feuerschaden hinzu
+Fügt 1 bis 9 Blitzschaden hinzu
++2 zur Stufe aller Nahkampf-Fertigkeiten
+Bewirkt 34% erhöhten Betäubungsaufbau
+19% erhöhte kritische Trefferchance
+=====
+Schläge verursachen Streuschaden
+Fügt 11 bis 14 physischen Schaden hinzu
++27 zu Treffgenauigkeit
++2 zur Stufe aller Nahkampf-Fertigkeiten
+Erhaltet 8 Leben pro getötetem Gegner

@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^새겨진 결전",
+ "name": "새겨진 결전",
+ "level": [
+  "역.레벨: ",
+  "$"
+ ],
+ "trials": [
+  "련.수: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "겁쟁이",
+   "frag": "겁쟁이"
+  },
+  {
+   "id": "deadly",
+   "name": "치명적",
+   "frag": "치명적"
+  },
+  {
+   "id": "victorious",
+   "name": "승리",
+   "frag": "^승리$"
+  }
+ ]
+}

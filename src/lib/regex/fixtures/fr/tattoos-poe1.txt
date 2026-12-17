@@ -1,0 +1,113 @@
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Trouble-marée de Tasalio
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Dextérité 
+--------
+10% de chances de ne pas subir l'Étourdissement
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Chaman de Valako
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur d'Intelligence 
+--------
+5% de chances d'Électrocuter
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage de la Brute de Rongokurai
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Force 
+--------
+10% d'Augmentation du Seuil d'Étourdissement
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage de l'Éclaireur de Valako
+--------
+Taille de l'ensemble: 5/10
+Remplace un Talent Mineur d'Intelligence 
+--------
+10% de Réduction de l'Effet de l'Électrocution sur vous
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+Maj-clic pour séparer l'ensemble.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Chevauche-foudre de Valako
+--------
+Taille de l'ensemble: 7/10
+Remplace un Talent Mineur d'Intelligence 
+--------
++6% à la Résistance à la foudre
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+Maj-clic pour séparer l'ensemble.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Goliath de Rongokurai
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Force 
+--------
+10% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Buveur de sang de Kitava
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Force 
+--------
+0.5% des Dégâts d'Attaque Drainent de la Vie
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Tireur d'élite de Ramako
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Dextérité 
+--------
+5% d'Augmentation de la Vitesse des Projectiles
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage de l'Éclaireur d'Arohongui
+--------
+Taille de l'ensemble: 3/10
+Remplace un Talent Mineur de Dextérité 
+--------
+10% de chances de ne pas subir la Frigorification
+10% de chances de ne pas subir le Gel
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.
+Maj-clic pour séparer l'ensemble.
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Objet monétaire
+Tatouage du Rebelle de Kitava
+--------
+Taille de l'ensemble: 1/10
+Remplace un Talent Mineur de Force 
+--------
+10% de chances de ne pas subir le Saignement
+--------
+Effectuez un clic droit sur cet objet, puis appliquez-le avec un clic gauche sur un Talent passif attribué. Maximum 50 Tatouages.

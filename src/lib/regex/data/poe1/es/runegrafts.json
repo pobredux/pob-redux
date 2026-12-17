@@ -1,0 +1,265 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftElusive",
+   "name": "Símbolo rúnico de agilidad",
+   "kinds": [],
+   "facets": {},
+   "note": "El efecto de Elusivo sobre ti, en su lugar, está aumentado durante los primeros 2 segundos",
+   "frag": "rún.*agi"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "Símbolo rúnico de almas",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganas 1 alma vaal por segundo",
+   "frag": "sím.*alm"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "Símbolo rúnico de atadura mágica",
+   "kinds": [],
+   "facets": {},
+   "note": "Los hechizos tienen daño de hechizos agregado equivalente al 30% del daño físico de tu arma a dos manos equipada",
+   "frag": "ra mág"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "Símbolo rúnico de aullidos",
+   "kinds": [],
+   "facets": {},
+   "note": "Velocidad de los gritos de guerra aumentada un 100% si no has ejecutado gritos de guerra recientemente",
+   "frag": "co de au"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "Símbolo rúnico de bebida",
+   "kinds": [],
+   "facets": {},
+   "note": "La recuperación de maná de los frascos que no es instantánea también se recupera como vida, Recuperación de maná con frascos reducida un 25%",
+   "frag": "ebida"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "Símbolo rúnico de blasfemia",
+   "kinds": [],
+   "facets": {},
+   "note": "30% de probabilidad de maldecir a los enemigos que no estén malditos con un maleficio aleatorio al golpear",
+   "frag": "co de bl"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "Símbolo rúnico de conexión",
+   "kinds": [],
+   "facets": {},
+   "note": "Las habilidades de vínculo tienen su alcance aumentado un 50%",
+   "frag": "xió"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "Símbolo rúnico de congregación",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganas 1 de fortificación por cada 5 de valor consumido para plantar un estandarte",
+   "frag": "rún.*cong"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "Símbolo rúnico de consagración",
+   "kinds": [],
+   "facets": {},
+   "note": "El suelo consagrado que creas otorga velocidad de regeneración de, maná aumentada un 30% a ti y a tus aliados",
+   "frag": "rún.*cons"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "Símbolo rúnico de estabilidad",
+   "kinds": [],
+   "facets": {},
+   "note": "Tus efectos afortunados o desafortunados son, en lugar de eso, mediocres",
+   "frag": "nico de e"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "Símbolo rúnico de furia",
+   "kinds": [],
+   "facets": {},
+   "note": "Ganas 3 de furia cuando usas un frasco de vida",
+   "frag": "rún.*fur"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "Símbolo rúnico de gemas",
+   "kinds": [],
+   "facets": {},
+   "note": "+1 al nivel de todas las gemas de asistencia que no sean excepcionales",
+   "frag": "co de ge"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "Símbolo rúnico de infusión",
+   "kinds": [],
+   "facets": {},
+   "note": "Las tinturas que se aplican sobre ti tienen su efecto aumentado un 30% mientras no te afecte ningún frasco",
+   "frag": "sím.*inf"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "Símbolo rúnico de la bruja",
+   "kinds": [],
+   "facets": {},
+   "note": "Los hechizos cuestan +8% de vida, Los hechizos infligen daño de caos agregado equivalente al 2% de tu vida máxima",
+   "frag": "rún.*bru"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "Símbolo rúnico de la fortaleza",
+   "kinds": [],
+   "facets": {},
+   "note": "Atributos reducidos un 10%, Defensas aumentadas un 40%, Defensas globales aumentadas un 40%",
+   "frag": "e la fort"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "Símbolo rúnico de la nova",
+   "kinds": [],
+   "facets": {},
+   "note": "Los hechizos de nova se lanzan hacia un objetivo señalado en lugar de a tu alrededor, si es posible",
+   "frag": "o de la nova$"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "Símbolo rúnico de la unión",
+   "kinds": [],
+   "facets": {},
+   "note": "Bonificaciones ganadas de los guantes equipados aumentadas un 20%, Bonificaciones ganadas de las botas equipadas reducidas un 20%",
+   "frag": "e la un"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "Símbolo rúnico de lealtad",
+   "kinds": [],
+   "facets": {},
+   "note": "40% de probabilidad de que los estados alterados elementales aplicados sobre ti, se apliquen, en su lugar, a un esbirro que esté a menos de 4 metros",
+   "frag": "o de lea"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "Símbolo rúnico de refracción",
+   "kinds": [],
+   "facets": {},
+   "note": "Dispara 1 proyectil como máximo, Los proyectiles se bifurcan, Los proyectiles de las habilidades asistidas se bifurcan, Los Proyectiles se Bifurcan, Los proyectiles se encadenan una vez adicional",
+   "frag": "rún.*ref"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "Símbolo rúnico de remiendo",
+   "kinds": [],
+   "facets": {},
+   "note": "El 40% del daño que se recibe de los golpes críticos se recobra como vida",
+   "frag": "emien"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "Símbolo rúnico de resurgimiento",
+   "kinds": [],
+   "facets": {},
+   "note": "Sobrecarga arcana también te otorga velocidad de regeneración de vida aumentada un 15%",
+   "frag": "rún.*res"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "Símbolo rúnico de sangre podrida",
+   "kinds": [],
+   "facets": {},
+   "note": "Los enemigos que tú envenenas tienen el 10% del daño físico que infliges convertido en caos",
+   "frag": "rún.*pod"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "Símbolo rúnico de sufrimiento",
+   "kinds": [],
+   "facets": {},
+   "note": "Daño de los estados alterados dañinos que aplicas aumentado un 50% mientras tengas ese mismo estado alterado sobre ti",
+   "frag": "olo.*suf"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "Símbolo rúnico de tiempo",
+   "kinds": [],
+   "facets": {},
+   "note": "20% de probabilidad de no consumir un enfriamiento al ser usada",
+   "frag": "rún.*mpo"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "Símbolo rúnico de torpeza",
+   "kinds": [],
+   "facets": {},
+   "note": "El daño de los impactos con tu mano secundaria considera que los valores, de las resistencias elementales de los monstruos enemigos están invertidos",
+   "frag": "peza$"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "Símbolo rúnico de traición",
+   "kinds": [],
+   "facets": {},
+   "note": "Las auras de tus habilidades que afectan a tus aliados también afectan a los enemigos, Eficiencia de la reserva aumentada un 15%, Las habilidades asistidas tienen la eficiencia de la reserva aumentada un 15%, Eficiencia de la reserva de las habilidades aumentada un 15%",
+   "frag": "ico.*trai"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "Símbolo rúnico de transformación",
+   "kinds": [],
+   "facets": {},
+   "note": "El efecto beneficioso hace que los efectos nocivos expiren un 30% más rápido sobre ti, Los efectos nocivos expiran un 30% más rápido sobre ti, Los efectos beneficiosos expiran un 30% más despacio sobre ti y sobre tus aliados cercanos, Los efectos beneficiosos expiran un 30% más despacio sobre ti",
+   "frag": "sím.*tran"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "Símbolo rúnico del combatiente",
+   "kinds": [],
+   "facets": {},
+   "note": "Daño de ataque aumentado un 50% contra enemigos a los que les queda un porcentaje mayor de vida que a ti",
+   "frag": "rún.*com"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "Símbolo rúnico del joyero",
+   "kinds": [],
+   "facets": {},
+   "note": "Daño aumentado un 10% por cada engarce sin vincular en el arma a dos manos equipada",
+   "frag": "olo.*joy"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "Símbolo rúnico del pescador",
+   "kinds": [],
+   "facets": {},
+   "note": "Todos los golpes son críticos mientras empuñes una caña de pescar",
+   "frag": "co del p"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "Símbolo rúnico del río",
+   "kinds": [],
+   "facets": {},
+   "note": "20% de probabilidad de que, al alcanzar el umbral de vida baja, recuperes la vida completa",
+   "frag": "o del rí"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "Símbolo rúnico del siniestro",
+   "kinds": [],
+   "facets": {},
+   "note": "10% más de velocidad de ataque con la mano secundaria",
+   "frag": "l sini"
+  }
+ ]
+}

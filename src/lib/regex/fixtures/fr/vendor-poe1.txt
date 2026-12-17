@@ -1,0 +1,275 @@
+Classe d'objet: Dagues runiques
+Rareté: Rare
+ Croc du destin
+Couteau à découper
+--------
+Dague runique
+Dégâts physiques: 3-30 (augmented)
+Chances de coup critique: 8.50%
+Attaques par seconde: 1.45
+Allonge : 1 mètre
+--------
+Prérequis::
+Niveau: 13
+Dex: 18
+Int: 26
+--------
+Châsses: W-W 
+--------
+Niveau de l'objet: 20
+--------
+45% d'Augmentation des Chances de Coup critique Globales
+--------
+16% d'Augmentation des Dégâts physiques
+Ajoute 1 à 4 Dégâts de feu aux Sorts
+10% d'Augmentation de la Vitesse d'incantation
++58 de Mana maximal
++17 au Score de Précision
+=====
+Classe d'objet: Baguettes
+Rareté: Rare
+ Fétiche enragé
+Baguette d'appel
+--------
+Baguette
+Dégâts physiques: 13-23
+Dégâts élémentaires: 8-15 (augmented)
+Chances de coup critique: 8.00%
+Attaques par seconde: 1.50
+--------
+Prérequis::
+Niveau: 20
+Int: 81
+--------
+Châsses: W-W 
+--------
+Niveau de l'objet: 25
+--------
+Les Créatures ont 14% d'Augmentation de Dégâts
+--------
+Ajoute 8 à 15 Dégâts de froid
+26% d'Augmentation du Taux de Régénération de Mana
+19% de chances d'Électrocuter
+Les Créatures ont 14% d'Augmentation des Chances de Coup critique
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Arcs
+Rareté: Rare
+ Assaut abject
+Arc en ivoire
+--------
+Arc
+Dégâts physiques: 29-86
+Dégâts élémentaires: 70-134 (augmented), 5-78 (augmented)
+Chances de coup critique: 8.06% (augmented)
+Attaques par seconde: 1.40
+--------
+Prérequis::
+Niveau: 47
+Dex: 152
+--------
+Châsses: W-W-W-W 
+--------
+Niveau de l'objet: 49
+--------
+Ajoute 70 à 134 Dégâts de feu
+Ajoute 5 à 78 Dégâts de foudre
+24% d'Augmentation des Chances de Coup critique
+29% d'Augmentation de la Vitesse des Projectiles
+28% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis
+=====
+Classe d'objet: Bâtons
+Rareté: Magique
+Bâton long Torride du Mystique
+--------
+Bâton
+Dégâts physiques: 24-41
+Chances de coup critique: 7.50%
+Attaques par seconde: 1.30
+Allonge : 1.3 mètres
+--------
+Prérequis::
+Niveau: 18
+For: 35
+Int: 35
+--------
+Châsses: W-W-W 
+--------
+Niveau de l'objet: 19
+--------
++20% de chances de Bloquer les Dégâts des Sorts
+--------
+19% d'Augmentation des Dégâts de feu
++8% de chances de Bloquer les Dégâts des Sorts
+=====
+Classe d'objet: Haches à une main
+Rareté: Rare
+ Faim du Béhémoth
+Hache de ravageur
+--------
+Hache à une main
+Dégâts physiques: 96-288 (augmented)
+Dégâts élémentaires: 78-153 (augmented)
+Chances de coup critique: 5.00%
+Attaques par seconde: 1.53 (augmented)
+Allonge : 1.1 mètres
+--------
+Prérequis::
+Niveau: 61
+For: 167
+Dex: 57
+--------
+Châsses: G-R-W 
+--------
+Niveau de l'objet: 85
+--------
++2 au Niveau des Gemmes de mêlée enchâssées
+153% d'Augmentation des Dégâts physiques
+Ajoute 78 à 153 Dégâts de froid
+27% d'Augmentation de la Vitesse d'attaque
+--------
+Objet du Façonneur
+=====
+Classe d'objet: Bâtons
+Rareté: Rare
+ Fléau entropique
+Bâton long
+--------
+Bâton
+Dégâts physiques: 24-41
+Dégâts élémentaires: 2-10 (augmented)
+Chances de coup critique: 7.50%
+Attaques par seconde: 1.30
+Allonge : 1.3 mètres
+--------
+Prérequis::
+Niveau: 18
+For: 35
+Int: 35
+--------
+Châsses: W-W 
+--------
+Niveau de l'objet: 18
+--------
++20% de chances de Bloquer les Dégâts des Sorts
+--------
+Ajoute 2 à 10 Dégâts de foudre
+Ajoute 2 à 44 Dégâts de foudre aux Sorts
++11% au Multiplicateur de coup critique Global
+Toutes vos Gemmes d'Aptitudes de Sorts de feu ont +2 Niveaux
+=====
+Classe d'objet: Épées à deux mains
+Rareté: Rare
+ Scie de l'aigle
+Épée bâtarde
+--------
+Épée à deux mains
+Dégâts physiques: 25-42 (augmented)
+Dégâts élémentaires: 2-7 (augmented), 2-11 (augmented)
+Chances de coup critique: 5.50% (augmented)
+Attaques par seconde: 1.54 (augmented)
+Allonge : 1.3 mètres
+--------
+Prérequis::
+Niveau: 12
+For: 21
+Dex: 30
+--------
+Châsses: W-W 
+--------
+Niveau de l'objet: 14
+--------
+60% d'Augmentation du Score de Précision Global
+--------
+45% d'Augmentation des Dégâts physiques
+Ajoute 2 à 7 Dégâts de froid
+Ajoute 2 à 11 Dégâts de foudre
+6% d'Augmentation de la Vitesse d'attaque
+10% d'Augmentation des Chances de Coup critique
++14% au Multiplicateur de coup critique Global
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Baguettes
+Rareté: Rare
+ Clameur du crépuscule
+Baguette en opale
+--------
+Baguette
+Dégâts physiques: 30-56
+Chances de coup critique: 8.00%
+Attaques par seconde: 1.45
+--------
+Prérequis::
+Niveau: 62
+Int: 212
+--------
+Châsses: W B 
+--------
+Niveau de l'objet: 75
+--------
+34% d'Augmentation des Dégâts des Sorts
+--------
++15% au Multiplicateur des Dégâts sur la durée
+Ajoute 44 à 87 Dégâts de feu aux Sorts
+21% d'Augmentation de la Vitesse d'incantation
++72 de Mana maximal
+Vous gagnez 15 de Mana par Ennemi Tué
+=====
+Classe d'objet: Baguettes
+Rareté: Rare
+ Aiguille du golem
+Corne de démon
+--------
+Baguette
+Dégâts physiques: 31-57
+Chances de coup critique: 8.00%
+Attaques par seconde: 1.40
+--------
+Prérequis::
+Niveau: 56
+Int: 179
+--------
+Châsses: B-W W 
+--------
+Niveau de l'objet: 76
+--------
+30% d'Augmentation des Dégâts des Sorts
+--------
+Ajoute 2 à 23 Dégâts de foudre aux Sorts
+17% d'Augmentation du Score de Précision Global
+Octroie 2 de Vie par Ennemi Touché
+18% de chances d'Embraser
+12% d'Augmentation du Rayonnement lumineux
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Baguettes
+Rareté: Rare
+ Mélopée de l'honneur
+Baguette d'appel
+--------
+Baguette
+Dégâts physiques: 15-27 (augmented)
+Dégâts élémentaires: 2-42 (augmented)
+Chances de coup critique: 8.00%
+Attaques par seconde: 1.50
+--------
+Prérequis::
+Niveau: 20
+Int: 81
+--------
+Châsses: W-W-W 
+--------
+Niveau de l'objet: 20
+--------
+Les Créatures ont 12% d'Augmentation de Dégâts
+--------
+17% d'Augmentation des Dégâts physiques
+Ajoute 2 à 42 Dégâts de foudre
++19 au Score de Précision
+24% de chances d'Électrocuter
+17% d'Augmentation des Dégâts élémentaires avec les Aptitudes d'Attaque
+--------
+Commentaire: ~price 1 alch

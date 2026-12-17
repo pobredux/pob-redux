@@ -1,6 +1,7 @@
 <script lang="ts">
   import { compileChaos, emptyChaos, MAX_AREA_LEVEL, type ChaosData, type ChaosState } from "$lib/regex/chaos";
   import { regexes } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import RegexOutbar from "./RegexOutbar.svelte";
   import RegexTester from "./RegexTester.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -14,8 +15,10 @@
 
   $effect(() => {
     let live = true;
-    import("$lib/regex/data/poe2/chaos.json")
-      .then((mod) => live && (data = mod.default as ChaosData))
+    data = null;
+    error = null;
+    loadRegexData<ChaosData>("poe2", "chaos", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

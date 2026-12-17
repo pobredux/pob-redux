@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "몬스터 피해 (5-24)% 증가"
+   ],
+   "frag": "피해.*증가",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "몬스터 피해가 (6-16)%의 원소 저항 관통"
+   ],
+   "frag": "항 관",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 명중 시 (13-40)%의 확률로 중독 유발"
+   ],
+   "frag": "독 유",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 명중 시 (5-25)%의 확률로 출혈 유발"
+   ],
+   "frag": " 출혈",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 준 물리 피해의 (15-45)%와 동일한 방어구 파괴"
+   ],
+   "frag": " 동일",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 피해의 (5-24)%를 추가 냉기 피해로 줌"
+   ],
+   "frag": "가 냉",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 피해의 (5-24)%를 추가 번개 피해로 줌"
+   ],
+   "frag": " 번개",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 피해의 (5-24)%를 추가 카오스 피해로 줌"
+   ],
+   "frag": " 카오",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "몬스터가 피해의 (5-24)%를 추가 화염 피해로 줌"
+   ],
+   "frag": "가 화",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 공격, 시전 및 이동 속도 (10-15)% 증가"
+   ],
+   "frag": " 시전",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 기절 축적 (50-110)% 증가"
+   ],
+   "frag": " 축적",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 생명력 (10-30)% 증폭"
+   ],
+   "frag": " 증폭$",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 정확도 (10-50)% 증가"
+   ],
+   "frag": " 정확",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 치명타 명중 확률 (80-300)% 증가",
+    "몬스터의 치명타 피해 보너스 +(11-30)%"
+   ],
+   "frag": "중 확",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 장갑을 두른 몬스터"
+   ],
+   "frag": " 두른",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 최대 생명력의 (12-25)%를 추가 에너지 보호막 최대치로 획득"
+   ],
+   "frag": "가 에",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 치명타 명중으로 받는 추가 피해 (15-30)% 감소"
+   ],
+   "frag": " 받는",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "몬스터가 회피하는 몬스터"
+   ],
+   "frag": " 회피",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "몬스터에게 적용되는 저주 효과 (20-50)% 감폭"
+   ],
+   "frag": " 효과",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 기절 한계치 (30-79)% 증가",
+    "몬스터의 상태 이상 한계치 (30-79)% 증가"
+   ],
+   "frag": "절 한",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 원소 상태 이상 적용 (60-130)% 증가"
+   ],
+   "frag": "상 적",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "몬스터의 원소 저항 +(20-40)%"
+   ],
+   "frag": "터의 원소 저",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "지역에 감전 지대 존재"
+   ],
+   "frag": " 감전",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "지역에 얼음 지대 존재"
+   ],
+   "frag": "에 얼",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "지역에 점화 지대 존재"
+   ],
+   "frag": "에 점",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "지역이 쇠약화 저주에 걸림"
+   ],
+   "frag": " 쇠약",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "지역이 시간의 사슬 저주에 걸림"
+   ],
+   "frag": "사슬 ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "지역이 원소 약화 저주에 걸림"
+   ],
+   "frag": " 약화",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "플레이어 저항 최대치 (-10--3)%"
+   ],
+   "frag": "어 저",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 생명력 및 에너지 보호막 회복 속도 (20-40)% 감폭"
+   ],
+   "frag": "력 및",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 재사용 대기시간 회복 속도 (15-30)% 감폭"
+   ],
+   "frag": " 대기",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "플레이어의 플라스크 충전량 (20-35)% 감소"
+   ],
+   "frag": "스크 ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "아이템 희귀도",
+   "frag": "템.희귀도:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "무리 규모",
+   "frag": "규모:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "몬스터 희귀도",
+   "frag": "터.희귀도:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "몬스터 효율",
+   "frag": "효율:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "경로석 출현 확률",
+   "frag": "확률:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "경험치 획득량",
+   "frag": "득량:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "마법 몬스터",
+   "frag": "법.몬스터:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "희귀 몬스터",
+   "frag": "귀.몬스터:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "부활 횟수",
+   "frag": "횟수:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "^타락$",
+  "unidentified": "미확인",
+  "normal": " 일반",
+  "magic": ": 마",
+  "rare": ": 희",
+  "unique": ": 고"
+ },
+ "className": "경로석",
+ "tier": [
+  "\\(",
+  "등"
+ ]
+}

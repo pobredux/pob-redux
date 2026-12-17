@@ -1,0 +1,1830 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(20-100)% 更多怪物生命"
+   ],
+   "frag": "物生命",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "+(15-25)% 怪物的混沌抗性",
+    "+(20-40)% 怪物的元素抗性"
+   ],
+   "frag": "沌抗性",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "+(20-40)% 怪物物理傷害減免"
+   ],
+   "frag": "傷害減",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "+50% 怪物物理傷害減免",
+    "+55% 怪物的元素抗性",
+    "+35% 怪物的混沌抗性"
+   ],
+   "frag": "傷害減",
+   "shares": [
+    "MapMonsterPhysicalResistance2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "40%更少施加於玩家的藥劑效果"
+   ],
+   "frag": "%更少",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "傳奇頭目增加 (15-25)% 傷害",
+    "傳奇頭目增加 (20-30)% 攻擊速度及施放速度"
+   ],
+   "frag": "及施放",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "傳奇頭目增加 (25-35)% 生命",
+    "傳奇頭目增加 (45-70)% 範圍技能"
+   ],
+   "frag": " 生命",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "傳奇頭目被附身"
+   ],
+   "frag": "目被附",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "區域內含有昇華迷宮陷阱"
+   ],
+   "frag": "含有昇",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "區域內含有溺亡之球"
+   ],
+   "frag": "亡之球",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "區域內含有灼烙總督符文"
+   ],
+   "frag": "含有灼",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "區域內有許多奇塔弗的信徒"
+   ],
+   "frag": "弗的信",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "區域內有許多日耀神信徒"
+   ],
+   "frag": "多日耀",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "區域內有許多月影神信徒"
+   ],
+   "frag": "多月影",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域內有許多鬼魂"
+   ],
+   "frag": "多鬼魂",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "區域內的稀有怪物為塑界者之觸"
+   ],
+   "frag": "怪物為",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有大量被創造生物"
+   ],
+   "frag": "創造生",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多不死生物"
+   ],
+   "frag": "不死生",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多人型生物"
+   ],
+   "frag": "人型生",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多動物"
+   ],
+   "frag": "多動物",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多圖騰"
+   ],
+   "frag": "多圖騰$",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多惡魔"
+   ],
+   "frag": "多惡魔",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多海巫和它的召喚物"
+   ],
+   "frag": "和它的",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多羊男"
+   ],
+   "frag": "多羊男",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多遠程怪物"
+   ],
+   "frag": "多遠程",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "區域含有許多骷髏"
+   ],
+   "frag": "多骷髏",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "地圖含有兩個傳奇頭目"
+   ],
+   "frag": "兩個傳",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "地圖裡的怪物種類被增加了"
+   ],
+   "frag": "圖裡的",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "地圖頭目伴隨著 1 個追憶頭目"
+   ],
+   "frag": " 個追",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "增加 (14-40)% 怪物傷害"
+   ],
+   "frag": " 怪物傷",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "增加 (15-30)% 怪物移動速度",
+    "增加 (20-45)% 怪物攻擊速度",
+    "增加 (20-45)% 怪物施放速度"
+   ],
+   "frag": "怪物移",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "增加 (20-30)% 稀有怪物的數量"
+   ],
+   "frag": "% 稀",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "增加 (35-45)% 怪物施放速度",
+    "增加 (35-45)% 怪物攻擊速度",
+    "增加 (25-30)% 怪物移動速度"
+   ],
+   "frag": "怪物施",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "對怪物的詛咒有 (25-60)% 更少效果"
+   ],
+   "frag": "少效果",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物 +(30-100)% 壓抑法術傷害率"
+   ],
+   "frag": " 壓抑",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "怪物 +50% 攻擊傷害格擋率"
+   ],
+   "frag": "傷害格",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物不會被暈眩",
+    "(15-30)% 更多怪物生命"
+   ],
+   "frag": "不會被",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物不能受到詛咒"
+   ],
+   "frag": "不能受",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "怪物傷害必定造成點燃"
+   ],
+   "frag": "傷害必",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "怪物擊中時造成 2 層緩速藤蔓"
+   ],
+   "frag": " 層緩",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物有 (20-50)% 機率避免中毒、穿刺和流血"
+   ],
+   "frag": "、穿刺",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "怪物獲得 (180-200)% 物理傷害的額外 1 個隨機元素傷害"
+   ],
+   "frag": "機元素",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "怪物獲得 (20-80)% 最大生命的額外最大能量護盾"
+   ],
+   "frag": "命的額",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物獲得等同它們 (21-35)% 物理傷害的額外混沌傷害",
+    "怪物擊中時造成凋零 2 秒"
+   ],
+   "frag": "成凋零",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "怪物獲得等同它們 (80-100)% 物理傷害的額外混沌傷害"
+   ],
+   "frag": "同它們",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物發射 2 額外投射物"
+   ],
+   "frag": "外投射",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "怪物發射 2 額外投射物",
+    "增加怪物 100% 範圍效果"
+   ],
+   "frag": "外投射",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物的技能附加 2 次連鎖"
+   ],
+   "frag": " 次連",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "怪物的技能附加 3 次連鎖",
+    "當怪物的投射物撞擊地面時連鎖"
+   ],
+   "frag": "地面時",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物的攻擊擊中時有 (25-60)% 機率造成穿刺"
+   ],
+   "frag": "中時有",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "怪物的行動速度不能被調整至低於基礎值",
+    "怪物的移動速度不能被調整至低於基礎值",
+    "怪物不能被嘲諷"
+   ],
+   "frag": "能被嘲",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物造成 (50-110)% 額外物理傷害視為冰冷"
+   ],
+   "frag": "為冰冷",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "怪物造成 (50-110)% 額外物理傷害視為火焰"
+   ],
+   "frag": "為火焰",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "怪物造成 (50-110)% 額外物理傷害視為閃電"
+   ],
+   "frag": "為閃電",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "擊中時，怪物有 (15-20)% 機率點燃、冰凍和感電"
+   ],
+   "frag": "機率點",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "擊中時，怪物點燃、冰凍和感電",
+    "全部怪物傷害可以點燃、冰凍和感電"
+   ],
+   "frag": "怪物點",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "每個稀有怪物有 1 個額外詞綴",
+    "增加 (35-45)% 稀有怪物的數量"
+   ],
+   "frag": "個稀有",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "玩家受到血漬鋸刃攻擊"
+   ],
+   "frag": "刃攻擊",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "稀有怪物擁有會反射 (400-800) 物理傷害的物理荊棘"
+   ],
+   "frag": "害的物",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "稀有怪物擁有會反射 (900-1500) 元素傷害的元素荊棘"
+   ],
+   "frag": "元素荊",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "稀有怪物擁有會反射 1500 物理傷害的物理荊棘",
+    "稀有怪物擁有會反射 2500 元素傷害的元素荊棘"
+   ],
+   "frag": "害的物",
+   "shares": [
+    "MapMonsterPhysicalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "稀有怪物擁有核息"
+   ],
+   "frag": "擁有核",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "+(70-75)% 怪物暴擊加成",
+    "怪物增加 (650-700)% 暴擊率"
+   ],
+   "frag": "擊加成",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "來自玩家技能、且可以影響友方的光環會同時影響敵人"
+   ],
+   "frag": "、且可",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "傳奇怪物有 1 個隨機神殿效果"
+   ],
+   "frag": "機神殿",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名克塔什召喚者"
+   ],
+   "frag": "一名克",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名埋藏的巔峰守望"
+   ],
+   "frag": "峰守望",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名埋藏的纏擾守望"
+   ],
+   "frag": "擾守望",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名埋藏的騷動守望"
+   ],
+   "frag": "動守望",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名戈沃召喚者"
+   ],
+   "frag": "一名戈",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一名貝達特召喚者"
+   ],
+   "frag": "一名貝",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一座蜃景"
+   ],
+   "frag": "一座蜃",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有一面譫妄之鏡"
+   ],
+   "frag": "一面譫",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "區域內含有不穩定的惡魔觸手"
+   ],
+   "frag": "含有不",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "區域內含有數片會施加隨機印記的移動印記地面"
+   ],
+   "frag": "加隨機",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內含有翠綠荒林"
+   ],
+   "frag": "含有翠",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域內有數道增加 (20-50)% 承受傷害的感電地面"
+   ],
+   "frag": "內有數",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "區域內的稀有怪物會暫時的從死亡中復甦"
+   ],
+   "frag": "中復甦",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "區域有數道奉獻地面"
+   ],
+   "frag": "域有數",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "地圖含有冰緩地面"
+   ],
+   "frag": "冰緩地",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "地圖含有燃燒地面"
+   ],
+   "frag": "含有燃",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "地圖含有腐化地面"
+   ],
+   "frag": "化地面",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "增加怪物 (45-100)% 範圍效果"
+   ],
+   "frag": "加怪物",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "怪物不會被暈眩",
+    "怪物的行動速度不能被調整至低於基礎值",
+    "怪物的移動速度不能被調整至低於基礎值"
+   ],
+   "frag": "不會被",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "怪物傷害穿透 15% 元素抗性"
+   ],
+   "frag": "% 元",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物增加 (160-400)% 暴擊率",
+    "+(30-45)% 怪物暴擊加成"
+   ],
+   "frag": " 暴擊",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時偷取暴擊、狂怒和耐力球"
+   ],
+   "frag": "、狂怒",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時獲得 1 顆暴擊球"
+   ],
+   "frag": " 顆暴",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時獲得 1 顆暴擊球",
+    "怪物暴擊球上限 +1"
+   ],
+   "frag": "擊球上",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時獲得 1 顆狂怒球"
+   ],
+   "frag": " 顆狂",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時獲得 1 顆狂怒球",
+    "怪物狂怒球上限 +1"
+   ],
+   "frag": "怒球上",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時獲得 1 顆耐力球"
+   ],
+   "frag": " 顆耐",
+   "shares": [
+    "MapUberModEnduranceCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物擊中時致盲"
+   ],
+   "frag": "中時致",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物攻擊擊中時造成癱瘓"
+   ],
+   "frag": "成癱瘓",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物有 (30-70)% 機率避免元素異常狀態"
+   ],
+   "frag": "元素異",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物法術擊中時造成阻礙"
+   ],
+   "frag": "怪物法",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "怪物無法被偷取"
+   ],
+   "frag": "怪物無",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "怪物耐力球上限 +1",
+    "怪物擊中時獲得 1 顆耐力球"
+   ],
+   "frag": "力球上",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "怪物身上的減益效果消逝加速 100%"
+   ],
+   "frag": "消逝加",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "減少 (25-45)% 怪物承受的暴擊傷害"
+   ],
+   "frag": "受的暴",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家 -(10-20)% 防止壓抑法術傷害的總量",
+    "怪物增加 (30-50)% 命中值"
+   ],
+   "frag": " 防止",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家 (-12-20)% 全部最大抗性"
+   ],
+   "frag": " 全部",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家不能回復生命、魔力和能量護盾"
+   ],
+   "frag": "不能回",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家不能造成曝曬"
+   ],
+   "frag": "不能造",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "玩家使用藥劑時被隕石瞄準"
+   ],
+   "frag": "使用藥",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家有 (15-25)% 更少命中值"
+   ],
+   "frag": "少命中",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家有 (15-30)% 更少的範圍效果"
+   ],
+   "frag": "少的範",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家有 (20-40)% 更少冷卻時間恢復率"
+   ],
+   "frag": "冷卻時",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家有 (20-60)% 更少生命和能量護盾恢復率"
+   ],
+   "frag": "少生命",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家減少 (20-40)% 格擋率",
+    "玩家有 (20-30)% 更少護甲"
+   ],
+   "frag": " 格擋",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家減少 (25-60)% 來自技能的非詛咒光環效果"
+   ],
+   "frag": " 來自",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "玩家減少 (50-60)% 最大總生命、魔力和偷取每秒能量護盾恢復"
+   ],
+   "frag": "偷取每",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "玩家獲得的藥劑充能減少 (30-50)%"
+   ],
+   "frag": "充能減",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "玩家的防禦減少 (25-30)%"
+   ],
+   "frag": "家的防",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家被元素要害詛咒"
+   ],
+   "frag": "元素要",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家被時空鎖鏈詛咒"
+   ],
+   "frag": "家被時",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家被脆弱詛咒"
+   ],
+   "frag": "家被脆",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "玩家被脆弱詛咒",
+    "玩家被時空鎖鏈詛咒",
+    "玩家被元素要害詛咒"
+   ],
+   "frag": "家被脆",
+   "shares": [
+    "MapPlayerCurseVulnerability1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "玩家被衰弱詛咒"
+   ],
+   "frag": "家被衰",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "玩家身上的增益效果加速 (30-100)% 失效"
+   ],
+   "frag": " 失效",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "稀有怪物死亡時有 25% 機率破裂"
+   ],
+   "frag": "機率破",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "被怪物擊中時中毒"
+   ],
+   "frag": "中時中",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "被怪物擊中時中毒",
+    "怪物增加 100% 中毒持續時間",
+    "來自怪物擊中的所有傷害都可造成中毒"
+   ],
+   "frag": " 中毒",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "釋界一次釋放全部頭目"
+   ],
+   "frag": "一次釋",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "釋界干擾玩家"
+   ],
+   "frag": "干擾玩",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "魔法怪物增加 (20-30)%"
+   ],
+   "frag": "^魔法怪",
+   "tags": [
+    "default"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "輿圖掉落物",
+   "frag": "落物:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "物品數量",
+   "frag": "數量:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "物品稀有度",
+   "frag": "有度:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "怪物群大小",
+   "frag": "大小:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "更多地圖",
+   "frag": "地圖:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "更多通貨",
+   "frag": "通貨:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "更多 綢帶",
+   "frag": "綢帶:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "更多命運卡",
+   "frag": "運卡:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "品質",
+   "frag": "品質:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "已汙染$",
+  "unidentified": "未鑑定",
+  "normal": " 普通",
+  "magic": " 魔法",
+  "rare": ": 稀",
+  "unique": " 傳奇"
+ },
+ "className": "異界地圖",
+ "tier": [
+  "級.",
+  "）"
+ ]
+}

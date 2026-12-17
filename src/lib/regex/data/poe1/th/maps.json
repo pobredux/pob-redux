@@ -1,0 +1,1830 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "การโจมตีของมอนสเตอร์ มีโอกาสสร้างสถานะ ทิ่มแทง (25-60)% เมื่อปะทะ"
+   ],
+   "frag": "นะ ท",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "ความเร็วในการกระทำของ มอนสเตอร์ ไม่สามารถเปลี่ยนแปลงให้ต่ำกว่าค่าพื้นฐานได้",
+    "ความเร็วในการเคลื่อนที่ของ มิเนียน ไม่สามารถเปลี่ยนแปลงให้ต่ำกว่าค่าพื้นฐานได้",
+    "มอนสเตอร์ ไม่ติดสถานะ ยั่วยุ"
+   ],
+   "frag": " ยั",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "ความเสียหาย ปะทะ ทุกชนิด ที่ได้รับจากมอนสเตอร์ สร้างสถานะ ลุกไหม้ เสมอ"
+   ],
+   "frag": "สมอ",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ค่าต้านทาน เคออส ของมอนสเตอร์ +(15-25)%",
+    "ค่าต้านทาน ธาตุ ของมอนสเตอร์ +(20-40)%"
+   ],
+   "frag": "ส ข",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ค่าป้องกันกายภาพ ของมอนสเตอร์ +(20-40)%"
+   ],
+   "frag": "พ ข",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "ค่าป้องกันกายภาพ ของมอนสเตอร์ +50%",
+    "ค่าต้านทาน ธาตุ ของมอนสเตอร์ +55%",
+    "ค่าต้านทาน เคออส ของมอนสเตอร์ +35%"
+   ],
+   "frag": "พ ข",
+   "shares": [
+    "MapMonsterPhysicalResistance2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี Abomination อาศัยอยู่"
+   ],
+   "frag": "n อ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี กับดักจากเขาวงกต"
+   ],
+   "frag": " กั",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี โครงกระดูก อาศัยอยู่"
+   ],
+   "frag": " โค",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี ชนิดของมอนสเตอร์เพิ่มขึ้น"
+   ],
+   "frag": " ชน",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี โทเทม จำนวนมาก"
+   ],
+   "frag": "ม จ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี บอสยูนิค 2 ตัว"
+   ],
+   "frag": " บอสย",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี ปีศาจ อาศัยอยู่"
+   ],
+   "frag": "จ อ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี ผี อาศัยอยู่"
+   ],
+   "frag": "ผี ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี พรายทะเลและลูกหลานของพวกมัน อาศัยอยู่"
+   ],
+   "frag": "กมั",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี มนุษย์ อาศัยอยู่"
+   ],
+   "frag": "ย์ ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี มนุษย์แพะ อาศัยอยู่"
+   ],
+   "frag": "พะ ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี มอนสเตอร์ระยะไกล อาศัยอยู่"
+   ],
+   "frag": "กล ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี ลูกแก้วจมน้ำ"
+   ],
+   "frag": "ก้ว",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี สัตว์ อาศัยอยู่"
+   ],
+   "frag": "ว์ ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี สาวกคิทาวา อาศัยอยู่"
+   ],
+   "frag": "กคิ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี สาวกโซลาริส อาศัยอยู่"
+   ],
+   "frag": "กโซ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี สาวกลูนาริส อาศัยอยู่"
+   ],
+   "frag": "กลู",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี อักขระของอุปราชอาบเพลิง"
+   ],
+   "frag": "งอุ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "ด่านมี อันเดด อาศัยอยู่"
+   ],
+   "frag": "ด อ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "บอสประจำแผนที่ มาพร้อมกับ บอสสังเคราะห์ 1 ตัว"
+   ],
+   "frag": "บ บ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "บอสยูนิค ถูกเข้าสิง"
+   ],
+   "frag": "ค ถ",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "บอสยูนิค มีพลังชีวิต เพิ่มขึ้น (25-35)%",
+    "บอสยูนิค มีพื้นที่ส่งผล เพิ่มขึ้น (45-70)%"
+   ],
+   "frag": "ค มีพ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "บอสยูนิค สร้างความเสียหาย เพิ่มขึ้น (15-25)%",
+    "บอสยูนิค มีความเร็วในการโจมตีและร่าย เพิ่มขึ้น (20-30)%"
+   ],
+   "frag": "ค ส",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "ผู้เล่น ได้รับผลจากขวดยา ลดลง อีก 40%"
+   ],
+   "frag": "กขว",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "ผู้เล่น ถูกจู่โจมโดย เลื่อยเปื้อนเลือด"
+   ],
+   "frag": "นเล",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มความเร็วในการเคลื่อนที่ของ มอนสเตอร์ (15-30)%",
+    "เพิ่มความเร็วในการโจมตีของ มอนสเตอร์ (20-45)%",
+    "เพิ่มความเร็วในการร่ายของ มอนสเตอร์ (20-45)%"
+   ],
+   "frag": "รร่",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มความเร็วในการร่ายของ มอนสเตอร์ (35-45)%",
+    "เพิ่มความเร็วในการโจมตีของ มอนสเตอร์ (35-45)%",
+    "เพิ่มความเร็วในการเคลื่อนที่ของ มอนสเตอร์ (25-30)%"
+   ],
+   "frag": "รร่",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มความเสียหายของ มอนสเตอร์ (14-40)%"
+   ],
+   "frag": "^เพิ่มความเสียหายของ มอนสเตอร์ \\d+(\\.\\d+)?(\\([^)]+\\))?%$",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มจำนวนของ มอนสเตอร์แรร์ (20-30)%"
+   ],
+   "frag": "นของ ม",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มพลังชีวิตของ มอนสเตอร์ อีก (20-100)%"
+   ],
+   "frag": "ิตข",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำ พลังชีวิตสูงสุด (20-80)% ไปเสริมเป็น โล่พลังงานสูงสุด"
+   ],
+   "frag": "ตสู",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (180-200)% ไปเสริมเป็น ธาตุแบบสุ่ม"
+   ],
+   "frag": "ตุแ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (21-35)% ไปเสริมเป็น เคออส",
+    "มอนสเตอร์ สร้างสถานะ เหี่ยวเฉา 2 วินาที เมื่อปะทะ"
+   ],
+   "frag": "ยวเ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (50-110)% ไปเสริมเป็น น้ำแข็ง"
+   ],
+   "frag": " น้",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (50-110)% ไปเสริมเป็น ไฟ"
+   ],
+   "frag": " ไฟ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (50-110)% ไปเสริมเป็น สายฟ้า"
+   ],
+   "frag": "ฟ้า",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ นำความเสียหาย กายภาพ (80-100)% ไปเสริมเป็น เคออส"
+   ],
+   "frag": "ป็น เ",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสบล็อคความเสียหาย โจมตี +50%"
+   ],
+   "frag": " โจ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสยับยั้งความเสียหาย เวท +(30-100)%"
+   ],
+   "frag": "สยั",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสสร้างสถานะ ลุกไหม้, แช่แข็ง, ช็อค (15-20)% เมื่อปะทะ"
+   ],
+   "frag": "มีโ.*ช็อ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสหลีกเลี่ยงสถานะ พิษ, ทิ่มแทง, เลือดไหล (20-50)%"
+   ],
+   "frag": ", ท",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ ไม่ติดสถานะ สตัน",
+    "เพิ่มพลังชีวิตของ มอนสเตอร์ อีก (15-30)%"
+   ],
+   "frag": " สต",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ ยิงโพรเจกไทล์ เพิ่มเติม 2 ลูก"
+   ],
+   "frag": " ยิ",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ ยิงโพรเจกไทล์ เพิ่มเติม 2 ลูก",
+    "มอนสเตอร์ มีพื้นที่ส่งผล เพิ่มขึ้น 100%"
+   ],
+   "frag": " ยิ",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ เถาวัลย์เหนี่ยวรั้ง 2 ระดับ เมื่อปะทะ"
+   ],
+   "frag": " เถ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ ลุกไหม้, แช่แข็ง, ช็อค เมื่อปะทะ",
+    "ความเสียหายจากมอนสเตอร์ ทุกชนิด สร้างสถานะ ลุกไหม้, แช่แข็ง, ช็อค ได้"
+   ],
+   "frag": "ค ไ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์มี ป้องกันสาปสะกด"
+   ],
+   "frag": " ป้",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ ทุกตัวมี ม็อด เพิ่มเติม 1 อย่าง",
+    "เพิ่มจำนวนของ มอนสเตอร์แรร์ (35-45)%"
+   ],
+   "frag": "วมี",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ ในด่าน ได้รับ สัมผัสจากเชปเปอร์"
+   ],
+   "frag": "กเช",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ มีผิวหนามกายภาพ ที่สะท้อนความเสียหาย กายภาพ (400-800)"
+   ],
+   "frag": "มกา",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ มีผิวหนามกายภาพ ที่สะท้อนความเสียหาย กายภาพ 1500",
+    "มอนสเตอร์แรร์ มีผิวหนามธาตุ ที่สะท้อนความเสียหาย ธาตุ 2500"
+   ],
+   "frag": "มกา",
+   "shares": [
+    "MapMonsterPhysicalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์ มีผิวหนามธาตุ ที่สะท้อนความเสียหาย ธาตุ (900-1500)"
+   ],
+   "frag": "มธา",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์แรร์มี แก่นไล่ระเบิด"
+   ],
+   "frag": "บิด$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "ลดผลของคำสาป ต่อมอนสเตอร์ อีก (25-60)%"
+   ],
+   "frag": "ดผล",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "สกิลของมอนสเตอร์ ชิ่ง เพิ่มเติม 2 ครั้ง"
+   ],
+   "frag": "่ง เพ",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "สกิลของมอนสเตอร์ ชิ่ง เพิ่มเติม 3 ครั้ง",
+    "โพรเจกไทล์ของมอนสเตอร์ ชิ่ง เมื่อชนกับพื้นผิว"
+   ],
+   "frag": "ชนก",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "ความเสียหายของมอนสเตอร์ เจาะต้านทาน ธาตุ 15%"
+   ],
+   "frag": " เจ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี กระจกเดลิเรียม 1 บาน"
+   ],
+   "frag": " กร",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี เครื่องเปิดทางแก่กอร์ 1 ชิ้น"
+   ],
+   "frag": "กอร",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี เครื่องเปิดทางแก่เค'แทช 1 ชิ้น"
+   ],
+   "frag": "'แท",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี เครื่องเปิดทางแก่เบย์แดท 1 ชิ้น"
+   ],
+   "frag": "บย์",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี ป่าวิเศษวิริเดียน"
+   ],
+   "frag": "ริเ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี ปีศาจรยางค์ที่ไม่เสถียร"
+   ],
+   "frag": "ค์ท",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นคำแช่ง ที่เคลื่อนที่และสาปแช่งแบบสุ่ม"
+   ],
+   "frag": "คำแ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นช็อค เป็นบางส่วนซึ่งจะทำให้ได้รับความเสียหาย เพิ่มขึ้น (20-50)%"
+   ],
+   "frag": "นช็",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นลุกไหม้ เป็นบางส่วน"
+   ],
+   "frag": "้นล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นศักดิ์สิทธิ์ เป็นบางส่วน"
+   ],
+   "frag": "้นศ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นเสื่อมทราม เป็นบางส่วน"
+   ],
+   "frag": "าม ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี พื้นหนาวเย็น เป็นบางส่วน"
+   ],
+   "frag": "นาว",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี มิราจ"
+   ],
+   "frag": "มิร",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี หุ่นอารักษ์ย่องตามฝังดิน 1 ตัว"
+   ],
+   "frag": "งตา",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี หุ่นอารักษ์สูงศักดิ์ฝังดิน 1 ตัว"
+   ],
+   "frag": "งศั",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "ด่านมี หุ่นอารักษ์อลหม่านฝังดิน 1 ตัว"
+   ],
+   "frag": "นฝั",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "ดีบัฟ ต่อมอนสเตอร์ หมดเวลา เร็วขึ้น 100%"
+   ],
+   "frag": "์ ห",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "ตัวคูณคริติคอลของมอนสเตอร์ +(70-75)%",
+    "มอนสเตอร์ มีโอกาสคริติคอล เพิ่มขึ้น (650-700)%"
+   ],
+   "frag": "คูณ",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "บอสยูนิค มีบัฟแท่นบูชาแบบสุ่ม 1 อย่าง"
+   ],
+   "frag": "ชาแ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "บัฟ ต่อตัวผู้เล่นหมดเวลา เร็วขึ้น (30-100)%"
+   ],
+   "frag": "^บัฟ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ได้รับชาร์จขวดยา ลดลง (30-50)%"
+   ],
+   "frag": "บชา",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกเล็งโดย อุกกาบาต 1 ลูก เมื่อเขาใช้ขวดยา"
+   ],
+   "frag": "ช้ข",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกสาปด้วย โซ่กาลเวลา (Temporal Chains)"
+   ],
+   "frag": " โซ",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกสาปด้วย บอบบาง (Vulnerability)"
+   ],
+   "frag": "uln",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกสาปด้วย บอบบาง (Vulnerability)",
+    "ผู้เล่น ถูกสาปด้วย โซ่กาลเวลา (Temporal Chains)",
+    "ผู้เล่น ถูกสาปด้วย แพ้ธาตุ (Elemental Weakness)"
+   ],
+   "frag": "uln",
+   "shares": [
+    "MapPlayerCurseVulnerability1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกสาปด้วย แพ้ธาตุ (Elemental Weakness)"
+   ],
+   "frag": " แพ",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ถูกสาปด้วย หมดเรี่ยวแรง (Enfeeble)"
+   ],
+   "frag": "eeb",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีความเร็วในการ เติม พลังชีวิตและโล่พลังงาน ลดลง อีก (20-60)%"
+   ],
+   "frag": "ตแล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีความเร็วในการฟื้นฟูคูลดาวน์ ลดลง อีก (20-40)%"
+   ],
+   "frag": "คูล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีค่าต้านทาน ทุกชนิด สูงสุด (-12-20)%"
+   ],
+   "frag": "ด สู",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีค่าป้องกัน ลดลง อีก (25-30)%"
+   ],
+   "frag": "ัน ล",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีจำนวนความเสียหาย เวท ที่ถูกยับยั้ง ที่ถูกยกเว้น -(10-20)%",
+    "มอนสเตอร์ มีอัตราความแม่นยำ เพิ่มขึ้น (30-50)%"
+   ],
+   "frag": "กยก",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีผลของ ออร่าที่ไม่ใช่คำสาป จากสกิล ลดลง (25-60)%"
+   ],
+   "frag": " ออ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีพื้นที่ส่งผล ลดลง อีก (15-30)%"
+   ],
+   "frag": "ผล ล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีอัตราความแม่นยำ ลดลง อีก (15-25)%"
+   ],
+   "frag": "ำ ล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น มีโอกาสบล็อค ลดลง (20-40)%",
+    "ผู้เล่น มีค่าเกราะ ลดลง อีก (20-30)%"
+   ],
+   "frag": "ค ล",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ไม่สามารถ ฟื้นฟู พลังชีวิต, มานา หรือ โล่พลังงาน ได้"
+   ],
+   "frag": " ฟื",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "ผู้เล่น ไม่สามารถสร้างสถานะ พ่ายแก่ธาตุ ได้"
+   ],
+   "frag": " พ่",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "ผูัเล่น มีปริมาณการเติมพลังชีวิต, มานา, โล่พลังงานสูงสุด ต่อวินาทีของการดูด ลดลง (50-60)%"
+   ],
+   "frag": ", โ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "เพิ่ม มอนสเตอร์เมจิก (20-30)%"
+   ],
+   "frag": "ม ม",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ขโมย Power, Frenzy, Endurance Charge เมื่อปะทะ"
+   ],
+   "frag": " ขโ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับ Endurance Charge 1 ลูก เมื่อปะทะ"
+   ],
+   "frag": "บ e",
+   "shares": [
+    "MapUberModEnduranceCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับ Frenzy Charge 1 ลูก เมื่อปะทะ"
+   ],
+   "frag": "บ f",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับ Frenzy Charge 1 ลูก เมื่อปะทะ",
+    "มอนสเตอร์ มีจำนวน Frenzy Charge สูงสุด +1"
+   ],
+   "frag": "น f",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับ Power Charge 1 ลูก เมื่อปะทะ"
+   ],
+   "frag": "บ p",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับ Power Charge 1 ลูก เมื่อปะทะ",
+    "มอนสเตอร์ มีจำนวน Power Charge สูงสุด +1"
+   ],
+   "frag": "น p",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ได้รับความเสียหายเพิ่มเติมจากคริติคอล ลดลง (25-45)%"
+   ],
+   "frag": "มจา",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีจำนวน Endurance Charge สูงสุด +1",
+    "มอนสเตอร์ ได้รับ Endurance Charge 1 ลูก เมื่อปะทะ"
+   ],
+   "frag": "น e",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีพื้นที่ส่งผล เพิ่มขึ้น (45-100)%"
+   ],
+   "frag": "์ มีพ",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสคริติคอล เพิ่มขึ้น (160-400)%",
+    "ตัวคูณคริติคอลของมอนสเตอร์ +(30-45)%"
+   ],
+   "frag": "สคร",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ มีโอกาสหลีกเลี่ยง สถานะเจ็บป่วยธาตุ (30-70)%"
+   ],
+   "frag": "จ็บ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ไม่ติดสถานะ สตัน",
+    "ความเร็วในการกระทำของ มอนสเตอร์ ไม่สามารถเปลี่ยนแปลงให้ต่ำกว่าค่าพื้นฐานได้",
+    "ความเร็วในการเคลื่อนที่ของ มิเนียน ไม่สามารถเปลี่ยนแปลงให้ต่ำกว่าค่าพื้นฐานได้"
+   ],
+   "frag": " สต",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ ไม่ถูกดูด พลังชีวิต, มานา หรือ โล่พลังงาน"
+   ],
+   "frag": "กดู",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ ขัดขวาง เมื่อปะทะด้วยเวท"
+   ],
+   "frag": "ขวา",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ ขาหัก เมื่อปะทะด้วยการโจมตี"
+   ],
+   "frag": " ขา",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ ตาบอด เมื่อปะทะ"
+   ],
+   "frag": "ตาบ",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ พิษ เมื่อปะทะ"
+   ],
+   "frag": "ษ เม",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ สร้างสถานะ พิษ เมื่อปะทะ",
+    "มอนสเตอร์ มีระยะเวลาของสถานะ พิษ เพิ่มขึ้น 100%",
+    "ความเสียหาย ปะทะ ทุกชนิด ของมอนสเตอร์ สร้างสถานะ พิษ ต่อคุณ ได้"
+   ],
+   "frag": "ณ ไ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์แรร์ ในด่าน ตายแล้วคืนชีพชั่วคราว"
+   ],
+   "frag": "ชั่",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์แรร์ มีโอกาส แตกร้าว 25% เมื่อตาย"
+   ],
+   "frag": " แต",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "เมเวน ทำการแทรกแซงผู้เล่น"
+   ],
+   "frag": "กแซ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "เมเวน ปลดปล่อยบอสทุกตัวพร้อมกัน"
+   ],
+   "frag": "ยบอ",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "ออร่าจากสกิลของผู้เล่น ที่ส่งผลต่อเพื่อน จะส่งผลต่อศัตรูด้วย"
+   ],
+   "frag": "จะส",
+   "tags": [
+    "uber_tier_map"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "แอตลาสดรอป",
+   "frag": "อป:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "จำนวนของไอเทม",
+   "frag": "นของไอเทม:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "ระดับความหายากของไอเทม",
+   "frag": "กของไอเทม:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "ขนาดกองมอนสเตอร์",
+   "frag": "ร์:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "เพิ่มแผนที่ อีก",
+   "frag": "่.อีก:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "เพิ่มเงินตรา อีก",
+   "frag": "า.อีก:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "เพิ่มสายใย อีก",
+   "frag": "ย.อีก:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "เพิ่มไพ่พยากรณ์",
+   "frag": "ณ์:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "ค่าคุณภาพ",
+   "frag": "าพ:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "^มีม",
+  "unidentified": "งไม",
+  "normal": " ปก",
+  "magic": " เมจ",
+  "rare": " แรร",
+  "unique": " ยู"
+ },
+ "className": "แผนที่",
+ "tier": [
+  "บ.",
+  "\\)"
+ ]
+}

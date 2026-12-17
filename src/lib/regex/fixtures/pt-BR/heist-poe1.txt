@@ -1,0 +1,287 @@
+Classe do Item: Contratos
+Raridade: Raro
+Escritura da Ira
+Contrato: Repositório
+--------
+Cliente: Tsvet Matvei
+Alvo do Golpe: Cachimbo do Almirante Proclar (Valor Moderado)
+Nível da Área: 65
+Requer Agilidade (Nível 2)
+Raridade de Itens: +66% (augmented)
+Redução do Nível de Alerta: +22% (augmented)
+Tempo Antes do Confinamento: +22% (augmented)
+Máximo de Reforços Vivos: +22% (augmented)
+--------
+Nível do Item: 65
+--------
+Monstros Mágicos aumentados em 27%
+Monstros são Resistentes a Maldições
+Guardas causam dano aumentado em 18%
+Monstros patrulheiros causam dano aumentado em 17%
+--------
+"Almirante Proclar causou estragos em minhas rotas de contrabando por duas décadas inteiras. Agora que ele está morto é uma questão de honra como fora-da-lei, de verificar se meu produto estava em seu cachimbo."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Juramento da Runa
+Contrato: Entranhas
+--------
+Cliente: Remus Hestor
+Alvo do Golpe: Ídolo Dourado de Matatl (Valor Alto)
+Nível da Área: 54
+Requer Agilidade (Nível 1)
+Raridade de Itens: +84% (augmented)
+Redução do Nível de Alerta: +27% (augmented)
+Tempo Antes do Confinamento: +27% (augmented)
+Máximo de Reforços Vivos: +27% (augmented)
+--------
+Nível do Item: 54
+--------
+Número de Monstros Raros aumentado em 24%
+Dano de monstro aumentado em 12%
+Monstros Envenenam ao Acertar
+Velocidade do serviço reduzida em 16%
+Monstros Mutilam com Ataques
+--------
+"O dever pressupõe a admiração das obras duradouras daqueles ancestrais.
+Os Vaal foram, incontestavelmente, os melhores arquitetos até nós,
+e Matatl esteve entre os mais qualificados."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Testamento Bestial
+Contrato: Túneis
+--------
+Cliente: Marcine Clavus
+Alvo do Golpe: Montagem Enigmática A4 (Valor Moderado)
+Nível da Área: 68
+Requer Agilidade (Nível 1)
+Raridade de Itens: +90% (augmented)
+Redução do Nível de Alerta: +29% (augmented)
+Tempo Antes do Confinamento: +29% (augmented)
+Máximo de Reforços Vivos: +29% (augmented)
+--------
+Nível do Item: 68
+--------
+Monstros disparam 2 projéteis adicionais
+Custo total do Assalto aumentado em 22%
+Reforços têm Velocidade de Ataque aumentada em 23%
+Reforços têm a velocidade de conjuração aumentada em 22%
+Reforços têm a velocidade de movimento aumentada em 16%
+Jogadores têm 20% menos Velocidade de Recuperação de Vida e Escudo de Energia
+Jogadores têm -15% de área de efeito
+--------
+"Atualmente eu possuo quatrocentas e quarenta e quatro peças deste dispositivo antigo e enigmático. Ainda Parecem estar faltando algumas partes cruciais."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Tratado da Vitória
+Contrato: Abrigo
+--------
+Cliente: O Faz-Tudo da Meia Noite
+Alvo do Golpe: Mão de Arimor (Valor Moderado)
+Nível da Área: 48
+Requer Arrombamento (Nível 1)
+Raridade de Itens: +62% (augmented)
+Redução do Nível de Alerta: +20% (augmented)
+Tempo Antes do Confinamento: +20% (augmented)
+Máximo de Reforços Vivos: +20% (augmented)
+--------
+Nível do Item: 48
+--------
+Monstros Mágicos aumentados em 25%
+Dano de monstro aumentado em 12%
+Monstros têm a precisão aumentada em 20%
+Monstros não podem ser provocados
+Velocidade de Ação dos Monstros não pode ser modificada para abaixo do Valor base
+Velocidade de Movimento dos Monstros não pode ser modificada para abaixo do Valor base
+Jogadores têm -5% da quantidade do Dano Mágico Suprimido Ignorado
+--------
+"Balabus Arimor, um pregador pouco conhecido durante os dias do Imperador Chitus,
+acreditava que a vida eterna poderia ser alcançada através de rituais de sacrifício.
+Veremos se ele era um profeta ou um charlatão."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Elo do Espírito
+Contrato: Mansão
+--------
+Cliente: Marcine Clavus
+Alvo do Golpe: Coração Enrolado (Valor Moderado)
+Nível da Área: 74
+Requer Arrombamento (Nível 2)
+Raridade de Itens: +74% (augmented)
+Redução do Nível de Alerta: +24% (augmented)
+Tempo Antes do Confinamento: +24% (augmented)
+Máximo de Reforços Vivos: +24% (augmented)
+--------
+Nível do Item: 74
+--------
+Guardas causam dano aumentado em 24%
+-3% de resistências máximas do jogador por 25% de nível de alerta
+Reforços têm Velocidade de Ataque aumentada em 31%
+Reforços têm a velocidade de conjuração aumentada em 34%
+Reforços têm a velocidade de movimento aumentada em 23%
+Salas de recompensa têm a quantidade de monstros aumentada em 16%
+--------
+"Existem poucos dispositivos nesse mundo que podem atuar como um coração para uma máquina. Este aqui é o que restou do antigo trabalho dos engenheiros Vaal."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Escritura do Golem
+Contrato: Túneis
+--------
+Cliente: O Faz-Tudo da Meia-Noite
+Alvo do Golpe: Sangue de Innocence (Precioso)
+Nível da Área: 78
+Requer Demolição (Nível 2)
+Raridade de Itens: +94% (augmented)
+Redução do Nível de Alerta: +31% (augmented)
+Tempo Antes do Confinamento: +31% (augmented)
+Máximo de Reforços Vivos: +31% (augmented)
+--------
+Nível do Item: 78
+--------
+Monstros têm a Chance de Crítico aumentada em 364%
++42% ao Multiplicador de Crítico do Monstro
+Velocidade de movimento de monstro aumentada em 25%
+Velocidade de Ataque dos Monstros aumentada em 36%
+Velocidade de conjuração de monstro aumentada em 44%
+Monstros causam 104% de Dano Físico como Dano de Gelo extra
+Jogadores têm -8% de [Armour|armadura] por 25% do nível de alerta
+Reforços têm Velocidade de Ataque aumentada em 21%
+Reforços têm a velocidade de conjuração aumentada em 23%
+Reforços têm a velocidade de movimento aumentada em 17%
+--------
+"Nos primeiros tempos de sua religião, Innocence orientou que os seguidores bebessem de seu sangue para poderem desfrutar da vida eterna. Se existe esse poder em seu sangue, espero que também sirva para ressucitar."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Plantas
+Raridade: Mágico
+Planta: Mansão Seguro da Hesitação
+--------
+Nível da Área: 83
+Alas Reveladas: 1/4
+Rotas de Escape Reveladas: 1/8
+Salas de Recompensas Reveladas: 3/28
+Requer Percepção (Nível 2)
+Requer Agilidade (Nível 5)
+Requer Enganação (Nível 5)
+Raridade de Itens: +36% (augmented)
+Redução do Nível de Alerta: +12% (augmented)
+Tempo Antes do Confinamento: +12% (augmented)
+Máximo de Reforços Vivos: +12% (augmented)
+--------
+Nível do Item: 83
+--------
+Monstros patrulheiros causam dano aumentado em 27%
+Jogadores têm 16% menos Recuperação do Escudo de Energia por cada 25% de Nível de Alerta
+--------
+Use Informações para descobrir Alas e Salas adicionais falando com certos NPCs no Porto dos Renegados. Dê esta Planta para Adiyah para embarcar no Grande Golpe.
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Juramento do Cadáver
+Contrato: Covil do Contrabandista
+--------
+Cliente: Aline Koltz
+Alvo do Golpe: Pedra Celestial (Valor Moderado)
+Nível da Área: 54
+Requer Desarme de Armadilhas (Nível 1)
+Raridade de Itens: +72% (augmented)
+Redução do Nível de Alerta: +23% (augmented)
+Tempo Antes do Confinamento: +23% (augmented)
+Máximo de Reforços Vivos: +23% (augmented)
+--------
+Nível do Item: 54
+--------
+Monstros disparam 2 projéteis adicionais
+Monstros Envenenam ao Acertar
+Monstros têm 32% de chance de ganhar uma carga de frenesi ao atingir
+Salas de recompensa têm a quantidade de monstros aumentada em 26%
+--------
+"Esta rocha caiu do céu há alguns séculos atrás, conforme fora reportado. Parece impossível, mas os homens que a guardam obviamente acreditam no conto, então eu também creio.
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Ordens da Corrupção
+Contrato: Entranhas
+--------
+Cliente: Marcine Clavus
+Alvo do Golpe: Montagem Enigmática A4 (Valor Moderado)
+Nível da Área: 51
+Requer Demolição (Nível 1)
+Raridade de Itens: +68% (augmented)
+Redução do Nível de Alerta: +22% (augmented)
+Tempo Antes do Confinamento: +22% (augmented)
+Máximo de Reforços Vivos: +22% (augmented)
+--------
+Nível do Item: 51
+--------
+Custo total do Assalto aumentado em 17%
+Reforços têm Velocidade de Ataque aumentada em 15%
+Reforços têm a velocidade de conjuração aumentada em 15%
+Reforços têm a velocidade de movimento aumentada em 10%
+Jogadores têm 20% menos Velocidade de Recuperação de Vida e Escudo de Energia
+Jogadores têm o efeito das auras não maldições das habilidades reduzido em 15%
+--------
+"Atualmente eu possuo quatrocentas e quarenta e quatro peças deste dispositivo antigo e enigmático. Ainda Parecem estar faltando algumas partes cruciais."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Contratos
+Raridade: Raro
+Manifesto da Águia
+Contrato: Covil do Contrabandista
+--------
+Cliente: Kondor Larcius
+Alvo do Golpe: A Deusa da Água (Valor Alto)
+Nível da Área: 73
+Requer Desarme de Armadilhas (Nível 2)
+Raridade de Itens: +72% (augmented)
+Redução do Nível de Alerta: +23% (augmented)
+Tempo Antes do Confinamento: +23% (augmented)
+Máximo de Reforços Vivos: +23% (augmented)
+--------
+Nível do Item: 73
+--------
+Dano de monstro aumentado em 20%
+Velocidade de movimento de monstro aumentada em 24%
+Velocidade de Ataque dos Monstros aumentada em 33%
+Velocidade de conjuração de monstro aumentada em 35%
+ㅤ+20% de resistência a dano de caos para monstros
+ㅤ+30% de resistências elementais para monstros
+Buff em jogadores expiram 50% mais rápido
+--------
+"O relevo representa algum dipo de deusa Maraketh esquecida. Não faço ideia de qual é o contexto. O que importa é que você roube antes de Bazira."
+--------
+Dê este contrato para Adiyah no Porto dos Renegados para embarcar no Golpe.
+--------
+Nota: ~b/o 1 alch

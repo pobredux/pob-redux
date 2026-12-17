@@ -1,0 +1,1253 @@
+{
+ "version": "",
+ "className": "Tafel",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "Riss-Tafel",
+   "frag": "s-t"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "Expedition-Tafel",
+   "frag": "on-t"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "Delirium-Tafel",
+   "frag": "m-taf"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "Ritual-Tafel",
+   "frag": "al-t"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "Bestrahlte Tafel",
+   "frag": "ahlte"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "Aufseher-Tafel",
+   "frag": "r-ta"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "Abgrund-Tafel",
+   "frag": "d-ta"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "Tempel-Tafel",
+   "frag": "pel-"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-7)% erhöhte Gruppengröße in der Karte"
+   ],
+   "frag": "ße i",
+   "min": [
+    "^",
+    "%.*ße i"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(8-12)% erhöhte Seltenheit gefundener Gegenstände in der Karte"
+   ],
+   "frag": "it g",
+   "min": [
+    "^",
+    "%.*t g"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(12-18)% erhöhter Erfahrungsgewinn in der Karte"
+   ],
+   "frag": "gsg",
+   "min": [
+    "^",
+    "%.*rf"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(25-35)% erhöhtes gefundenes Gold in der Karte"
+   ],
+   "frag": "d i",
+   "min": [
+    "^",
+    "%.*go"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "Karte enthält (2-3) zusätzliche seltene Truhen"
+   ],
+   "frag": "ne tru",
+   "min": [
+    " ",
+    " .*uh"
+   ]
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "Karte enthält 1 zusätzlichen Azmeri-Geist"
+   ],
+   "frag": "\\d .*n az"
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "Karte enthält eine zusätzliche Essenz"
+   ],
+   "frag": "ne zus"
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "Karte enthält einen zusätzlichen Beschwörungskreis"
+   ],
+   "frag": "hen be"
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Karte hat (15-20)% erhöhte Monsterseltenheit"
+   ],
+   "frag": "tenheit$",
+   "min": [
+    " ",
+    "%.*nh"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Karte hat (25-35)% erhöhte Anzahl seltener Monster"
+   ],
+   "frag": "ner mo",
+   "min": [
+    " ",
+    "%.*l s"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Karte hat (30-40)% erhöhte magische Monster"
+   ],
+   "frag": "hat.*mag",
+   "min": [
+    "t ",
+    "%.*ag"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "Karte ist von 1 zusätzlichen Abtrünnigen Verbannten besiedelt"
+   ],
+   "frag": "edel"
+  },
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "Monster haben (10-15)% erhöhte Schlagkraft"
+   ],
+   "frag": "gkraft$",
+   "min": [
+    " ",
+    "%.*ft$"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "Abgrund-Gruben in der Karte haben mit doppelter Wahrscheinlichkeit Belohnungen"
+   ],
+   "frag": "-gr",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "Abgrund-Monster haben (8-12)% erhöhte Schlagkraft für jede geschlossene Grube, bis zu 100%"
+   ],
+   "frag": "be,",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Abgründe in der Karte beschwören (20-30)% erhöhte Monster"
+   ],
+   "frag": "te monster$",
+   "min": [
+    "n ",
+    "%.*te mo"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "Abgründe in der Karte haben (10-20)% erhöhte Chance, in Abgründige Tiefen zu führen"
+   ],
+   "frag": ", i",
+   "min": [
+    " ",
+    "%.* i"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "Aufbewahrte Gaben in Ritual-Altären in der Karte erscheinen (25-40)% früher wieder"
+   ],
+   "frag": "% f",
+   "min": [
+    " ",
+    "% f"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Bei Ritual-Altären geopferte Monster in der Karte gewähren (18-30)% erhöhten Tribut"
+   ],
+   "frag": "^bei ",
+   "min": [
+    "ren ",
+    "%.*en"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% Chance auf eine extra Gruppe von Monstern um Vaal-Leuchtfeuer in der Karte"
+   ],
+   "frag": "f ei",
+   "min": [
+    "^",
+    "%.*xt"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)% Chance, der Karte ein einzigartiges Monster von Vaal-Leuchtfeuern hinzuzufügen"
+   ],
+   "frag": "rn h",
+   "min": [
+    "^",
+    "%.*ig"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% Chance, einen zusätzlichen Kristall von Vaal-Leuchtfeuern in der Karte zu erhalten"
+   ],
+   "frag": "u er",
+   "min": [
+    "^",
+    "%.*u "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Das Aufbewahren von Gaben in Ritual-Altären in der Karte kostet (20-30)% verringerten Tribut"
+   ],
+   "frag": " aufb",
+   "min": [
+    "n ritual-altären in der karte kostet ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "Das Töten von seltenen Monstern in der Karte pausiert den Timer des Deliriumspiegels für (3-5) Sekunden"
+   ],
+   "frag": "msp",
+   "min": [
+    " ",
+    " s"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Das Würfeln von Gaben bei Ritual-Altären in der Karte kostet (20-30)% verringerten Tribut"
+   ],
+   "frag": "ln v",
+   "min": [
+    "i ritual-altären in der karte kostet ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Begegnungen in der Karte beschwören mit (15-30)% größerer Wahrscheinlichkeit einzigartige Bosse"
+   ],
+   "frag": "% g",
+   "min": [
+    " ",
+    "% g"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Monster in der Karte haben (15-30)% erhöhte Gruppengröße"
+   ],
+   "frag": "m-m",
+   "min": [
+    "r in der karte haben ",
+    "% e"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Nebel in der Karte beschwört (15-30)% erhöhte zerbrechende Spiegel"
+   ],
+   "frag": "te ze",
+   "min": [
+    " ",
+    "%.*br"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Nebel in der Karte hält (6-12) zusätzliche Sekunden an, bevor er sich auflöst"
+   ],
+   "frag": "flö",
+   "min": [
+    " ",
+    " .*ev"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Nebel in der Karte löst sich (20-30)% langsamer auf"
+   ],
+   "frag": "% l",
+   "min": [
+    " ",
+    "% l"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Nebel in der Karte wendet auf Spieler (15-30)% erhöhte Deliriösität an"
+   ],
+   "frag": "öhte d",
+   "min": [
+    "r ",
+    "% e"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "Delirium-Nebel in Karte beschwört (12-26)% erhöhte Spiegel-Splitter"
+   ],
+   "frag": "l-s",
+   "min": [
+    " ",
+    "%.*l-"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "Die ersten (1-2) freigelegten Runenmonster in der Karte werden seltene Monster sein"
+   ],
+   "alt": [
+    "Das erste freigelegte Runenmonster in der Karte wird ein seltenes Monster sein"
+   ],
+   "frag": "egt",
+   "min": [
+    " ",
+    " f"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "Einzigartige Monster haben 1 zusätzlichen Modifikator"
+   ],
+   "frag": "^einz"
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% erhöhte Chance auf entweihte Währung aus Abgründen in der Karte"
+   ],
+   "frag": "g a",
+   "min": [
+    "^",
+    "%.*nt"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% erhöhte Chance, dass Abgrund-Monster in der Karte Abgrund-Modifikatoren haben"
+   ],
+   "frag": "n ha",
+   "min": [
+    "^",
+    "%.*d-"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "(25-50)% erhöhte Chance, dass Vaal-Leuchtfeuer in der Karte zusätzliche Monster beschwören"
+   ],
+   "frag": "ören$",
+   "min": [
+    "^",
+    "%.*wö"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% erhöhte Chance, dass Vaal-Leuchtfeuer-Truhen in der Karte selten sind"
+   ],
+   "frag": "-tru",
+   "min": [
+    "^",
+    "%.*r-"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "(10-30)% erhöhte Gruppengröße von Monstern um Vaal-Leuchtfeuer in der Karte"
+   ],
+   "frag": "ße v",
+   "min": [
+    "^",
+    "%.*ße v"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% erhöhte Menge fallen gelassener Expedition-Logbücher von Runenmonstern in der Karte"
+   ],
+   "frag": "-lo",
+   "min": [
+    "^",
+    "%.*lo"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "(13-20)% erhöhte Menge fallen gelassener Gegenstände von Kartenbossen"
+   ],
+   "frag": "e f.*tä",
+   "min": [
+    "^",
+    "% erhöhte menge fallen gelassener g"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "(18-30)% erhöhte Menge fallen gelassener Wegsteine von Kartenbossen"
+   ],
+   "frag": "ine v",
+   "min": [
+    "^",
+    "%.*ne v"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% erhöhte Menge gefundenen Schwarmbluts in der Karte"
+   ],
+   "frag": "mblu",
+   "min": [
+    "^",
+    "%.*wa"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% erhöhte Menge gefundener Fruchtkeime in der Karte"
+   ],
+   "frag": " fru",
+   "min": [
+    "^",
+    "%.*fr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "(30-40)% erhöhte Menge gefundener Wegsteine in der Karte"
+   ],
+   "frag": "ine i",
+   "min": [
+    "^",
+    "%.*ne i"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% erhöhte Monsterseltenheit bei Expeditionen in der Karte"
+   ],
+   "frag": "ei e",
+   "min": [
+    "^",
+    "%.*rs"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "(5-20)% erhöhte Schlagkraft von seltenen Riss-Monstern in Karten"
+   ],
+   "frag": "ft v",
+   "min": [
+    "^",
+    "%.*ag"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "(35-60)% erhöhte Seltenheit fallen gelassener Gegenstände von Kartenbossen"
+   ],
+   "frag": "it f",
+   "min": [
+    "^",
+    "%.*t f"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-30)% erhöhte Stapelgröße gefundener Simulacrum-Splitter in der Karte"
+   ],
+   "frag": "m-s",
+   "min": [
+    "^",
+    "%.*ap"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte enthalten (1-2) Vaal-Relikte"
+   ],
+   "alt": [
+    "Expeditionen in der Karte enthalten 1 Vaal-Relikt"
+   ],
+   "frag": "l-r",
+   "min": [
+    " ",
+    " va"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte enthalten (1-2) vergrabene Tresore"
+   ],
+   "alt": [
+    "Expeditionen in der Karte enthalten 1 vergrabenen Tresor"
+   ],
+   "frag": "rgrab",
+   "min": [
+    " ",
+    " ve"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte enthalten (1-2) zusätzliche Verisium-Wächter"
+   ],
+   "alt": [
+    "Expeditionen in der Karte enthalten 1 zusätzlichen Verisium-Wächter"
+   ],
+   "frag": "m-w",
+   "min": [
+    " ",
+    " .*iu"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte enthalten 1 zusätzlichen Boss, der in Eis eingeschlossen ist"
+   ],
+   "frag": "s, ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte haben +(30-40)% übertreffende Chance, ein zusätzliches Verisium-Relikt zu enthalten"
+   ],
+   "frag": "kt z",
+   "min": [
+    "\\+",
+    "%.*es"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "Expeditionen in der Karte haben +(30-40)% übertreffende Chance, Runenmonster zu duplizieren"
+   ],
+   "frag": ", r",
+   "min": [
+    "\\+",
+    "%.*nm"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "1 extra Gruppe von Monstern um Vaal-Leuchtfeuer in der Karte"
+   ],
+   "frag": "\\d ext",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "Fruchtkeime in Karte haben (10-30)% Chance, eine Stufe höher fallen gelassen zu werden"
+   ],
+   "frag": " hö",
+   "min": [
+    " ",
+    "%.*tu"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "Gaben von Ritual-Altäre in der Karte können (1-3) zusätzliche Male gewürfelt werden"
+   ],
+   "alt": [
+    "Gaben von Ritual-Altäre in der Karte können ein zusätzliches Mal gewürfelt werden"
+   ],
+   "frag": "e kö",
+   "min": [
+    "nen ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "Instabile Risse in der Karte haben (20-50)% erhöhte Chance, Vruun, Marschall von Xesht zu enthalten"
+   ],
+   "frag": " vr",
+   "min": [
+    " ",
+    "%.*vr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "Instabile Risse in Karten erzeugen (1-2) zusätzliche seltene Monster, wenn sie stabilisiert werden"
+   ],
+   "alt": [
+    "Instabile Risse in Karten erzeugen ein zusätzliches seltenes Monster, wenn sie stabilisiert werden"
+   ],
+   "frag": "er,",
+   "min": [
+    "gen ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalSpirit",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält (1-2) zusätzliche Azmeri-Geister"
+   ],
+   "alt": [
+    "Karte enthält einen zusätzlichen Azmeri-Geist"
+   ],
+   "frag": "(e az|ein.*azm)",
+   "min": [
+    " ",
+    " .*e az"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalEssence",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält (1-2) zusätzliche Essenzen"
+   ],
+   "alt": [
+    "Karte enthält eine zusätzliche Essenz"
+   ],
+   "frag": "ätzliche e",
+   "min": [
+    " ",
+    " .*nz"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalShrine",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält (1-2) zusätzliche Schreine"
+   ],
+   "alt": [
+    "Karte enthält einen zusätzlichen Schrein"
+   ],
+   "frag": "sä.*hr",
+   "min": [
+    " ",
+    " .*hr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalStrongbox",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält (1-2) zusätzliche Tresore"
+   ],
+   "alt": [
+    "Karte enthält einen zusätzlichen Tresor"
+   ],
+   "frag": "äl.*so",
+   "min": [
+    " ",
+    " z.*so"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält (15-25)% erhöhte Anzahl von Markierungen für Runenmonster"
+   ],
+   "frag": "arki",
+   "min": [
+    "lt ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält einen zusätzlichen Abgrund"
+   ],
+   "frag": "hen abg",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält einen zusätzlichen Schrein"
+   ],
+   "frag": "hen s"
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "Karte enthält einen zusätzlichen Tresor"
+   ],
+   "frag": "chen t"
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (20-40)% Chance, vier zusätzliche Abgründe zu enthalten"
+   ],
+   "frag": ", vi",
+   "min": [
+    " ",
+    "%.*vi"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, Abtrünnige Verbannte zu enthalten"
+   ],
+   "frag": ", ab",
+   "min": [
+    " ",
+    "%.*bt"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, Azmeri-Geister zu enthalten"
+   ],
+   "frag": ", az",
+   "min": [
+    " ",
+    "%.*az"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, einen Beschwörungskreis zu enthalten"
+   ],
+   "frag": "nen b",
+   "min": [
+    " ",
+    "%.*hw"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, Essenzen zu enthalten"
+   ],
+   "frag": ", es",
+   "min": [
+    " ",
+    "%.* es"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, Schreine zu enthalten"
+   ],
+   "frag": ", sc",
+   "min": [
+    " ",
+    "%.*chr"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "Karte hat (70-100)% erhöhte Chance, Tresore zu enthalten"
+   ],
+   "frag": ", t",
+   "min": [
+    " ",
+    "%.*so"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "Karte verfügt über 1 zufälligen zusätzlichen Modifikator"
+   ],
+   "frag": "ufä"
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "Kartenbosse gewähren (40-80)% erhöhte Erfahrung"
+   ],
+   "frag": "e erf",
+   "min": [
+    " ",
+    "%.*rf"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "Monster von Verisium-Relikten lassen (15-25)% erhöhtes Verisium fallen"
+   ],
+   "frag": "ium ",
+   "min": [
+    "sen ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "Neu gewürfelte Gaben in Ritual-Altären in der Karte haben (3-6)% Chance, kein Tribut zu kosten"
+   ],
+   "frag": ", k",
+   "min": [
+    " ",
+    "%.* k"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "Risse in der Karte haben (5-15)% erhöhte Gruppengröße"
+   ],
+   "frag": "is.*hte g",
+   "min": [
+    "e in der karte haben ",
+    "% e.* g"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "Ritualgaben in der Karte haben (35-70)% erhöhte Chance, Omen zu sein"
+   ],
+   "frag": ", o",
+   "min": [
+    " ",
+    "%.* o"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% vergrößerter Wirkungsbereich von Expedition-Sprengstoffen in der Karte"
+   ],
+   "frag": "h v",
+   "min": [
+    "^",
+    "% v"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "Verisium-Relikte in der Karte haben +(25-35)% Chance, einen zusätzlichen Runen-Modifikator hinzuzufügen"
+   ],
+   "frag": "n-mo",
+   "min": [
+    "\\+",
+    "% c"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Wiederbelebte Monster von Ritual-Altären in der Karte haben (25-40)% erhöhte Chance, selten zu sein"
+   ],
+   "frag": ", se",
+   "min": [
+    " ",
+    "%.*, se"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "Wiederbelebte Monster von Ritual-Altären in der Karte haben (35-70)% erhöhte Chance, magisch zu sein"
+   ],
+   "frag": "h z",
+   "min": [
+    " ",
+    "%.*h "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "(2-3) zusätzliche seltene Monster werden von Abgründen in der Karte beschworen"
+   ],
+   "frag": "hwo",
+   "min": [
+    "^",
+    " z"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": ": no",
+  "magic": "t: m",
+  "rare": "t: s"
+ },
+ "uses": [
+  "^",
+  " n"
+ ]
+}

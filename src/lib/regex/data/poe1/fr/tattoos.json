@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "Ngamahu",
+   "Kitava": "Kitava",
+   "Tukohama": "Tukohama",
+   "Rongokurai": "Rongokurai",
+   "Tasalio": "Tasalio",
+   "Arohongui": "Arohongui",
+   "Ramako": "Ramako",
+   "Hinekora": "Hinekora",
+   "Tawhoa": "Tawhoa",
+   "Valako": "Valako"
+  },
+  "target": {
+   "small-strength": "Mineur de Force",
+   "small-intelligence": "Mineur d'Intelligence",
+   "small-dexterity": "Mineur de Dextérité",
+   "small-attribute": "Mineur d'Attribut",
+   "notable": "Éminent",
+   "keystone": "Charnière",
+   "ascendancy-notable": "Talent d'Ascendance"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "Tatouage ancestral des Lignées",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "2% d'Augmentation du Taux de Récupération de Vie, Mana et Bouclier d'énergie par Tribu dont vous avez un Tatouage Attribué",
+   "frag": "ral des"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "Tatouage de l'Archer de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "5% d'Augmentation du Score de Précision, Vous et les Alliés à proximité avez 5% d'Augmentation du Score de Précision, L'Étendard octroie à vous et à vos Alliés 5% d'Augmentation de Score de Précision, Les Ennemis Maudits ont 5% d'Augmentation de leur Score de Précision, Les Aptitudes modifiées ont 5% d'Augmentation du Score de Précision, Cette Attaque et les Créatures ont 5% d'Augmentation du Score de Précision, Les Créatures ont 5% d'Augmentation du Score de Précision, 5% d'Augmentation du Score de Précision Global",
+   "frag": "rcher de"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "Tatouage de l'Éclaireur d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Les Monstres ont 10% de chances de ne pas subir la Frigorification, Vous ne subissez pas la Frigorification, 10% de chances de ne pas subir la Frigorification, Vous et vos Alliés à proximité avez 10% de chances de ne pas subir le Gel, Les Monstres ont 10% de chances de ne pas subir le Gel, Évite le Gel, 10% de chances de ne pas subir le Gel",
+   "frag": "reur d'a"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "Tatouage de l'Éclaireur de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "6% d'Augmentation du Score d'Évasion",
+   "frag": "l'é.*rama"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "Tatouage de l'Éclaireur de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "4% d'Augmentation de l'Effet des Marques, 4% d'Augmentation de l'effet des Marques infligées par les Aptitudes modifiées, 4% d'Augmentation de l'effet de vos Marques",
+   "frag": "l'é.*lio"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "Tatouage de l'Éclaireur de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "10% de chances de ne pas subir l'Empoisonnement",
+   "frag": "eur.*taw"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "Tatouage de l'Éclaireur de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "10% de Réduction de l'Effet de l'Électrocution sur vous",
+   "frag": "ur de va"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "Tatouage de l'Herboriste de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "4% d'Augmentation de la Durée de l'Effet des Flacons",
+   "frag": "'her"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "Tatouage de la Brute de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "10% d'Augmentation du Seuil d'Étourdissement",
+   "frag": "rute d"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "Tatouage de la Tortue de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "Les Ennemis Maudits ont 5% de Réduction des Dégâts supplémentaires découlant de Coups critiques, Vous avez 5% de Réduction des Dégâts supplémentaires découlant de Coups critiques subis",
+   "frag": "rtue d"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "Tatouage de Loyauté d'Akoya",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Déclenche Invocation d'Esprit d'Akoya (Niveau 1) lorsque vous atteignez votre Rage maximale pendant qu'un Ennemi Unique est en votre Présence",
+   "frag": "é d'ak"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "Tatouage de Loyauté d'Ikiaho",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Déclenche Invocation d'Esprit d'Ikiaho (Niveau 1) lorsque vous utilisez une Aptitude de Trajet pendant qu'un Ennemi Unique est en votre Présence",
+   "frag": "té d'i"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "Tatouage de Loyauté d'Utula",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "Déclenche Invocation d'Esprit d'Utula (Niveau 1) lorsqu'un Ennemi Unique vous inflige un Coup brutal",
+   "frag": "é d'ut"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "Tatouage de Loyauté de Ahuana",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Déclenche Invocation d'Esprit d'Ahuana (Niveau 1) lorsque, vous Réprimez les Dégâts des Sorts d'un Ennemi Unique",
+   "frag": " ahu"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "Tatouage de Loyauté de Kahuturoa",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "Déclenche Invocation d'Esprit de Kahuturoa (Niveau 1) lorsqu'un Ennemi Unique vous inflige un Coup critique",
+   "frag": "é de kah"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "Tatouage de Loyauté de Kaom",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Déclenche Invocation d'Esprit de Kaom (Niveau 1) lorsqu'un Totem meurt pendant qu'un Ennemi Unique est en votre Présence",
+   "frag": "age.*aom"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "Tatouage de Loyauté de Kiloava",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Déclenche Invocation d'Esprit de Kiloava (Niveau 1) lorsque vous bloquez les Dégâts d'un Ennemi Unique",
+   "frag": "é de ki"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "Tatouage de Loyauté de Maata",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "Déclenche Invocation d'Esprit de Maata (Niveau 1) lorsque votre Vie devient Basse pendant qu'un Ennemi Unique est en votre Présence",
+   "frag": "é de maa"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "Tatouage de Loyauté de Rakiata",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "Déclenche Invocation d'Esprit de Rakiata (Niveau 1) lorsque vous infligez un Coup critique à un Ennemi Unique Marqué",
+   "frag": "té de ra"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "Tatouage de Loyauté de Tawhanuku",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Déclenche Invocation d'Esprit de Tawhanuku (Niveau 1) lorsque la Recharge de votre Bouclier d'énergie démarre pendant qu'un Ennemi Unique est en votre Présence",
+   "frag": "té de ta"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "Tatouage du Bagarreur de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "10% de chances de Repousser les Ennemis au Toucher, Les Aptitudes modifiées ont 10% de chances de Repousser les Ennemis au Toucher, Cette Attaque et les Créatures ont 10% d'Augmentation des chances de Repousser les Ennemis au Toucher, Les Créatures ont 10% de chances supplémentaires de Repousser les Ennemis au Toucher, Ce Sort et les Créatures ont 10% de chances supplémentaires de Repousser les Ennemis au Toucher",
+   "frag": "arreur d"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "Tatouage du Belliciste d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5% de chances de Geler, Les Monstres ont 5% de chances de Geler au Toucher, Les Aptitudes modifiées ont 5% de chances de Geler, Cette Attaque et les Créatures ont 5% de chances de Geler les Ennemis, Les Créatures ont 5% de chances de Geler les Ennemis, Ce Sort et les Créatures ont 5% de chances de Geler les Ennemis, 5% de chances de Geler les Ennemis",
+   "frag": "te d'aro"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "Tatouage du Belliciste d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Les Aptitudes modifiées ont 5% d'Augmentation de la Vie maximale des Créatures, 5% d'Augmentation de la Vie maximale de la Créature, Les Créatures ont 5% d'Augmentation de la Vie maximale",
+   "frag": "te d'hi"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "Tatouage du Belliciste de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5% de chances d'Embraser, Les Monstres ont 5% de chances d'Embraser au Toucher, Les Aptitudes modifiées ont 5% de chances d'Embraser, Cette Attaque et les Créatures ont 5% de chance d'Embraser les Ennemis, Les Créatures ont 5% de chances d'Embraser les Ennemis, Ce Sort et les Créatures ont 5% de chances d'Embraser les Ennemis, 5% de chances d'Embraser les Ennemis",
+   "frag": "ste de n"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "Tatouage du Belliciste de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "5% d'Augmentation des Dégâts de mêlée, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts de mêlée",
+   "frag": "bel.*tuk"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "Tatouage du Buveur de sang de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "0.5% des Dégâts d'Attaque Drainent de la Vie, Les Aptitudes modifiées Drainent 0.5% de leurs Dégâts d'Attaque sous forme de Vie",
+   "frag": "g de k"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "Tatouage du Chaman d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5% d'Augmentation des Effets bénéfiques des Hérauts vous affectant",
+   "frag": "n d'aro"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "Tatouage du Chaman d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "8% d'Augmentation du Taux de Régénération de Mana",
+   "frag": "n d'hi"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "Tatouage du Chaman de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "Les Attaques au Toucher des Monstres ont 5% de chances d'infliger le Saignement, Les Attaques modifiées ont 5% de chances d'infliger le Saignement, Cette Attaque et les Créatures ont 5% de chances de causer le Saignement, Cette Attaque et les Créatures causent le Saignement, Cette Attaque et les Créatures ne peuvent causer le Saignement, Les Attaques des Créatures ont 5% de chances de causer le Saignement, Les Attaques des Créatures causent le Saignement, Les Attaques des Créatures ne peuvent causer le Saignement, Les Attaques des Créatures ont 5% de chances d'infliger le Saignement, Les Attaques des Créatures infligent le Saignement, Les Créatures ne peuvent infliger le Saignement, 5% de chances d'infliger le Saignement, Les Attaques ont 5% de chances d'infliger le Saignement",
+   "frag": "an de k"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "Tatouage du Chaman de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "L'Embrasement des Ennemis Maudits a 10% de Réduction de Durée, 10% de Réduction de la Durée de l'Embrasement sur vous",
+   "frag": "an de n"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "Tatouage du Chaman de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "L'Étendard octroie à vous et à vos Alliés +2% de chances de Réprimer les Dégâts des Sorts, +2% de chances de Réprimer les Dégâts des Sorts",
+   "frag": "an de ra"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "Tatouage du Chaman de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "5% de chances d'Entraver les Ennemis au Toucher, Vos Sorts ont 5% de chances d'Entraver les Ennemis au Toucher",
+   "frag": "n de tas"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "Tatouage du Chaman de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "Les Aptitudes modifiées ont 5% de chances d'Empoisonner au Toucher, Cette Attaque et les Créatures ont 5% de chances d'Empoisonner au Toucher, Les Créatures ont 5% de chances d'Empoisonner au Toucher, Ce Sort et les Créatures ont 5% de chances d'Empoisonner au Toucher, 5% de chances d'Empoisonner au Toucher",
+   "frag": "n de taw"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "Tatouage du Chaman de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Vous et les Alliés à proximité Régénérez 0.3% de Vie par seconde, Vous et vos Alliés à proximité Régénérez 0.3% de Vie par seconde, 0.3% de Vie Régénérée par seconde",
+   "frag": "an de tu"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "Tatouage du Chaman de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5% de chances d'Électrocuter, Les Monstres ont 5% de chances d'Électrocuter au Toucher, Les Aptitudes modifiées ont 5% de chances d'Électrocuter, Cette Attaque et les Créatures ont 5% de chance d'Électrocuter les Ennemis, Les Créatures ont 5% de chances d'Électrocuter les Ennemis, Ce Sort et les Créatures ont 5% de chances d'Électrocuter les Ennemis, 5% de chances d'Électrocuter les Ennemis",
+   "frag": "n de val"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "Tatouage du Chevauche-foudre de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Vous et les Alliés à proximité avez 6% de Résistance à la foudre supplémentaire, Les Ennemis Maudits ont +6% à la Résistance à la foudre, L'Exposition à la foudre applique +6% à la Résistance à la foudre, +6% à la Résistance à la foudre",
+   "frag": "uche-f"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "Tatouage du Conteur d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "Les Ennemis Maudits ont +3% à la Résistance au chaos, Les Ennemis ont +3% à la Résistance au chaos, Octroie aux Créatures +3% à la Résistance au chaos, Les Ennemis à proximité ont +3% à la Résistance au chaos, +3% à la Résistance au chaos",
+   "frag": "onteu"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "Tatouage du Coureur de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Vous et les Alliés à proximité avez 2% d'Augmentation de la Vitesse de déplacement, L'Étendard octroie à vous et à vos Alliés 2% d'Augmentation de Vitesse de déplacement, L'Effet bénéfique octroie 2% d'Augmentation de Vitesse de déplacement, Les Monstres ont 2% d'Augmentation de Vitesse de déplacement, Les Créatures ont 2% d'Augmentation de la Vitesse de déplacement, Octroie aux Créatures 2% d'Augmentation de la Vitesse de déplacement, Vous et les alliés proches avez 2% d'Augmentation de la Vitesse de déplacement, 2% d'Augmentation de la Vitesse de déplacement",
+   "frag": "oureur d"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "Tatouage du Danse-lame de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "Les Aptitudes modifiées ont 5% de chances de Mutiler au Toucher, Cette Attaque et les Attaques des Créatures ont 5% de chances de Mutiler au Toucher, Les Attaques des Créatures ont 5% de chances de Mutiler au Toucher, 5% de chances de Mutiler au Toucher, Les Attaques ont 5% de chances de Mutiler au Toucher",
+   "frag": "-lame d"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "Tatouage du Garde de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "Les Aptitudes de Protection ont 6% d'Augmentation de Durée",
+   "frag": "de de ro"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "Tatouage du Garde-lune d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Vous et les Alliés à proximité avez 6% de Résistance au froid supplémentaire, Les Ennemis Maudits ont +6% à la Résistance au froid, L'Exposition au froid applique +6% à la Résistance au froid, Les Ennemis à proximité ont +6% à la Résistance au froid, +6% à la Résistance au froid",
+   "frag": "de-lu"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "Tatouage du Garde-mort d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "6% de Réduction de l'Effet des Malédictions vous affectant",
+   "frag": "rde-m"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "Tatouage du Goliath de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "10% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis, Les Aptitudes modifiées ont 10% d'Augmentation de la Durée de l'Étourdissment sur les Ennemis, Cette Attaque et les Créatures ont 10% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis, Les Cratures ont 10% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis, Ce Sort et les Cratures ont 10% d'Augmentation de la Durée de l'Étourdissement sur les Ennemis",
+   "frag": "h de r"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "Tatouage du Guerrier d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "5% d'Augmentation des Dégâts de froid, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts de froid, Les Créatures ont 5% d'Augmentation des Dégâts de froid",
+   "frag": "er d'aro"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "Tatouage du Guerrier d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "3% d'Augmentation du Bouclier d'énergie maximal",
+   "frag": "er d'h"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "Tatouage du Guerrier de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "5% d'Augmentation des Dégâts physiques, Vous et les Alliés à proximité avez 5% d'Augmentation des Dégâts physiques, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts physiques, Les Créatures ont 5% d'Augmentation des Dégâts physiques, 5% d'Augmentation des Dégâts physiques Globaux",
+   "frag": "er de ki"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "Tatouage du Guerrier de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5% d'Augmentation des Dégâts de feu, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts de feu, Les Créatures ont 5% d'Augmentation des Dégâts de feu",
+   "frag": "r de ng"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "Tatouage du Guerrier de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "L'Effet bénéfique octroie 6% d'Augmentation d'Armure, 6% d'Augmentation de l'Armure",
+   "frag": "er de ro"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "Tatouage du Guerrier de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "5% de chances d'Aveugler les Ennemis au Toucher avec les Attaques",
+   "frag": "gue.*tas"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "Tatouage du Guerrier de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "5% d'Augmentation des Dégâts de chaos, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts de chaos, Les Créatures ont 5% d'Augmentation des Dégâts de chaos",
+   "frag": "gue.*taw"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "Tatouage du Guerrier de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Vous avez 5% de chances de vous Renforcer lorsque vous Étourdissez en Touchant en mêlée",
+   "frag": "er de tu"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "Tatouage du Guerrier de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5% d'Augmentation des Dégâts de foudre, Les Aptitudes modifiées ont 5% d'Augmentation des Dégâts de foudre, Les Créatures ont 5% d'Augmentation des Dégâts de foudre",
+   "frag": "gue.*ako"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "Tatouage du Makanga d'Arohongui",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance au froid maximale supplémentaire, +1% à la Résistance au froid maximale",
+   "frag": "a d'ar"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "Tatouage du Makanga d'Hinekora",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "8% d'Augmentation de L'Effet des Malédictions modifiées, 8% d'Augmentation de l'Effet de la Malédiction, 8% d'Augmentation de l'Effet de vos Malédictions",
+   "frag": "a d'h"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "Tatouage du Makanga de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "80% d'Augmentation du Drain de Vie par seconde maximal",
+   "frag": "a de k"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "Tatouage du Makanga de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance au feu maximale supplémentaire, +1% à la Résistance au feu maximale",
+   "frag": "a de ng"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "Tatouage du Makanga de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "Tire un Projectile supplémentaire, L'Aptitude modifiée Tire un Projectile supplémentaire, Les Créatures tirent 1 Projectile supplémentaire, Les Aptitudes tirent un Projectile supplémentaire",
+   "frag": "a de ra"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "Tatouage du Makanga de Rongokurai",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "8% de chances de vous Défendre avec 200% d'Armure",
+   "frag": "a de ro"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "Tatouage du Makanga de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "Les Aptitudes modifiées ont 8% d'Augmentation de Vitesse de recharge, Les Ennemis à proximité ont 8% d'Augmentation de Vitesse de recharge, 8% d'Augmentation de la Vitesse de recharge",
+   "frag": "a de tas"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "Tatouage du Makanga de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "8% d'Augmentation de l'Effet des Flacons qui vous affectent",
+   "frag": "a de taw"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "Tatouage du Makanga de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Les Ennemis à proximité ont 16% d'Augmentation de la Vitesse de Régénération de Vie, 16% d'Augmentation de Vitesse de Régénération de Vie, 16% d'Augmentation de la Vitesse de Régénération de Vie",
+   "frag": "a de tu"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "Tatouage du Makanga de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance à la foudre maximale supplémentaire, +1% à la Résistance à la foudre maximale",
+   "frag": "a de va"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "Tatouage du Mange-cœur de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "Lorsque vous Tuez, vous avez 4% de chances de consommer des Cadavres afin de Récupérer 10% de Vie maximale",
+   "frag": "ge-c"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "Tatouage du Marche-feu de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Vous et les Alliés à proximité avez 6% de Résistance au feu supplémentaire, Les Ennemis Maudits ont +6% à la Résistance au feu, L'Exposition au feu applique +6% à la Résistance au feu, +6% à la Résistance au feu",
+   "frag": "-feu d"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "Tatouage du Naturaliste de Tawhoa",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "8% d'Augmentation de la Récupération de Vie des Flacons",
+   "frag": "u nat"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "Tatouage du Porte-bouclier de Valako",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "L'Étendard octroie à vous et à vos Alliés +1% de chances de Bloquer les Dégâts d'Attaque, +1% de Chances de Bloquer les Dégâts d'Attaque",
+   "frag": "te-bou"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "Tatouage du Rebelle de Kitava",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "10% de chances de ne pas subir le Saignement",
+   "frag": "ebelle d"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "Tatouage du Sculpteur sur bois de Ngamahu",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "Les Aptitudes modifiées ont 5% d'Augmentation de la Vie des Totems, 5% d'Augmentation de la Vie des Totems",
+   "frag": "lpteu"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "Tatouage du Sonneur de guerre de Tukohama",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "Les Cris de guerre modifiés ont 8% d'Augmentation de Vitesse de recharge, 8% d'Augmentation de la Vitesse de recharge des Cris de guerre",
+   "frag": "du son"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "Tatouage du Tireur d'élite de Ramako",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "5% d'Augmentation de la Vitesse des Projectiles, Vous et vos Alliés à proximité avez 5% d'Augmentation de la Vitesse des Projectiles, Les Aptitudes modifiées ont 5% d'Augmentation de la Vitesse des Projectiles, Cette Attaque et les Créatures ont 5% d'Augmentation de Vitesse des Projectiles, Les Créatures ont 5% d'Augmentation de la Vitesse des Projectiles",
+   "frag": "lite d"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "Tatouage du Trouble-marée de Tasalio",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "Vous et vos Alliés à proximité avez 10% de chances de ne pas subir l'Étourdissement, 10% de chances de ne pas subir l'Étourdissement",
+   "frag": "ble-m"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "Tatouage honorifique de l'Hatungo",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "1% d'Augmentation de l'Efficacité de la Réservation, Les Aptitudes modifiées ont 1% d'Augmentation de l'Efficacité de la Réservation, 1% d'Augmentation de l'Efficacité de la Réservation des Aptitudes",
+   "frag": "'hat"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "Tatouage honorifique de la Colombe",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Les Ennemis Maudits ont +4% à la Résistance au chaos, Les Ennemis ont +4% à la Résistance au chaos, Octroie aux Créatures +4% à la Résistance au chaos, Les Ennemis à proximité ont +4% à la Résistance au chaos, +4% à la Résistance au chaos",
+   "frag": "hon.*col"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "Tatouage honorifique de la Montagne",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance au feu maximale supplémentaire, +1% à la Résistance au feu maximale, +1 au nombre maximal de Charges d'endurance",
+   "frag": "age.*mont"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "Tatouage honorifique de la Tempête",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance à la foudre maximale supplémentaire, +1% à la Résistance à la foudre maximale, +1 au nombre maximal de Charges de pouvoir",
+   "frag": "hono.*tem"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "Tatouage honorifique de la Tortue",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "3% d'Augmentation des Défenses, 3% d'Augmentation des Défenses Globales",
+   "frag": "ue de la to"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "Tatouage honorifique du Barbare",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Vous et les Alliés à proximité avez 1% de Résistance au froid maximale supplémentaire, +1% à la Résistance au froid maximale, +1 au nombre maximal de Charges de frénésie",
+   "frag": "bare"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "Tatouage honorifique du Berserker",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Vous gagnez Assaut pendant 4 secondes au Toucher",
+   "frag": "ue du be"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "Tatouage honorifique du Chasseur",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 au Niveau de toutes les Gemmes d'Aptitude de Dextérité",
+   "frag": "ue du chas"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "Tatouage honorifique du Chêne",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Les Monstres ont 2% d'Augmentation de Vie maximale, 2% d'Augmentation de la Vie maximale",
+   "frag": "u chê"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "Tatouage honorifique du Ciel",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Vous et les Alliés à proximité avez +3% à toutes les Résistances élémentaires, Les Ennemis Maudits ont +3% aux Résistances élémentaires, Les Créatures gagnent +3% à toutes les Résistances élémentaires, +3% à toutes les Résistances élementaires, +3% à toutes les Résistances élémentaires",
+   "frag": "que du ci"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "Tatouage honorifique du Déluge",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Vos Sorts vous octroient Éruption arcanique au Toucher",
+   "frag": "hon.*uge"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "Tatouage honorifique du Makanga",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "Les Monstres ont +2% à toutes les Résistances maximales, +2% à toutes les Résistances maximales",
+   "frag": "kanga$"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "Tatouage honorifique du Pa",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "Renforcement en Touchant en mêlée",
+   "frag": " pa$"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "Tatouage honorifique du Pillard",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+3% à la Rareté des Objets",
+   "frag": "pillard$"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "Tatouage honorifique du Sage",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 au Niveau de toutes les Gemmes d'Aptitude d'Intelligence",
+   "frag": "ue du sa"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "Tatouage honorifique du Seigneur de guerre",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+1 au Niveau de toutes les Gemmes d'Aptitude de Force",
+   "frag": "hon.*guer"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "Tatouage honorifique du Troupeau",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "1% d'Augmentation de l'Effet des Auras, Les Auras (Malédictions exceptées) émanant des Aptitudes modifiées ont 1% d'Augmentation d'Effet, 1% d'Augmentation de l'Effet des Auras (Malédictions exceptées) émanant de vos Aptitudes",
+   "frag": "ue du tro"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "Tatouage honorifique du Tuatara",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+4 à tous les Attributs",
+   "frag": "tara"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "Tatouage initiatique de l'Âme",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+40 au Bouclier d'énergie maximal par Tatouage initiatique de l'Âme Attribué",
+   "frag": "ue de l'âme$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "Tatouage initiatique de l'Esprit",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+30 au Mana maximal par Tatouage initiatique de l'Esprit Attribué",
+   "frag": "tique de l'esprit$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "Tatouage initiatique de Makanui",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "Octroie un Talent charnière aléatoire",
+   "frag": "anui"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "Tatouage initiatique du Corps",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "+25 à la Vie maximale par Tatouage initiatique du Corps Attribué",
+   "frag": "e du corps$"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "Tatouage interdit de l'Héritière",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance de l'Héritière",
+   "frag": "dit.*l'hé"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "Tatouage interdit de l'Ombre",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance de l'Ombre",
+   "frag": "age.*l'om"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "Tatouage interdit de la Rôdeuse",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance de la Rôdeuse",
+   "frag": "age.*rôd"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "Tatouage interdit de la Sorcière",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance de la Sorcière",
+   "frag": "age.*sorc"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "Tatouage interdit du Duelliste",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance du Duelliste",
+   "frag": "it du du"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "Tatouage interdit du Maraudeur",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance du Maraudeur",
+   "frag": "it du mar"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "Tatouage interdit du Templier",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "Octroie un Talent éminent aléatoire issu d'une Ascendance du Templier",
+   "frag": "it du t"
+  }
+ ]
+}

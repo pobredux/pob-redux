@@ -1,0 +1,4817 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "red",
+  "harvest"
+ ],
+ "facets": [
+  "family",
+  "group",
+  "genus"
+ ],
+ "labels": {
+  "family": {
+   "the-wilds": "原生林",
+   "the-sands": "砂漠",
+   "the-deep": "深海",
+   "the-caverns": "洞窟"
+  },
+  "group": {
+   "ursae": "クマ類",
+   "primates": "霊長類",
+   "canines": "イヌ類",
+   "felines": "ネコ類",
+   "avians": "鳥類",
+   "crustaceans": "甲殻類",
+   "cephalopods": "頭足類",
+   "reptiles": "爬虫類",
+   "arachnids": "クモ類",
+   "amphibians": "両生類",
+   "insects": "昆虫類",
+   "unnaturals": "アンナチュラル"
+  },
+  "genus": {
+   "gargantuans": "ガルガンチュア",
+   "goatmen": "ゴートマン",
+   "goat-shamans": "ゴートシャーマン",
+   "wolves": "ウルフ",
+   "hellions": "ヘリオン",
+   "apes": "エイプ",
+   "ape-chieftains": "エイプチーフテン",
+   "rhoas": "ロア",
+   "sand-spitters": "サンドスピッター",
+   "sea-witches": "シーウィッチ",
+   "shield-crabs": "シールドクラブ",
+   "snakes": "スネーク",
+   "spawn": "スポーン",
+   "spiders": "クモ",
+   "maws": "モー",
+   "chimerals": "キメラ",
+   "gem-frogs": "ジェムガエル",
+   "carrion-queens": "キャリオンクイーン",
+   "carrion-insects": "キャリオンインセクト",
+   "retches": "レッチ",
+   "goliaths": "ゴライアス",
+   "devourers": "デヴォアラー",
+   "watchers": "ウォッチャー",
+   "plummeting-ursae": "プラメティングウルサ",
+   "vultures": "ハゲタカ",
+   "leapers": "リーパー",
+   "karui-hounds": "カルイハウンド",
+   "pitbulls": "ピットブル",
+   "cockerels": "オンドリ",
+   "bulls": "ブル",
+   "crabs": "クラブ",
+   "parasites": "パラサイト",
+   "hounds": "ハウンド",
+   "arachnoscorpions": "アラクノススコーピオン",
+   "lurchers": "ラーチャー",
+   "rhexes": "レックス",
+   "scorpions": "サソリ",
+   "octopuses": "タコ",
+   "lynxes": "ヤマネコ",
+   "tigers": "トラ",
+   "spider-crabs": "スパイダークラブ",
+   "frogs": "カエル"
+  }
+ },
+ "items": [
+  {
+   "id": "arctic-wolf",
+   "name": "アークティックウルフ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "ウルフ",
+   "frag": "クウル"
+  },
+  {
+   "id": "armour-cruncher",
+   "name": "アーマークランチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "ークランチ"
+  },
+  {
+   "id": "spirit-of-aidan",
+   "name": "アイダンの霊魂",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "アイダ"
+  },
+  {
+   "id": "eyepecker",
+   "name": "アイペッカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "オンドリ",
+   "frag": "アイペ"
+  },
+  {
+   "id": "avalanche-rider",
+   "name": "アヴァランチ・ライダー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "ブル",
+   "frag": "チ・ラ"
+  },
+  {
+   "id": "azure-ape",
+   "name": "アズールエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "ルエイ"
+  },
+  {
+   "id": "azure-shrieker",
+   "name": "アズールシュリーカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ズールシ"
+  },
+  {
+   "id": "azurite-widow",
+   "name": "アズライト・ウィドウ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "イト・ウ"
+  },
+  {
+   "id": "aboriginal-chieftain",
+   "name": "アボリジナルチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "アボリ"
+  },
+  {
+   "id": "arakaali-s-daughter",
+   "name": "アラカーリの娘",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "リの娘"
+  },
+  {
+   "id": "albino-rhoa",
+   "name": "アルビノロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ビノロア$"
+  },
+  {
+   "id": "alpha-paradisae",
+   "name": "アルファ・パラディサエ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ァ・パ"
+  },
+  {
+   "id": "the-alpha-beast",
+   "name": "アルファビースト",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "ファビ"
+  },
+  {
+   "id": "alpine-shaman",
+   "name": "アルペンシャーマン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "ペンシ"
+  },
+  {
+   "id": "alpine-devil",
+   "name": "アルペンデビル",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "ンデビ"
+  },
+  {
+   "id": "ungulath",
+   "name": "アングラス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "^アング"
+  },
+  {
+   "id": "ink-spinner",
+   "name": "インク・スピナー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ク・ス"
+  },
+  {
+   "id": "oozeback-bloom",
+   "name": "ウーズバック・ブルーム",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ク・ブ"
+  },
+  {
+   "id": "vaal-recluse",
+   "name": "ヴァール・レクルース",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "レクル"
+  },
+  {
+   "id": "waste-lurcher",
+   "name": "ウェイストラーチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "ラーチャー",
+   "frag": "ウェイス"
+  },
+  {
+   "id": "ventarus",
+   "name": "ヴェンタルス",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ェンタル"
+  },
+  {
+   "id": "vaulting-croaker",
+   "name": "ヴォルティングクローカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "ォルティ"
+  },
+  {
+   "id": "avian-retch",
+   "name": "エイヴィアン・レッチ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "エイヴ"
+  },
+  {
+   "id": "elder-blessed-goatman",
+   "name": "エルダーに祝福されたゴートマン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "たゴート"
+  },
+  {
+   "id": "elder-blessed-cobra",
+   "name": "エルダーに祝福されたコブラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "たコブ"
+  },
+  {
+   "id": "elder-blessed-hellion",
+   "name": "エルダーに祝福されたヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "されたヘリ"
+  },
+  {
+   "id": "elder-blessed-retch",
+   "name": "エルダーに祝福されたレッチ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "たレッチ"
+  },
+  {
+   "id": "elder-blessed-rhoa",
+   "name": "エルダーに祝福されたロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "福されたロ"
+  },
+  {
+   "id": "enslaved-hellion",
+   "name": "エンスレイブドヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ドヘリ"
+  },
+  {
+   "id": "the-encephalophage",
+   "name": "エンセフェロファージ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "ェロフ"
+  },
+  {
+   "id": "obsidian-eater",
+   "name": "オブシディアン・イーター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "アン・イ"
+  },
+  {
+   "id": "carnage-ape",
+   "name": "カーネイジエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "イジエ"
+  },
+  {
+   "id": "carnage-chieftain",
+   "name": "カーネイジチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "ジチー"
+  },
+  {
+   "id": "the-cadaver-bull",
+   "name": "カダヴァー・ブル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ァー・"
+  },
+  {
+   "id": "chimeric-croaker",
+   "name": "キメリッククローカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "キメリ"
+  },
+  {
+   "id": "carrion-queen",
+   "name": "キャリオンクイーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "^キャリオンクイーン$"
+  },
+  {
+   "id": "carrion-swarmer",
+   "name": "キャリオンスウォーマー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "キャリオンインセクト",
+   "frag": "オンスウ"
+  },
+  {
+   "id": "carrion-burrower",
+   "name": "キャリオンバーロワー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "キャリオンインセクト",
+   "frag": "オンバ"
+  },
+  {
+   "id": "carrion-minion",
+   "name": "キャリオンミニオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "キャリオンインセクト",
+   "frag": "オンミ"
+  },
+  {
+   "id": "q-uru",
+   "name": "クーウル",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "クーウ"
+  },
+  {
+   "id": "quetzerxi",
+   "name": "クエッザーシ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "エッザ"
+  },
+  {
+   "id": "gravel-eater",
+   "name": "グラヴェル・イーター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "ェル・"
+  },
+  {
+   "id": "gluttonous-gull",
+   "name": "グラトナスガル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "スガル"
+  },
+  {
+   "id": "granite-eater",
+   "name": "グラナイト・イーター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "ト・イ"
+  },
+  {
+   "id": "crypt-ambusher",
+   "name": "クリプト・アンブッシャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ト・ア"
+  },
+  {
+   "id": "crypt-weaver",
+   "name": "クリプト・ウィーバー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "プト・ウ"
+  },
+  {
+   "id": "glade-mamba",
+   "name": "グレード・マンバ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ド・マ"
+  },
+  {
+   "id": "craicic-squid",
+   "name": "クレイシアンのイカ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "のイカ"
+  },
+  {
+   "id": "craicic-watcher",
+   "name": "クレイシアンのウォッチャー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "アンのウ"
+  },
+  {
+   "id": "craicic-croaker",
+   "name": "クレイシアンのクローカー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "アンのク"
+  },
+  {
+   "id": "craicic-savage-crab",
+   "name": "クレイシアンのサベージクラブ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "アンのサ"
+  },
+  {
+   "id": "craicic-shield-crab",
+   "name": "クレイシアンのシールドクラブ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "アンのシ"
+  },
+  {
+   "id": "craicic-spider-crab",
+   "name": "クレイシアンのタカアシガニ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "spider-crabs"
+   },
+   "note": "スパイダークラブ",
+   "frag": "のタカ"
+  },
+  {
+   "id": "craicic-maw",
+   "name": "クレイシアンの口",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "アンの口"
+  },
+  {
+   "id": "craicic-sand-spitter",
+   "name": "クレイシアンの砂のスピッター",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "の砂の"
+  },
+  {
+   "id": "craicic-vassal",
+   "name": "クレイシアンの臣下",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "タコ",
+   "frag": "ンの臣"
+  },
+  {
+   "id": "grazing-taurus",
+   "name": "グレイジングタウロス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "ブル",
+   "frag": "グタウ"
+  },
+  {
+   "id": "chrome-infused-chimeral",
+   "name": "クロームインヒューズドキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ズドキ"
+  },
+  {
+   "id": "chrome-infused-goliath",
+   "name": "クロームインヒューズドゴライアス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ズドゴ"
+  },
+  {
+   "id": "chrome-infused-croaker",
+   "name": "クロームインフューズドクローカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "ズドク"
+  },
+  {
+   "id": "chrome-touched-chimeral",
+   "name": "クロームタッチトキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "チトキ"
+  },
+  {
+   "id": "chrome-touched-croaker",
+   "name": "クロームタッチトクローカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "チトク"
+  },
+  {
+   "id": "chrome-touched-goliath",
+   "name": "クロームタッチトゴライアス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "チトゴ"
+  },
+  {
+   "id": "cavestalker",
+   "name": "ケーヴストーカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ヴスト"
+  },
+  {
+   "id": "gorgol-alpha",
+   "name": "ゴーゴル・アルファ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ゴル・"
+  },
+  {
+   "id": "ghostram",
+   "name": "ゴーストラム",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ストラム"
+  },
+  {
+   "id": "goatman",
+   "name": "ゴートマン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "^ゴートマン$"
+  },
+  {
+   "id": "goatman-shaman",
+   "name": "ゴートマン・シャーマン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "ン・シ"
+  },
+  {
+   "id": "goatman-stomper",
+   "name": "ゴートマン・スタンパー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "タンパ"
+  },
+  {
+   "id": "goatman-fire-raiser",
+   "name": "ゴートマンの放火魔",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "の放火"
+  },
+  {
+   "id": "colossus-crusher",
+   "name": "コロッサスクラッシャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "コロッ"
+  },
+  {
+   "id": "saqawine-vulture",
+   "name": "サカワルのヴァルチャー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "のヴァル"
+  },
+  {
+   "id": "saqawine-chimeral",
+   "name": "サカワルのキメラル",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ルのキメ"
+  },
+  {
+   "id": "saqawine-cobra",
+   "name": "サカワルのコブラ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "のコブ"
+  },
+  {
+   "id": "saqawine-blood-viper",
+   "name": "サカワルのブラッドヴァイパー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ルのブラ"
+  },
+  {
+   "id": "saqawine-rhex",
+   "name": "サカワルのレックス",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "ルのレック"
+  },
+  {
+   "id": "saqawine-retch",
+   "name": "サカワルのレッチ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "のレッチ"
+  },
+  {
+   "id": "saqawine-rhoa",
+   "name": "サカワルのロア",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ルのロ"
+  },
+  {
+   "id": "savage-crab",
+   "name": "サベージクラブ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "^サベージクラブ$"
+  },
+  {
+   "id": "sulphurspawn",
+   "name": "サルファースポーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "ラーチャー",
+   "frag": "ースポ"
+  },
+  {
+   "id": "the-sunburst-queen",
+   "name": "サンバースト・クイーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "ト・ク"
+  },
+  {
+   "id": "shield-crab",
+   "name": "シールドクラブ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "^シールドクラブ$"
+  },
+  {
+   "id": "shivershell",
+   "name": "シヴァーシェル",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "ヴァーシェ",
+   "shared": true
+  },
+  {
+   "id": "genesis-paradisae",
+   "name": "ジェネシス・パラディサエ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "ス・パ"
+  },
+  {
+   "id": "thistlesage",
+   "name": "シスルセイジ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "シスル"
+  },
+  {
+   "id": "junglemare",
+   "name": "ジャングルメア",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "グルメ"
+  },
+  {
+   "id": "singing-siren",
+   "name": "シンギングセイレーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ギング"
+  },
+  {
+   "id": "mother-of-the-swarm",
+   "name": "スウォーマーの母",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "ーの母"
+  },
+  {
+   "id": "scavenging-vulture",
+   "name": "スカベンジングヴァルチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "ングヴ"
+  },
+  {
+   "id": "scum-crawler",
+   "name": "スカム・クローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "キャリオンインセクト",
+   "frag": "カム・"
+  },
+  {
+   "id": "scrabbling-spitter",
+   "name": "スクラブリング・スピッター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "グ・スピ"
+  },
+  {
+   "id": "scrabbling-menace",
+   "name": "スクラブリングメナス",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "グメナ"
+  },
+  {
+   "id": "steelchaw",
+   "name": "スティールチャウ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "ピットブル",
+   "frag": "ールチャウ"
+  },
+  {
+   "id": "stygian-ape",
+   "name": "スティギアンエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "アンエ"
+  },
+  {
+   "id": "stygian-silverback",
+   "name": "スティギアンシルバーバック",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "ンシル"
+  },
+  {
+   "id": "stranglecreep",
+   "name": "ストラングルクリープ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "クリープ"
+  },
+  {
+   "id": "strangledrift",
+   "name": "ストラングルドリフト",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "グルドリ"
+  },
+  {
+   "id": "snow-wolf",
+   "name": "スノーウルフ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "ウルフ",
+   "frag": "ノーウ"
+  },
+  {
+   "id": "spine-serpent",
+   "name": "スパイン・サーペント",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ン・サ"
+  },
+  {
+   "id": "spinesnap",
+   "name": "スパインスナップ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "ンスナップ"
+  },
+  {
+   "id": "slimy-nemesis",
+   "name": "スライミーネメシス",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "ミーネ"
+  },
+  {
+   "id": "slimy-bloodsucker",
+   "name": "スライミーブラッドサッカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "ミーブ"
+  },
+  {
+   "id": "siren-s-spawn",
+   "name": "セイレーンのスポーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "のスポ"
+  },
+  {
+   "id": "thornrunner",
+   "name": "ソーンランナー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "^ソーン"
+  },
+  {
+   "id": "kamaq-soilmaker",
+   "name": "ソイルメーカー、カマック",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "、カマ"
+  },
+  {
+   "id": "zombie-rhoa",
+   "name": "ゾンビロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ビロア"
+  },
+  {
+   "id": "tercel-rhoa",
+   "name": "ターセル・ロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "セル・"
+  },
+  {
+   "id": "dirt-scrabbler",
+   "name": "ダート・スクラブラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "ダート・"
+  },
+  {
+   "id": "dire-wolf",
+   "name": "ダイアウルフ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "ウルフ",
+   "frag": "アウルフ"
+  },
+  {
+   "id": "tyrannursus-maximus",
+   "name": "タイラナーサス・マキシマス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "イラナ"
+  },
+  {
+   "id": "spider-crab",
+   "name": "タカアシガニ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "^タカア"
+  },
+  {
+   "id": "dust-scrabbler",
+   "name": "ダスト・スクラブラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "スト・ス"
+  },
+  {
+   "id": "tamipin",
+   "name": "タミピン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "タミピ"
+  },
+  {
+   "id": "tamulus",
+   "name": "タムラス",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "タムラ"
+  },
+  {
+   "id": "talon-archer",
+   "name": "タロン・アーチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "オンドリ",
+   "frag": "ロン・"
+  },
+  {
+   "id": "charged-shrieker",
+   "name": "チャージドシュリーカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ジドシュ"
+  },
+  {
+   "id": "rima-deep-temptress",
+   "name": "ディープテンプトレス、リマ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "、リマ"
+  },
+  {
+   "id": "devourer",
+   "name": "デヴァワラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "^デヴァワラ"
+  },
+  {
+   "id": "deathflutter",
+   "name": "デスフラッター",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "デスフラッタ",
+   "shared": true
+  },
+  {
+   "id": "dune-hellion",
+   "name": "ドゥーン・ヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ン・ヘ"
+  },
+  {
+   "id": "raihara-tukohama-s-loyal",
+   "name": "トゥコハマの忠臣、ライハラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "カルイハウンド",
+   "frag": "の忠臣"
+  },
+  {
+   "id": "toxic-crawler",
+   "name": "トキシッククローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "ククローラ"
+  },
+  {
+   "id": "dread-primate",
+   "name": "ドレッドプリメイト",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "プリメ"
+  },
+  {
+   "id": "tunnelfiend",
+   "name": "トンネルフィーンド",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "^トンネルフ"
+  },
+  {
+   "id": "tunnelworm",
+   "name": "トンネルワーム",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "ネルワ"
+  },
+  {
+   "id": "nightmarish-carrion",
+   "name": "ナイトメリシュキャリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "ュキャ"
+  },
+  {
+   "id": "nightmarish-crawler",
+   "name": "ナイトメリシュクローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "キャリオンインセクト",
+   "frag": "リシュク"
+  },
+  {
+   "id": "spirit-of-nadia",
+   "name": "ナディアの霊魂",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "^ナディ"
+  },
+  {
+   "id": "barb-serpent",
+   "name": "バーブ・サーペント",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ブ・サ"
+  },
+  {
+   "id": "mother-of-the-hive",
+   "name": "ハイヴの母",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "ヴの母"
+  },
+  {
+   "id": "hybrid-arachnid",
+   "name": "ハイブリッドアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "アラクノススコーピオン",
+   "frag": "^ハイブリッドアラクニド$"
+  },
+  {
+   "id": "the-basilisk",
+   "name": "バジリスク",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ジリスク$"
+  },
+  {
+   "id": "paradisae-venenum",
+   "name": "パラディサエ・ヴェネナム",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ェネナ"
+  },
+  {
+   "id": "barrow-ape",
+   "name": "バローエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "バロー"
+  },
+  {
+   "id": "bearded-shaman",
+   "name": "ビアデッドシャーマン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "デッドシ"
+  },
+  {
+   "id": "bearded-skycaller",
+   "name": "ビアデッドスカイコーラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "スカイコ"
+  },
+  {
+   "id": "bearded-devil",
+   "name": "ビアデッドデビル",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "ドデビ"
+  },
+  {
+   "id": "pitbull-demon",
+   "name": "ピットブル・デーモン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "ピットブル",
+   "frag": "トブル・"
+  },
+  {
+   "id": "vivid-abberarach",
+   "name": "ビビッド・アブバララック",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "アラクノススコーピオン",
+   "frag": "アブバ"
+  },
+  {
+   "id": "vivid-vulture",
+   "name": "ビビッド・ヴァルチャー",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "ド・ヴ"
+  },
+  {
+   "id": "vivid-watcher",
+   "name": "ビビッド・ウォッチャー",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "ッド・ウ"
+  },
+  {
+   "id": "pewterfang",
+   "name": "ピューターファング",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ピュータ"
+  },
+  {
+   "id": "hill-devil",
+   "name": "ヒルデビル",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "ヒルデ"
+  },
+  {
+   "id": "fathom-screamer",
+   "name": "ファザム・スクリーマー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "ァザム"
+  },
+  {
+   "id": "farric-ursa",
+   "name": "ファルウルのウルサ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "ルのウルサ"
+  },
+  {
+   "id": "farric-wolf-alpha",
+   "name": "ファルウルのウルフ・アルファ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "ウルフ",
+   "frag": "フ・ア"
+  },
+  {
+   "id": "farric-ape",
+   "name": "ファルウルのエイプ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "のエイプ"
+  },
+  {
+   "id": "farric-gargantuan",
+   "name": "ファルウルのガルガンチュア",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "ルのガ"
+  },
+  {
+   "id": "farric-goatman",
+   "name": "ファルウルのゴートマン",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "のゴート"
+  },
+  {
+   "id": "farric-goliath",
+   "name": "ファルウルのゴライアス",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ルのゴラ"
+  },
+  {
+   "id": "farric-tiger-alpha",
+   "name": "ファルウルのタイガー・アルファ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "トラ",
+   "frag": "ガー・"
+  },
+  {
+   "id": "farric-taurus",
+   "name": "ファルウルのタウロス",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "ブル",
+   "frag": "のタウロ"
+  },
+  {
+   "id": "farric-chieftain",
+   "name": "ファルウルのチーフテン",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "のチー"
+  },
+  {
+   "id": "farric-pit-hound",
+   "name": "ファルウルのピット・ハウンド",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "ピットブル",
+   "frag": "のピッ"
+  },
+  {
+   "id": "farric-flame-hellion-alpha",
+   "name": "ファルウルのフレイムヘリオン・アルファ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ウルのフレ"
+  },
+  {
+   "id": "farric-frost-hellion-alpha",
+   "name": "ファルウルのフロストヘリオン・アルファ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ルのフロ"
+  },
+  {
+   "id": "farric-magma-hound",
+   "name": "ファルウルのマグマ・ハウンド",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "カルイハウンド",
+   "frag": "グマ・"
+  },
+  {
+   "id": "farric-lynx-alpha",
+   "name": "ファルウルのリンクス・アルファ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "ヤマネコ",
+   "frag": "ウルのリ"
+  },
+  {
+   "id": "fenumal-widow",
+   "name": "フィヌムスのウィドウ",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "のウィド"
+  },
+  {
+   "id": "fenumal-scrabbler",
+   "name": "フィヌムスのスクラブラー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "スのスク"
+  },
+  {
+   "id": "fenumal-scorpion",
+   "name": "フィヌムスのスコーピオン",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "スのスコ"
+  },
+  {
+   "id": "fenumal-devourer",
+   "name": "フィヌムスのデヴァワラー",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "スのデヴ"
+  },
+  {
+   "id": "fenumal-hybrid-arachnid",
+   "name": "フィヌムスのハイブリッドアラクニド",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "アラクノススコーピオン",
+   "frag": "スのハイ"
+  },
+  {
+   "id": "fenumal-plagued-arachnid",
+   "name": "フィヌムスのプレイグドアラクニド",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "イグド"
+  },
+  {
+   "id": "fenumal-queen",
+   "name": "フィヌムスの女王",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "スの女"
+  },
+  {
+   "id": "fated-siren",
+   "name": "フェイティドセイレーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ティド"
+  },
+  {
+   "id": "feral-chimeral",
+   "name": "フェラルキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ラルキ"
+  },
+  {
+   "id": "feral-fowl",
+   "name": "フェラルファウル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "オンドリ",
+   "frag": "ァウル$"
+  },
+  {
+   "id": "the-faun",
+   "name": "フォーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "ォーン"
+  },
+  {
+   "id": "primal-crushclaw",
+   "name": "プライマル・クラッシュクロー",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "ル・クラ"
+  },
+  {
+   "id": "primal-cystcaller",
+   "name": "プライマル・クリストコーラー",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "・クリ"
+  },
+  {
+   "id": "primal-rhex-matriarch",
+   "name": "プライマル・レックス・メイトリアーク",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "カルイハウンド",
+   "frag": "ス・メ"
+  },
+  {
+   "id": "brinecrack",
+   "name": "ブラインクラック",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "ラーチャー",
+   "frag": "ラインクラック",
+   "shared": true
+  },
+  {
+   "id": "black-scorpion",
+   "name": "ブラックスコーピオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "ックスコ"
+  },
+  {
+   "id": "black-death",
+   "name": "ブラックデス",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "クデス"
+  },
+  {
+   "id": "blood-ape",
+   "name": "ブラッドエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "ッドエ"
+  },
+  {
+   "id": "rocco-the-bloodthirsty",
+   "name": "ブラッドサースティー、ロッコ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "ハウンド",
+   "frag": "ィー、"
+  },
+  {
+   "id": "blood-stasis",
+   "name": "ブラッドステイシス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "イシス$"
+  },
+  {
+   "id": "blood-chieftain",
+   "name": "ブラッドチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "ドチー"
+  },
+  {
+   "id": "blood-morpher",
+   "name": "ブラッドモーファー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "ドモーフ"
+  },
+  {
+   "id": "plummeting-ursa",
+   "name": "プラメティングウルサ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "^プラメ"
+  },
+  {
+   "id": "bramble-cobra",
+   "name": "ブランブル・コブラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ル・コ"
+  },
+  {
+   "id": "freezing-wolf",
+   "name": "フリージングウルフ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "ウルフ",
+   "frag": "グウルフ"
+  },
+  {
+   "id": "primitive-ape",
+   "name": "プリミティブエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "ィブエ"
+  },
+  {
+   "id": "blinkflame",
+   "name": "ブリンクフレイム",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "リンクフ"
+  },
+  {
+   "id": "brood-princess",
+   "name": "ブルードプリンセス",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ードプ"
+  },
+  {
+   "id": "plumed-chimeral",
+   "name": "プルームドキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "ムドキ"
+  },
+  {
+   "id": "bladetooth",
+   "name": "ブレードトゥース",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ードトゥ"
+  },
+  {
+   "id": "bladeback-guardian",
+   "name": "ブレードバック・ガーディアン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ク・ガ"
+  },
+  {
+   "id": "flame-hellion",
+   "name": "フレイム・ヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "イム・"
+  },
+  {
+   "id": "porcupine-goliath",
+   "name": "ポーキュパイン・ゴライアス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "ン・ゴ"
+  },
+  {
+   "id": "bone-cruncher",
+   "name": "ボーンクランチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "^ボーンク"
+  },
+  {
+   "id": "bone-scavenger",
+   "name": "ボーンスカベンジャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ンスカベ"
+  },
+  {
+   "id": "host-cobra",
+   "name": "ホストコブラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "トコブ"
+  },
+  {
+   "id": "host-chieftain",
+   "name": "ホストチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "トチー"
+  },
+  {
+   "id": "boulderback",
+   "name": "ボルダーバック",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "ブル",
+   "frag": "ボルダ"
+  },
+  {
+   "id": "merveil-s-blessed",
+   "name": "マーヴェイルに祝福されし者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ルに祝"
+  },
+  {
+   "id": "merveil-s-chosen",
+   "name": "マーヴェイルに選ばれし者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "イルに選"
+  },
+  {
+   "id": "merveil-s-daughter",
+   "name": "マーヴェイルの娘",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ルの娘$"
+  },
+  {
+   "id": "amarissa-daughter-of-merveil",
+   "name": "マーヴェイルの娘、アマリッサ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "、アマ"
+  },
+  {
+   "id": "ambrosia-daughter-of-merveil",
+   "name": "マーヴェイルの娘、アンブロシア",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ブロシ"
+  },
+  {
+   "id": "merveil-s-retainer",
+   "name": "マーヴェイルの家臣",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "の家臣"
+  },
+  {
+   "id": "merveil-s-favoured",
+   "name": "マーヴェイルの寵児",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ルの寵"
+  },
+  {
+   "id": "merveil-s-attendant",
+   "name": "マーヴェイルの従者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "ルの従"
+  },
+  {
+   "id": "murk-runner",
+   "name": "マークランナー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "クランナ"
+  },
+  {
+   "id": "mountain-hellion",
+   "name": "マウンテンヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ンヘリオン$"
+  },
+  {
+   "id": "mountain-hellion-alpha",
+   "name": "マウンテンヘリオン・アルファ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ンヘリオン・"
+  },
+  {
+   "id": "mountain-lynx",
+   "name": "マウンテンリンクス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "ヤマネコ",
+   "frag": "テンリ"
+  },
+  {
+   "id": "maligaro-s-inspiration",
+   "name": "マリガロのインスピレーション",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ロのイ"
+  },
+  {
+   "id": "maligaro-s-muse",
+   "name": "マリガロのミューズ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "のミュ"
+  },
+  {
+   "id": "marrowcrush",
+   "name": "マロウクラッシュ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "マロウ"
+  },
+  {
+   "id": "mutewind-lynx",
+   "name": "ミュートウィンド・リンクス",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "ヤマネコ",
+   "frag": "ド・リ"
+  },
+  {
+   "id": "wrigglechaw",
+   "name": "リグルチャウ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "グルチ"
+  },
+  {
+   "id": "rooster-demon",
+   "name": "ルースター・デーモン",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "オンドリ",
+   "frag": "ー・デ"
+  },
+  {
+   "id": "rooster-fiend",
+   "name": "ルースター・フィーンド",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "オンドリ",
+   "frag": "・フィ"
+  },
+  {
+   "id": "ruins-hellion",
+   "name": "ルインズ・ヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ズ・ヘ"
+  },
+  {
+   "id": "razorleaf",
+   "name": "レイザーリーフ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "ザーリー"
+  },
+  {
+   "id": "rhoa-mare",
+   "name": "ロア・メア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "ア・メ"
+  },
+  {
+   "id": "lowlands-hopper",
+   "name": "ロウランド・ホッパー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "ド・ホ"
+  },
+  {
+   "id": "wild-brambleback",
+   "name": "ワイルド・ブランブルバック",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "・ブラ"
+  },
+  {
+   "id": "wild-bristle-matron",
+   "name": "ワイルド・ブリスル・マトロン",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "スル・"
+  },
+  {
+   "id": "wild-hellion-alpha",
+   "name": "ワイルド・ヘリオン・アルファ",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "ド・ヘ"
+  },
+  {
+   "id": "death-from-above",
+   "name": "上からの死",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "らの死"
+  },
+  {
+   "id": "sewage-crawler",
+   "name": "下水のクローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "下水のク"
+  },
+  {
+   "id": "sewer-drifter",
+   "name": "下水の彷徨う者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "水の彷"
+  },
+  {
+   "id": "unstable-weta",
+   "name": "不安定なウェタ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "なウェ"
+  },
+  {
+   "id": "unstable-larva",
+   "name": "不安定な幼生",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "な幼生"
+  },
+  {
+   "id": "brooding-tarantula",
+   "name": "不気味なタランチュラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "なタラ"
+  },
+  {
+   "id": "guardian-of-the-mound",
+   "name": "丘の守護者",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "丘の守"
+  },
+  {
+   "id": "foreseen-spawn",
+   "name": "予見されたスポーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "予見さ"
+  },
+  {
+   "id": "invading-crustacean",
+   "name": "侵攻する甲殻類",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "る甲殻"
+  },
+  {
+   "id": "the-great-white-bones",
+   "name": "偉大なる白い骨",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "る白い"
+  },
+  {
+   "id": "the-great-white-beast",
+   "name": "偉大なる白の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "る白の"
+  },
+  {
+   "id": "cintiq-the-inescapable",
+   "name": "免れ得ぬ者、シンティック",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "免れ得"
+  },
+  {
+   "id": "the-all-seeing-eye",
+   "name": "全知の目",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "全知の"
+  },
+  {
+   "id": "balah-duke",
+   "name": "公爵・バラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "・バラ"
+  },
+  {
+   "id": "the-duchess",
+   "name": "公爵夫人",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "シーウィッチ",
+   "frag": "公爵夫"
+  },
+  {
+   "id": "fossil-eater",
+   "name": "化石・イーター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "化石・"
+  },
+  {
+   "id": "hollowskull-the-willing-host",
+   "name": "協力的な宿主、ホロウスカル",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "、ホロ"
+  },
+  {
+   "id": "primordial-rhoa",
+   "name": "原初のロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "初のロア"
+  },
+  {
+   "id": "primal-beast",
+   "name": "原始の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "始の獣"
+  },
+  {
+   "id": "ancient-devourer",
+   "name": "古代のデヴァワラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "代のデ"
+  },
+  {
+   "id": "nameless-beast",
+   "name": "名もなき獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "なき獣$"
+  },
+  {
+   "id": "cursed-spawn",
+   "name": "呪われたスポーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "われたスポ"
+  },
+  {
+   "id": "buried-tarantula",
+   "name": "埋もれたタランチュラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "たタラ"
+  },
+  {
+   "id": "corrupted-arach",
+   "name": "堕落したアラク",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "落したアラ"
+  },
+  {
+   "id": "corrupted-spitter",
+   "name": "堕落したスピッター",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "たスピッ"
+  },
+  {
+   "id": "corrupted-rhoa",
+   "name": "堕落したロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "落したロア"
+  },
+  {
+   "id": "corrupted-beast",
+   "name": "堕落した獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "落した獣"
+  },
+  {
+   "id": "strange-frog",
+   "name": "変なカエル",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "カエル",
+   "frag": "なカエ"
+  },
+  {
+   "id": "mutant-arach",
+   "name": "変異したアラク",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "異したアラク$"
+  },
+  {
+   "id": "mutated-arachnid",
+   "name": "変異したアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "たアラクニ"
+  },
+  {
+   "id": "mutated-winterclaw",
+   "name": "変異したウィンタークロー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "たウィン"
+  },
+  {
+   "id": "mutated-watcher",
+   "name": "変異したウォッチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "異したウォ"
+  },
+  {
+   "id": "mutated-ursa",
+   "name": "変異したウルサ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "したウル"
+  },
+  {
+   "id": "mutated-adder",
+   "name": "変異したクサリヘビ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "したクサ"
+  },
+  {
+   "id": "mutated-croaker",
+   "name": "変異したクローカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "ジェムガエル",
+   "frag": "たクローカ"
+  },
+  {
+   "id": "mutated-chieftain",
+   "name": "変異したチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "したチー"
+  },
+  {
+   "id": "mutated-broodqueen",
+   "name": "変異したブルードクイーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "たブル"
+  },
+  {
+   "id": "mutated-flamebeast",
+   "name": "変異したフレイムビースト",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "したフレ"
+  },
+  {
+   "id": "mutated-rhoa",
+   "name": "変異したロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "異したロ"
+  },
+  {
+   "id": "mutated-maw",
+   "name": "変異した口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "した口$"
+  },
+  {
+   "id": "night-adder",
+   "name": "夜のクサリヘビ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "夜のク"
+  },
+  {
+   "id": "fenumus-first-of-the-night",
+   "name": "夜の始祖、フィヌムス",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "アラクノススコーピオン",
+   "frag": "夜の始"
+  },
+  {
+   "id": "sheaq-maker-of-floods",
+   "name": "大水を作る者、シェアク",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "ゴートシャーマン",
+   "frag": "ェアク"
+  },
+  {
+   "id": "cavern-drifter",
+   "name": "大洞窟の彷徨う者",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "窟の彷"
+  },
+  {
+   "id": "hatchling",
+   "name": "孵化した幼虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "した幼"
+  },
+  {
+   "id": "nadia-the-soothing",
+   "name": "宥める者、ナディア",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "、ナデ"
+  },
+  {
+   "id": "host-adder",
+   "name": "宿主のクサリヘビ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "主のク"
+  },
+  {
+   "id": "infected-ambusher",
+   "name": "寄生されたアンブッシャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "れたアン"
+  },
+  {
+   "id": "infested-vulture",
+   "name": "寄生されたヴァルチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "れたヴァル"
+  },
+  {
+   "id": "infested-ursa",
+   "name": "寄生されたウルサ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "れたウル"
+  },
+  {
+   "id": "infested-ape",
+   "name": "寄生されたエイプ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "たエイプ"
+  },
+  {
+   "id": "infected-adder",
+   "name": "寄生されたクサリヘビ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "れたクサ"
+  },
+  {
+   "id": "infested-crab",
+   "name": "寄生されたクラブ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "たクラブ"
+  },
+  {
+   "id": "infested-crawler",
+   "name": "寄生されたクローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "れたクローラ"
+  },
+  {
+   "id": "infested-serpent",
+   "name": "寄生されたサーペント",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "れたサー"
+  },
+  {
+   "id": "infested-skitterer",
+   "name": "寄生されたスキッタラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "れたスキッ"
+  },
+  {
+   "id": "infested-sniper",
+   "name": "寄生されたスナイパー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "たスナ"
+  },
+  {
+   "id": "infested-tunnelfiend",
+   "name": "寄生されたトンネルフィーンド",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "たトン"
+  },
+  {
+   "id": "infested-rhoa",
+   "name": "寄生されたロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "生されたロ"
+  },
+  {
+   "id": "infested-maw",
+   "name": "寄生された口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "れた口$"
+  },
+  {
+   "id": "infested-crustacean",
+   "name": "寄生された甲殻類",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "た甲殻"
+  },
+  {
+   "id": "plated-parasite",
+   "name": "寄生甲虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "寄生甲"
+  },
+  {
+   "id": "parasite",
+   "name": "寄生虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "^寄生虫"
+  },
+  {
+   "id": "thicket-hulk",
+   "name": "密林の巨獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "の巨獣"
+  },
+  {
+   "id": "rock-spitter",
+   "name": "岩のスピッター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "^岩のス"
+  },
+  {
+   "id": "webbed-spider",
+   "name": "巣を張る蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "を張る"
+  },
+  {
+   "id": "farrul-first-of-the-plains",
+   "name": "平原の始祖、ファルウル",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "トラ",
+   "frag": "原の始"
+  },
+  {
+   "id": "drifting-eye",
+   "name": "彷徨う目",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "徨う目"
+  },
+  {
+   "id": "the-conqueror-wurm",
+   "name": "征服者ウーム",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "ウーム"
+  },
+  {
+   "id": "risen-infested-beast",
+   "name": "復活の感染した獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "の感染"
+  },
+  {
+   "id": "mindless-scavenger",
+   "name": "心無きスカベンジャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "心無き"
+  },
+  {
+   "id": "fury-hound",
+   "name": "怒りの猟犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "カルイハウンド",
+   "frag": "りの猟"
+  },
+  {
+   "id": "enraptured-arachnid",
+   "name": "恍惚のアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "惚のア"
+  },
+  {
+   "id": "enraptured-crab",
+   "name": "恍惚のクラブ",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "惚のク"
+  },
+  {
+   "id": "enraptured-beast",
+   "name": "恍惚の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "惚の獣"
+  },
+  {
+   "id": "fetid-maw",
+   "name": "悪臭を放つ口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "放つ口$"
+  },
+  {
+   "id": "infected-watcher",
+   "name": "感染したウォッチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "染したウ"
+  },
+  {
+   "id": "infected-spiker",
+   "name": "感染したスパイカー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "染したス"
+  },
+  {
+   "id": "infected-beast",
+   "name": "感染した獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "^感染した獣"
+  },
+  {
+   "id": "war-hound",
+   "name": "戦の猟犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "カルイハウンド",
+   "frag": "戦の猟"
+  },
+  {
+   "id": "predatory-scorpion",
+   "name": "捕食するスコーピオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "るスコ"
+  },
+  {
+   "id": "swarthy-mollusc",
+   "name": "日焼けした軟体動物",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "タコ",
+   "frag": "けした"
+  },
+  {
+   "id": "common-frog",
+   "name": "普通のカエル",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "カエル",
+   "frag": "のカエ"
+  },
+  {
+   "id": "noxious-tarantula",
+   "name": "有害タランチュラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "害タラ"
+  },
+  {
+   "id": "venomous-spawn",
+   "name": "有毒なスポーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "スポーン",
+   "frag": "なスポ"
+  },
+  {
+   "id": "poisonous-parasite",
+   "name": "有毒な寄生虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "毒な寄"
+  },
+  {
+   "id": "woods-ursa",
+   "name": "林のウルサ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "プラメティングウルサ",
+   "frag": "^林のウ"
+  },
+  {
+   "id": "forest-beast",
+   "name": "森の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "森の獣"
+  },
+  {
+   "id": "twisted-chimeral",
+   "name": "歪みしキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "しキメ"
+  },
+  {
+   "id": "deadly-tarantula",
+   "name": "死のタランチュラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "のタラ"
+  },
+  {
+   "id": "maternal-rhex",
+   "name": "母親のレックス",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "母親の"
+  },
+  {
+   "id": "spitting-parasite",
+   "name": "毒を吐く寄生虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "く寄生"
+  },
+  {
+   "id": "virulent-spider",
+   "name": "毒蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "毒蜘蛛"
+  },
+  {
+   "id": "hairy-bonecruncher",
+   "name": "毛深いボーンクランチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "いボー"
+  },
+  {
+   "id": "shaggy-monstrosity",
+   "name": "毛深い怪物",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "い怪物"
+  },
+  {
+   "id": "filth-maw",
+   "name": "汚い口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "汚い口$"
+  },
+  {
+   "id": "cave-weta",
+   "name": "洞窟のウェタ",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "窟のウ"
+  },
+  {
+   "id": "cave-skitterer",
+   "name": "洞窟のスキッタラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "窟のス"
+  },
+  {
+   "id": "cave-beast",
+   "name": "洞窟の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "窟の獣"
+  },
+  {
+   "id": "cave-crustacean",
+   "name": "洞窟の甲殻類",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "窟の甲"
+  },
+  {
+   "id": "the-dweller-of-the-deep",
+   "name": "海の住人",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "の住人"
+  },
+  {
+   "id": "brine-vassal",
+   "name": "海水の臣下",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "タコ",
+   "frag": "水の臣"
+  },
+  {
+   "id": "craiceann-first-of-the-deep",
+   "name": "深海の始祖、クレイシアン",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "ラーチャー",
+   "frag": "海の始"
+  },
+  {
+   "id": "deep-crustacean",
+   "name": "深淵の甲殻類",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "淵の甲"
+  },
+  {
+   "id": "fused-crawler",
+   "name": "溶融したクローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "融したク"
+  },
+  {
+   "id": "lurking-venom",
+   "name": "潜みし毒",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "みし毒"
+  },
+  {
+   "id": "aidan-the-frenzied",
+   "name": "熱狂する者、エイダン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "、エイ"
+  },
+  {
+   "id": "scalding-arachnid",
+   "name": "燃え盛るアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "アラクノススコーピオン",
+   "frag": "盛るア"
+  },
+  {
+   "id": "the-burning-menace",
+   "name": "燃え盛る脅威",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "盛る脅"
+  },
+  {
+   "id": "crazed-chieftain",
+   "name": "狂ったチーフテン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "ったチー"
+  },
+  {
+   "id": "crazed-flamebeast",
+   "name": "狂ったフレイムビースト",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "狂ったフ"
+  },
+  {
+   "id": "rabid-broodqueen",
+   "name": "狂犬病のブルードクイーン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "病のブ"
+  },
+  {
+   "id": "rabid-minion",
+   "name": "狂犬病のミニオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "キャリオンクイーン",
+   "frag": "病のミ"
+  },
+  {
+   "id": "rabid-rhoa",
+   "name": "狂犬病のロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "病のロア$",
+   "shared": true
+  },
+  {
+   "id": "rabid-maw",
+   "name": "狂犬病の口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "病の口"
+  },
+  {
+   "id": "lola-the-fierce",
+   "name": "猛犬、ローラ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "ハウンド",
+   "frag": "犬、ロ"
+  },
+  {
+   "id": "vicious-parasite",
+   "name": "獰猛な寄生虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "猛な寄"
+  },
+  {
+   "id": "vicious-hound",
+   "name": "獰猛な猟犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "ピットブル",
+   "frag": "な猟犬"
+  },
+  {
+   "id": "crustacean-sniper",
+   "name": "甲殻類のスナイパー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "のスナ"
+  },
+  {
+   "id": "crustacean-pelter",
+   "name": "甲殻類のペルター",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "サンドスピッター",
+   "frag": "のペル"
+  },
+  {
+   "id": "plagued-arachnid",
+   "name": "疫病のアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "病のア"
+  },
+  {
+   "id": "sickly-spinner",
+   "name": "病弱なスピナー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "なスピ"
+  },
+  {
+   "id": "diseased-arachnid",
+   "name": "病的なアラクニド",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "なアラ"
+  },
+  {
+   "id": "bleached-crawler",
+   "name": "白いクローラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "クラブ",
+   "frag": "白いク"
+  },
+  {
+   "id": "bleached-crustacean",
+   "name": "白い甲殻類",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "シールドクラブ",
+   "frag": "い甲殻"
+  },
+  {
+   "id": "the-hundred-foot-shadow",
+   "name": "百足の影",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "百足の"
+  },
+  {
+   "id": "sand-serpent",
+   "name": "砂のサーペント",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "砂のサ"
+  },
+  {
+   "id": "sand-skitterer",
+   "name": "砂のスキッター",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "砂のスキ"
+  },
+  {
+   "id": "sand-scorpion",
+   "name": "砂のスコーピオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "砂のスコ"
+  },
+  {
+   "id": "sand-leaper",
+   "name": "砂のリーパー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "リーパー",
+   "frag": "砂のリ"
+  },
+  {
+   "id": "sulphuric-scorpion",
+   "name": "硫黄のスコーピオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "サソリ",
+   "frag": "黄のスコ"
+  },
+  {
+   "id": "mystic-devourer",
+   "name": "神秘的なデヴァワラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "デヴォアラー",
+   "frag": "なデヴ"
+  },
+  {
+   "id": "saqawal-first-of-the-sky",
+   "name": "空の始祖、サカワル",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "、サカ"
+  },
+  {
+   "id": "purge-hound",
+   "name": "粛清の猟犬",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "ハウンド",
+   "frag": "清の猟"
+  },
+  {
+   "id": "spindle-spider",
+   "name": "紡ぎし蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ぎし蜘"
+  },
+  {
+   "id": "echo-of-the-verdant",
+   "name": "緑の反響",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "エイプ",
+   "frag": "緑の反"
+  },
+  {
+   "id": "the-weaver",
+   "name": "編む者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "編む者"
+  },
+  {
+   "id": "shackled-hellion",
+   "name": "縛られたヘリオン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "ヘリオン",
+   "frag": "られたヘ"
+  },
+  {
+   "id": "rotting-vulture",
+   "name": "腐ったヴァルチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "ハゲタカ",
+   "frag": "ったヴァ"
+  },
+  {
+   "id": "putrid-weaver",
+   "name": "腐敗したウィーバー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "たウィー"
+  },
+  {
+   "id": "putrid-chimeral",
+   "name": "腐敗したキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "たキメ"
+  },
+  {
+   "id": "putrid-serpent",
+   "name": "腐敗したサーペント",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "したサー"
+  },
+  {
+   "id": "simi-the-nature-touched",
+   "name": "自然に触れた者、シミ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "エイプチーフテン",
+   "frag": "、シミ"
+  },
+  {
+   "id": "adolescent-rhex",
+   "name": "若いレックス",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "いレッ"
+  },
+  {
+   "id": "inti-of-the-blood-moon",
+   "name": "血の月のインティ",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "レッチ",
+   "frag": "月のイ"
+  },
+  {
+   "id": "leaping-spider",
+   "name": "跳ねる蜘蛛",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ねる蜘"
+  },
+  {
+   "id": "maze-webspinner",
+   "name": "迷路のウェブスピナー",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "ウェブ"
+  },
+  {
+   "id": "maze-slitherer",
+   "name": "迷路のスリザラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "路のス"
+  },
+  {
+   "id": "maze-needleback",
+   "name": "迷路のニードルバック",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "のニー"
+  },
+  {
+   "id": "maze-hatchling",
+   "name": "迷路のハッチリング",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "のハッ"
+  },
+  {
+   "id": "escaped-rhex",
+   "name": "逃げ出したレックス",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "げ出し"
+  },
+  {
+   "id": "skitterling",
+   "name": "這い回る者",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "クモ",
+   "frag": "回る者"
+  },
+  {
+   "id": "acid-slitherer",
+   "name": "酸のスリザラー",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "スネーク",
+   "frag": "酸のス"
+  },
+  {
+   "id": "bestial-maw",
+   "name": "野獣の口",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "モー",
+   "frag": "獣の口$"
+  },
+  {
+   "id": "wild-chimeral",
+   "name": "野生のキメラル",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "キメラ",
+   "frag": "生のキメ"
+  },
+  {
+   "id": "wild-rhex",
+   "name": "野生のレックス",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "レックス",
+   "frag": "生のレッ"
+  },
+  {
+   "id": "fighting-bull",
+   "name": "闘牛",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "ブル",
+   "frag": "^闘牛$"
+  },
+  {
+   "id": "blue-frog",
+   "name": "青いカエル",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "カエル",
+   "frag": "青いカ"
+  },
+  {
+   "id": "konu-maker-of-wind",
+   "name": "風を作る者、コヌ",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "ゴートマン",
+   "frag": "、コヌ"
+  },
+  {
+   "id": "ravenous-parasite",
+   "name": "餓えた寄生虫",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "パラサイト",
+   "frag": "えた寄"
+  },
+  {
+   "id": "bone-rhoa",
+   "name": "骨のロア",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "ロア",
+   "frag": "^骨のロ"
+  },
+  {
+   "id": "skeletal-beast",
+   "name": "骸骨の獣",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "ガルガンチュア",
+   "frag": "骨の獣$"
+  },
+  {
+   "id": "soulless-watcher",
+   "name": "魂無きウォッチャー",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "ウォッチャー",
+   "frag": "きウォ"
+  },
+  {
+   "id": "black-m-rrigan",
+   "name": "黒のモリガン",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "ゴライアス",
+   "frag": "^黒のモ"
+  }
+ ]
+}

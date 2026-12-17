@@ -2166,6 +2166,8 @@
   "regex_pick_also": "อาจเจอ {names} ด้วย ซึ่งแสดงชื่อนี้",
   "regex_pick_shared": "ไอเทมอื่นที่มีชื่อนี้ตรงทุกตัวก็จะตรงด้วย",
   "regex_pick_all": "ทั้งหมด",
+  "regex_game_language": "ภาษาของเกม",
+  "regex_game_language_hint": "ภาษาของไคลเอนต์เกมของคุณ การค้นหาจะตรงกับข้อความไอเท็มในภาษานี้เท่านั้น",
   "regex_pick_part": "ส่วน {part} จาก {parts}",
   "regex_pick_part_prev": "ส่วนก่อนหน้า",
   "regex_pick_part_next": "ส่วนถัดไป",

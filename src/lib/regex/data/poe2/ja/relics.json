@@ -1,0 +1,611 @@
+{
+ "version": "",
+ "className": "レリック",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "壷のレリック",
+   "frag": "壷の"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "アンフォラのレリック",
+   "frag": "アンフ"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "瓶のレリック",
+   "frag": "瓶の"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "紋章のレリック",
+   "frag": "章の"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "金庫のレリック",
+   "frag": "庫の"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "タペストリーのレリック",
+   "frag": "タペ"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "香のレリック",
+   "frag": "香の"
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "最大ライフが(5-25)%増加する"
+   ],
+   "frag": "イフが",
+   "min": [
+    "フが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "名誉の最大値が(9-45)%増加する"
+   ],
+   "frag": "大値が",
+   "min": [
+    "値が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "名誉の回復量が(6-45)%増加する"
+   ],
+   "frag": "の回復",
+   "min": [
+    "復量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "試練の開始時に神聖な水を(30-59)獲得する"
+   ],
+   "frag": "の開始",
+   "min": [
+    "始時に神聖な水を",
+    "獲"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "モンスターの受けるダメージが(11-30)%増加する"
+   ],
+   "frag": "ーの受",
+   "min": [
+    "の受けるダメージが",
+    "%増"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターが受けるダメージが(11-30)%増加する"
+   ],
+   "frag": "ーが受",
+   "min": [
+    "ーが受けるダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "ボスが受けるダメージが(11-30)%増加する"
+   ],
+   "frag": "スが受",
+   "min": [
+    "スが受けるダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "商人は追加で1個の選択肢を提示する"
+   ],
+   "frag": "を提示",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのダメージが(6-12)%減少する"
+   ],
+   "frag": "^モンスターのダ",
+   "min": [
+    "^モンスターのダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "レアモンスターのダメージが(5-10)%減少する"
+   ],
+   "frag": "アモンスターの",
+   "min": [
+    "アモンスターのダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "ボスのダメージが(5-10)%減少する"
+   ],
+   "frag": "スのダ",
+   "min": [
+    "スのダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "アーマー、回避力およびエナジーシールドが(20-70)%増加する"
+   ],
+   "frag": "ルドが",
+   "min": [
+    "ルドが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "罠のダメージが(5-10)%減少する"
+   ],
+   "frag": "罠のダ",
+   "min": [
+    "罠のダメージが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "移動スピードが(3-10)%増加する"
+   ],
+   "frag": "^移動ス",
+   "min": [
+    "ードが",
+    "%増"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "鍵を獲得した時に(7-16)%の確率でもう一個鍵を獲得する"
+   ],
+   "frag": "う一個",
+   "min": [
+    "た時に",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのアタックスピード、キャストスピードおよび移動スピードが(4-7)%減少する"
+   ],
+   "frag": "、キャ",
+   "min": [
+    "ドが",
+    "%減"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "名誉を全て失おうとしている時に(5-12)%の確率で代わりに名誉が1になる"
+   ],
+   "frag": "いる時",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "階層完了時に(3-9)%の確率で所持中のそれぞれの鍵をアップグレードする"
+   ],
+   "frag": "それぞ",
+   "min": [
+    "了時に",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "モンスターは(5-15)%の確率で二倍の神聖な水をドロップする"
+   ],
+   "frag": "ターは",
+   "min": [
+    "ーは",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "泉は(5-15)%の確率で二倍の神聖な水を付与する"
+   ],
+   "frag": "を付与",
+   "min": [
+    "泉は",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "商人の価格が(6-10)%減少する"
+   ],
+   "frag": "の価格",
+   "min": [
+    "格が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "ボスキル時に(40-150)の名誉を回復する"
+   ],
+   "frag": "キル時",
+   "min": [
+    "ル時に",
+    "の"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "マラケスの社を拝んだ時に(25-75)の名誉を回復する"
+   ],
+   "frag": "だ時に",
+   "min": [
+    "だ時に",
+    "の"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "部屋を完了した時に神聖な水を(11-30)獲得する"
+   ],
+   "frag": "を完了",
+   "min": [
+    "た時に神聖な水を",
+    "獲"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "部屋完了時に(10-30)の名誉を回復する"
+   ],
+   "frag": "屋完了",
+   "min": [
+    "了時に",
+    "の"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "試練のマップで部屋が追加で(1-4)部屋公開される"
+   ],
+   "frag": "が追加",
+   "min": [
+    "で",
+    "部"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "(6-15)%の確率で不幸を受けない"
+   ],
+   "frag": "で不幸",
+   "min": [
+    "^",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "モンスターがドロップするレリックの数量が(6-20)%増加する"
+   ],
+   "frag": "るレリ",
+   "min": [
+    "クの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーに対する減速のデバフのポテンシャルが(8-20)%減少する"
+   ],
+   "frag": "する減",
+   "min": [
+    "ルが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーに対するヒットはクリティカルダメージボーナスが(12-25)%減少する"
+   ],
+   "frag": "するヒ",
+   "min": [
+    "スが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "鍵を拾った時に(25-75)の名誉を回復する"
+   ],
+   "frag": "った時",
+   "min": [
+    "た時に",
+    "の"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "名誉耐性 +(8-40)%"
+   ],
+   "frag": "名誉.*性 ",
+   "min": [
+    "性 \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "名誉耐性の最大値 +(2-5)%"
+   ],
+   "frag": "性の最",
+   "min": [
+    "値 \\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "モンスターがドロップする鍵の数量が(6-25)%増加する"
+   ],
+   "frag": "る鍵の",
+   "min": [
+    "鍵の数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "ドッジロールの距離 +(0.3-0.7)m"
+   ],
+   "frag": "の距離",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  }
+ ]
+}

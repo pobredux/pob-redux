@@ -1,0 +1,40 @@
+El daño físico retiene
+Velocidad de ataque aumentada un 7%
+=====
+Agrega de 2 a 29 de daño de rayo
+Otorga 3 de vida por cada enemigo impactado
+=====
+36% más de daño de hechizos
+Ganas 4 de maná por cada enemigo asesinado
+=====
+Las habilidades que lanzan trampas tienen +1 uso del enfriamiento
+Agrega de 7 a 15 de daño físico
+Ganas 13 de vida por cada enemigo asesinado
+=====
+Daño físico aumentado un 21%
++40 a la precisión
+Otorga 2 de vida por cada enemigo impactado
+=====
+Daño físico aumentado un 16%
+Agrega de 4 a 7 de daño de fuego
+Agrega de 3 a 9 de daño de hielo
++37 a la precisión
+Radio de iluminación aumentado un 5%
+Probabilidad de impacto crítico aumentada un 12%
+=====
+Agrega de 9 a 9 de daño de fuego
+Velocidad de ataque aumentada un 11%
+Otorga 3 de vida por cada enemigo impactado
+Ganas 3 de maná por cada enemigo asesinado
+=====
+Ganas el 29% del daño como daño de fuego extra
++59 al maná máximo
+Bonificación de daño crítico de los hechizos aumentada un 25%
+Ganas 15 de vida por cada enemigo asesinado
+=====
+Daño físico aumentado un 49%
+Agrega de 2 a 5 de daño físico
+Agrega de 2 a 3 de daño de fuego
+Ganas 5 de vida por cada enemigo asesinado
+Ganas 3 de maná por cada enemigo asesinado
+Acumulación de aturdimiento aumentada un 21%

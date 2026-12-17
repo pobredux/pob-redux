@@ -2,7 +2,8 @@
   import { COLOURS, compileVendor, emptyVendor, linkLabel, linkPick, MAX_SOCKETS, statBody, type LevelSpan, type VendorData, type VendorState, type VendorStat } from "$lib/regex/vendor";
   import { RARITIES, type Rarity } from "$lib/regex/search";
   import { regexes } from "$lib/state/regex.svelte";
-  import { game, type Game } from "$lib/state/game.svelte";
+  import { loadRegexData } from "$lib/regex/data";
+  import { game } from "$lib/state/game.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
@@ -10,11 +11,6 @@
   import { m } from "$lib/paraglide/messages";
 
   let { picks = $bindable(), editing = $bindable(null), label }: { picks: VendorState; editing?: string | null; label: string } = $props();
-
-  const LOADERS: Record<Game, () => Promise<{ default: unknown }>> = {
-    poe1: () => import("$lib/regex/data/poe1/vendor.json"),
-    poe2: () => import("$lib/regex/data/poe2/vendor.json"),
-  };
 
   let data = $state.raw<VendorData | null>(null);
   let error = $state<string | null>(null);
@@ -27,8 +23,8 @@
     let live = true;
     data = null;
     error = null;
-    LOADERS[game.current]()
-      .then((mod) => live && (data = mod.default as VendorData))
+    loadRegexData<VendorData>(game.current, "vendor", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

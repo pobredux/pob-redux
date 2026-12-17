@@ -1,0 +1,258 @@
+Gegenstandsklasse: Zweihandstreitkolben
+Seltenheit: Magisch
+Greuelhammer des Zuwachses
+--------
+Zweihandstreitkolben
+Physischer Schaden: 77-104
+Kritische Trefferchance: 5.00%
+Angriffe pro Sekunde: 1.25
+Waffenreichweite: 1.3 Meter
+--------
+Anforderungen:
+Stufe: 54
+Str: 173
+--------
+Fassungen: W-R-W-W 
+--------
+Gegenstandsstufe: 54
+--------
+30% verlängerte Betäubungsdauer bei Gegnern
+--------
+Gewährt 11 Leben pro getroffenem Gegner
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Bögen
+Seltenheit: Selten
+Jammer-Durst
+Langbogen
+--------
+Bogen
+Physischer Schaden: 12-49 (augmented)
+Elementarschaden: 2-6 (augmented)
+Kritische Trefferchance: 6.00%
+Angriffe pro Sekunde: 1.30
+--------
+Anforderungen:
+Stufe: 11
+Ges: 38
+--------
+Fassungen: W-W-W 
+--------
+Gegenstandsstufe: 18
+--------
++1 zur Stufe eingefasster Bogen-Gemmen
+49% erhöhter physischer Schaden
+Fügt 2 bis 6 Kälteschaden hinzu
++11% zu globalem Multiplikator für kritische Treffer
+11% erhöhte Projektilgeschwindigkeit
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Zepter
+Seltenheit: Selten
+Ghul-Gebrüll
+Schattenzepter
+--------
+Zepter
+Physischer Schaden: 29-44
+Kritische Trefferchance: 7.30%
+Angriffe pro Sekunde: 1.25
+Waffenreichweite: 1.1 Meter
+--------
+Anforderungen:
+Stufe: 32
+Str: 52
+Int: 62
+--------
+Fassungen: W W 
+--------
+Gegenstandsstufe: 36
+--------
+22% erhöhter Elementarschaden
+--------
+41% erhöhter Blitzschaden
+Fügt Zaubern 1 bis 22 Blitzschaden hinzu
++12% zu globalem Multiplikator für kritische Treffer
++69 zu maximalem Mana
+=====
+Gegenstandsklasse: Einhandstreitkolben
+Seltenheit: Selten
+Stammeskeule
+--------
+Einhandstreitkolben
+Physischer Schaden: 8-13
+Kritische Trefferchance: 5.00%
+Angriffe pro Sekunde: 1.40
+Waffenreichweite: 1.1 Meter
+--------
+Anforderungen:
+Stärke: 26
+--------
+Fassungen: W-W 
+--------
+Gegenstandsstufe: 6
+--------
+10% verringerte gegnerische Betäubungsschwelle
+--------
+Nicht identifiziert
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Einhandstreitkolben
+Seltenheit: Selten
+Todes-Drescher
+Albtraumkolben
+--------
+Einhandstreitkolben
+Physischer Schaden: 52-105 (augmented)
+Elementarschaden: 2-47 (augmented)
+Kritische Trefferchance: 5.00%
+Angriffe pro Sekunde: 1.40
+Waffenreichweite: 1.1 Meter
+--------
+Anforderungen:
+Stufe: 68
+Str: 212
+--------
+Fassungen: W 
+--------
+Gegenstandsstufe: 73
+--------
+10% verringerte gegnerische Betäubungsschwelle
+--------
+Fügt 14 bis 25 physischen Schaden hinzu
+Fügt 2 bis 47 Blitzschaden hinzu
+Erhaltet 33 Mana pro getötetem Gegner
++218 zu Treffgenauigkeit
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Bögen
+Seltenheit: Selten
+Katastrophen-Mal
+Langbogen
+--------
+Bogen
+Physischer Schaden: 8-33
+Elementarschaden: 2-6 (augmented), 2-10 (augmented)
+Kritische Trefferchance: 6.00%
+Angriffe pro Sekunde: 1.30
+--------
+Anforderungen:
+Stufe: 9
+Ges: 38
+--------
+Fassungen: W-W-W 
+--------
+Gegenstandsstufe: 9
+--------
+Fügt 2 bis 6 Kälteschaden hinzu
+Fügt 2 bis 10 Blitzschaden hinzu
+9% erhöhte globale Treffgenauigkeit
++13% zu globalem Multiplikator für kritische Treffer
+13% verlängerte Betäubungsdauer bei Gegnern
+16% vergrößerter Lichtradius
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Zweihandstreitkolben
+Seltenheit: Magisch
+Entladender Stahlkopf des Einschnitts
+--------
+Zweihandstreitkolben
+Physischer Schaden: 54-81
+Elementarschaden: 23-376 (augmented)
+Kritische Trefferchance: 6.75% (augmented)
+Angriffe pro Sekunde: 1.30
+Waffenreichweite: 1.3 Meter
+--------
+Anforderungen:
+Stufe: 58
+Str: 143
+--------
+Fassungen: W W-W-W-W 
+--------
+Gegenstandsstufe: 80
+--------
+45% verlängerte Betäubungsdauer bei Gegnern
+--------
+Fügt 23 bis 376 Blitzschaden hinzu
+35% erhöhte kritische Trefferchance
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Bögen
+Seltenheit: Magisch
+Polarer Zitadellenbogen des Ansehens
+--------
+Bogen
+Physischer Schaden: 36-144
+Elementarschaden: 108-203 (augmented)
+Kritische Trefferchance: 6.00%
+Angriffe pro Sekunde: 1.45 (augmented)
+--------
+Anforderungen:
+Stufe: 58
+Ges: 185
+--------
+Fassungen: W-W-W W 
+--------
+Gegenstandsstufe: 78
+--------
+Fügt 108 bis 203 Kälteschaden hinzu
+16% erhöhte Angriffsgeschwindigkeit
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Zweihandschwerter
+Seltenheit: Selten
+Phönix-Durst
+Langschwert
+--------
+Zweihandschwert
+Physischer Schaden: 13-31 (augmented)
+Elementarschaden: 3-6 (augmented), 2-7 (augmented)
+Kritische Trefferchance: 5.65% (augmented)
+Angriffe pro Sekunde: 1.40
+Waffenreichweite: 1.3 Meter
+--------
+Anforderungen:
+Stufe: 8
+Str: 20
+Ges: 17
+--------
+Fassungen: W-W-W 
+--------
+Gegenstandsstufe: 8
+--------
++60 zu Treffgenauigkeit
+--------
+Fügt 2 bis 5 physischen Schaden hinzu
+Fügt 3 bis 6 Feuerschaden hinzu
+Fügt 2 bis 7 Kälteschaden hinzu
+13% erhöhte kritische Trefferchance
+=====
+Gegenstandsklasse: Zauberstäbe
+Seltenheit: Selten
+Dämonen-Ruf
+Treibholz-Zauberstab
+--------
+Zauberstab
+Physischer Schaden: 5-9
+Kritische Trefferchance: 8.30%
+Angriffe pro Sekunde: 1.50
+--------
+Anforderungen:
+Stufe: 8
+--------
+Fassungen: W-W 
+--------
+Gegenstandsstufe: 11
+--------
+9% erhöhter Zauberschaden
+--------
+15% erhöhter Zauberschaden
+Fügt Zaubern 8 bis 14 Feuerschaden hinzu
+46% erhöhte kritische Zaubertrefferchance
++67 zu maximalem Mana

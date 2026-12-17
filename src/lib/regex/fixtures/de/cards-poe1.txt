@@ -1,0 +1,143 @@
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Die Aaskrähe
+--------
+Stapelgröße: 2/4
+--------
+<magicitem>{Lebensrüstung}
+--------
+Aus dem Tod erwächst Leben. 
+Aus dem Leben erwächst Tod.
+Das Rad dreht sich,
+und die Krähen kreisen darüber.
+--------
+[Umschalt] + Klick zum Entstapeln
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Die Armee des Blutes
+--------
+Stapelgröße: 1/6
+--------
+<uniqueitem>{Blutsbande}
+--------
+Ich gab mich hin, wehrte mich nicht, 
+bis sie schwand, die Kontrolle. 
+Der Tag ist vorüber, was bleibt ist Licht, 
+aus Augen gleich rot-glühender Kohle.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Der Beschwörer
+--------
+Stapelgröße: 1/6
+--------
+<gemitem>{Kreaturengemme}
+<default>{Qualität:} <augmented>{+20%}
+--------
+Ihr müsst dem Albtraum angehören, wenn Ihr ein Stück von ihm besitzen wollt.
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Das Geschenk des Metallschmieds
+--------
+Stapelgröße: 6/6
+--------
+<whiteitem>{Spektralring}
+--------
+Die Arbeit eines Monats, der Lohn eines Jahres, die törichte Abkürzung durch ein Rhoa-Nest und eine trauernde Braut in spe, die niemals ihr großes Verlobungsgeschenk erhalten würde.
+--------
+[Umschalt] + Klick zum Entstapeln
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Das Siegel
+--------
+Stapelgröße: 1/3
+--------
+<magicitem>{Unangreifbares Amulett}
+--------
+Ein Trio auf Reisen,
+die Pforte durchschreitend;
+Ein Schutzzauber ihnen gewährt.
+Eine Fraktion sich verschwor,
+ihr Schicksal begleitend,
+aber Magie entblößte das Schwert.
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Das Geschenk des Metallschmieds
+--------
+Stapelgröße: 2/6
+--------
+<whiteitem>{Spektralring}
+--------
+Die Arbeit eines Monats, der Lohn eines Jahres, die törichte Abkürzung durch ein Rhoa-Nest und eine trauernde Braut in spe, die niemals ihr großes Verlobungsgeschenk erhalten würde.
+--------
+[Umschalt] + Klick zum Entstapeln
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Gabe des Kartographen
+--------
+Stapelgröße: 1/3
+--------
+Karte
+<default>{Kartenlevel:} 5
+--------
+Eine Karte ist 
+wie ein Paar Augen,
+ohne sie stolpern wir
+und kommen vom Weg ab.
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Der Glückliche
+--------
+Stapelgröße: 1/12
+--------
+<currencyitem>{2x Göttliche Sphäre}
+--------
+Die Glücklichen finden
+Großzügigkeit im Himmlischen.
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Der Salut des Schwertkönigs
+--------
+Stapelgröße: 1/7
+--------
+<uniqueitem>{Daressos Salut}
+--------
+Der Schwertkönig hat viele gerichtet,
+ihr Blut ward an seinem Ring gesichtet.
+Die Feiglinge wurden geschlachtet,
+die Tapferen wurden geachtet.
+=====
+Gegenstandsklasse: Weissagungskarten
+Seltenheit: Weissagungskarte
+Der Allumfassende
+--------
+Stapelgröße: 1/6
+--------
+<uniqueitem>{Le Heup von allem}
+<corrupted>{Verderbt}
+--------
+Umfangt den Tod,
+um Gefallene zu ehren,
+die Furcht wird nicht mehr
+länger an Euch zehren. 
+Einer von vielen, 
+und den vielen ein Knecht, 
+einst, heute und immerdar ...
+seid gerecht.
+--------
+Hinweis: ~price 2 alch

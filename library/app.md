@@ -518,7 +518,11 @@ out until a build loads.
 **Regex** builds in-game search regexes. The strip at its top picks the page: **Items**, **Maps** in
 PoE1 or **Waystones** in PoE2, **Vendor** and **Inscribed Ultimatum**, in PoE1 also **Heist**, **Gems**, **Divination Cards**, **Bestiary**,
 **Tattoos** and **Runegrafts**, and in PoE2 also **Tablet** and **Relics**. The name field on the right of
-that strip renames the saved regex you are editing.
+that strip renames the saved regex you are editing. On every page except Items, a language select in that strip
+sets the game client's language: the search text matches item text only in that language, so it must match the
+language the game runs in. It starts on the app's language when the game has it, else English; Turkish is PoE2
+only. A saved regex keeps its language, and opening one switches the select to it. Items always builds English
+text.
 
 **Items** builds the same in-game search regex as Items' **Create regex…** for any item type and
 base, without an item in a slot. Picks stay with their item type when the type changes, so one regex can

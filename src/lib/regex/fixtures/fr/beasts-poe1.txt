@@ -1,0 +1,208 @@
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Éventre-fer
+Chiméral saqawien
+--------
+Genre: Chimérals
+Groupe: Reptiles
+Famille: Sables
+--------
+Niveau de l'objet: 83
+--------
+Cavalcade spectrale
+Vol putride
+Geyser de sang
+Résistant aux Dégâts de feu et à l'Embrasement
+Sol frigorifiant en mourant
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Traque-ébène, le Poilu
+Infernaire farrique igné alpha
+--------
+Genre: Infernaires
+Groupe: Félidés
+Famille: Terres Sauvages
+--------
+Niveau de l'objet: 71
+--------
+Présence farrique
+Orage satyrique
+Aura de Précision
+Résistant aux Dégâts de foudre et à l'Électrocution
+Mange-âmes
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Racle-toxine
+Cobra saqawien
+--------
+Genre: Serpents
+Groupe: Reptiles
+Famille: Sables
+--------
+Niveau de l'objet: 72
+--------
+Geyser de sang
+Présence saqawienne
+Augmentation de la Zone d'effet
+Vie supplémentaire
+Élu du Façonneur
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Chasse-ébène
+Ursidé farrique
+--------
+Genre: Ursidés plongeants
+Groupe: Ursidés
+Famille: Terres Sauvages
+--------
+Niveau de l'objet: 83
+--------
+Écrasement spectral
+Orage satyrique
+Proie de tigre
+Mange-âmes
+Aura de Bouclier d'énergie
+Dégâts de chaos supplémentaires
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Râle-fange
+Ursidé farrique
+--------
+Genre: Ursidés plongeants
+Groupe: Ursidés
+Famille: Terres Sauvages
+--------
+Niveau de l'objet: 83
+--------
+Écrasement spectral
+Orage satyrique
+Présence fertile
+Invoque des morts-vivants
+Régénération de Vie
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Écrase-cartilage
+Veuve fénumale
+--------
+Genre: Araignées
+Groupe: Arachnides
+Famille: Cavernes
+--------
+Niveau de l'objet: 71
+--------
+Vents jaillissants
+Terre infestée
+Vie supplémentaire
+Véloce
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Claque-ruine
+Scorpion fénumal
+--------
+Genre: Scorpions
+Groupe: Arachnides
+Famille: Cavernes
+--------
+Niveau de l'objet: 83
+--------
+Essaim instable
+Présence fénumale
+Vents jaillissants
+Gagne des Charges de pouvoir sur Incantation
+Sol électrocutant en mourant
+Embuscade
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Fige-sévices, le Grotesque
+Veuve fénumale
+--------
+Genre: Araignées
+Groupe: Arachnides
+Famille: Cavernes
+--------
+Niveau de l'objet: 83
+--------
+Mite incendiaire
+Couveuse abominable
+Terre infestée
+Créatures Totems de foudre
+Aura de Précision
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Fauche-argent
+Scorpion fénumal
+--------
+Genre: Scorpions
+Groupe: Arachnides
+Famille: Cavernes
+--------
+Niveau de l'objet: 71
+--------
+Couveuse abominable
+Terre infestée
+Aura de Bouclier d'énergie
+Résistant aux Dégâts de froid et à la Frigorification et au Gel
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Objet monétaire empilable
+Rareté: Rare
+Fige-peste
+Infernaire farrique igné alpha
+--------
+Genre: Infernaires
+Groupe: Félidés
+Famille: Terres Sauvages
+--------
+Niveau de l'objet: 70
+--------
+Orage satyrique
+Présence fertile
+Draine la Vie
+Trait de fournaise quand Touché
+--------
+Effectuez un clic droit pour l'ajouter à votre Bestiaire.
+--------
+Commentaire: ~b/o 1 alch

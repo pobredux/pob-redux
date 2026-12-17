@@ -1,0 +1,134 @@
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Corvo da Carniça
+--------
+Tamanho da Pilha: 2/4
+--------
+<magicitem>{Armadura de Vida}
+--------
+Da morte, a vida.
+Da vida, a morte.
+A roda continua a girar,
+e os corvos envolta a voar.
+--------
+Pressione o Shift e clique para desempilhar.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Exército de Sangue
+--------
+Tamanho da Pilha: 1/6
+--------
+<uniqueitem>{Laço de Sangue}
+--------
+Eu dei minha mente sem pestanejar,
+Ao meio dia perdi o controle.
+O dia se foi mas a luz está a brilhar,
+olhos cintilantes como o carvão a fumegar
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+A Saudação do Rei das Espadas
+--------
+Tamanho da Pilha: 1/7
+--------
+<uniqueitem>{Saudação de Daresso}
+--------
+"Muitos foram mortos pelo rei da espada
+Sua jóia, de sangue adornada
+Aqueles que recuaram foram massacrados
+Aqueles que lutaram corajosamente foram honrados"s
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Presente do Ferreiro
+--------
+Tamanho da Pilha: 6/6
+--------
+<whiteitem>{Anel Prismático}
+--------
+Um mês de trabalho, um ano de salário, um atalho tolo pelo ninho de uma Rhoa e uma futura noiva em luto, que nunca recebeu o grande presente de seu noivo.
+--------
+Pressione o Shift e clique para desempilhar.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+Deleite do Cartógrafo
+--------
+Tamanho da Pilha: 1/3
+--------
+Mapa
+<default>{Tier do Mapa:} 5
+--------
+Um mapa é similar
+a um par de olhos,
+sem um você tropeça,
+incapaz de encontrar seu caminho.
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Presente do Ferreiro
+--------
+Tamanho da Pilha: 2/6
+--------
+<whiteitem>{Anel Prismático}
+--------
+Um mês de trabalho, um ano de salário, um atalho tolo pelo ninho de uma Rhoa e uma futura noiva em luto, que nunca recebeu o grande presente de seu noivo.
+--------
+Pressione o Shift e clique para desempilhar.
+--------
+Nota: ~price 1 alch
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Emblema
+--------
+Tamanho da Pilha: 1/3
+--------
+<magicitem>{Amuleto Intangível}
+--------
+Três homens viajam
+através do portão;
+eles carregam um símbolo protetor.
+Uma facção conspira
+contra seus destinos,
+mas suas lâminas, justiça farão.
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Convocador
+--------
+Tamanho da Pilha: 1/6
+--------
+<gemitem>{Gema de Lacaio}
+<default>{Qualidade:} <augmented>{+20%}
+--------
+Para ter um pedaço do Pesadelo, é necessário pertencer ao Pesadelo.
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Afortunado
+--------
+Tamanho da Pilha: 1/12
+--------
+<currencyitem>{2x Orbes Divinos}
+--------
+Os afortunados encontram 
+generosidade no divino.
+=====
+Classe do Item: Cartas de Adivinhação
+Raridade: Carta de Adivinhação
+O Lich
+--------
+Tamanho da Pilha: 1/12
+--------
+<uniqueitem>{Barganha da Meia-Noite}
+<corrupted>{Corrompida}
+--------
+Quando os mortos se erguem e dominam os seus, a terra está perdida.

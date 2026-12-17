@@ -1,0 +1,273 @@
+Clase de objeto: Varitas
+Rareza: Raro
+Aguja de gólem
+Cuerno de demonio
+--------
+Varita
+Daño físico: 31-57
+Probabilidad de golpe crítico: 8.00%
+Ataques por segundo: 1.40
+--------
+Requisitos:
+Nivel: 56
+Int: 179
+--------
+Engarces: B-W W 
+--------
+Nivel de objeto: 76
+--------
+Daño de hechizos aumentado un 30%
+--------
+Agrega de 2 a 23 de daño de rayo a los hechizos
+Precisión global aumentada un 17%
+Otorga 2 de vida por cada enemigo golpeado
+18% de probabilidad de quemar
+Radio de iluminación aumentado un 12%
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Mazas a dos manos
+Rareza: Raro
+Ruina quimérica
+Martinete
+--------
+Maza a dos manos
+Daño físico: 77-115
+Daño elemental: 76-137 (augmented), 21-42 (augmented)
+Probabilidad de golpe crítico: 5.00%
+Ataques por segundo: 1.55 (augmented)
+Alcance de arma: 1.3 metros
+--------
+Requisitos:
+Nivel: 61
+Fue: 212
+--------
+Engarces: R-W-W 
+--------
+Nivel de objeto: 75
+--------
+Umbral de aturdimiento de los enemigos reducido un 20%
+--------
+Agrega de 76 a 137 de daño de fuego
+Agrega de 21 a 42 de daño de hielo
+Velocidad de ataque aumentada un 15%
+Umbral de aturdimiento de los enemigos reducido un 6%
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Garras
+Rareza: Raro
+Empalador quimérico
+Gubia
+--------
+Garra
+Daño físico: 34-88 (augmented)
+Probabilidad de golpe crítico: 7.50%
+Ataques por segundo: 1.75 (augmented)
+Alcance de arma: 1.1 metros
+--------
+Requisitos:
+Nivel: 40
+Des: 70
+Int: 70
+--------
+Engarces: W-W 
+--------
+Nivel de objeto: 42
+--------
+Otorga 24 de vida por cada enemigo golpeado
+--------
++27 de inteligencia
+Daño físico aumentado un 18%
+Agrega de 14 a 24 de daño físico
+Velocidad de ataque aumentada un 17%
++57 de maná máximo
++16 a la precisión
+=====
+Clase de objeto: Varitas
+Rareza: Raro
+Varita de sabio
+--------
+Varita
+Daño físico: 17-32
+Probabilidad de golpe crítico: 8.70%
+Ataques por segundo: 1.50
+--------
+Requisitos:
+Inteligencia: 119
+--------
+Engarces: W W-W 
+--------
+Nivel de objeto: 30
+--------
+Daño de hechizos aumentado un 21%
+--------
+Sin identificar
+=====
+Clase de objeto: Varitas
+Rareza: Raro
+Rasguño de necrófago
+Varita helicoidal
+--------
+Varita
+Daño físico: 22-68 (augmented)
+Probabilidad de golpe crítico: 8.00%
+Ataques por segundo: 1.45
+--------
+Requisitos:
+Nivel: 49
+Int: 158
+--------
+Engarces: W-W-W 
+--------
+Nivel de objeto: 51
+--------
+Agrega de 2 a 24 de daño de rayo a los hechizos y los ataques
+--------
+Daño físico aumentado un 23%
+Agrega de 20 a 33 de daño de fuego a los hechizos
++19% al multiplicador global de golpe crítico
+Velocidad de regeneración de maná aumentada un 18%
+Ganas 12 de vida por cada enemigo asesinado
++46 a la precisión
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Cetros
+Rareza: Raro
+Moledora de empirista
+Fetiche sonriente
+--------
+Cetro
+Daño físico: 24-36
+Probabilidad de golpe crítico: 7.77% (augmented)
+Ataques por segundo: 1.50
+Alcance de arma: 1.1 metros
+--------
+Requisitos:
+Nivel: 35
+Fue: 62
+Int: 62
+--------
+Engarces: W-W 
+--------
+Nivel de objeto: 40
+--------
+Daño elemental aumentado un 18%
+--------
+Daño de hechizos aumentado un 25%
+Precisión global aumentada un 11%
+Probabilidad de golpe crítico aumentada un 11%
++29 de maná máximo
+Velocidad de regeneración de maná aumentada un 35%
+Radio de iluminación aumentado un 17%
+=====
+Clase de objeto: Dagas rúnicas
+Rareza: Raro
+Aguja de venganza
+Cuchilla
+--------
+Daga rúnica
+Daño físico: 11-43
+Probabilidad de golpe crítico: 8.50%
+Ataques por segundo: 1.45
+Alcance de arma: 1 metro
+--------
+Requisitos:
+Nivel: 28
+Des: 42
+Int: 60
+--------
+Engarces: W-W-B 
+--------
+Nivel de objeto: 31
+--------
+Probabilidad global de golpe crítico aumentada un 43%
+--------
++13 de destreza
+Agrega de 11 a 25 de daño de fuego a los hechizos
++10% al multiplicador global de golpe crítico
+Ganas 16 de vida por cada enemigo asesinado
+=====
+Clase de objeto: Garras
+Rareza: Raro
+Rugido del enemigo
+Zarpa de gato
+--------
+Garra
+Daño físico: 13-24 (augmented)
+Daño elemental: 16-28 (augmented)
+Probabilidad de golpe crítico: 7.00%
+Ataques por segundo: 1.60
+Alcance de arma: 1.1 metros
+--------
+Requisitos:
+Nivel: 17
+Des: 39
+Int: 27
+--------
+Engarces: W 
+--------
+Nivel de objeto: 18
+--------
+Otorga 8 de vida por cada enemigo golpeado
+--------
++12 de destreza
+Agrega de 1 a 2 de daño físico
+Agrega de 16 a 28 de daño de fuego
+Ganas 7 de vida por cada enemigo asesinado
+Daño elemental aumentado un 14% con habilidades de ataque
+=====
+Clase de objeto: Hachas a una mano
+Rareza: Raro
+Mordida de runa
+Hacha ancha
+--------
+Hacha a una mano
+Daño físico: 19-34
+Daño elemental: 14-28 (augmented), 11-23 (augmented)
+Probabilidad de golpe crítico: 5.00%
+Ataques por segundo: 1.35
+Alcance de arma: 1.1 metros
+--------
+Requisitos:
+Nivel: 21
+Fue: 54
+Des: 25
+--------
+Engarces: W-W 
+--------
+Nivel de objeto: 21
+--------
++8 de fuerza
+Agrega de 14 a 28 de daño de fuego
+Agrega de 11 a 23 de daño de hielo
+Otorga 5 de vida por cada enemigo golpeado
+=====
+Clase de objeto: Báculos
+Rareza: Raro
+Canción de penumbra
+Báculo largo
+--------
+Báculo
+Daño físico: 24-41
+Probabilidad de golpe crítico: 7.50%
+Ataques por segundo: 1.30
+Alcance de arma: 1.3 metros
+--------
+Requisitos:
+Nivel: 18
+Fue: 35
+Int: 35
+--------
+Engarces: W-W W 
+--------
+Nivel de objeto: 20
+--------
++20% a la probabilidad de bloquear el daño de hechizos
+--------
+Daño de hechizos aumentado un 21%
+Agrega de 2 a 43 de daño de rayo a los hechizos
++28 de maná máximo
++2 al nivel de todas las gemas de habilidad de hechizos de hielo
+32% de probabilidad de congelar

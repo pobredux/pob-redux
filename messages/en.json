@@ -2609,6 +2609,8 @@
   "regex_pick_also": "May also find {names}, which shows this name.",
   "regex_pick_shared": "Other items can carry this exact name and also match.",
   "regex_pick_all": "All",
+  "regex_game_language": "Game language",
+  "regex_game_language_hint": "The language of your game client. Searches match item text only in that language.",
   "regex_pick_part": "Part {part} of {parts}",
   "regex_pick_part_prev": "Previous part",
   "regex_pick_part_next": "Next part",

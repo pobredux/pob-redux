@@ -1,0 +1,265 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "ウィッチマークのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "スペルはライフの+8%をコストとする, スペルはプレイヤーの最大ライフの2%と同量の追加混沌ダメージを与える",
+   "frag": "ッチマ"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "ゴーシュのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "オフハンドによるヒットダメージは敵モンスターの, 元素耐性を反転したものとして扱う",
+   "frag": "ュのル"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "ジェムクラフトのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "全ての希少以外のサポートジェムのレベル +1",
+   "frag": "ェムク"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "スペルバウンドのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "スペルはプレイヤーの装備中の両手武器の物理ダメージの30%と同量の追加スペルダメージを持つ",
+   "frag": "ペルバ"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "ノヴァマークのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "ノヴァスペルはもし可能ならばプレイヤーの周囲の代わりに呪印を付与した敵にキャストされる",
+   "frag": "ノヴァマ"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "ロットブラッドのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーにより毒を付与された敵はそれが与える物理ダメージの10%が混沌ダメージに変換される",
+   "frag": "ッドのル"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "付与のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーがフラスコの影響を受けていない時プレイヤーに適用されるチンキの効果が30%増加する",
+   "frag": "与のル"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "俊敏のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーに対する身躱しの効果は最初の2秒間代わりに増える",
+   "frag": "俊敏の"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "冒涜のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "ヒット時に30%の確率で呪い状態でない敵にランダムな呪術で呪う",
+   "frag": "涜のル"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "回復のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "アーケインサージはプレイヤーに対してライフ自動回復レート15%増加も付与する",
+   "frag": "復のル"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "安定性のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "幸運または不幸の効果が代わりに退屈なものになる",
+   "frag": "定性のル"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "宝飾職人のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "装備中の両手武器にある未リンクのソケットごとにダメージが10%増加する",
+   "frag": "職人のル"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "屈折のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "放たれる投射物が最大で1個になる, 投射物は分岐する, サポートされたスキルによる投射物は分岐する, 投射物は追加で1回連鎖する",
+   "frag": "折のル"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "川のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "低ライフ時になった時に20%の確率でフルライフまで回復する",
+   "frag": "川のルーング"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "左手のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "オフハンドのアタックスピードが10%上昇する",
+   "frag": "左手の"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "忠誠のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーに元素系状態異常が付与される時に40%の確率で代わりに4m以内の味方に元素系状態異常が付与される",
+   "frag": "誠のル"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "怒りのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "ライフフラスコを使用した時に憤怒を3獲得する",
+   "frag": "怒りのル"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "怒号のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "直近プレイヤーがウォークライをしていなければウォークライスピードが100%増加する",
+   "frag": "号のル"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "接続のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "リンクスキルは範囲が50%増加する",
+   "frag": "続のル"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "時のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "スキル使用時に20%の確率でクールダウン使用回数を消費しない",
+   "frag": "時のルーング"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "時の歪みのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "バフによりプレイヤーに付与されたデバフが30%速く消失する, プレイヤーに対するデバフは30%速く消える, プレイヤーおよび近くの味方のバフは30%遅く消える, プレイヤーのバフは30%遅く消える",
+   "frag": "時の歪"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "暴飲のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "即時ではないフラスコによるマナ回復はライフも回復する, フラスコによるマナ回復量が25%減少する",
+   "frag": "暴飲の"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "束縛のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "装備中の手袋から得られるボーナスが20%増加する, 装備中の靴から得られるボーナスが20%減少する",
+   "frag": "束縛の"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "神聖のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーが生成する神聖領域はプレイヤーおよび味方に, マナ自動回復レート30%増加を付与する",
+   "frag": "神聖の"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "縫合のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "クリティカルストライクから受けたダメージの40%をライフとして回収する",
+   "frag": "^縫合の"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "苦難のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "プレイヤーが付与されているのと同じダメージ性状態異常を付与した時にダメージ性状態異常のダメージが50%増加する",
+   "frag": "難のルーン"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "裏切りのルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "味方に影響するプレイヤーのスキルによるオーラは敵にも影響する, リザーブ効率が15%増加する, サポートされたスキルのリザーブ効率が15%増加する, スキルのリザーブ効率が15%増加する",
+   "frag": "切りのル"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "要塞のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "能力値が10%減少する, 防御力が40%増加する, グローバル防御力が40%増加する",
+   "frag": "塞のル"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "釣り人のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "釣り竿を装備中に全てのヒットはクリティカルストライクになる",
+   "frag": "り人のル"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "闘士のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "ライフの残りパーセントがプレイヤーより多い敵に対するアタックダメージが50%増加する",
+   "frag": "士のル"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "魂の灯火のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "毎秒1のヴァールソウルを獲得する",
+   "frag": "の灯火"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "鼓舞のルーングラフト",
+   "kinds": [],
+   "facets": {},
+   "note": "バナーを設置することで消費した勇猛5ごとに1の堅牢化を獲得する",
+   "frag": "舞のル"
+  }
+ ]
+}

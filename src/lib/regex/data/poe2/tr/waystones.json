@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "%(10-30) daha fazla canavar canı"
+   ],
+   "frag": "dah",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "Canavar hasarı, Elemental Dirençleri %(6-16) oranında deler"
+   ],
+   "frag": ", e",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Canavar Hasarında %(5-24) artış"
+   ],
+   "frag": "sarın",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Canavarlar %(10-15) artırılmış saldırı, büyü kullanma ve hareket hızına sahiptir"
+   ],
+   "frag": ", bü",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Canavarlar %(10-50) artırılmış isabet oranına sahiptir"
+   ],
+   "frag": " isa",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Canavarlar %(80-300) artırılmış kritik vuruş şansına sahiptir",
+    "Canavarlar %+(11-30) Kritik Hasar Bonusuna sahiptir"
+   ],
+   "frag": "nsın",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Monsters Break Armour equal to (15-45)% of Physical Damage dealt"
+   ],
+   "frag": " eq",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Monsters deal (5-24)% of Damage as Extra Chaos"
+   ],
+   "frag": "a ch",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Monsters deal (5-24)% of Damage as Extra Cold"
+   ],
+   "frag": "col",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Monsters deal (5-24)% of Damage as Extra Fire"
+   ],
+   "frag": "a fir",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Monsters deal (5-24)% of Damage as Extra Lightning"
+   ],
+   "frag": "htn",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Monsters have (13-40)% chance to Poison on Hit"
+   ],
+   "frag": "iso",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Monsters have (5-25)% chance to inflict Bleeding on Hit"
+   ],
+   "frag": "eed",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Monsters have (50-110)% increased Stun Buildup"
+   ],
+   "frag": "bui",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "(20-50)% less effect of Curses on Monsters."
+   ],
+   "frag": "eff",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "%(-10--3) maksimum oyuncu dirençleri"
+   ],
+   "frag": "ncu ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "Alanda yer yer Soğumuş Zemin bulunur"
+   ],
+   "frag": "umuş",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "Alanda yer yer Şoklanmış Zemin bulunur"
+   ],
+   "frag": " şo",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "Alanda yer yer Tutuşmuş Zemin bulunur"
+   ],
+   "frag": "tuşmu",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "Canavar Elemental Dirençlerine +%(20-40)"
+   ],
+   "frag": "e \\+",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Canavarlar kritik vuruşlardan %(15-30) azaltılmış ilave hasar alır"
+   ],
+   "frag": " il",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Canavarlar maksimum canlarının %(12-25) kadarını ek maksimum Enerji Kalkanı olarak kazanır"
+   ],
+   "frag": "adar",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "Monster have (60-130)% increased Elemental Ailment Application"
+   ],
+   "frag": "app",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Monsters are Armoured"
+   ],
+   "frag": "oure",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Monsters are Evasive"
+   ],
+   "frag": " eva",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Monsters have (30-79)% increased Stun Threshold",
+    "Monsters have (30-79)% increased Ailment Threshold"
+   ],
+   "frag": "sho",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "Players are periodically Cursed with Elemental Weakness"
+   ],
+   "frag": "akn",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "Players are periodically Cursed with Enfeeble"
+   ],
+   "frag": "ebl",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "Players are periodically Cursed with Temporal Chains"
+   ],
+   "frag": "ins$",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Players gain (20-35)% reduced Flask Charges."
+   ],
+   "frag": "% r",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Players have (15-30)% less Cooldown Recovery Rate."
+   ],
+   "frag": "coo",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Players have (20-40)% less Recovery Rate of Life and Energy Shield."
+   ],
+   "frag": "gy ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Eşya Nadirliği",
+   "frag": "a.nadirliği:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Sürü Boyutu",
+   "frag": "tu:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Canavar Nadirliği",
+   "frag": "r.nadirliği:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Canavar Etkililiği",
+   "frag": "iliği:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Yoltaşı düşme şansı",
+   "frag": "sı:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Kazanılan deneyim",
+   "frag": "im:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Büyülü Canavarlar",
+   "frag": "ü.canavarlar:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Nadir Canavarlar",
+   "frag": "r.canavarlar:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Dirilme Mevcut",
+   "frag": "ut:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "zulmuş$",
+  "unidentified": "mlan",
+  "normal": " nor",
+  "magic": ": b",
+  "rare": ": na",
+  "unique": ": e"
+ },
+ "className": "Yoltaşı",
+ "tier": [
+  "e.",
+  "\\)"
+ ]
+}

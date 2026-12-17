@@ -2643,6 +2643,8 @@
   "regex_pick_also": "Bu adı gösteren {names} öğesini de bulabilir.",
   "regex_pick_shared": "Tam olarak bu adı taşıyan başka eşyalar da eşleşir.",
   "regex_pick_all": "Tümü",
+  "regex_game_language": "Oyun dili",
+  "regex_game_language_hint": "Oyun istemcinizin dili. Aramalar yalnızca bu dildeki eşya metnini bulur.",
   "regex_pick_part": "Bölüm {part} / {parts}",
   "regex_pick_part_prev": "Önceki bölüm",
   "regex_pick_part_next": "Sonraki bölüm",

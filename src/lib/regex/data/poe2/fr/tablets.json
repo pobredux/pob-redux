@@ -1,0 +1,1249 @@
+{
+ "version": "",
+ "className": "Tablette",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "Tablette de Brèche",
+   "frag": "ab.*rè"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "Tablette d'Expédition",
+   "frag": "e d'ex"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "Tablette de Délire",
+   "frag": "ab.*éli"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "Tablette de Rituel",
+   "frag": "tab.*tu"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "Tablette irradiée",
+   "frag": "ette i"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "Tablette du Superviseur",
+   "frag": "supe"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "Tablette d'Abysse",
+   "frag": "ab.*by"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "Tablette du Temple",
+   "frag": "u templ"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(25-35)% d'Augmentation de l'Or trouvé dans la Carte"
+   ],
+   "frag": "vé ",
+   "min": [
+    "^",
+    "%.*l'"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(15-20)% d'Augmentation de la Rareté des Monstres dans la Carte"
+   ],
+   "frag": "tres da",
+   "min": [
+    "^",
+    "%.*tres da"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(8-12)% d'Augmentation de la Rareté des Objets trouvés dans la Carte"
+   ],
+   "frag": "eté.*tro",
+   "min": [
+    "^",
+    "% d'augmentation de la rareté des objets t"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-7)% d'Augmentation de la Taille des Groupes dans la Carte"
+   ],
+   "frag": "pes ",
+   "min": [
+    "^",
+    "%.*s g"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(12-18)% d'Augmentation du gain d'Expérience dans la Carte"
+   ],
+   "frag": "gai",
+   "min": [
+    "^",
+    "%.*in"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(30-40)% d'Augmentation du nombre de Monstres Magiques dans la Carte"
+   ],
+   "frag": "giques d",
+   "min": [
+    "^",
+    "%.*gi"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(25-35)% d'Augmentation du nombre de Monstres Rares dans la Carte"
+   ],
+   "frag": "s rares d",
+   "min": [
+    "^",
+    "%.*s ra"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "La Carte contient (2-3) Coffres Rares supplémentaires"
+   ],
+   "frag": "fres r",
+   "min": [
+    " ",
+    " c.* r"
+   ]
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "La Carte contient 1 Esprit azmérien supplémentaire"
+   ],
+   "frag": "\\d .*it "
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "La Carte contient un Cercle d'invocation supplémentaire"
+   ],
+   "frag": "on sup"
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "La Carte contient une Essence supplémentaire"
+   ],
+   "frag": "t une"
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "La Carte est habitée par 1 Exilé renégat supplémentaire"
+   ],
+   "frag": "lé "
+  },
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (10-15)% d'Augmentation d'Efficacité"
+   ],
+   "frag": "tres o.*ef",
+   "min": [
+    "tres ont ",
+    "%.*ef"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "(13-20)% d'Augmentation de la Quantité d'Objets cédés par les Boss de Carte"
+   ],
+   "frag": "d'o.*de",
+   "min": [
+    "^",
+    "% d'augmentation de la quantité d'objets c"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% d'Augmentation de la Quantité de Dons de la matrice trouvés dans la Carte"
+   ],
+   "frag": "e don",
+   "min": [
+    "^",
+    "%.*do"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% d'Augmentation de la Quantité de Journaux de bord d'Expédition cédés par les Monstres runiques dans la Carte"
+   ],
+   "frag": "jour",
+   "min": [
+    "^",
+    "%.* j"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "(30-40)% d'Augmentation de la Quantité de Pierres de téléportation trouvées dans la Carte"
+   ],
+   "frag": "uvées",
+   "min": [
+    "^",
+    "%.*n t"
+   ]
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% d'Augmentation de la Quantité de Sang de Ruchené trouvée dans la Carte"
+   ],
+   "frag": "vée ",
+   "min": [
+    "^",
+    "%.*sa"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "(15-25)% d'Augmentation de la Rareté des Monstres d'Expédition dans la Carte"
+   ],
+   "frag": "eté.*d'e",
+   "min": [
+    "^",
+    "% d'augmentation de la rareté des monstres d'"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "(35-60)% d'Augmentation de la Rareté des Objets cédés par les Boss de Carte"
+   ],
+   "frag": "des.*céd",
+   "min": [
+    "^",
+    "% d'augmentation de la rareté des objets c"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "(15-30)% d'Augmentation de la taille des Ensembles d'Esquilles de Simulacre trouvés dans la Carte"
+   ],
+   "frag": "nsem",
+   "min": [
+    "^",
+    "%.*em"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% d'Augmentation de la Zone d'effet des Explosifs d'Expédition dans la Carte"
+   ],
+   "frag": "fet ",
+   "min": [
+    "^",
+    "%.* z"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "(18-30)% d'Augmentation de Quantité la de Pierres de téléportations cédées par les Boss de Carte"
+   ],
+   "frag": "é la ",
+   "min": [
+    "^",
+    "%.*e q"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% d'Augmentation des chances que les Coffres de Balise vaal soient Rares dans la Carte"
+   ],
+   "frag": "oien",
+   "min": [
+    "^",
+    "%.*co"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, 1 groupe de Monstres supplémentaire entoure les Balises vaal"
+   ],
+   "frag": "\\d g",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, le coût en Tribut d'un tirage aléatoire de nouvelles Faveurs auprès d'un Autel de Rituel a (20-30)% de Réduction"
+   ],
+   "frag": "un t",
+   "min": [
+    "l a ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les (1-2) premiers Monstres runiques exhumés seront des Monstres Rares"
+   ],
+   "alt": [
+    "Dans la Carte, le premier Monstre runique exhumé sera un Monstre Rare"
+   ],
+   "frag": "xh",
+   "min": [
+    " ",
+    " p"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Abysses génèrent (2-3) Monstres Rares supplémentaires"
+   ],
+   "frag": "ses gé",
+   "min": [
+    "ses génèrent ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Abysses ont (10-20)% d'Augmentation de chances de mener à des Profondeurs abyssales"
+   ],
+   "frag": "r à",
+   "min": [
+    " ",
+    "%.* à"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Abysses ont (20-30)% d'Augmentation de nombre de Monstres générés"
+   ],
+   "frag": "e nomb",
+   "min": [
+    " ",
+    "%.*e no"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Autels de Rituel vous permettent de tirer au sort de nouvelles Faveurs (1-3) fois de plus"
+   ],
+   "alt": [
+    "Dans la Carte, les Autels de Rituel vous permettent de tirer au sort de nouvelles Faveurs une fois de plus"
+   ],
+   "frag": "vous",
+   "min": [
+    " ",
+    " f"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Balises vaal ont (25-50)% d'Augmentation de chances d'invoquer des Monstres supplémentaires"
+   ],
+   "frag": "voq",
+   "min": [
+    " ",
+    "%.*oq"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brèches instables génèrent (1-2) Monstres Rares supplémentaires une fois Stabilisées"
+   ],
+   "alt": [
+    "Dans la Carte, les Brèches instables génèrent un Monstre Rare supplémentaire une fois Stabilisées"
+   ],
+   "frag": "ois s",
+   "min": [
+    " ",
+    " .*bi"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brèches instables ont (20-50)% d'Augmentation de chances de contenir Vruun, Maréchal de Xesht"
+   ],
+   "frag": " vr",
+   "min": [
+    " ",
+    "%.*vr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brèches ont (5-15)% d'Augmentation de Taille des Groupes"
+   ],
+   "frag": "s ont \\d+% d'.* t",
+   "min": [
+    "s ont ",
+    "% d'.* t"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brumes du Délire appliquent (15-30)% d'Augmentation de Délire aux Joueurs"
+   ],
+   "frag": "d'a.*dél",
+   "min": [
+    " ",
+    "% d'.*él"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brumes du Délire durent (6-12) secondes supplémentaires avant de se dissiper"
+   ],
+   "frag": " dur",
+   "min": [
+    " ",
+    " .*av"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brumes du Délire ont (12-26)% d'Augmentation du nombre d'Éclats de Miroir générés"
+   ],
+   "frag": "bre d'",
+   "min": [
+    " ",
+    "%.*'é"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brumes du Délire ont (15-30)% d'Augmentation du nombre de Miroirs fissurants générés"
+   ],
+   "frag": "irs ",
+   "min": [
+    " ",
+    "%.*irs"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Brumes du Délire se dissipent (20-30)% plus lentement"
+   ],
+   "frag": "entem",
+   "min": [
+    "pent ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Dons de la matrice ont (10-30)% de chances d'être cédés avec +1 niveau"
+   ],
+   "frag": " niv",
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Expéditions contiennent (1-2) Coffres-forts enfouis"
+   ],
+   "alt": [
+    "Dans la Carte, les Expéditions contiennent 1 Coffre-fort enfoui"
+   ],
+   "frag": "enfo",
+   "min": [
+    " ",
+    " .*nf"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Expéditions contiennent (1-2) Reliques vaal"
+   ],
+   "alt": [
+    "Dans la Carte, les Expéditions contiennent 1 Relique vaal"
+   ],
+   "frag": "\\d r",
+   "min": [
+    " ",
+    " r"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Expéditions contiennent (1-2) Sentinelles de Vérisium supplémentaires"
+   ],
+   "alt": [
+    "Dans la Carte, les Expéditions contiennent 1 Sentinelle de Vérisium supplémentaire"
+   ],
+   "frag": "ie.*iu",
+   "min": [
+    " ",
+    " sen"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Expéditions contiennent 1 Boss supplémentaire piégé dans la glace"
+   ],
+   "frag": "gé ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Expéditions ont +(30-40)% de chances Cumulatives de Dupliquer les Monstres Runiques"
+   ],
+   "frag": "e dup",
+   "min": [
+    "\\+",
+    "%.*du"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Faveurs de Rituel ont (35-70)% d'Augmentation de chances d'être des Présages"
+   ],
+   "frag": "être d",
+   "min": [
+    " ",
+    "%.*pré"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Faveurs Différées auprès des Autels de Rituel ont (20-30)% de Réduction de coût en Tribut"
+   ],
+   "frag": "réd.*en",
+   "min": [
+    "t ",
+    "%.* e"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Faveurs Différées auprès des Autels de Rituel réapparaissent (25-40)% plus tôt"
+   ],
+   "frag": " tô",
+   "min": [
+    " ",
+    "%.*tô"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Faveurs relancées auprès des Autels de Rituel ont (3-6)% de chances de ne pas coûter de Tribut"
+   ],
+   "frag": "ancé",
+   "min": [
+    " ",
+    "%.*pa"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Fosses d'Abysse ont deux fois plus de chances de contenir des Récompenses"
+   ],
+   "frag": "nses$",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres Abyssaux ont (20-30)% d'Augmentation de chances d'avoir des Modificateurs abyssaux"
+   ],
+   "frag": "avoir d",
+   "min": [
+    " ",
+    "%.*ux$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres de Brèche Rares ont (5-20)% d'Augmentation d'Efficacité"
+   ],
+   "frag": "he ra",
+   "min": [
+    "ares ont ",
+    "% d'"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres du Délire ont (15-30)% d'Augmentation de Taille des Groupes"
+   ],
+   "frag": "stres du",
+   "min": [
+    "e ont ",
+    "%.* t"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres qui entourent les Balises vaal ont (10-30)% d'Augmentation de Taille des Groupes"
+   ],
+   "frag": "ui ",
+   "min": [
+    "l ont ",
+    "%.*il"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres Ressuscités par les Autels de Rituel ont (25-40)% d'Augmentation de chances d'être Rares"
+   ],
+   "frag": "être r",
+   "min": [
+    " ",
+    "%.*rar"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres Ressuscités par les Autels de Rituel ont (35-70)% d'Augmentation de chances d'être Magiques"
+   ],
+   "frag": "e magi",
+   "min": [
+    " ",
+    "%.*re m"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Monstres Sacrifiés sur les Autels de Rituel ont (18-30)% d'Augmentation du Tribut octroyé"
+   ],
+   "frag": "iés ",
+   "min": [
+    " ",
+    "%.*yé$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Objets monétaires générés par les Abysses ont (20-30)% d'Augmentation de chances d'être Profanés"
+   ],
+   "frag": "oné",
+   "min": [
+    " ",
+    "%.*ofa"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Rencontres du Délire ont (15-30)% davantage de chances de générer des Boss Uniques"
+   ],
+   "frag": " dav",
+   "min": [
+    " ",
+    "% da"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, les Vestiges de Vérisium ont +(25-35)% de chances d'ajouter un Modificateur Runique supplémentaire"
+   ],
+   "frag": "m on",
+   "min": [
+    "\\+",
+    "%.*d'"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "Dans la Carte, tuer des Monstres Rares met le compte à rebours du Miroir du Délire en pause pendant (3-5) secondes"
+   ],
+   "frag": ", t",
+   "min": [
+    "ant ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)% de chances d'ajouter un Monstre Unique de Balise vaal à la Carte"
+   ],
+   "frag": "e uni",
+   "min": [
+    "^",
+    "%.*aj"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% de chances de gagner un Cristal supplémentaire via les Balises vaal dans la Carte"
+   ],
+   "frag": " gag",
+   "min": [
+    "^",
+    "%.*gn"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% de chances qu'un groupe de Monstres supplémentaire entoure les Balises vaal dans la Carte"
+   ],
+   "frag": "u'u",
+   "min": [
+    "^",
+    "%.*u'"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (15-25)% d'Augmentation du nombre de Marqueurs de Monstres Runiques"
+   ],
+   "frag": " marq",
+   "min": [
+    " ",
+    "%.*rq"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (20-40)% de chances de contenir quatre Abysses supplémentaires"
+   ],
+   "frag": "r q",
+   "min": [
+    " ",
+    "%.*r q"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir des Autels"
+   ],
+   "frag": "r des a",
+   "min": [
+    " ",
+    "%.*el"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir des Coffres-forts"
+   ],
+   "frag": "r des c",
+   "min": [
+    " ",
+    "%.*fr"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir des Esprits azmériens"
+   ],
+   "frag": "\\d%.*sp",
+   "min": [
+    " ",
+    "%.*sp"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir des Essences"
+   ],
+   "frag": "ences$",
+   "min": [
+    " ",
+    "%.*ess"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir des Exilés renégats"
+   ],
+   "frag": "gats",
+   "min": [
+    " ",
+    "%.*ég"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte a (70-100)% d'Augmentation de chances de contenir un Cercle d'invocation"
+   ],
+   "frag": "ir un c",
+   "min": [
+    " ",
+    "%.*rc"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "La Carte a 1 Modificateur aléatoire supplémentaire"
+   ],
+   "frag": "r alé"
+  },
+  {
+   "id": "TowerMapBossAdditionalShrine",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient (1-2) Autels supplémentaires"
+   ],
+   "alt": [
+    "La Carte contient un Autel supplémentaire"
+   ],
+   "frag": " au.*su",
+   "min": [
+    " ",
+    " au"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalStrongbox",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient (1-2) Coffres-forts supplémentaires"
+   ],
+   "alt": [
+    "La Carte contient un Coffre-fort supplémentaire"
+   ],
+   "frag": "-f.*nt",
+   "min": [
+    " ",
+    " .*ts s"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalSpirit",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient (1-2) Esprits azmériens supplémentaires"
+   ],
+   "alt": [
+    "La Carte contient un Esprit azmérien supplémentaire"
+   ],
+   "frag": "(ns sup|un e)",
+   "min": [
+    " ",
+    " .*its"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalEssence",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient (1-2) Essences supplémentaires"
+   ],
+   "alt": [
+    "La Carte contient une Essence supplémentaire"
+   ],
+   "frag": "ie.*enc",
+   "min": [
+    " ",
+    " ess"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient un Abysse supplémentaire"
+   ],
+   "frag": "n aby",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient un Autel supplémentaire"
+   ],
+   "frag": "tel s"
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "La Carte contient un Coffre-fort supplémentaire"
+   ],
+   "frag": "n cof"
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "Les Boss de Carte ont (40-80)% d'Augmentation de l'Expérience octroyée"
+   ],
+   "frag": "yée",
+   "min": [
+    " ",
+    "%.*l'"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "Les Expéditions ont +(30-40)% de chances Cumulatives de contenir un Vestige de Vérisium supplémentaire"
+   ],
+   "frag": "un v",
+   "min": [
+    "\\+",
+    "%.*co"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Abyssaux ont (8-12)% d'Augmentation d'Efficacité pour chaque Fosse fermée, jusqu'à un maximum de 100%"
+   ],
+   "frag": "'à ",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres générés par les Vestiges de Vérisium cèdent (15-25)% d'Augmentation de Vérisium"
+   ],
+   "frag": " cè",
+   "min": [
+    " ",
+    "%.*vé"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Uniques ont 1 Modificateur supplémentaire"
+   ],
+   "frag": "es uni"
+  }
+ ],
+ "fixed": {
+  "normal": ": n",
+  "magic": ": ma",
+  "rare": ": r"
+ },
+ "uses": [
+  "^",
+  " u"
+ ]
+}

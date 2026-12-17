@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Daño de los monstruos aumentado un (5-24)%"
+   ],
+   "frag": "^daño d",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "El daño de los monstruos penetra el (6-16)% de las resistencias elementales"
+   ],
+   "frag": "enet",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos infligen el (5-24)% del daño como daño de caos extra"
+   ],
+   "frag": "aos ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos infligen el (5-24)% del daño como daño de fuego extra"
+   ],
+   "frag": "ego e",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos infligen el (5-24)% del daño como daño de hielo extra"
+   ],
+   "frag": "lo ex",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos infligen el (5-24)% del daño como daño de rayo extra"
+   ],
+   "frag": "yo ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos rompen una cantidad de armadura equivalente al (15-45)% del daño físico infligido"
+   ],
+   "frag": " fí",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen la acumulación del aturdimiento aumentada un (50-110)%"
+   ],
+   "frag": " acu",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen la precisión aumentada un (10-50)%"
+   ],
+   "frag": "ecis",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen la probabilidad de impacto crítico aumentada un (80-300)%",
+    "+(11-30)% a la bonificación de daño crítico de los monstruos"
+   ],
+   "frag": "bon",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen las velocidades de ataque, lanzamiento de hechizos y movimiento aumentadas un (10-15)%"
+   ],
+   "frag": "ue,",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen un (10-30)% más de vida"
+   ],
+   "frag": "% má",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen un (13-40)% de probabilidad de envenenar al impactar"
+   ],
+   "frag": "nar ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen un (5-25)% de probabilidad de aplicar sangrado al impactar"
+   ],
+   "frag": "angra",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "(-10--3)% a las resistencias máximas de los jugadores"
+   ],
+   "frag": "as má",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "(20-50)% menos de efecto de las maldiciones en los monstruos"
+   ],
+   "frag": " efe",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "+(20-40)% a las resistencias elementales de los monstruos"
+   ],
+   "frag": "tales d",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene la maldición de Cadenas temporales"
+   ],
+   "frag": "as te",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene la maldición de Debilidad elemental"
+   ],
+   "frag": "d el",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene la maldición de Debilitar"
+   ],
+   "frag": "ilit",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene zonas de suelo electrificado"
+   ],
+   "frag": "trif",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene zonas de suelo escarchado"
+   ],
+   "frag": "rchad",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "El área tiene zonas de suelo quemado"
+   ],
+   "frag": "emado",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Los jugadores ganan cargas de frascos reducidas un (20-35)%"
+   ],
+   "frag": "es g",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Los jugadores tienen un (15-30)% menos de velocidad de recuperación del enfriamiento"
+   ],
+   "frag": "iam",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Los jugadores tienen un (20-40)% menos de velocidad de recuperación de vida y escudo de energía"
+   ],
+   "frag": "da y",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos están blindados"
+   ],
+   "frag": "inda",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos están evasivos"
+   ],
+   "frag": " ev",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos ganan el (12-25)% de la vida máxima como escudo de energía máximo extra"
+   ],
+   "frag": "ximo",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos reciben el daño extra de los impactos críticos reducido un (15-30)%"
+   ],
+   "frag": "cib",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos tienen el umbral de aturdimiento aumentado un (30-79)%",
+    "Los monstruos tienen el umbral de los estados alterados aumentado un (30-79)%"
+   ],
+   "frag": " um",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos tienen la aplicación de estados alterados elementales aumentada un (60-130)%"
+   ],
+   "frag": "a apl",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Rareza de objetos",
+   "frag": "tos:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Tamaño de los grupos de monstruos",
+   "frag": "e.monstruos:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Rareza de los monstruos",
+   "frag": "a.de.los.monstruos:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Efectividad de los monstruos",
+   "frag": "d.de.los.monstruos:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Probabilidad de que caigan piedras guía",
+   "frag": "ía:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Experiencia ganada",
+   "frag": "da:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Monstruos mágicos",
+   "frag": "cos:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Monstruos raros",
+   "frag": "ros:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Resurrecciones disponibles",
+   "frag": "es:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "upto$",
+  "unidentified": " id",
+  "normal": ": n",
+  "magic": ": má",
+  "rare": ": ra",
+  "unique": ": ú"
+ },
+ "className": "Piedras guía",
+ "tier": [
+  "o.",
+  "\\)"
+ ]
+}

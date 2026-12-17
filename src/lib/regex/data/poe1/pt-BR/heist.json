@@ -1,0 +1,169 @@
+{
+ "version": "3.30.0.9.2",
+ "types": [
+  {
+   "id": "contract",
+   "name": "Contratos",
+   "frag": "m: co"
+  },
+  {
+   "id": "blueprint",
+   "name": "Plantas",
+   "frag": "m: pl"
+  }
+ ],
+ "level": [
+  "ea: ",
+  "$"
+ ],
+ "maxJob": 5,
+ "jobs": [
+  {
+   "id": "Lockpicking",
+   "name": "Arrombamento",
+   "frag": "bame"
+  },
+  {
+   "id": "BruteForce",
+   "name": "Força Bruta",
+   "frag": " brut"
+  },
+  {
+   "id": "Perception",
+   "name": "Percepção",
+   "frag": "cep"
+  },
+  {
+   "id": "Demolition",
+   "name": "Demolição",
+   "frag": "liç"
+  },
+  {
+   "id": "CounterThaumaturge",
+   "name": "Contra-Taumaturgia",
+   "frag": "-ta"
+  },
+  {
+   "id": "TrapDisarmament",
+   "name": "Desarme de Armadilhas",
+   "frag": "dil"
+  },
+  {
+   "id": "Agility",
+   "name": "Agilidade",
+   "frag": " agi"
+  },
+  {
+   "id": "Deception",
+   "name": "Enganação",
+   "frag": "enga"
+  },
+  {
+   "id": "Engineering",
+   "name": "Engenharia",
+   "frag": "hari"
+  }
+ ],
+ "values": [
+  {
+   "id": "t1",
+   "name": "Valor Moderado",
+   "frag": "do\\)"
+  },
+  {
+   "id": "t2",
+   "name": "Valor Alto",
+   "frag": "to\\)"
+  },
+  {
+   "id": "t3",
+   "name": "Precioso",
+   "frag": " \\(p"
+  },
+  {
+   "id": "t4",
+   "name": "Sem Preço",
+   "frag": "reç"
+  }
+ ],
+ "rogues": [
+  {
+   "id": "Lockpick1",
+   "name": "Karst",
+   "jobs": {
+    "Lockpicking": 5,
+    "Perception": 3,
+    "Agility": 2
+   }
+  },
+  {
+   "id": "Interrogator1",
+   "name": "Niles",
+   "jobs": {
+    "CounterThaumaturge": 5,
+    "Deception": 4
+   }
+  },
+  {
+   "id": "Soldier1",
+   "name": "Huck",
+   "jobs": {
+    "Lockpicking": 3,
+    "BruteForce": 3,
+    "Demolition": 3,
+    "Engineering": 3
+   }
+  },
+  {
+   "id": "HeavyLifter1",
+   "name": "Tibbs",
+   "jobs": {
+    "BruteForce": 5,
+    "Demolition": 4
+   }
+  },
+  {
+   "id": "Detector1",
+   "name": "Nenet",
+   "jobs": {
+    "Perception": 5,
+    "CounterThaumaturge": 4
+   }
+  },
+  {
+   "id": "Demolitionist1",
+   "name": "Vinderi",
+   "jobs": {
+    "Demolition": 5,
+    "TrapDisarmament": 5,
+    "Engineering": 2
+   }
+  },
+  {
+   "id": "CatBurglar1",
+   "name": "Tullina",
+   "jobs": {
+    "Agility": 5,
+    "Lockpicking": 3,
+    "TrapDisarmament": 2
+   }
+  },
+  {
+   "id": "Illusionist1",
+   "name": "Gianna",
+   "jobs": {
+    "Deception": 5,
+    "Perception": 2,
+    "CounterThaumaturge": 3
+   }
+  },
+  {
+   "id": "Engineer1",
+   "name": "Isla",
+   "jobs": {
+    "Engineering": 5,
+    "TrapDisarmament": 4
+   }
+  }
+ ]
+}

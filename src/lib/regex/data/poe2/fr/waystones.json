@@ -1,0 +1,498 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(10-30)% Davantage de Vie des Monstres"
+   ],
+   "frag": " dav",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-24)% d'Augmentation des Dégâts des Monstres"
+   ],
+   "frag": "âts des",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Brisent l'Armure à hauteur de (15-45)% des Dégâts Physiques infligés"
+   ],
+   "frag": "igé",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (10-15)% d'Augmentation de la Vitesse dAttaque, d'incantation et de déplacement"
+   ],
+   "frag": ", d",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (10-50)% d'Augmentation du Score de Précision"
+   ],
+   "frag": "cisi",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (13-40)% de chances d'Empoisonner au Toucher"
+   ],
+   "frag": "d'em",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (5-25)% de chances d'infliger le Saignement au Toucher"
+   ],
+   "frag": " saig",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (50-110)% d'Augmentation d'Accumulation d'Étourdissement"
+   ],
+   "frag": "cum",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (6-16)% de Pénétration des Résistances élémentaires"
+   ],
+   "frag": " pén",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (80-300)% d'Augmentation des Chances de Touche critique",
+    "+(11-30)% au Bonus de Dégâts critiques des Monstres"
+   ],
+   "frag": "bonu",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (5-24)% de leurs Dégâts sous forme de Dégâts de Chaos"
+   ],
+   "frag": "s de ch",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (5-24)% de leurs Dégâts sous forme de Dégâts de Feu"
+   ],
+   "frag": "s de feu",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (5-24)% de leurs Dégâts sous forme de Dégâts de Foudre"
+   ],
+   "frag": "s de fo",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (5-24)% de leurs Dégâts sous forme de Dégâts de Froid"
+   ],
+   "frag": "e froi",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "(-10--3)% aux Résistances maximales des joueurs"
+   ],
+   "frag": "% aux",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "+(20-40)% à la Résistance élémentaire des Monstres"
+   ],
+   "frag": "% à",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des surfaces de Sol embrasé"
+   ],
+   "frag": "asé",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient des surfaces de Sol frigorifiant"
+   ],
+   "frag": "fian",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient des surfaces Sol électrocutant"
+   ],
+   "frag": "cut",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (15-30)% de Perte de Vitesse de recharge"
+   ],
+   "frag": " rech",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (20-35)% de Réduction des charges de Flacon gagnées"
+   ],
+   "frag": " flac",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (20-40)% de Perte de Récupération de Vie et de Bouclier d'énergie"
+   ],
+   "frag": "cup",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont périodiquement Maudits avec Affaiblissement"
+   ],
+   "frag": "aib",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont périodiquement Maudits avec Chaînes temporelles"
+   ],
+   "frag": "vec c",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont périodiquement Maudits par Sensibilité aux éléments"
+   ],
+   "frag": "ibi",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "Les Malédictions ont (20-50)% de Perte d'Effet sur les Monstres"
+   ],
+   "frag": "fet",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Les monstres ont (15-30)% de Réduction des Dégâts supplémentaires",
+    "découlant de Touches critiques qu'ils subissent"
+   ],
+   "frag": "ils",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont (30-79)% d'Augmentation de Seuil d'Étourdissement",
+    "Les Monstres ont (30-79)% d'Augmentation de Seuil d'Altération"
+   ],
+   "frag": "seui",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont (60-130)% d'Augmentation d'Application des Altérations Élémentaires"
+   ],
+   "frag": "appl",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont de l'Armure"
+   ],
+   "frag": "mure$",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Rajoutent (12-25)% de leur Vie Maximale sous forme de Bouclier d'énergie"
+   ],
+   "frag": "e max",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres sont Évasifs"
+   ],
+   "frag": "nt év",
+   "tags": [
+    "default"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Rareté des objets",
+   "frag": "ts:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Taille des Groupes",
+   "frag": "pes:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Rareté des Monstres",
+   "frag": "eté.des.monstres:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Efficacité des Monstres",
+   "frag": "ité.des.monstres:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Chances de trouver des Pierres de téléportation",
+   "frag": "on:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Expérience gagnée",
+   "frag": "ée:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Monstres magiques",
+   "frag": "ues:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Monstres rares",
+   "frag": "ares:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Résurrections disponibles",
+   "frag": "es:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "mpu$",
+  "unidentified": " ide",
+  "normal": ": n",
+  "magic": ": ma",
+  "rare": ": r",
+  "unique": ": u"
+ },
+ "className": "Pierres de téléportation",
+ "tier": [
+  "r.",
+  "\\)"
+ ]
+}

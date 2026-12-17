@@ -1,0 +1,208 @@
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Maxilares da Guerra
+Homem Cabra de Farric
+--------
+Espécie: Homens Cabra
+Grupo: Primatas
+Família: Selvagens
+--------
+Nível do Item: 83
+--------
+Aspecto do Cão Infernal
+Presa de Tigre
+Deslize Espectral
+Evasivo
+Carga de Frenesi no Acerto
+Solo Incendiário ao Morrer
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Farpas da Fúria
+Viúva Fenumal
+--------
+Espécie: Aranhas
+Grupo: Aracnídeos
+Família: Cavernosos
+--------
+Nível do Item: 83
+--------
+Ácaro Incendiário
+Presença de Fenumal
+Terra Infestada
+Dano Extra de Gelo e Exposição
+Resistente a Fogo e Incêndio
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Tremor Vaal
+Cão de Magma de Farric
+--------
+Espécie: Cães Karui
+Grupo: Caninos
+Família: Selvagens
+--------
+Nível do Item: 71
+--------
+Aspecto do Cão Infernal
+Presença Fértil
+Resistente a Gelo, Resfrimento e Congelamento
+Rápido
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Bambolear do Ferro
+Cão de Magma de Farric
+--------
+Espécie: Cães Karui
+Grupo: Caninos
+Família: Selvagens
+--------
+Nível do Item: 72
+--------
+Presa de Tigre
+Presença Fértil
+Cristais Explosivos quando Acertado
+Rápido
+Tocado pelo Criador
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Penugens do Lodo
+Viúva Fenumal
+--------
+Espécie: Aranhas
+Grupo: Aracnídeos
+Família: Cavernosos
+--------
+Nível do Item: 71
+--------
+Terra Infestada
+Presença de Fenumal
+Regeneração de Vida
+Evasivo
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Bambolear Austero
+Cobra Saqawine
+--------
+Espécie: Cobras
+Grupo: Répteis
+Família: Deserticos
+--------
+Nível do Item: 83
+--------
+Vôo Pútrido
+Invocador de Corvos
+Geiser Sangrento
+Resistente a Caos e Definhamento
+Solo Sagrado
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Farpa do Horror o Repulsivo
+Escorpião Fenumal
+--------
+Espécie: Escorpiões
+Grupo: Aracnídeos
+Família: Cavernosos
+--------
+Nível do Item: 71
+--------
+Ventos em Erupção
+Terra Infestada
+Tempestade de Raios
+Regeneração de Vida
+Resistente a Caos e Definhamento
+Bloqueia Ataques
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Dentes do Lodo
+Viúva Fenumal
+--------
+Espécie: Aranhas
+Grupo: Aracnídeos
+Família: Cavernosos
+--------
+Nível do Item: 54
+--------
+Incubadora Vil
+Enxame Instável
+Dano Extra de Gelo e Exposição
+Provação do Fogo
+Aura da Precisão
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Raspador do Terror
+Cobra Saqawine
+--------
+Espécie: Cobras
+Grupo: Répteis
+Família: Deserticos
+--------
+Nível do Item: 71
+--------
+Invocador de Corvos
+Rebanho Carmesím
+Vida Extra
+Explosão de Raio do Lacaio ao Morrer
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Raro
+Raspador da Toxina
+Cobra Saqawine
+--------
+Espécie: Cobras
+Grupo: Répteis
+Família: Deserticos
+--------
+Nível do Item: 72
+--------
+Geiser Sangrento
+Presença de Saqawine
+Aumenta a Área de Efeito
+Vida Extra
+Tocado pelo Criador
+--------
+Clique com o botão direito para adicionar isto ao seu bestiário.
+--------
+Nota: ~b/o 1 alch

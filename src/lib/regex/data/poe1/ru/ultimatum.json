@@ -1,0 +1,1308 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "^наче",
+ "level": [
+  "ти: ",
+  "$"
+ ],
+ "unique": "ение: (?!.* x\\d|ред)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "Победите волны монстров",
+   "frag": "ы м"
+  },
+  {
+   "id": "Survival",
+   "name": "Выживите",
+   "frag": "живи"
+  },
+  {
+   "id": "Defense",
+   "name": "Защитите Алтарь",
+   "frag": " алт"
+  },
+  {
+   "id": "Conquer",
+   "name": "Стойте на каменных кругах",
+   "frag": "гах"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "Удваивает принесённую в жертву валюту",
+   "frag": "нну"
+  },
+  {
+   "id": "cards",
+   "name": "Удваивает принесённые в жертву гадальные карты",
+   "frag": "у г"
+  },
+  {
+   "id": "mirror",
+   "name": "Предмет и его зеркальная копия",
+   "frag": "и е"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "Сфера хаоса",
+   "frag": "ра х"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "Благодатная сфера",
+   "frag": "атн"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "Сфера очищения",
+   "frag": " оч"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "Сфера соединения",
+   "frag": "сое"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "Сфера раскаяния",
+   "frag": "аяния"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "Призма камнереза",
+   "frag": "зма к"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "Сфера ваал",
+   "frag": "ра ва"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "Сфера царей",
+   "frag": "ра ц"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "Колода карт",
+   "frag": "рт "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "Божественная сфера",
+   "frag": "венная с"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "Древняя сфера",
+   "frag": "вняя"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "Сфера отмены",
+   "frag": "а отм"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "Сфера возвышения",
+   "frag": "а воз"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "Сфера небытия",
+   "frag": "ебы"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "Сфера Предвестника",
+   "frag": "двес"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "Сфера горизонтов",
+   "frag": "онто"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "Сфера скрытого возвышения",
+   "frag": "а ск"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "Резец картографа",
+   "frag": "зец"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "Священная сфера",
+   "frag": "щенная с"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "Раскалывающая сфера",
+   "frag": "лыв"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "Сфера удачи",
+   "frag": "чи "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "Сфера перемен",
+   "frag": "емен "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "Сфера алхимии",
+   "frag": "алх"
+  }
+ ],
+ "families": [
+  {
+   "id": "AltarDaemon1",
+   "name": "Алтарь крови",
+   "frag": "^алт",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "Алтарь крови",
+     "text": "Алтарь окружает кольцо крови, наносящее большой постепенный физический урон",
+     "frag": "рь крови$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "Алтарь крови II",
+     "text": "Алтарь окружает большое кольцо крови, наносящее большой постепенный физический урон",
+     "frag": "алт.*ii"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "Беспокойная земля",
+   "frag": "койна",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "Беспокойная земля",
+     "text": "Появится участок нечистой земли, сковывающий игроков и воскрешающий убитых монстров в виде зомби",
+     "frag": "йная земля$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "Беспокойная земля II",
+     "text": "Появится несколько участков нечистой земли, сковывающих игроков и воскрешающих убитых монстров в виде зомби",
+     "frag": "ля ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "Беспокойная земля III",
+     "text": "Появится множество участков нечистой земли, сковывающих игроков и воскрешающих убитых монстров в виде зомби, которые накладывают Гибель\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "ля iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "Беспокойная земля IV",
+     "text": "Появится множество участков нечистой земли, сковывающих игроков и не позволяющих им восстанавливать здоровье и энергетический щит, и воскрешающих убитых монстров в виде зомби, которые накладывают Гибель\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "ля iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "Беспощадные редкие монстры",
+   "frag": "дкие",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "Беспощадные редкие монстры",
+     "text": "У редких монстров 2 дополнительных свойства",
+     "frag": "дкие"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "Блеск крови",
+   "frag": "^бле",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "Блеск крови I",
+     "text": "10% повышение редкости предметов, выпадающих из убитых монстров",
+     "frag": "ви i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "Блеск крови II",
+     "text": "14% повышение редкости предметов, выпадающих из убитых монстров",
+     "frag": "к крови ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "Блеск крови III",
+     "text": "18% повышение редкости предметов, выпадающих из убитых монстров",
+     "frag": "ви iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "Блеск крови IV",
+     "text": "22% повышение редкости предметов, выпадающих из убитых монстров",
+     "frag": "ви iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "Божественный жребий",
+   "frag": "еби",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "Божественный жребий I",
+     "text": "80% повышение шанса выпадения гадальных карт из монстров",
+     "frag": "ий i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "Божественный жребий II",
+     "text": "120% повышение шанса выпадения гадальных карт из монстров",
+     "frag": "бий ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "Быстрое истечение положительных эффектов",
+   "frag": "фек",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "Быстрое истечение положительных эффектов",
+     "text": "Положительные эффекты на игроках истекают в пять раз быстрее",
+     "frag": "фек"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "Быстрые реакции",
+   "frag": "акц",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "Быстрые реакции",
+     "text": "Вы получаете Боевой раж",
+     "frag": "акц"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "Вытягивающие монстры",
+   "frag": "выт",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "Вытягивающие монстры",
+     "text": "Удары монстров отнимают 10% текущего энергетического щита и маны",
+     "frag": "выт"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "Гибель",
+   "frag": "^гиб",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "Гибель",
+     "text": "Один вид монстров будет накладывать Гибель особой способностью\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "^гибель$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "Гибель II",
+     "text": "Один вид монстров будет накладывать двойной эффект Гибели особой способностью\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "^гибель ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "Гибель III",
+     "text": "Два вида монстров будут накладывать двойной эффект Гибели особыми способностями\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "^гибель iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "Гибель IV",
+     "text": "Два вида монстров будут накладывать учетверённый эффект Гибели особыми способностями\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "^гибель iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "Залповый огонь",
+   "frag": "^зал",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "Залповый огонь",
+     "text": "Вы выпускаете 2 дополнительных снаряда",
+     "frag": "^зал"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "Замедление перезарядки",
+   "frag": "дле",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "Замедление перезарядки",
+     "text": "Перезарядка умений занимает в 5 раз больше времени",
+     "frag": "дле"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "Засуха",
+   "frag": "асу",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "Засуха",
+     "text": "Вы не получаете заряды флаконов",
+     "frag": "асу"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "Защитный барьер",
+   "frag": "^защ",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "Защитный барьер",
+     "text": "Вы периодически получаете Защитный купол",
+     "frag": "^защ"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "Зыбучие пески",
+   "frag": "ыбу",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "Зыбучие пески I",
+     "text": "Периодически будет появляться яма с замедляющим зыбучим песком",
+     "frag": "ски i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "Зыбучие пески II",
+     "text": "Периодически будет появляться большая яма с замедляющим зыбучим песком",
+     "frag": "ски ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "Зыбучие пески III",
+     "text": "Периодически будет появляться множество больших ям с замедляющим зыбучим песком",
+     "frag": "ски iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "Зыбучие пески IV",
+     "text": "Периодически будет появляться множество больших ям с замедляющим зыбучим песком, снижающим скорость восстановления здоровья на 50%",
+     "frag": "ски iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "Исчезающие заряды",
+   "frag": "заю",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "Исчезающие заряды",
+     "text": "Вы теряете заряд ярости, энергии и выносливости каждую секунду\r\nМонстры получают заряды ярости, энергии и выносливости при нанесении удара",
+     "frag": "заю"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "Катализированный бой",
+   "frag": "изи",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "Катализированный бой I",
+     "text": "3% шанс выпадения катализатора из убитых редких монстров",
+     "frag": "ой i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "Катализированный бой II",
+     "text": "6% шанс выпадения катализатора из убитых редких монстров",
+     "frag": "ой ii"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "Крадущаяся гибель",
+   "frag": "^кра",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "Крадущаяся гибель",
+     "text": "Вас преследует неуязвимая тень, накладывающая Гибель атаками ближнего боя\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": " гибель$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "Крадущаяся гибель II",
+     "text": "Вас преследует неуязвимая тень, ускоряющаяся и накладывающая Гибель атаками ближнего боя и чарами\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": " гибель ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "Крадущаяся гибель III",
+     "text": "Вас преследует неуязвимая тень, ещё сильнее ускоряющаяся и накладывающая Гибель атаками ближнего боя и мощными чарами\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "кра.*iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "Крадущаяся гибель IV",
+     "text": "Вас преследует неуязвимая тень, агрессивно сотворяющая чары, которые накладывают Гибель, и телепортирующаяся в случайные места\r\nПоражение при достижении 7 эффектов Гибели",
+     "frag": "кра.*iv"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "Мастер испытаний",
+   "frag": "^мас",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "Мастер испытаний",
+     "text": "",
+     "frag": "^мас"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "Неистовый мертвец",
+   "frag": "^неи",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "Неистовый мертвец",
+     "text": "Появятся черепа, которые будут изрыгать огонь, если вы будете стоять рядом с ними",
+     "frag": "вец$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "Неистовый мертвец II",
+     "text": "Появится множество черепов, которые будут изрыгать огонь, если вы будете стоять рядом с ними",
+     "frag": "ц ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "Неистовый мертвец III",
+     "text": "Появится множество черепов, которые будут преследовать вас и изрыгать огонь, если вы будете стоять рядом с ними",
+     "frag": "ц iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "Неистовый мертвец IV",
+     "text": "Появится множество черепов, которые будут преследовать вас и быстро изрыгать большие волны огня, если вы будете стоять рядом с ними",
+     "frag": "ц iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "Неповоротливые враги",
+   "frag": "епов",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "Неповоротливые враги I",
+     "text": "10% снижение скорости атаки, сотворения чар и передвижения монстров",
+     "frag": "вые враги i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "Неповоротливые враги II",
+     "text": "20% снижение скорости атаки, сотворения чар и передвижения монстров",
+     "frag": "неп.*ii"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "Непробиваемые монстры",
+   "frag": "аемы",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "Непробиваемые монстры",
+     "text": "Сопротивление монстров стихиям нельзя пробить",
+     "frag": "аемы"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "Неудачливые критические удары",
+   "frag": "ачл",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "Неудачливые критические удары",
+     "text": "Ваш шанс критического удара неудачлив\r\nМонстры получают сниженный на 50% дополнительный урон от критических ударов",
+     "frag": "ачл"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "Неудержимые монстры",
+   "frag": "еуде",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "Неудержимые монстры",
+     "text": "Монстров нельзя замедлить или оглушить",
+     "frag": "еуде"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "Нечестивость",
+   "frag": "стиво",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "Нечестивость",
+     "text": "Игроки получают -9% к максимуму всех сопротивлений",
+     "frag": "стиво"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "Нечестивые монстры",
+   "frag": "тивые",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "Нечестивые монстры",
+     "text": "Монстры наносят 80% физического урона в виде дополнительного урона хаосом",
+     "frag": "тивые"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "Обжигающий холод",
+   "frag": "бжи",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "Обжигающий холод",
+     "text": "Периодически будут появляться замороженные пустулы, взрывающиеся при вашем приближении",
+     "frag": "холод$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "Обжигающий холод II",
+     "text": "Периодически будет появляться множество замороженных пустул, стремительно взрывающихся при вашем приближении",
+     "frag": "д ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "Обжигающий холод III",
+     "text": "Периодически будет появляться множество замороженных пустул, охлаждающих вас и стремительно взрывающихся при вашем приближении",
+     "frag": "д iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "Обжигающий холод IV",
+     "text": "Периодически будет появляться множество замороженных пустул, охлаждающих вас и стремительно взрывающихся при вашем приближении, замораживая вас в случае попадания",
+     "frag": "д iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "Ограждающие монстры",
+   "frag": "граж",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "Ограждающие монстры",
+     "text": "Монстры имеют 50% шанс блокировать урон от атак и чар",
+     "frag": "граж"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "Ограниченная арена",
+   "frag": "аниче",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "Ограниченная арена",
+     "text": "Область схватки будет намного меньше",
+     "frag": "аниче"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "Ослабленные враги",
+   "frag": "^осл",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "Ослабленные враги I",
+     "text": "Монстры наносят уменьшенный на 8% урон",
+     "frag": "ные враги i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "Ослабленные враги II",
+     "text": "Монстры наносят уменьшенный на 12% урон",
+     "frag": "ные враги ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "Ослабленные враги III",
+     "text": "Монстры наносят уменьшенный на 16% урон",
+     "frag": "ги iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "Ослабленные враги IV",
+     "text": "Монстры наносят уменьшенный на 20% урон и не могут наносить критические удары",
+     "frag": "ги iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "Отражение состояний и проклятий",
+   "frag": "^отр",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "Отражение состояний и проклятий",
+     "text": "Накладываемые вами проклятия и не наносящие урон состояния отражаются обратно на вас\r\nМонстры невосприимчивы к проклятиям",
+     "frag": "^отр"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "Подавляющие монстры",
+   "frag": "^под",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "Подавляющие монстры",
+     "text": "Удары монстров полностью подавляют любое снижение получаемого физического урона",
+     "frag": "^под"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "Полные карманы",
+   "frag": "^пол",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "Полные карманы I",
+     "text": "5% увеличение количества предметов, выпадающих из убитых монстров",
+     "frag": "ы i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "Полные карманы II",
+     "text": "8% увеличение количества предметов, выпадающих из убитых монстров",
+     "frag": "ы ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "Полные карманы III",
+     "text": "11% увеличение количества предметов, выпадающих из убитых монстров",
+     "frag": "ы iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "Полные карманы IV",
+     "text": "14% увеличение количества предметов, выпадающих из убитых монстров",
+     "frag": "ы iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "Постоянное повышение получаемого урона",
+   "frag": "чае",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "Постоянное повышение получаемого урона",
+     "text": "До окончания схватки получаемый урон будет увеличиваться на 2% в секунду, вплоть до максимума в 50%",
+     "frag": "чае"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "Постоянное повышение скорости монстров",
+   "frag": "ти м",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "Постоянное повышение скорости монстров",
+     "text": "Все монстры получают 5% повышение скорости атаки, сотворения чар и передвижения в секунду пока они живы, вплоть до 50%",
+     "frag": "ти м"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "Предательские ауры",
+   "frag": "уры",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "Предательские ауры",
+     "text": "Ваши ауры, действующие на союзников, действуют также и на врагов",
+     "frag": "уры"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "Преломляющее наступление",
+   "frag": "упл",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "Преломляющее наступление",
+     "text": "Вы наносите 50% физического урона в виде дополнительного урона от случайной стихии",
+     "frag": "упл"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "Проворные монстры",
+   "frag": "^про",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "Проворные монстры",
+     "text": "Монстры подавляют урон от чар и получают 500% увеличение уклонения",
+     "frag": "^про"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "Радужные монстры",
+   "frag": "^рад",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "Радужные монстры",
+     "text": "Монстры наносят 50% физического урона в виде дополнительного урона каждой стихией",
+     "frag": "^рад"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "Расколотый щит",
+   "frag": "^рас",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "Расколотый щит",
+     "text": "Вы не можете блокировать",
+     "frag": "^рас"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "Руны призывателя шторма",
+   "frag": "^рун",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "Руны призывателя шторма",
+     "text": "Появятся руны, которые будут призывать смертоносные штормы, если вы будете стоять в них",
+     "frag": "торма$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "Руны призывателя шторма II",
+     "text": "Появятся большие руны, которые будут призывать смертоносные штормы, если вы будете стоять в них",
+     "frag": "ма ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "Руны призывателя шторма III",
+     "text": "Появится много больших рун, которые будут призывать смертоносные штормы, если вы будете стоять в них",
+     "frag": "а iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "Руны призывателя шторма IV",
+     "text": "Появится много больших рун, которые будут призывать смертоносные штормы, если вы будете стоять в них даже короткое время",
+     "frag": "а iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "Сковывающие флаконы",
+   "frag": "выв",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "Сковывающие флаконы",
+     "text": "Использование флакона сковывает вас на 50% на 4 секунды",
+     "frag": "выв"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "Случайное бессилие",
+   "frag": "айно",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "Случайное бессилие",
+     "text": "Раз в 8 секунд вы и ваши приспешники не наносите урона в течение 2 секунд",
+     "frag": "айно"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "Случайные снаряды",
+   "frag": "снар",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "Случайные снаряды",
+     "text": "Ваши снаряды летят в случайных направлениях\r\nМонстры выпускают дополнительные снаряды",
+     "frag": "снар"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "Смертоносные монстры",
+   "frag": "^сме",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "Смертоносные монстры",
+     "text": "Удары монстров всегда критические",
+     "frag": "^сме"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "Суровые уроки",
+   "frag": "^сур",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "Суровые уроки I",
+     "text": "Убийство монстров даёт увеличенный на 10% опыт",
+     "frag": "оки i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "Суровые уроки II",
+     "text": "Убийство монстров даёт увеличенный на 15% опыт",
+     "frag": "оки ii$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "Суровые уроки III",
+     "text": "Убийство монстров даёт увеличенный на 20% опыт",
+     "frag": "оки iii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "Суровые уроки IV",
+     "text": "Убийство монстров даёт увеличенный на 25% опыт",
+     "frag": "оки iv"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "Танец лезвий",
+   "frag": "вий",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "Танец лезвий",
+     "text": "В вас периодически будут выпускаться лезвия, накладывающие Осквернённую кровь при нанесении удара",
+     "frag": "вий$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "Танец лезвий II",
+     "text": "В вас периодически будет выпускаться множество лезвий, накладывающих Осквернённую кровь при нанесении удара",
+     "frag": "вий ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "Танец лезвий III",
+     "text": "В вас периодически будут выпускаться тучи лезвий, накладывающих Осквернённую кровь при нанесении удара",
+     "frag": "й iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "Танец лезвий IV",
+     "text": "В вас периодически будут выпускаться тучи лезвий, накладывающих Осквернённую кровь при нанесении удара и оставляющих след из кровавой земли",
+     "frag": "й iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "Тлетворные монстры",
+   "frag": "^тле",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "Тлетворные монстры",
+     "text": "Монстры отравляют и вызывают кровотечение при ударе",
+     "frag": "^тле"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "Тотем дорогостоящего могущества",
+   "frag": "о мо",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "Тотем дорогостоящего могущества",
+     "text": "Появится неуязвимый тотем, который ускоряет союзников и врагов и наделяет тех и других мощными преимуществами стихийного урона, но заставляет врагов получать 15% от их максимума здоровья и энергетического щита в виде урона от огня в секунду",
+     "frag": "о мо"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "Тотем дорогостоящей силы",
+   "frag": "щей",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "Тотем дорогостоящей силы",
+     "text": "Появится неуязвимый тотем, который ускоряет союзников и врагов и наделяет тех и других мощными преимуществами физического урона, но заставляет врагов получать 10% от их максимума здоровья и энергетического щита в виде физического урона в секунду",
+     "frag": "щей"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "Точные монстры",
+   "frag": "^точ",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "Точные монстры",
+     "text": "От ударов монстров нельзя уклониться",
+     "frag": "^точ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "Угасающий дух",
+   "frag": "^уга",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "Угасающий дух",
+     "text": "50% ослабление эффекта аур не-проклятий от умений игроков",
+     "frag": "^уга"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "Удушающие испарения",
+   "frag": "^уду",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "Удушающие испарения",
+     "text": "Вас будет преследовать облако, наносящее постепенный урон хаосом",
+     "frag": "ие испарения$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "Удушающие испарения II",
+     "text": "Вас будет преследовать большое облако, наносящее постепенный урон хаосом",
+     "frag": "ия ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "Удушающие испарения III",
+     "text": "Вас будет преследовать большое и быстрое облако, наносящее постепенный урон хаосом",
+     "frag": "ия iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "Удушающие испарения IV",
+     "text": "Вас будет преследовать большое и очень быстрое облако, наносящее постепенный урон хаосом и замедляющее вас",
+     "frag": "ия iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "Уменьшение досягаемости",
+   "frag": "гае",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "Уменьшение досягаемости",
+     "text": "Область действия и скорость снарядов игроков уменьшены на 60%",
+     "frag": "гае"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "Уменьшенное восстановление",
+   "frag": "осс",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "Уменьшенное восстановление",
+     "text": "60% снижение скорости восстановления здоровья, маны и энергетического щита",
+     "frag": "вление$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "Уменьшенное восстановление II",
+     "text": "90% снижение скорости восстановления здоровья, маны и энергетического щита",
+     "frag": "е i"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "Урон от молнии при расходе маны",
+   "frag": "асх",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "Урон от молнии при расходе маны",
+     "text": "Наносит урон от молнии, равный 1000% от израсходованной маны",
+     "frag": "асх"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "Устойчивые монстры",
+   "frag": "йчи",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "Устойчивые монстры",
+     "text": "Монстры имеют +50% ко всем сопротивлениям",
+     "frag": "йчи"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "Фонтан богатства",
+   "frag": "^фон",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "Фонтан богатства I",
+     "text": "50% выпавшего из монстров снаряжения превращается в золото",
+     "frag": "а i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "Фонтан богатства II",
+     "text": "Выпавшее из монстров снаряжение превращается в золото",
+     "frag": "ва ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "Хищение умов",
+   "frag": "хищ",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "Хищение умов",
+     "text": "Вы получаете случайное свойство убитых редких монстров на 20 секунд",
+     "frag": "хищ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "Широкий охват",
+   "frag": "^шир",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "Широкий охват",
+     "text": "Вы получаете 80% увеличение области действия",
+     "frag": "^шир"
+    }
+   ]
+  }
+ ]
+}

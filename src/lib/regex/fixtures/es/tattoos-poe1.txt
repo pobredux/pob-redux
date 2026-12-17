@@ -1,0 +1,111 @@
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de cambiamareas de Tasalio
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de destreza pequeña 
+--------
+10% de probabilidad de evitar ser aturdido
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de belicista de Tukohama
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de fuerza pequeña 
+--------
+Daño cuerpo a cuerpo aumentado un 5%
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de chamán de Ngamahu
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de fuerza pequeña 
+--------
+Duración de la quemadura reducida un 10% sobre ti
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de explorador de Tawhoa
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de destreza pequeña 
+--------
+10% de probabilidad de evitar ser envenenado
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de cambiamareas de Tasalio
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de destreza pequeña 
+--------
+10% de probabilidad de evitar ser aturdido
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de goliat de Rongokurai
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de fuerza pequeña 
+--------
+Duración del aturdimiento en los enemigos aumentada un 10%
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje del caminante de fuego Ngamahu
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de fuerza pequeña 
+--------
++6% a la resistencia al fuego
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de bruto de Rongokurai
+--------
+Tamaño de la pila: 1/10
+Reemplaza una habilidad pasiva de fuerza pequeña 
+--------
+Umbral de aturdimiento aumentado un 10%
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de tirador de Ramako
+--------
+Tamaño de la pila: 4/10
+Reemplaza una habilidad pasiva de destreza pequeña 
+--------
+Velocidad de los proyectiles aumentada un 5%
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+Shift + clic para quitar de la pila.
+=====
+Clase de objeto: Objetos monetarios apilables
+Rareza: Objetos monetarios
+Tatuaje de guardián de la muerte de Hinekora
+--------
+Tamaño de la pila: 4/10
+Reemplaza una habilidad pasiva de inteligencia pequeña 
+--------
+Efecto de las maldiciones sobre ti reducido un 6%
+--------
+Haz clic derecho en este objeto y luego clic izquierdo en una habilidad pasiva asignada. Máximo de 50 tatuajes.
+Shift + clic para quitar de la pila.

@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "나마후",
+   "Kitava": "키타바",
+   "Tukohama": "투코하마",
+   "Rongokurai": "롱고쿠라이",
+   "Tasalio": "타살리오",
+   "Arohongui": "아로호누이",
+   "Ramako": "라마코",
+   "Hinekora": "히네코라",
+   "Tawhoa": "타호아",
+   "Valako": "발라코"
+  },
+  "target": {
+   "small-strength": "소형 힘",
+   "small-intelligence": "소형 지능",
+   "small-dexterity": "소형 민첩",
+   "small-attribute": "소형 능력치",
+   "notable": "주요",
+   "keystone": "핵심노드",
+   "ascendancy-notable": "전직 주요 스킬"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "거북이의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "방어력 3% 증가, 일반 방어력 3% 증가",
+   "frag": "^거북이"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "광전사의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "명중 시 4초 동안 맹공 획득",
+   "frag": "광전사의"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "나마후 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "자신 및 주변 동료들이 화염 저항 최대치 1% 추가 획득, 화염 저항 최대치 +1%",
+   "frag": "후 마"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "나마후 목각사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "보조 대상 스킬의 토템 생명력 5% 증가, 토템 생명력 5% 증가",
+   "frag": " 목각"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "나마후 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "화염 피해 5% 증가, 보조 대상 스킬로 주는 화염 피해 5% 증가, 소환수가 주는 화염 피해 5% 증가",
+   "frag": "후 전사"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "나마후 전쟁광의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5%의 확률로 점화 유발, 몬스터가 명중 시 5%의 확률로 점화 유발, 보조 대상 스킬이 5%의 확률로 적 점화, 이 공격 및 소환수가 5%의 확률로 적 점화 유발, 소환수가 5%의 확률로 적 점화 유발, 이 주문 및 소환수가 5%의 확률로 적 점화 유발, 5%의 확률로 적을 점화",
+   "frag": "후 전쟁"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "나마후 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "저주받은 적을 10% 감소한 지속시간 동안 점화, 플레이어에게 적용되는 점화 지속시간 10% 감소",
+   "frag": "마후 주"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "나마후 화염보행자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "자신 및 주변 동료들이 6% 추가 화염 저항 획득, 저주받은 적의 화염 저항 +6%, 화염 노출이 화염 저항 +6% 적용, 화염 저항 +6%",
+   "frag": " 화염보"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "듀얼리스트의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 듀얼리스트 전직 주요 스킬 획득",
+   "frag": "트의 금"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "라마코 궁수의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "정확도 5% 증가, 자신 및 주변 동료들의 정확도 5% 증가, 깃발의 영향을 받는 플레이어 및 동료들의 정확도 5% 증가, 저주받은 적의 정확도 5% 증가, 보조 대상 스킬의 정확도 5% 증가, 이 공격 및 소환수의 정확도 5% 증가, 소환수의 정확도 5% 증가, 일반 정확도 5% 증가",
+   "frag": "코 궁"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "라마코 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "투사체 1개 추가 발사, 보조 대상 스킬이 투사체 1개 추가 발사, 소환수가 추가 투사체 1개 발사, 스킬이 투사체 1개 추가 발사",
+   "frag": "마코 마"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "라마코 저격수의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "투사체 속도 5% 증가, 자신 및 주변 동료들의 투사체 속도 5% 증가, 보조 대상 스킬의 투사체 속도 5% 증가, 이 공격 및 소환수의 투사체 속도 5% 증가, 소환수의 투사체 속도 5% 증가",
+   "frag": "코 저"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "라마코 정찰병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "회피 6% 증가",
+   "frag": "마코 정"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "라마코 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "깃발의 영향을 받는 플레이어 및 동료들의 주문 피해 억제 확률 +2%, 주문 피해 억제 확률 +2%",
+   "frag": "마코 주"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "라마코 쾌속병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "자신 및 주변 동료들의 이동 속도 2% 증가, 깃발의 영향을 받는 플레이어 및 동료들의 이동 속도 2% 증가, 버프 시 이동 속도 2% 증가, 몬스터의 이동 속도 2% 증가, 소환수의 이동 속도 2% 증가, 이동 속도 2% 증가",
+   "frag": " 쾌속"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "라키아타의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "징표 찍힌 고유 적에게 치명타 명중 시 1레벨 라키아타의 혼백 소환 스킬 발동",
+   "frag": "키아타의 충"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "레인저의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 레인저 전직 주요 스킬 획득",
+   "frag": "저의 금"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "롱고쿠라이 거북이의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "저주받은 적이 치명타로 받는 추가 피해 5% 감소, 치명타로 받는 추가 피해 5% 감소",
+   "frag": "라이 거"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "롱고쿠라이 골리앗의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "적에게 적용되는 기절 지속시간 10% 증가, 보조 대상 스킬이 적에게 적용하는 기절 지속시간 10% 증가, 이 공격 및 소환수가 적에게 적용하는 기절 지속시간 10% 증가, 소환수가 적에게 적용하는 기절 지속시간 10% 증가, 이 주문 및 소환수가 적에게 적용하는 기절 지속시간 10% 증가",
+   "frag": "리앗의"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "롱고쿠라이 돌격병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "기절 한계치 10% 증가",
+   "frag": "격병의"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "롱고쿠라이 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "8% 확률로 200%의 방어도로 방어",
+   "frag": "라이 마"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "롱고쿠라이 수호병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "수호 스킬의 지속시간 6% 증가",
+   "frag": "라이 수"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "롱고쿠라이 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "버프 시 방어도 6% 증가, 방어도 6% 증가",
+   "frag": "라이 전"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "마아타의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "고유 적이 접근해 있는 동안, 낮은 생명력 상태가 되면 1레벨 마아타의 혼백 소환 스킬 발동",
+   "frag": "마아타의 충"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "마카누이의 여정 문신",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "무작위 핵심노드 획득",
+   "frag": "마카누"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "마캉가의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "몬스터의 모든 저항 최대치 +2%, 모든 저항 최대치 +2%",
+   "frag": "^마캉가"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "머라우더의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 머라우더 전직 주요 스킬 획득",
+   "frag": "더의 금"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "무리의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "오라 효과 1% 증가, 보조 대상 스킬의 비-저주 오라 효과 1% 증가, 자신의 비-저주 오라 스킬 효과 1% 증가",
+   "frag": "리의 명예"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "발라코 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "자신 및 주변 동료들이 번개 저항 최대치 1% 추가 획득, 번개 저항 최대치 +1%",
+   "frag": "라코 마"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "발라코 방패 운반자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "깃발의 영향을 받는 플레이어 및 동료들의 공격 피해 막기 확률 +1%, 공격 피해 막기 확률 +1%",
+   "frag": "코 방"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "발라코 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "번개 피해 5% 증가, 보조 대상 스킬로 주는 번개 피해 5% 증가, 소환수가 주는 번개 피해 5% 증가",
+   "frag": "코 전"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "발라코 정찰병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "플레이어에게 적용되는 감전 효과 10% 감소",
+   "frag": "라코 정"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "발라코 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5%의 확률로 감전 유발, 몬스터가 명중 시 5%의 확률로 감전 유발, 보조 대상 스킬이 5%의 확률로 적 감전, 이 공격 및 소환수가 5%의 확률로 적 감전 유발, 소환수가 5%의 확률로 적 감전 유발, 이 주문 및 소환수가 5%의 확률로 적 감전 유발, 5%의 확률로 적을 감전",
+   "frag": "라코 주"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "발라코 태풍의 기수의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "자신 및 주변 동료들이 6% 추가 번개 저항 획득, 저주받은 적의 번개 저항 +6%, 번개 노출이 번개 저항 +6% 적용, 번개 저항 +6%",
+   "frag": "코 태"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "비둘기의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "저주받은 적의 카오스 저항 +4%, 적이 카오스 저항 +4% 획득, 소환수의 카오스 저항 +4%, 주변의 적의 카오스 저항 +4%, 카오스 저항 +4%",
+   "frag": "둘기의"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "사냥꾼의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "모든 민첩 스킬 젬 레벨 +1",
+   "frag": "냥꾼의 명"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "사이온의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 사이온 전직 주요 스킬 획득",
+   "frag": "온의 금"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "산맥의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "자신 및 주변 동료들이 화염 저항 최대치 1% 추가 획득, 화염 저항 최대치 +1%, 인내 충전 최대치 +1",
+   "frag": "산맥의"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "쉐도우의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 쉐도우 전직 주요 스킬 획득",
+   "frag": "우의 금"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "아로호누이 달의 간수의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "자신 및 주변 동료들이 6% 추가 냉기 저항 획득, 저주받은 적의 냉기 저항 +6%, 냉기 노출이 냉기 저항 +6% 적용, 주변의 적의 냉기 저항 +6%, 냉기 저항 +6%",
+   "frag": "누이 달"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "아로호누이 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "자신 및 주변 동료들이 냉기 저항 최대치 1% 추가 획득, 냉기 저항 최대치 +1%",
+   "frag": "누이 마"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "아로호누이 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "냉기 피해 5% 증가, 보조 대상 스킬로 주는 냉기 피해 5% 증가, 소환수가 주는 냉기 피해 5% 증가",
+   "frag": "누이 전사"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "아로호누이 전쟁광의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5%의 확률로 동결 유발, 몬스터가 명중 시 5%의 확률로 동결 유발, 보조 대상 스킬이 5%의 확률로 적 동결, 이 공격 및 소환수가 5%의 확률로 적 동결 유발, 소환수가 5%의 확률로 적 동결 유발, 이 주문 및 소환수가 5%의 확률로 적 동결 유발, 5%의 확률로 적을 동결",
+   "frag": "누이 전쟁"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "아로호누이 정찰병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "몬스터가 10%의 확률로 냉각 긴급회피, 냉각 회피, 10%의 확률로 냉각 긴급회피, 자신 및 주변 동료들이 10%의 확률로 동결 회피, 몬스터가 10%의 확률로 동결 긴급회피, 동결 회피, 10%의 확률로 동결 긴급회피",
+   "frag": "누이 정"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "아로호누이 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "플레이어에게 적용되는 전령 버프 효과 5% 증가",
+   "frag": "누이 주"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "아코야의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "고유 적이 접근해 있는 동안, 격노 최대치에 도달하면 1레벨 아코야의 혼백 소환 스킬 발동",
+   "frag": "야의 충"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "아후아나의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "고유 적에게 받는 주문 피해 억제 시, 1레벨 아후아나의 혼백 소환 스킬 발동",
+   "frag": "나의 충"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "야만인의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "자신 및 주변 동료들이 냉기 저항 최대치 1% 추가 획득, 냉기 저항 최대치 +1%, 격분 충전 최대치 +1",
+   "frag": "^야만인"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "약탈꾼의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "아이템 희귀도 +3%",
+   "frag": "약탈꾼"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "영혼의 여정 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "할당된 영혼의 여정 문신 하나당 최대 에너지 보호막 +40",
+   "frag": "^영혼의 여"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "우툴라의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "고유 적에게서 야만적인 타격을 받은 경우 1레벨 우툴라의 혼백 소환 스킬 발동",
+   "frag": "라의 충성"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "위치의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 위치 전직 주요 스킬 획득",
+   "frag": "치의 금"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "육신의 여정 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "할당된 육신의 여정 문신 하나당 최대 생명력 +25",
+   "frag": "^육신의 여"
+  },
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "이키아호의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "고유 적이 접근해 있는 동안, 이동 전용 스킬을 사용하면 1레벨 이키아호의 혼백 소환 스킬 발동",
+   "frag": "호의 충"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "전쟁군주의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "모든 힘 스킬 젬 레벨 +1",
+   "frag": "군주의 명"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "정신의 여정 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "할당된 정신의 여정 문신 하나당 최대 마나 +30",
+   "frag": "^정신의 여"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "참나무의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "몬스터의 최대 생명력 2% 증가, 최대 생명력 2% 증가",
+   "frag": "무의 명"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "카옴의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "고유 적이 접근해 있는 동안, 토템이 사망하면 1레벨 카옴의 혼백 소환 스킬 발동",
+   "frag": "옴의 충"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "카후투로아의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "고유 적에게 치명타 피격 시, 1레벨 카후투로아의 혼백 소환 스킬 발동",
+   "frag": "아의 충"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "키타바 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "흡수로 인한 초당 총 생명력 회복량 최대치 80% 증가",
+   "frag": "바 마"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "키타바 반란자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "10%의 확률로 출혈 긴급회피",
+   "frag": "란자의"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "키타바 심장 포식자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "최후의 일격이 4%의 확률로 시체를 소모해 최대 생명력의 10% 회복",
+   "frag": "바 심"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "키타바 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "물리 피해 5% 증가, 자신 및 주변 동료들의 물리 피해 5% 증가, 보조 대상 스킬로 주는 물리 피해 5% 증가, 소환수가 주는 물리 피해 5% 증가, 일반 물리 피해 5% 증가",
+   "frag": "바 전"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "키타바 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "몬스터가 공격 명중 시 5%의 확률로 출혈 유발, 보조 대상 공격 시 5%의 확률로 출혈 유발, 이 공격 및 소환수가 5%의 확률로 출혈 유발, 이 공격 및 소환수가 출혈 유발, 이 공격 및 소환수는 출혈 유발 불가, 소환수의 공격이 5% 확률로 출혈 유발, 소환수의 공격 시 출혈 유발, 소환수는 출혈 유발 불가, 소환수의 공격이 5%의 확률로 출혈 유발, 소환수의 공격이 출혈 유발, 소환수가 출혈 유발 불가, 5%의 확률로 출혈 유발, 공격 시 5%의 확률로 출혈 유발",
+   "frag": "바 주"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "키타바 피 흡수자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "공격 피해의 0.5%를 생명력으로 흡수, 보조 대상 스킬이 공격 피해의 0.5%를 생명력으로 흡수",
+   "frag": "바 피"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "킬로아바의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "고유 적의 피해를 막아낼 시 1레벨 킬로아바의 혼백 소환 스킬 발동",
+   "frag": "바의 충"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "타살리오 검의 무희의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "보조 대상 스킬 명중 시 5%의 확률로 힘줄 절단, 이 공격 및 소환수가 명중 시 5%의 확률로 힘줄 절단, 소환수의 공격이 명중 시 5%의 확률로 힘줄 절단, 명중 시 5%의 확률로 힘줄 절단, 공격 명중 시 5%의 확률로 힘줄 절단",
+   "frag": "무희의"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "타살리오 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "보조 대상 스킬의 재사용 대기시간 회복 속도 +8% 증가, 주변의 적의 재사용 대기시간 회복 속도 8% 증가, 재사용 대기시간 회복 속도 8% 증가",
+   "frag": "리오 마"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "타살리오 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "공격 명중 시 5%의 확률로 적 실명 유발",
+   "frag": "오 전"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "타살리오 정찰병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "징표 효과 4% 증가, 보조 대상 스킬의 징표 효과 4% 증가, 플레이어의 징표 효과 4% 증가",
+   "frag": "오 정"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "타살리오 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "명중 시 5%의 확률로 적 이동 방해, 주문 명중 시 5%의 확률로 적 이동 방해",
+   "frag": "오 주"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "타살리오 파도변화술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "자신 및 주변 동료들이 10%의 확률로 기절 긴급회피, 10%의 확률로 기절 긴급회피",
+   "frag": "도변화"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "타하누쿠의 충성 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "고유 적이 접근해 있는 동안 에너지 보호막 재충전이 시작되는 경우 1레벨 타하누쿠의 혼백 소환 스킬 발동",
+   "frag": "쿠의 충"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "타호아 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "자신에게 적용된 플라스크의 효과 8% 증가",
+   "frag": "아 마"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "타호아 박물학자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "플라스크로 회복하는 생명력 8% 증가",
+   "frag": "박물학"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "타호아 약초상의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "플라스크 효과 지속시간 4% 증가",
+   "frag": " 약초"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "타호아 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "카오스 피해 5% 증가, 보조 대상 스킬로 주는 카오스 피해 5% 증가, 소환수가 주는 카오스 피해 5% 증가",
+   "frag": "아 전"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "타호아 정찰병의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "10%의 확률로 중독 긴급회피",
+   "frag": "아 정"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "타호아 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "보조 대상 스킬 명중 시 5%의 확률로 중독 유발, 이 공격 및 소환수가 명중 시 5%의 확률로 중독 유발, 소환수의 공격이 명중 시 5%의 확률로 적 중독 유발, 이 주문 및 소환수가 명중 시 5%의 확률로 적 중독 유발, 명중 시 5%의 확률로 중독 유발",
+   "frag": "아 주술"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "템플러의 금지된 문신",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "무작위 템플러 전직 주요 스킬 획득",
+   "frag": "러의 금"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "투아타라의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "모든 능력치 +4",
+   "frag": "아타라"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "투코하마 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "주변의 적의 생명력 재생 속도 16% 증가, 생명력 재생 속도 16% 증가",
+   "frag": "마 마캉"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "투코하마 싸움꾼의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "명중 시 10%의 확률로 적을 밀어냄, 보조 대상 스킬 명중 시 10%의 확률로 적을 밀어냄, 이 공격 및 소환수가 명중 시 적을 밀어낼 확률 10% 추가, 명중 시 소환수가 적을 밀어낼 확률 10% 추가, 이 주문 및 소환수가 명중 시 적을 밀어낼 확률 10% 추가",
+   "frag": "마 싸"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "투코하마 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "근접 명중으로 기절 유발 시 5%의 확률로 방어 상승",
+   "frag": "마 전사"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "투코하마 전쟁 소집자의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "보조 대상 함성의 재사용 대기시간 회복 속도 8% 증가, 함성 재사용 대기시간 회복 속도 8% 증가",
+   "frag": "소집자"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "투코하마 전쟁광의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "근접 피해 5% 증가, 보조 대상 스킬로 주는 근접 피해 5% 증가",
+   "frag": "마 전쟁광"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "투코하마 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "자신 및 주변 동료들이 1초마다 생명력의 0.3% 재생, 1초마다 생명력의 0.3% 재생",
+   "frag": "마 주술"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "파의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "근접 명중 시 방어 상승",
+   "frag": "^파의 "
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "폭풍의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "자신 및 주변 동료들이 번개 저항 최대치 1% 추가 획득, 번개 저항 최대치 +1%, 권능 충전 최대치 +1",
+   "frag": "풍의 명예"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "하늘의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "자신 및 주변 동료들의 모든 원소 저항 +3% 증가, 저주받은 적의 원소 저항 +3%, 소환수가 모든 원소 저항 +3% 획득, 모든 원소 저항 +3%",
+   "frag": "늘의 명"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "하툰고의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "점유 효율 1% 증가, 보조 대상 스킬의 점유 효율 1% 증가, 스킬의 점유 효율 1% 증가",
+   "frag": "툰고의"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "현명한 자의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "모든 지능 스킬 젬 레벨 +1",
+   "frag": " 자의 명"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "혈맹의 선조 문신",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "할당된 문신이 있는 부족 하나당, 생명력, 마나 및 에너지 보호막 회복 속도 2% 증가",
+   "frag": " 선조 "
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "홍수의 명예로운 문신",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "주문 명중 시 비전 쇄도 획득",
+   "frag": "홍수의"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "히네코라 마캉가의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "보조 대상 저주 효과 8% 증가, 저주 효과 8% 증가, 플레이어의 저주 효과 8% 증가",
+   "frag": "라 마캉"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "히네코라 이야기꾼의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "저주받은 적의 카오스 저항 +3%, 적이 카오스 저항 +3% 획득, 소환수의 카오스 저항 +3%, 주변의 적의 카오스 저항 +3%, 카오스 저항 +3%",
+   "frag": "야기꾼"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "히네코라 전사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "에너지 보호막 최대치 3% 증가",
+   "frag": "라 전사"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "히네코라 전쟁광의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "보조 대상 스킬의 소환수 최대 생명력 5% 증가, 소환수 최대 생명력 5% 증가, 소환수의 최대 생명력 5% 증가",
+   "frag": "라 전쟁"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "히네코라 주술사의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "마나 재생 속도 8% 증가",
+   "frag": "라 주"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "히네코라 죽음의 간수의 문신",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "플레이어에게 적용되는 저주 효과 6% 감소",
+   "frag": "라 죽"
+  }
+ ]
+}

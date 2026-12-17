@@ -1,0 +1,1825 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(14-40)% d'Augmentation des Dégâts des Monstres"
+   ],
+   "frag": "d'.*s dé",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(15-30)% d'Augmentation de la Vitesse de déplacement des Monstres",
+    "(20-45)% d'Augmentation de la Vitesse d'Attaque des Monstres",
+    "(20-45)% d'Augmentation de la Vitesse d'incantation des Monstres"
+   ],
+   "frag": "taque d",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(20-100)% Davantage de Vie des Monstres"
+   ],
+   "frag": "vie d",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(20-30)% d'Augmentation du nombre de Monstres Rares"
+   ],
+   "frag": "du.*rar",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(25-60)% de Perte d'Effet des Malédictions sur les Monstres"
+   ],
+   "frag": "ions s",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "(35-45)% d'Augmentation de la Vitesse d'incantation des Monstres",
+    "(35-45)% d'Augmentation de la Vitesse d'Attaque des Monstres",
+    "(25-30)% d'Augmentation de la Vitesse de déplacement des Monstres"
+   ],
+   "frag": "e d'inc",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "+(15-25)% à la Résistance au chaos des Monstres",
+    "+(20-40)% à la Résistance élémentaire des Monstres"
+   ],
+   "frag": "aos d",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "Dans la Zone, les Monstres Rares sont des Élus du Façonneur"
+   ],
+   "frag": "élu",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "La Vitesse d'action des Monstres ne peut être modifiée en deçà de sa valeur de base",
+    "La Vitesse de déplacement des Monstres ne peut être modifiée en deçà de sa valeur de base",
+    "Les Monstres ne peuvent être Provoqués"
+   ],
+   "frag": "voq",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone a une Augmentation de la variété des Monstres"
+   ],
+   "frag": "rié",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone contient de nombreux Totems"
+   ],
+   "frag": "ems$",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "La Zone contient des Orbes de noyade"
+   ],
+   "frag": "bes ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "La Zone contient des Périls du Labyrinthe"
+   ],
+   "frag": "byr",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "La Zone contient des Runes de l'Exarque ardent"
+   ],
+   "frag": "xar",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone contient deux Boss Uniques"
+   ],
+   "frag": "t deu",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Abominations"
+   ],
+   "frag": "es abo",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Animaux"
+   ],
+   "frag": "maux$",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Démons"
+   ],
+   "frag": "des dém",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des fanatiques de Lunaris"
+   ],
+   "frag": "s de lu",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des fanatiques de Solaris"
+   ],
+   "frag": "ues de s",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Fantômes"
+   ],
+   "frag": "hab.*mes",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Humanoïdes"
+   ],
+   "frag": "noï",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Monstres combattant à distance"
+   ],
+   "frag": "ttan",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Morts-vivants"
+   ],
+   "frag": "s-v",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Satyres"
+   ],
+   "frag": "aty",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Sectateurs de Kitava"
+   ],
+   "frag": "ctat",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Sirènes et leurs Progénitures"
+   ],
+   "frag": "ogé",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "La Zone est habitée par des Squelettes"
+   ],
+   "frag": "elet",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "Le Boss de la Carte est accompagné d'un Boss de Synthèse"
+   ],
+   "frag": "hès",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Le Boss Unique a (15-25)% d'Augmentation de Dégâts",
+    "Le Boss Unique a (20-30)% d'Augmentation de Vitesse d'attaque et d'incantation"
+   ],
+   "frag": "ue et",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Le Boss Unique a (25-35)% d'Augmentation de Vie",
+    "Le Boss Unique a (45-70)% d'Augmentation de Zone d'effet"
+   ],
+   "frag": "bos.*vie",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Aptitudes des Monstres Ricochent 2 fois de plus"
+   ],
+   "frag": "plus$",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "Les Aptitudes des Monstres Ricochent 3 fois de plus",
+    "Les Projectiles des Monstres Ricochent lorsqu'ils heurtent l'environnement"
+   ],
+   "frag": "envi",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Attaques des Monstres ont (25-60)% de chances d'Empaler au Toucher"
+   ],
+   "frag": "aler ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Boss Uniques sont Possédés"
+   ],
+   "frag": "ues son",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "Les Flacons appliqués aux Joueurs ont 40% de Perte d'effet"
+   ],
+   "frag": "x jo",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "Les Joueurs sont assaillis par des Scies maculées de sang"
+   ],
+   "frag": "cies",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Embrasent, Gèlent et Électrocutent au Toucher",
+    "Tous les Dégâts des Monstres peuvent Embraser, Geler et Électrocuter"
+   ],
+   "frag": " gè",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres gagnent une Réduction des Dégâts physiques de +(20-40)%"
+   ],
+   "frag": "ne réd",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres gagnent une Réduction des Dégâts physiques de +50%",
+    "+55% à la Résistance élémentaire des Monstres",
+    "+35% à la Résistance au chaos des Monstres"
+   ],
+   "frag": "ce él",
+   "shares": [
+    "MapMonstersAllResistances2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres infligent 2 Lianes agrippantes au Toucher"
+   ],
+   "frag": "s agr",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ne peuvent pas être Étourdis",
+    "(15-30)% Davantage de Vie des Monstres"
+   ],
+   "frag": "dis$",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (15-20)% de chances d'Embraser, Geler et Électrocuter au Toucher"
+   ],
+   "frag": "'emb",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont (20-50)% de chances de ne pas subir le Poison, l'Empalement et le Saignement"
+   ],
+   "frag": "son,",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont +(30-100)% de chances de Réprimer les Dégâts des Sorts"
+   ],
+   "frag": "e rép",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont +50% de chances de Bloquer les Dégâts d'Attaque"
+   ],
+   "frag": "quer ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres ont Protection contre les Calamités"
+   ],
+   "frag": "re le",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (180-200)% de leurs Dégâts physiques sous forme de Dégâts d'un élément aléatoire"
+   ],
+   "frag": "n él",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (20-80)% de leur Vie Maximale sous forme de Bouclier d'énergie"
+   ],
+   "frag": "male ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (21-35)% de leurs Dégâts physiques sous forme de Dégâts de chaos",
+    "Les Monstres infligent Flétrissement au Toucher pendant 2 secondes"
+   ],
+   "frag": "risse",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (50-110)% de leurs Dégâts physiques sous forme de Dégâts de feu"
+   ],
+   "frag": "s de feu",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (50-110)% de leurs Dégâts physiques sous forme de Dégâts de foudre"
+   ],
+   "frag": "s de fo",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (50-110)% de leurs Dégâts physiques sous forme de Dégâts de froid"
+   ],
+   "frag": "e froi",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rajoutent (80-100)% de leurs Dégâts physiques sous forme de Dégâts de chaos"
+   ],
+   "frag": "s de ch",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rares ont des Épines élémentaires, renvoyant (900-1500) Dégâts élémentaires"
+   ],
+   "frag": "ts él",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rares ont des Épines physiques, renvoyant (400-800) Dégâts physiques"
+   ],
+   "frag": "es phy",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rares ont des Épines physiques, renvoyant 1500 Dégâts physiques",
+    "Les Monstres Rares ont des Épines élémentaires, renvoyant 2500 Dégâts élémentaires"
+   ],
+   "frag": "ts él",
+   "shares": [
+    "MapMonsterElementalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres Rares ont un Noyau instable"
+   ],
+   "frag": "rar.*noy",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres tirent 2 Projectiles supplémentaires"
+   ],
+   "frag": " tire",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "Les Monstres tirent 2 Projectiles supplémentaires",
+    "Les Monstres ont 100% d'Augmentation de Zone d'effet"
+   ],
+   "frag": " tire",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "Tous les Dégâts au Toucher des Monstres Embrasent toujours"
+   ],
+   "frag": "ouj",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "Tous les Monstres Rares ont 1 Modificateur supplémentaire",
+    "(35-45)% d'Augmentation du nombre de Monstres Rares"
+   ],
+   "frag": "r sup",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% d'Augmentation des Monstres Magiques"
+   ],
+   "frag": "des.*mag",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "+(70-75)% au Multiplicateur de coup critique des Monstres",
+    "Les Monstres ont (650-700)% d'Augmentation des Chances de Coup critique"
+   ],
+   "frag": " mul",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "La Prodige interfère avec les Joueurs"
+   ],
+   "frag": "rfè",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "La Prodige libère tous les Boss en même temps"
+   ],
+   "frag": "ibè",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des parcelles de Sol brûlant"
+   ],
+   "frag": "ûla",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des parcelles de Sol consacré"
+   ],
+   "frag": "nsac",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des parcelles de Sol électrocutant qui augmentent les Dégâts subis de (20-50)%"
+   ],
+   "frag": "cuta",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des parcelles de Sol frigorifiant"
+   ],
+   "frag": "fian",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone a des parcelles de Sol profané"
+   ],
+   "frag": "e sol p",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient des Monstres tentaculaires instables"
+   ],
+   "frag": "aires i",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient des parcelles de Sol marqué mouvantes, qui infligent des Marques aléatoires"
+   ],
+   "frag": ", q",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient la Sylve viridienne"
+   ],
+   "frag": "a sy",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient un Évocateur de Beidat"
+   ],
+   "frag": "bei",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient un Évocateur de Ghorr"
+   ],
+   "frag": "gho",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient un Évocateur de K'Tash"
+   ],
+   "frag": " k'",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient un Mirage"
+   ],
+   "frag": "irage$",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient un Miroir du Délire"
+   ],
+   "frag": "n miro",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient une Sentinelle alpha enfouie"
+   ],
+   "frag": " alp",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient une Sentinelle traqueuse enfouie"
+   ],
+   "frag": "queus",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "La Zone contient une Sentinelle tumultueuse enfouie"
+   ],
+   "frag": "ltue",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Attaques des Monstres Mutilent au Toucher"
+   ],
+   "frag": "ilent",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "Les Auras émanant des Aptitudes des Joueurs qui affectent les Alliés affectent également les Ennemis"
+   ],
+   "frag": " éma",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "Les Effets bénéfiques expirent (30-100)% plus rapidement sur les Joueurs"
+   ],
+   "frag": "nt sur ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "Les Effets néfastes affectant les monstres expirent 100% plus rapidement"
+   ],
+   "frag": "t les m",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ne peuvent Régénérer de Vie, de Mana ou de Bouclier d'énergie"
+   ],
+   "frag": ", d",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont -(10-20)% au montant de Dégâts Neutralisés par la Répression des Sorts",
+    "Les Monstres ont (30-50)% d'Augmentation du Score de Précision"
+   ],
+   "frag": "eutr",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (-12-20)% à toutes les Résistances maximales"
+   ],
+   "frag": "à t",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (15-25)% de Perte de Score de Précision"
+   ],
+   "frag": "e sco",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (15-30)% de Perte de Zone d'effet"
+   ],
+   "frag": "e de zo",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (20-40)% de Perte de Vitesse de recharge"
+   ],
+   "frag": "echa",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (20-40)% de Réduction des chances de Bloquer",
+    "Les joueurs ont (20-30)% de Perte d'Armure"
+   ],
+   "frag": "'arm",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (20-60)% de Perte de Récupération de Vie et de Bouclier d'énergie"
+   ],
+   "frag": "upéra",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (25-30)% de Perte de Défenses"
+   ],
+   "frag": "fenses",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (25-60)% de Réduction de l'Effet des Auras (Malédictions exceptées) générées par des Aptitudes"
+   ],
+   "frag": "xce",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "Les joueurs ont (30-50)% de Réduction des charges de Flacon gagnées"
+   ],
+   "frag": "agnée",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs ont (50-60)% de Réduction de Drain de Vie, Mana et Bouclier d'énergie maximal par seconde"
+   ],
+   "frag": ", m",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont ciblés par un Météore lorsqu'ils utilisent un Flacon"
+   ],
+   "frag": "con$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont Maudits par Affaiblissement"
+   ],
+   "frag": "aib",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont Maudits par Chaînes temporelles"
+   ],
+   "frag": "par c",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont Maudits par Sensibilité aux éléments"
+   ],
+   "frag": "ibi",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont Maudits par Vulnérabilité"
+   ],
+   "frag": "lné",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "Les Joueurs sont Maudits par Vulnérabilité",
+    "Les Joueurs sont Maudits par Chaînes temporelles",
+    "Les Joueurs sont Maudits par Sensibilité aux éléments"
+   ],
+   "frag": "lné",
+   "shares": [
+    "MapPlayerCurseVulnerability1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Aveuglent au Toucher"
+   ],
+   "frag": "eug",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Empoisonnent au Toucher"
+   ],
+   "frag": "onnen",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Empoisonnent au Toucher",
+    "Les Poisons des Monstres ont 100% d'Augmentation de Durée",
+    "Tous les Dégâts au Toucher des Monstres peuvent Empoisonner"
+   ],
+   "frag": "ner$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres gagnent une Charge d'endurance au Toucher"
+   ],
+   "frag": "d'en.*au",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres gagnent une Charge de frénésie au Toucher"
+   ],
+   "frag": "sie a",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres gagnent une Charge de frénésie au Toucher",
+    "Les Monstres ont +1 au nombre maximum de Charges de frénésie"
+   ],
+   "frag": "nésie$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres gagnent une Charge de pouvoir au Toucher"
+   ],
+   "frag": "ir au",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres gagnent une Charge de pouvoir au Toucher",
+    "Les Monstres ont +1 au nombre maximum de Charges de pouvoir"
+   ],
+   "frag": "uvoir$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ne peuvent pas être Étourdis",
+    "La Vitesse d'action des Monstres ne peut pas être modifiée en deçà de sa valeur de base",
+    "La Vitesse de déplacement des Monstres ne peut pas être modifiée en deçà de sa valeur de base"
+   ],
+   "frag": "eut p",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont (160-400)% d'Augmentation des Chances de Coup critique",
+    "+(30-45)% au Multiplicateur de coup critique des Monstres"
+   ],
+   "frag": " mul",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les monstres ont (25-45)% de Réduction des Dégâts supplémentaires",
+    "découlant de Coups critiques qu'ils subissent"
+   ],
+   "frag": "ups",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont (30-70)% de chances de ne pas subir d'Altérations élémentaires"
+   ],
+   "frag": "'alt",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont (45-100)% d'Augmentation de Zone d'effet"
+   ],
+   "frag": "mon.*d'ef",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont +1 au nombre maximum de Charges d'endurance",
+    "Les Monstres gagnent une Charge d'endurance lorsqu'ils sont Touchés"
+   ],
+   "frag": "s d'en",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres ont 15% de Pénétration des Résistances élémentaires"
+   ],
+   "frag": "nétr",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Rares de la zone Ressuscitent temporairement en mourant"
+   ],
+   "frag": "airem",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Rares ont 25% de chances de se Fracturer en mourant"
+   ],
+   "frag": "actur",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres Uniques ont un Effet bénéfique aléatoire"
+   ],
+   "frag": "et bé",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Monstres volent des Charges de pouvoir, frénésie et endurance au Toucher"
+   ],
+   "frag": ", f",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Les Sorts des Monstres Entravent au Toucher"
+   ],
+   "frag": "avent ",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Vous ne pouvez pas Drainer les Monstres"
+   ],
+   "frag": "ainer",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Vous ne pouvez pas infliger d'Expositions"
+   ],
+   "frag": "iger",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "Butin de l'Atlas",
+   "frag": "as:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "Quantité d'objets",
+   "frag": "'objets:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "Rareté des objets",
+   "frag": "s.objets:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Taille des groupes de monstres",
+   "frag": "tres:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "Davantage de Cartes",
+   "frag": "tes:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "Davantage d'Objets monétaires",
+   "frag": "aires:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "Davantage de Fils",
+   "frag": "ls:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "Davantage de Cartes divinatoires",
+   "frag": "oires:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "Qualité",
+   "frag": "té:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "^corr",
+  "unidentified": " ide",
+  "normal": "mal$",
+  "magic": "é: m",
+  "rare": "é: r",
+  "unique": "é: u"
+ },
+ "className": "Cartes",
+ "tier": [
+  "r.",
+  "\\)"
+ ]
+}

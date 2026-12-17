@@ -1,0 +1,246 @@
+Classe d'objet: Cartes
+Rareté: Rare
+ Parcours gravé
+Carte (Palier 7)
+--------
+Butin de l'Atlas: +55% (augmented)
+Rareté des objets: +33% (augmented)
+Taille des groupes de monstres: +21% (augmented)
+--------
+Niveau de l'objet: 84
+--------
+Niveau de monstre : 74
+--------
+Les Joueurs sont Maudits par Affaiblissement
+31% Davantage de Vie des Monstres
+Le Boss Unique a 30% d'Augmentation de Vie
+Le Boss Unique a 55% d'Augmentation de Zone d'effet
+Les Boss Uniques sont Possédés
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Instigation spirituelle
+Carte (Palier 7)
+--------
+Butin de l'Atlas: +49% (augmented)
+Rareté des objets: +30% (augmented)
+Taille des groupes de monstres: +19% (augmented)
+--------
+Niveau de l'objet: 79
+--------
+Niveau de monstre : 74
+--------
+La Zone a une Augmentation de la variété des Monstres
+Les Monstres ont 15% de chances d'Embraser, Geler et Électrocuter au Toucher
+Les Joueurs ont 40% de Réduction de l'Effet des Auras (Malédictions exceptées) générées par des Aptitudes
+Les joueurs ont 25% de Perte d'Armure
+Les joueurs ont 30% de Réduction des chances de Bloquer
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Pierre effroyable 
+Carte (Palier 7)
+--------
+Butin de l'Atlas: +68% (augmented)
+Rareté des objets: +41% (augmented)
+Taille des groupes de monstres: +26% (augmented)
+--------
+Niveau de l'objet: 85
+--------
+Niveau de monstre : 74
+--------
+La Zone a des parcelles de Sol électrocutant qui augmentent les Dégâts subis de 35%
+La Zone est habitée par des Squelettes
+Les Monstres ont 70% d'Augmentation de Zone d'effet
+22% d'Augmentation de la Vitesse de déplacement des Monstres
+31% d'Augmentation de la Vitesse d'Attaque des Monstres
+31% d'Augmentation de la Vitesse d'incantation des Monstres
+Les joueurs ont 25% de Perte d'Armure
+Les joueurs ont 30% de Réduction des chances de Bloquer
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Territoire isolé
+Carte (Palier 7)
+--------
+Butin de l'Atlas: +74% (augmented)
+Rareté des objets: +43% (augmented)
+Taille des groupes de monstres: +28% (augmented)
+--------
+Niveau de l'objet: 81
+--------
+Niveau de monstre : 74
+--------
+Les Monstres Empoisonnent au Toucher
+Le Boss Unique a 20% d'Augmentation de Dégâts
+Le Boss Unique a 25% d'Augmentation de Vitesse d'attaque et d'incantation
+Les Boss Uniques sont Possédés
+Les Joueurs ont 20% de Perte de Score de Précision
+Les joueurs ont 25% de Perte d'Armure
+Les joueurs ont 30% de Réduction des chances de Bloquer
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+Carte (Palier 1)
+--------
+Niveau de l'objet: 85
+--------
+Niveau de monstre : 68
+--------
+Non identifié
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Nexus de l'oubli
+Carte (Palier 5)
+--------
+Butin de l'Atlas: +56% (augmented)
+Rareté des objets: +34% (augmented)
+Taille des groupes de monstres: +22% (augmented)
+--------
+Niveau de l'objet: 73
+--------
+Niveau de monstre : 72
+--------
+Les Monstres Rares ont des Épines physiques, renvoyant 400 Dégâts physiques
+Les Monstres Rares ont des Épines élémentaires, renvoyant 900 Dégâts élémentaires
+Les Monstres gagnent une Réduction des Dégâts physiques de +20%
+Les Monstres gagnent une Charge de frénésie au Toucher
+Les Effets bénéfiques expirent 30% plus rapidement sur les Joueurs
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Choix malfaisant
+Carte (Palier 6)
+--------
+Butin de l'Atlas: +43% (augmented)
+Rareté des objets: +26% (augmented)
+Taille des groupes de monstres: +17% (augmented)
+--------
+Niveau de l'objet: 73
+--------
+Niveau de monstre : 73
+--------
+La Zone contient de nombreux Totems
+Vous ne pouvez pas infliger d'Expositions
+Les Monstres Rares ont des Épines élémentaires, renvoyant 1200 Dégâts élémentaires
++20% à la Résistance au chaos des Monstres
++30% à la Résistance élémentaire des Monstres
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~price 1 alch
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Paysage intemporel
+Valdo, Carte
+--------
+Zone de Carte: Vallée roncière
+Récompense: Pilier du Dieu en cage (version surbrillante)
+Butin de l'Atlas: +200% (augmented)
+Taille des groupes de monstres: +21% (augmented)
+--------
+Chances pour que les Cartes cédées se convertissent en :
+Carte de Conquérant: 7% (augmented)
+Fils: 56% (augmented)
+--------
+Niveau de l'objet: 100
+--------
+Niveau de monstre : 84
+--------
+Les Monstres infligent Pétrification au Toucher pendant 4 secondes
+La Zone contient les Redoutés
+Les Joueurs ont 50% de Réduction de Vitesse de déplacement
+Les Aptitudes de Trajet des Joueurs sont désactivées
+Les Joueurs deviennent Instables en Tuant
+Les Joueurs Instables finissent par exploser
+Il ne peut y avoir qu'un seul Joueur dans la Zone
+La Prodige interfère avec les Joueurs
+--------
+Rendez-vous dans cette Carte en l'utilisant dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation. Terrassez tous les monstres rares et uniques de cette Carte ainsi qu'au moins 90% des monstres pour obtenir la récompense. La zone créée n'est pas affectée par votre Arbre de l'Atlas et ne peut être améliorée via le Dispositif cartographique.
+--------
+Non modifiable
+--------
+Version surbrillante {0}
+--------
+Commentaire: ~b/o 1 fusing
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Crête distante
+Valdo, Carte
+--------
+Zone de Carte: Cœur
+Récompense: La Moisson (version surbrillante)
+Butin de l'Atlas: +144% (augmented)
+Taille des groupes de monstres: +24% (augmented)
+--------
+Chances pour que les Cartes cédées se convertissent en :
+Fils: 45% (augmented)
+--------
+Niveau de l'objet: 100
+--------
+Niveau de monstre : 84
+--------
+La Zone contient 3 Groupes supplémentaires de quatre Boss de Carte
+Les Joueurs ont 50% de Réduction de Vitesse de déplacement
+Les Aptitudes de Trajet des Joueurs sont désactivées
+Les Joueurs ne peuvent pas gagner de Charges de Flacons
+Les Monstres Rares ont 20% de chances de générer un double du Boss de la Carte en mourant
+Il ne peut y avoir qu'un seul Joueur dans la Zone
+Les Joueurs présents dans la Zone sont 100% Délirants
+--------
+Rendez-vous dans cette Carte en l'utilisant dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation. Terrassez tous les monstres rares et uniques de cette Carte ainsi qu'au moins 90% des monstres pour obtenir la récompense. La zone créée n'est pas affectée par votre Arbre de l'Atlas et ne peut être améliorée via le Dispositif cartographique.
+--------
+Non modifiable
+--------
+Version surbrillante {0}
+--------
+Commentaire: ~b/o 1 fusing
+=====
+Classe d'objet: Cartes
+Rareté: Rare
+ Désir de la damnation
+Carte (Palier 14)
+--------
+Butin de l'Atlas: +62% (augmented)
+Rareté des objets: +37% (augmented)
+Taille des groupes de monstres: +24% (augmented)
+--------
+Niveau de l'objet: 85
+--------
+Niveau de monstre : 81
+--------
+Les Monstres ont Protection contre les Calamités
++25% à la Résistance au chaos des Monstres
++40% à la Résistance élémentaire des Monstres
+Les Monstres ont 50% de chances de ne pas subir le Poison, l'Empalement et le Saignement
+Les Monstres Aveuglent au Toucher
+Les Joueurs ont 60% de Réduction de l'Effet des Auras (Malédictions exceptées) générées par des Aptitudes
+--------
+Rendez-vous dans une Carte de ce palier ou d'un palier inférieur en utilisant cet objet dans votre Dispositif cartographique. Les Cartes se consomment à l'utilisation.
+--------
+Commentaire: ~b/o 20 alch

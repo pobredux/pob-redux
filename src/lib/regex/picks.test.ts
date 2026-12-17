@@ -66,16 +66,18 @@ for (const [page, data, floor] of PAGES) {
         assert.ok(x.kinds.every((k) => data.kinds.includes(k)), `${x.name} kinds`);
         assert.ok(Object.keys(x.facets).every((f) => data.facets.includes(f)), `${x.name} facets`);
       }
-      assert.equal(data.items.filter((x) => showPick(x, emptyPicks())).length, data.items.length);
+      assert.equal(data.items.filter((x) => showPick(data, x, emptyPicks())).length, data.items.length);
       for (const k of data.kinds) {
-        const n = data.items.filter((x) => showPick(x, state({ kinds: [k] }))).length;
+        const n = data.items.filter((x) => showPick(data, x, state({ kinds: [k] }))).length;
         assert.ok(n > 0 && n < data.items.length, `${k}: ${n}`);
       }
       for (const f of data.facets) {
         const values = new Set(data.items.map((x) => x.facets[f]).filter(Boolean));
         assert.ok(values.size > 1, `${f}: ${values.size} values`);
+        for (const v of values) assert.ok(data.labels[f]?.[v], `${f} ${v} has no label`);
         const v = [...values][0];
-        assert.ok(data.items.filter((x) => showPick(x, state({ facets: { [f]: v } }))).every((x) => x.facets[f] === v));
+        assert.ok(data.items.filter((x) => showPick(data, x, state({ facets: { [f]: v } }))).every((x) => x.facets[f] === v));
+        assert.equal(data.items.filter((x) => showPick(data, x, state({ facets: { [f]: "Gone Value" } }))).length, data.items.length);
       }
     });
 

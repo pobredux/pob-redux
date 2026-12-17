@@ -1,0 +1,265 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "召集符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "每消耗5勇氣放置鬥旗時，獲得1護體",
+   "frag": "召集符"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "堡壘符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "減少 10% 所有屬性, 增加40%全域防禦, 增加 40% 全域防禦",
+   "frag": "堡壘符"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "奉獻符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "你所創造的奉獻地面會賦予增加30%你和友方的魔力, 回復速度",
+   "frag": "奉獻符"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "寶石工藝符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "所有非卓越輔助寶石的等級 +1",
+   "frag": "寶石工"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "工匠符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "已裝備的雙手武器每有一個未連結的插槽，增加 10% 傷害",
+   "frag": "匠符文"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "左旋符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "以副手攻擊有 10% 更多攻擊速度",
+   "frag": "左旋符"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "巫印符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "技能花費+8%生命施放, 法術附加等同 2% 你最大生命的混沌傷害",
+   "frag": "巫印符"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "復甦符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "秘能波動同時會增加15%你的生命回復率",
+   "frag": "復甦符"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "忠誠符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "你被施加元素異常狀態時，有40%機率, 改為施加在 4 公尺內的召喚物",
+   "frag": "忠誠符"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "憤怒符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "當你使用生命藥劑時獲得3盛怒",
+   "frag": "怒符文"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "戰鬥者符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "對剩餘生命百分比高於你的敵人增加 50% 攻擊傷害",
+   "frag": "戰鬥者"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "扭曲符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "增益效果使你身上的減益效果加速 30% 失效, 加速減益效果失效 30%, 你和附近友方身上的增益效果，比平常慢 30% 失效, 你身上的增益減緩 30% 失效",
+   "frag": "扭曲符"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "折射符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "發射最多 1 個投射物, 投射物分裂, 來自被輔助技能的投射物分裂, 投射物額外連鎖一次",
+   "frag": "射符文"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "折磨符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "身上帶有某種傷害型異常狀態時，你施加的同種異常狀態增加 50% 傷害",
+   "frag": "折磨符"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "星印符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "在可能的情況下，新星法術會對帶有印記的目標施放，而非在你周圍",
+   "frag": "星印符"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "時間符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "使用技能時有 20% 機率不會消耗冷卻",
+   "frag": "間符文之"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "河川符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "有 20% 機率在達到貧血狀態時恢復至滿血",
+   "frag": "川符文之"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "瀆神符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "擊中時有 30% 機率使用 1 個隨機咒術詛咒未被詛咒的敵人",
+   "frag": "瀆神符"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "灌注符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "當你沒有被藥劑作用時，增加30%作用於你的萃取物的效果",
+   "frag": "注符文"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "狂飲符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "非立即透過藥劑恢復魔力也會恢復生命, 減少 25% 來自藥劑的魔力恢復",
+   "frag": "狂飲符"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "穩定符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "影響你的帶來幸運或帶來厄運抽選改為平庸",
+   "frag": "定符文"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "笨拙符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "你的副手擊中傷害將敵方怪物的, 元素抗性數值視為顛倒",
+   "frag": "拙符文"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "緊密符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "從已裝備手套獲得的加成增加 20%, 從已裝備長靴獲得的加成減少 20%",
+   "frag": "密符文"
+  },
+  {
+   "id": "RunegraftConnection",
+   "name": "聯繫符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "連結技能增加50%範圍",
+   "frag": "繫符文"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "背信符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "來自你的技能、可影響盟友的光環也會影響敵人, 增加 15% 保留效用, 被輔助的技能增加 15% 保留效用, 增加 15% 技能的保留效用",
+   "frag": "信符文"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "腐血符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "被你施加中毒的敵人會將其造成的10%物理傷害轉換為混沌傷害",
+   "frag": "腐血符"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "轟鳴符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "若你近期沒使用過戰吼，增加 100% 戰吼速度",
+   "frag": "轟鳴符"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "迅敏符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "你的靈巧在前2秒內會改為增加效果",
+   "frag": "敏符文"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "重新縫合符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "從暴擊所承受傷害的 40% 補償為生命",
+   "frag": "合符文"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "長竿符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "手持釣竿時所有擊中皆為暴擊",
+   "frag": "竿符文"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "魂芯符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "每秒獲得 1 個瓦爾靈魂",
+   "frag": "芯符文"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "魔縛符文之結",
+   "kinds": [],
+   "facets": {},
+   "note": "法術擁有等同於你已裝備雙手武器30%物理傷害, 的附加法術傷害",
+   "frag": "縛符文"
+  }
+ ]
+}

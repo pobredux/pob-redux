@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^yazıl",
+ "name": "Yazılı Ültimatom",
+ "level": [
+  "e.seviyesi: ",
+  "$"
+ ],
+ "trials": [
+  "sı: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Korkak",
+   "frag": "kak"
+  },
+  {
+   "id": "deadly",
+   "name": "Ölümcül",
+   "frag": "cül"
+  },
+  {
+   "id": "victorious",
+   "name": "Galip",
+   "frag": "ali"
+  }
+ ]
+}

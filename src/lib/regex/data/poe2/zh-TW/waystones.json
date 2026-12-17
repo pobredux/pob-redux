@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(10-30)%更多怪物生命"
+   ],
+   "frag": "%更多",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "增加(5-24)%怪物傷害"
+   ],
+   "frag": "%怪物傷",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "增加(50-110)%怪物的暈眩累積"
+   ],
+   "frag": "暈眩累",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "增加(80-300)%怪物的暴擊率",
+    "+(11-30)%怪物暴擊傷害加成"
+   ],
+   "frag": "暴擊率",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "怪物傷害穿透(6-16)%元素抗性"
+   ],
+   "frag": "傷害穿",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "怪物增加(10-15)%攻擊、施放、移動速度"
+   ],
+   "frag": "%攻擊",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "怪物增加(10-50)%命中值"
+   ],
+   "frag": "%命中",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "怪物有(13-40)%機率在擊中時造成中毒"
+   ],
+   "frag": "成中毒",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "怪物有(5-25)%機率在擊中時引起流血"
+   ],
+   "frag": "中時引",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "怪物破壞的護甲值等同於造成的(15-45)%物理傷害"
+   ],
+   "frag": "%物理",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "怪物造成等同於傷害(5-24)%的額外冰冷傷害"
+   ],
+   "frag": "冰冷傷",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "怪物造成等同於傷害(5-24)%的額外混沌傷害"
+   ],
+   "frag": "外混沌",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "怪物造成等同於傷害(5-24)%的額外火焰傷害"
+   ],
+   "frag": "外火焰",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "怪物造成等同於傷害(5-24)%的額外閃電傷害"
+   ],
+   "frag": "外閃電",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "+(20-40)%怪物元素抗性"
+   ],
+   "frag": "怪物元",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "區域中有多個點燃地面"
+   ],
+   "frag": "中有多",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "區域會有多塊冰緩地面"
+   ],
+   "frag": "冰緩地",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "區域會有多塊感電地面"
+   ],
+   "frag": "塊感電",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "增加(30-79)%怪物的暈眩門檻",
+    "增加(30-79)%怪物異常狀態門檻"
+   ],
+   "frag": "暈眩門",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "怪物增加(60-130)%元素異常狀態施加"
+   ],
+   "frag": "元素異",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "怪物為裝甲的"
+   ],
+   "frag": "為裝甲",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "怪物為閃避的"
+   ],
+   "frag": "為閃避",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "怪物獲得等同於最大生命(12-25)%的額外最大能量護盾"
+   ],
+   "frag": "同於最",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "怪物身上的詛咒具有(20-50)%更少效果"
+   ],
+   "frag": "上的詛",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "怪物遭暴擊時，減少(15-30)%承受的額外傷害"
+   ],
+   "frag": "%承受",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "減少(20-35)%玩家獲得的藥劑充能"
+   ],
+   "frag": "%玩家",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "玩家(-10--3)%最大抗性"
+   ],
+   "frag": "%最大",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "玩家擁有(20-40)%更少生命和能量護盾恢復率"
+   ],
+   "frag": "命和能",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "玩家有(15-30)%更少冷卻時間恢復率"
+   ],
+   "frag": "冷卻時",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "玩家正在持續被元素要害詛咒"
+   ],
+   "frag": "元素要",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "玩家正在持續被時空鎖鏈詛咒"
+   ],
+   "frag": "時空鎖",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "玩家正在持續被衰弱詛咒"
+   ],
+   "frag": "弱詛咒",
+   "tags": [
+    "default"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "物品稀有度",
+   "frag": "品稀有度:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "怪群大小",
+   "frag": "大小:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "怪物稀有度",
+   "frag": "物稀有度:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "怪物效能",
+   "frag": "效能:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "換界石掉落機率",
+   "frag": "機率:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "獲得經驗值",
+   "frag": "驗值:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "魔法怪物",
+   "frag": "法怪物:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "稀有怪物",
+   "frag": "有怪物:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "可用的復活數",
+   "frag": "活數:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "已汙染",
+  "unidentified": "未鑑定",
+  "normal": ": 中",
+  "magic": " 魔法",
+  "rare": " 稀有",
+  "unique": " 傳奇"
+ },
+ "className": "換界石",
+ "tier": [
+  "級.",
+  "）"
+ ]
+}

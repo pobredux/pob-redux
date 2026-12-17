@@ -1,0 +1,50 @@
++66 au Score de Précision
++10% au Bonus de Dégâts Critiques
+6% d'Augmentation de la Vitesse d'Attaque
++10 de Force
+=====
+Ajoute 1 à 9 Dégâts de Foudre
++56 au Score de Précision
++11% au Bonus de Dégâts Critiques
+7% d'Augmentation de la Vitesse d'Attaque
++12 de Dextérité
+=====
++22 au Score de Précision
+5% d'Augmentation de la Vitesse d'Attaque
+=====
+Les Touches qui Empalement avec cette Arme Empalent +1 fois
+23% d'Augmentation des Dégâts Physiques
++46 au Score de Précision
+5% d'Augmentation de la Vitesse d'Attaque
+=====
+8.09% des Dégâts Physiques Drainent de la Vie
+40% d'Augmentation des Dégâts Physiques
+Ajoute 2 à 20 Dégâts de Foudre
++12 au Score de Précision
+Cause 27% d'Augmentation d'Accumulation d'Étourdissement
+5% d'Augmentation du Rayonnement lumineux
+=====
+Le délai de Réarmement des Pièges est de 4 secondes
+Les Pièges ont 100% de Chances cumulatives de se Réarmer
+Ajoute 2 à 18 Dégâts de Foudre
+=====
+19% de chances de Mutiler au Toucher
+20% d'Augmentation des Dégâts Physiques
+Ajoute 8 à 15 Dégâts de Froid
++43 au Score de Précision
+40% d'Augmentation des Dégâts Élémentaires avec les Attaques
+15% d'Augmentation de la Vitesse d'Attaque
+Vous gagnez 9 de Vie par Ennemi Tué
+25% d'Augmentation des Chances de Touche critique
+=====
+24% d'Augmentation des Dégâts Physiques
+Ajoute 1 à 5 Dégâts Physiques
++46 au Score de Précision
++10 de Force
+Vous gagnez 2 de Mana par Ennemi Tué
+=====
+16% de chances de Scinder l'Armure complètement brisée au Toucher
+Ajoute 6 à 11 Dégâts Physiques
++184 au Score de Précision
+Octroie 5 de Vie par Ennemi Touché
+10% d'Augmentation du Rayonnement lumineux

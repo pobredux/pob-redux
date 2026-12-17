@@ -1,0 +1,1166 @@
+{
+ "version": "",
+ "className": "서판",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "균열 서판",
+   "frag": "열 서판"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "탐험 서판",
+   "frag": "험 서"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "환영 서판",
+   "frag": "영 서"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "의식 서판",
+   "frag": "식 서"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "방사능 노출 서판",
+   "frag": "출 서"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "감독관 서판",
+   "frag": "독관 "
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "심연 서판",
+   "frag": "연 서"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "사원 서판",
+   "frag": "사원 "
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "몬스터의 효율 (10-15)% 증가"
+   ],
+   "frag": "^몬스터",
+   "min": [
+    "^몬스터의 효율 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도에서 발견하는 아이템 희귀도 (8-12)% 증가"
+   ],
+   "frag": " 아이템 희",
+   "min": [
+    "템 희귀도 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도 내 무리 규모 (5-7)% 증가"
+   ],
+   "frag": "내 무",
+   "min": [
+    "내 무리 규모 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도에 마법 몬스터 (30-40)% 증가"
+   ],
+   "frag": "에 마",
+   "min": [
+    "에 마법 몬스터 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도에 희귀 몬스터 수 (25-35)% 증가"
+   ],
+   "frag": "에 희귀 몬",
+   "min": [
+    "귀 몬스터 수 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도의 몬스터 희귀도 (15-20)% 증가"
+   ],
+   "frag": "도의 몬",
+   "min": [
+    "의 몬스터 희귀도 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도에서 발견하는 골드 (25-35)% 증가"
+   ],
+   "frag": " 골드",
+   "min": [
+    "드 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "지도 내 경험치 획득 (12-18)% 증가"
+   ],
+   "frag": "내 경",
+   "min": [
+    "득 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "지도에 희귀 상자 (2-3)개 추가 등장"
+   ],
+   "frag": "귀 상",
+   "min": [
+    "자 ",
+    "개"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "지도에 에센스 (1-2)개 추가 등장"
+   ],
+   "frag": "에센스.*개",
+   "min": [
+    "스 ",
+    "개"
+   ]
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "지도에 아즈메리 혼백 (1-2)개 추가 등장"
+   ],
+   "frag": "아즈메.*개",
+   "min": [
+    "백 ",
+    "개"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "지도에 탈주 유배자 추가 1명이 서식"
+   ],
+   "frag": " 서식"
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "지도에 소환의 원 1개 추가 등장"
+   ],
+   "frag": "원.*추가"
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도에서 발견하는 경로석 수량 (30-40)% 증가"
+   ],
+   "frag": "로석 ",
+   "min": [
+    "석 수량 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 성소가 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": "성소가",
+   "min": [
+    "소가 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "지도에 성소 (1-2)개 추가 등장"
+   ],
+   "frag": "성소.*개",
+   "min": [
+    "소 ",
+    "개"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 금고가 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": "고가 ",
+   "min": [
+    "고가 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "지도에 금고 (1-2)개 추가 등장"
+   ],
+   "frag": "금고.*추가",
+   "min": [
+    "고 ",
+    "개 추"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 에센스가 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": "센스가",
+   "min": [
+    "스가 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 아즈메리 혼백이 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": "백이 ",
+   "min": [
+    "백이 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 탈주 유배자가 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": "배자가",
+   "min": [
+    "자가 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 소환의 원이 등장할 확률 (70-100)% 증가"
+   ],
+   "frag": " 원이",
+   "min": [
+    "원이 등장할 확률 ",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "지도에 무작위 속성 부여 1개 추가"
+   ],
+   "frag": "성 부"
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "고유 몬스터가 속성 1개 추가 보유"
+   ],
+   "frag": "터가 속"
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "지도에서 발견하는 벌레집 피 수량 (30-60)% 증가"
+   ],
+   "frag": "는 벌",
+   "min": [
+    "피 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "지도에서 발견하는 생명의 결실 수량 (30-60)% 증가"
+   ],
+   "frag": "결실 ",
+   "min": [
+    "실 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "지도에서 생명의 결실이 (10-30)% 확률로 1레벨 높게 떨어짐"
+   ],
+   "frag": " 높게",
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 균열에 제쉬트의 총사령관 브룬이 등장할 확률 (20-50)% 증가"
+   ],
+   "frag": " 브룬",
+   "min": [
+    "룬이 등장할 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "지도 내 불안정한 균열이 안정화되면 희귀 몬스터 (1-2)마리를 추가로 생성함"
+   ],
+   "frag": " 안정",
+   "min": [
+    "면 희귀 몬스터 ",
+    "마"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "지도 내 희귀 균열 몬스터의 효율 (5-20)% 증가"
+   ],
+   "frag": "귀 균",
+   "min": [
+    " 몬스터의 효율 ",
+    "% "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "지도 내 균열의 무리 규모 (5-15)% 증가"
+   ],
+   "frag": "균열의.*증가",
+   "min": [
+    "열의 무리 규모 ",
+    "% 증"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험 폭발물 효과 범위 (5-10)% 증가"
+   ],
+   "frag": "과 범",
+   "min": [
+    "과 범위 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 룬 몬스터가 떨어뜨리는 탐험 일지의 수량 (15-25)% 증가"
+   ],
+   "frag": " 일지",
+   "min": [
+    "지의 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "지도에 룬 몬스터 표시물 수량 (15-25)% 증가"
+   ],
+   "frag": " 표시",
+   "min": [
+    "물 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "베리시움 유적의 몬스터가 떨어뜨리는 베리시움 (15-25)% 증가"
+   ],
+   "frag": "는 베",
+   "min": [
+    "움 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "지도 내 처음으로 발굴되는 룬 몬스터 (1-2)마리가 희귀 몬스터"
+   ],
+   "alt": [
+    "지도 내 처음으로 발굴되는 룬 몬스터가 희귀 몬스터"
+   ],
+   "frag": "처음",
+   "min": [
+    " ",
+    "마리가"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험에 베리시움 보초 (1-2)마리 추가 등장"
+   ],
+   "frag": "에 베",
+   "min": [
+    "초 ",
+    "마"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험 몬스터 희귀도 (15-25)% 증가"
+   ],
+   "frag": "험 몬스터 희",
+   "min": [
+    "험 몬스터 희귀도 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험에 얼음에 뒤덮인 보스 1마리 추가 등장"
+   ],
+   "frag": " 뒤덮",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험에 묻힌 금고 (1-2)개 등장"
+   ],
+   "frag": " 묻힌",
+   "min": [
+    "고 ",
+    "개 등"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "지도 내 탐험에 바알 유물 (1-2)개 추가 등장"
+   ],
+   "frag": "알 유",
+   "min": [
+    "물 ",
+    "개"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "탐험에 +(30-40)% 초과 확률로 베리시움 유적 1개 추가 등장"
+   ],
+   "frag": "로 베",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "탐험이 +(30-40)% 초과 확률로 지도 내 룬 몬스터 복제"
+   ],
+   "frag": "탐험이",
+   "min": [
+    "이 \\+",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 베리시움 유적이 추가 룬 속성을 추가할 확률 +(25-35)%"
+   ],
+   "frag": "가 룬",
+   "min": [
+    "\\+",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도에서 발견하는 복제된 영토 파편의 중첩 개수 (15-30)% 증가"
+   ],
+   "frag": " 개수",
+   "min": [
+    "개수 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 안개가 (6-12)초 추가로 지속되고 사라짐"
+   ],
+   "frag": "고 사",
+   "min": [
+    "가 ",
+    "초"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 안개가 (20-30)% 더 느리게 사라짐"
+   ],
+   "frag": " 느리",
+   "min": [
+    "개가 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 안개가 플레이어에게 적용하는 환영 (15-30)% 증가"
+   ],
+   "frag": "안개가.*증가",
+   "min": [
+    "영 ",
+    "% 증"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 몬스터의 무리 규모 (15-30)% 증가"
+   ],
+   "frag": "영 몬",
+   "min": [
+    "터의 무리 규모 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 안개에서 생성되는 분열의 거울 (15-30)% 증가"
+   ],
+   "frag": " 분열",
+   "min": [
+    "울 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "지도 내 희귀 몬스터 처치 시 환영 거울 타이머 (3-5)초 동안 일시 정지"
+   ],
+   "frag": " 동안",
+   "min": [
+    "머 ",
+    "초"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 인카운터의 고유 보스 등장 확률 (15-30)% 증폭"
+   ],
+   "frag": " 인카",
+   "min": [
+    "장 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 환영 안개에서 생성되는 거울 파편 (12-26)% 증가"
+   ],
+   "frag": "울 파",
+   "min": [
+    "편 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 희생되는 몬스터가 주는 공물 점수 (18-30)% 증가"
+   ],
+   "frag": "생되는",
+   "min": [
+    "점수 ",
+    "% 증"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 헌정품을 무작위 변경하는 데 소모되는 공물 점수 (20-30)% 감소"
+   ],
+   "frag": "경하는",
+   "min": [
+    "경하는 데 소모되는 공물 점수 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 헌정품을 보류하는 데 소모되는 공물 점수 (20-30)% 감소"
+   ],
+   "frag": "류하는",
+   "min": [
+    "류하는 데 소모되는 공물 점수 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에 보류한 헌정품이 다시 등장하는 시간 (25-40)% 가속"
+   ],
+   "frag": " 가속",
+   "min": [
+    "간 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단이 헌정품 무작위 변경 추가 (1-3)회 허용"
+   ],
+   "frag": " 허용",
+   "min": [
+    " ",
+    "회 "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 무작위 변경된 헌정품이 (3-6)%의 확률로 공물 점수를 소모하지 않음"
+   ],
+   "frag": "%의 ",
+   "min": [
+    " ",
+    "%의"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 되살아난 몬스터가 마법 등급일 확률 (35-70)% 증가"
+   ],
+   "frag": "가 마",
+   "min": [
+    "법 등급일 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 제단에서 되살아난 몬스터가 희귀 등급일 확률 (25-40)% 증가"
+   ],
+   "frag": "터가 희귀 등",
+   "min": [
+    "터가 희귀 등급일 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 의식 헌정품이 징조일 확률 (35-70)% 증가"
+   ],
+   "frag": "식 헌",
+   "min": [
+    "조일 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "지도 보스가 떨어뜨리는 경로석의 수량 (18-30)% 증가"
+   ],
+   "frag": "로석의",
+   "min": [
+    "석의 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "지도 보스가 주는 경험치 (40-80)% 증폭"
+   ],
+   "frag": "는 경험",
+   "min": [
+    "치 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "지도 보스가 떨어뜨리는 아이템의 희귀도 (35-60)% 증가"
+   ],
+   "frag": "의 희귀",
+   "min": [
+    "의 희귀도 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "지도 보스가 떨어뜨리는 아이템의 수량 (13-20)% 증가"
+   ],
+   "frag": "템의 수",
+   "min": [
+    "템의 수량 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연에서 생성되는 몬스터 (20-30)% 증가"
+   ],
+   "frag": "성되는 몬",
+   "min": [
+    "는 몬스터 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연에 추가 희귀 몬스터 (2-3)마리 생성"
+   ],
+   "frag": "리 생",
+   "min": [
+    " ",
+    "마리 생"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "닫은 구덩이 하나당 심연 몬스터의 효율 (8-12)%씩, 최대 100%까지 증가"
+   ],
+   "frag": " 최대",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연이 심연 지하로 이어질 확률 (10-20)% 증가"
+   ],
+   "frag": " 이어",
+   "min": [
+    "질 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 심연 1개 추가 등장"
+   ],
+   "frag": "에 심.*개 ",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연 구덩이에서 보상을 제공할 확률 2배"
+   ],
+   "frag": " 제공",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "지도에 (20-40)% 확률로 심연 4개 추가 등장"
+   ],
+   "frag": "률로 심",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연 몬스터가 심연 속성을 보유할 확률 (20-30)% 증가"
+   ],
+   "frag": "가 심",
+   "min": [
+    "유할 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "지도 내 심연에서 훼손된 화폐가 등장할 확률 (20-30)% 증가"
+   ],
+   "frag": " 화폐",
+   "min": [
+    "폐가 등장할 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "지도 내 바알 등대 주위의 몬스터 무리 규모 (10-30)% 증가"
+   ],
+   "frag": "위의 ",
+   "min": [
+    "터 무리 규모 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "지도 내 바알 등대 주위에 몬스터 무리 1개 추가 등장"
+   ],
+   "frag": "무리.*개",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% 확률로 지도 내 바알 등대 주위에 몬스터 무리 추가 등장"
+   ],
+   "frag": "무리 추",
+   "min": [
+    "^",
+    "%.*도 "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "지도 내 바알 등대가 추가 몬스터를 소환할 확률 (25-50)% 증가"
+   ],
+   "frag": "가 몬",
+   "min": [
+    "환할 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 바알 등대에서 (5-10)% 확률로 수정 1개 추가 획득"
+   ],
+   "frag": "가 획",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)% 확률로 지도에 바알 등대 고유 몬스터 추가"
+   ],
+   "frag": "대 고",
+   "min": [
+    "^",
+    "%.*도에"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "지도 내 바알 등대 상자가 희귀 등급일 확률 (30-60)% 증가"
+   ],
+   "frag": "대 상",
+   "min": [
+    "자가 희귀 등급일 확률 ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": " 일반",
+  "magic": ": 마",
+  "rare": ": 희"
+ },
+ "uses": [
+  "용 ",
+  "$"
+ ]
+}

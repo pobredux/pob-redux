@@ -593,14 +593,14 @@
   {
    "id": "PlayerDebuffCooldownSpeed",
    "name": "Less Cooldown Recovery",
-   "frag": "coo",
+   "frag": "cool",
    "tiers": [
     {
      "id": "PlayerDebuffCooldownSpeed",
      "tier": 1,
      "name": "Less Cooldown Recovery",
      "text": "Cooldowns take five times longer to recharge",
-     "frag": "coo"
+     "frag": "cool"
     }
    ]
   },

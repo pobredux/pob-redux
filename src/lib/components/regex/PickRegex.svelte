@@ -1,6 +1,7 @@
 <script lang="ts">
   import { compilePicks, emptyPicks, showPick, type PickData, type PickState } from "$lib/regex/picks";
   import { regexes, type PickPage } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
   import RegexTester from "./RegexTester.svelte";
@@ -8,12 +9,6 @@
 
   let { page, picks = $bindable(), editing = $bindable(null), label }: { page: PickPage; picks: PickState; editing?: string | null; label: string } = $props();
 
-  const LOADERS: Record<PickPage, () => Promise<{ default: unknown }>> = {
-    cards: () => import("$lib/regex/data/poe1/cards.json"),
-    beasts: () => import("$lib/regex/data/poe1/beasts.json"),
-    tattoos: () => import("$lib/regex/data/poe1/tattoos.json"),
-    runegrafts: () => import("$lib/regex/data/poe1/runegrafts.json"),
-  };
   const KIND_LABEL: Record<string, () => string> = {
     currency: m.regex_pick_currency,
     unique: m.regex_pick_unique,
@@ -41,8 +36,8 @@
     let live = true;
     data = null;
     error = null;
-    LOADERS[page]()
-      .then((mod) => live && (data = mod.default as PickData))
+    loadRegexData<PickData>("poe1", page, regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });
@@ -52,11 +47,11 @@
   const saved = $derived(!!entry && entry.query === compiled.query);
   const byId = $derived(new Map((data?.items ?? []).map((x) => [x.id, x])));
   const facetValues = $derived(
-    Object.fromEntries((data?.facets ?? []).map((f) => [f, [...new Set((data?.items ?? []).map((x) => x.facets[f]).filter(Boolean))].sort()])),
+    Object.fromEntries((data?.facets ?? []).map((f) => [f, Object.entries(data?.labels[f] ?? {}).sort((a, b) => a[1].localeCompare(b[1], regexes.lang))])),
   );
   const shown = $derived.by(() => {
     const q = search.trim().toLowerCase();
-    return (data?.items ?? []).filter((x) => showPick(x, picks) && (!q || x.name.toLowerCase().includes(q) || !!x.note?.toLowerCase().includes(q)));
+    return (data?.items ?? []).filter((x) => showPick(data!, x, picks) && (!q || x.name.toLowerCase().includes(q) || !!x.note?.toLowerCase().includes(q)));
   });
   const unpicked = $derived(shown.filter((x) => !picks.picks.includes(x.id)));
   const step = (by: number) => (picks.part = Math.min(compiled.parts - 1, Math.max(0, compiled.part + by)));
@@ -138,10 +133,10 @@
           {#each data.facets as f (f)}
             <label class="fld-inline">
               <span class="flbl">{FACET_LABEL[f]?.() ?? f}</span>
-              <select class="select sm" value={picks.facets[f] ?? ""} onchange={(e) => setFacet(f, e.currentTarget.value)}>
+              <select class="select sm" value={data.labels[f]?.[picks.facets[f] ?? ""] ? picks.facets[f] : ""} onchange={(e) => setFacet(f, e.currentTarget.value)}>
                 <option value="">{m.regex_pick_all()}</option>
-                {#each facetValues[f] ?? [] as v (v)}
-                  <option value={v}>{v}</option>
+                {#each facetValues[f] ?? [] as [v, text] (v)}
+                  <option value={v}>{text}</option>
                 {/each}
               </select>
             </label>

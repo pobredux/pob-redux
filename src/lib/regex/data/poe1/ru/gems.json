@@ -1,0 +1,7591 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "ь: к",
+ "level": [
+  "уровень: ",
+  "( |$)"
+ ],
+ "max": "нь:.*\\(ма",
+ "quality": [
+  "качество: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "DiscorectangleSlam",
+   "name": "Discorectangle Slam",
+   "frag": "cta",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blitz",
+   "name": "DNT Blitz",
+   "frag": "bli",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HandcastRapidFireSupport",
+   "name": "DNT Handcast Rapid Fire",
+   "frag": "api",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ProjectilePortal",
+   "name": "DNT Projectile Portal",
+   "frag": "tal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "Wand Teleport",
+   "frag": "wan",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIP",
+   "frag": "wip",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "Автоматизация",
+   "frag": "зац",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "Автоусиление",
+   "frag": "оус",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "Аниматрон",
+   "frag": "трон$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "Аниматрон кары",
+   "frag": "н кар",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "Артиллерийская баллиста",
+   "frag": "кая баллиста$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "Артиллерийская баллиста перекрестного огня",
+   "frag": "екрес",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "Артиллерийская баллиста прицельного огня",
+   "frag": "а приц",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "Артиллерийский ливень стрел",
+   "frag": " ливе",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "Аура смерти",
+   "frag": "ра см",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "Беззащитность",
+   "frag": "итность$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "Бесплотные ножи",
+   "frag": "ножи$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "Бесплотные ножи остаточных клинков",
+   "frag": "ожи о",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "Бесплотные ножи резни",
+   "frag": "жи ре",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "Бешенство",
+   "frag": "ешенство$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "Бешенство боевого ража",
+   "frag": "во бо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "Боевое безумие",
+   "frag": "вое бе",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "Божественное возмездие",
+   "frag": "бож.*дие",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "Божественный взрыв",
+   "frag": "венный взрыв$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "Божественный взрыв света",
+   "frag": "в свет",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "Божественный гнев",
+   "frag": "^божественный гнев$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "Божественный гнев расщепления",
+   "frag": "ев р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "Божественный гнев священной молнии",
+   "frag": "ев св",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "Бросок кобры",
+   "frag": "бры$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "Бросок призрачного щита",
+   "frag": "к призрачного щита$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "Бросок призрачного щита разбивания",
+   "frag": "ита раз",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "Бросок призрачного щита Тератны",
+   "frag": "ита тера",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "Бурлящий нестабильный труп",
+   "frag": "^бурл",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "Буря мечей",
+   "frag": "^буря",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "Бушующая электризующая стрела",
+   "frag": "ая эл",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "Великая лавина",
+   "frag": "авин",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "Вестник агонии",
+   "frag": "к аг",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "Вестник грома",
+   "frag": "^вестник грома$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "Вестник льда",
+   "frag": "^вестник л",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "Вестник пепла",
+   "frag": "^вестник п",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "Вестник чистоты",
+   "frag": "ик ч",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "Взмах ледяного щита",
+   "frag": "^взм",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "Взрыв клинков",
+   "frag": "зрыв клинков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "Взрыв клинков кинжалов",
+   "frag": "в кинж",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "Взрыв клинков разрядки",
+   "frag": "зрядк",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "Взрыв порчи",
+   "frag": "в порчи$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "Взрыв порчи противоречия",
+   "frag": "ечия",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "Взрыв порчи разорения",
+   "frag": "зоре",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "Взрывная ловушка",
+   "frag": "вная ловушка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "Взрывная ловушка интенсивности",
+   "frag": "а инт",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "Взрывная ловушка осколков",
+   "frag": "шка о",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "Взрывная смесь",
+   "frag": "ная смесь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "Взрывная смесь разрушения",
+   "frag": "сь ра",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "Взрывная стрела",
+   "frag": "ная стрела$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "Вихрь",
+   "frag": "^вихрь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "Вихрь буйства",
+   "frag": "хрь б",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "Вихрь ваал",
+   "frag": "хрь ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "Вихрь клинков",
+   "frag": "^вихрь клинков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "Вихрь клинков ваал",
+   "frag": "ь клинков в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "Вихрь клинков косы",
+   "frag": "в косы",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "Вихрь стрел",
+   "frag": "рь стрел$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "Вихрь стрел раскатов",
+   "frag": "ел р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "Вливание урона",
+   "frag": "^влив",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "Внезапный удар",
+   "frag": "пный удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "Внезапный удар ваал",
+   "frag": "вне.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "Внезапный удар энергии",
+   "frag": "р эн",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "Вождь предков",
+   "frag": "дь предков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "Вождь предков ваал",
+   "frag": "дков ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "Возврат клейм",
+   "frag": "т клейм$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "Вой серого ветра",
+   "frag": "^вой",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "Волна осуждения",
+   "frag": "а осуждения$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "Волна осуждения Тератны",
+   "frag": "ия тера",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "Волна холода",
+   "frag": "на холода$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "Вольтаксовая вспышка",
+   "frag": "^воль",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "Восполняющий тотем",
+   "frag": "яющий тотем$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "Восполняющий тотем ваал",
+   "frag": "тем ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "Временной разрыв",
+   "frag": "азрыв$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "Вулканический разлом",
+   "frag": "ий разлом$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "Вулканический разлом ваал",
+   "frag": " разлом ваал$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "Вулканический разлом зигзагов",
+   "frag": "м зиг",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "Выброс пламени",
+   "frag": "с пламени$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "Выброс пламени возгорания",
+   "frag": "згор",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "Гидросфера",
+   "frag": "осфера$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "Гневный тотем священного огня",
+   "frag": "евны",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "Гордость",
+   "frag": "рдость$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "Горючесть",
+   "frag": "ючесть$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "Горючий выстрел",
+   "frag": "рючи",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "Горящая стрела",
+   "frag": "ящая стрела$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "Горящая стрела ваал",
+   "frag": "гор.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "Горящая стрела мощи",
+   "frag": "а мощ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "Горящее оружие",
+   "frag": "ее ор",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "Господство ваал",
+   "frag": "^гос",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "Грация",
+   "frag": "грация$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "Грация ваал",
+   "frag": "ция ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "Гроза",
+   "frag": "^гроза",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "Грозный гнев",
+   "frag": "зный гнев$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "Грозовой взрыв",
+   "frag": "вой взрыв$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "Грозовой взрыв отталкивания",
+   "frag": "в отт",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "Грозовой дождь",
+   "frag": "^грозовой дождь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "Грозовой дождь проводника",
+   "frag": "дника$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "Грозовой переход",
+   "frag": "реход$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "Грозовой переход ваал",
+   "frag": "еход в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "Грозовые руны",
+   "frag": "ые руны$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "Грозовые руны переноса",
+   "frag": "уны пе",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "Губительный шаг",
+   "frag": "шаг$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "Двойной удар",
+   "frag": "йной удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "Двойной удар ваал",
+   "frag": "дво.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "Двойной удар импульса",
+   "frag": "р имп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "Двойной удар прокола",
+   "frag": "р проко",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "Дисциплина",
+   "frag": "плина$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "Дисциплина ваал",
+   "frag": "ина ваа",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "Дождь взрывов",
+   "frag": "ь взрывов$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "Дождь взрывов Тератны",
+   "frag": "в тер",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "Дробление костей",
+   "frag": "ление костей$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "Дробление костей бойни",
+   "frag": "йни$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "Дробление костей сложного перелома",
+   "frag": "елома",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "Дробящая сталь",
+   "frag": "ящая сталь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "Дробящая сталь боезапаса",
+   "frag": "дро.*аса",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "Дробящий кинетический заряд",
+   "frag": "бящий",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "Духовная связь",
+   "frag": "овна",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "Дымовая мина",
+   "frag": "ымовая мина$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "Его пылающее послание",
+   "frag": "о пы",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "Едкая стрела",
+   "frag": "кая стрела$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "Едкая стрела ваал",
+   "frag": "едка.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "Едкая стрела яда",
+   "frag": "ела я",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "Жажда стихий",
+   "frag": "жаж",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "Жгучая злоба",
+   "frag": "чая злоба$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "Жестокое желание",
+   "frag": "^жес",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "Живое оружие",
+   "frag": "вое оружие$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "Живое оружие ваал",
+   "frag": "жие ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "Живое оружие дальнего боя",
+   "frag": "вое оружие д",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "Живое оружие отражения",
+   "frag": "жие от",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "Живой огонь",
+   "frag": "^живой",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "Живучесть",
+   "frag": "^живучесть$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "Зависть",
+   "frag": "зависть$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "Заградительный грозовой дождь",
+   "frag": "загр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "Замёрзший легион",
+   "frag": "ший легион$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "Замёрзший легион сплочения",
+   "frag": "н сп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "Запретный ритуал",
+   "frag": "тный ритуал$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "Запретный ритуал жертвоприношения души",
+   "frag": "л ж",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "Заражающее обескровливание",
+   "frag": "ее об",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "Заряженный рывок",
+   "frag": "женный рывок$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "Заряженный рывок проекции",
+   "frag": "вок п",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "Засада",
+   "frag": "сада",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "Заточённый нестабильный труп",
+   "frag": "чённый",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "Защитник предков",
+   "frag": "к предков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "Землетрясение",
+   "frag": "етрясение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "Землетрясение ваал",
+   "frag": "зем.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "Землетрясение усиления",
+   "frag": "сение ус",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "Зимняя сфера",
+   "frag": "я сфера$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "Злорадство",
+   "frag": "адство$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "Знамя войны",
+   "frag": "амя в",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "Знамя непокорности",
+   "frag": "амя не",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "Знамя страха",
+   "frag": "мя ст",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "Изматывающая хватка",
+   "frag": "змат",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "Инфекция",
+   "frag": "кция$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "Инфекция перенесения",
+   "frag": "енесен",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "Инфекция угасания",
+   "frag": "гаса",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "Инфернальный взмах",
+   "frag": "нфер",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "Искра",
+   "frag": "^искра$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "Искра ваал",
+   "frag": "кра ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "Искрящееся копьё",
+   "frag": "я копьё$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "Искрящееся копьё ветвления",
+   "frag": "ьё в",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "Искрящееся копьё расщепления",
+   "frag": "ё расщ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "Испепеление",
+   "frag": "^испепеление$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "Испепеление выброса",
+   "frag": "е выбро",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "Иссушающая связь",
+   "frag": "^исс",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "Камень и плоть",
+   "frag": "и плоть$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "Кара",
+   "frag": "кара$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "Кара божественного правосудия",
+   "frag": "ра бо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "Кара ваал",
+   "frag": "кара в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "Кинетический взрыв",
+   "frag": "ий взрыв$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "Кинетический взрыв скопления",
+   "frag": "в скоп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "Кинетический дождь",
+   "frag": "ий дождь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "Кинетический дождь ударов",
+   "frag": "дь уд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "Кинетический заряд",
+   "frag": "^кинетический заряд$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "Кинетический шквал",
+   "frag": "квал$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "Кинетический шквал детонации",
+   "frag": "л де",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "Клеймо Армагеддона",
+   "frag": "о армагеддона$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "Клеймо Армагеддона возврата",
+   "frag": "врата$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "Клеймо Армагеддона нестабильности",
+   "frag": "дона не",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "Клеймо бури",
+   "frag": "мо бури$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "Клеймо бури неопределённости",
+   "frag": "и неоп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "Клеймо зимы",
+   "frag": "ймо з",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "Клеймо покаяния",
+   "frag": "^клеймо покаяния$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "Клеймо покаяния проводимости",
+   "frag": "аяния п",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "Клеймо чаротворца",
+   "frag": "мо ч",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "Клинки тени",
+   "frag": "и тен",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "Клинок энергии",
+   "frag": "нок э",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "Клич боевого мага",
+   "frag": "ч боевого мага$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "Клич отмщения",
+   "frag": "ич о",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "Клич полководца",
+   "frag": "ич по",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "Клич предков",
+   "frag": "ч предков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "Клич преисподней",
+   "frag": "ч преи",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "Клич сплочения",
+   "frag": "ч сплочения$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "Клич стойкости",
+   "frag": "ч стойкости$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "Колдовская связь",
+   "frag": "кая св",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "Кольцо искр",
+   "frag": "скр$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "Кольцо льда",
+   "frag": "о льда$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "Кольцо льда ваал",
+   "frag": "ьда ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "Кольцо льда замораживания",
+   "frag": "ьда з",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "Кольцо льда морозных шаров",
+   "frag": "ьда м",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "Кольцо молний",
+   "frag": "о молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "Кольцо молний процессии",
+   "frag": "цес",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ComboStrike",
+   "name": "Комбо удар",
+   "frag": "мбо",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "Кремация",
+   "frag": "емация$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "Кремация вулкана",
+   "frag": "ия ву",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "Кремация эксгумации",
+   "frag": "ция эк",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "Кровавая жатва",
+   "frag": "атва$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "Кровавая жатва ваал",
+   "frag": "ва ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "Кровавая жатва разделывания",
+   "frag": "делы",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "Кровавый угар",
+   "frag": "гар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "Кровь и песок",
+   "frag": "песо",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "Круг молний",
+   "frag": "г мол",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "Круг яда",
+   "frag": "г яда$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "Круг яда ваал",
+   "frag": "яда ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "Круговой взмах",
+   "frag": "ой взмах$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "Круговой взмах ваал",
+   "frag": "ах ваа",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "Леденящий молот",
+   "frag": "ий молот$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "Леденящий молот ваал",
+   "frag": "лот ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "Леденящий молот разбивания",
+   "frag": "лот р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "Ледяная ловушка",
+   "frag": "яная ловушка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "Ледяная ловушка пустоты",
+   "frag": "шка пу",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "Ледяное копьё",
+   "frag": "е копьё$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "Ледяное копьё раскалывания",
+   "frag": "ё раск",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "Ледяное сокрушение",
+   "frag": "^ледяное сокрушение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "Ледяной выстрел",
+   "frag": "^ледяной выстрел$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "Ледяной выстрел ваал",
+   "frag": "ыстрел ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "Ледяной выстрел пронзания",
+   "frag": "л пронзан",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "Ледяной каскад",
+   "frag": "ой каскад$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "Ледяной каскад разлома",
+   "frag": "ад р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "Ледяной скачок",
+   "frag": "^ледяной скачок$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "Ледяной скачок зимней вьюги",
+   "frag": " вь",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "Ледяные клинки",
+   "frag": "яные клинки$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "Ледяные клинки катабасиса",
+   "frag": "сис",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "Ливень стрел",
+   "frag": "^ливень стрел$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "Ливень стрел ваал",
+   "frag": " стрел ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "Ливень стрел насыщения",
+   "frag": "л нас",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "Ловушка лезвий",
+   "frag": "а лезвий$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "Ловушка лезвий разрубания",
+   "frag": "вий р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "Ловушка лезвий с большими мечами",
+   "frag": "ими ме",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "Ловушка молний",
+   "frag": "ка молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "Ловушка молний ваал",
+   "frag": "ка молний в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "Ловушка молний искрения",
+   "frag": "крен",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "Ловушка переливания",
+   "frag": "а переливания$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "Ловушка переливания боли",
+   "frag": "я боли",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "Ловушка переманивания",
+   "frag": "а перема",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "Ловушка шпиля молний",
+   "frag": "а шпиля молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "Ловушка шпиля молний искристости",
+   "frag": "стос",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "Ловушка шпиля молний перегрузки",
+   "frag": "узки",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "Ловушка-огнемёт",
+   "frag": "мёт$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "Ловушка-огнемёт стабильности",
+   "frag": "мёт с",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "Магмовый удар",
+   "frag": "овый удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "Магмовый удар ваал",
+   "frag": "вый удар ваал$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "Магмовый удар зенита",
+   "frag": " зен",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "Массивное испепеление",
+   "frag": "^масс",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "Мастер клинка предков",
+   "frag": "р клинка предков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "Медвежий капкан",
+   "frag": "кан$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "Медвежий капкан пронзания",
+   "frag": "кан ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "Метка алхимика",
+   "frag": "а алх",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "Метка браконьера",
+   "frag": "а бра",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "Метка вождя",
+   "frag": "етка в",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "Метка снайпера",
+   "frag": "тка с",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "Метка убийцы",
+   "frag": "ка уб",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "Мечепад",
+   "frag": "пад$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "Мечепад града",
+   "frag": "д гр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "Мечепад пронзания",
+   "frag": "ад пр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "Мечепад Тератны",
+   "frag": "ад т",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "Мина-воронка",
+   "frag": "на-",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "Мор",
+   "frag": "мор$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "Мор атрофии",
+   "frag": "офи",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "Мор ваал",
+   "frag": "мор в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "Мор инфекции",
+   "frag": "р ин",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "Моровой удар",
+   "frag": "вой удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "Морозная бомба",
+   "frag": "мба$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "Морозная бомба наступления",
+   "frag": "ба нас",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "Морозная бомба нестабильности",
+   "frag": "ба нес",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "Морозный шар",
+   "frag": "^морозный шар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "Морозный щит",
+   "frag": "зный щит$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "Нагнетающие побеги молний",
+   "frag": "нагн",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "Надрез",
+   "frag": "рез$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "Надрез свежевания",
+   "frag": "ежев",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "Наказание",
+   "frag": "азание$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "Наскок",
+   "frag": "аскок$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "Наскок сотрясения",
+   "frag": "кок ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "Насыщенный маной посох",
+   "frag": " мано",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "Нежное объятие",
+   "frag": "^неж",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "Непредсказуемая искра",
+   "frag": "уема",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "Нестабильный труп",
+   "frag": "^нестабильный труп$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "Новый Вихрь клинков",
+   "frag": "^нов",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "Носитель чумы",
+   "frag": "ь чумы$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "Оберегающая неподвижность",
+   "frag": "рега",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "Обескровливание",
+   "frag": "^обескровливание$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "Обжигающие узы",
+   "frag": "ие узы$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "Обжигающие узы детонации",
+   "frag": "зы д",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "Обжигающий лёд",
+   "frag": "й лё",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "Обмен телами",
+   "frag": "н телами$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "Обмен телами жертвоприношения",
+   "frag": "ами ж",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "Обморожение",
+   "frag": "рожение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "Обращение в пыль",
+   "frag": "пыль",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "Огненная ловушка",
+   "frag": "нная ловушка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "Огненная ловушка ваал",
+   "frag": "ушка ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "Огненная ловушка взрывов",
+   "frag": "ка вз",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "Огненный рывок",
+   "frag": "ненный рывок$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "Огненный рывок возвращения",
+   "frag": "вок во",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "Огненный шар",
+   "frag": "нный шар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "Огненный шар ваал",
+   "frag": "шар ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "Огненный шар облучения",
+   "frag": "блуч",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "Огненный шторм",
+   "frag": "орм$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "Огненный шторм ваал",
+   "frag": "рм в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "Огненный шторм метеоров",
+   "frag": "еоро",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "Огненный шторм проливного огня",
+   "frag": "ливно",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "Ограждающая связь",
+   "frag": "^огр",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "Окаменелая кровь",
+   "frag": "нела",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "Око зимы",
+   "frag": "ко зимы$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "Око зимы бренности",
+   "frag": "имы б",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "Око зимы необратимости",
+   "frag": "атим",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "Окутанные светом",
+   "frag": "^оку",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "Опаляющий луч",
+   "frag": "ий луч$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "Опаляющий луч сожжения",
+   "frag": "ч со",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "Опустошение",
+   "frag": "^опустошение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "Опустошение ваал",
+   "frag": "тошение ",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "Осадная баллиста",
+   "frag": "дная баллиста$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "Осадная баллиста осколков",
+   "frag": "ста о",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "Осадная баллиста Тератны",
+   "frag": "иста т",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "Освящённый путь",
+   "frag": "нный путь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "Освящённый путь выносливости",
+   "frag": "ь вын",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "Осквернение",
+   "frag": "рнение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "Осколочная баллиста",
+   "frag": "^осколочная баллиста$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "Отпущение",
+   "frag": "ущение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "Отпущение ваал",
+   "frag": "щение ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "Отпущение вдохновения",
+   "frag": "ие вд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "Отскакивающая ядовитая смесь",
+   "frag": "щая я",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "Отскок",
+   "frag": "^отско",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "Отчаяние",
+   "frag": "чаяние$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "Очередь",
+   "frag": "едь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "Очередь залпов",
+   "frag": "дь з",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "Очищающее пламя",
+   "frag": "ищающее пламя$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "Очищающее пламя откровения",
+   "frag": "ткро",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "Падающие кристаллы",
+   "frag": "ллы$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "Пакт Беидата",
+   "frag": "акт б",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "Пакт Гхорра",
+   "frag": "т гх",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "Пакт К'Таш",
+   "frag": "кт к",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "Пакт Люции",
+   "frag": "люц",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "Парный удар",
+   "frag": "рный удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "Парный удар амбидекстрии",
+   "frag": "дек",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "Перегруженные сухожилия",
+   "frag": " сух",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "Перелив энергии",
+   "frag": "ив энергии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "Перелив энергии архимага",
+   "frag": "гии а",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "Перелив энергии ваал",
+   "frag": "гии ваа",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "Перст божий",
+   "frag": "божи",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "Печать силы",
+   "frag": "^печ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "Пирокластовая мина",
+   "frag": "товая мина$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "Пирокластовая мина диверсии",
+   "frag": "вая.*див",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "Пламенная связь",
+   "frag": "менна",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "Пламенный взрыв",
+   "frag": "менный взрыв$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "Пламенный взрыв ваал",
+   "frag": "ыв ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "Пламенный взрыв проворства",
+   "frag": "орства$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "Пламенный взрыв сжатия",
+   "frag": "сжа",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "Побеги молний",
+   "frag": "^побеги молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "Погибель",
+   "frag": "ибель$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "Погибель осуждения",
+   "frag": "ь осу",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "Погибель от молнии ваал",
+   "frag": "ь от м",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "Погибель от огня ваал",
+   "frag": "гня ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "Погибель от холода ваал",
+   "frag": "ь от х",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "Поглощающий тотем",
+   "frag": "щающий тотем$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "Поддерживаемое Сотворение скелетов",
+   "frag": "емое с",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "Поддержка: Аннулирование",
+   "frag": " анн",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "Поддержка: Архимаг",
+   "frag": ": ар",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "Поддержка: Барьер",
+   "frag": ": ба",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "Поддержка: Бедность",
+   "frag": " бед",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "Поддержка: Безграничные состояния",
+   "frag": "^поддержка: без",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "Поддержка: Беспощадность",
+   "frag": ": бесп",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "Поддержка: Бессилие",
+   "frag": "илие",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "Поддержка: Благодать",
+   "frag": "годать",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "Поддержка: Благословение защитника",
+   "frag": "вение з",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "Поддержка: Богохульство",
+   "frag": "^поддержка: бог",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "Поддержка: Божественное благословение",
+   "frag": "нное бл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "Поддержка: Божественный страж",
+   "frag": "ка:.*раж",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "Поддержка: Бой вплотную",
+   "frag": " бой ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "Поддержка: Большая кинетическая нестабильность",
+   "frag": "ая ки",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "Поддержка: Большая цепь",
+   "frag": "шая ц",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "Поддержка: Большое высвобождение",
+   "frag": "шое в",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "Поддержка: Большое пожирание",
+   "frag": "е пож",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "Поддержка: Большое разветвление",
+   "frag": "шое раз",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "Поддержка: Большое эхо магии",
+   "frag": "е эх",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "Поддержка: Большой град ударов",
+   "frag": "й гра",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "Поддержка: Большой залп",
+   "frag": "шой зал",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "Поддержка: Большой каскад чар",
+   "frag": "шой ка",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "Поддержка: Бремя",
+   "frag": ": бр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "Поддержка: Буря пустоты",
+   "frag": ": бу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "Поддержка: Быстрая сборка",
+   "frag": "орк",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "Поддержка: Быстрое клеймение",
+   "frag": "ймени",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "Поддержка: Вдохновение",
+   "frag": ": вд",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "Поддержка: Великий зов предков",
+   "frag": ": вел",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "Поддержка: Вестник презрения",
+   "frag": "езр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "Поддержка: Вечное благословение",
+   "frag": ": веч",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "Поддержка: Возбуждение",
+   "frag": ": возб",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "Поддержка: Возвращающиеся снаряды",
+   "frag": ": возв",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "Поддержка: Волна пустоты",
+   "frag": ": вол",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "Поддержка: Воспламенение",
+   "frag": ": вос",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "Поддержка: Второе дыхание",
+   "frag": ": вт",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "Поддержка: Высвобождение",
+   "frag": "^поддержка: выс",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "Поддержка: Вытягивание здоровья",
+   "frag": "ание зд",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "Поддержка: Вытягивание маны",
+   "frag": "ивание м",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "Поддержка: Голодное остервенение",
+   "frag": ": го",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "Поддержка: Град ударов",
+   "frag": "^поддержка: гр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "Поддержка: Губительное прикосновение",
+   "frag": ": гу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "Поддержка: Добивание",
+   "frag": ": добивание$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "Поддержка: Добивание слабых",
+   "frag": "е слабы",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "Поддержка: Дополнительные ловушки",
+   "frag": "ьные ловушки$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "Поддержка: Дополнительные снаряды",
+   "frag": "ьные снаряды$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "Поддержка: Дурная хватка",
+   "frag": ": ду",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "Поддержка: Едкие токсины",
+   "frag": ": е",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "Поддержка: Жабья порча",
+   "frag": "бья",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "Поддержка: Железная воля",
+   "frag": "ка:.*оля",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "Поддержка: Железная хватка",
+   "frag": "зная х",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "Поддержка: Жертвенность",
+   "frag": ": жертве",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "Поддержка: Жертвоприношение",
+   "frag": ": жертвоприношение$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "Поддержка: Жертвоприношение ваал",
+   "frag": "жер.*аал",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "Поддержка: Жестокость",
+   "frag": "^поддержка: жес",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "Поддержка: Живая молния",
+   "frag": " жива",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "Поддержка: Живой щит",
+   "frag": "ой щ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "Поддержка: Жизнеотвод",
+   "frag": ": жиз",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "Поддержка: Жуткое полчище",
+   "frag": ": жу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "Поддержка: Залп",
+   "frag": ": зал",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "Поддержка: Замедленные снаряды",
+   "frag": ": зам",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "Поддержка: Заносчивость",
+   "frag": "счив",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "Поддержка: Заряд выносливости при оглушении в ближнем бою",
+   "frag": "ении в б",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "Поддержка: Заряд энергии при критическом ударе",
+   "frag": "ии при к",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "Поддержка: Заряженные ловушки",
+   "frag": "женные ло",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "Поддержка: Заряженные мины",
+   "frag": "е мины$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "Поддержка: Затмение",
+   "frag": "атм",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "Поддержка: Затруднение блока",
+   "frag": "днен",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "Поддержка: Здоровье за удар",
+   "frag": "вье з",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "Поддержка: Здоровье приспешников",
+   "frag": ": здоровье п",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "Поддержка: Злость",
+   "frag": ": зл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "Поддержка: Зов предков",
+   "frag": "^поддержка: зо",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "Поддержка: Изничтожение",
+   "frag": "знич",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "Поддержка: Изобретательность",
+   "frag": "брет",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "Поддержка: Импульс",
+   "frag": ": им",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "Поддержка: Интенсивность",
+   "frag": ": ин",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "Поддержка: Искусная расплата",
+   "frag": "усн",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "Поддержка: Искушение ваал",
+   "frag": ": искуш",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "Поддержка: Камнелом",
+   "frag": "мнел",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "Поддержка: Касание порчи",
+   "frag": "^поддержка: каса",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "Поддержка: Каскад чар",
+   "frag": "^поддержка: каск",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "Поддержка: Кассетные ловушки",
+   "frag": "касс",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "Поддержка: Кинетическая нестабильность",
+   "frag": ": ки",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "Поддержка: Клинок во тьме",
+   "frag": ": кл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "Поддержка: Колдовской выброс",
+   "frag": "ка:.*выб",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "Поддержка: Колдующий тотем",
+   "frag": ": колду",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "Поддержка: Количество предметов",
+   "frag": ": коли",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "Поддержка: Кольцо стрел",
+   "frag": "^поддержка: коль",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "Поддержка: Контролируемое разрушение",
+   "frag": "^поддержка: конт",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "Поддержка: Концентрация стихий",
+   "frag": "^поддержка: конц",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "Поддержка: Костёр",
+   "frag": "тёр$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "Поддержка: Костяной шип",
+   "frag": "ой ши",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "Поддержка: Кристальный обвал",
+   "frag": "бвал$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "Поддержка: Критические удары состояниями",
+   "frag": ": крит",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "Поддержка: Кровавое зверство",
+   "frag": "зверс",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "Поддержка: Кровожадность",
+   "frag": "жаднос",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "Поддержка: Кулак войны",
+   "frag": ": ку",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "Поддержка: Леденящее охлаждение",
+   "frag": ": лед",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "Поддержка: Летаргия",
+   "frag": "арг",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "Поддержка: Ловушка",
+   "frag": "а: ло",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "Поддержка: Лучина",
+   "frag": ": лу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "Поддержка: Магнетизм",
+   "frag": "етиз",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "Поддержка: Малое снижение расхода маны",
+   "frag": ": мал",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "Поддержка: Манипуляция пустотой",
+   "frag": "^поддержка: ман",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "Поддержка: Махинации",
+   "frag": " мах",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "Поддержка: Метка при попадании",
+   "frag": "тка пр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "Поддержка: Меткость",
+   "frag": ": метко",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "Поддержка: Минное поле",
+   "frag": "минн",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "Поддержка: Мистическое богохульство",
+   "frag": ": мис",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "Поддержка: Много дополнительных снарядов",
+   "frag": "^поддержка: мног",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "Поддержка: Множество тотемов",
+   "frag": ": множ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "Поддержка: Морозная магия",
+   "frag": "агия$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "Поддержка: Морозные узы",
+   "frag": "озные",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "Поддержка: Назидание",
+   "frag": "азид",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "Поддержка: Направленная мина",
+   "frag": ": нап",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "Поддержка: Наставник",
+   "frag": "^поддержка: нас",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "Поддержка: Ненасытность",
+   "frag": ": нен",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "Поддержка: Нестабильность",
+   "frag": ": нес",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "Поддержка: Нечестивое триединство",
+   "frag": ": неч",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "Поддержка: Обезглавливание",
+   "frag": "езгл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "Поддержка: Обнищание",
+   "frag": "бни",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "Поддержка: Обращение правил",
+   "frag": "вил$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "Поддержка: Обречённость",
+   "frag": "речё",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "Поддержка: Оглушение",
+   "frag": ": ог",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "Поддержка: Окровавленное знамя",
+   "frag": ": ок",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "Поддержка: Оскверняющий клич",
+   "frag": ": оск",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "Поддержка: Ослабление",
+   "frag": ": осла",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "Поддержка: Ослепление",
+   "frag": ": осле",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "Поддержка: Отбрасывание",
+   "frag": ": отб",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "Поддержка: Отлучение",
+   "frag": ": отл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "Поддержка: Отягчение",
+   "frag": "гче",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "Поддержка: Пагуба",
+   "frag": "губа",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "Поддержка: Паника",
+   "frag": "аник",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "Поддержка: Пацифизм",
+   "frag": "пац",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "Поддержка: Перегрев",
+   "frag": "егре",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "Поддержка: Перегруженная интенсивность",
+   "frag": "ая ин",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "Поддержка: Перегрузка",
+   "frag": "ка:.*зка",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "Поддержка: Переливание",
+   "frag": ": перел",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "Поддержка: Переохлаждение",
+   "frag": "ерео",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "Поддержка: Переусиление",
+   "frag": "реу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "Поддержка: Пожирание",
+   "frag": ": пож",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "Поддержка: Покаяние",
+   "frag": ": пока",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "Поддержка: Порождение улья",
+   "frag": "лья$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "Поддержка: Порыв ветра",
+   "frag": "ыв ве",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "Поддержка: Посредственность",
+   "frag": ": пос",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "Поддержка: Похищение энергетического щита",
+   "frag": ": пох",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "Поддержка: Призрачный лучник",
+   "frag": ": призр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "Поддержка: Призыв фантома",
+   "frag": ": призы",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "Поддержка: Прицельная баллиста",
+   "frag": ": приц",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "Поддержка: Причастие",
+   "frag": "ичас",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "Поддержка: Продление",
+   "frag": ": прод",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "Поддержка: Проклятая земля",
+   "frag": ": прокл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "Поддержка: Прокол",
+   "frag": ": проко",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "Поддержка: Пронзание",
+   "frag": ": пронз",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "Поддержка: Пронизывающие молнии",
+   "frag": "^поддержка: пронизывающие м",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "Поддержка: Пронизывающие стихии",
+   "frag": "щие сти",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "Поддержка: Пронизывающий жар",
+   "frag": "^поддержка: пронизывающий ж",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "Поддержка: Пронизывающий холод",
+   "frag": "^поддержка: пронизывающий х",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "Поддержка: Пылающий легион",
+   "frag": ": пы",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "Поддержка: Радужная вспышка",
+   "frag": ": рад",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "Поддержка: Разветвление",
+   "frag": "^поддержка: разв",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "Поддержка: Разгул стихий",
+   "frag": "згу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "Поддержка: Разделение снарядов",
+   "frag": ": разд",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "Поддержка: Разложение",
+   "frag": ": разл",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "Поддержка: Разрывание",
+   "frag": ": разр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "Поддержка: Раскатистый удар",
+   "frag": "^поддержка: раск",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "Поддержка: Распространение поджога",
+   "frag": ": распр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "Поддержка: Распыление",
+   "frag": "пыле",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "Поддержка: Расселина",
+   "frag": ": расс",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "Поддержка: Расцвет порчи",
+   "frag": "асц",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "Поддержка: Расширенная область действия",
+   "frag": "^поддержка: расш",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "Поддержка: Редкость предметов",
+   "frag": ": ред",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "Поддержка: Садизм",
+   "frag": ": са",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "Поддержка: Свежее мясо",
+   "frag": "жее",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "Поддержка: Свирепость",
+   "frag": ": сви",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "Поддержка: Священные огоньки",
+   "frag": "ьки$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "Поддержка: Священный призыв",
+   "frag": "зыв$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "Поддержка: Скачущее напряжение",
+   "frag": "ачущ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "Поддержка: Скорость приспешников",
+   "frag": ": ско",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "Поддержка: Смертельная доза",
+   "frag": "доз",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "Поддержка: Смертельные состояния",
+   "frag": "^поддержка: смертельны",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "Поддержка: Сокращение",
+   "frag": ": сок",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "Поддержка: Сонм",
+   "frag": "онм",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "Поддержка: Сосредоточение",
+   "frag": ": сос",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "Поддержка: Сотворение чар при критическом ударе",
+   "frag": "^поддержка: сотворение чар при к",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "Поддержка: Сотворение чар при оглушении",
+   "frag": "р при о",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "Поддержка: Сотворение чар при поддержании",
+   "frag": "^поддержка: сотворение чар при поддержании",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "Поддержка: Сотворение чар при получении урона",
+   "frag": "ка:.*полу",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "Поддержка: Сотворение чар при разрушении барьера",
+   "frag": "ка:.*ера",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "Поддержка: Сотворение чар при смерти",
+   "frag": "ка:.*рти",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "Поддержка: Сотворение чар при убийстве в ближнем бою",
+   "frag": "ка:.*убий",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "Поддержка: Средоточие",
+   "frag": ": сре",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "Поддержка: Срочные приказы",
+   "frag": "азы$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "Поддержка: Стихийное войско",
+   "frag": "ойск",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "Поддержка: Стрелы маны",
+   "frag": "лы ма",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "Поддержка: Стрельба в упор",
+   "frag": "ка:.*упо",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "Поддержка: Стрельба очередями",
+   "frag": "едям",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "Поддержка: Стремительный недуг",
+   "frag": "^поддержка: стрем",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "Поддержка: Сфокусированное поддержание",
+   "frag": ": сф",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "Поддержка: Товарищество",
+   "frag": " тов",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "Поддержка: Тотем-баллиста",
+   "frag": ": тот",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "Поддержка: Травма",
+   "frag": ": тра",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "Поддержка: Триединство",
+   "frag": ": три",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "Поддержка: Увечье",
+   "frag": ": ув",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "Поддержка: Угнетение",
+   "frag": ": уг",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "Поддержка: Ударная волна",
+   "frag": ": уд",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "Поддержка: Укрепление",
+   "frag": ": укр",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "Поддержка: Укус льда",
+   "frag": "с ль",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "Поддержка: Улучшенные ловушки",
+   "frag": ": улучше",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "Поддержка: Улучшитель",
+   "frag": "^поддержка: улучши",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "Поддержка: Умаление",
+   "frag": "умал",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "Поддержка: Управляемое горение",
+   "frag": ": уп",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "Поддержка: Урон ловушек и мин",
+   "frag": " урон ло",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "Поддержка: Урон молнией",
+   "frag": "^поддержка: урон м",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "Поддержка: Урон огнём",
+   "frag": "^поддержка: урон ог",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "Поддержка: Урон от горения",
+   "frag": "^поддержка: урон от г",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "Поддержка: Урон от стихий атаками",
+   "frag": "^поддержка: урон от с",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "Поддержка: Урон при полном здоровье",
+   "frag": "ка:.*ном",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "Поддержка: Урон приспешников",
+   "frag": "^поддержка: урон прис",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "Поддержка: Урон хаосом",
+   "frag": "^поддержка: урон ха",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "Поддержка: Урон холодом",
+   "frag": "^поддержка: урон хо",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "Поддержка: Усиление критических ударов",
+   "frag": "иление к",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "Поддержка: Усиленная мина",
+   "frag": "иленна",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "Поддержка: Усиленное поддержание",
+   "frag": ": усиленно",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "Поддержка: Усилитель",
+   "frag": "^поддержка: усили",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "Поддержка: Ускорение атак",
+   "frag": "рение а",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "Поддержка: Ускорение перезарядки",
+   "frag": "рение пе",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "Поддержка: Ускорение снарядов",
+   "frag": "корение с",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "Поддержка: Ускоренное сотворение чар",
+   "frag": "коренн",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "Поддержка: Учащение критических ударов",
+   "frag": ": уч",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "Поддержка: Физический урон ближнего боя",
+   "frag": "^поддержка: физический урон б",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "Поддержка: Физический урон в молнии",
+   "frag": " в мол",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "Поддержка: Хищник",
+   "frag": ": хи",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "Поддержка: Холод в огонь",
+   "frag": ": хо",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "Поддержка: Цепной подрыв",
+   "frag": "дрыв$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "Поддержка: Цепь",
+   "frag": "^поддержка: цепь",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "Поддержка: Чародейский клинок",
+   "frag": ": ч",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "Поддержка: Шанс кровотечения",
+   "frag": "нс кро",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "Поддержка: Шанс отравить",
+   "frag": ": шанс о",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "Поддержка: Щедрость",
+   "frag": "^поддержка: щ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "Поддержка: Эталон",
+   "frag": ": эт",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "Поддержка: Эффективность",
+   "frag": ": эф",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "Поддержка: Эхо магии",
+   "frag": "^поддержка: эх",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "Поддержка: Яростные снаряды",
+   "frag": "^поддержка: я",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "Поджог",
+   "frag": "^поджог$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "Подношение духа",
+   "frag": "е духа$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "Подношение костей",
+   "frag": "шение костей$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "Подношение крови",
+   "frag": "ение кро",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "Подношение плоти",
+   "frag": "шение плоти$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "Подношение плоти ваал",
+   "frag": "оти в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "Поднятие зомби",
+   "frag": "^поднятие з",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "Поднятие мощного зомби",
+   "frag": "ие мощ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "Поднятие падающего зомби",
+   "frag": "его зо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "Подрыв мин",
+   "frag": "в мин$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "Подрыв трупа",
+   "frag": "в трупа$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "Подрыв трупа ваал",
+   "frag": "па ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "Подрыв трупа поглощения",
+   "frag": "па п",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "Подрыв трупа цепной реакции",
+   "frag": "па ц",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "Подсознательная связь",
+   "frag": "^подсо",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "Пожарище",
+   "frag": "жари",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "Поймать монстра",
+   "frag": "мать м",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "Ползучая магма",
+   "frag": "гма$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "Ползучий мороз",
+   "frag": "зучий мороз$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "Ползучий мороз ледяного покрова",
+   "frag": "оз л",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "Портал",
+   "frag": "тал$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "Порыв клинков",
+   "frag": "орыв клинков$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "Порыв клинков ваал",
+   "frag": "поры.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "Порыв клинков надреза",
+   "frag": "в надр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "Поток молний",
+   "frag": "^пото",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "Потрошение",
+   "frag": "^потро",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "Похищение сущности",
+   "frag": "ищение сущности$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "Похищение сущности злобы",
+   "frag": "и злоб",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "Похищение сущности отчаяния",
+   "frag": "щности о",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "Праведная молния",
+   "frag": "една",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "Праведный огонь",
+   "frag": "ый огонь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "Праведный огонь ваал",
+   "frag": "онь в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "Праведный огонь колдовского благочестия",
+   "frag": "гоч",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "Преломляющее опустошение",
+   "frag": "прел",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "Призрачная спираль",
+   "frag": "раль$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "Призрачная спираль Тератны",
+   "frag": "ль т",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "Призрачное крутящееся оружие",
+   "frag": "тяще",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "Призрачный бег",
+   "frag": "бег$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "Призрачный бросок",
+   "frag": "осок$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "Призрачный бросок ваал",
+   "frag": "сок ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "Призрачный бросок воплощения",
+   "frag": "к воп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "Призрачный бросок Тератны",
+   "frag": "ок те",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "Призыв бури",
+   "frag": "в бури$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "Призыв бури ваал",
+   "frag": "ри ваа",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "Призыв бури Тератны",
+   "frag": "ри те",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "Призыв голема льда",
+   "frag": "ма льда$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "Призыв голема льда орды",
+   "frag": "ьда о",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "Призыв голема льда разбивания",
+   "frag": "ьда р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "Призыв голема молнии",
+   "frag": "ма молнии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "Призыв голема молнии орды",
+   "frag": "и орд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "Призыв голема огня",
+   "frag": "ма огня$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "Призыв голема огня метеора",
+   "frag": "еора",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "Призыв голема огня орды",
+   "frag": "я орд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "Призыв голема хаоса",
+   "frag": "ма хаоса$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "Призыв голема хаоса водоворота",
+   "frag": "водо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "Призыв голема хаоса орды",
+   "frag": "са орд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "Призыв Жнеца",
+   "frag": "в жнеца$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "Призыв Жнеца-потрошителя",
+   "frag": "-пот",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "Призыв Жнеца-призрака",
+   "frag": "ца-пр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "Призыв к бессмертию",
+   "frag": "в к бессмертию$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "Призыв к бессмертию ваал",
+   "frag": "ию ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "Призыв каменного голема",
+   "frag": "енного голема$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "Призыв каменного голема орды",
+   "frag": "кам.*рды",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "Призыв каменного голема охраны",
+   "frag": "а охр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "Призыв костра",
+   "frag": "ыв ко",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "Призыв мехаботов",
+   "frag": "в мехаботов$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "Призыв неистового духа",
+   "frag": "^призыв неистового духа$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "Призыв священной реликвии",
+   "frag": "квии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "Призыв священной реликвии убеждения",
+   "frag": "и убе",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "Призыв трупного голема",
+   "frag": "пного голема$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "Призыв трупного голема орды",
+   "frag": "тру.*орд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "Призыв трупного голема-падальщика",
+   "frag": "льщ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "Приказ: ко мне!",
+   "frag": "не!",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "Прилив",
+   "frag": "^прил",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "Присвоение плоти",
+   "frag": "оение",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "Прицельный выстрел",
+   "frag": "ный выстрел$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "Пробуждённый - Поддержка: Безграничные состояния",
+   "frag": "ный.*безг",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "Пробуждённый - Поддержка: Богохульство",
+   "frag": " поддержка: бо",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "Пробуждённый - Поддержка: Высвобождение",
+   "frag": "про.*высв",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "Пробуждённый - Поддержка: Град ударов",
+   "frag": "проб.*рад",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "Пробуждённый - Поддержка: Жестокость",
+   "frag": "проб.*жест",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "Пробуждённый - Поддержка: Зов предков",
+   "frag": "проб.*пре",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "Пробуждённый - Поддержка: Касание порчи",
+   "frag": "про.*каса",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "Пробуждённый - Поддержка: Каскад чар",
+   "frag": "проб.*кад",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "Пробуждённый - Поддержка: Кольцо стрел",
+   "frag": "проб.*рел",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "Пробуждённый - Поддержка: Контролируемое разрушение",
+   "frag": "ный.*конт",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "Пробуждённый - Поддержка: Концентрация стихий",
+   "frag": "про.*конц",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "Пробуждённый - Поддержка: Манипуляция пустотой",
+   "frag": "ный.*мани",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "Пробуждённый - Поддержка: Много дополнительных снарядов",
+   "frag": "ный.*мног",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "Пробуждённый - Поддержка: Наставник",
+   "frag": "ный.*нас",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "Пробуждённый - Поддержка: Пронизывающие молнии",
+   "frag": "проб.*щие",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "Пробуждённый - Поддержка: Пронизывающий жар",
+   "frag": "ный.*жар",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "Пробуждённый - Поддержка: Пронизывающий холод",
+   "frag": " поддержка: пронизывающий х",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "Пробуждённый - Поддержка: Разветвление",
+   "frag": "проб.*разв",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "Пробуждённый - Поддержка: Раскатистый удар",
+   "frag": "ный.*тый",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "Пробуждённый - Поддержка: Расширенная область действия",
+   "frag": "ный.*расш",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "Пробуждённый - Поддержка: Смертельные состояния",
+   "frag": "проб.*сме",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "Пробуждённый - Поддержка: Сотворение чар при критическом ударе",
+   "frag": "проб.*аре",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "Пробуждённый - Поддержка: Сотворение чар при поддержании",
+   "frag": " поддержка: сотворение чар при п",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "Пробуждённый - Поддержка: Стремительный недуг",
+   "frag": "про.*неду",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "Пробуждённый - Поддержка: Улучшитель",
+   "frag": "проб.*улу",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "Пробуждённый - Поддержка: Урон молнией",
+   "frag": "проб.*ией",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "Пробуждённый - Поддержка: Урон огнём",
+   "frag": "ный.*огнё",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "Пробуждённый - Поддержка: Урон от горения",
+   "frag": "проб.*гор",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "Пробуждённый - Поддержка: Урон от стихий атаками",
+   "frag": "проб.*ата",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "Пробуждённый - Поддержка: Урон приспешников",
+   "frag": "проб.*прис",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "Пробуждённый - Поддержка: Урон хаосом",
+   "frag": "проб.*сом",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "Пробуждённый - Поддержка: Урон холодом",
+   "frag": "проб.*дом",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "Пробуждённый - Поддержка: Усилитель",
+   "frag": "проб.*уси",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "Пробуждённый - Поддержка: Физический урон ближнего боя",
+   "frag": "проб.*кий",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "Пробуждённый - Поддержка: Цепь",
+   "frag": "проб.*епь",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "Пробуждённый - Поддержка: Щедрость",
+   "frag": "ный.*щед",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "Пробуждённый - Поддержка: Эхо магии",
+   "frag": "про.*маг",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "Пробуждённый - Поддержка: Яростные снаряды",
+   "frag": " поддержка: я",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "Проводимость",
+   "frag": "^проводимость$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "Проводник молнии",
+   "frag": "ик молнии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "Проводник молнии небес",
+   "frag": "бес$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "Пронзающая сталь",
+   "frag": "зающая сталь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "Пронзающая сталь разброса",
+   "frag": "аль р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "Пронзающие шипы",
+   "frag": "ипы$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "Пронзающие шипы двойственности",
+   "frag": "двойс",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "Пронзающие шипы резни",
+   "frag": "пы ре",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "Пурга",
+   "frag": "рга$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "Пурга проекции",
+   "frag": "рга п",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "Путы времени",
+   "frag": "^путы времени$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "Пылающий залп",
+   "frag": "ий залп$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "Раздирающая сталь",
+   "frag": "дираю",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "Разлагающая лихорадка",
+   "frag": "адка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "Разлом ваал",
+   "frag": "^разлом в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "Разлом земли",
+   "frag": "м земли$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "Разлом земли влияния",
+   "frag": "ли вл",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "Разлом земли хрупкости",
+   "frag": "мли х",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "Разрубание",
+   "frag": "бание$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "Разрубание кровоизлияния",
+   "frag": "бание к",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "Разрубание туш",
+   "frag": "туш",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "Разрушительная связь",
+   "frag": "^разруши",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "Разрыв души",
+   "frag": "^разрыв души$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "Разрыв души кровавой жатвы",
+   "frag": "уши кр",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "Разряд",
+   "frag": "^разряд$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "Разряд страданий",
+   "frag": "яд ст",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "Раскалывающая сталь",
+   "frag": "вающая сталь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "Раскалывающая сталь боезапаса",
+   "frag": "рас.*аса",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "Раскол",
+   "frag": "^раскол$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "Раскол Тератны",
+   "frag": "л те",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "Расколотая стрела",
+   "frag": "тая стрела$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "Расколотая стрела ваал",
+   "frag": "тая.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "Расколотая стрела раскалывания",
+   "frag": "ела р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "Расплавленный панцирь",
+   "frag": "нный панцирь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "Расплавленный панцирь ваал",
+   "frag": "ирь ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "Рассеивающее клеймо покаяния",
+   "frag": "ее кле",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "Рассечение",
+   "frag": "сечение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "Рассечение ваал",
+   "frag": "ечение ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "Рассечение свирепости",
+   "frag": "ие сви",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "Расчётливый удар",
+   "frag": "^расчё",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "Решимость",
+   "frag": "ешимость$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "Ритмичное ледяное сокрушение",
+   "frag": "тми",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "Рывок",
+   "frag": "^рыв",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "Сбор",
+   "frag": "бор$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "Сбор душ ваал",
+   "frag": "р ду",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "Свирепый вихрь",
+   "frag": "^свирепый вихрь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "Свирепый вихрь неистовства",
+   "frag": "товс",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "Святой удар",
+   "frag": "^свят",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "Священные молоты",
+   "frag": "лоты$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "Священные молоты спиралей",
+   "frag": "ы спи",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "Священный взмах",
+   "frag": "нный взмах$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "Священный взмах падающих молотов",
+   "frag": "мах п",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "Северная броня",
+   "frag": "я броня$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "Северная броня ваал",
+   "frag": "оня в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "Сейсмическая ловушка",
+   "frag": "кая ловушка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "Сейсмическая ловушка волн",
+   "frag": "шка во",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "Сейсмический клич",
+   "frag": "кий клич$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "Сердце пламени",
+   "frag": "^сер",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "Силовая стена",
+   "frag": "^сило",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "Сияющий силуэт",
+   "frag": "луэ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "Слабость",
+   "frag": "бость$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "Слепящая аура",
+   "frag": "пяща",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "Снаряды стихий",
+   "frag": "ды ст",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "Сокрушающий кулак",
+   "frag": "лак$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "Сокрушающий раскол",
+   "frag": " раскол$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "Сокрушающий щит",
+   "frag": "щий щит$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "Сокрушающий щит вождя",
+   "frag": "ит вож",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "Соматический панцирь",
+   "frag": "^сом",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "Сотворение бренного призрака",
+   "frag": "е бре",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "Сотворение призрака",
+   "frag": "^сотворение п",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "Сотворение скелетов",
+   "frag": "^сотворение скелетов$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "Сотворение скелетов ваал",
+   "frag": "летов в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "Сотворение скелетов-лучников",
+   "frag": "-лучников$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "Сотворение скелетов-магов",
+   "frag": "е скелетов-м",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "Сотрясающий тотем",
+   "frag": "сающий тотем$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "Сотрясающий тотем власти",
+   "frag": "ем вл",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "Сотрясение",
+   "frag": "отрясение$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "Сотрясение ваал",
+   "frag": "сотр.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "Сотрясение земли",
+   "frag": "е зем",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "Спасение от молний",
+   "frag": "е от молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "Спасение от огня",
+   "frag": "е от огня$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "Спасение от стихий",
+   "frag": "е от стихий$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "Спасение от холода",
+   "frag": "е от холода$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "Спектральный удар стихии",
+   "frag": "ктра",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "Спешка",
+   "frag": "ешка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "Спешка ваал",
+   "frag": "ешка в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "Спиральный разрыв души",
+   "frag": "^спи",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "Стальная кожа",
+   "frag": "ная кож",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "Стальная осколочная баллиста",
+   "frag": "ая оск",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "Статичная связь",
+   "frag": "тична",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "Статичный разряд",
+   "frag": " разряд$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "Статичный разряд надвигающейся молнии",
+   "frag": "зряд над",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "Стена льда",
+   "frag": "на льда$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "Стена льда наступления",
+   "frag": "ьда н",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "Стена пламени",
+   "frag": "на пламени$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "Стрела ловчего",
+   "frag": "ла л",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "Стрела молнии",
+   "frag": "ла молнии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "Стрела молнии ваал",
+   "frag": "а молнии ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "Стрела молнии проводимости",
+   "frag": "ии провод",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VaalLightningArrowAltX",
+   "name": "Стрела молний ваал",
+   "frag": "ла молний",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "Стрела скверны",
+   "frag": "ела скверны$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "Стрела скверны угрозы",
+   "frag": "озы$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "Стрела-двойник",
+   "frag": "-двойник$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "Стрела-двойник бомбардирующих клонов",
+   "frag": "к бом",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "Стрела-двойник радужных клонов",
+   "frag": "ик рад",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "Стрела-телепорт",
+   "frag": "орт$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "Стрела-телепорт бомбардирующих клонов",
+   "frag": "рт б",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "Стрела-телепорт радужных клонов",
+   "frag": "рт р",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "Сфера бурь",
+   "frag": "а бурь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "Сфера бурь шквалов",
+   "frag": "ь шк",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "Сфера пустоты",
+   "frag": "ра пустоты$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "Сфера пустоты раздирания",
+   "frag": "диран",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "Танец в белом",
+   "frag": "белом",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "Тектонический удар",
+   "frag": "нический удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "Тектонический удар катаклизма",
+   "frag": "акли",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "Тёмная сделка",
+   "frag": "делка$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "Тёмная сделка Тератны",
+   "frag": "елка ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "Тестовая атака",
+   "frag": "вая а",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "Тестовые чары",
+   "frag": "вые ч",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "Тестовый мощный удар",
+   "frag": "ый мощ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "Токсичный дождь",
+   "frag": "ый дождь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "Токсичный дождь выброса спор",
+   "frag": "а спо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "Токсичный дождь увядания",
+   "frag": "дь ув",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "Торнадо",
+   "frag": "^торнадо$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "Торнадо стихийной хаотичности",
+   "frag": "аот",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "Тотем священного огня",
+   "frag": "^тотем священного огня$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "Тотем-приманка",
+   "frag": "м-п",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "Точность",
+   "frag": "^точность$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "Тяжёлый удар",
+   "frag": "лый удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "Тяжелый удар ваал",
+   "frag": "лый.*аал",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "Тяжёлый удар Тератны",
+   "frag": "р те",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "Увядание",
+   "frag": "^увя",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "Удар в спину",
+   "frag": "р в сп",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "Удар власти",
+   "frag": "р власти$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "Удар власти вдохновения",
+   "frag": "и вд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "Удар гадюки",
+   "frag": "р гадюки$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "Удар гадюки Мамбы",
+   "frag": " мам",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "Удар молнии",
+   "frag": "дар молнии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "Удар молнии ваал",
+   "frag": "р молнии ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "Удар преисподней",
+   "frag": "р преисподней$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "Удар преисподней самосожжения",
+   "frag": "мосо",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "Удар стихии",
+   "frag": "^удар стихии$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "Удар цепной молнии",
+   "frag": "ар ц",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "Удар щитом",
+   "frag": "р щ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "Узы маны",
+   "frag": "зы маны$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "Укус стужи",
+   "frag": "^укус стужи$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "Укус стужи ваал",
+   "frag": "жи ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "Укус стужи энергии",
+   "frag": "жи э",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "Ураган лезвий",
+   "frag": "н лезвий$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "Ураган лезвий неопределённости",
+   "frag": "й неоп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "Устрашающий клич",
+   "frag": "ающий кл",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "Уязвимость к стихиям",
+   "frag": "ь к стихиям$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "Фанатизм",
+   "frag": "атизм$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "Холодная ненависть",
+   "frag": "нависть$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "Цепной крюк",
+   "frag": "рюк$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "Цепной крюк выуживания",
+   "frag": "выу",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "Цепной крюк Тератны",
+   "frag": "юк т",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "Цепь бушующих молний",
+   "frag": " буш",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "Цепь колеблющихся молний",
+   "frag": "блющ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "Цепь молний",
+   "frag": "пь молний$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "Цепь молний ваал",
+   "frag": "ь молний ва",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "Чародейский покров",
+   "frag": "ий покров$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "Чароплёт",
+   "frag": "лёт$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "Чудовищный призыв неистового духа",
+   "frag": "чуд",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "Шальной удар",
+   "frag": "ьной удар$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "Шальной удар полярности",
+   "frag": "олярн",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "Шаровая молния",
+   "frag": "овая молния$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "Шаровая молния неподвижности",
+   "frag": "ия неп",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "Шаровая молния орбиты",
+   "frag": "орб",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "Шквал клинков",
+   "frag": "л кл",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "Шквальная мина",
+   "frag": "ьная мина$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "Шквальная мина диверсии",
+   "frag": "ная.*сии",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "Шквальная мина рассеяния",
+   "frag": "сеян",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "Штормовая мина",
+   "frag": "рмовая мина$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "Щит бури",
+   "frag": "т бури$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "Щит света",
+   "frag": "т све",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "Эксгумация",
+   "frag": "умация$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "Эксцентричные побеги молний",
+   "frag": "ксц",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "Электризующая стрела",
+   "frag": "^электризующая стрела$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "Электризующая стрела энергии",
+   "frag": "ела э",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "Электризующее поле",
+   "frag": "ее поле$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "Электризующее поле интенсивности",
+   "frag": "ле ин",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "Ядовитая смесь",
+   "frag": "^ядовитая смесь$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "Ясность ума",
+   "frag": "ь ума$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "Ясность ума ваал",
+   "frag": " ума в",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  }
+ ]
+}

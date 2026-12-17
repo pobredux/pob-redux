@@ -1,0 +1,48 @@
+Los monstruos tienen la probabilidad de impacto crítico aumentada un 84%
++15% a la bonificación de daño crítico de los monstruos
+Los monstruos infligen el 7% del daño como daño de caos extra
++22% a las resistencias elementales de los monstruos
+Los monstruos rompen una cantidad de armadura equivalente al 18% del daño físico infligido
+=====
+El área tiene la maldición de Cadenas temporales
+Los monstruos infligen el 5% del daño como daño de caos extra
+Los monstruos reciben el daño extra de los impactos críticos reducido un 15%
+Los monstruos tienen un 6% de probabilidad de aplicar sangrado al impactar
+Los monstruos tienen la acumulación del aturdimiento aumentada un 50%
+Los monstruos ganan el 25% de la vida máxima como escudo de energía máximo extra
+=====
+Los monstruos tienen un 12% más de vida
+Los monstruos reciben el daño extra de los impactos críticos reducido un 18%
+Los monstruos tienen un 14% de probabilidad de envenenar al impactar
+25% menos de efecto de las maldiciones en los monstruos
+Los jugadores tienen un 15% menos de velocidad de recuperación del enfriamiento
+=====
+El área tiene zonas de suelo escarchado
+Los monstruos tienen la probabilidad de impacto crítico aumentada un 120%
++12% a la bonificación de daño crítico de los monstruos
+Los monstruos están evasivos
+Los monstruos tienen la aplicación de estados alterados elementales aumentada un 73%
+=====
+El área tiene zonas de suelo electrificado
+El área tiene la maldición de Cadenas temporales
+Los monstruos tienen un 20% más de vida
+Los monstruos infligen el 17% del daño como daño de fuego extra
+Los monstruos tienen un 32% de probabilidad de envenenar al impactar
+Los monstruos tienen la aplicación de estados alterados elementales aumentada un 109%
+=====
+Los monstruos tienen las velocidades de ataque, lanzamiento de hechizos y movimiento aumentadas un 12%
++31% a las resistencias elementales de los monstruos
+Los monstruos ganan el 18% de la vida máxima como escudo de energía máximo extra
+Los jugadores tienen un 38% menos de velocidad de recuperación de vida y escudo de energía
+=====
+El área tiene la maldición de Cadenas temporales
+Los monstruos infligen el 9% del daño como daño de caos extra
+Los monstruos tienen la acumulación del aturdimiento aumentada un 59%
+Los jugadores ganan cargas de frascos reducidas un 20%
+=====
+El área tiene zonas de suelo escarchado
+Los monstruos tienen la probabilidad de impacto crítico aumentada un 112%
++12% a la bonificación de daño crítico de los monstruos
+Daño de los monstruos aumentado un 9%
+Los monstruos reciben el daño extra de los impactos críticos reducido un 19%
+Los monstruos tienen la acumulación del aturdimiento aumentada un 54%

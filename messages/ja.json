@@ -2184,6 +2184,8 @@
   "regex_pick_also": "この名前を表示する{names}も見つかる場合があります。",
   "regex_pick_shared": "ほかのアイテムがまったく同じ名前を持つ場合、それにも一致します。",
   "regex_pick_all": "すべて",
+  "regex_game_language": "ゲームの言語",
+  "regex_game_language_hint": "ゲームクライアントの言語です。検索はこの言語のアイテムテキストにのみ一致します。",
   "regex_pick_part": "{parts} 中 {part}",
   "regex_pick_part_prev": "前のパート",
   "regex_pick_part_next": "次のパート",

@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^最後通牒雕",
+ "name": "最後通牒雕刻",
+ "level": [
+  "域等級: ",
+  "$"
+ ],
+ "trials": [
+  "數量: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "怯懦",
+   "frag": "^怯懦$"
+  },
+  {
+   "id": "deadly",
+   "name": "致命",
+   "frag": "^致命$"
+  },
+  {
+   "id": "victorious",
+   "name": "勝利",
+   "frag": "^勝利$"
+  }
+ ]
+}

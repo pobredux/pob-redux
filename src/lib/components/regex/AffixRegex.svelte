@@ -2,6 +2,7 @@
   import { compileAffix, emptyAffix, modBody, type AffixData, type AffixMod, type AffixState } from "$lib/regex/affix";
   import { RARITIES, type Rarity } from "$lib/regex/search";
   import { regexes } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
@@ -10,11 +11,6 @@
 
   type Page = "tablets" | "relics";
   let { page, picks = $bindable(), editing = $bindable(null), label }: { page: Page; picks: AffixState; editing?: string | null; label: string } = $props();
-
-  const LOADERS: Record<Page, () => Promise<{ default: unknown }>> = {
-    tablets: () => import("$lib/regex/data/poe2/tablets.json"),
-    relics: () => import("$lib/regex/data/poe2/relics.json"),
-  };
 
   let data = $state.raw<AffixData | null>(null);
   let error = $state<string | null>(null);
@@ -26,8 +22,8 @@
     let live = true;
     data = null;
     error = null;
-    LOADERS[page]()
-      .then((mod) => live && (data = mod.default as AffixData))
+    loadRegexData<AffixData>("poe2", page, regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

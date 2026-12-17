@@ -1,0 +1,115 @@
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tasalio-Gezeitenwandlers
+--------
+Stapelgröße: 1/10
+Ersetzt eine Kleine Geschick-Passive passive Fertigkeit
+--------
+10% Chance, Betäubung zu vermeiden
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tasalio-Klingentänzers
+--------
+Stapelgröße: 1/10
+Ersetzt eine Kleine Stärke-Passive passive Fertigkeit
+--------
+Angriffe haben 5% Chance, bei Treffer zu verstümmeln
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Hinekora-Totenwächters
+--------
+Stapelgröße: 3/10
+Ersetzt eine Kleine Intelligenz-Passive passive Fertigkeit
+--------
+6% verringerte Wirkung von Flüchen auf Euch
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Ramako-Spähers
+--------
+Stapelgröße: 7/10
+Ersetzt eine Kleine Geschick-Passive passive Fertigkeit
+--------
+6% erhöhter Ausweichwert
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Hinekora-Schamanen
+--------
+Stapelgröße: 2/10
+Ersetzt eine Kleine Intelligenz-Passive passive Fertigkeit
+--------
+8% erhöhte Manaregenerations-Rate
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tasalio-Klingentänzers
+--------
+Stapelgröße: 5/10
+Ersetzt eine Kleine Stärke-Passive passive Fertigkeit
+--------
+Angriffe haben 5% Chance, bei Treffer zu verstümmeln
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tasalio-Klingentänzers
+--------
+Stapelgröße: 1/10
+Ersetzt eine Kleine Stärke-Passive passive Fertigkeit
+--------
+Angriffe haben 5% Chance, bei Treffer zu verstümmeln
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tasalio-Spähers
+--------
+Stapelgröße: 1/10
+Ersetzt eine Kleine Geschick-Passive passive Fertigkeit
+--------
+4% erhöhte Wirkung Eurer Male
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Tawhoa-Kriegers
+--------
+Stapelgröße: 3/10
+Ersetzt eine Kleine Intelligenz-Passive passive Fertigkeit
+--------
+5% erhöhter Chaosschaden
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln
+=====
+Gegenstandsklasse: Stapelbare Währung
+Seltenheit: Währung
+Tätowierung des Hinekora-Schamanen
+--------
+Stapelgröße: 4/10
+Ersetzt eine Kleine Intelligenz-Passive passive Fertigkeit
+--------
+8% erhöhte Manaregenerations-Rate
+--------
+Rechtsklicke auf diesen Gegenstand und linksklicke dann zum Anwenden auf eine zugewiesene passive Fertigkeit. Maximum: 50 Tätowierungen.
+[Umschalt] + Klick zum Entstapeln

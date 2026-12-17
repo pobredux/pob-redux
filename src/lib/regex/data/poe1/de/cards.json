@@ -1,0 +1,4711 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "Abschiedsgeschenk einer Mutter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schöpferischer Geist, Verderbt",
+   "frag": "^abschie"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "Akils Prophezeiung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Eleganter Rundschild, Zwei implizite Modifikatoren, Verderbt",
+   "frag": "^aki"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "Akklimatisierung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Veränderungssphäre",
+   "frag": "^akk"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "Alivias Gnade",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Königin des Waldes",
+   "frag": "^aliv"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "Allein in der Dunkelheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Azuritmine-Gegenstand",
+   "frag": "^allein "
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "Apokalypse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Augen des großen Wolfes, Gegenstandsstufe: 82, Verderbt",
+   "frag": "^apokalypse$"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "Astraler Schutz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schild, Schöpfer-Gegenstand",
+   "frag": "^astraler s"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "Atziris Arsenal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Waffe, Verderbt",
+   "frag": "^atziris a"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "Ausgefuchst",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Verhüllte Erhabene Sphäre",
+   "frag": "hst$"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "Azyrans Belohnung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Prismatisches Juwel, Verderbt",
+   "frag": "^azy"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "Beistand der Sündlosen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Abgefüllter Glaube",
+   "frag": "^beis"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "Bijoux",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Cluster-Juwel, Gegenstandsstufe: 84",
+   "frag": "^bij"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "Blauer Zorn",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bestrafende Karte, Kartenlevel: 16",
+   "frag": "uer zorn$"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "Blutige Tränen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Juwel, Impliziter Modifikator:, Verderbtes Blut kann nicht bei Euch verursacht werden, Verderbt",
+   "frag": "änen$"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "Böse Stimmen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Verbotener Tschako",
+   "frag": "^böse s"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "Bruderschaft in Verbannung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Leere Hände, Verderbt",
+   "frag": "^brud"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "Camerias Anteil",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "s anteil$"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "Das Andenken",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Emblem des Wegbereiters, Verderbt",
+   "frag": "^das anden"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "Das Auge des Drachen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Juwel, Verderbt",
+   "frag": "^das auge des d"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "Das Auge des Samurai",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Auge des Wächters",
+   "frag": "murai$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "Das Auge des Schreckens",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Magierblut, <brequelmutated> {Fäulnisgeboren}",
+   "frag": "^das auge des sc"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "Das blaue Meer",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "13x Veränderungssphäre",
+   "frag": "e meer$"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "Das blinde Wagnis",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ring, Verderbt",
+   "frag": "agnis$"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "Das brennende Blut",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Xophs Blut, Verderbt",
+   "frag": "^das br"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "Das chaotische Gemüt",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Chaossphäre",
+   "frag": "müt$"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "Das Duell",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bäuerliche Schärpe",
+   "frag": "duell$"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "Das Elend in der Dunkelheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schleier der Lichtlosen",
+   "frag": "^das el"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "Das Ewige",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Erschafferin-Inkarnationsgegenstand",
+   "frag": "^das ew"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "Das Festmahl",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Romiras Bankett, Verderbt",
+   "frag": "^das fes"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "Das geballte Wissen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Von Maschinenhand geschaffen, Doppelt verderbt",
+   "frag": "^das geb"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "Das Geschenk der Flora",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Stab mit fünf verbundenen Fassungen, Gegenstandsstufe: 66",
+   "frag": "lora$"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "Das Geschenk des Metallschmieds",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Spektralring",
+   "frag": "lschmieds$"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "Das Geschenk von Asenath",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Asenaths sanfte Berührung, Doppelt verderbt",
+   "frag": "n asenath$"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "Das gewagte Risiko",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Synthese-Gegenstand",
+   "frag": "^das gew"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "Das Glück der Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal-Panzerhandschuhe, Verderbt",
+   "frag": "k der vaal$"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "Das Glück des Kaisers",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Währung",
+   "frag": "^das glück des"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "Das Haus der Spiegel",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Spiegel von Kalandra",
+   "frag": "r spiegel$",
+   "also": [
+    "Der Unsterbliche"
+   ]
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "Das Herz des Drachen",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "'Ermächtigung', Stufe 4, Verderbt",
+   "frag": "z des drachen$"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "Das Herz des Königs",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaoms Herz",
+   "frag": "z des königs$"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "Das Hochzeitsgeschenk",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arakaalis Fangzahn",
+   "frag": "^das ho"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "Das kaiserliche Erbe",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Kaiserlicher Bogen mit sechs verbundenen Fassungen, Gegenstandsstufe: 100",
+   "frag": "^das ka"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "Das letzte Lachen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replik: Drachenzahns Flug, Verderbt",
+   "frag": "e lachen$"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "Das letzte Mahl",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Binos Küchenmesser",
+   "frag": " mahl$"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "Das lodernde Feuer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chin Sol",
+   "frag": "^das lo"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "Das Netz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Waffe des Handwerks",
+   "frag": "^das ne"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "Das Opfer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Opfergewand mit sechs verbundenen Fassungen, Gegenstandsstufe: 100",
+   "frag": "^das o"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "Das Puzzle",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "zle$"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "Das Reich",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Portal, Qualität: +1-20%",
+   "frag": "das reich$"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "Das Risiko",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ventors Glücksspiel",
+   "frag": "^das ris"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "Das Ritual der Elemente",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Golem-Gemme, Stufe 21, Verderbt",
+   "frag": "^das rit"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "Das rüstige Herz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Gegenstandsstufe: 100, Ältesten-Gegenstand",
+   "frag": "^das rü"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "Das Schweigen der Elemente",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:26>{Überwältigender Opalring, Gegenstandsstufe: 100, Ältesten-Gegenstand}",
+   "frag": "^das schwei"
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "Das Siegel",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unangreifbares Amulett",
+   "frag": "^das sieg"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "Das Skelett",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:28>{'Skelette beschwören', Stufe 1, Qualität: +23%, Verderbt}",
+   "frag": "^das sk"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "Das Stachelschwein",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Kurzbogen mit sechs verbundenen Fassungen, Gegenstandsstufe: 50",
+   "frag": "wein$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "Das Stadtoberhaupt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das Perandus-Anwesen, Anzahl der Leerensteine: 4",
+   "frag": "rhaupt$"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "Das sterbende Licht",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Diamantring, Gegenstandsstufe: 100, Schöpfer- und Ältesten-Gegenstand",
+   "frag": "^das ste"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "Das Tal der Stahltruhen",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Deaktiviert",
+   "frag": "^das tal"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "Das Tor ins Nichts",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^das to"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "Das Urzeitliche",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Juwel, Urzeitlich",
+   "frag": "^das ur"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "Das Verborgene",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "gene$"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "Das vergessene Relikt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Liga-spezifischer Gegenstand",
+   "frag": "^das verge"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "Das Verlangen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Endloser Hunger",
+   "frag": "^das verl"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "Das Vermächtnis des Wolfes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Gewölbe",
+   "frag": "^das verm"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "Das Versprechen",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme, Qualität: +20%",
+   "frag": "^das versp"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "Das Vorurteil",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Gegenstand mit Einfluss",
+   "frag": "^das vo"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "Das Wissen der Toten",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Flammenschädel beschwören, Qualität: +20%",
+   "frag": "n der toten$"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "Das Wunder",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Erweckte außergewöhnliche Gemme",
+   "frag": "wunder$"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "Das Ziel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Auge des Wächters, Doppelt verderbt",
+   "frag": "^das zi"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "Dem Schicksal überlassen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 16, Nicht identifiziert, verderbt",
+   "frag": "berlassen$"
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "Dementophobia",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Sphäre des Deliriums",
+   "frag": "bia$"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "Der Abenteuergeist",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Victarios Einfluss",
+   "frag": "rgeist$"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "Der Akademiker",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Inspiriertes Lernen",
+   "frag": "miker$"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "Der Allumfassende",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Heup von allem, Verderbt",
+   "frag": "^der all"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "Der alte Mann",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:26>Angelrute, Doppelt verderbt",
+   "frag": "mann$"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "Der Anwärter",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Erhabener Gegenstand, Gegenstand mit Einfluss",
+   "frag": "ärter$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "Der Apotheker",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Magierblut",
+   "frag": "eker$"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "Der Arenastreiter",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 12",
+   "frag": "^der are"
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "Der Astromant",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{Der Schleier der Ewigkeit, Doppelt verderbt}",
+   "frag": "^der ast"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "Der aufziehende Sturm",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Blitzspule",
+   "frag": "^der aufz",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "Der begehrte Besitz",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Hoheitliche Sphäre",
+   "frag": "esitz$"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "Der Beobachter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Augenkrone",
+   "frag": "^der beo"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "Der Berg",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Juwel der Wirksamkeit",
+   "frag": "r berg$"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "Der Beschwörer",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Kreaturengemme, Qualität: +20%",
+   "frag": "^der besc"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "Der Betrüger",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "üger$"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "Der Biss des Wolfskönigs",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwalds Stachel",
+   "frag": "^der bi"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "Der Blick in die Seele",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Astrale Projektion",
+   "frag": " die seele$"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "Der Blick nach vorne",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replik-Gegenstand",
+   "frag": "orne$"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "Der Bote",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vorboten-Gegenstand",
+   "frag": "^der bot"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "Der Büßer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fassungsring",
+   "frag": "üßer$"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "Der Chirurg",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fläschchen des Chirurgen",
+   "frag": "rurg$"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "Der Dämmermond",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Der Zwielichttempel",
+   "frag": "rmond$"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "Der Dämon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kopfjäger, Doppelt verderbt",
+   "frag": " dämon$"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "Der Davongekommene",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replik: Angehaltener Atem",
+   "frag": "^der dav"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "Der Dichter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Blut der Verderbtheit, Verderbt",
+   "frag": "^der dic"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "Der Doktor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kopfjäger",
+   "frag": "oktor$",
+   "also": [
+    "Die Krankenschwester"
+   ]
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "Der Doppelgänger",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "'Klonpfeil', Qualität: +20%",
+   "frag": "^der dop"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "Der Drache",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Glitzerndes Elixier",
+   "frag": "drache$"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "Der dunkle Magier",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Stab mit sechs verbundenen Fassungen, Gegenstandsstufe: 55",
+   "frag": " magier$"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "Der einsame Krieger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dem Schicksal zum Trotz",
+   "frag": "^der einsam"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "Der Entdecker",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Verderbt",
+   "frag": "decker$"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "Der Entschluss des Jägers",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bogen",
+   "frag": "^der ents"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "Der Erdentrinker",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Granitfläschchen",
+   "frag": "^der erd"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "Der Eremit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lebenszweiglein",
+   "frag": "emit$"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "Der Erfinder",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Vaalsphäre",
+   "frag": "finder$"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "Der Ernter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Ernte",
+   "frag": "rnter$"
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "Der Erweckte",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schmuck, Gegenstandsstufe: 86, Gegenstand mit zweifachem Einfluss",
+   "frag": "eckte$"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "Der ewige Krieg",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Immerwährendes Juwel, Doppelt verderbt",
+   "frag": "rieg$"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "Der Falschspieler",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^der fal"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "Der Fang",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Angelrute, Gegenstandsstufe: 99",
+   "frag": "^der fan"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "Der Fischhändler",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Albino-Rhoa-Feder",
+   "frag": "^der fis"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "Der Fuchs",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme, Stufe 20",
+   "frag": "fuchs$"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "Der Fuchs in den Dornen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dornenpanzer, Doppelt verderbt",
+   "frag": "n dornen$"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "Der Funke und die Flamme",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bereks Aufschub",
+   "frag": "^der fun"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "Der Furchtlose",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nemesis-Gegenstand, Verderbt",
+   "frag": "^der fur"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "Der Fürst in Schwarz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Ring des Bameth, Gegenstandsstufe: 83",
+   "frag": "arz$"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "Der Geimpfte",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Seraphims Rüstung",
+   "frag": "pfte$"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "Der Gelehrte",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x Identifikationsrolle",
+   "frag": " gelehrte$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "Der Gelehrte der Meere",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mao Kun",
+   "frag": "te der meere$"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "Der Gemmenschneider",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Prisma des Gemmenschneiders",
+   "frag": "^der gem"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "Der gerechtfertigte Ehrgeiz",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Synthese-Karte",
+   "frag": "^der ger"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "Der Gladiator",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Albtraum-Beckenhaube",
+   "frag": "iator$"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "Der Glückliche",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Göttliche Sphäre",
+   "frag": "kliche$"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "Der große Fang",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Angel-Gegenstand",
+   "frag": "e fang$"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "Der große Schwindel",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Erhabene Sphäre eines Eroberers",
+   "frag": "indel$"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "Der Haken",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Verwandelte Gemme, Stufe 21, Qualität: +23%, Verderbt",
+   "frag": " haken$"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "Der Hamsterer",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Erhabene Sphäre",
+   "frag": "^der ham"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "Der Handel",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "andel$"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "Der Himmelsstein",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Opalring, Gegenstandsstufe: 100, Schöpfer-Gegenstand",
+   "frag": "sstein$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "Der Hoffnungsschimmer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Goldring",
+   "frag": "himmer$"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "Der Höfling",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schwert, Verderbt",
+   "frag": "^der hö"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "Der Hunger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Geschmack des Hasses",
+   "frag": "^der hunger$"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "Der Hüter",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Amulett, Verderbt",
+   "frag": "^der hü"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "Der Journalist",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Helm, Zweifach verhüllter Gegenstand",
+   "frag": "alist$"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "Der Kaiser der Reinheit",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Heiliger Kettenpanzer mit sechs verbundenen Fassungen, Gegenstandsstufe: 60",
+   "frag": "^der kaiser "
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "Der Kampfgeborene",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Axt",
+   "frag": "fgeborene$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "Der Kartograph",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "aph$"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "Der Katalysator",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Vaalsphäre",
+   "frag": "^der kat"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "Der Kerkermeister",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gürtel, Gegenstand mit zweifachem Einfluss",
+   "frag": "^der ke"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "Der Körper",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Körperrüstung",
+   "frag": "^der kör"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "Der Kriegsfürst",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Kronenhammer mit sechs verbundenen Fassungen, Gegenstandsstufe: 83",
+   "frag": "^der krie"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "Der Künstler",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "'Aufwertung', Stufe 4, Verderbt",
+   "frag": " künstler$",
+   "also": [
+    "Pinsel, Farbe und Palette"
+   ]
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "Der Lebensdieb",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Zerphis Herz",
+   "frag": "sdieb$"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "Der Leitwolf",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Heulen des Alphas",
+   "frag": "twolf$"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "Der letzte Schliff",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1x Fruchtbarer Katalysator",
+   "frag": "e schliff$"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "Der letzte Überlebende",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Missgunst",
+   "frag": "lebende$"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "Der Leviathan",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Seherin-Gegenstand, Doppelt verderbt",
+   "frag": "han$"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "Der Lich",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Übereinkunft bei Mitternacht, Verderbt",
+   "frag": "^der lic"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "Der Liebhaber",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schmuck, Gegenstandsstufe: 79",
+   "frag": "bhaber$"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "Der lockere Spaziergang",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 15, Modifikatoren: 8, Verderbt",
+   "frag": "rgang$"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "Der Löwe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Löwenauge-Gegenstand",
+   "frag": "löwe$"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "Der Meister",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Deaktiviert",
+   "frag": "^der meister$"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "Der Meister des Zelebrierens",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Zepter des Zelebrierens, Schöpfer-Gegenstand",
+   "frag": "^der meister "
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "Der Meisterhandwerker",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x qualitätssteigernde Währung",
+   "frag": "werker$"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "Der Narr",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Unerbittliche Einhandwaffe, Gegenstandsstufe: 100}",
+   "frag": "arr$"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "Der Pakt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schwur der Hände",
+   "frag": "^der pak"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "Der Patient",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Die Krankenschwester",
+   "frag": "ient$"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "Der perfekte Stein",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Juwel, Urzeitlich, 1-2 implizite Modifikatoren, Verderbt",
+   "frag": "^der perf"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "Der Pfeilmacher",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Genickbohrer, Verderbt",
+   "frag": "^der pfe"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "Der Preis der Anarchie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voltaxische Kluft, Verderbt",
+   "frag": "s der anarchie$"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "Der Preis der Ergebenheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Haut der Ergebenen, <size:26>{Gegenstandsstufe: 25, Doppelt verderbt}",
+   "frag": "ebenheit$"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "Der Preis der Vorahnung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "'Vaal-Tempel'-Karte, Delirium: 100%, Verderbt",
+   "frag": "r vorahnung$"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "Der Preis des Schutzes",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{Wächterkarte des Ältesten, Modifikatoren: 8, Verderbt}",
+   "frag": "^der preis des"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "Der Prinz der Dunkelheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Heikler Übermut",
+   "frag": "^der prinz "
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "Der Professor",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das faulige Kloster",
+   "frag": "ssor$"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "Der Rächer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mjölner, Verderbt",
+   "frag": "^der räc"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "Der Rat der Katzen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Farrul-Gegenstand",
+   "frag": "^der rat "
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "Der Räuber",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kadavermantel",
+   "frag": "^der räu"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "Der Regentanz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 6",
+   "frag": "egentanz$"
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "Der Riss",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Riss-Gegenstand",
+   "frag": "^der ris"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "Der rostige Barde",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "4x Korrosive Mythische Sphäre",
+   "frag": "barde$"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "Der rücksichtslose Ehrgeiz",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Omeyocan",
+   "frag": "^der rü"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "Der Ruf",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Jenseits-Gegenstand",
+   "frag": "^der ruf$"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "Der Salut des Schwertkönigs",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Daressos Salut",
+   "frag": "^der sal"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "Der Schachtelteufel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gegenstand",
+   "frag": "^der schac"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "Der Schatten des Wolfes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hyaons Zorn",
+   "frag": "^der schatt"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "Der Schatz",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schmuck",
+   "frag": "^der schatz$"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "Der Schatz des Heiligen",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Erhabene Sphäre",
+   "frag": "s heiligen$"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "Der Schatzjäger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Gewölbe, Verderbt",
+   "frag": "zjäger$"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "Der Schildknappe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Der Knappe",
+   "frag": "dknappe$"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "Der Schwur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Todesschwur",
+   "frag": "^der schwu",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "Der See",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Spiegelnder Nebel",
+   "frag": "^der see"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "Der Segen der Gerechtigkeit",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Opfergabe an die Göttin",
+   "frag": "^der segen d"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "Der Segen von Moosh",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Verwandelte Gemme, Stufe 21, Verderbt",
+   "frag": "oosh$"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "Der Sephirot",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Göttliche Sphäre",
+   "frag": "irot$"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "Der Söldner",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schild, Verderbt",
+   "frag": "^der sö"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "Der Späher",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Erhabene Sphäre",
+   "frag": "äher$"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "Der Spieler",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Weissagungskarte",
+   "frag": "^der spie"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "Der spröde Kaiser",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Volls Hingabe, Verderbt",
+   "frag": "aiser$"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "Der starke Kampfmagier",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unerbittlicher Tornado-Zauberstab, Gegenstandsstufe: 100",
+   "frag": "^der star"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "Der Steppenläufer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{Diamantring der Erlösung, Gegenstandsstufe: 100, Erlöser-Gegenstand}",
+   "frag": "^der ste"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "Der Stolz der Ersten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Farruls Pelz",
+   "frag": "^der sto"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "Der Stratege",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Inspiriertes Lernen, Verderbt",
+   "frag": "tege$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "Der Sturmbeschwörer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Agnerod-Stab",
+   "frag": "^der sturmbe"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "Der Suchende",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Sphäre der Annullierung",
+   "frag": "^der su"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "Der Täuscher",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gürtel des Schwindlers, Verderbt",
+   "frag": "^der tä"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "Der Thaumaturg",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronnes Offenbarung, Verderbt",
+   "frag": "turg$"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "Der Thron",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaoms Wurzeln, Verderbt",
+   "frag": "hron$"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "Der Tisch des Tüftlers",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Fossil",
+   "frag": "ftlers$"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "Der Tod",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mon'treguls Griff",
+   "frag": "^der tod"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "Der tollwütige Rhoa",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bösartige Zwillingsklaue, Gegenstandsstufe: 83",
+   "frag": "e rhoa$"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "Der Ton im Wind",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Asenaths Zeichen",
+   "frag": "m wind$"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "Der törichte Junge",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "junge$"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "Der Traum des Bogenmachers",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vorbotenbogen mit sechs verbundenen Fassungen, Gegenstandsstufe: 91",
+   "frag": "achers$"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "Der Träumer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chayula-Gegenstand",
+   "frag": "^der trä"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "Der trunkene Aristokrat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Destillat der Weissagung",
+   "frag": "krat$"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "Der Turm",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stab",
+   "frag": "^der turm$"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "Der Tyrann",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unerbittliche Waffe, Gegenstandsstufe: 100",
+   "frag": "^der tyrann$"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "Der Überlebenskünstler",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Sphäre der Alchemie",
+   "frag": "^der ü"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "Der unbarmherzige Gürtel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Meginords Gürtel, Verderbt",
+   "frag": "^der unba"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "Der Unersättliche",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Ernte, Verderbt",
+   "frag": "^der uners"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "Der unerwartete Preis",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Attribut-umwandelndes Juwel, Verderbt",
+   "frag": "e preis$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "Der unheilvolle Traum",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Im Schlaf durchtrennt, Verderbt",
+   "frag": "le traum$"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "Der unheimliche Verfall",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fragment des Über-Ältesten",
+   "frag": "e verfall$"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "Der Unhold",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kopfjäger, Verderbt",
+   "frag": " unhold$"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "Der Universalgelehrte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Astramentis",
+   "frag": "^der uni"
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "Der Unschuldige",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x Sphäre der Reue",
+   "frag": "huldige$"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "Der Unsterbliche",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Das Haus der Spiegel",
+   "frag": "bliche$"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "Der unterirdische Wald",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Großer übernatürlicher Ichor",
+   "frag": "e wald$"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "Der Verdammte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gürtel",
+   "frag": "^der verda"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "Der Verehrer",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziri-Gegenstand",
+   "frag": "rehrer$"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "Der verfluchte König",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwalds Fluch",
+   "frag": "^der verf"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "Der Vergessene",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Umbilicus Immortalis",
+   "frag": "essene$"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "Der vergessene Schatz",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ledergürtel, Gegenstand mit zweifachem Einfluss",
+   "frag": "sene schatz$"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "Der vergiftete Glaube",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arakaalis Fangzahn, Verderbt",
+   "frag": "e glaube$"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "Der vergrabene Schatz",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^der vergr"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "Der Vermesser",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 14",
+   "frag": "^der verm"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "Der Verrat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maligaros Virtuosität",
+   "frag": "rrat$"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "Der Verräter",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Zauberstab, Verderbt",
+   "frag": "^der verrä"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "Der verrückte König",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal-Aspekt",
+   "frag": "^der verrü"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "Der Verwüster",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Missgunst, Verderbt",
+   "frag": "^der verw"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "Der verzogene Prinz",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Prophezeiungszauberstab des Diktators, Gegenstandsstufe: 100",
+   "frag": "inz$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "Der Vielfraß",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Klaue, Verderbt",
+   "frag": "raß$"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "Der Virtuose",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung mit sechs verbundenen Fassungen, Gegenstandsstufe: 100",
+   "frag": "uose$"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "Der Visionär",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Löwenauges Vision",
+   "frag": "när$"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "Der Vollstrecker",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Stachelhandschuhe der Eroberung (Todesstoß), Gegenstandsstufe: 86, Kriegsfürst-Gegenstand",
+   "frag": "recker$"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "Der Volltreffer",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "17x Färbungssphäre",
+   "frag": "^der vollt"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "Der Weg zur Macht",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Runische Einhandwaffe, Gegenstandsstufe: 100",
+   "frag": "ur macht$"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "Der weiße Ritter",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Astralpanzer mit sechs verbundenen Fassungen, Gegenstandsstufe: 100, Kreuzritter-Gegenstand",
+   "frag": "^der weiß"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "Der Weltenverschlinger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sternenschmiede",
+   "frag": "^der wel"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "Der Wind",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Windschlitzer",
+   "frag": "^der wind$"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "Der Wissensdurst",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Völlerei",
+   "frag": "sdurst$"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "Der Wohlstand",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Perandus' Goldring",
+   "frag": "^der wohls"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "Der Wolf",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwald-Gegenstand",
+   "frag": "^der wol"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "Der Zorn",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Chaossphäre",
+   "frag": "^der zo"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "Des Bruders Geschenk",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Göttliche Sphäre",
+   "frag": "rs geschenk$"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "Des Bruders Schatz",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Erhabene Sphäre",
+   "frag": "s schatz$"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "Des Erzmagiers rechte Hand",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Glyphischer Prophezeiungszauberstab, Gegenstandsstufe: 100",
+   "frag": " rechte hand$"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "Diallas Unterwerfung",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:27>{Unterstützungsgemme, Qualität: +23%, Verderbt}",
+   "frag": "^diallas u"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "Die Aaskrähe",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Lebensrüstung",
+   "frag": "^die aa"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "Die Abkürzung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Quecksilberfläschchen des Gepards, Gegenstandsstufe: 100",
+   "frag": "rzung$"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "Die andere Wange hinhalten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pazifismus, Verderbt",
+   "frag": "inhalten$"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "Die Anhänger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Victarios Einfluss, Doppelt verderbt",
+   "frag": "^die anhän"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "Die Ankunft",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^die ank"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "Die Armee des Blutes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Blutsbande",
+   "frag": "^die arm"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "Die Arroganz der Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Doppelt verderbt",
+   "frag": "^die arr"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "Die Ästhetin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronne-Gegenstand",
+   "frag": "etin$"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "Die Ätherenen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Vaal-Gewand mit sechs verbundenen Fassungen",
+   "frag": "^die ät"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "Die Ausdauer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Lebhaftes blutrotes Juwel",
+   "frag": "usdauer$"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "Die Auserwählten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Haut der Fürsten, Verderbt",
+   "frag": "hlten$"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "Die Bärenfrau",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fruchtbare Bärenhaube, Kriegsfürst-Gegenstand",
+   "frag": "rau$"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "Die Bescheidenheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa",
+   "frag": "^die besc"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "Die besten Absichten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Der Retter, Doppelt verderbt",
+   "frag": "sichten$"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "Die Bestie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Wanst der Bestie",
+   "frag": "^die besti"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "Die bittere Blüte",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Chaos-Gemme, Stufe 21, Qualität: +23%, Doppelt verderbt",
+   "frag": "^die bit"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "Die Brut",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ryslathas Schlinge",
+   "frag": "^die bru"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "Die Dämonin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hand des Todes",
+   "frag": "monin$"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "Die Dissonanz",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Ohrenbetäubende Essenz",
+   "frag": "^die di"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "Die drei Stimmen",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Essenz",
+   "frag": "i stimmen$"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "Die dunkle Versuchung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Auslöschung",
+   "frag": "^die dunkle v"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "Die dunklen Träume",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Knochenhelm, Ältesten-Gegenstand",
+   "frag": "n träume$"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "Die dunklere Hälfte",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x Übernatürliche Chaossphäre",
+   "frag": "re hälfte$"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "Die eindringende Dunkelheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Karte, Verderbt",
+   "frag": "^die eind"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "Die eisige Stille",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Der Pandemonius",
+   "frag": "^die eisi"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "Die Eitelkeit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Verderbt",
+   "frag": "^die eit"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "Die endlose Dunkelheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Leerenschmiede",
+   "frag": "^die end"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "Die Erleuchtete",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "'Erleuchtung', Stufe 3",
+   "frag": "htete$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "Die erquickte Seele",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Deaktiviert",
+   "frag": "^die erq"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "Die Ersten der Tiefe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Wellenbrecher",
+   "frag": "n der tiefe$"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "Die ersterbende Pein",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Verwandelte Gemme, Stufe 19, Qualität: +19%",
+   "frag": "e pein$"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "Die ewige Bindung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Replik: Cortex",
+   "frag": "^die ewige "
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "Die Flucht",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sieben-Meilen-Schritt",
+   "frag": "^die flu"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "Die Freundschaft",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Auls Aufstand",
+   "frag": "^die freu"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "Die Gabe des Juweliers",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung mit fünf verbundenen Fassungen, Gegenstand mit Einfluss",
+   "frag": "liers$"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "Die Geburt der Drei",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die gefesselte Göttin",
+   "frag": "drei$"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "Die goldene Ära",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Flackernder Finsterstab, Gegenstandsstufe: 100",
+   "frag": "ära$"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "Die Gunst des Assassinen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dolch",
+   "frag": "^die gu"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "Die Hasenpfote",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "npfote$"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "Die Heimat",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Außergewöhnliche Unterstützungsgemme, Qualität:, +1-20%",
+   "frag": "eimat$"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "Die Hexe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kiaras Entschlossenheit",
+   "frag": "e hexe$"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "Die himmlische Justiziarin",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Astralpanzer mit sechs verbundenen Fassungen",
+   "frag": "iarin$"
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "Die Hoffnung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Spektralring, Verderbt",
+   "frag": "^die ho"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "Die Katastrophe",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Zaubergemme, Stufe 21, Verderbt",
+   "frag": "^die kat"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "Die Klinge des Königs",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Blutrünstiges ewiges Schwert, Gegenstandsstufe: 66}",
+   "frag": "^die kli"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "Die Kluft",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Faden der Hoffnung, Doppelt verderbt",
+   "frag": "^die klu"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "Die Knochen",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vaal-Skelette beschwören, Stufe 21, Doppelt verderbt",
+   "frag": "^die kn"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "Die Königin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Schärfe",
+   "frag": "^die kö"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "Die Krankenschwester",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Der Doktor",
+   "frag": "wester$",
+   "also": [
+    "Der Patient"
+   ]
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "Die krankhafte Besessenheit",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Fadenartige Sphäre des Deliriums",
+   "frag": "^die krankh"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "Die lange Wache",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das vierte Gelübde",
+   "frag": "^die lang"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "Die Lavakrabbe",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vaal-Lavaschilde, Stufe 21, Doppelt verderbt",
+   "frag": "^die lav"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "Die Leere",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^die lee"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "Die Leitung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doryanis Faust",
+   "frag": "^die leit"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "Die letzte Hoffnung",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^die let"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "Die lodernde Macht",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Juwel",
+   "frag": "^die lo"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "Die Lunaris-Priesterin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Herr der Splitter",
+   "frag": "^die lu"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "Die Mäßigung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Relikt, Gegenstandsstufe: 83",
+   "frag": "ßigung$"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "Die Monochromie",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Valdos Rätselkiste",
+   "frag": "^die mo"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "Die Nahrung",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^die nah"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "Die Nebenquest",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Echo einer Inkarnation",
+   "frag": "nquest$"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "Die offene See",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Varunastra",
+   "frag": "e see$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "Die Opfergabe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shavronnes Umhüllung",
+   "frag": "rgabe$"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "Die Opulente",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Ring, Gegenstandsstufe: 100",
+   "frag": "lente$"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "Die Prüfung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 15, Verderbt",
+   "frag": "e prüfung$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "Die Ratten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rattennest",
+   "frag": "^die rat"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "Die Reise",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Reisetätowierung",
+   "frag": "^die re"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "Die rote Tinte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stift des Poeten",
+   "frag": "inte$"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "Die Rückkehr der Ratte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tavukai",
+   "frag": "ratte$"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "Die Ruhe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voltaxische Kluft",
+   "frag": "^die ru"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "Die Sandalen des Schäfers",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stiefel, Gegenstandsstufe: 100, Doppelt verderbt",
+   "frag": "äfers$"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "Die Scherbe des Schicksals",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Lebhaftes Juwel",
+   "frag": "^die sche"
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "Die schicksalhafte Begegnung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Liga-spezifischer Gegenstand, Gegenstand mit zweifachem Einfluss, Gegenstandsstufe: 97, Doppelt verderbt",
+   "frag": "^die schi"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "Die schlummernde Bestie",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Hinekoras Locke",
+   "frag": "^die schlu"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "Die Seele",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Seelenschlucker",
+   "frag": "^die see"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "Die Sirene",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das flüsternde Eis, Verderbt",
+   "frag": "ie sirene$"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "Die Sonne",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Auferstehung des Phönix",
+   "frag": "ie sonne$"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "Die teure Rarität",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Gegenstand mit zweifachem Einfluss",
+   "frag": "^die te"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "Die Traumlande",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "PoorJoys Zuflucht",
+   "frag": "mlande$"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "Die Treue",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Verbindungssphäre",
+   "frag": "treue$"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "Die Trophäe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Bändigung",
+   "frag": "^die tro"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "Die Übereinkunft",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^die übere"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "Die Überheblichkeit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ring",
+   "frag": "^die überh"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "Die unergründlichen Tiefen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lichtdieb",
+   "frag": "n tiefen$"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "Die unermüdliche Quelle",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Öl",
+   "frag": "^die unerm"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "Die Unvergänglichen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "'Vaal-Tempel'-Karte, Verderbt",
+   "frag": "^die unve"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "Die väterliche Liebe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hehre Vision",
+   "frag": "^die vä"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "Die Verachtung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Sphäre des Deliriums",
+   "frag": "^die vera"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "Die verbotene Frucht",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Über-Endgame-Fragment",
+   "frag": "rucht$"
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "Die verbotenen Kräfte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hassfeuer, Verderbt",
+   "frag": "äfte$"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "Die verdammten Seelen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Seelenschlitzer",
+   "frag": "mten seelen$"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "Die Verderbtheit des Wächters",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unheimlicher Knochenhelm (Konzentrierte Wirkung), Gegenstandsstufe: 89, Ältesten-Gegenstand",
+   "frag": "^die verde"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "Die Vereinigung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Prisma des Gemmenschneiders",
+   "frag": "^die vere"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "Die vergängliche Macht",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vaal-Gemme, Qualität: +20%, Verderbt",
+   "frag": "gliche macht$"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "Die vergessene Versuchung",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nebulis",
+   "frag": "^die verge"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "Die verlockende Beute",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Erhabene Sphäre",
+   "frag": "^die verloc"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "Die verlorenen Welten",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 15",
+   "frag": "n welten$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "Die vernarbte Wiese",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pfad der Zerstörung",
+   "frag": "wiese$"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "Die verrückte Katze",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Magierblut, Gegenstandsstufe: 84, Verderbt",
+   "frag": "e katze$"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "Die Verwandlung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Korrosive Mythische Sphäre",
+   "frag": "^die verwa"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "Die Verwegenheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doryanis Faust, Verderbt",
+   "frag": "wegenheit$"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "Die verwelkte Rose",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Aura-Gemme, Stufe 21, Verderbt",
+   "frag": "e rose$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "Die Walküre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nemesis-Gegenstand",
+   "frag": "üre$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "Die Weite",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lied der Sirenen",
+   "frag": "e weite$"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "Die Wiedergeburt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Charans Schwert",
+   "frag": "^die wie"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "Die wütenden Himmel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sturmwolke",
+   "frag": "^die wü"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "Die Zauberformel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das flüsternde Eis",
+   "frag": "rmel$"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "Die Zwillinge",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Zwillingsklaue des Jubels, Gegenstandsstufe: 83",
+   "frag": "^die zw"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "Doedres Wahnsinn",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Doedre-Gegenstand",
+   "frag": "^doedres w"
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "Doryanis Erleuchtung",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Verwandelte Gemme, Stufe 21, Qualität: +20%, Verderbt",
+   "frag": "^doryanis er"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "Drei Gesichter in der Dunkelheit",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Chaossphäre",
+   "frag": "^drei g"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "Dualität",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung, Gegenstandsstufe: 100, Gegenstand mit zweifachem Einfluss",
+   "frag": "^duali"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "Durch Flammen verbunden",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Flammenverbindung, Stufe 21, Qualität: +20%, Doppelt verderbt",
+   "frag": "^durch fl"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "Echos der Liebe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fidelitas' Stachel, Doppelt verderbt",
+   "frag": "r liebe$"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "Ein bekannter Ruf",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schmuck von Farrul, Gegenstandsstufe: 100, Schöpfer- und Jäger-Gegenstand",
+   "frag": "^ein be"
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "Ein kalter Wind",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vaal-Blitzeis, Stufe 21, Qualität: +20%, Doppelt verderbt",
+   "frag": "^ein kal"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "Ein letzter Coup",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Experimenteller Schmuck, Gegenstandsstufe: 86",
+   "frag": "oup$"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "Ein Schicksal schlimmer als der Tod",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cortex, Verderbt",
+   "frag": " der tod$"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "Eine bescheidene Bitte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Megalomaniac, Verderbt",
+   "frag": "bitte$"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "Eine verstaubte Erinnerung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Gegenstandsstufe: 100, Brüchig",
+   "frag": "^eine v"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "Eiswirbel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cospris Bosheit",
+   "frag": "^eisw"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "Endlose Nacht",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Maloneys Mechanismus",
+   "frag": "se nacht$"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "Energieschwert",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vergängliche Schneide",
+   "frag": "eschwert$"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "Entfesselt",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gesichtsbrecher, Doppelt verderbt",
+   "frag": "sselt$"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "Entweihte Tugend",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Außergewöhnliche Unterstützungsgemme, Stufe 4, Qualität: +23%, Doppelt verderbt",
+   "frag": "tugend$"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "Erstickende Schuld",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Geschenk des Würgers",
+   "frag": "de schuld$"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "Etwas Dunkles",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Grundriss, Gebietsstufe: 83, Vollständig aufgedeckt",
+   "frag": "kles$"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "Feuer unbekannter Herkunft",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nimis",
+   "frag": "^feuer u"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "Friedvolle Momente",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Immerwährendes Juwel",
+   "frag": "omente$"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "Gabe der Ersten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bestien-Gegenstand",
+   "frag": "^gabe der"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "Gabe des Kartographen",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Karte, Kartenlevel: 5",
+   "frag": "^gabe des"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "Gebrochene Versprechen",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^gebrochene "
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "Gebrochener Waffenstillstand",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gehärtete Eisenspitze",
+   "frag": "llstand$"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "Gepflegte Hände",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Handschuhe",
+   "frag": "^gepfle"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "Geschenk der Gemmlingkönigin",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Unterstützungsgemme, Stufe 20",
+   "frag": "gkönigin$"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "Geschenk des Assassinen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Divinarius, Doppelt verderbt",
+   "frag": "^geschenk des a"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "Geschichte",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Hinekoras Locke",
+   "frag": "^geschichte$"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "Gespenstische Schatten",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Metamorph-Gegenstand",
+   "frag": "nstische schatten$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "Giftige Botschaft",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Baumsteiger, Doppelt verderbt",
+   "frag": "^giftige bo"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "Glück des Halbgottes",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Sphäre der Annullierung",
+   "frag": "^glück d"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "Glückbringende Bastion",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Svalinn",
+   "frag": "^glückbringende b"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "Glückbringende Verbindungen",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x Verbindungssphäre",
+   "frag": "e verbindungen$"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "Gottes Segen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Elreons Schmuck, Gegenstandsstufe: 85",
+   "frag": "^gottes "
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "Göttliche Gerechtigkeit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Großes Spektrum, Verderbt",
+   "frag": "^göttliche g"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "Göttliche Schönheit",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x Göttliche Sphäre",
+   "frag": "e schönheit$"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "Göttlicher Splitter",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Göttliches Gefäß",
+   "frag": "^göttlicher sp"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "Grenzenlose Welten",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte",
+   "frag": "e welten$"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "Gutes Blatt",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Kartenstapel",
+   "frag": " blatt$"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "Harmonie der Seelen",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "9x Kreischende Essenz",
+   "frag": "^harmonie"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "Herausforderung des Wächters",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schöpfer-Wächterkarte",
+   "frag": "g des wächters$"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "Heterochromie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Zweisteinring",
+   "frag": "^hete"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "Hochmut kommt vor dem Fall",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kaoms Herz, Verderbt",
+   "frag": "^hochm"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "Hoffnungsloser Kreuzzug",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Spektralwächter",
+   "frag": "zzug$"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "Ich sehe Brüder",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x Brüchige Sphäre",
+   "frag": "üder$"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "Ihre Maske",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "^ihre ma"
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "Immerwährende Veränderung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Sphäre der Umkehr",
+   "frag": "e veränderung$"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "In Ketten",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung mit sechs verbundenen Fassungen",
+   "frag": "^in ke"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "In Träume gehüllt",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Astralpanzer mit sechs verbundenen Fassungen, Gegenstandsstufe: 100, Gegenstand mit Einfluss",
+   "frag": "^in t"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "Lantadors verlorene Liebe",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Zweisteinring",
+   "frag": "^lant"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "Letzter Widerstand",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Hingabe",
+   "frag": "^letzter w"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "Leuchtender Schatz",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stimmen, Verderbt",
+   "frag": "nder schatz$"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "Licht und Wahrheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kristallzepter",
+   "frag": "^licht u"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "Liebe durch Eis",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Unnatürlicher Instinkt, Doppelt verderbt",
+   "frag": "h eis$"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "Lunaris' Nachkomme",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sterbende Sonne",
+   "frag": "komme$"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "Lysahs Galgenfrist",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Achatamulett, Verderbt",
+   "frag": "^lys"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "Mann mit Bär",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "bär$"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "Matroschka",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Spurenhaft, Gegenstandsstufe: 86",
+   "frag": "hka$"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "Mawr Blaidd",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Augen des großen Wolfes",
+   "frag": "^maw"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "Mehr ist niemals genug",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "nug$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "Mit Blut geschrieben",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Rigwalds Stachel, Doppelt verderbt",
+   "frag": "^mit b"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "Nooks Krone",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Knochenhelm, Gegenstandsstufe: 100, Ältesten-Gegenstand",
+   "frag": "^noo"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "Opus magnum",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "gnum$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "Parasitische Passagiere",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "giere$"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "Perfektion",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Schmuck, Gegenstandsstufe: 100, Schöpfer-Gegenstand",
+   "frag": "^perfektion$"
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "Perlen vor die Säue",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Progenesis",
+   "frag": "äue$"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "Pinsel, Farbe und Palette",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Der Künstler",
+   "frag": "^pin"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "Prometheus' Schmiede",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Einhandwaffe, Gegenstandsstufe: 100, Gegenstand mit zweifachem Einfluss",
+   "frag": "^prom"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "Reflexion des Herzens",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Kalandras Berührung",
+   "frag": "^reflexion "
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "Regen des Chaos",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Chaossphäre",
+   "frag": "^regen "
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "Reichtum und Macht",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "'Erleuchtung', Stufe 4, Verderbt",
+   "frag": "d macht$"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "Reue der Gesellschaft",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Veränderungssphäre",
+   "frag": "^reu"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "Ruf nach den Ersten",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Talisman",
+   "frag": "^ruf n"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "Runenglück",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Währung zur Neubefüllung des Händlerinventars",
+   "frag": "^runengl"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "Sambodhis Gelübde",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Disabled",
+   "frag": "s gelübde$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "Sambodhis Weisheit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Doppelt verderbt",
+   "frag": "^sambodhis w"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "Schachmatt",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "76x Simulakrum-Splitter",
+   "frag": "matt$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "Schätze der Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vaal-Juwel, Zwei implizite Modifikatoren, Verderbt",
+   "frag": "^schät"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "Schönheit über den Tod hinaus",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Atziris Reflexion",
+   "frag": "naus$"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "Segen des Gemmenschneiders",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Ermächtigung, Aufwertung oder Erleuchtung",
+   "frag": "^segen des"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "Sieben Jahre Pech",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Spiegelscherbe",
+   "frag": "ech$"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "Spurlos",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "30x Sphäre der Läuterung",
+   "frag": "rlos$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "Terrible Secret of Space",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Verwandelte Golem-Gemme, Stufe 21, Qualität: +23%, Verderbt",
+   "frag": "^terrib"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "Tödliche Entwürfe",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Fallen-Gemme, Stufe 21, Qualität: +23%, Doppelt verderbt",
+   "frag": "^tödliche e"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "Tödliches Vergnügen",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Zähmung des Sturzbachs, Doppelt verderbt",
+   "frag": "nügen$"
+  },
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "Triskaidekaphobie",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Karte, <size:26>{Kartenlevel: 13, Delirium: 100%, Modifikatoren: 8, Verderbt}",
+   "frag": "obie$"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "Übernatürliche Perfektion",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gegenstand, Gegenstandsstufe: 100, Perfekter übernatürlicher impliziter Modifikator",
+   "frag": "he perfektion$"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "Umarmung des Winters",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ring der Furcht, Drei implizite Modifikatoren, Synthetisiert",
+   "frag": "^umarmung des"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "Unerbittliche Bewaffnung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Unerbittliche Zweihandwaffe, Gegenstandsstufe: 100}",
+   "frag": "ewaffnung$"
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "Unerwiderte Liebe",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "19x Spiegelscherbe",
+   "frag": "^unerw"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "Unsterbliche Entschlossenheit",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung mit sechs verbundenen Fassungen, Gegenstand mit Einfluss",
+   "frag": "^unsterbliche e"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "Unumstritten",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Unerbittliche Vaal-Axt, Gegenstandsstufe: 100, Ältesten-Gegenstand",
+   "frag": "^unumstr"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "Unvollkommene Erinnerungen",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Astrolabium",
+   "frag": "^unvollkommene e"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "Veränderte Wahrnehmung",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Simulakrum",
+   "frag": "^veränderte w"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "Verdammnis",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Die Urschrift, Gegenstandsstufe: 83",
+   "frag": "^verdammnis$"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "Verfluchte Worte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Schlund des Verderbens",
+   "frag": "hte worte$"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "Verhängnisvolle Macht",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Verhängnisfeder",
+   "frag": "le macht$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "Verschleuderter Wohlstand",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Das Licht der Bedeutung, Verderbt",
+   "frag": "^verschleu"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "Vielversprechende Ambitionen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Experimenteller Gegenstand, Gegenstandsstufe: 100, Gegenstand mit zweifachem Einfluss",
+   "frag": "de ambitionen$"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "Vinias Andenken",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x Sphäre der Reue",
+   "frag": "^vin"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "Vogeljagd",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1.500 Lebhafte kristallisierte Lebenskraft",
+   "frag": "ljagd$"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "Vom Blitz getroffen",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Elektrisierender Schmuck, Gegenstandsstufe: 76",
+   "frag": "^vom b"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "Von Knochen zu Asche",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ngamahus Flamme, Doppelt verderbt",
+   "frag": "^von kn"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "Weiterführende Erfindung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Helm, Gegenstand mit zweifachem Einfluss, Gegenstandsstufe: 100",
+   "frag": "^weiterf"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "Wenn Ströme lodern",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sturmfeuer, Qualität: +20%, Verderbt",
+   "frag": "odern$"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "Wer hat gefragt",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Beherrschende Waffe, Gegenstandsstufe: 83, Brüchig",
+   "frag": "^wer h"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "Wiedergeburt und Erneuerung",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Simplex-Amulett, Gegenstandsstufe: 86",
+   "frag": "^wiederg"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "Wissen ist Macht",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Trypanon",
+   "frag": "^wissen "
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "Zur Vergänglichkeit verdammt",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Körperrüstung, Gegenstandsstufe: 100",
+   "frag": "^zur "
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "Zurückgelassener Reichtum",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x Erhabene Sphäre",
+   "frag": " reichtum$"
+  }
+ ]
+}

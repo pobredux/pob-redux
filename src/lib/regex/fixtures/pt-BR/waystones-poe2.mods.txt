@@ -1,0 +1,47 @@
+Jogadores são periodicamente amaldiçoados com Grilhões Temporais
+Monstros causam 5% do dano como dano de caos adicional
+Monstros sofrem dano adicional de golpes críticos reduzido em 15
+Monstros têm 6% de chance de infligir sangramento ao atingir
+Monstros têm o acúmulo de atordoamento aumentado em 50%
+Monstros ganham 25% de vida máxima como escudo de energia máximo adicional
+=====
+Monstros têm uma chance de golpe crítico aumentada em 84%
++15% ao bônus de dano crítico de monstros
+Monstros causam 7% do dano como dano de caos adicional
+ㅤ+22% de resistências elementais para monstros
+Monstros quebram a armadura equivalente a 18% do dano físico causado
+=====
+ㅤ+12% de vida de monstro
+Monstros sofrem dano adicional de golpes críticos reduzido em 18
+ㅤ-25% de efeito de maldições em monstros
+Jogadores têm -15% de velocidade de recarga
+=====
+Monstros têm uma chance de golpe crítico aumentada em 95%
++14% ao bônus de dano crítico de monstros
+Monstros causam 8% do dano como dano elétrico adicional
+Monstros sofrem dano adicional de golpes críticos reduzido em 18
+ㅤ+23% de resistências elementais para monstros
+Jogadores têm -19% de velocidade de recarga
+=====
+Área tem trechos de chão congelado
+Monstros têm a aplicação de afecção elemental aumentada em 62%
+Jogadores ganham 23% menos cargas de frasco
+=====
+Monstros causam 5% do dano como dano elétrico adicional
+ㅤ+22% de resistências elementais para monstros
+Monstros têm 8% de chance de infligir sangramento ao atingir
+ㅤ-23% de efeito de maldições em monstros
+Monstros têm o acúmulo de atordoamento aumentado em 56%
+=====
+ㅤ+12% de vida de monstro
+Dano de monstro aumentado em 7%
+Monstros sofrem dano adicional de golpes críticos reduzido em 19
+ㅤ+20% de resistências elementais para monstros
+Jogadores têm -25% de recuperação de vida e de escudo de energia
+=====
+Monstros têm uma chance de golpe crítico aumentada em 91%
++12% ao bônus de dano crítico de monstros
+Monstros sofrem dano adicional de golpes críticos reduzido em 15
+Monstros são evasivos
+ㅤ-23% de efeito de maldições em monstros
+Monstros têm o acúmulo de atordoamento aumentado em 52%

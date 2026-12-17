@@ -1,0 +1,7642 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": ": 젬",
+ "level": [
+  "레벨: ",
+  "( |$)"
+ ],
+ "max": "레벨:.*최대\\)",
+ "quality": [
+  "퀄리티: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "Blitz",
+   "name": "DNT Blitz",
+   "frag": "itz",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HandcastRapidFireSupport",
+   "name": "DNT Handcast Rapid Fire",
+   "frag": "api",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ProjectilePortal",
+   "name": "DNT Projectile Portal",
+   "frag": "tal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "WIP 보조",
+   "frag": "ip ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "가속",
+   "frag": "^가속$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "가연성 사격",
+   "frag": "^가연성",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "가탈 보조",
+   "frag": "가탈 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "가학증 보조",
+   "frag": "가학증",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "각성한 갈래 보조",
+   "frag": "성한 갈",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "각성한 강화 보조",
+   "frag": "성한 강",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "각성한 계몽 보조",
+   "frag": " 계몽",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "각성한 고통 격화 보조",
+   "frag": "성한 고",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "각성한 공격 시 원소 피해 보조",
+   "frag": "성한 공격",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "각성한 공허 조작 보조",
+   "frag": "한 공허",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "각성한 관대함 보조",
+   "frag": " 관대함",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "각성한 근접 물리 피해 보조",
+   "frag": "성한 근",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "각성한 냉기 관통 보조",
+   "frag": " 냉기 관",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "각성한 냉기 피해 추가 보조",
+   "frag": "한 냉기 피",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "각성한 번개 관통 보조",
+   "frag": "한 번개 관",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "각성한 번개 피해 추가 보조",
+   "frag": "성한 번개 피",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "각성한 벌어지는 상처 보조",
+   "frag": " 벌어",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "각성한 사술 손길 보조",
+   "frag": "성한 사",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "각성한 상위 다중 투사체 보조",
+   "frag": "성한 상",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "각성한 선대의 부름 보조",
+   "frag": "성한 선",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "각성한 소환수 피해 보조",
+   "frag": "각성한 소",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "각성한 신성 모독 보조",
+   "frag": "각성한 신",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "각성한 연속 주문 보조",
+   "frag": "한 연속 ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "각성한 연속타격 보조",
+   "frag": "한 연속타",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "각성한 연쇄 보조",
+   "frag": "한 연쇄",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "각성한 원소 집중 보조",
+   "frag": "성한 원",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "각성한 제어된 파괴 보조",
+   "frag": " 제어",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "각성한 주문 메아리 보조",
+   "frag": "성한 주",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "각성한 집중 유지 중 시전 보조",
+   "frag": "성한 집",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "각성한 촉발 보조",
+   "frag": "성한 촉",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "각성한 치명적인 상태 이상 보조",
+   "frag": "한 치명적",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "각성한 치명타 시 시전 보조",
+   "frag": "성한 치명타",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "각성한 카오스 피해 추가 보조",
+   "frag": "성한 카",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "각성한 포악한 투사체 보조",
+   "frag": " 포악한",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "각성한 포악함 보조",
+   "frag": " 포악함",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "각성한 향상 보조",
+   "frag": "한 향",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "각성한 화살 산개 보조",
+   "frag": " 화살 산",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "각성한 화상 피해 보조",
+   "frag": "성한 화상",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "각성한 화염 관통 보조",
+   "frag": " 화염 관",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "각성한 화염 피해 추가 보조",
+   "frag": "성한 화염 피",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "각성한 효과 범위 증가 보조",
+   "frag": "한 효",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "갈래 보조",
+   "frag": "^갈래 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameWallAltX",
+   "name": "갈래 투사체의 화염 벽",
+   "frag": "체의 화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "감금의 시체 불덩이",
+   "frag": "감금의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "감퇴 보조",
+   "frag": "감퇴 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "강철 관통",
+   "frag": "^강철 관통$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "강철 분리",
+   "frag": "철 분리",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "강철 분할",
+   "frag": "^강철 분할$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "강철 손아귀 보조",
+   "frag": "철 손아귀 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "강철 파편",
+   "frag": "^강철 파편$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "강철의 의지 보조",
+   "frag": " 의지 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "강철의 파편 쇠뇌",
+   "frag": "철의 파",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "강철피부",
+   "frag": "철피부$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "강타의 좀비 소환",
+   "frag": "^강타의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "강화 보조",
+   "frag": "^강화 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "거룩함 보조",
+   "frag": "거룩함",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "거울 화살",
+   "frag": "^거울 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "검의 폭풍",
+   "frag": "^검의 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "겨울 보주",
+   "frag": "울 보주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "겨울의 낙인",
+   "frag": "울의 낙인$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "겨울의 눈",
+   "frag": "^겨울의 눈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "격노 보조",
+   "frag": "노 보조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "격노 소용돌이",
+   "frag": "^격노 소용돌이$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "격노의 유령 소환",
+   "frag": "^격노의 유령 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "격노의 회전베기",
+   "frag": "노의 회",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "격동하는 원소의 회오리",
+   "frag": "격동하",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "격려의 면죄",
+   "frag": "의 면",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "격려의 지배의 맹타",
+   "frag": "려의 지",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "격렬함의 충격장",
+   "frag": "렬함의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "격분",
+   "frag": "^격분$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "격분 주입 보조",
+   "frag": "입 보조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "격화 보조",
+   "frag": "^격화 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "격화의 덩굴 번개",
+   "frag": "격화의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "결빙의 얼음 폭발",
+   "frag": "결빙의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "결의",
+   "frag": "^결의$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "경계 타격",
+   "frag": "계 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "경멸하는 전령 보조",
+   "frag": "경멸하",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "계몽 보조",
+   "frag": "^계몽 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "계시의 정화의 불길",
+   "frag": "계시의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "계책 보조",
+   "frag": "계책 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "고드름 지뢰",
+   "frag": "^고드름 지뢰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "고르의 맹약",
+   "frag": "르의 맹",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "고사시키는 걸음",
+   "frag": "는 걸음$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "고사의 맹독성 비",
+   "frag": "고사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "고충격 지뢰 보조",
+   "frag": "고충격",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "고통 격화 보조",
+   "frag": "^고통 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "고통의 전령",
+   "frag": "통의 전령$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "고통의 착취 덫",
+   "frag": "의 착",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "곰 덫",
+   "frag": "^곰 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "공격 속도 증가 보조",
+   "frag": "격 속도 증가 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "공격 시 원소 피해 보조",
+   "frag": "^공격 시 원",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "공성 쇠뇌",
+   "frag": "^공성 쇠뇌$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "공전의 구형 번개",
+   "frag": "공전의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "공포의 깃발",
+   "frag": "포의 깃발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "공허 구체",
+   "frag": "^공허 구체$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "공허 조작 보조",
+   "frag": "^공허 조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "공허 충격파 보조",
+   "frag": "^공허 충격",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "공허폭풍 보조",
+   "frag": "풍 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "과부하된 격렬함 보조",
+   "frag": "렬함 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "과부하의 번개 첨탑 덫",
+   "frag": "부하의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "과열 보조",
+   "frag": "과열 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "과충전 보조",
+   "frag": "과충전 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "과충전된 힘줄",
+   "frag": " 힘줄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "관대함 보조",
+   "frag": "^관대함",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "관통 보조",
+   "frag": "^관통 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "관통상",
+   "frag": "^관통상$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "관통의 얼음 화살",
+   "frag": "^관통의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "광야의 소각",
+   "frag": "광야의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "광폭",
+   "frag": "^광폭$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "광폭화의 격노 소용돌이",
+   "frag": "폭화의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "광휘의 신성한 폭발",
+   "frag": "^광휘의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "교감 보조",
+   "frag": "교감 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "교화 보조",
+   "frag": "교화 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "구름폭발의 회오리 사격",
+   "frag": "구름폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "구불거림의 화산 균열",
+   "frag": "거림의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "구체화의 환영 무기 투척",
+   "frag": "구체화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "구타의 묵직한 타격",
+   "frag": "구타의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "구형 번개",
+   "frag": "^구형 번개$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "군단의 돌 골렘 소환",
+   "frag": "단의 돌",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "군단의 번개 골렘 소환",
+   "frag": "단의 번",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "군단의 부패 골렘 소환",
+   "frag": "단의 부",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "군단의 얼음 골렘 소환",
+   "frag": "단의 얼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "군단의 카오스 골렘 소환",
+   "frag": "단의 카",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "군단의 화염 골렘 소환",
+   "frag": "군단의 화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "군집의 역학 폭발",
+   "frag": "군집의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "굴절의 약탈",
+   "frag": "굴절의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "궁수의 해골 소환",
+   "frag": "^궁수의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "궁핍 보조",
+   "frag": "궁핍 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "권능 박탈 보조",
+   "frag": " 박탈",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "권능 착취",
+   "frag": "^권능 착취$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "권능의 점멸 타격",
+   "frag": "능의 점",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "권능의 한파",
+   "frag": "능의 한",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "권위의 충격파 토템",
+   "frag": "권위의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "궤적 지뢰 보조",
+   "frag": "궤적 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "귀감 보조",
+   "frag": "귀감 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "귀환의 화염 질주",
+   "frag": "귀환의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "규모의 폭발 덫",
+   "frag": "규모의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "규칙 뒤집기 보조",
+   "frag": "^규칙 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "규탄의 파멸",
+   "frag": "규탄의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "균열 보조",
+   "frag": "^균열 보조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "균열의 빙하 폭포",
+   "frag": "열의 빙",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "그의 불타는 뜻",
+   "frag": "그의 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "극단의 사나운 타격",
+   "frag": "극단의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "극악무도의 격노의 유령 소환",
+   "frag": "극악무",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "근접 물리 피해 보조",
+   "frag": "^근접 물리 피해 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplashRoyale",
+   "name": "근접 범위 피해 보조",
+   "frag": "위 피해 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "근접 사격 보조",
+   "frag": "^근접 사격 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "근접 전투 보조",
+   "frag": "투 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "근접 처치 시 시전 보조",
+   "frag": "치 시 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "금단의 의식",
+   "frag": "^금단의 의식$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "기세 보조",
+   "frag": "기세 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "기세의 이중 타격",
+   "frag": "기세의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "기절 보조",
+   "frag": "절 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "기절 시 시전 보조",
+   "frag": "절 시 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "기절 시 인내 충전 보조",
+   "frag": "내 충전 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "기폭의 불타는 굴레",
+   "frag": "폭의 불",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "기폭의 역학 일제 사격",
+   "frag": "폭의 역",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "기행의 덩굴 번개",
+   "frag": "기행의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "긴급 명령 보조",
+   "frag": "급 명",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "깊어지는 집중 유지 보조",
+   "frag": "깊어지",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "꼬챙이의 곰 덫",
+   "frag": "꼬챙이",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "꿰뚫기 보조",
+   "frag": "뚫기 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "꿰뚫기의 이중 타격",
+   "frag": "기의 이",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "꿰뚫기의 칼날비",
+   "frag": "기의 칼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "끓어오름의 시체 불덩이",
+   "frag": "끓어오",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "끔찍한 독소 보조",
+   "frag": " 독소",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "나선의 신성한 망치",
+   "frag": "선의 신",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "나선의 영혼 분리",
+   "frag": "선의 영",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "낙인 소환",
+   "frag": "인 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "낙하하는 수정",
+   "frag": " 수정$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "낚시의 사슬 갈고리",
+   "frag": "낚시의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "난사의 칼날 폭격",
+   "frag": "난사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "난폭한 갈망",
+   "frag": "난폭한",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "낫의 칼날 소용돌이",
+   "frag": "^낫의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "낫질",
+   "frag": "^낫질$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "낫질의 영혼 분리",
+   "frag": "^낫질의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "내장 적출",
+   "frag": " 적출$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "냉기 관통 보조",
+   "frag": "^냉기 관",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "냉기 피해 추가 보조",
+   "frag": "^냉기 피해 추",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "냉기 화염 전환 보조",
+   "frag": "염 전",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "노련한 보복 보조",
+   "frag": "련한 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "노여움의 신성한 화염 토템",
+   "frag": "^노여움",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "뇌동의 연쇄 번개",
+   "frag": "뇌동의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "뇌우",
+   "frag": "^뇌우$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "다정한 포옹",
+   "frag": "다정한",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "다중 덫 보조",
+   "frag": "중 덫",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "다중 토템 보조",
+   "frag": "중 토",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "다중 투사체 보조",
+   "frag": "^다중 투",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "단검 폭파의 칼날 폭격",
+   "frag": "검 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "단련",
+   "frag": "^단련$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "대검의 칼날 덫",
+   "frag": "대검의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "대눈사태",
+   "frag": "눈사태",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "대마법사 보조",
+   "frag": "대마법사 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "대마법사의 권능 착취",
+   "frag": "사의 권",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "대재앙의 지층 강타",
+   "frag": "대재앙",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "대지 강타",
+   "frag": "^대지 강타$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "대지 분쇄의 산산조각",
+   "frag": "쇄의 산",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "대지 분쇄자 보조",
+   "frag": "쇄자 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "덧없음의 겨울의 눈",
+   "frag": "음의 겨",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "덧없음의 망령 소환",
+   "frag": "음의 망",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "덩굴 번개",
+   "frag": "^덩굴 번개$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "덫 및 지뢰 피해 보조",
+   "frag": "뢰 피해 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "덫 보조",
+   "frag": "^덫 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "도관의 폭풍우",
+   "frag": "^도관의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "도깨비불",
+   "frag": "^도깨비",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "도륙의 천상의 단도",
+   "frag": "도륙의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "도망칠 확률 보조",
+   "frag": "도망칠",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "도살의 낫질",
+   "frag": "의 낫",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "도살의 피부 찢기",
+   "frag": "도살의 피",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "도약 강타",
+   "frag": "^도약 강타$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "독성 운반자",
+   "frag": "운반자$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "독성 혼합물",
+   "frag": "^독성 혼합물$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "독액 선회",
+   "frag": "^독액 선회$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "독의 부식성 화살",
+   "frag": "^독의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "돌 골렘 소환",
+   "frag": "^돌 골렘 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "돌아오는 투사체 보조",
+   "frag": "는 투사체 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "돌풍의 폭풍 보주",
+   "frag": "돌풍의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "동결 파동",
+   "frag": "결 파동$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "동상",
+   "frag": "^동상$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "들불의 맹렬한 포격",
+   "frag": "들불의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "들이꽂는 관통상",
+   "frag": "꽂는 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "땅 분쇄의 도약 강타",
+   "frag": "땅 분",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "리키아의 맹약",
+   "frag": "리키아",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "마나 결속",
+   "frag": " 결속$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "마나 주입 지팡이",
+   "frag": "입 지",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "마나 흡수 보조",
+   "frag": "나 흡수 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "마나벼림 화살 보조",
+   "frag": "살 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "마무리 타격 보조",
+   "frag": " 타격 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "마법봉 순간이동",
+   "frag": "봉 순",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "마법사의 해골 소환",
+   "frag": "사의 해",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "마엘스트롬의 카오스 골렘 소환",
+   "frag": "롬의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "막기 확률 감소 보조",
+   "frag": "률 감",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "망령 소환",
+   "frag": "^망령 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "망치 낙하의 신성한 휩쓸기",
+   "frag": "낙하의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "매복",
+   "frag": "^매복$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "맹공의 격분",
+   "frag": " 격분$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "맹독 타격",
+   "frag": "^맹독 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "맹독성 비",
+   "frag": "^맹독성 비$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "맹렬한 포격",
+   "frag": "^맹렬한 포격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "먼지로 돌아가라",
+   "frag": "먼지로",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "면죄",
+   "frag": "^면죄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "명령: 내게 와라!",
+   "frag": " 내게",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "명상",
+   "frag": "^명상$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "명중 시 생명력 획득 보조",
+   "frag": "득 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "명중 시 징표 보조",
+   "frag": "시 징",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "모독",
+   "frag": "^모독$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "모여드는 번개의 정전기 타격",
+   "frag": "개의 정",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "몬스터 포획",
+   "frag": "터 포",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "몰려오는 마그마",
+   "frag": "^몰려오는 마그마$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "무기 기동",
+   "frag": "^무기 기동$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "무기력 보조",
+   "frag": "기력 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "무능 보조",
+   "frag": "능 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "무리 덫 보조",
+   "frag": "리 덫",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "무상의 얼음 덫",
+   "frag": "무상의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "무자비 보조",
+   "frag": "자비 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "무효화 보조",
+   "frag": "효화 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "묵직한 타격",
+   "frag": "^묵직한 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "물리 번개 전환 보조",
+   "frag": "개 전",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "물의 구체",
+   "frag": "의 구체$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "미끼 토템",
+   "frag": "끼 토템$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "민첩함의 화염파",
+   "frag": "첩함의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "밀렵꾼의 징표",
+   "frag": "꾼의 징표$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "밀어내기 보조",
+   "frag": "어내기 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "바람 격발 보조",
+   "frag": "^바람 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "바알 가속",
+   "frag": "알 가",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "바알 권능 착취",
+   "frag": "알 권",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "바알 균열",
+   "frag": "알 균",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "바알 낫질",
+   "frag": "알 낫",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "바알 단련",
+   "frag": "알 단",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "바알 대지 강타",
+   "frag": "알 대",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "바알 독액 선회",
+   "frag": "알 독",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "바알 면죄",
+   "frag": "알 면",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "바알 명상",
+   "frag": " 명상",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "바알 무기 기동",
+   "frag": "^바알 무",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "바알 묵직한 타격",
+   "frag": "알 묵",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "바알 번개 덫",
+   "frag": "알 번개 덫",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "바알 번개 차원 이동",
+   "frag": "알 번개 차",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "바알 번개 타격",
+   "frag": "알 번개 타",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "바알 번개 화살",
+   "frag": "알 번개 화",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "바알 번개의 부정함",
+   "frag": "개의 부",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "바알 부식성 화살",
+   "frag": "알 부식",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "바알 분할 화살",
+   "frag": "알 분",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "바알 불멸의 외침",
+   "frag": "알 불멸",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "바알 불의 부정함",
+   "frag": "불의 부",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "바알 불타는 화살",
+   "frag": "알 불타",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "바알 빙하 망치",
+   "frag": "알 빙",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "바알 살점 공물",
+   "frag": "알 살",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "바알 선대의 대전사",
+   "frag": "알 선",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "바알 시체 폭발",
+   "frag": "알 시",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "바알 약탈",
+   "frag": "^바알 약",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "바알 얼음 폭발",
+   "frag": "알 얼음 폭",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "바알 얼음 화살",
+   "frag": "알 얼음 화",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "바알 얼음의 부정함",
+   "frag": "음의 부",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "바알 연쇄 번개",
+   "frag": "알 연",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "바알 영혼 수확",
+   "frag": " 수확$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "바알 용암 방패",
+   "frag": " 용암 방",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "바알 용암 타격",
+   "frag": "^바알 용암 타",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "바알 유혹 보조",
+   "frag": "유혹 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "바알 은총",
+   "frag": "알 은",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "바알 이중 타격",
+   "frag": "알 이",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "바알 전기불꽃",
+   "frag": "알 전",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "바알 점멸 타격",
+   "frag": "알 점",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "바알 정의의 화염",
+   "frag": "알 정",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "바알 지배",
+   "frag": " 지배$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "바알 지진",
+   "frag": "알 지진",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "바알 질풍의 칼날",
+   "frag": "알 질",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "바알 징벌",
+   "frag": "알 징",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "바알 칼날 소용돌이",
+   "frag": "알 칼",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "바알 폭풍 부름",
+   "frag": "알 폭",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "바알 한기의 방어구",
+   "frag": " 한기의",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "바알 한파",
+   "frag": "알 한파",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "바알 해골 소환",
+   "frag": "알 해",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "바알 화산 균열",
+   "frag": "알 화산 균열$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "바알 화살비",
+   "frag": "알 화살",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "바알 화염 덫",
+   "frag": "알 화염 덫",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "바알 화염 폭풍",
+   "frag": "알 화염 폭",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "바알 화염구",
+   "frag": "알 화염구",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "바알 화염파",
+   "frag": "알 화염파",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "바알 환영 무기 투척",
+   "frag": "알 환",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "바알 황폐",
+   "frag": "알 황",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "바알 회복 토템",
+   "frag": "알 회복",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "바알 회오리바람",
+   "frag": "알 회오",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "바알 회전베기",
+   "frag": "알 회전",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "바알 휩쓸기",
+   "frag": "알 휩",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "바알 희생 보조",
+   "frag": "알 희",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "반동의 독성 혼합물",
+   "frag": "반동의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "반려 의식 보조",
+   "frag": "려 의",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "반발의 폭풍 점사",
+   "frag": "반발의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "발굴",
+   "frag": "^발굴$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "발굴의 시체 소각",
+   "frag": "^발굴의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "발명 보조",
+   "frag": "발명 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "발화의 화염 쇄도",
+   "frag": "발화의 화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "밤의 칼날 보조",
+   "frag": " 칼날 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "방비의 돌 골렘 소환",
+   "frag": "방비의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "방사능의 화염구",
+   "frag": "방사능",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "방어 상승 보조",
+   "frag": "승 보조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "방출",
+   "frag": "^방출$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "방패 돌진",
+   "frag": " 돌진$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "방패 타쇄",
+   "frag": "^방패 타쇄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "방해 공작의 고드름 지뢰",
+   "frag": "작의 고",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "방해 공작의 화산탄 지뢰",
+   "frag": "작의 화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "방혈",
+   "frag": "^방혈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "배후 공격",
+   "frag": "후 공격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "번개 골렘 소환",
+   "frag": "^번개 골렘 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "번개 관통 보조",
+   "frag": "^번개 관",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "번개 덫",
+   "frag": "^번개 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "번개 도관",
+   "frag": "^번개 도관$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "번개 집중 유지",
+   "frag": "개 집",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "번개 차원 이동",
+   "frag": "^번개 차원 이동$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "번개 첨탑 덫",
+   "frag": "^번개 첨탑 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "번개 타격",
+   "frag": "^번개 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "번개 피해 추가 보조",
+   "frag": "^번개 피해 추",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "번개 화살",
+   "frag": "^번개 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "번개의 순수함",
+   "frag": "개의 순수함$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "번제 보조",
+   "frag": "번제 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "벌레집 태생 보조",
+   "frag": "태생 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "벌어지는 상처 보조",
+   "frag": "^벌어지",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "베이다트의 맹약",
+   "frag": "트의 맹",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "보존의 고요",
+   "frag": "보존의",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "보호의 연결",
+   "frag": "호의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "복수의 함성",
+   "frag": "수의 함",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "복합 외상의 뼈 박살",
+   "frag": "합 외",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "부빙의 엄습하는 서리",
+   "frag": "부빙의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "부식성 화살",
+   "frag": "^부식성 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "부정한 손아귀 보조",
+   "frag": "^부정한",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "부족장의 방패 타쇄",
+   "frag": "족장의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "부패 골렘 소환",
+   "frag": "^부패 골렘 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "부패 보조",
+   "frag": "패 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "북극성의 용암 타격",
+   "frag": "극성의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "분광 격발 보조",
+   "frag": "^분광 격",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "분광 분신의 거울 화살",
+   "frag": "광 분신의 거",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "분광 분신의 점멸 화살",
+   "frag": "광 분신의 점",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "분노",
+   "frag": "^분노$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "분리의 공허 구체",
+   "frag": "^분리의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "분사의 강철 관통",
+   "frag": "분사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "분쇄 보조",
+   "frag": "^분쇄 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "분할 투사체 보조",
+   "frag": "할 투",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "분할 화살",
+   "frag": "^분할 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "분할의 분할 화살",
+   "frag": "의 분할",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "분할의 얼음 창",
+   "frag": "할의 얼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "분해의 신성한 진노",
+   "frag": "해의 신",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "분해의 치직대는 창",
+   "frag": "분해의 치",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "불경한 삼위일체 보조",
+   "frag": " 삼위",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "불멸의 외침",
+   "frag": "^불멸의 외침$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "불안정의 서리 폭탄",
+   "frag": "안정의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "불의 순수함",
+   "frag": "불의 순수함$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "불타는 굴레",
+   "frag": "^불타는 굴레$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "불타는 화살",
+   "frag": "^불타는 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "불확실성의 칼날 폭풍",
+   "frag": "불확실",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "비전 쇄도 보조",
+   "frag": "쇄도 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "비전 헌신의 정의의 화염",
+   "frag": "전 헌",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "비전의 망토",
+   "frag": " 망토$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "비전의 연결",
+   "frag": "전의 연",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "비참의 방출",
+   "frag": "비참의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "빈곤 보조",
+   "frag": "곤 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "빙하 망치",
+   "frag": "^빙하 망치$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "빙하 방패 후려치기",
+   "frag": "려치기",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "빙하 폭포",
+   "frag": "^빙하 폭포$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "빛나는 실루엣",
+   "frag": " 실루",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "빛에 휩싸임",
+   "frag": " 휩싸",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "빛의 방패",
+   "frag": "빛의 방",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "빠른 걸음",
+   "frag": "른 걸",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "뼈 공물",
+   "frag": "뼈 공물$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "뼈 박살",
+   "frag": "^뼈 박살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "뼈 첨탑 보조",
+   "frag": "탑 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "사격 공세 보조",
+   "frag": "^사격 공세 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "사격 공세의 칼날비",
+   "frag": "세의 칼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "사나운 타격",
+   "frag": "^사나운 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "사망 시 시전 보조",
+   "frag": "망 시 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "사무치는 한기 보조",
+   "frag": "무치는",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "사술 손길 보조",
+   "frag": "^사술 손",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "사술 폭발",
+   "frag": "술 폭발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "사술두꺼비 보조",
+   "frag": "^사술두",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "사술의 꽃 보조",
+   "frag": "꽃 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "사술통과 보조",
+   "frag": "사술통",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "사슬 갈고리",
+   "frag": "^사슬 갈고리$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "사악함의 정수 흡수",
+   "frag": "사악함",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "산산조각",
+   "frag": "^산산조각$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "산산조각의 빙하 망치",
+   "frag": "각의 빙",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "산산조각의 얼음 골렘 소환",
+   "frag": "각의 얼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "산산조각의 환영 방패 투척",
+   "frag": "각의 환",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "살아 있는 번개 보조",
+   "frag": "번개 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "살육의 뼈 박살",
+   "frag": "살육의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "살점 공물",
+   "frag": "^살점 공물$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "살점 붙잡기",
+   "frag": "붙잡기$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "삼위일체 보조",
+   "frag": "^삼위일",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "상반의 사술폭발",
+   "frag": "반의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "상서로운 번개의 신성한 진노",
+   "frag": "상서로",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "상위 갈래 보조",
+   "frag": "위 갈",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "상위 다중 투사체 보조",
+   "frag": "^상위 다",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "상위 사격 공세 보조",
+   "frag": "상위 사",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "상위 선대의 부름 보조",
+   "frag": "위 선",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "상위 역학 불안정성 보조",
+   "frag": "^상위 역",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "상위 연속 주문 보조",
+   "frag": "위 연속 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "상위 연속타격 보조",
+   "frag": "위 연속타",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "상위 연쇄 보조",
+   "frag": "위 연쇄",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "상위 주문 메아리 보조",
+   "frag": "상위 주",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "상위 촉발 보조",
+   "frag": "위 촉",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "상위 포식 보조",
+   "frag": "위 포",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "새로운 활력 보조",
+   "frag": "운 활",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "생명력 전환 보조",
+   "frag": "력 전환 보조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "생명력 흡수 보조",
+   "frag": "력 흡수 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "서리 구체",
+   "frag": "리 구체$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "서리 구체의 얼음 폭발",
+   "frag": "구체의 얼",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "서리 마법사 보조",
+   "frag": "리 마",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "서리 방벽",
+   "frag": "^서리 방벽$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "서리 방패",
+   "frag": "리 방패$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "서리 칼날",
+   "frag": "^서리 칼날$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "서리 폭탄",
+   "frag": "^서리 폭탄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "서리점멸",
+   "frag": "^서리점멸$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "선대의 검귀",
+   "frag": " 검귀$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "선대의 대전사",
+   "frag": "^선대의 대전사$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "선대의 부름 보조",
+   "frag": "^선대의 부",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "선대의 수호자",
+   "frag": "수호자$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "선대의 함성",
+   "frag": "대의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "선망",
+   "frag": "^선망$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "설원에서의 춤",
+   "frag": "설원에",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "섬뜩한 신성 모독 보조",
+   "frag": "뜩한 신",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "세차게 흐르는 전류 보조",
+   "frag": " 전류",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "소각",
+   "frag": "^소각$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "소동의 회오리바람",
+   "frag": "소동의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "소실의 속죄의 낙인",
+   "frag": "소실의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "소용돌이",
+   "frag": "^소용돌이$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "소용돌이 지뢰",
+   "frag": "돌이 지뢰",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "소집",
+   "frag": "^소집$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "소환수 생명력 보조",
+   "frag": "명력 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "소환수 속도 보조",
+   "frag": "수 속도",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "소환수 피해 보조",
+   "frag": "^소환수 피해 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "소환의 종말의 낙인",
+   "frag": "환의 종",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "속죄 보조",
+   "frag": "속죄 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "속죄의 낙인",
+   "frag": "^속죄의 낙인$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "쇄도의 연쇄 번개",
+   "frag": "도의 연",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "쇄도의 충격 화살",
+   "frag": "도의 충",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWallAltY",
+   "name": "쇄도의 화염 벽",
+   "frag": "도의 화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "쇠뇌 집중 사격 보조",
+   "frag": "뇌 집",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "쇠뇌 토템 보조",
+   "frag": "뇌 토템 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "쇠약화",
+   "frag": "쇠약화$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "수정 낙하 보조",
+   "frag": "^수정 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "수축의 화염파",
+   "frag": "수축의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "수혈 보조",
+   "frag": "수혈 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "수호 보조",
+   "frag": "호 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "수호 파괴 시 시전 보조",
+   "frag": "괴 시 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "수호자 기동",
+   "frag": "^수호자 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "수호자의 축복 보조",
+   "frag": "^수호자의",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "수확자 소환",
+   "frag": "^수확자 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "순간이동의 폭풍 연대",
+   "frag": "이동의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "순수의 전령",
+   "frag": "수의 전령$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "시간의 균열",
+   "frag": "의 균열$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "시간의 사슬",
+   "frag": " 사슬$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "시전 속도 증가 보조",
+   "frag": "전 속도 증가 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "시체 불덩이",
+   "frag": "^시체 불덩이$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "시체 소각",
+   "frag": "^시체 소각$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "시체 폭발",
+   "frag": "^시체 폭발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewPunishment",
+   "name": "신규 응징",
+   "frag": "규 응",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "신규 충격 폭발",
+   "frag": "규 충",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewNewBladeVortex",
+   "name": "신규 칼날 소용돌이",
+   "frag": "규 칼",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "신기루 궁수 보조",
+   "frag": "궁수 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "신념의 신성한 유물 소환",
+   "frag": "념의 신",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "신념의 파도",
+   "frag": "^신념의 파도$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "신비학자 낙인",
+   "frag": "자 낙인$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "신선한 고기 보조",
+   "frag": " 고기",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "신성 모독 보조",
+   "frag": "^신성 모",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "신성성",
+   "frag": "신성성",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "신성한 도깨비불 보조",
+   "frag": "불 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "신성한 망치",
+   "frag": "^신성한 망치$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "신성한 심판의 징벌",
+   "frag": "의 징벌",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "신성한 유물 소환",
+   "frag": "^신성한 유물 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "신성한 응징",
+   "frag": "한 응",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "신성한 진노",
+   "frag": "^신성한 진노$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "신성한 축복 보조",
+   "frag": "성한 축",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "신성한 타격",
+   "frag": "^신성한 타",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "신성한 파수꾼 보조",
+   "frag": "꾼 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "신성한 폭발",
+   "frag": "^신성한 폭",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "신성한 화염 토템",
+   "frag": "^신성한 화염 토템$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "신성한 휩쓸기",
+   "frag": "^신성한 휩쓸기$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "신의 손길",
+   "frag": " 손길$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "신체 전환",
+   "frag": "^신체 전환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "신체의 껍질",
+   "frag": " 껍질$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "실명 보조",
+   "frag": "실명 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "실명의 오라",
+   "frag": "^실명의 오",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "실혈의 피부 찢기",
+   "frag": "실혈의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "십자 포화의 포대 쇠뇌",
+   "frag": " 포화",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "쌍수 타격",
+   "frag": "^쌍수 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "아이템 수량 증가 보조",
+   "frag": "량 증가 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "아이템 희귀도 보조",
+   "frag": "귀도 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "악의",
+   "frag": "^악의$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "안정성의 화염방사기 덫",
+   "frag": " 화염방",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "암살자의 징표",
+   "frag": "자의 징표$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "약자 솎아내기 보조",
+   "frag": " 솎아",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "약탈",
+   "frag": "^약탈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "양손잡이의 쌍수 타격",
+   "frag": "손잡이",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "어둠의 칼날",
+   "frag": "둠의 칼",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "어둠의 협상",
+   "frag": "^어둠의 협상$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "얼어붙은 군단",
+   "frag": "^얼어붙은 군단$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "얼음 골렘 소환",
+   "frag": "^얼음 골렘 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "얼음 덫",
+   "frag": "^얼음 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "얼음 쐐기 보조",
+   "frag": " 쐐기",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "얼음 창",
+   "frag": "^얼음 창$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "얼음 충격",
+   "frag": "^얼음 충격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "얼음 폭발",
+   "frag": "^얼음 폭발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "얼음 화살",
+   "frag": "^얼음 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "얼음불꽃",
+   "frag": "얼음불",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "얼음의 순수함",
+   "frag": "음의 순수함$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "얼음의 전령",
+   "frag": "음의 전령$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "엄습하는 서리",
+   "frag": "^엄습하는 서리$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "에너지 칼날",
+   "frag": "지 칼날$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "에너지 흡수 보조",
+   "frag": "지 흡",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "에너지의 충격 화살",
+   "frag": "지의 충",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "역류",
+   "frag": "^역류$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "역학 불안정성 보조",
+   "frag": "^역학 불",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "역학 비",
+   "frag": "^역학 비",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "역학 일제 사격",
+   "frag": "^역학 일",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "역학 투사체",
+   "frag": "^역학 투사체$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "역학 폭발",
+   "frag": "^역학 폭발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "연금술사의 징표",
+   "frag": "사의 징표$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "연막 지뢰",
+   "frag": "막 지뢰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "연발 사격",
+   "frag": "^연발 사격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "연발 사격 보조",
+   "frag": "발 사격 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "연소 보조",
+   "frag": "연소 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "연소 화재",
+   "frag": " 화재",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "연속 주문 보조",
+   "frag": "^연속 주",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "연속타격 보조",
+   "frag": "^연속타",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "연쇄 반응의 시체 폭발",
+   "frag": "반응의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "연쇄 번개",
+   "frag": "^연쇄 번개$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "연쇄 보조",
+   "frag": "^연쇄 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "연쇄 폭발 지뢰 보조",
+   "frag": "발 지뢰 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "열광",
+   "frag": "^열광$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "열상의 칼날 덫",
+   "frag": "열상의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "영감 보조",
+   "frag": "영감 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "영원한 축복 보조",
+   "frag": "원한 축",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "영체 나선",
+   "frag": "^영체 나선$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "영체 회전 무기",
+   "frag": "전 무",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "영혼 공물",
+   "frag": "혼 공물$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "영혼 분리",
+   "frag": "^영혼 분리$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "영혼 희생의 금단의 의식",
+   "frag": "혼 희",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "영혼의 연결",
+   "frag": "혼의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "예측 불허의 전기불꽃",
+   "frag": " 불허",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "오만 보조",
+   "frag": "오만 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "올가미 화살",
+   "frag": "미 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "외상 보조",
+   "frag": "외상 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "용암 방패",
+   "frag": "^용암 방패$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "용암 타격",
+   "frag": "^용암 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "우유부단의 폭풍의 낙인",
+   "frag": "부단의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "운율의 얼음 충격",
+   "frag": "운율의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "울타리의 폭풍우",
+   "frag": "울타리",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "원거리 병기의 무기 기동",
+   "frag": "리 병",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "원격 기폭 장치 소환",
+   "frag": "치 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "원령의 수확자 소환",
+   "frag": "원령의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "원소 관통 보조",
+   "frag": "소 관",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "원소 약화",
+   "frag": " 약화$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "원소 집중 보조",
+   "frag": "^원소 집",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "원소 투사체",
+   "frag": "소 투",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "원소 확산 보조",
+   "frag": "소 확",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "원소의 군단 보조",
+   "frag": "소의 군",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "원소의 순수함",
+   "frag": "소의 순수함$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "원소의 일격",
+   "frag": "^원소의 일격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "원소의 폭식",
+   "frag": " 폭식$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "원형 번개",
+   "frag": "^원형 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "위상 질주",
+   "frag": "상 질주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "위압 보조",
+   "frag": "압 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "위축",
+   "frag": "^위축$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "위축의 손길 보조",
+   "frag": "축의 손",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "위축의 황폐",
+   "frag": "축의 황",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "위험의 재앙의 화살",
+   "frag": "위험의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "위협의 함성",
+   "frag": "협의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "유성의 화염 골렘 소환",
+   "frag": "성의 화염 골",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "유성의 화염 폭풍",
+   "frag": "성의 화염 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "유혈 충동 보조",
+   "frag": " 충동",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "유혈의 천공",
+   "frag": "유혈의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "육체와 돌",
+   "frag": "와 돌$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "육탄 방어 보조",
+   "frag": "어 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "은총",
+   "frag": "^은총$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "응징",
+   "frag": "^응징$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "이중 타격",
+   "frag": "^이중 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "이중성의 천공",
+   "frag": "이중성",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "인내의 축성의 진격",
+   "frag": " 축성",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "인내의 함성",
+   "frag": "내의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "인화성",
+   "frag": "인화성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "일식 보조",
+   "frag": "일식 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "일제 포격의 연발 사격",
+   "frag": "제 포",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "일촉즉발 보조",
+   "frag": "즉발 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "일촉즉발의 종말의 낙인",
+   "frag": "즉발의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "임박의 서리 폭탄",
+   "frag": "임박의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "임박한 멸망 보조",
+   "frag": "^임박한",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "자극 보조",
+   "frag": "극 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "자기 반사의 무기 기동",
+   "frag": "반사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "자동 전력",
+   "frag": " 전력$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "자동화",
+   "frag": "자동화",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "자력 보조",
+   "frag": "자력 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "자부심",
+   "frag": "자부심$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "작열 광선",
+   "frag": "^작열 광선$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "잔혹 보조",
+   "frag": "^잔혹 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "장군의 함성",
+   "frag": "군의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "장작 보조",
+   "frag": "^장작 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "장작 부르기",
+   "frag": "부르기$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "재",
+   "frag": "^재$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "재빠른 낙인 보조",
+   "frag": "른 낙",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "재빠른 조립 보조",
+   "frag": " 조립",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "재사용 대기시간 회복 보조",
+   "frag": "회복 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "재앙의 화살",
+   "frag": "^재앙의 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "재의 전령",
+   "frag": "재의 전령$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "재집결의 얼어붙은 군단",
+   "frag": "재집결",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "저격",
+   "frag": "^저격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "저격수의 징표",
+   "frag": "수의 징표$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "저주받은 지대 보조",
+   "frag": "지대 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "저항의 깃발",
+   "frag": "항의 깃발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "적출의 수확자 소환",
+   "frag": "적출의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "전기 처형의 번개 화살",
+   "frag": "기 처",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "전기불꽃",
+   "frag": "^전기불꽃$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "전기불꽃의 번개 덫",
+   "frag": "꽃의 번",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "전도성",
+   "frag": "전도성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "전도성 격발",
+   "frag": "성 격발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "전도의 속죄의 낙인",
+   "frag": "전도의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "전류의 번개 첨탑 덫",
+   "frag": "류의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "전송의 방혈",
+   "frag": "송의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "전심전력 보조",
+   "frag": "심전력",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "전염",
+   "frag": "^전염$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "전염성 일격",
+   "frag": "성 일격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "전염의 황폐",
+   "frag": "전염의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "전이의 전염",
+   "frag": "전이의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "전쟁 깃발",
+   "frag": "쟁 깃발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "전쟁군주의 징표",
+   "frag": "주의 징표$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "전쟁의 주먹 보조",
+   "frag": "^전쟁의",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "전투마법사의 함성",
+   "frag": "사의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "전향 덫",
+   "frag": "향 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "전호의 번개 타격",
+   "frag": "전호의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "절개의 질풍의 칼날",
+   "frag": "의 질",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "절망",
+   "frag": "^절망$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "절멸 보조",
+   "frag": "멸 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "점멸 타격",
+   "frag": "^점멸 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "점멸 화살",
+   "frag": "^점멸 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "점화",
+   "frag": "^점화$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "점화 확산 보조",
+   "frag": "화 확산",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "정밀함",
+   "frag": "정밀함$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "정수 흡수",
+   "frag": "^정수 흡수$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "정의의 번개",
+   "frag": "의의 번",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "정의의 화염",
+   "frag": "^정의의 화염$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "정전기 올가미",
+   "frag": "기 올",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "정전기 타격",
+   "frag": "^정전기 타격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "정전기의 구형 번개",
+   "frag": "기의 구",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "정화의 불길",
+   "frag": "^정화의 불길$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "정확도 추가 보조",
+   "frag": "확도 추",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "제명 보조",
+   "frag": "제명 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "제물의 작열 광선",
+   "frag": "물의 작",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "제물의 지옥불 맹타",
+   "frag": "의 지옥",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "제어된 불길 보조",
+   "frag": "된 불",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "제어된 파괴 보조",
+   "frag": "^제어된 파",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "좀비 소환",
+   "frag": "^좀비 ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "종극의 겨울의 눈",
+   "frag": "종극의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "종말의 낙인",
+   "frag": "^종말의 낙인$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "주문 메아리 보조",
+   "frag": "^주문 메",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "주문 토템 보조",
+   "frag": "문 토템 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "주문칼날 보조",
+   "frag": "문칼날",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "주문투척",
+   "frag": "문투척$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "죽음의 오라",
+   "frag": "^죽음의 오",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "중독 확률 보조",
+   "frag": "독 확",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "증오",
+   "frag": "^증오$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "증폭의 지진",
+   "frag": "증폭의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "지동의 대지 강타",
+   "frag": "지동의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "지뢰 폭발",
+   "frag": "뢰 폭발",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "지뢰밭 보조",
+   "frag": "뢰밭 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "지면 분쇄",
+   "frag": "^지면 분쇄$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "지배의 맹타",
+   "frag": "^지배의 맹타$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "지속되는 칼날의 천상의 단도",
+   "frag": "날의 천",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "지속시간 감폭 보조",
+   "frag": "간 감",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedDurationRoyale",
+   "name": "지속시간 증가 보조",
+   "frag": "간 증가 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "지속시간 증폭 보조",
+   "frag": "간 증폭",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "지옥불 군단 보조",
+   "frag": "불 군",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "지옥불 맹타",
+   "frag": "^지옥불 맹타$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "지옥불 함성",
+   "frag": "불 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "지옥불 휩쓸기",
+   "frag": "불 휩",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "지진",
+   "frag": "^지진$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "지진 덫",
+   "frag": "^지진 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "지진 함성",
+   "frag": "진 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "지층 강타",
+   "frag": "^지층 강타$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "직관의 연결",
+   "frag": "관의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "진노",
+   "frag": "^진노$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "질주",
+   "frag": "^질주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "질풍의 칼날",
+   "frag": "^질풍의 칼날$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "집결의 함성",
+   "frag": "결의 함성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "집약된 집중 유지 보조",
+   "frag": "된 집",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "집중 사격의 포대 쇠뇌",
+   "frag": "격의 포",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "집중 유지 중 시전 보조",
+   "frag": "^집중 유지 중",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "집중된 해골 소환",
+   "frag": "^집중된",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "징벌",
+   "frag": "^징벌$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "징벌의 수호자 기동",
+   "frag": "벌의 수",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "징수 보조",
+   "frag": "징수 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "차가운 폭발의 서리점멸",
+   "frag": "운 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "차디찬 유대 보조",
+   "frag": "디찬 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "착취 덫",
+   "frag": "^착취 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "참수 보조",
+   "frag": "참수 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "참혹한 인파 보조",
+   "frag": " 인파",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "천공",
+   "frag": "^천공$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "천국의 번개 도관",
+   "frag": "천국의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "천둥의 전령",
+   "frag": "둥의 전령$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "천상의 단도",
+   "frag": "^천상의 단도$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "청소부의 부패 골렘 소환",
+   "frag": "부의 부",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "청소부의 시체 폭발",
+   "frag": "부의 시",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "체온저하 보조",
+   "frag": "온저하",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "촉발 보조",
+   "frag": "^촉발 보조$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "최대 생명력 시 피해 보조",
+   "frag": "력 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "추락의 좀비 소환",
+   "frag": "추락의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "축복받은 부름 보조",
+   "frag": "복받은",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "축성의 진격",
+   "frag": "^축성의 진격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "출중의 지면 분쇄",
+   "frag": "출중의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "출혈 확률 보조",
+   "frag": "혈 확",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "충격 폭발",
+   "frag": "^충격 폭발$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "충격 화살",
+   "frag": "^충격 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "충격의 역학 비",
+   "frag": "격의 역",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "충격장",
+   "frag": "^충격장$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "충격파 보조",
+   "frag": "^충격파 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "충격파 토템",
+   "frag": "^충격파 토템$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "충전 질주",
+   "frag": "^충전 질주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "충전된 덫 보조",
+   "frag": "전된 덫",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "충전된 지뢰 보조",
+   "frag": "전된 지",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "취약성",
+   "frag": "취약성$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "치명적인 상태 이상 보조",
+   "frag": "^치명적",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "치명타 고통 격화 보조",
+   "frag": "타 고",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "치명타 시 권능 충전 보조",
+   "frag": "능 충전 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "치명타 시 시전 보조",
+   "frag": "^치명타 시 시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "치명타 증가 보조",
+   "frag": "타 증",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "치명타 피해 증가 보조",
+   "frag": "타 피해 증",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "치사량 투여 보조",
+   "frag": " 투여",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "치직대는 창",
+   "frag": "^치직대는 창$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "침범의 서리 방벽",
+   "frag": "침범의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "침하의 전염",
+   "frag": "침하의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "카오스 골렘 소환",
+   "frag": "^카오스 골렘 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "카오스 피해 추가 보조",
+   "frag": "^카오스 피해 추",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "칼날 덫",
+   "frag": "^칼날 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "칼날 선회",
+   "frag": "날 선회$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "칼날 소용돌이",
+   "frag": "^칼날 소용돌이$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "칼날 폭격",
+   "frag": "^칼날 폭격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "칼날 폭풍",
+   "frag": "^칼날 폭풍$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "칼날비",
+   "frag": "^칼날비$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "코브라 채찍",
+   "frag": " 채찍$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "크타쉬의 맹약",
+   "frag": "^크타쉬",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "큰독사의 맹독 타격",
+   "frag": "독사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "타락시키는 비명 보조",
+   "frag": "^타락시",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "타락한 열병",
+   "frag": " 열병$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "타쇄하는 주먹",
+   "frag": "쇄하는",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "타원 강타",
+   "frag": "원 강",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "탄약의 강철 분할",
+   "frag": " 강철 분",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "탄약의 강철 파편",
+   "frag": "의 강철 파",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "태풍 파열 지뢰",
+   "frag": "열 지뢰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "테스트용 강타",
+   "frag": "용 강",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "테스트용 공격",
+   "frag": "트용 공",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "테스트용 주문",
+   "frag": "용 주",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "퇴각의 서리 칼날",
+   "frag": "퇴각의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "투사체 속도 감소 보조",
+   "frag": "도 감소 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "투사체 속도 증가 보조",
+   "frag": "체 속도 증가 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "투영의 소용돌이",
+   "frag": "영의 소",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "투영의 충전 질주",
+   "frag": "영의 충",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "트라투스의 공성 쇠뇌",
+   "frag": "스의 공성",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "트라투스의 묵직한 타격",
+   "frag": "스의 묵",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "트라투스의 사슬 갈고리",
+   "frag": "스의 사",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "트라투스의 산산조각",
+   "frag": "스의 산",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "트라투스의 신념의 파도",
+   "frag": "스의 신",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "트라투스의 어둠의 협상",
+   "frag": "의 어",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "트라투스의 영체 나선",
+   "frag": " 영체 나",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "트라투스의 칼날비",
+   "frag": "스의 칼",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "트라투스의 폭발 화살비",
+   "frag": "스의 폭발",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "트라투스의 폭풍 부름",
+   "frag": "스의 폭풍",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "트라투스의 환영 무기 투척",
+   "frag": "스의 환영 무",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "트라투스의 환영 방패 투척",
+   "frag": "스의 환영 방",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "파괴의 연결",
+   "frag": "괴의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "파괴의 폭발성 혼합물",
+   "frag": "괴의 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "파멸",
+   "frag": "^파멸$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "파생의 치직대는 창",
+   "frag": "파생의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "파쇄의 역학 투사체",
+   "frag": "파쇄의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "파열 보조",
+   "frag": "^파열 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "파장의 원소의 일격",
+   "frag": "^파장의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "파편 쇠뇌",
+   "frag": "^파편 쇠뇌$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "파편의 공성 쇠뇌",
+   "frag": "편의 공",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "파편의 폭발 덫",
+   "frag": "편의 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "팽창의 지진 덫",
+   "frag": "팽창의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "퍼부음의 화염 폭풍",
+   "frag": "부음의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "퍼짐의 고드름 지뢰",
+   "frag": "짐의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "평균 이하 보조",
+   "frag": "균 이",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "평화주의 보조",
+   "frag": "평화주",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "포격 분신의 거울 화살",
+   "frag": "격 분신의 거",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "포격 분신의 점멸 화살",
+   "frag": "격 분신의 점",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "포대 쇠뇌",
+   "frag": "^포대 쇠뇌$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "포대의 화살비",
+   "frag": "포대의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "포식 보조",
+   "frag": "^포식 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "DevouringTotem",
+   "name": "포식 토템",
+   "frag": "식 토템$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "포식자 보조",
+   "frag": "^포식자",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "포악한 투사체 보조",
+   "frag": "^포악한 투",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "포악함 보조",
+   "frag": "^포악함",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "포자 폭발의 맹독성 비",
+   "frag": "자 폭",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "포탈",
+   "frag": "^포탈$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "포화의 화살비",
+   "frag": "^포화의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "폭발 덫",
+   "frag": "^폭발 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "폭발 화살",
+   "frag": "발 화살$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "폭발 화살비",
+   "frag": "^폭발 화살비$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "폭발성 혼합물",
+   "frag": "^폭발성 혼합물$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "폭발의 전기불꽃",
+   "frag": "발의 전",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "폭발의 화염 덫",
+   "frag": "발의 화염",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "폭식 보조",
+   "frag": "폭식 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "폭풍 보주",
+   "frag": "^폭풍 보주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "폭풍 부름",
+   "frag": "^폭풍 부름$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "폭풍 연대",
+   "frag": "^폭풍 연대$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "폭풍 점사",
+   "frag": "^폭풍 점사$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "폭풍우",
+   "frag": "^폭풍우$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "폭풍의 낙인",
+   "frag": "^폭풍의 낙인$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "폭풍의 방패",
+   "frag": "풍의 방패$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "피 석화",
+   "frag": " 석화$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "피격 시 시전 보조",
+   "frag": "격 시 시전",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "피부 찢기",
+   "frag": "^피부 찢기$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "피와 모래",
+   "frag": " 모래$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "피의 갈증 보조",
+   "frag": " 갈증",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "피의 격노",
+   "frag": " 격노$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "피의 공물",
+   "frag": "피의 공",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "피투성이 깃발 보조",
+   "frag": "성이 깃",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "피폐의 장악",
+   "frag": " 장악",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "피해 주입",
+   "frag": " 주입$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "필사의 정수 흡수",
+   "frag": "필사의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "하위 마나 소모 감소 보조",
+   "frag": "모 감",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "한기의 방어구",
+   "frag": "^한기의 방어구$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "한파",
+   "frag": "^한파$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "해골 소환",
+   "frag": "^해골 소환$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "핵심 조준 보조",
+   "frag": "심 조",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "행진의 충격 폭발",
+   "frag": "행진의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "향상 보조",
+   "frag": "^향상 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "향상된 덫 보조",
+   "frag": "상된 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "허약의 지면 분쇄",
+   "frag": "^허약의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "혼란의 사술폭발",
+   "frag": "^혼란의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "화산 균열",
+   "frag": "^화산 균열$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "화산의 시체 소각",
+   "frag": "산의 ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "화산탄 지뢰",
+   "frag": "^화산탄 지뢰$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "화살 산개 보조",
+   "frag": "^화살 산",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "화살비",
+   "frag": "^화살비$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "화상 피해 보조",
+   "frag": "^화상 피해 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "화염 골렘 소환",
+   "frag": "^화염 골렘 소",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "화염 관통 보조",
+   "frag": "^화염 관통",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "화염 덫",
+   "frag": "^화염 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "화염 무기",
+   "frag": "염 무",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "화염 벽",
+   "frag": "^화염 벽$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "화염 쇄도",
+   "frag": "^화염 쇄도$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "화염 질주",
+   "frag": "^화염 질주$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "화염 폭풍",
+   "frag": "^화염 폭풍$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "화염 피해 추가 보조",
+   "frag": "^화염 피해 추",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "화염구",
+   "frag": "^화염구$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "화염나무 보조",
+   "frag": "^화염나",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "화염방사기 덫",
+   "frag": "^화염방사기 덫$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "화염의 심장",
+   "frag": " 심장$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "화염의 연결",
+   "frag": "염의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "화염파",
+   "frag": "^화염파$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "환기의 소각",
+   "frag": "환기의",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "환영 무기 투척",
+   "frag": "^환영 무기 투척$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "환영 방패 투척",
+   "frag": "^환영 방패 투척$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "환영 소환 보조",
+   "frag": "소환 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "활력",
+   "frag": "^활력$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "활력의 불타는 화살",
+   "frag": "력의 불",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "황폐",
+   "frag": "^황폐$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "회복 토템",
+   "frag": "^회복 토템$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "회색 바람의 포효",
+   "frag": " 포효",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "회오리",
+   "frag": "^회오리$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "회오리 사격",
+   "frag": "^회오리 사격$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "회오리바람",
+   "frag": "^회오리바람$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "회전베기",
+   "frag": "^회전베기$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "회중 보조",
+   "frag": "회중 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "효과 범위 증가 보조",
+   "frag": "^효과 범위 증",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "효과 집중 보조",
+   "frag": "과 집",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "효력 보조",
+   "frag": "효력 보",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "휩쓸기",
+   "frag": "^휩쓸기",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "흡혈의 연결",
+   "frag": "혈의 연결$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "희생 보조",
+   "frag": "^희생 ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "희생의 신체 전환",
+   "frag": "생의 신",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "힘의 벽",
+   "frag": "의 벽$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "힘의 부적",
+   "frag": " 부적$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "힘줄 절단 보조",
+   "frag": "절단 보",
+   "kinds": [
+    "support"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4715 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "13恐怖症",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, <size:26>{マップティア: 13, デリリウム: 100%, モッド数: 8, コラプト状態}",
+   "frag": "^\\d+(\\.\\d+)?(\\([^)]+\\))?恐怖症$"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "3つの声",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x エッセンス",
+   "frag": "つの声$"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "7年続く不幸",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "鏡のシャード",
+   "frag": "く不幸$"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "アークメイジの右手",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "グリフの預言のワンド, アイテムレベル: 100",
+   "frag": "の右手$"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "アースドリンカー",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "花崗岩のフラスコ",
+   "frag": "^アースドリン"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "アキルの預言",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "エレガントラウンドシールド, 二重コラプト",
+   "frag": "^アキル"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "アジランの報酬",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "プリズマティックジュエル, コラプト状態",
+   "frag": "^アジラ"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "アセナスの贈り物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アセナスの優しい接触, 二重コラプト",
+   "frag": "^アセナスの贈"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "アッツィリの武器庫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "武器, コラプト状態",
+   "frag": "リの武器庫$"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "アポカリプス",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "大狼の目, アイテムレベル: 82, コラプト状態",
+   "frag": "^アポカ"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "アリヴィアの気品",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "森の女王",
+   "frag": "^アリヴ"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "イーター・オブ・ワールズ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "スターフォージ",
+   "frag": "ワールズ$"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "いかさまトランプ師",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^いかさ"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "インク",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "詩人のペン",
+   "frag": "インク$"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "ヴァールの傲慢さ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アイテム, 二重コラプト",
+   "frag": "傲慢さ$"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "ヴァールの幸運",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴァ―ルガントレット, コラプト状態",
+   "frag": "ルの幸運$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "ヴァールの財宝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴァールジュエル, 2x暗黙モッド, コラプト状態",
+   "frag": "ルの財宝$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "ヴァルキリー",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ネメシスアイテム",
+   "frag": "キリー$"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "ヴィニアの形見",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 後悔のオーブ",
+   "frag": "^ヴィニ"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "エナジーソード",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "儚い刃",
+   "frag": "^エナジーソ"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "エルドリッチパーフェクション",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アイテム, アイテムレベル： 100, 完璧なエルドリッチ暗黙モッド",
+   "frag": "^エルドリッチパ"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "オオカミ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リグワルドアイテム",
+   "frag": "^オオカ"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "カミリアの取り分",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "取り分$"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "キツネ",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル20ジェム",
+   "frag": "^キツネ"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "ギャンブラー",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "占いカード",
+   "frag": "ンブラー$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "クズリ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鉤爪, コラプト状態",
+   "frag": "^クズリ"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "コラプトされた番人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "エルドリッチ骨のヘルメット (範囲ダメージ集中), アイテムレベル: 89, エルダーアイテム",
+   "frag": "^コラプトさ"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "サイドクエスト",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "化身の反響",
+   "frag": "^サイド"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "サバイバリスト",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 錬金術のオーブ",
+   "frag": "バリスト$"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "さらなる発明",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "兜, ダブルインフルエンスアイテム, アイテムレベル: 100",
+   "frag": "^さらな"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "ジェムリングの女王の贈り物",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル20サポートジェム",
+   "frag": "の女王の贈り物$"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "しおれたバラ",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21オーラジェム, コラプト状態",
+   "frag": "たバラ$"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "ジャーナリスト",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "兜, ダブルヴェールアイテム",
+   "frag": "^ジャーナ"
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "スカベンジャー",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "カーカス・ジャック",
+   "frag": "^スカベンジャ"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "セイレーン",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "囁く氷, コラプト状態",
+   "frag": "^セイレーン$"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "セフィロト",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 神のオーブ",
+   "frag": "^セフィ"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "ダーカーハーフ",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x エルドリッチのカオスオーブ",
+   "frag": "^ダーカ"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "たましい",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ソウル・テーカー",
+   "frag": "^たまし"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "タワー",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "スタッフ",
+   "frag": "タワー$"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "タンブルウィード",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{レディーマーによるダイヤモンドの指輪, アイテムレベル: 100, レディーマーアイテム}",
+   "frag": "^タンブ"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "チェイシングリスク",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "シンセシスアイテム",
+   "frag": "^チェイシ"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "チェックメイト",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "76x シミュラクラムスプリンター",
+   "frag": "^チェッ"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "ちょっとした散歩",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 15, モッド数: 8, コラプト状態",
+   "frag": "^ちょっ"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "ディアーラの服従",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:31>{サポートジェム, 品質: +23%, コラプト状態}",
+   "frag": "の服従$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "デモネス",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "死の手",
+   "frag": "^デモネ"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "ドードリの狂気",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ドードリアイテム",
+   "frag": "の狂気$"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "どこから来たかわからない炎",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ニミス",
+   "frag": "^どこか"
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "ドッペルゲンガー",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "ミラーアロー, 品質: +20%",
+   "frag": "ゲンガー$"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "ドラゴン",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "輝く秘薬",
+   "frag": "^ドラゴン$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "ドラゴンの瞳",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ジュエル, コラプト状態",
+   "frag": "ゴンの瞳$"
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "ドリアニの閃き",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 変容ジェム, 品質: +20%, コラプト状態",
+   "frag": "^ドリア"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "トレジャーハンター",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの宝物庫, コラプト状態",
+   "frag": "ーハンター$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "ネズミ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鼠の巣",
+   "frag": "^ネズミ"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "ノークの冠",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "骨のヘルメット, アイテムレベル: 100, エルダーアイテム",
+   "frag": "^ノーク"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "パズル",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^パズル"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "びっくり箱",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アイテム",
+   "frag": "^びっく"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "ヒュブリス",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "指輪",
+   "frag": "ュブリス$"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "ブラシ、絵の具、パレット",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "芸術家",
+   "frag": "^ブラシ"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "プロメテウスの武器庫",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "片手武器, アイテムレベル: 100, ダブルインフルエンスアイテム",
+   "frag": "^プロメ"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "ホワイトアウト",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "コスプリの悪意",
+   "frag": "アウト$"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "マウルブライズ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "大狼の目",
+   "frag": "^マウル"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "マトリョーシカ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Item, 痕跡, Item Level: 86",
+   "frag": "^マトリ"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "まどろむ獣",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "ヒネコラの髪束",
+   "frag": "^まどろ"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "ミトン",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "手袋",
+   "frag": "^ミトン"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "モノクロ",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "ヴァルドのパズルボックス",
+   "frag": "^モノク"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "ヤマアラシ",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクショートボウ, アイテムレベル: 50",
+   "frag": "^ヤマア"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "ラクリマルネクローシス",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ジュエル, 暗黙モッド:, 穢れた血のデバフを受けない, コラプト状態",
+   "frag": "^ラクリ"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "ランタドールの失恋",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "二つ石の指輪",
+   "frag": "^ランタ"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "リヴァイアサン",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メイヴェンアイテム, 二重コラプト",
+   "frag": "アサン$"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "リサの休息",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瑪瑙のアミュレット, コラプト状態",
+   "frag": "^リサの"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "リスク",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴェンターのギャンブル",
+   "frag": "^リスク$"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "リッチ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "真夜中の取引, コラプト状態",
+   "frag": "^リッチ$"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "ルーンの幸運",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x ベンダー更新カレンシー",
+   "frag": "ンの幸運$"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "ルナリスの子孫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "死にゆく太陽",
+   "frag": "の子孫$"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "ルナリスの巫女",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "欠片の主権",
+   "frag": "の巫女$"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "一枚上手",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "ヴェールの高貴なオーブ",
+   "frag": "^一枚上"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "万雷の空",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "嵐の雲",
+   "frag": "^万雷の"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "三人の誕生",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "縛られた女神",
+   "frag": "の誕生$"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "上陸",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^上陸$"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "不協和音",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 慟哭のエッセンス",
+   "frag": "^不協和"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "不完全な記憶",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "アストロラーベ",
+   "frag": "な記憶$"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "不屈の者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ネメシスアイテム, コラプト状態",
+   "frag": "屈の者$"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "不正行為者",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^不正行"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "不死への決意",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク鎧, インフルエンスアイテム",
+   "frag": "^不死へ"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "不死身",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "鏡の館",
+   "frag": "不死身$"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "世捨て人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ライフスプリッグ",
+   "frag": "^世捨て"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "主人",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^主人$"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "予期しない掘り出し物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "能力値変換ジュエル, コラプト状態",
+   "frag": "^予期し"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "伝令",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ハービンジャーアイテム",
+   "frag": "^伝令$"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "侍の眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ウォッチャーズアイ",
+   "frag": "^侍の眼"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "依頼人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "独裁者の武器, アイテムレベル： 83, フラクチャー状態",
+   "frag": "依頼人$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "侵入する者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ブリーチアイテム",
+   "frag": "入する者$"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "侵食する闇",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "マップ, コラプト状態",
+   "frag": "^侵食す"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "保護の対価",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{エルダーの守護者のマップ, モッド数: 8, コラプト状態}",
+   "frag": "^保護の対"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "偏見",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アイテム, インフルエンスアイテム",
+   "frag": "^偏見$"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "偵察",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 高貴なオーブ",
+   "frag": "^偵察$"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "傍観者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "目の王冠",
+   "frag": "^傍観者"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "傭兵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "盾, コラプト状態",
+   "frag": "^傭兵$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "傷ついた牧草地",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "破滅の軌跡",
+   "frag": "^傷つい"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "元素の不存在",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "征圧するオパールの指輪, アイテムレベル: 100, エルダーアイテム",
+   "frag": "不存在$"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "兄弟からの贈り物",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 神のオーブ",
+   "frag": "^兄弟か"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "兄弟を見た",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x フラクチャーオーブ",
+   "frag": "^兄弟を"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "先見の代償",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ヴァールテンプルのマップ, デリリウム: 100%, コラプト状態",
+   "frag": "^先見の"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "光と真実",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "水晶のセプター",
+   "frag": "^光と真"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "光なき王子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "上品な慢心",
+   "frag": "き王子$"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "光り輝く財宝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ボイス, コラプト状態",
+   "frag": "く財宝$"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "兎の足",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^兎の足"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "再誕と再生",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "シンプレックスアミュレット, アイテムレベル: 86",
+   "frag": "^再誕と"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "冒涜されし美徳",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Level 4 希少サポートジェム, 品質:, +23%, 二重コラプト",
+   "frag": "し美徳$"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "冒険家の精神",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴィクタリオの影響力",
+   "frag": "^冒険家"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "冒険者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, コラプト状態",
+   "frag": "^冒険者"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "最も偉大な意志",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "救世主, 二重コラプト",
+   "frag": "^最も偉"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "最も暗き夢",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "眠りの中の切断, コラプト状態",
+   "frag": "^最も暗"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "最初のものたちの誇り",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ファルウルの毛皮",
+   "frag": "ちの誇り$"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "最初の者からの賜物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ベスティアリィアイテム",
+   "frag": "^最初の者か"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "最後の一人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの嫌悪",
+   "frag": "の一人$"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "最後の仕上げ",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1x 生命力のカタリスト",
+   "frag": "仕上げ$"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "最後の大仕事",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "エクスペリメント宝飾品, アイテムレベル: 86",
+   "frag": "大仕事$"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "最後の抵抗",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "降参",
+   "frag": "^最後の抵"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "最後の晩餐",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ビノの包丁",
+   "frag": "の晩餐$"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "最後の望み",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "定命の者の望み",
+   "frag": "^最後の望"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "最愛のものの祝福",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 変容ジェム, コラプト状態",
+   "frag": "^最愛の"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "最期の笑い",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "竜の牙の飛翔（レプリカ）, コラプト状態",
+   "frag": "^最期の"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "最高傑作",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^最高傑"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "冬の抱擁",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "恐怖の輪, 3x 暗黙モッド, シンセサイズ",
+   "frag": "^冬の抱"
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "冷たい風",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル 21 ヴァールコールドスナップ, 品質: +20%, 二重コラプト",
+   "frag": "たい風$"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "刑務所長",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アミュレット, コラプト状態",
+   "frag": "務所長$"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "別の頬を出せ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "平和主義, コラプト状態",
+   "frag": "^別の頬"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "剣の王の敬礼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ダレッソの敬礼",
+   "frag": "^剣の王の"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "剣闘士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "悪夢のバシネット",
+   "frag": "剣闘士$"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "力は正義",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "トライペーノン",
+   "frag": "^力は正"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "力への道",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ルーンの片手武器, アイテムレベル: 100",
+   "frag": "^力への"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "勇敢なバトルメイジ",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無慈悲な竜巻のワンド, アイテムレベル: 100",
+   "frag": "^勇敢なバ"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "医者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヘッドハンター",
+   "frag": "^医者$",
+   "also": [
+    "看護師"
+   ]
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "千変万化",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 解除のオーブ",
+   "frag": "^千変万"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "半神の賭け事",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "消去のオーブ",
+   "frag": "賭け事$"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "卑劣なる者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ベルト",
+   "frag": "なる者$"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "卑劣な力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ドゥームフレッチ",
+   "frag": "劣な力$"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "協定",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "手の誓約",
+   "frag": "^協定$"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "博学者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アストラメンティス",
+   "frag": "^博学者"
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "占星術師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{永遠の覆い, 二重コラプト}",
+   "frag": "^占星術"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "危険な力",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "ヴァールジェム, 品質: +20%, コラプト状態",
+   "frag": "険な力$"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "原初",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ジュエル, プリモーディアル",
+   "frag": "^原初$"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "友情",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アウルの反乱",
+   "frag": "^友情$"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "双子",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "祝賀のジェミニクロー, アイテムレベル: 83",
+   "frag": "^双子$"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "双対性",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "鎧, アイテムレベル: 100, ダブルインフルエンスアイテム",
+   "frag": "^双対性"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "反逆者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ワンド, コラプト状態",
+   "frag": "^反逆者"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "収獲者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ハーベスト, コラプト状態",
+   "frag": "^収獲者"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "取り引き",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^取り引"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "取り残された者たち",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "不滅の臍帯",
+   "frag": "^取り残"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "召喚士",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "ミニオンジェム, 品質: +20%",
+   "frag": "^召喚士"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "吉兆の大望",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "エクスペリメントアイテム, アイテムレベル: 100, ダブルインフルエンスアイテム",
+   "frag": "の大望$"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "呪われし者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ソウル・リッパー",
+   "frag": "われし者$"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "呪われし言葉",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "悪戯の口",
+   "frag": "し言葉$"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "呪われた王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リグワルドの呪い",
+   "frag": "れた王$"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "呪文",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "囁く氷",
+   "frag": "^呪文$"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "呼び声",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ビヨンドアイテム",
+   "frag": "^呼び声"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "命懸けの喜び",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "激流による再生, 二重コラプト",
+   "frag": "^命懸け"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "地下の森",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x エルドリッチイコル（特大）",
+   "frag": "下の森$"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "地下牢の主",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ベルト, ダブルインフルエンスアイテム",
+   "frag": "牢の主$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "地図職人",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "図職人$"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "地図職人の喜び",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 5",
+   "frag": "人の喜び$"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "埃を被った記憶",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アイテム, アイテムレベル: 100, フラクチャー状態",
+   "frag": "^埃を被"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "埋蔵金",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^埋蔵金"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "執行人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ウォーロードによる棘のグローブ (カリングストライク), アイテムレベル: 86, ウォーロードアイテム",
+   "frag": "^執行人"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "堕落前の誇り",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "カオムの心, コラプト状態",
+   "frag": "^堕落前"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "墓場の知識",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レイジングスピリット召喚, 品質: +20%",
+   "frag": "^墓場の知"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "壮健な心臓",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アイテム, アイテムレベル: 100, エルダーアイテム",
+   "frag": "^壮健な"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "変容した知覚",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "シミュラクラム",
+   "frag": "^変容し"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "変身",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "汚染された神話のオーブ",
+   "frag": "^変身$"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "外科医",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "外科医のフラスコ",
+   "frag": "外科医$"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "多すぎても十分にはならない",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^多すぎ"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "夢に包まれて",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクアストラルプレート, アイテムレベル: 100, インフルエンスアイテム",
+   "frag": "^夢に包"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "夢の国",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "プアジョイの収容所",
+   "frag": "^夢の国"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "夢見る者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "チャユラアイテム",
+   "frag": "見る者$"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "大望を抱く者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アイテム, エレベートアイテム, インフルエンスアイテム",
+   "frag": "^大望を"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "大災害",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21スペルジェム, コラプト状態",
+   "frag": "大災害$"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "大胆",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ドリヤニの拳, コラプト状態",
+   "frag": "^大胆$"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "天上の大司法長官",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクアストラルプレート",
+   "frag": "法長官$"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "天体を秘めた石",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "オパールの指輪, アイテムレベル: 100, シェイパーアイテム",
+   "frag": "^天体を"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "天罰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "原典の書, アイテムレベル: 83",
+   "frag": "^天罰$"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "太陽",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "フェニックスの飛翔",
+   "frag": "^太陽$"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "失われた世界",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 15",
+   "frag": "^失われた世"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "失われた遺物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リーグ限定アイテム",
+   "frag": "た遺物$"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "奇跡そのもの",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "覚醒希少ジェム",
+   "frag": "^奇跡そ"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "女王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの鋭敏さ",
+   "frag": "^女王$"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "女王の仮面",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^女王の仮"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "始まりの者たちへの呼びかけ",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "タリスマン",
+   "frag": "^始まり"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "子孫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リスラーサのコイル",
+   "frag": "^子孫$"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "孤独な戦士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "運命への反抗",
+   "frag": "な戦士$"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "学者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x 鑑定の巻物",
+   "frag": "^学者$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "宇宙の恐るべき秘密",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 変容ゴーレムジェム, 品質: +23%, コラプト状態",
+   "frag": "き秘密$"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "守護者への挑戦",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "シェイパーの守護者のマップ",
+   "frag": "^守護者へ"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "完全性",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "宝飾品, アイテムレベル: 100, シェイパーアイテム",
+   "frag": "^完全性"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "完成された石",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ジュエル, プリモーディアル, 1-2x 暗黙モッド, コラプト状態",
+   "frag": "^完成さ"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "宝石職人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "宝石細工師のプリズム",
+   "frag": "石職人$"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "宝石職人の慈悲",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "エンパワー、エンハンスまたはエンライテン",
+   "frag": "の慈悲$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "宝石職人の誓い",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "ジェム, 品質: +20%",
+   "frag": "人の誓い$"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "宝飾職人の賜物",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "5リンク鎧, インフルエンスアイテム",
+   "frag": "人の賜物$"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "家族",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "希少サポートジェム, 品質: +1-20%",
+   "frag": "^家族$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "寄生性の同道者",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^寄生性"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "富と権力",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル4エンライテン, コラプト状態",
+   "frag": "^富と権"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "富豪",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "リング, アイテムレベル: 100",
+   "frag": "^富豪$"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "将来への眼差し",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "レプリカアイテム",
+   "frag": "^将来へ"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "将軍",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク宝冠の大鎚, アイテムレベル: 83",
+   "frag": "^将軍$"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "導き",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ドリヤニの拳",
+   "frag": "^導き$"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "小粋な天才",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク鎧, アイテムレベル: 100",
+   "frag": "^小粋な"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "山岳",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "有効性のジュエル",
+   "frag": "^山岳$"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "崇拝者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリアイテム",
+   "frag": "^崇拝者"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "嵐を呼ぶ者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アグノラドのスタッフ",
+   "frag": "^嵐を呼",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "市長",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "意味の光",
+   "frag": "^市長$"
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "希望",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "プリズムの指輪, コラプト状態",
+   "frag": "^希望$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "希望の光",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "金の指輪",
+   "frag": "望の光$"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "帝国の遺産",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク帝国の弓, アイテムレベル: 100",
+   "frag": "^帝国の遺"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "平和な時",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タイムレスジュエル",
+   "frag": "和な時$"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "平穏",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ボルタキシック・リフト, コラプト状態",
+   "frag": "^平穏$"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "幸運なカード",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x スタックデッキ",
+   "frag": "^幸運なカ"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "幸運なコネクション",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 結合のオーブ",
+   "frag": "^幸運なコ"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "幸運な人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x 神のオーブ",
+   "frag": "運な人$"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "幸運の砦",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "スヴァリン",
+   "frag": "運の砦$"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "幻視者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ライオンアイの未来像",
+   "frag": "^幻視者"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "幽玄",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクヴァールレガリア",
+   "frag": "^幽玄$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "広大",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "セイレーンの歌",
+   "frag": "^広大$"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "底しれぬ深淵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ライトポーチャー",
+   "frag": "^底しれ"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "弓師の夢",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクハービンジャーボウ, アイテムレベル: 91",
+   "frag": "師の夢$"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "引き分け",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "素朴な飾り帯",
+   "frag": "^引き分"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "弛まぬ抽出者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x オイル",
+   "frag": "抽出者$"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "弟の宝物",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 高貴なオーブ",
+   "frag": "^弟の宝"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "強欲な者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ハーベスト, コラプト状態",
+   "frag": "欲な者$"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "形なき海",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴァルナストラ",
+   "frag": "なき海$"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "彷徨う影",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メタモルフアイテム",
+   "frag": "徨う影$"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "復活",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "チャランの剣",
+   "frag": "^復活$"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "復讐者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ミョルナー, コラプト状態",
+   "frag": "復讐者$"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "心の目",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アストラルプロジェクター",
+   "frag": "^心の目"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "心臓の鏡像",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "カランドラの接触",
+   "frag": "^心臓の"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "忍耐",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "色鮮やかなクリムゾンジュエル",
+   "frag": "^忍耐$"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "忘れ去られた財宝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "革のベルト, ダブルインフルエンスアイテム",
+   "frag": "られた財宝$"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "忘却の誘惑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ネビュリス",
+   "frag": "^忘却の誘"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "忠義",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 結合のオーブ",
+   "frag": "^忠義$"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "忠誠の対価",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "忠臣の皮膚, <size:26>{アイテムレベル:, 25, 二重コラプト}",
+   "frag": "^忠誠の対"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "恋人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "宝飾品, アイテムレベル: 79",
+   "frag": "^恋人$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "恐怖の眼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メイジブラッド, <brequelmutated> {ファウルボーン}",
+   "frag": "怖の眼$"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "悟り",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル3エンライテン",
+   "frag": "^悟り$"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "患者",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "看護師",
+   "frag": "^患者$"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "悪霊",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヘッドハンター, コラプト状態",
+   "frag": "^悪霊$"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "悪魔",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヘッドハンター, 二重コラプト",
+   "frag": "^悪魔$"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "愚かな少年",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^愚かな"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "愚か者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 可能性のオーブ",
+   "frag": "^愚か者"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "愛のこだま",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "フィデライタスのスパイク, 二重コラプト",
+   "frag": "^愛のこ"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "憤怒",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x カオスオーブ",
+   "frag": "^憤怒$"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "懺悔する者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "石なしの指輪",
+   "frag": "^懺悔す"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "戦略家",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "触発された学習, コラプト状態",
+   "frag": "^戦略家"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "戦禍の生まれ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "斧",
+   "frag": "^戦禍の"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "所有欲",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 王者のオーブ",
+   "frag": "^所有欲"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "接種",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "熾天使の鎧",
+   "frag": "^接種$"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "放棄された富",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 高貴なオーブ",
+   "frag": "れた富$"
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "教授",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "邪悪な学園",
+   "frag": "^教授$"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "旅路",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "旅のタトゥー",
+   "frag": "^旅路$"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "星の守り",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "盾, シェイパーアイテム",
+   "frag": "^星の守"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "暗いなにか",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "計画書, エリアレベル: 83, 完全に情報が明らかにされている",
+   "frag": "^暗いな"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "暗き野望",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "骨のヘルメット, エルダーアイテム",
+   "frag": "^暗き野"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "暗殺者の好意",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "短剣",
+   "frag": "の好意$"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "暗殺者の贈物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ディヴィナリアス, 二重コラプト",
+   "frag": "の贈物$"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "暗闇の中の孤立",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "デルヴアイテム",
+   "frag": "^暗闇の中の"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "暴君",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無慈悲な武器, アイテムレベル: 100",
+   "frag": "^暴君$"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "有毒な知らせ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヤドクガエル, 二重コラプト",
+   "frag": "知らせ$"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "束縛する鎖",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク鎧",
+   "frag": "縛する鎖$"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "果てしない世界",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ",
+   "frag": "い世界$"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "植物の恩恵",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "5リンクスタッフ, アイテムレベル: 66",
+   "frag": "^植物の"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "機械いじり屋のテーブル",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x 化石",
+   "frag": "^機械い"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "欺く者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "騙す者のベルト, コラプト状態",
+   "frag": "欺く者$"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "正当化された野望",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "シンセシスのマップ",
+   "frag": "^正当化"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "正義の女神からの賜物",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "女神への供物",
+   "frag": "^正義の女"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "歴史",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x ヒネコラの髪束",
+   "frag": "^歴史$"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "死よりも過酷な運命",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "コーテクス, コラプト状態",
+   "frag": "^死より"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "死を乗り越えた美しさ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの鏡像",
+   "frag": "^死を乗"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "死を招く設計図",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21トラップジェム, 品質:, +23%, 二重コラプト",
+   "frag": "^死を招"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "死没",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "モントレグールの掴み",
+   "frag": "^死没$"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "死肉を食らうカラス",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ライフ防具",
+   "frag": "^死肉を"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "残党",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ヴァールテンプルのマップ, コラプト状態",
+   "frag": "^残党$"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "母の餞別",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "肥沃な精神",
+   "frag": "^母の餞"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "毒された信仰",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アラカーリの牙, コラプト状態",
+   "frag": "^毒され"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "氷越しの愛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "不自然な本能, 二重コラプト",
+   "frag": "^氷越し"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "永遠に変わらぬもの",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "オリジネーターの化身アイテム",
+   "frag": "ぬもの$"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "永遠に続く戦争",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タイムレスジュエル, 二重コラプト",
+   "frag": "く戦争$"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "永遠の繋がり",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "コーテクス（レプリカ）",
+   "frag": "^永遠の繋"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "流れが燃える時",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ストームファイヤー, 品質: +20%, コラプト状態",
+   "frag": "^流れが"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "浄化の皇帝",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンク聖なるチェーンメイル, アイテムレベル: 60",
+   "frag": "の皇帝$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "浪費された繁栄",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "意味の光, コラプト状態",
+   "frag": "た繁栄$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "海の学者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "マオ・クン",
+   "frag": "^海の学"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "消えゆく光",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ダイヤモンドの指輪, アイテムレベル: 100, シェイパー+ エルダーアイテム",
+   "frag": "えゆく光$"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "消えゆく苦痛",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル19 変容ジェム, 品質: +19%",
+   "frag": "^消えゆく苦"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "深き者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タイドブレーカー",
+   "frag": "深き者$"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "混沌とした気質",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x カオスオーブ",
+   "frag": "た気質$"
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "混沌の雨",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "カオスオーブ",
+   "frag": "沌の雨$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "渇望",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "終わらぬ飢え",
+   "frag": "^渇望$"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "測量士",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 14",
+   "frag": "^測量士"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "湖面",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "反射する霧",
+   "frag": "^湖面$"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "溶岩蟹",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 ヴァールモルテンシェル, 二重コラプト",
+   "frag": "^溶岩蟹"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "滅びの運命",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "鎧, アイテムレベル: 100",
+   "frag": "^滅びの"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "漁師",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "アルビノロアの羽",
+   "frag": "^漁師$"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "炎の絆",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 フレイムリンク, 品質: +20%, コラプト状態",
+   "frag": "^炎の絆",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "無慈悲なベルト",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メジノルドのベルト, コラプト状態",
+   "frag": "^無慈悲なベ"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "無慈悲な武装",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{無慈悲な両手武器, アイテムレベル: 100}",
+   "frag": "な武装$"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "無秩序の代価",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ボルタキシック・リフト, コラプト状態",
+   "frag": "の代価$"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "無謀な野心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "オメヨカン",
+   "frag": "な野心$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "焼入れされた魂",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^焼入れ"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "熊の婦人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "豊かな熊の毛皮, ウォーロードアイテム",
+   "frag": "^熊の婦"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "熊を連れた男",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^熊を連"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "熱狂的ファン",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴィクタリオの影響力, 二重コラプト",
+   "frag": "ファン$"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "燃え盛る炎",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "チン・ソル",
+   "frag": "盛る炎$"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "燃え盛る血",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ゾフの血, コラプト状態",
+   "frag": "盛る血$"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "父の愛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "卓越した構想",
+   "frag": "^父の愛",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "片思い",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "19x 鏡のシャード",
+   "frag": "^片思い"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "狂気の猫",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メイジブラッド, アイテムレベル: 84, コラプト状態",
+   "frag": "気の猫$"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "狂気の王",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴァールアスペクト",
+   "frag": "気の王$"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "狂犬病のロア",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "害意あるジェミニクロー, アイテムレベル: 83",
+   "frag": "病のロア$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "狩人の褒賞",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "テーミング",
+   "frag": "の褒賞$"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "狩人の覚悟",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "弓",
+   "frag": "^狩人の覚"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "狼の影",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヒャオンの憤激",
+   "frag": "^狼の影"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "狼の遺産",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの宝物庫",
+   "frag": "^狼の遺"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "狼王の咬合",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リグワルドの針",
+   "frag": "^狼王の"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "猫の評議会",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ファルウルアイテム",
+   "frag": "^猫の評"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "献身の対価",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メイジブラッド, 品質:, +20%, 二重コラプト",
+   "frag": "^献身の対"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "獅子",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ライオンアイアイテム",
+   "frag": "^獅子$"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "玉座",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "カオムの根, コラプト状態",
+   "frag": "^玉座$"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "王の刃",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{血に飢えた永遠の剣, アイテムレベル: 66}",
+   "frag": "^王の刃"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "王の心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "カオムの心臓",
+   "frag": "^王の心"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "珠玉",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "クラスタージュエル, アイテムレベル: 84",
+   "frag": "^珠玉$"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "現実への疑念",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 改変のオーブ",
+   "frag": "^現実へ"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "現実逃避",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "セブンリーグ・ステップ",
+   "frag": "^現実逃"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "甘やかされた王子",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "独裁者の預言のワンド, アイテムレベル: 100",
+   "frag": "^甘やか"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "生命の持続",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^生命の"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "生命を盗む者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ゼルフィの心臓",
+   "frag": "^生命を"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "生贄",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "シャヴロンの覆い",
+   "frag": "^生贄$"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "異世界",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "ポータル, 品質: +1-20%",
+   "frag": "異世界$"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "異色症",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "二つ石の指輪",
+   "frag": "^異色症"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "疾風",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ウィンドリッパー",
+   "frag": "^疾風$"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "発明家",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x ヴァールオーブ",
+   "frag": "^発明家"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "白騎士",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクアストラルプレート, アイテムレベル: 100, ウォーロードアイテム",
+   "frag": "^白騎士"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "皆とともにある者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "皆を繋ぐもの, コラプト状態",
+   "frag": "^皆とと"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "皇帝の幸運",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5x カレンシー",
+   "frag": "^皇帝の幸"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "目的地",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ウォッチャーズアイ, 二重コラプト",
+   "frag": "^目的地"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "盾を持つ者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "スクワイア",
+   "frag": "^盾を持つ"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "看護師",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "医者",
+   "frag": "^看護師",
+   "also": [
+    "患者"
+   ]
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "眩しい力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ジュエル",
+   "frag": "^眩しい"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "眼に映らない者",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^眼に映"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "矢師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ドリルネック, コラプト状態",
+   "frag": "^矢師$"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "知識の巣",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "マキナ・ミット, 二重コラプト",
+   "frag": "識の巣$"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "知識への渇望",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "グラトニー",
+   "frag": "への渇望$"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "研究員",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "触発された学習",
+   "frag": "^研究員"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "破られた休戦",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "冷鉄の剣先",
+   "frag": "た休戦$"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "破られた約束",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "た約束$"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "破壊者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アッツィリの嫌悪, コラプト状態",
+   "frag": "破壊者$"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "祝宴",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ロミーラの祝宴, コラプト状態",
+   "frag": "^祝宴$"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "祝賀の君主",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "祝賀のセプター, シェイパーアイテム",
+   "frag": "の君主$"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "神々しい美しさ",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7x 神のオーブ",
+   "frag": "い美しさ$"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "神の祝福",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "エルレオンの宝飾品, アイテムレベル: 85",
+   "frag": "^神の祝"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "神性のかけら",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "神の器",
+   "frag": "かけら$"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "神聖な正義の女神",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "グランド・スペクトラム, コラプト状態",
+   "frag": "の女神$"
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "禁じられし力",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "煙火, コラプト状態",
+   "frag": "れし力$"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "禁断の果実",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ウーバーピナクルフラグメント",
+   "frag": "の果実$"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "秘密の宝物",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "宝飾品",
+   "frag": "^秘密の"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "空色の憤怒",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "処罰するマップ, マップティア: 16",
+   "frag": "^空色の"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "空虚",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "^空虚$"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "節制",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "レリック, アイテムレベル： 83",
+   "frag": "^節制$"
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "精神異常恐怖症",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x デリリウムオーブ",
+   "frag": "^精神異"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "精霊の儀式",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21ゴーレムジェム, コラプト状態",
+   "frag": "^精霊の儀"
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "紋章",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "難攻不落のアミュレット",
+   "frag": "^紋章$"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "紳士",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "剣, コラプト状態",
+   "frag": "^紳士$"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "終わりなき夜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "マローニーの機械",
+   "frag": "なき夜$"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "終わりなき闇",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴォイドフォージ",
+   "frag": "なき闇$"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "結婚",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 宝石細工師のプリズム",
+   "frag": "^結婚$"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "結婚祝い",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アラカーリの牙",
+   "frag": "^結婚祝"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "絞め殺す罪悪感",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ストラングルガスプ",
+   "frag": "^絞め殺"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "絶望的な聖戦",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "プリズム・ガーディアン",
+   "frag": "な聖戦$"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "繁栄",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ペランダスの金の指輪",
+   "frag": "^繁栄$"
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "罪なき者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40x 後悔のオーブ",
+   "frag": "なき者$"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "罪なき者からの救援",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "瓶詰めの信仰",
+   "frag": "の救援$"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "羊飼いのサンダル",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "靴, アイテムレベル: 100, 二重コラプト",
+   "frag": "^羊飼い"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "群れのリーダー",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アルファの遠吠え",
+   "frag": "^群れのリ"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "老人",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "釣り竿, 二重コラプト",
+   "frag": "^老人$"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "耽美主義者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "シャヴロンアイテム",
+   "frag": "^耽美主"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "聖者の宝物",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2x 高貴なオーブ",
+   "frag": "^聖者の宝"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "肉体",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "鎧",
+   "frag": "^肉体$"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "脆い皇帝",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ヴォールの献身, コラプト状態",
+   "frag": "^脆い皇"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "自然を超越した腐敗",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ウーバーエルダーフラグメント",
+   "frag": "^自然を"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "芸術家",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル4エンハンス, コラプト状態",
+   "frag": "^芸術家$",
+   "also": [
+    "ブラシ、絵の具、パレット"
+   ]
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "苦しみの花",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21混沌ジェム, 品質: +23%, 二重コラプト",
+   "frag": "みの花$"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "英雄の一撃",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "17x 色彩のオーブ",
+   "frag": "の一撃$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "菩薩の知恵",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タビュラ・ラサ, 二重コラプト",
+   "frag": "^菩薩の知"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "菩薩の誓い",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効化",
+   "frag": "^菩薩の誓"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "落雷",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "感電する宝飾品, アイテムレベル: 76",
+   "frag": "^落雷$"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "蔑視",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "デリリウムオーブ",
+   "frag": "^蔑視$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "薬剤師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メイジブラッド",
+   "frag": "薬剤師$"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "藪の中の狐",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ブランブルジャック, 二重コラプト",
+   "frag": "^藪の中"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "虚栄心",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タビュラ・ラサ, コラプト状態",
+   "frag": "^虚栄心"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "虚空",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^虚空$"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "蜘蛛の巣",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "製作の武器",
+   "frag": "^蜘蛛の巣$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "血で刻まれた文字",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リグワルドの針, 二重コラプト",
+   "frag": "^血で刻"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "血の軍隊",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ブラッドボンド",
+   "frag": "^血の軍"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "裁きの声",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "禁断のシャコー帽",
+   "frag": "^裁きの"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "裏切り",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "マリガロの妙技",
+   "frag": "裏切り$"
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "覚醒者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "宝飾品, アイテムレベル: 86, ダブルインフルエンスアイテム",
+   "frag": "覚醒者$"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "親しみのある鳴き声",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "ファルルの宝飾品, アイテムレベル: 100, シェイパー + ハンターアイテム",
+   "frag": "^親しみ"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "親方職人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 品質カレンシー",
+   "frag": "^親方職"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "触媒",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "ヴァールオーブ",
+   "frag": "^触媒$"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "記念品",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "先人の紋章, コラプト状態",
+   "frag": "^記念品"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "試練",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 15, コラプト状態",
+   "frag": "^試練$"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "詩人",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "穢れの血, コラプト状態",
+   "frag": "^詩人$"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "誓約",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "死の誓約",
+   "frag": "^誓約$"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "誰もが認める者",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "無慈悲なヴァールアックス, アイテムレベル: 100, エルダーアイテム",
+   "frag": "^誰もが"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "謙虚",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タビュラ・ラサ",
+   "frag": "^謙虚$"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "謙虚な頼み事",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "メガロマニアック, コラプト状態",
+   "frag": "^謙虚な"
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "豚に真珠",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "プロジェネシス",
+   "frag": "^豚に真"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "貯め込み屋",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "高貴なオーブ",
+   "frag": "^貯め込"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "跡形も残さず",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "30x 洗浄のオーブ",
+   "frag": "^跡形も"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "近道",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "チーターの水銀のフラスコ, アイテムレベル: 100",
+   "frag": "^近道$"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "迫り来る嵐",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ライトニング・コイル",
+   "frag": "来る嵐$"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "追い求める者",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x 消去のオーブ",
+   "frag": "求める者$"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "追放者同士の友情",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "何も持たぬ者, コラプト状態",
+   "frag": "^追放者"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "逃がした魚は大きい",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "殺した息（レプリカ）",
+   "frag": "^逃がし"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "運命に身を任せて",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 16, 未鑑定・コラプト状態",
+   "frag": "任せて$"
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "運命の出会い",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "リーグ限定アイテム, ダブルインフルエンスアイテム, アイテムレベル: 97, 二重コラプト",
+   "frag": "出会い$"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "運命の破片",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "色鮮やかなジュエル",
+   "frag": "^運命の破片",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "道化師",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{無慈悲な片手武器, アイテムレベル: 100}",
+   "frag": "道化師$"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "選ばれし者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "君主の皮膚, コラプト状態",
+   "frag": "^選ばれし者"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "酔っぱらった貴族",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "占いの蒸留酒",
+   "frag": "^酔っぱ"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "野心的な妄想",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "スレッドのデリリウムオーブ",
+   "frag": "な妄想$"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "釣りにかける期待",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "釣りアイテム",
+   "frag": "^釣りに"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "釣り針",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21 変容ジェム, 品質: +23%, コラプト状態",
+   "frag": "^釣り針"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "釣果",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "釣り竿, アイテムレベル: 99",
+   "frag": "^釣果$"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "鋼鉄の箱の谷",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "無効",
+   "frag": "箱の谷$"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "錆びた詩人",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "4x 汚染された神話のオーブ",
+   "frag": "た詩人$"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "鍛冶屋の贈り物",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "プリズムの指輪",
+   "frag": "^鍛冶屋の贈"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "鎖を解かれし者",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "フェースブレーカー, 二重コラプト",
+   "frag": "^鎖を解"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "鏡の館",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "カランドラの鏡",
+   "frag": "^鏡の館",
+   "also": [
+    "不死身"
+   ]
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "長きにわたるペテン",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "エルダースレイヤーの高貴なオーブ",
+   "frag": "^長きに"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "長時間の見張り",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "4度目の誓い",
+   "frag": "^長時間"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "閃光と炎",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ベレクの休息",
+   "frag": "^閃光と"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "闇の中の三つの顔",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3x カオスオーブ",
+   "frag": "つの顔$"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "闇の中の嘆き",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "光なき者の覆い",
+   "frag": "中の嘆き$"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "闇の誘惑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "オブリタレーション",
+   "frag": "^闇の誘"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "闇の魔術師",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6リンクスタッフ, アイテムレベル: 55",
+   "frag": "^闇の魔術"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "闇雲な投機",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "指輪, コラプト状態",
+   "frag": "^闇雲な"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "闘技場の英雄",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 12",
+   "frag": "の英雄$"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "隔絶",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "希望の糸, 二重コラプト",
+   "frag": "^隔絶$"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "雨の誘惑",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "マップ, マップティア: 6",
+   "frag": "^雨の誘"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "青の海",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "13x 改変のオーブ",
+   "frag": "^青の海"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "静寂と霜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "パンデモニアス",
+   "frag": "^静寂と"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "順応",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20x 改変のオーブ",
+   "frag": "^順応$"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "風の中に流れる音",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アセナスの標的",
+   "frag": "^風の中"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "飢え",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "憎しみの味",
+   "frag": "^飢え$"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "骨から灰へ",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "ナマフの炎, 二重コラプト",
+   "frag": "^骨から"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "骨格",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル1スケルトン召喚, 品質: +23%, コラプト状態",
+   "frag": "^骨格$"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "骸骨",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル21ヴァールスケルトン召喚, 二重コラプト",
+   "frag": "^骸骨$"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "高価な骨董品",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "アイテム, ダブルインフルエンスアイテム",
+   "frag": "^高価な"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "魂の奏でるハーモニー",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "9x 喚きのエッセンス",
+   "frag": "^魂の奏"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "魅惑的な宝",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10x 高貴なオーブ",
+   "frag": "^魅惑的"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "魔女",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "キアラの決心",
+   "frag": "^魔女$"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "魔獣",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "魔獣の腹",
+   "frag": "^魔獣$"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "魔術師",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "シャヴロンの啓示, コラプト状態",
+   "frag": "^魔術師$"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "鳥の追跡",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1,500x ビビッドライフフォースの結晶",
+   "frag": "^鳥の追"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "黄昏の月",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "黄昏の寺院",
+   "frag": "昏の月$"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "黄金期",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "猛烈なエクリプススタッフ, アイテムレベル: 100",
+   "frag": "^黄金期"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "黒ずくめの領主",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "バメスの指輪, アイテムレベル: 83",
+   "frag": "^黒ずく"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "鼠の帰還",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "タヴカイ",
+   "frag": "^鼠の帰"
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "龍の心臓",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "レベル4エンパワー, コラプト状態",
+   "frag": "^龍の心"
+  }
+ ]
+}

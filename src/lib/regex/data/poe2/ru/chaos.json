@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "тум$",
+ "name": "Начертанный Ультиматум",
+ "level": [
+  "ти: ",
+  "$"
+ ],
+ "trials": [
+  "ий: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Трусливый",
+   "frag": "вый"
+  },
+  {
+   "id": "deadly",
+   "name": "Смертельный",
+   "frag": "ель"
+  },
+  {
+   "id": "victorious",
+   "name": "Победный",
+   "frag": "бед"
+  }
+ ]
+}

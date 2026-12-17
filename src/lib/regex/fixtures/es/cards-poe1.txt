@@ -1,0 +1,134 @@
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El saludo del rey de espadas
+--------
+Tamaño de la pila: 1/7
+--------
+<uniqueitem>{El Coraje de Daresso}
+--------
+Muchos fueron asesinados por el rey de espadas
+Por su anillo sus sangres fueron derramadas
+Aquellos que se replegaron fueron asesinados
+Aquellos que lucharon valientemente fueron honrados
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+Los afortunados
+--------
+Tamaño de la pila: 1/12
+--------
+<currencyitem>{Orbe divino x2}
+--------
+Los afortunados encuentran
+generosidad en lo divino.
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+Deleite del cartógrafo
+--------
+Tamaño de la pila: 1/3
+--------
+Mapa
+<default>{Grado de Mapa:} 5
+--------
+Una mapa es como
+un par de ojos,
+si te falta uno, tropiezas,
+y no puedes encontrar el camino.
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El invocador
+--------
+Tamaño de la pila: 1/6
+--------
+<gemitem>{Gema de esbirro}
+<default>{Calidad:} <augmented>{+20%}
+--------
+Para poseer una parte de la Pesadilla, primero debes pertenecer a la Pesadilla.
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El sigilo
+--------
+Tamaño de la pila: 1/3
+--------
+<magicitem>{Amuleto Irrefutable}
+--------
+Tres hombres viajan 
+a través de la puerta;
+llevan consigo un guarda protector.
+Una facción conspira
+contra su destino,
+pero la magia desenreda la espada.
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El ejército de sangre
+--------
+Tamaño de la pila: 1/6
+--------
+<uniqueitem>{Lazo de Sangre}
+--------
+Entregué mi mente sin luchar,
+A las doce horas perdí el control.
+El día acaba pero no deja de brillar,
+ojos que brillan como carbón ardiente.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El regalo del forjador de metales
+--------
+Tamaño de la pila: 6/6
+--------
+<whiteitem>{Anillo prismático}
+--------
+El trabajo de un mes, los salarios de un año, un imprudente atajo a través del nido de un Rhoa, y una enlutada futura esposa, quien nunca recibió el gran regalo de su prometido.
+--------
+Shift + clic para quitar de la pila.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El regalo del forjador de metales
+--------
+Tamaño de la pila: 2/6
+--------
+<whiteitem>{Anillo prismático}
+--------
+El trabajo de un mes, los salarios de un año, un imprudente atajo a través del nido de un Rhoa, y una enlutada futura esposa, quien nunca recibió el gran regalo de su prometido.
+--------
+Shift + clic para quitar de la pila.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El cuervo de carroña
+--------
+Tamaño de la pila: 2/4
+--------
+<magicitem>{Armadura de vida}
+--------
+De la muerte, vida.
+De la vida, muerte.
+La rueda gira,
+y los cuervos revolotean sobre las cabezas.
+--------
+Shift + clic para quitar de la pila.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Cartas de adivinación
+Rareza: Carta de adivinación
+El liche
+--------
+Tamaño de la pila: 1/12
+--------
+<uniqueitem>{Trato a Medianoche}
+<corrupted>{Corrupto}
+--------
+Cuando los muertos se alzan y gobiernan a los suyos, la tierra está realmente perdida.

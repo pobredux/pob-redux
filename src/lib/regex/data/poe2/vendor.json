@@ -100,7 +100,7 @@
    {
     "id": "dex",
     "text": "+# to Dexterity",
-    "frag": "dext",
+    "frag": "o de",
     "min": [
      "\\+",
      " .*ex"

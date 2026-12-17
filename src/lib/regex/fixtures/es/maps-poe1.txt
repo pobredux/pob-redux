@@ -1,0 +1,244 @@
+Clase de objeto: Mapas
+Rareza: Raro
+Territorio aislado
+Mapa (grado 7)
+--------
+Botín del Atlas: +74% (augmented)
+Rareza de objetos: +43% (augmented)
+Tamaño de los grupos de monstruos: +28% (augmented)
+--------
+Nivel de objeto: 81
+--------
+Nivel de monstruo: 74
+--------
+Los monstruos envenenan con cada golpe
+El jefe único inflige el daño aumentado un 20%
+El jefe único tiene velocidades de ataque y de lanzamiento de hechizos aumentadas un 25%
+Los jefes únicos están poseídos
+Los jugadores tienen un 20% menos de precisión
+Los jugadores tienen un 25% menos de armadura
+Los jugadores tienen Probabilidad de Bloquear reducida un 30%
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Nexo de olvido
+Mapa (grado 5)
+--------
+Botín del Atlas: +56% (augmented)
+Rareza de objetos: +34% (augmented)
+Tamaño de los grupos de monstruos: +22% (augmented)
+--------
+Nivel de objeto: 73
+--------
+Nivel de monstruo: 72
+--------
+Los monstruos raros tienen espinas físicas que reflejan 400 de daño físico
+Los monstruos raros tienen espinas elementales que reflejan 900 de daño elemental
++20% a la reducción de daño físico de los monstruos
+Los monstruos ganan una carga de frenesí con cada golpe
+Los efectos beneficiosos expiran un 30% más rápido sobre los jugadores
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+roca espantosa
+Mapa (grado 7)
+--------
+Botín del Atlas: +68% (augmented)
+Rareza de objetos: +41% (augmented)
+Tamaño de los grupos de monstruos: +26% (augmented)
+--------
+Nivel de objeto: 85
+--------
+Nivel de monstruo: 74
+--------
+El área tiene zonas de suelo electrificado que aumentan el daño recibido en un 35%
+El área está habitada por esqueletos
+Los monstruos tienen su área de efecto aumentada un 70%
+Velocidad de movimiento de los monstruos aumentada un 22%
+Velocidad de ataque de los monstruos aumentada un 31%
+Velocidad de lanzamiento de hechizos de los monstruos aumentada un 31%
+Los jugadores tienen un 25% menos de armadura
+Los jugadores tienen Probabilidad de Bloquear reducida un 30%
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Mapa (grado 1)
+--------
+Nivel de objeto: 85
+--------
+Nivel de monstruo: 68
+--------
+Sin identificar
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Instigación de la mente
+Mapa (grado 7)
+--------
+Botín del Atlas: +49% (augmented)
+Rareza de objetos: +30% (augmented)
+Tamaño de los grupos de monstruos: +19% (augmented)
+--------
+Nivel de objeto: 79
+--------
+Nivel de monstruo: 74
+--------
+El área tiene la variedad de monstruos aumentada
+Los monstruos tienen un 15% de probabilidad de quemar, congelar y electrocutar con cada golpe
+Los jugadores tienen el efecto de las auras que no son maldiciones de sus habilidades reducido un 40%
+Los jugadores tienen un 25% menos de armadura
+Los jugadores tienen Probabilidad de Bloquear reducida un 30%
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+curso del ídolo
+Mapa (grado 7)
+--------
+Botín del Atlas: +55% (augmented)
+Rareza de objetos: +33% (augmented)
+Tamaño de los grupos de monstruos: +21% (augmented)
+--------
+Nivel de objeto: 84
+--------
+Nivel de monstruo: 74
+--------
+Los jugadores tienen la maldición de Debilitar
+Los monstruos tienen un 31% más de vida
+El jefe único tiene su vida aumentada un 30%
+El Jefe Único tiene su Área de Efecto aumentada un 55%
+Los jefes únicos están poseídos
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+elección malévola
+Mapa (grado 6)
+--------
+Botín del Atlas: +43% (augmented)
+Rareza de objetos: +26% (augmented)
+Tamaño de los grupos de monstruos: +17% (augmented)
+--------
+Nivel de objeto: 73
+--------
+Nivel de monstruo: 73
+--------
+El área contiene muchos tótems
+Los jugadores no pueden aplicar exposición
+Los monstruos raros tienen espinas elementales que reflejan 1200 de daño elemental
++20% a la resistencia al caos de los monstruos
++30% a las resistencias elementales de los monstruos
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Punta lejana
+Mapa de Valdo
+--------
+Área de mapa: Núcleo
+Recompensa: La cosecha brillante
+Botín del Atlas: +144% (augmented)
+Tamaño de los grupos de monstruos: +24% (augmented)
+--------
+Probabilidad de que los mapas que caigan se conviertan en:
+Hilos: 45% (augmented)
+--------
+Nivel de objeto: 100
+--------
+Nivel de monstruo: 84
+--------
+El área contiene 3 grupos adicionales de cuatro jefes de mapa
+Los jugadores tienen velocidad de movimiento reducida un 50%
+Las habilidades de viaje de los jugadores están desactivadas
+Los jugadores no pueden ganar cargas de frasco
+Los monstruos raros tienen un 20% de probabilidad de generar un duplicado de un jefe de mapa al morir
+La cantidad máxima de jugadores que puede haber en el área es uno
+Los jugadores del área tienen un [Delirious|delirio] del 100%
+--------
+Viaja a este mapa colocándolo en un artefacto de mapas personal. Los mapas solo se pueden usar una vez. Derrota al 90% de los monstruos del mapa y a todos los enemigos raros e únicos para obtener la recompensa. Al área creada no le afecta tu árbol de pasivas del Atlas y tampoco se puede mejorar a través del artefacto de mapas.
+--------
+No se puede modificar
+--------
+Brillante (Cuarzo celestial)
+--------
+Nota: ~b/o 1 fusing
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Paisaje atemporal
+Mapa de Valdo
+--------
+Área de mapa: Valle de zarzales
+Recompensa: Pilar del dios encarcelado brillante
+Botín del Atlas: +200% (augmented)
+Tamaño de los grupos de monstruos: +21% (augmented)
+--------
+Probabilidad de que los mapas que caigan se conviertan en:
+Mapa de Conquistador: 7% (augmented)
+Hilos: 56% (augmented)
+--------
+Nivel de objeto: 100
+--------
+Nivel de monstruo: 84
+--------
+Los monstruos aplican Petrificación durante 4 segundos con cada golpe
+El área contiene a Los temidos
+Los jugadores tienen velocidad de movimiento reducida un 50%
+Las habilidades de viaje de los jugadores están desactivadas
+Los jugadores ganan Inestabilidad al matar
+Los jugadores inestables acaban detonando
+La cantidad máxima de jugadores que puede haber en el área es uno
+La Especialista interfiere con los jugadores
+--------
+Viaja a este mapa colocándolo en un artefacto de mapas personal. Los mapas solo se pueden usar una vez. Derrota al 90% de los monstruos del mapa y a todos los enemigos raros e únicos para obtener la recompensa. Al área creada no le afecta tu árbol de pasivas del Atlas y tampoco se puede mejorar a través del artefacto de mapas.
+--------
+No se puede modificar
+--------
+Brillante (Rubí celestial)
+--------
+Nota: ~b/o 1 fusing
+=====
+Clase de objeto: Mapas
+Rareza: Raro
+Inscripción cautivadora
+Mapa (grado 13)
+--------
+Botín del Atlas: +58% (augmented)
+Rareza de objetos: +34% (augmented)
+Tamaño de los grupos de monstruos: +22% (augmented)
+--------
+Nivel de objeto: 83
+--------
+Nivel de monstruo: 80
+--------
+Los monstruos envenenan con cada golpe
+Los monstruos infligen el 110% de su daño físico extra como fuego
+Los jugadores ganan Cargas de Frascos reducidas un 50%
+Los jugadores tienen un 25% menos de área de efecto
+--------
+Viaja a un mapa de este grado o inferior colocando esto en un artefacto de mapas personal. Los mapas solo se pueden usar una vez.
+--------
+Nota: ~b/o 20 alch

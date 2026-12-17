@@ -1,0 +1,611 @@
+{
+ "version": "",
+ "className": "聖物",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "古甕聖物",
+   "frag": "古甕"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "陶罐聖物",
+   "frag": "陶罐"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "器皿聖物",
+   "frag": "器皿"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "草紙聖物",
+   "frag": "草紙"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "寶箱聖物",
+   "frag": "寶箱"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "聖經聖物",
+   "frag": "經聖"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "香爐聖物",
+   "frag": "香爐"
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "增加(5-25)%最大生命"
+   ],
+   "frag": "大生命",
+   "min": [
+    "加",
+    "%最大生"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "增加(9-45)%最大榮譽"
+   ],
+   "frag": "%最大榮",
+   "min": [
+    "加",
+    "%最大榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "增加(6-45)%恢復的榮譽"
+   ],
+   "frag": "%恢復",
+   "min": [
+    "加",
+    "%恢"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "在試煉開始時獲得(30-59)個聖水"
+   ],
+   "frag": "在試煉",
+   "min": [
+    "時獲得",
+    "個"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "怪物增加(11-30)%傷害"
+   ],
+   "frag": "怪物增",
+   "min": [
+    "加",
+    "%傷"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "增加(11-30)%稀有怪物承受傷害"
+   ],
+   "frag": "%稀有",
+   "min": [
+    "加",
+    "%稀"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "頭目增加承受(11-30)%傷害"
+   ],
+   "frag": "加承受",
+   "min": [
+    "受",
+    "%傷"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "商人有1個額外選擇"
+   ],
+   "frag": "個額外",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "減少(6-12)%怪物造成的傷害"
+   ],
+   "frag": "怪物造",
+   "min": [
+    "少",
+    "%怪"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "稀有怪物減少(5-10)%傷害"
+   ],
+   "frag": "^稀有怪",
+   "min": [
+    "少",
+    "%傷"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "減少(5-10)%頭目傷害"
+   ],
+   "frag": "%頭目",
+   "min": [
+    "少",
+    "%頭"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "增加(20-70)%護甲、閃避、和能量護盾"
+   ],
+   "frag": "%護甲",
+   "min": [
+    "加",
+    "%護"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "減少(5-10)%陷阱造成的傷害"
+   ],
+   "frag": "%陷阱",
+   "min": [
+    "少",
+    "%陷"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "增加(3-10)%移動速度"
+   ],
+   "frag": "%移動",
+   "min": [
+    "加",
+    "%移"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "當你獲得一把鑰匙時，有(7-16)%機率獲得另一把"
+   ],
+   "frag": "你獲得",
+   "min": [
+    "有",
+    "%機率獲"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "怪物減少(4-7)%攻擊、施放、移動速度"
+   ],
+   "frag": "%攻擊",
+   "min": [
+    "少",
+    "%攻"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "有(5-12)%機率讓你在失去所有榮譽時，改為保有1榮譽"
+   ],
+   "frag": "你在失",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "完成一個樓層時，有(3-9)%機率使你的每一把鑰匙升級"
+   ],
+   "frag": "一個樓",
+   "min": [
+    "有",
+    "%機率使"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "怪物有(5-15)%機率掉落兩倍聖水"
+   ],
+   "frag": "怪物有",
+   "min": [
+    "物有",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "噴泉有(5-15)%機率賦予兩倍聖水"
+   ],
+   "frag": "予兩倍",
+   "min": [
+    "泉有",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "減少(6-10)%販售價格"
+   ],
+   "frag": "%販售",
+   "min": [
+    "少",
+    "%販"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "擊殺頭目時，恢復(40-150)榮譽"
+   ],
+   "frag": "擊殺頭",
+   "min": [
+    "目時，恢復",
+    "榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "膜拜一座馬拉克斯神殿時，恢復(25-75)榮譽"
+   ],
+   "frag": "一座馬",
+   "min": [
+    "殿時，恢復",
+    "榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "完成一個房間時，獲得(11-30)個聖水"
+   ],
+   "frag": "一個房",
+   "min": [
+    "，獲得",
+    "個"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "完成房間時，恢復(10-30)榮譽"
+   ],
+   "frag": "完成房",
+   "min": [
+    "間時，恢復",
+    "榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "試煉地圖額外揭露(1-4)個房間"
+   ],
+   "frag": "圖額外",
+   "min": [
+    "露",
+    "個"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "有(6-15)%機率避免獲得苦痛"
+   ],
+   "frag": "免獲得",
+   "min": [
+    "有",
+    "%機率避"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "增加(6-20)%怪物掉落聖物的數量"
+   ],
+   "frag": "掉落聖",
+   "min": [
+    "加",
+    "%.*落聖"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "閃避翻滾距離+(0.3-0.7)公尺"
+   ],
+   "frag": "滾距離",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "減少(8-20)%你身上的減益效果緩速程度"
+   ],
+   "frag": "%你身",
+   "min": [
+    "少",
+    "%你"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "對你的擊中減少(12-25)%暴擊傷害加成"
+   ],
+   "frag": "%暴擊",
+   "min": [
+    "少",
+    "%暴"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "拾起一把鑰匙時，恢復(25-75)榮譽"
+   ],
+   "frag": "拾起一",
+   "min": [
+    "匙時，恢復",
+    "榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(8-40)%至榮譽抗性"
+   ],
+   "frag": "%至榮",
+   "min": [
+    "\\+",
+    "%至榮"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(2-5)%至最大榮譽抗性"
+   ],
+   "frag": "%至最",
+   "min": [
+    "\\+",
+    "%至最"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "增加(6-25)%怪物掉落的鑰匙數量"
+   ],
+   "frag": "匙數量",
+   "min": [
+    "加",
+    "%.*落的"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,623 @@
+{
+ "version": "",
+ "className": "Reliquias",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "Reliquia de urna",
+   "frag": " ur"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "Reliquia de ánfora",
+   "frag": "ánf"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "Reliquia de vasija",
+   "frag": " vasi"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "Reliquia de sello",
+   "frag": " sel"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "Reliquia de cofre",
+   "frag": "e cof"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "Reliquia de tapiz",
+   "frag": "api"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "Reliquia de incienso",
+   "frag": "ncie"
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "Armadura, evasión y escudo de energía aumentados un (20-70)%"
+   ],
+   "frag": "ía au",
+   "min": [
+    "ados un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "Cuando obtienes una llave, tienes un (7-16)% de probabilidad de obtener otra"
+   ],
+   "frag": "bte",
+   "min": [
+    " ",
+    "%.*bt"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "(3-9)% de probabilidad de que cada una de tus llaves se mejoren cuando completas un piso"
+   ],
+   "frag": " tus",
+   "min": [
+    "^",
+    "%.* c"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "(5-12)% de probabilidad de que, si fueses a perder todo el honor, te quede 1 de honor"
+   ],
+   "frag": ", s",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "El mercader ofrece una opción adicional"
+   ],
+   "frag": "opc",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "Honor máximo aumentado un (9-45)%"
+   ],
+   "frag": "mo au",
+   "min": [
+    "mo aumentado un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "Honor restaurado aumentado un (6-45)%"
+   ],
+   "frag": "aurad",
+   "min": [
+    "do aumentado un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "Las trampas infligen el daño reducido un (5-10)%"
+   ],
+   "frag": "mpas",
+   "min": [
+    "as infligen el daño reducido un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Los jefes infligen el daño reducido un (5-10)%"
+   ],
+   "frag": "fes i",
+   "min": [
+    "es infligen el daño reducido un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Los jefes reciben el daño aumentado un (11-30)%"
+   ],
+   "frag": "fes r",
+   "min": [
+    "es reciben el daño aumentado un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos infligen el daño reducido un (6-12)%"
+   ],
+   "frag": "ruos i",
+   "min": [
+    "uos infligen el daño reducido un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos raros infligen el daño reducido un (5-10)%"
+   ],
+   "frag": "aros i",
+   "min": [
+    "ros infligen el daño reducido un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos raros reciben el daño aumentado un (11-30)%"
+   ],
+   "frag": "aros r",
+   "min": [
+    "ros reciben el daño aumentado un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos reciben el daño aumentado un (11-30)%"
+   ],
+   "frag": "ruos re",
+   "min": [
+    "uos reciben el daño aumentado un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "Los monstruos tienen las velocidades de ataque, lanzamiento de hechizos y movimiento reducidas un (4-7)%"
+   ],
+   "frag": "taq",
+   "min": [
+    "as un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "Recibes (30-59) de agua sagrada al inicio de la prueba"
+   ],
+   "frag": " ini",
+   "min": [
+    "bes ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "Velocidad de movimiento aumentada un (3-10)%"
+   ],
+   "frag": "e mov",
+   "min": [
+    "o aumentada un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "Vida máxima aumentada un (5-25)%"
+   ],
+   "frag": "^vida",
+   "min": [
+    "a aumentada un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(8-40)% a la resistencia de honor"
+   ],
+   "frag": "\\d% a.*or$",
+   "min": [
+    "\\+",
+    "%.*or$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(2-5)% a la resistencia de honor máxima"
+   ],
+   "frag": "\\d%.*áx",
+   "min": [
+    "\\+",
+    "%.*r "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "Cantidad de llaves arrojadas por los monstruos aumentada un (6-25)%"
+   ],
+   "frag": "ves a",
+   "min": [
+    "es arrojadas por los monstruos aumentada un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "Cantidad de reliquias arrojadas por los monstruos aumentada un (6-20)%"
+   ],
+   "frag": "as arr",
+   "min": [
+    "as arrojadas por los monstruos aumentada un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "(6-15)% de probabilidad de evitar recibir una desventaja"
+   ],
+   "frag": "bir",
+   "min": [
+    "^",
+    "%.*ev"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "La potencia de ralentización de los efectos nocivos está reducida un (8-20)% sobre ti"
+   ],
+   "frag": "% s",
+   "min": [
+    " ",
+    "% s"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "Las fuentes tienen un (5-15)% de probabilidad de otorgar el doble de agua sagrada"
+   ],
+   "frag": " oto",
+   "min": [
+    " ",
+    "%.*to"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "Los impactos contra ti tienen la bonificación de daño crítico reducida un (12-25)%"
+   ],
+   "frag": "bon",
+   "min": [
+    "ida un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "Los monstruos tienen un (5-15)% de probabilidad de dar el doble de agua sagrada"
+   ],
+   "frag": " dar ",
+   "min": [
+    " ",
+    "%.*dar"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "+(0.3-0.7) metros a la distancia para esquivar rodando"
+   ],
+   "frag": "uiv",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "Obtienes (11-30) de agua sagrada cuando completas una sala"
+   ],
+   "frag": "^obt",
+   "min": [
+    "nes ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "Precios del mercader reducidos un (6-10)%"
+   ],
+   "frag": "cios ",
+   "min": [
+    "idos un ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "Restauras (10-30) de honor al completar una sala"
+   ],
+   "frag": "etar ",
+   "min": [
+    " ",
+    " .*l c"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "Restauras (25-75) de honor al recoger una llave"
+   ],
+   "frag": "cog",
+   "min": [
+    " ",
+    " .* r"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "Restauras (25-75) de honor al venerar un santuario maraketh"
+   ],
+   "frag": "ket",
+   "min": [
+    " ",
+    " .* v"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "Restauras (40-150) de honor al matar a un jefe"
+   ],
+   "frag": "efe$",
+   "min": [
+    " ",
+    " .* j"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "Se revela una sala adicional en el mapa de la prueba"
+   ],
+   "frag": "a ad",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor2",
+   "affix": "suffix",
+   "text": [
+    "Se revelan (2-4) salas adicionales en el mapa de la prueba"
+   ],
+   "frag": "\\d s",
+   "min": [
+    " ",
+    " s"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  }
+ ]
+}

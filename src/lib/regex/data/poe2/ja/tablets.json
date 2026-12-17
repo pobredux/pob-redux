@@ -1,0 +1,1155 @@
+{
+ "version": "",
+ "className": "石板",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "ブリーチの石板",
+   "frag": "チの石"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "エクスペディションの石板",
+   "frag": "ョンの石"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "デリリウムの石板",
+   "frag": "ウムの石"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "リチュアルの石板",
+   "frag": "アルの石"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "照射の石板",
+   "frag": "射の"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "監督者の石板",
+   "frag": "督者"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "アビスの石板",
+   "frag": "ビスの"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "神殿の石板",
+   "frag": "神殿"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはエフェクティブが(10-15)%増加する"
+   ],
+   "frag": "はエフ",
+   "min": [
+    "はエフェクティブが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップで見つかるアイテムのレアリティが(8-12)%増加する"
+   ],
+   "frag": "かるアイテムのレ",
+   "min": [
+    "かるアイテムのレアリティが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップのパックサイズが(5-7)%増加する"
+   ],
+   "frag": "プのパ",
+   "min": [
+    "プのパックサイズが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップのマジックモンスターが(30-40)%増加する"
+   ],
+   "frag": "のマジ",
+   "min": [
+    "のマジックモンスターが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップのレアモンスターの数が(25-35)%増加する"
+   ],
+   "frag": "アモンスターの",
+   "min": [
+    "アモンスターの数が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップのモンスターレアリティが(15-20)%増加する"
+   ],
+   "frag": "プのモ",
+   "min": [
+    "プのモンスターレアリティが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップで見つかるゴールドが(25-35)%増加する"
+   ],
+   "frag": "かるゴ",
+   "min": [
+    "ドが",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "マップでの獲得経験値が(12-18)%増加する"
+   ],
+   "frag": "での獲",
+   "min": [
+    "値が",
+    "%増"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "マップにレアのチェストが追加で(2-3)個出現する"
+   ],
+   "frag": "にレア",
+   "min": [
+    "ストが追加で",
+    "個"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "マップにエッセンスが追加で(1-2)個出現する"
+   ],
+   "frag": "ンスが追",
+   "min": [
+    "ンスが追加で",
+    "個"
+   ]
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "マップにアズメリの精霊が追加で(1-2)体出現する"
+   ],
+   "frag": "霊が追",
+   "min": [
+    "霊が追加で",
+    "体"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "マップにローグエグザイルが追加で1体生息している"
+   ],
+   "frag": "体生息"
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "マップにサモ二ングサークルが追加で1個出現する"
+   ],
+   "frag": "サモ二"
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップで見つかるウェイストーンの数量が(30-40)%増加する"
+   ],
+   "frag": "かるウ",
+   "min": [
+    "かるウェイストーンの数量が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "マップにシュラインが出現する確率が(70-100)%増加する"
+   ],
+   "frag": "インが出",
+   "min": [
+    "インが出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "マップにシュラインが追加で(1-2)個出現する"
+   ],
+   "frag": "インが追",
+   "min": [
+    "ンが追加で",
+    "個"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "マップにストロングボックスが出現する確率が(70-100)%増加する"
+   ],
+   "frag": "クスが出",
+   "min": [
+    "クスが出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "マップにストロングボックスが追加で(1-2)個出現する"
+   ],
+   "frag": "クスが追",
+   "min": [
+    "クスが追加で",
+    "個"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "マップにエッセンスが出現する確率が(70-100)%増加する"
+   ],
+   "frag": "ンスが出",
+   "min": [
+    "ンスが出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "マップにアズメリの精霊が出現する確率が(70-100)%増加する"
+   ],
+   "frag": "霊が出",
+   "min": [
+    "霊が出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "マップにローグエグザイルが出現する確率が(70-100)%増加する"
+   ],
+   "frag": "イルが出",
+   "min": [
+    "イルが出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "マップにサモニングサークルが出現する確率が(70-100)%増加する"
+   ],
+   "frag": "サモニ",
+   "min": [
+    "クルが出現する確率が",
+    "%"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "マップはランダムなモッドを追加で1個持つ"
+   ],
+   "frag": "なモッ"
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "ユニークモンスターはレアモッドを追加で1個持つ"
+   ],
+   "frag": "アモッ"
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "マップで見つかるハイヴブラッドの数量が(30-60)%増加する"
+   ],
+   "frag": "かるハ",
+   "min": [
+    "ドの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "マップで見つかる母胎ギフトの数量が(30-60)%増加する"
+   ],
+   "frag": "かる母",
+   "min": [
+    "フトの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "マップの母胎ギフトは(10-30)%の確率で1レベル高いものがドロップする"
+   ],
+   "frag": "いもの",
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "マップの不安定なブリーチにゼシュトの元帥、ヴルーンが出現する確率が(20-50)%増加する"
+   ],
+   "frag": "、ヴル",
+   "min": [
+    "ーンが出現する確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "マップの不安定なブリーチは安定化した後レアモンスターが追加で(1-2)体スポーンする"
+   ],
+   "frag": "た後レ",
+   "min": [
+    "後レアモンスターが追加で",
+    "体"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "マップに出現するレアブリーチモンスターのエフェクティブが(5-20)%増加する"
+   ],
+   "frag": "のエフ",
+   "min": [
+    "のエフェクティブが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "マップのブリーチのパックサイズが(5-15)%増加する"
+   ],
+   "frag": "チの.*%増",
+   "min": [
+    "チのパックサイズが",
+    "%増"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションの爆発物の効果範囲が(5-10)%増加する"
+   ],
+   "frag": "効果範",
+   "min": [
+    "果範囲が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップでルーニックモンスターのドロップするエクスペディションログブックの数量が(15-25)%増加する"
+   ],
+   "frag": "クの数",
+   "min": [
+    "クの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "マップに出現するルーニックモンスターマーカーの数が(15-25)%増加する"
+   ],
+   "frag": "マーカ",
+   "min": [
+    "カーの数が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "ヴェリシウムレムナントのモンスターがドロップするヴェリシウムが(15-25)%増加する"
+   ],
+   "frag": "するヴ",
+   "min": [
+    "ムが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "マップで最初に発掘される(1-2)体のルーニックモンスターはレアモンスターになる"
+   ],
+   "frag": "で最初",
+   "min": [
+    "る",
+    "体"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションにヴェリシウムセントリーが追加で(1-2)体出現する"
+   ],
+   "frag": "にヴェ",
+   "min": [
+    "ーが追加で",
+    "体出"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "マップでエクスペディションのモンスターレアリティが(15-25)%増加する"
+   ],
+   "frag": "ンのモ",
+   "min": [
+    "ンのモンスターレアリティが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションに氷に包まれたボスが追加で1体出現する"
+   ],
+   "frag": "たボス",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションに埋められたストロングボックスが(1-2)個出現する"
+   ],
+   "frag": "に埋め",
+   "min": [
+    "が",
+    "個"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションにヴァールレリックが追加で(1-2)個出現する"
+   ],
+   "frag": "クが追",
+   "min": [
+    "クが追加で",
+    "個"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "エクスペディションに+(30-40)%の超過可能確率でヴェリシウムレムナントが追加で1個出現する"
+   ],
+   "frag": "でヴェ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "マップのエクスペディションは+(30-40)%の超過可能確率でルーニックモンスターを複製する"
+   ],
+   "frag": "を複製",
+   "min": [
+    "ンは\\+",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "マップのヴェリシウムレムナントは+(25-35)%の確率でルーンモッドを追加で1個持つ"
+   ],
+   "frag": "のヴェ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップで見つかるシミュラクラムスプリンターのスタックサイズが(15-30)%増加する"
+   ],
+   "frag": "かるシ",
+   "min": [
+    "タックサイズが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "マップでデリリウムの霧は消失する前に追加で(6-12)秒持続する"
+   ],
+   "frag": "は消失",
+   "min": [
+    "で",
+    "秒持"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "マップでデリリウムの霧は(20-30)%遅く消失する"
+   ],
+   "frag": "%遅く",
+   "min": [
+    "は",
+    "%遅"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのデリリウムの霧はプレイヤーにせん妄度(15-30)%増加を適用する"
+   ],
+   "frag": "加を適",
+   "min": [
+    "度",
+    "%増"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのデリリウムモンスターはパックサイズが(15-30)%増加する"
+   ],
+   "frag": "はパッ",
+   "min": [
+    "はパックサイズが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのデリリウムの霧がスポーンさせる割れた鏡の数が(15-30)%増加する"
+   ],
+   "frag": "鏡の数",
+   "min": [
+    "鏡の数が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "マップでレアモンスターを倒すとデリリウムの鏡のタイマーが(3-5)秒停止する"
+   ],
+   "frag": "すとデ",
+   "min": [
+    "が",
+    "秒"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "マップのデリリウムエンカウンターでユニークボスがスポーンする確率が(15-30)%高くなる"
+   ],
+   "frag": "%高く",
+   "min": [
+    "が",
+    "%高"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "マップのデリリウムの霧がスポーンさせる割れた鏡の破片の数が(12-26)%増加する"
+   ],
+   "frag": "片の数",
+   "min": [
+    "片の数が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で捧げられたモンスターが付与するトリビュートが(18-30)%増加する"
+   ],
+   "frag": "たモン",
+   "min": [
+    "ートが",
+    "%増"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で恩寵のリロールでコストとして消費するトリビュートが(20-30)%減少する"
+   ],
+   "frag": "でコス",
+   "min": [
+    "するトリビュートが",
+    "%減"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇での恩寵の繰り越しにコストとしてかかるトリビュートが(20-30)%減少する"
+   ],
+   "frag": "かかる",
+   "min": [
+    "かるトリビュートが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で繰り越しした恩寵は(25-40)%速く再出現する"
+   ],
+   "frag": "く再出",
+   "min": [
+    "は",
+    "%速"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇は恩寵を追加で(1-3)回リロールできる"
+   ],
+   "frag": "は恩寵",
+   "min": [
+    "で",
+    "回"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で恩寵のリロールは(3-6)%の確率でトリビュートをコストとして消費しない"
+   ],
+   "frag": "でトリ",
+   "min": [
+    "ルは",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で復活するモンスターがマジックになる確率が(35-70)%増加する"
+   ],
+   "frag": "がマジ",
+   "min": [
+    "クになる確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの祭壇で復活するモンスターがレアになる確率が(25-40)%増加する"
+   ],
+   "frag": "ーがレ",
+   "min": [
+    "ーがレアになる確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "マップのリチュアルの恩寵がお告げとなる確率が(35-70)%増加する"
+   ],
+   "frag": "がお告",
+   "min": [
+    "となる確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "マップボスがドロップするウェイストーンの数量が(18-30)%増加する"
+   ],
+   "frag": "するウ",
+   "min": [
+    "するウェイストーンの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "マップボスが付与する経験値が(40-80)%上昇する"
+   ],
+   "frag": "%上昇",
+   "min": [
+    "が",
+    "%上"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "マップボスのドロップするアイテムのレアリティが(35-60)%増加する"
+   ],
+   "frag": "するアイテムのレ",
+   "min": [
+    "するアイテムのレアリティが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "マップボスのドロップするアイテムの数量が(13-20)%増加する"
+   ],
+   "frag": "するアイテムの数",
+   "min": [
+    "するアイテムの数量が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのアビスがスポーンするモンスターの数が(20-30)%増加する"
+   ],
+   "frag": "ビスがス",
+   "min": [
+    "るモンスターの数が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "マップのアビスの穴からレアモンスターが追加で(2-3)体スポーンする"
+   ],
+   "frag": "からレ",
+   "min": [
+    "らレアモンスターが追加で",
+    "体"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "アビサルモンスターは閉じた穴の数ごとにエフェクティブが(8-12)%増加する、最大100%"
+   ],
+   "frag": "、最大",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "マップのアビスがアビスの深淵に繋がる確率が(10-20)%増加する"
+   ],
+   "frag": "がる確",
+   "min": [
+    "がる確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "マップにアビスが追加で1個出現する"
+   ],
+   "frag": "にアビスが",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "マップのアビスの穴が報酬を持つ確率が2倍になる"
+   ],
+   "frag": "が報酬",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "マップに(20-40)%の確率でアビスが追加で4個出現する"
+   ],
+   "frag": "でアビ",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "マップのアビサルモンスターがアビサルモッドを持つ確率が(20-30)%増加する"
+   ],
+   "frag": "ドを持",
+   "min": [
+    "つ確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "マップのアビスから冒涜カレンシーを獲得する確率が(20-30)%増加する"
+   ],
+   "frag": "から冒",
+   "min": [
+    "得する確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "マップのヴァールビーコンの周りのモンスターのパックサイズが(10-30)%増加する"
+   ],
+   "frag": "りのモ",
+   "min": [
+    "ーのパックサイズが",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "マップのヴァールビーコンの周りに追加で1パックのモンスターが出現する"
+   ],
+   "frag": "^マップのヴァールビーコンの周りに",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)%の確率でマップのヴァールビーコンの周りに追加で1パックのモンスターが出現する"
+   ],
+   "frag": "\\d%.*ンの",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "マップでヴァールビーコンが追加のモンスターを召喚する確率が(25-50)%増加する"
+   ],
+   "frag": "を召喚",
+   "min": [
+    "喚する確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "(5-10)%の確率でマップのヴァールビーコンからクリスタルを追加で1個獲得する"
+   ],
+   "frag": "からク",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)%の確率でヴァールビーコンユニークモンスターをマップに追加する"
+   ],
+   "frag": "をマッ",
+   "min": [
+    "^",
+    "%.*でヴ"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "マップのヴァールビーコンチェストがレアになる確率が(30-60)%増加する"
+   ],
+   "frag": "コンチ",
+   "min": [
+    "トがレアになる確率が",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": " ノー",
+  "magic": " マジ",
+  "rare": " レア"
+ },
+ "uses": [
+  "り",
+  "回"
+ ]
+}

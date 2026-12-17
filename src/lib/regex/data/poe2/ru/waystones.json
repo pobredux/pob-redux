@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "(5-24)% увеличение урона монстров"
+   ],
+   "frag": "е ур",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Меткость монстров повышена на (10-50)%"
+   ],
+   "frag": "ткость ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Монстры имеют (50-110)% увеличение накопления шкалы оглушения"
+   ],
+   "frag": " шка",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Монстры имеют (80-300)% повышение шанса критического удара",
+    "+(11-30)% к бонусу критического урона монстров"
+   ],
+   "frag": "нса",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (5-24)% от их урона в виде дополнительного урона от молнии"
+   ],
+   "frag": "лнии",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (5-24)% от их урона в виде дополнительного урона от огня"
+   ],
+   "frag": "от о",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (5-24)% от их урона в виде дополнительного урона от холода"
+   ],
+   "frag": "т х",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (5-24)% от их урона в виде дополнительного урона хаосом"
+   ],
+   "frag": "аосо",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Монстры разрушают броню в размере (15-45)% от нанесенного физического урона"
+   ],
+   "frag": "зич",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Монстры с (13-40)% шансом могут наложить отравление при нанесении удара"
+   ],
+   "frag": "ь от",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Монстры с (5-25)% шансом могут наложить кровотечение при нанесении удара"
+   ],
+   "frag": "воте",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "На (10-30)% больше здоровья монстров"
+   ],
+   "frag": "% б",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Скорость атаки, сотворения чар и передвижения монстров повышена на (10-15)%"
+   ],
+   "frag": ", с",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "Урон монстров пробивает (6-16)% сопротивлений стихиям"
+   ],
+   "frag": "% с",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "(-10--3)% максимум сопротивлений игроков"
+   ],
+   "frag": "% ма",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "(60-130)% усиление наложения стихийных состояний у монстров"
+   ],
+   "frag": "у м",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "+(20-40)% к сопротивлению монстров стихиям"
+   ],
+   "frag": "ию ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "В области есть участки подожженной земли"
+   ],
+   "frag": " ес",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Игроки имеют на (15-30)% меньше скорости перезарядки умений"
+   ],
+   "frag": "ядк",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Игроки получают уменьшение зарядов флакона на (20-35)%"
+   ],
+   "frag": "в фл",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Монстры бронированы"
+   ],
+   "frag": "ы б",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Монстры имеют (30-79)% увеличение порога оглушения",
+    "Монстры имеют (30-79)% увеличение порога состояний"
+   ],
+   "frag": "га о",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают (12-25)% от максимума здоровья в виде дополнительного энергетического щита"
+   ],
+   "frag": "о э",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают (15-30)% уменьшение дополнительного урона от критических ударов"
+   ],
+   "frag": "% ум",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Монстры уклончивы"
+   ],
+   "frag": "онч",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "На (20-50)% меньше эффекта проклятий на монстрах"
+   ],
+   "frag": " эфф",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "Область имеет участки замерзшей земли"
+   ],
+   "frag": "зше",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "Область проклята Путами времени"
+   ],
+   "frag": "утам",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "Область проклята Слабостью"
+   ],
+   "frag": " сла",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "Область проклята Уязвимостью к стихиям"
+   ],
+   "frag": "ью ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "Область содержит участки заряженной земли"
+   ],
+   "frag": "яже",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Скорость восстановления здоровья и энергетического щита игроков на (20-40)% меньше"
+   ],
+   "frag": " и э",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Редкость предметов",
+   "frag": "етов:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Размер групп монстров",
+   "frag": "п.монстров:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Редкость монстров",
+   "frag": "кость.монстров:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Эффективность монстров",
+   "frag": "ность.монстров:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Шанс выпадения путевого камня",
+   "frag": "ня:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Получение опыта",
+   "frag": "та:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Волшебные монстры",
+   "frag": "ые.монстры:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Редкие монстры",
+   "frag": "ие.монстры:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Доступно возрождений",
+   "frag": "ий:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "рне",
+  "unidentified": "нео",
+  "normal": ": о",
+  "magic": ": в",
+  "rare": ": ре",
+  "unique": ": у"
+ },
+ "className": "Путевые камни",
+ "tier": [
+  "\\..",
+  "\\)"
+ ]
+}

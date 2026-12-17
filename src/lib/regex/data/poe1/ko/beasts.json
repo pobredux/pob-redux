@@ -1,0 +1,4812 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "red",
+  "harvest"
+ ],
+ "facets": [
+  "family",
+  "group",
+  "genus"
+ ],
+ "labels": {
+  "family": {
+   "the-wilds": "야생",
+   "the-sands": "모래밭",
+   "the-deep": "심해",
+   "the-caverns": "암굴"
+  },
+  "group": {
+   "ursae": "곰과",
+   "primates": "영장류",
+   "canines": "개과",
+   "felines": "고양이과",
+   "avians": "조류",
+   "crustaceans": "갑각류",
+   "cephalopods": "두족류",
+   "reptiles": "파충류",
+   "arachnids": "거미과",
+   "amphibians": "양서류",
+   "insects": "곤충과",
+   "unnaturals": "대형 포유류"
+  },
+  "genus": {
+   "gargantuans": "가르강튀아",
+   "goatmen": "염소인간",
+   "goat-shamans": "염소 주술사",
+   "wolves": "늑대",
+   "hellions": "헬리온",
+   "apes": "유인원",
+   "ape-chieftains": "유인원 부족장",
+   "rhoas": "로아",
+   "sand-spitters": "모래 전갈",
+   "sea-witches": "바다 마녀",
+   "shield-crabs": "방패게",
+   "snakes": "뱀",
+   "spawn": "유충",
+   "spiders": "거미",
+   "maws": "큰턱개구리",
+   "chimerals": "키메랄",
+   "gem-frogs": "마석 개구리",
+   "carrion-queens": "부패하는 여왕",
+   "carrion-insects": "부패하는 벌레",
+   "retches": "레치",
+   "goliaths": "골리앗",
+   "devourers": "포식자",
+   "watchers": "감시자",
+   "plummeting-ursae": "강하하는 곰",
+   "vultures": "시체매",
+   "leapers": "뜀박이",
+   "karui-hounds": "카루이 사냥개",
+   "pitbulls": "투견",
+   "cockerels": "수탉",
+   "bulls": "황소",
+   "crabs": "게",
+   "parasites": "기생충",
+   "hounds": "사냥개",
+   "arachnoscorpions": "거미전갈",
+   "lurchers": "러처",
+   "rhexes": "렉스",
+   "scorpions": "전갈",
+   "octopuses": "문어",
+   "lynxes": "스라소니",
+   "tigers": "호랑이",
+   "spider-crabs": "거미게",
+   "frogs": "개구리"
+  }
+ },
+ "items": [
+  {
+   "id": "barb-serpent",
+   "name": "가시 독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "시 독사"
+  },
+  {
+   "id": "bramble-cobra",
+   "name": "가시나무 코브라",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "무 코브"
+  },
+  {
+   "id": "thornrunner",
+   "name": "가시주자",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "가시주"
+  },
+  {
+   "id": "infected-spiker",
+   "name": "감염된 가시등",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "감염된 가"
+  },
+  {
+   "id": "infected-watcher",
+   "name": "감염된 감시자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "감염된 감"
+  },
+  {
+   "id": "infested-crustacean",
+   "name": "감염된 갑각류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "된 갑각"
+  },
+  {
+   "id": "infested-crab",
+   "name": "감염된 게",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "염된 게"
+  },
+  {
+   "id": "infested-ursa",
+   "name": "감염된 곰",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "된 곰"
+  },
+  {
+   "id": "infested-serpent",
+   "name": "감염된 독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "염된 독"
+  },
+  {
+   "id": "infested-rhoa",
+   "name": "감염된 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "된 로"
+  },
+  {
+   "id": "infected-ambusher",
+   "name": "감염된 매복자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "감염된 매"
+  },
+  {
+   "id": "infected-adder",
+   "name": "감염된 살무사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "염된 살"
+  },
+  {
+   "id": "infested-vulture",
+   "name": "감염된 시체매",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "된 시체"
+  },
+  {
+   "id": "infected-beast",
+   "name": "감염된 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "^감염된 야"
+  },
+  {
+   "id": "infested-ape",
+   "name": "감염된 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "된 유인"
+  },
+  {
+   "id": "infested-skitterer",
+   "name": "감염된 잽싼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "된 잽"
+  },
+  {
+   "id": "infested-sniper",
+   "name": "감염된 저격충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "된 저격"
+  },
+  {
+   "id": "infested-maw",
+   "name": "감염된 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "된 큰"
+  },
+  {
+   "id": "infested-tunnelfiend",
+   "name": "감염된 터널마귀",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": " 터널마"
+  },
+  {
+   "id": "infested-crawler",
+   "name": "감염된 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "감염된 파"
+  },
+  {
+   "id": "crustacean-sniper",
+   "name": "갑각류 저격충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "각류 저"
+  },
+  {
+   "id": "crustacean-pelter",
+   "name": "갑각류 투척충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "류 투"
+  },
+  {
+   "id": "steelchaw",
+   "name": "강철우걱",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "투견",
+   "frag": "강철우"
+  },
+  {
+   "id": "the-great-white-bones",
+   "name": "거대한 백색 뼈",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "백색 뼈"
+  },
+  {
+   "id": "the-great-white-beast",
+   "name": "거대한 백색 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "백색 야"
+  },
+  {
+   "id": "swarthy-mollusc",
+   "name": "거뭇한 연체류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "문어",
+   "frag": " 연체"
+  },
+  {
+   "id": "spider-crab",
+   "name": "거미게",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "^거미게$"
+  },
+  {
+   "id": "webbed-spider",
+   "name": "거미줄 덮인 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "줄 덮"
+  },
+  {
+   "id": "gluttonous-gull",
+   "name": "걸신들린 갈매기",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": "들린 갈"
+  },
+  {
+   "id": "black-m-rrigan",
+   "name": "검은 모리건",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "모리건$"
+  },
+  {
+   "id": "black-scorpion",
+   "name": "검은 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "검은 전갈"
+  },
+  {
+   "id": "aidan-the-frenzied",
+   "name": "격분한 에이단",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "격분한"
+  },
+  {
+   "id": "ancient-devourer",
+   "name": "고대 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "대 포"
+  },
+  {
+   "id": "gorgol-alpha",
+   "name": "고르골 우두머리",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "고르골"
+  },
+  {
+   "id": "alpine-devil",
+   "name": "고산 악마",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "산 악"
+  },
+  {
+   "id": "alpine-shaman",
+   "name": "고산 주술사",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": "산 주"
+  },
+  {
+   "id": "mutewind-lynx",
+   "name": "고요한 바람단 스라소니",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "스라소니",
+   "frag": "단 스라"
+  },
+  {
+   "id": "plummeting-ursa",
+   "name": "곤두박질 곰",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "곤두박"
+  },
+  {
+   "id": "marrowcrush",
+   "name": "골수 분쇄자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "골수 분쇄자",
+   "shared": true
+  },
+  {
+   "id": "balah-duke",
+   "name": "공작 발라",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "작 발"
+  },
+  {
+   "id": "the-duchess",
+   "name": "공작부인",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "공작부"
+  },
+  {
+   "id": "dread-primate",
+   "name": "공포의 영장류",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "의 영장류"
+  },
+  {
+   "id": "fury-hound",
+   "name": "광분한 사냥개",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "카루이 사냥개",
+   "frag": "광분한"
+  },
+  {
+   "id": "rabid-rhoa",
+   "name": "광포한 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "^광포한 로",
+   "shared": true
+  },
+  {
+   "id": "rabid-minion",
+   "name": "광포한 소환수",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "광포한 소"
+  },
+  {
+   "id": "rabid-broodqueen",
+   "name": "광포한 영충여왕",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "포한 영"
+  },
+  {
+   "id": "rabid-maw",
+   "name": "광포한 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "한 큰"
+  },
+  {
+   "id": "putrid-serpent",
+   "name": "구역질 나는 독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": " 나는 독"
+  },
+  {
+   "id": "putrid-weaver",
+   "name": "구역질 나는 직공",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "질 나는 직",
+   "shared": true
+  },
+  {
+   "id": "putrid-chimeral",
+   "name": "구역질 나는 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "나는 키"
+  },
+  {
+   "id": "avian-retch",
+   "name": "구역질나는 새",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": "역질나"
+  },
+  {
+   "id": "ravenous-parasite",
+   "name": "굶주린 기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "린 기생"
+  },
+  {
+   "id": "paradisae-venenum",
+   "name": "극락조의 독",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "락조의"
+  },
+  {
+   "id": "scrabbling-menace",
+   "name": "긁어대는 위협",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "는 위협"
+  },
+  {
+   "id": "scrabbling-spitter",
+   "name": "긁어대는 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "는 전갈"
+  },
+  {
+   "id": "parasite",
+   "name": "기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "^기생충$"
+  },
+  {
+   "id": "plumed-chimeral",
+   "name": "깃털 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "털 키"
+  },
+  {
+   "id": "fathom-screamer",
+   "name": "깊은 곳 비명자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "곳 비"
+  },
+  {
+   "id": "blinkflame",
+   "name": "깜빡화염",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "깜빡화"
+  },
+  {
+   "id": "wrigglechaw",
+   "name": "꿈틀거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "틀거미"
+  },
+  {
+   "id": "spirit-of-nadia",
+   "name": "나디아의 혼백",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "디아의"
+  },
+  {
+   "id": "azurite-widow",
+   "name": "남동석 과부",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "동석 과"
+  },
+  {
+   "id": "foreseen-spawn",
+   "name": "내다보는 유충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "다보는"
+  },
+  {
+   "id": "singing-siren",
+   "name": "노래하는 사이렌",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "노래하"
+  },
+  {
+   "id": "enslaved-hellion",
+   "name": "노예 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "예 헬"
+  },
+  {
+   "id": "rima-deep-temptress",
+   "name": "농밀한 요녀 리마",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": " 리마"
+  },
+  {
+   "id": "the-encephalophage",
+   "name": "뇌감염균",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "감염균"
+  },
+  {
+   "id": "snow-wolf",
+   "name": "눈 늑대",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "늑대",
+   "frag": "눈 늑"
+  },
+  {
+   "id": "eyepecker",
+   "name": "눈부리",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "수탉",
+   "frag": "눈부리"
+  },
+  {
+   "id": "azure-shrieker",
+   "name": "담청색 비명자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "청색 비명자",
+   "shared": true
+  },
+  {
+   "id": "azure-ape",
+   "name": "담청색 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "색 유인"
+  },
+  {
+   "id": "alpha-paradisae",
+   "name": "대장 극락조",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "대장 극"
+  },
+  {
+   "id": "the-alpha-beast",
+   "name": "대장 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "대장 야"
+  },
+  {
+   "id": "lurking-venom",
+   "name": "도사리는 독액",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "도사리"
+  },
+  {
+   "id": "leaping-spider",
+   "name": "도약 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "약 거"
+  },
+  {
+   "id": "enraptured-arachnid",
+   "name": "도취된 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "취된 거"
+  },
+  {
+   "id": "enraptured-crab",
+   "name": "도취된 게",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "취된 게"
+  },
+  {
+   "id": "enraptured-beast",
+   "name": "도취된 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "취된 야"
+  },
+  {
+   "id": "venomous-spawn",
+   "name": "독성 유충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "^독성 유"
+  },
+  {
+   "id": "freezing-wolf",
+   "name": "동결 늑대",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "늑대",
+   "frag": "결 늑"
+  },
+  {
+   "id": "cave-crustacean",
+   "name": "동굴 갑각류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "굴 갑각"
+  },
+  {
+   "id": "cave-beast",
+   "name": "동굴 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "굴 야수"
+  },
+  {
+   "id": "cave-weta",
+   "name": "동굴 웨타",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "굴 웨"
+  },
+  {
+   "id": "cave-skitterer",
+   "name": "동굴 잽싼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "굴 잽"
+  },
+  {
+   "id": "cavestalker",
+   "name": "동굴 추적자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "동굴 추적",
+   "shared": true
+  },
+  {
+   "id": "twisted-chimeral",
+   "name": "뒤틀린 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "린 키"
+  },
+  {
+   "id": "oozeback-bloom",
+   "name": "등진물 무쇠부리",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": " 무쇠"
+  },
+  {
+   "id": "drifting-eye",
+   "name": "떠도는 눈",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "^떠도는"
+  },
+  {
+   "id": "vaulting-croaker",
+   "name": "뜀틀 물렁이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "뜀틀 "
+  },
+  {
+   "id": "scalding-arachnid",
+   "name": "뜨거운 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "거미전갈",
+   "frag": "^뜨거운"
+  },
+  {
+   "id": "maligaro-s-inspiration",
+   "name": "말리가로의 감화",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 감화"
+  },
+  {
+   "id": "maligaro-s-muse",
+   "name": "말리가로의 시인",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 시인$"
+  },
+  {
+   "id": "buried-tarantula",
+   "name": "매장된 타란툴라",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "된 타란"
+  },
+  {
+   "id": "toxic-crawler",
+   "name": "맹독성 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "성 파행"
+  },
+  {
+   "id": "merveil-s-chosen",
+   "name": "머베일에 선택받은 자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "에 선택"
+  },
+  {
+   "id": "merveil-s-blessed",
+   "name": "머베일에 축복받은 자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "일에 축"
+  },
+  {
+   "id": "merveil-s-daughter",
+   "name": "머베일의 딸",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "일의 딸$"
+  },
+  {
+   "id": "amarissa-daughter-of-merveil",
+   "name": "머베일의 딸 아마릿사",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "딸 아"
+  },
+  {
+   "id": "ambrosia-daughter-of-merveil",
+   "name": "머베일의 딸 암브로시아",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": " 암브"
+  },
+  {
+   "id": "merveil-s-attendant",
+   "name": "머베일의 수행원",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "수행원"
+  },
+  {
+   "id": "merveil-s-retainer",
+   "name": "머베일의 신하",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": " 신하"
+  },
+  {
+   "id": "merveil-s-favoured",
+   "name": "머베일의 총애자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "일의 총"
+  },
+  {
+   "id": "dust-scrabbler",
+   "name": "먼지 넝마주이",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "지 넝"
+  },
+  {
+   "id": "razorleaf",
+   "name": "면도날비늘",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "날비늘"
+  },
+  {
+   "id": "stygian-silverback",
+   "name": "명계의 수컷고릴라",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": " 수컷"
+  },
+  {
+   "id": "stygian-ape",
+   "name": "명계의 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "계의 유인"
+  },
+  {
+   "id": "sand-serpent",
+   "name": "모래 독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "래 독사",
+   "shared": true
+  },
+  {
+   "id": "sand-leaper",
+   "name": "모래 뜀박이",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "래 뜀"
+  },
+  {
+   "id": "sand-skitterer",
+   "name": "모래 잽싼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "래 잽"
+  },
+  {
+   "id": "sand-scorpion",
+   "name": "모래 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "^모래 전갈$"
+  },
+  {
+   "id": "barrow-ape",
+   "name": "무덤의 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "덤의 유"
+  },
+  {
+   "id": "mother-of-the-swarm",
+   "name": "무리의 어머니",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "무리의 어"
+  },
+  {
+   "id": "mindless-scavenger",
+   "name": "무심한 청소부",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "심한 청"
+  },
+  {
+   "id": "spindle-spider",
+   "name": "물레 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "레 거"
+  },
+  {
+   "id": "slimy-bloodsucker",
+   "name": "물컹한 거머리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "거머리"
+  },
+  {
+   "id": "slimy-nemesis",
+   "name": "물컹한 천벌",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": " 천벌$"
+  },
+  {
+   "id": "maze-webspinner",
+   "name": "미로 거미줄방적꾼",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "미줄방"
+  },
+  {
+   "id": "maze-slitherer",
+   "name": "미로 미끄럼뱀",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "로 미끄"
+  },
+  {
+   "id": "maze-needleback",
+   "name": "미로 바늘등",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "바늘등"
+  },
+  {
+   "id": "maze-hatchling",
+   "name": "미로 새끼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 새끼거"
+  },
+  {
+   "id": "adolescent-rhex",
+   "name": "미숙한 렉스",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": "미숙한"
+  },
+  {
+   "id": "crazed-chieftain",
+   "name": "미쳐버린 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "린 부족"
+  },
+  {
+   "id": "crazed-flamebeast",
+   "name": "미쳐버린 화염야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "린 화염야"
+  },
+  {
+   "id": "konu-maker-of-wind",
+   "name": "바람 제작자 코누",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": " 코누"
+  },
+  {
+   "id": "the-basilisk",
+   "name": "바실리스크",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "^바실리스크$",
+   "shared": true
+  },
+  {
+   "id": "vaal-recluse",
+   "name": "바알 은자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 은자"
+  },
+  {
+   "id": "rock-spitter",
+   "name": "바위 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "위 전갈"
+  },
+  {
+   "id": "boulderback",
+   "name": "바위등",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "황소",
+   "frag": "바위등",
+   "shared": true
+  },
+  {
+   "id": "talon-archer",
+   "name": "발톱 궁수",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "수탉",
+   "frag": "톱 궁"
+  },
+  {
+   "id": "night-adder",
+   "name": "밤 살무사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "밤 살"
+  },
+  {
+   "id": "fenumus-first-of-the-night",
+   "name": "밤의 최초, 페누무스",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "거미전갈",
+   "frag": ", 페누"
+  },
+  {
+   "id": "armour-cruncher",
+   "name": "방어구 깨물이",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "구 깨"
+  },
+  {
+   "id": "shield-crab",
+   "name": "방패게",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "^방패게$"
+  },
+  {
+   "id": "the-hundred-foot-shadow",
+   "name": "백 걸음의 그림자",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "백 걸"
+  },
+  {
+   "id": "pewterfang",
+   "name": "백랍송곳니",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "랍송곳"
+  },
+  {
+   "id": "bleached-crustacean",
+   "name": "백색 갑각류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "색 갑"
+  },
+  {
+   "id": "bleached-crawler",
+   "name": "백색 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "백색 파"
+  },
+  {
+   "id": "spitting-parasite",
+   "name": "뱉는 기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "뱉는 "
+  },
+  {
+   "id": "mother-of-the-hive",
+   "name": "벌레집의 어머니",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "집의 어"
+  },
+  {
+   "id": "ventarus",
+   "name": "벤타루스",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "벤타루"
+  },
+  {
+   "id": "mutated-watcher",
+   "name": "변종 감시자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "종 감"
+  },
+  {
+   "id": "mutant-arach",
+   "name": "변종 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "종 거미$"
+  },
+  {
+   "id": "mutated-arachnid",
+   "name": "변종 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "변종 거미류"
+  },
+  {
+   "id": "mutated-winterclaw",
+   "name": "변종 겨울발톱",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "겨울발"
+  },
+  {
+   "id": "mutated-ursa",
+   "name": "변종 곰",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "종 곰"
+  },
+  {
+   "id": "mutated-rhoa",
+   "name": "변종 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "종 로"
+  },
+  {
+   "id": "mutated-croaker",
+   "name": "변종 물렁이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "종 물"
+  },
+  {
+   "id": "mutated-chieftain",
+   "name": "변종 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "종 부"
+  },
+  {
+   "id": "mutated-adder",
+   "name": "변종 살무사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "종 살"
+  },
+  {
+   "id": "mutated-broodqueen",
+   "name": "변종 영충여왕",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "종 영"
+  },
+  {
+   "id": "mutated-maw",
+   "name": "변종 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "종 큰"
+  },
+  {
+   "id": "mutated-flamebeast",
+   "name": "변종 화염야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "종 화"
+  },
+  {
+   "id": "virulent-spider",
+   "name": "병독성 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "성 거미"
+  },
+  {
+   "id": "sickly-spinner",
+   "name": "병약한 방적꾼",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 방적"
+  },
+  {
+   "id": "carrion-burrower",
+   "name": "부패하는 굴착자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "부패하는 벌레",
+   "frag": " 굴착"
+  },
+  {
+   "id": "carrion-swarmer",
+   "name": "부패하는 무리",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "부패하는 벌레",
+   "frag": "패하는 무리"
+  },
+  {
+   "id": "carrion-minion",
+   "name": "부패하는 소환수",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "부패하는 벌레",
+   "frag": "패하는 소환수"
+  },
+  {
+   "id": "carrion-queen",
+   "name": "부패하는 여왕",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "^부패하는 여왕$"
+  },
+  {
+   "id": "unstable-weta",
+   "name": "불안정한 웨타",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "한 웨"
+  },
+  {
+   "id": "unstable-larva",
+   "name": "불안정한 유생",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": " 유생"
+  },
+  {
+   "id": "the-burning-menace",
+   "name": "불타는 존재",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "타는 존"
+  },
+  {
+   "id": "strangledrift",
+   "name": "빠른교살",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "^빠른교"
+  },
+  {
+   "id": "bone-cruncher",
+   "name": "뼈 깨물이",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "뼈 깨"
+  },
+  {
+   "id": "bone-rhoa",
+   "name": "뼈 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "^뼈 로"
+  },
+  {
+   "id": "bone-scavenger",
+   "name": "뼈 청소부",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "뼈 청소부"
+  },
+  {
+   "id": "dune-hellion",
+   "name": "사구 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "구 헬"
+  },
+  {
+   "id": "savage-crab",
+   "name": "사나운 게",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "^사나운 게$"
+  },
+  {
+   "id": "siren-s-spawn",
+   "name": "사이렌의 유충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "렌의 유"
+  },
+  {
+   "id": "the-cadaver-bull",
+   "name": "사체 황소",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "체 황"
+  },
+  {
+   "id": "saqawine-retch",
+   "name": "사카왈 레치",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": "왈 레"
+  },
+  {
+   "id": "saqawine-rhex",
+   "name": "사카왈 렉스",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": "왈 렉"
+  },
+  {
+   "id": "saqawine-rhoa",
+   "name": "사카왈 로아",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "왈 로"
+  },
+  {
+   "id": "saqawine-vulture",
+   "name": "사카왈 시체매",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "왈 시"
+  },
+  {
+   "id": "saqawine-cobra",
+   "name": "사카왈 코브라",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "왈 코"
+  },
+  {
+   "id": "saqawine-chimeral",
+   "name": "사카왈 키메랄",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "왈 키"
+  },
+  {
+   "id": "saqawine-blood-viper",
+   "name": "사카왈 피 독사",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "왈 피"
+  },
+  {
+   "id": "avalanche-rider",
+   "name": "사태 기수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "황소",
+   "frag": "사태 "
+  },
+  {
+   "id": "mountain-lynx",
+   "name": "산맥 스라소니",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "스라소니",
+   "frag": "맥 스"
+  },
+  {
+   "id": "mountain-hellion",
+   "name": "산맥 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "맥 헬리온$"
+  },
+  {
+   "id": "mountain-hellion-alpha",
+   "name": "산맥 헬리온 우두머리",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "맥 헬리온 "
+  },
+  {
+   "id": "acid-slitherer",
+   "name": "산성 미끄럼뱀",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "성 미끄럼"
+  },
+  {
+   "id": "stranglecreep",
+   "name": "살금교살",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "살금교"
+  },
+  {
+   "id": "skitterling",
+   "name": "새끼 잽싼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "끼 잽"
+  },
+  {
+   "id": "hatchling",
+   "name": "새끼거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "^새끼거"
+  },
+  {
+   "id": "tercel-rhoa",
+   "name": "수컷 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "수컷 "
+  },
+  {
+   "id": "rooster-fiend",
+   "name": "수탉 마귀",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "수탉",
+   "frag": "탉 마"
+  },
+  {
+   "id": "rooster-demon",
+   "name": "수탉 악마",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "수탉",
+   "frag": "탉 악"
+  },
+  {
+   "id": "host-chieftain",
+   "name": "숙주 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "숙주 부"
+  },
+  {
+   "id": "host-adder",
+   "name": "숙주 살무사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "주 살"
+  },
+  {
+   "id": "host-cobra",
+   "name": "숙주 코브라",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "주 코"
+  },
+  {
+   "id": "purge-hound",
+   "name": "숙청 사냥개",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "사냥개",
+   "frag": "숙청 "
+  },
+  {
+   "id": "forest-beast",
+   "name": "숲 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "숲 야"
+  },
+  {
+   "id": "woods-ursa",
+   "name": "숲속 곰",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "속 곰"
+  },
+  {
+   "id": "genesis-paradisae",
+   "name": "시조 극락조",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "시조 "
+  },
+  {
+   "id": "grazing-taurus",
+   "name": "식사하는 황소자리",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "황소",
+   "frag": "식사하"
+  },
+  {
+   "id": "echo-of-the-verdant",
+   "name": "신록의 메아리",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "록의 메아"
+  },
+  {
+   "id": "mystic-devourer",
+   "name": "신비한 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "비한 포식"
+  },
+  {
+   "id": "the-dweller-of-the-deep",
+   "name": "심연의 주인",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "연의 주"
+  },
+  {
+   "id": "deep-crustacean",
+   "name": "심층 갑각류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "심층 "
+  },
+  {
+   "id": "craiceann-first-of-the-deep",
+   "name": "심해의 최초, 크라칸",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "러처",
+   "frag": ", 크라"
+  },
+  {
+   "id": "fighting-bull",
+   "name": "싸움소",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "황소",
+   "frag": "싸움소"
+  },
+  {
+   "id": "rotting-vulture",
+   "name": "썩어가는 시체매",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "가는 시체"
+  },
+  {
+   "id": "scum-crawler",
+   "name": "쓰레기 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "부패하는 벌레",
+   "frag": "기 파행"
+  },
+  {
+   "id": "arakaali-s-daughter",
+   "name": "아라칼리의 딸",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "리의 딸"
+  },
+  {
+   "id": "nightmarish-carrion",
+   "name": "악몽같은 부패",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "같은 부패"
+  },
+  {
+   "id": "nightmarish-crawler",
+   "name": "악몽같은 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "부패하는 벌레",
+   "frag": "은 파행"
+  },
+  {
+   "id": "fetid-maw",
+   "name": "악취 나는 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "나는 큰"
+  },
+  {
+   "id": "cavern-drifter",
+   "name": "암굴 떠돌이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "^암굴 "
+  },
+  {
+   "id": "rhoa-mare",
+   "name": "암컷 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "암컷 "
+  },
+  {
+   "id": "murk-runner",
+   "name": "암흑 질주자",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "암흑 "
+  },
+  {
+   "id": "wild-brambleback",
+   "name": "야생 가시나무등",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "나무등"
+  },
+  {
+   "id": "feral-chimeral",
+   "name": "야생 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "생 키"
+  },
+  {
+   "id": "wild-bristle-matron",
+   "name": "야생 털짐승 어미",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": " 털짐"
+  },
+  {
+   "id": "wild-hellion-alpha",
+   "name": "야생 헬리온 우두머리",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "생 헬"
+  },
+  {
+   "id": "feral-fowl",
+   "name": "야생닭",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "수탉",
+   "frag": "야생닭"
+  },
+  {
+   "id": "bestial-maw",
+   "name": "야수 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "수 큰"
+  },
+  {
+   "id": "black-death",
+   "name": "어둠의 사신",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 사신"
+  },
+  {
+   "id": "maternal-rhex",
+   "name": "어미 렉스",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": "미 렉"
+  },
+  {
+   "id": "hill-devil",
+   "name": "언덕 악마",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "덕 악"
+  },
+  {
+   "id": "guardian-of-the-mound",
+   "name": "언덕의 수호자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": "덕의 "
+  },
+  {
+   "id": "thistlesage",
+   "name": "엉겅퀴세이지",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "겅퀴세"
+  },
+  {
+   "id": "spirit-of-aidan",
+   "name": "에이단의 혼백",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "^에이단"
+  },
+  {
+   "id": "elder-blessed-retch",
+   "name": "엘더에게 축복받은 레치",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": "받은 레"
+  },
+  {
+   "id": "elder-blessed-rhoa",
+   "name": "엘더에게 축복받은 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "받은 로"
+  },
+  {
+   "id": "elder-blessed-goatman",
+   "name": "엘더에게 축복받은 염소인간",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "은 염"
+  },
+  {
+   "id": "elder-blessed-cobra",
+   "name": "엘더에게 축복받은 코브라",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "은 코브"
+  },
+  {
+   "id": "elder-blessed-hellion",
+   "name": "엘더에게 축복받은 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "받은 헬"
+  },
+  {
+   "id": "plagued-arachnid",
+   "name": "역병 걸린 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "^역병 걸린 거미류$"
+  },
+  {
+   "id": "goatman",
+   "name": "염소인간",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "^염소인간$"
+  },
+  {
+   "id": "goatman-stomper",
+   "name": "염소인간 반항자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "간 반"
+  },
+  {
+   "id": "goatman-fire-raiser",
+   "name": "염소인간 방화범",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": " 방화"
+  },
+  {
+   "id": "bearded-devil",
+   "name": "염소인간 악마",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "간 악"
+  },
+  {
+   "id": "goatman-shaman",
+   "name": "염소인간 주술사",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": "간 주"
+  },
+  {
+   "id": "bearded-skycaller",
+   "name": "염소인간 하늘소환사",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": "간 하"
+  },
+  {
+   "id": "brinecrack",
+   "name": "염수균열",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "러처",
+   "frag": "수균열"
+  },
+  {
+   "id": "brine-vassal",
+   "name": "염수의 봉신",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "문어",
+   "frag": "염수의"
+  },
+  {
+   "id": "brood-princess",
+   "name": "영충 공주",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "충 공주"
+  },
+  {
+   "id": "soulless-watcher",
+   "name": "영혼 없는 감시자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "^영혼 없"
+  },
+  {
+   "id": "fated-siren",
+   "name": "예견된 사이렌",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": "견된 사"
+  },
+  {
+   "id": "filth-maw",
+   "name": "오물 큰턱개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "물 큰"
+  },
+  {
+   "id": "sewage-crawler",
+   "name": "오염된 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "오염된 파행"
+  },
+  {
+   "id": "ungulath",
+   "name": "운굴라스",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": "굴라스"
+  },
+  {
+   "id": "primal-cystcaller",
+   "name": "원시 낭종소환사",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": " 낭종"
+  },
+  {
+   "id": "primal-rhex-matriarch",
+   "name": "원시 렉스 어미",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "카루이 사냥개",
+   "frag": "시 렉"
+  },
+  {
+   "id": "primal-crushclaw",
+   "name": "원시 박살발톱",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "박살발"
+  },
+  {
+   "id": "primal-beast",
+   "name": "원시 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "시 야수"
+  },
+  {
+   "id": "nadia-the-soothing",
+   "name": "위로하는 나디아",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": " 나디"
+  },
+  {
+   "id": "noxious-tarantula",
+   "name": "유독성 타란툴라",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "성 타란"
+  },
+  {
+   "id": "ghostram",
+   "name": "유령망치",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "령망치"
+  },
+  {
+   "id": "ruins-hellion",
+   "name": "유적 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "적 헬"
+  },
+  {
+   "id": "sulphuric-scorpion",
+   "name": "유황 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "황 전갈"
+  },
+  {
+   "id": "sulphurspawn",
+   "name": "유황유충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "러처",
+   "frag": "유황유"
+  },
+  {
+   "id": "predatory-scorpion",
+   "name": "육식 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "식 전"
+  },
+  {
+   "id": "fused-crawler",
+   "name": "융해된 파행 벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "융해된"
+  },
+  {
+   "id": "shivershell",
+   "name": "은조가비",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "은조가"
+  },
+  {
+   "id": "brooding-tarantula",
+   "name": "음울한 타란툴라",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "한 타란"
+  },
+  {
+   "id": "nameless-beast",
+   "name": "이름 없는 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "없는 야"
+  },
+  {
+   "id": "strange-frog",
+   "name": "이상한 개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "개구리",
+   "frag": "한 개구"
+  },
+  {
+   "id": "common-frog",
+   "name": "일반 개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "개구리",
+   "frag": "반 개"
+  },
+  {
+   "id": "risen-infested-beast",
+   "name": "일어난 감염된 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "일어난"
+  },
+  {
+   "id": "ink-spinner",
+   "name": "잉크 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "크 거"
+  },
+  {
+   "id": "gravel-eater",
+   "name": "자갈 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "갈 포식",
+   "shared": true
+  },
+  {
+   "id": "hollowskull-the-willing-host",
+   "name": "자발적 숙주 텅빈해골",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": " 숙주"
+  },
+  {
+   "id": "simi-the-nature-touched",
+   "name": "자연의 손길 시미",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": " 시미"
+  },
+  {
+   "id": "thicket-hulk",
+   "name": "잡목림 거대 곰",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "대 곰"
+  },
+  {
+   "id": "hybrid-arachnid",
+   "name": "잡종 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "거미전갈",
+   "frag": "^잡종 거미류$"
+  },
+  {
+   "id": "cursed-spawn",
+   "name": "저주받은 유충",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "유충",
+   "frag": "주받은 유충",
+   "shared": true
+  },
+  {
+   "id": "lowlands-hopper",
+   "name": "저지대 깡총이",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": " 깡총"
+  },
+  {
+   "id": "the-all-seeing-eye",
+   "name": "전시안",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "전시안"
+  },
+  {
+   "id": "war-hound",
+   "name": "전쟁 사냥개",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "카루이 사냥개",
+   "frag": "쟁 사냥"
+  },
+  {
+   "id": "junglemare",
+   "name": "정글몽",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "정글몽"
+  },
+  {
+   "id": "the-conqueror-wurm",
+   "name": "정복자 웜",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "자 웜"
+  },
+  {
+   "id": "shackled-hellion",
+   "name": "족쇄 찬 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "찬 헬"
+  },
+  {
+   "id": "zombie-rhoa",
+   "name": "좀비 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "비 로"
+  },
+  {
+   "id": "deathflutter",
+   "name": "죽음날개",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": "죽음날"
+  },
+  {
+   "id": "poisonous-parasite",
+   "name": "중독성 기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "성 기생"
+  },
+  {
+   "id": "dire-wolf",
+   "name": "지독한 늑대",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "늑대",
+   "frag": "독한 늑"
+  },
+  {
+   "id": "crypt-ambusher",
+   "name": "지하실 매복자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "실 매"
+  },
+  {
+   "id": "crypt-weaver",
+   "name": "지하실 직공",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "실 직"
+  },
+  {
+   "id": "the-weaver",
+   "name": "직공",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "^직공$"
+  },
+  {
+   "id": "diseased-arachnid",
+   "name": "질병 걸린 거미류",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "질병 걸린 거"
+  },
+  {
+   "id": "spine-serpent",
+   "name": "척추 독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": "추 독사"
+  },
+  {
+   "id": "spinesnap",
+   "name": "척추우두둑",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "우두둑"
+  },
+  {
+   "id": "scavenging-vulture",
+   "name": "청소하는 시체매",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "소하는"
+  },
+  {
+   "id": "colossus-crusher",
+   "name": "초대형 타쇄자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "형 타"
+  },
+  {
+   "id": "charged-shrieker",
+   "name": "충전된 비명자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "전된 비"
+  },
+  {
+   "id": "deadly-tarantula",
+   "name": "치명적인 타란툴라",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "인 타란"
+  },
+  {
+   "id": "invading-crustacean",
+   "name": "침략하는 갑각류",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "는 갑각"
+  },
+  {
+   "id": "bladeback-guardian",
+   "name": "칼날등 수호자",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "날등 "
+  },
+  {
+   "id": "bladetooth",
+   "name": "칼날이빨",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "칼날이빨"
+  },
+  {
+   "id": "q-uru",
+   "name": "쿠루",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "^쿠루$"
+  },
+  {
+   "id": "quetzerxi",
+   "name": "퀘체르시",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "체르시"
+  },
+  {
+   "id": "craicic-croaker",
+   "name": "크라칸 물렁이",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "칸 물"
+  },
+  {
+   "id": "craicic-watcher",
+   "name": "크라칸의 감시자",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "칸의 감"
+  },
+  {
+   "id": "craicic-spider-crab",
+   "name": "크라칸의 거미게",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "spider-crabs"
+   },
+   "note": "거미게",
+   "frag": "칸의 거"
+  },
+  {
+   "id": "craicic-sand-spitter",
+   "name": "크라칸의 모래 전갈",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "칸의 모"
+  },
+  {
+   "id": "craicic-shield-crab",
+   "name": "크라칸의 방패게",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "방패게",
+   "frag": "칸의 방"
+  },
+  {
+   "id": "craicic-vassal",
+   "name": "크라칸의 봉신",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "문어",
+   "frag": "칸의 봉"
+  },
+  {
+   "id": "craicic-savage-crab",
+   "name": "크라칸의 사나운 게",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "게",
+   "frag": "칸의 사"
+  },
+  {
+   "id": "craicic-squid",
+   "name": "크라칸의 오징어",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "바다 마녀",
+   "frag": " 오징"
+  },
+  {
+   "id": "craicic-maw",
+   "name": "크라칸의 큰턱개구리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "큰턱개구리",
+   "frag": "의 큰턱"
+  },
+  {
+   "id": "chrome-touched-goliath",
+   "name": "크롬 도금 골리앗",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "금 골"
+  },
+  {
+   "id": "chrome-touched-croaker",
+   "name": "크롬 도금 물렁이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "금 물렁"
+  },
+  {
+   "id": "chrome-touched-chimeral",
+   "name": "크롬 도금 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "금 키"
+  },
+  {
+   "id": "chrome-infused-goliath",
+   "name": "크롬 주입 골리앗",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "입 골"
+  },
+  {
+   "id": "chrome-infused-croaker",
+   "name": "크롬 주입 물렁이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "입 물"
+  },
+  {
+   "id": "chrome-infused-chimeral",
+   "name": "크롬 주입 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "입 키"
+  },
+  {
+   "id": "chimeric-croaker",
+   "name": "키메라 물렁이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "마석 개구리",
+   "frag": "라 물"
+  },
+  {
+   "id": "corrupted-arach",
+   "name": "타락한 거미",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "락한 거미"
+  },
+  {
+   "id": "corrupted-rhoa",
+   "name": "타락한 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "락한 로"
+  },
+  {
+   "id": "corrupted-beast",
+   "name": "타락한 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "한 야수"
+  },
+  {
+   "id": "corrupted-spitter",
+   "name": "타락한 전갈",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "한 전갈"
+  },
+  {
+   "id": "tamulus",
+   "name": "타뮬러스",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "뮬러스"
+  },
+  {
+   "id": "tamipin",
+   "name": "타미핀",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "타미핀"
+  },
+  {
+   "id": "escaped-rhex",
+   "name": "탈출한 렉스",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": "출한 렉"
+  },
+  {
+   "id": "cintiq-the-inescapable",
+   "name": "탈출할 수 없는 신티크",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": " 신티"
+  },
+  {
+   "id": "primordial-rhoa",
+   "name": "태고의 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "고의 로"
+  },
+  {
+   "id": "primitive-ape",
+   "name": "태고의 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "고의 유인"
+  },
+  {
+   "id": "tunnelfiend",
+   "name": "터널마귀",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "^터널마"
+  },
+  {
+   "id": "tunnelworm",
+   "name": "터널벌레",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "널벌레"
+  },
+  {
+   "id": "shaggy-monstrosity",
+   "name": "털북숭이 괴수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": " 괴수"
+  },
+  {
+   "id": "hairy-bonecruncher",
+   "name": "털투성이 뼈깨물이",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": " 뼈깨"
+  },
+  {
+   "id": "aboriginal-chieftain",
+   "name": "토착 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "착 부"
+  },
+  {
+   "id": "pitbull-demon",
+   "name": "투견 악마",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "투견",
+   "frag": "견 악"
+  },
+  {
+   "id": "raihara-tukohama-s-loyal",
+   "name": "투코하마의 충견 라이하라",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "카루이 사냥개",
+   "frag": " 충견"
+  },
+  {
+   "id": "blue-frog",
+   "name": "파란 개구리",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "개구리",
+   "frag": "란 개구"
+  },
+  {
+   "id": "the-faun",
+   "name": "판",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "^판$"
+  },
+  {
+   "id": "plated-parasite",
+   "name": "판금 기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "금 기생"
+  },
+  {
+   "id": "fenumal-widow",
+   "name": "페누무스 과부 거미",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "무스 과"
+  },
+  {
+   "id": "fenumal-scrabbler",
+   "name": "페누무스 넝마주이",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "스 넝"
+  },
+  {
+   "id": "fenumal-queen",
+   "name": "페누무스 여왕",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "무스 여"
+  },
+  {
+   "id": "fenumal-plagued-arachnid",
+   "name": "페누무스 역병 걸린 거미류",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "거미",
+   "frag": "무스 역"
+  },
+  {
+   "id": "fenumal-hybrid-arachnid",
+   "name": "페누무스 잡종 거미류",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "거미전갈",
+   "frag": " 잡종"
+  },
+  {
+   "id": "fenumal-scorpion",
+   "name": "페누무스 전갈",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "전갈",
+   "frag": "무스 전"
+  },
+  {
+   "id": "fenumal-devourer",
+   "name": "페누무스 포식자",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "무스 포"
+  },
+  {
+   "id": "farric-gargantuan",
+   "name": "페룰 가르강튀아",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "룰 가"
+  },
+  {
+   "id": "farric-ursa",
+   "name": "페룰 곰",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "강하하는 곰",
+   "frag": "룰 곰"
+  },
+  {
+   "id": "farric-pit-hound",
+   "name": "페룰 구덩이 사냥개",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "투견",
+   "frag": "룰 구"
+  },
+  {
+   "id": "farric-magma-hound",
+   "name": "페룰 마그마 사냥개",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "카루이 사냥개",
+   "frag": "룰 마"
+  },
+  {
+   "id": "farric-chieftain",
+   "name": "페룰 부족장",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "룰 부족"
+  },
+  {
+   "id": "farric-frost-hellion-alpha",
+   "name": "페룰 서리 헬리온 우두머리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "룰 서"
+  },
+  {
+   "id": "farric-lynx-alpha",
+   "name": "페룰 스라소니 우두머리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "스라소니",
+   "frag": "룰 스"
+  },
+  {
+   "id": "farric-goatman",
+   "name": "페룰 염소인간",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "룰 염"
+  },
+  {
+   "id": "farric-ape",
+   "name": "페룰 유인원",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "룰 유"
+  },
+  {
+   "id": "farric-tiger-alpha",
+   "name": "페룰 호랑이 우두머리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "호랑이",
+   "frag": "룰 호"
+  },
+  {
+   "id": "farric-flame-hellion-alpha",
+   "name": "페룰 화염 헬리온 우두머리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "룰 화"
+  },
+  {
+   "id": "farric-taurus",
+   "name": "페룰 황소자리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "황소",
+   "frag": "룰 황"
+  },
+  {
+   "id": "farric-goliath",
+   "name": "페룰의 골리앗",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "룰의 골"
+  },
+  {
+   "id": "farric-wolf-alpha",
+   "name": "페룰의 늑대 우두머리",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "늑대",
+   "frag": "룰의 늑"
+  },
+  {
+   "id": "farrul-first-of-the-plains",
+   "name": "평야의 최초, 페룰",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "호랑이",
+   "frag": "평야의"
+  },
+  {
+   "id": "devourer",
+   "name": "포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "^포식자$"
+  },
+  {
+   "id": "vicious-parasite",
+   "name": "포악한 기생충",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "기생충",
+   "frag": "한 기생"
+  },
+  {
+   "id": "vicious-hound",
+   "name": "포악한 사냥개",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "투견",
+   "frag": "악한 사냥"
+  },
+  {
+   "id": "tyrannursus-maximus",
+   "name": "폭군 막시무스",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": " 막시"
+  },
+  {
+   "id": "glade-mamba",
+   "name": "풀숲 큰독사",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "뱀",
+   "frag": " 큰독"
+  },
+  {
+   "id": "rocco-the-bloodthirsty",
+   "name": "피에 목마른 로코",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "사냥개",
+   "frag": " 로코"
+  },
+  {
+   "id": "blood-morpher",
+   "name": "피의 변화꾼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "변화꾼"
+  },
+  {
+   "id": "blood-chieftain",
+   "name": "피의 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "피의 부족"
+  },
+  {
+   "id": "blood-ape",
+   "name": "피의 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "피의 유인"
+  },
+  {
+   "id": "blood-stasis",
+   "name": "피의 정체꾼",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "정체꾼"
+  },
+  {
+   "id": "death-from-above",
+   "name": "하늘에서 내려준 죽음",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "염소인간",
+   "frag": "준 죽"
+  },
+  {
+   "id": "saqawal-first-of-the-sky",
+   "name": "하늘의 최초, 사카왈",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": ", 사카"
+  },
+  {
+   "id": "sewer-drifter",
+   "name": "하수도 떠돌이",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "수도 떠"
+  },
+  {
+   "id": "carnage-chieftain",
+   "name": "학살의 부족장",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "유인원 부족장",
+   "frag": "살의 부"
+  },
+  {
+   "id": "carnage-ape",
+   "name": "학살의 유인원",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "유인원",
+   "frag": "살의 유"
+  },
+  {
+   "id": "arctic-wolf",
+   "name": "한기의 늑대",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "늑대",
+   "frag": "기의 늑"
+  },
+  {
+   "id": "skeletal-beast",
+   "name": "해골 야수",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "가르강튀아",
+   "frag": "골 야수$"
+  },
+  {
+   "id": "the-sunburst-queen",
+   "name": "햇살 여왕",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "부패하는 여왕",
+   "frag": "살 여"
+  },
+  {
+   "id": "vivid-watcher",
+   "name": "혈기 감시자",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "감시자",
+   "frag": "혈기 감"
+  },
+  {
+   "id": "vivid-vulture",
+   "name": "혈기 시체매",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "시체매",
+   "frag": "기 시체"
+  },
+  {
+   "id": "vivid-abberarach",
+   "name": "혈기 애버라라크",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "거미전갈",
+   "frag": " 애버"
+  },
+  {
+   "id": "inti-of-the-blood-moon",
+   "name": "혈월의 인티",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "레치",
+   "frag": " 인티"
+  },
+  {
+   "id": "porcupine-goliath",
+   "name": "호저 골리앗",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "골리앗",
+   "frag": "저 골"
+  },
+  {
+   "id": "sheaq-maker-of-floods",
+   "name": "홍수 제작자 쉐크",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "염소 주술사",
+   "frag": " 쉐크"
+  },
+  {
+   "id": "granite-eater",
+   "name": "화강암 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "강암 포식",
+   "shared": true
+  },
+  {
+   "id": "fossil-eater",
+   "name": "화석 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "화석 포"
+  },
+  {
+   "id": "flame-hellion",
+   "name": "화염 헬리온",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "헬리온",
+   "frag": "염 헬리온$"
+  },
+  {
+   "id": "waste-lurcher",
+   "name": "황무지 러처",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "러처",
+   "frag": "지 러"
+  },
+  {
+   "id": "wild-rhex",
+   "name": "황야 렉스",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "렉스",
+   "frag": "야 렉"
+  },
+  {
+   "id": "wild-chimeral",
+   "name": "황야 키메랄",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "키메랄",
+   "frag": "야 키"
+  },
+  {
+   "id": "lola-the-fierce",
+   "name": "흉악한 롤라",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "사냥개",
+   "frag": " 롤라"
+  },
+  {
+   "id": "obsidian-eater",
+   "name": "흑요석 포식자",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "모래 전갈",
+   "frag": "요석 포"
+  },
+  {
+   "id": "dirt-scrabbler",
+   "name": "흙 넝마주이",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "뜀박이",
+   "frag": "흙 넝"
+  },
+  {
+   "id": "kamaq-soilmaker",
+   "name": "흙 제작자 카마크",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "포식자",
+   "frag": "자 카"
+  },
+  {
+   "id": "albino-rhoa",
+   "name": "흰 로아",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "로아",
+   "frag": "흰 로아$"
+  }
+ ]
+}

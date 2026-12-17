@@ -1,0 +1,4736 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "À la poursuite du risque",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Synthesis",
+   "frag": "^à la pour"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "Abandonnés à leur sort",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 16, Corrompue, Non identifiée",
+   "frag": "r sort$"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "Apocalypse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Yeux du Grand loup, Niv. d'objet : 82, Corrompu",
+   "frag": "^apocalyps"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "Armement impitoyable",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Arme impitoyable à deux mains, Niv. d'objet : 100}",
+   "frag": "^armem"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "Attiré par l'averse",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 6",
+   "frag": "^attiré"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "Aucune trace",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de suppression x30",
+   "frag": "trace$"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "Baroud d'honneur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Reddition",
+   "frag": "^baro"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "Bastion providentiel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Svalinn",
+   "frag": "dentiel$"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "Beauté divine",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe divin x7",
+   "frag": "^beauté d"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "Celui qui a tout",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Heup de Tout, Corrompu",
+   "frag": "a tout$"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "Chance runique",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Objet monétaire de Rafraîchissement de Marchand x10",
+   "frag": "^chance "
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "Cieux orageux",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nuage orageux",
+   "frag": "^cie"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "Conceptions mortelles",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de Piège (niv. 21), Qualité : +23%, Corrompue deux fois",
+   "frag": "^concep"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "Culpabilité étouffante",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Stranglétreinte",
+   "frag": "^culpabilité é"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "Curiosité coûteuse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet, avec 2 influences",
+   "frag": "ûteuse$"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "D'abord, l'encre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Plume du poète",
+   "frag": "l'encre$"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "Damnation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Les Écritures originelles, Niv. d'objet : 83",
+   "frag": "^damnation$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "De l'orgueil à la chute",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cœur de Kaom, Corrompu",
+   "frag": "^de l'org"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "Déchaîné",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Brise-face, Corrompu deux fois",
+   "frag": "^déchaîné$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "Démentophobie",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de Délire x10",
+   "frag": "^démento"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "Des Ambitions prometteuses",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Objet expérimental, avec 2 influences, Niv. d'Objet : 100",
+   "frag": "^des am"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "Des Os aux cendres",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Flamme de Ngamahu, Corrompue deux fois",
+   "frag": "^des os "
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "Des perles aux pourceaux",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Progenèse",
+   "frag": "^des per"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "Drapé de rêves",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Cuirasse astrale, avec 6 châsses reliées, Niv. d'objet : 100, Objet influencé",
+   "frag": "^drapé"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "Dualité",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure, avec 2 influences, Niv. d'objet : 100",
+   "frag": "^dua"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "Échec et mat",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Esquille du Simulacre x76",
+   "frag": "mat$"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "Éclat divin",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Réceptacle divin",
+   "frag": "at divin$"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "Éclat du destin",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Joyau vif",
+   "frag": "^éclat du d",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "En Constante évolution",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de démantèlement x10",
+   "frag": "^en con"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "Épée énergétique",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lame éphémère",
+   "frag": "^épée én"
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "Épiphanie de Doryani",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme transfigurée niv.21, Qualité : +20%, Corrompue",
+   "frag": "^épip"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "Escroquerie à long terme",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté, de Tueur de l'Ancien",
+   "frag": "^escr"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "Feu d'origine inconnue",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nimis",
+   "frag": "nnue$"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "Frappé par la foudre",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Accessoire électrocutant, Niv. d'objet : 76",
+   "frag": "^frappé"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "Frères dans l'exil",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "En Harmonie avec le vide, Corrompu",
+   "frag": "^frè"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "Givre et silence",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tumulte",
+   "frag": "^givre e"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "Gravé dans le sang",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pointes de Rigwald, Corrompues deux fois",
+   "frag": "^gravé d"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "Guerrier solitaire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Insoumission à la Destinée",
+   "frag": "^guerrier so"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "Hétérochromie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bague à deux pierres",
+   "frag": "^hétéroch"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "Histoire",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Mèche de cheveux d'Hinekora x2",
+   "frag": "stoire$"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "Instants paisibles",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau intemporel",
+   "frag": "^instants"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "Je vois des frères",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe fissurant x2",
+   "frag": "^je vo"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "Joie mortelle",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Torrent rétabli, Corrompu deux fois",
+   "frag": "^joie"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "L'Abondance envoûtante",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté x10",
+   "frag": "^l'abon"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "L'Acclimatation",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'altération x20",
+   "frag": "^l'accl"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "L'Adieu d'une mère",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Esprit fertile, Corrompu",
+   "frag": "^l'adi"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "L'Admirateur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet d'Atziri",
+   "frag": "^l'adm"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "L'Affaire",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "faire$"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "L'Âge d'or",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bâton de, l'éclipse Flamboyant, Niv. d'objet : 100",
+   "frag": "^l'âg"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "L'Amant",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Accessoire, Niv. d'objet : 79",
+   "frag": "^l'ama"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "L'Ambition imprudente",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Omeyocan",
+   "frag": "udente$"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "L'Ambition justifiée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Carte de Synthesis",
+   "frag": "stifiée$"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "L'Âme",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pilleur d'âme",
+   "frag": "^l'âme$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "L'Âme étanchée",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivé",
+   "frag": "^l'âme é"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "L'Amitié",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Soulèvement d'Aul",
+   "frag": "amitié$"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "L'amour du père",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vision sublime",
+   "frag": "u père$"
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "L'Amour insatisfait",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Éclat de miroir x19",
+   "frag": "^l'amour i"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "L'Amour perdu de Lantador",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague à deux pierres",
+   "frag": "ador$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "L'Apothicaire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de mage",
+   "frag": "^l'apot"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "L'Appel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet d'Ailleurs",
+   "frag": "^l'appel$"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "L'Aristocrate ivre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Distillat de divination",
+   "frag": " ivre$"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "L'Armée de Sang",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lien de sang",
+   "frag": "^l'armé"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "L'Armurerie de Prométhée",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arme à une main, Niv. d'objet : 100, avec 2 influences",
+   "frag": "thée$"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "L'Arpenteur",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 14",
+   "frag": "^l'arp"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "L'Arrogance des Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet, Corrompu deux fois",
+   "frag": "^l'arr"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "L'Arsenal d'Atziri",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arme, Corrompue",
+   "frag": "^l'ars"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "L'Artiste",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Valorisation (niv. 4), Corrompu",
+   "frag": "rtiste$",
+   "also": [
+    "Pinceau, peinture et palette"
+   ]
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "L'Astromancien",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Linceul de l'éternité, Corrompu deux fois",
+   "frag": "^l'ast"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "L'Atterrissage",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^l'atte"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "L'Aubaine du Joaillier",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure à cinq Châsses reliées, Objet influencé",
+   "frag": "^l'aub"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "L'Audace",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Poing de Doryani, Corrompu",
+   "frag": "dace$"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "L'Aventurier",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'alchimie x7",
+   "frag": "^l'aven"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "L'Échappatoire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Foulées de sept lieues",
+   "frag": "^l'éch"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "L'Éclaireuse",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté x7",
+   "frag": "^l'éclaireus"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "L'Empereur de la Pureté",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure en maille sacrée, avec 6 châsses reliées, Niv. d'objet : 60",
+   "frag": "^l'empereur de l"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "L'Empereur de verre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dévotion de Voll, Corrompu",
+   "frag": "reur de verre$"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "L'Entreprise hasardeuse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bague, Corrompue",
+   "frag": "^l'ent"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "L'Envie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Appétit insatiable",
+   "frag": "nvie$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "L'Épouvantable Secret de l'Espace",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de Golem Transfigurée Niv.21, Qualité : +23%, Corrompue",
+   "frag": "^l'épo"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "L'Épreuve",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 15, Corrompue",
+   "frag": "reuve$"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "L'Ermite",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bourgeon de vie",
+   "frag": "^l'er"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "L'Érudit",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Parchemin de sagesse x40",
+   "frag": "^l'érudit$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "L'Érudit navigateur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mao Kun",
+   "frag": "^l'érudit "
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "L'Espoir",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Anneau prismatique, Corrompu",
+   "frag": "^l'espoir$"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "L'Esprit d'aventure",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Influence de Victario",
+   "frag": "'aventure$"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "L'Esprit universel",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Astramentis",
+   "frag": "sel$"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "L'Esthète",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Shavronne",
+   "frag": "^l'est"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "L'Éternel insatisfait",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^l'éter"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "L'Éthéré",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Apparat vaal avec, 6 châsses reliées",
+   "frag": "^l'éth"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "L'Étincelle et la flamme",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Répit de Berek",
+   "frag": "^l'éti"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "L'Étreinte de l'hiver",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cercle de la frayeur, Synthétisé, avec 3 implicites",
+   "frag": "te de l'hiver$"
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "L'Éveillé",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Accessoire, avec 2 influences, Niv. d'objet : 86",
+   "frag": "'éveillé$"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "L'Explorateur",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Corrompu",
+   "frag": "^l'explor"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "L'Extracteur inlassable",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Huile x10",
+   "frag": "lassable$"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "L'Harmonie des âmes",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Essence stridente x9",
+   "frag": "^l'har"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "L'Héritage du Loup",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Salle des coffres d'Atziri",
+   "frag": "ge du loup$"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "L'Héritage impérial",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arc impérial, avec 6 châsses reliées, Niv. d'objet : 100",
+   "frag": "ge impérial$"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "L'Homme de main",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Gants pointus de la Conquête (Coup de grâce), Niv. d'objet : 86, Objet du Seigneur de guerre",
+   "frag": "de main$"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "L'Homme et son ours",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "n ours$"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "L'Humilité",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa",
+   "frag": "^l'hu"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "L'Illumination",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Illumination (niv. 3)",
+   "frag": "^l'il"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "L'Immortel",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "La Maison des miroirs",
+   "frag": "^l'immortel$"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "L'Immortelle Détermination",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure à six Châsses reliées, Objet influencé",
+   "frag": "^l'immortell"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "L'Impasse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ceinture rustique",
+   "frag": "mpasse$"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "L'Imposteur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ceinture de l'Imposteur, Corrompue",
+   "frag": "^l'impost"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "L'Incantation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Glace susurrante",
+   "frag": "^l'inca"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "L'Inconstestée",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Hache vaal Impitoyable, Niv. d'objet : 100, Objet de l'Ancien",
+   "frag": "^l'inco"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "L'Infirmière",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Le Docteur",
+   "frag": "rmière$",
+   "also": [
+    "Le Patient"
+   ]
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "L'Innocent",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbes de regret x40",
+   "frag": "^l'inn"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "L'Inoculé",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure du séraphin",
+   "frag": "^l'ino"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "L'Insatiable",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Moisson, Corrompue",
+   "frag": "^l'ins"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "L'Inventeur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe vaal x10",
+   "frag": "venteur$"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "L'Invention approfondie",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Casque, avec 2 influences, Niv. d'objet : 100",
+   "frag": "ondie$"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "L'Invocateur",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de créature, Qualité : +20 %",
+   "frag": "^l'invo"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "L'Observateur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Couronne d'yeux",
+   "frag": "^l'obse"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "L'Œil de la terreur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de mage, <brequelmutated> {Malgendré}",
+   "frag": "^l'œil de"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "L'Œil du Dragon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau, Corrompu",
+   "frag": "^l'œil du d"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "L'Œil du Samouraï",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Œil du Guetteur",
+   "frag": "ouraï$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "L'Offrande",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Parure de Shavronne",
+   "frag": "frande$"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "L'Ombre du Loup",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Furie d'Hyaon",
+   "frag": "^l'ombre du"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "L'Opulence",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Anneau en or de Pérandus",
+   "frag": "^l'opulence$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "L'Opulence dilapidée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Illumination de la Signification, Corrompue",
+   "frag": "idée$"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "L'Orage à l'horizon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Conduit de foudre",
+   "frag": "^l'orage à"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "L'Oraison aux Premiers",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Talisman",
+   "frag": "^l'orai"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "L'Ultime espoir",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^l'ul"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "L'Union",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Prisme du lapidaire x10",
+   "frag": "^l'union$"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "L'Universitaire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Apprentissage inspiré",
+   "frag": "^l'univ"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "L'Utopiste",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Vision d'Œil de Lion",
+   "frag": "^l'uto"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "La Beauté à travers la mort",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Reflet d'Atziri",
+   "frag": "s la mort$"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "La Bénédiction de la Justice",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Offrande à la Déesse",
+   "frag": "n de la justice$"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "La Bénédiction de Moosh",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme Transigurée Niv.21, Corrompue",
+   "frag": "oosh$"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "La Bénédiction des Premiers",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Bestiary",
+   "frag": "n des premiers$"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "La Bénédiction divine",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bijou d'Elréon, Niv. d'objet : 85",
+   "frag": "^la bénédiction di"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "La Bête",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ventre de la Bête",
+   "frag": "^la bête$"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "La Bête en sommeil",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Mèche de cheveux d'Hinekora",
+   "frag": "^la bête e"
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "La Brèche",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Brèche",
+   "frag": "^la br"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "La Cachette secrète",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Accessoire",
+   "frag": "rète$"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "La Cacophonie",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Essence Assourdissante x3",
+   "frag": "honie$"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "La Ceinture impitoyable",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sangle de Méginord, Corrompue",
+   "frag": "^la cei"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "La Chance de l'Empereur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Objet monétaire x5",
+   "frag": "^la chance de "
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "La Chance des Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gantelets vaal, Corrompus",
+   "frag": "^la chance des"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "La Commémoration",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Emblème préhistorique, Corrompu",
+   "frag": "^la com"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "La Corruption du gardien",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Casque d'os Surnaturel (Effet concentré), Niv. d'objet : 89, Objet de l'Ancien",
+   "frag": "^la corruption d"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "La Couronne de Nook",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Casque d'os, Niv. d'objet : 100, Objet de l'Ancien",
+   "frag": "nook$"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "La Croisade désespérée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gardien du Prisme",
+   "frag": "^la cro"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "La Déesse séphirotique",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe divin x10",
+   "frag": "irotique$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "La Démone",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Main de la Mort",
+   "frag": "mone$"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "La Destination",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Œil du Guetteur, Corrompu deux fois",
+   "frag": "^la desti"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "La Détermination du chasseur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arc",
+   "frag": "^la déte"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "La Détresse dans les ténèbres",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Linceul des Sans-lumière",
+   "frag": "^la détr"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "La Dévastatrice",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Désapprobation d'Atziri, Corrompu",
+   "frag": "^la dév"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "La Famine",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Goût de la Haine",
+   "frag": "^la fam"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "La Fatuité",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bague",
+   "frag": "^la fat"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "La Faveur de l'assassin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dague",
+   "frag": "^la fav"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "La Femme-ourse",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Peau d'ours Féconde, Objet du Seigneur de guerre",
+   "frag": "^la fe"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "La Fidélité",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de fusion x3",
+   "frag": "élité$"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "La Fierté des Premiers",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Fourrure de Farrul",
+   "frag": "^la fie"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "La Fleur âpre",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de chaos (niv. 21), Qualité : +23%, Corrompue deux fois",
+   "frag": "âpre$"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "La Foi empoisonnée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Croc d'Arakaali, Corrompu",
+   "frag": "^la foi e"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "La Folie de Doedre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Doedre",
+   "frag": "^la folie de"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "La Force prime le droit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Trypanon",
+   "frag": " droit$"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "La Forêt souterraine",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Ichor surnaturel majestueux x10",
+   "frag": "^la forê"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "La Fournaise ardente",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chin Sol",
+   "frag": "se ardente$"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "La Fureur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe du chaos x10",
+   "frag": "^la fu"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "La Garde interminable",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Quatrième vœu",
+   "frag": "^la garde i"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "La Grâce d'Alivia",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Reine de la Forêt",
+   "frag": "via$"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "La Guerre éternelle",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau intemporel, Corrompu deux fois",
+   "frag": "^la gu"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "La Joie du cartographe",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 5",
+   "frag": "^la joi"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "La Journaliste",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Casque, avec 2 mods cryptés",
+   "frag": "^la jou"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "La Justice divine",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nuance du Spectre, Corrompu",
+   "frag": "^la justice"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "La Justicière céleste",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Cuirasse astrale, avec 6 châsses reliées",
+   "frag": "^la justici"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "La Lame du roi",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Épée éternelle assoiffée de sang, Niv. d'objet : 66}",
+   "frag": "e du roi$"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "La Liche",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Contrat de minuit, Corrompu",
+   "frag": "^la lic"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "La Longévité",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Joyau pourpre vif",
+   "frag": "évité$"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "La Lumière mourante",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague de diamant, Niv. d'objet : 100, Objet du Façonneur & Ancien",
+   "frag": "^la lumière m"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "La Lune crépusculaire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Temple du Crépuscule",
+   "frag": "^la lun"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "La Main droite de l'Archimage",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:26>{Baguette de prophétie Glyphique, Niv. d'objet : 100}",
+   "frag": "^la main dr"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "La Maison des miroirs",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Miroir de Kalandra",
+   "frag": "^la maison d",
+   "also": [
+    "L'Immortel"
+   ]
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "La Mangeuse de Mondes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Forgétoile",
+   "frag": "^la man"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "La Mer informe",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Varunastra",
+   "frag": "^la mer"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "La Montagne",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Joyau de l'Admonestation",
+   "frag": "^la mon"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "La Morsure du Roi loup",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pointes de Rigwald",
+   "frag": "i loup$"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "La Part de Caméria",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^la par"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "La Patte de lapin",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^la pat"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "La Perfection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bijou, Niv. d'objet : 100, Objet du Façonneur",
+   "frag": "^la perfection$"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "La Pierre céleste",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague d'opale, Niv. d'objet : 100, Objet du Façonneur",
+   "frag": "^la pierre c"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "La Prairie écorchée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sillage de destruction",
+   "frag": "^la pra"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "La Prêtresse de Lunaris",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Engendreur d'éclats",
+   "frag": "^la prê"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "La Prise",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Canne à pêche, Niv. d'objet : 99",
+   "frag": "^la pris"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "La Prodigalité",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague, Niv. d'objet : 100",
+   "frag": "galité$"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "La Progéniture",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Spire de Ryslatha",
+   "frag": "^la progéniture$"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "La Progéniture de Lunaris",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Soleil mourant",
+   "frag": "ure de lunaris$"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "La Promenade de santé",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 15, Modificateurs : 8, Corrompue",
+   "frag": "e santé$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "La Promesse du lapidaire",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme, Qualité : +20 %",
+   "frag": "^la promes"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "La Prophétie d'Akil",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Clipeus élégant, Corrompu deux fois",
+   "frag": "kil$"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "La Quête secondaire",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Écho d'Incarnation",
+   "frag": "^la quê"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "La Quiétude",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Faille voltaxique",
+   "frag": "^la qui"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "La Récompense d'Azyran",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau prismatique, Corrompu",
+   "frag": "zyran$"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "La Récompense du chasseur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Domptage",
+   "frag": "se du chasseur$"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "La Récompense inattendue",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau changeur d'Attributs, Corrompu",
+   "frag": "ttendue$"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "La Reine",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Acuité d'Atziri",
+   "frag": "^la reine$"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "La Relique intemporelle",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet propre à une Ligue",
+   "frag": "^la rel"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "La Renaissance",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Épée de Charan",
+   "frag": "^la rena"
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "La Rencontre fatidique",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet propre à une ligue, avec 2 influences, Niv. d'objet : 97, Corrompu deux fois",
+   "frag": "^la renc"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "La Réserve fraternelle",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté x5",
+   "frag": "aternelle$"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "La Richesse abandonnée",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté x3",
+   "frag": "^la ri"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "La Rose fanée",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme d'aura (niv. 21), Corrompue",
+   "frag": " fanée$"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "La Route du pouvoir",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arme runique à une main, Niv. d'objet : 100",
+   "frag": "^la route "
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "La Ruche du savoir",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Manicles machina, Corrompues deux fois",
+   "frag": "^la ruc"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "La ruse ultime",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté crypté",
+   "frag": "ltime$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "La Sagesse de Sambodhi",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Corrompue deux fois",
+   "frag": "^la sag"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "La Sirène",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Glace susurrante, Corrompue",
+   "frag": "^la si"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "La Soif de connaissance",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Voracité",
+   "frag": "^la soi"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "La Sombre tentation",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Oblitération",
+   "frag": "^la sombre t"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "La Sorcière",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Détermination de Kiara",
+   "frag": "^la sor"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "La Subjugation de Dialla",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:31>{Gemme de soutien, Qualité : +23%, Corrompue}",
+   "frag": "^la subj"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "La Subsistance",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^la subs"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "La Table du bricoleur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Fossile x5",
+   "frag": "^la tab"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "La Tempête de neige",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Malveillance de Cospri",
+   "frag": "^la tempête de n"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "La Tentative héroïque",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe chromatique x17",
+   "frag": "^la tentativ"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "La Toile",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arme d'artisanat",
+   "frag": " toile$"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "La Touche finale",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Catalyseur fertile x1",
+   "frag": "^la touc"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "La Tour",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bâton",
+   "frag": "^la tour$"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "La Trahison",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Virtuosité de Maligaro",
+   "frag": "^la trah"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "La Traîtresse",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Baguette, Corrompue",
+   "frag": "^la traî"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "La Transformation",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe mythique impur",
+   "frag": "^la tran"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "La Trinité naissante",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Déesse liée",
+   "frag": "aissante$"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "La Vacuité",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "cuité$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "La Valkyrie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Nemesis",
+   "frag": "yrie$"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "La Vallée des boîtes d'acier",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivé",
+   "frag": "^la vall"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "La Vanité",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tabula Rasa, Corrompue",
+   "frag": "^la van"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "La Vertu profanée",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de soutien exceptionnelle (Niv. 4), Qualité : +23%, Corrompue deux fois",
+   "frag": "^la ve"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "Le Barde rouillé",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe mythique impur x5",
+   "frag": "^le bard"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "Le Bien convoité",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe royal x5",
+   "frag": "voité$"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "Le Bijou",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Joyau de ramification, Niv. d'objet : 84",
+   "frag": " bijou$"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "Le Biseauteur",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le bis"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "Le Buveur de terre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Flacon de granite",
+   "frag": "^le bu"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "Le Cadeau de l'Assassin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Divinarius, Corrompu deux fois",
+   "frag": "^le cadeau de l"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "Le Cadeau de mariage",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Croc d'Arakaali",
+   "frag": "riage$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "Le Carcajou",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Griffe, Corrompue",
+   "frag": "rcajou$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "Le Cartographe",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le cart"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "Le Casse-tête",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le cas"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "Le Cataclysme",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de sort (niv. 21), Corrompue",
+   "frag": "^le catac"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "Le Catalyseur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe vaal",
+   "frag": "yseur$"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "Le Champion de l'arène",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 12",
+   "frag": "^le cham"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "Le Chasseur de trésors",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Salle des coffres d'Atziri, Corrompue",
+   "frag": "e trésors$"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "Le Chat fou",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de mage, Corrompu, Niv. d'Objet : 84",
+   "frag": "t fou$"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "Le Chef de meute",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hurlement de l'Alpha",
+   "frag": "^le chef de m"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "Le Chercheur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'annulation x3",
+   "frag": "rcheur$"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "Le Chevalier blanc",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Cuirasse astrale, avec 6 châsses reliées, Niv. d'objet : 100, Influence : Croisé",
+   "frag": "^le chev"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "Le Chirurgien",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Flacon du chirurgien",
+   "frag": "^le chi"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "Le Cœur de fer",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Objet, Niv. d'objet : 100, Objet de l'Ancien",
+   "frag": "^le cœur de f"
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "Le Cœur du dragon",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Amélioration (niv. 4), Corrompue",
+   "frag": "r du dragon$"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "Le Cœur du Roi",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cœur de Kaom",
+   "frag": "r du roi$"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "Le Collectionneur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté",
+   "frag": "^le col"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "Le Combattant",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Hache",
+   "frag": "^le combatt"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "Le Conduit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Poing de Doryani",
+   "frag": "duit$"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "Le Conseil des chats",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Farrul",
+   "frag": "hats$"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "Le Corps",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Armure de torse",
+   "frag": "^le corp"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "Le Côté sombre",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe du chaos surnaturel x5",
+   "frag": "^le cô"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "Le Crabe de magma",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Carapace volcanique vaal (niv. 21), Corrompue deux fois",
+   "frag": "^le cra"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "Le Déclin surnaturel",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fragment de l'Uber Ancien",
+   "frag": "^le décli"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "Le Défi du Gardien",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte de Gardien du Façonneur",
+   "frag": "^le déf"
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "Le Déluge chaotique",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe du chaos",
+   "frag": "^le délu"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "Le Démon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chasseur de têtes, Corrompu deux fois",
+   "frag": "^le démo"
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "Le Dépeceur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Carcasse-jaque",
+   "frag": "ceur$"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "Le Dernier en vie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Désapprobation d'Atziri",
+   "frag": "r en vie$"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "Le dernier rire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Réplique d'Envol de Crocdragon, Corrompue",
+   "frag": "r rire$"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "Le Dernier Souper",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Couteau de cuisine de Bino",
+   "frag": "souper$"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "Le Diable dans la boîte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet",
+   "frag": "îte$"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "Le Docteur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chasseur de têtes",
+   "frag": "^le doc",
+   "also": [
+    "L'Infirmière"
+   ]
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "Le Don de la flore",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bâton avec 5 châsses reliées, Niv. d'objet : 66",
+   "frag": "flore$"
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "Le Doppelgänger",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Flèche miroir, Qualité : +20 %",
+   "frag": "^le dop"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "Le Dragon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Élixir coruscant",
+   "frag": "^le drag"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "Le Fauve",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet d'Œil de Lion",
+   "frag": "auve$"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "Le Festin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Banquet de Romira, Corrompu",
+   "frag": "^le fe"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "Le Fléchier",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Perce-cou, Corrompu",
+   "frag": "hier$"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "Le Fol",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de chance x20",
+   "frag": "fol$"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "Le Fortuné",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbes divins x2",
+   "frag": "uné$"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "Le Fou du roi",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Arme à une main impitoyable, Niv. d'objet : 100}",
+   "frag": "^le fou"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "Le Foyer",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de soutien exceptionnelle, Qualité : +1-20%",
+   "frag": "^le foy"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "Le Freux",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure de Vie",
+   "frag": "freux$"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "Le Fruit défendu",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Fragment d'Uber boss final",
+   "frag": "^le fru"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "Le Gage de Vinia",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de regret x10",
+   "frag": "inia$"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "Le Garçon naïf",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "aïf$"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "Le Gentleman",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Épée, Corrompue",
+   "frag": "eman$"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "Le Geôlier",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Amulette, Corrompue",
+   "frag": "^le geô"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "Le Gladiateur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bassinet cauchemardesque",
+   "frag": "^le gla"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "Le Gouffre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Lueur d'espoir, Corrompue deux fois",
+   "frag": "uffre$"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "Le Goupil",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme (niv. 20)",
+   "frag": "pil$"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "Le Joueur",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Carte divinatoire",
+   "frag": "^le joue"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "Le lac",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Brume réfléchissante",
+   "frag": "^le lac"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "Le Lapidaire",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Prisme du lapidaire",
+   "frag": "^le lap"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "Le Large",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chant des sirènes",
+   "frag": "^le lar"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "Le Léviathan",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de la Prodige, Corrompu deux fois",
+   "frag": "^le lé"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "Le Loup",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Rigwald",
+   "frag": "le loup$"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "Le Mage de bataille vigoureux",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Baguette de tornade Impitoyable, Niv. d'objet : 100",
+   "frag": "goureux$"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "Le Mage noir",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bâton avec 6 châsses reliées, Niv. d'objet : 55",
+   "frag": "^le mage n"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "Le Magnum opus",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "opus$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "Le Maire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Illumination de la Signification",
+   "frag": " maire$"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "Le Maître",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivé",
+   "frag": "le maître$"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "Le Maître artisan",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Objet monétaire de qualité x20",
+   "frag": " artisan$"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "Le Maître du donjon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ceinture, avec 2 influences",
+   "frag": "u donjon$"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "Le Malin",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chasseur de têtes, Corrompu",
+   "frag": "malin$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "Le Mande-foudre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bâton d'Agnerod",
+   "frag": "^le mand"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "Le Marché",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le marché"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "Le Mareyeur",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Plume de rhoa albinos",
+   "frag": "eyeur$"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "Le Masque de la Reine",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le masque de"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "Le Mépris",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de Délire",
+   "frag": "^le mé"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "Le Mercenaire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bouclier, Corrompu",
+   "frag": "^le mer"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "Le Messager",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Précurseur",
+   "frag": "^le mes"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "Le Miracle",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme exceptionnelle éveillée",
+   "frag": "^le mir"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "Le Misérable",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ceinture",
+   "frag": "^le mis"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "Le Moissonneur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Moisson",
+   "frag": "^le moi"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "Le Néant",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^le néant$"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "Le Néant élémentaire",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague d'opale Accablante, Niv. d'objet : 100, Objet de l'Ancien",
+   "frag": "^le néant "
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "Le Pacte",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Serment des mains",
+   "frag": "^le pacte$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "Le Pari du Demi-dieu",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'annulation",
+   "frag": "^le pari "
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "Le Patient",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "L'Infirmière",
+   "frag": "^le pat"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "Le Pays des rêves",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "L'Asile de Poorjoy",
+   "frag": "^le pays d"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "Le Pénitent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bague inachevée",
+   "frag": "^le pén"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "Le Poète",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de la Corruption, Corrompu",
+   "frag": "^le poè"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "Le Porc-épic",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arc court avec, 6 châsses reliées, Niv. d'objet : 50",
+   "frag": "épic$"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "Le Porteur de bouclier",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "L'Écuyer",
+   "frag": "^le port"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "Le Pouvoir infâme",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Flèchefuneste",
+   "frag": "r infâme$"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "Le Pouvoir instable",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme vaal, Qualité : +20 %, Corrompue",
+   "frag": "^le pouvoir ins"
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "Le Pouvoir interdit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Malefeu, Corrompu",
+   "frag": "^le pouvoir int"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "Le Pouvoir tapageur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau",
+   "frag": "pageur$"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "Le Préjugé",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet, Objet influencé",
+   "frag": "jugé$"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "Le Présent d'Asenath",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Subtilité d'Asenath, Corrompue deux fois",
+   "frag": "ent d'asenath$"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "Le Présent d'un frère",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe divin x5",
+   "frag": "rère$"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "Le Présent de la Reine des Sertis",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de soutien (niv. 20)",
+   "frag": "sertis$"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "Le Présent du métallurgiste",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Anneau prismatique",
+   "frag": "rgiste$"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "Le Prétendant",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Objet, Élevé, Influencé",
+   "frag": "^le prét"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "Le Primordial",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau, Primordial",
+   "frag": "^le prim"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "Le Prince des ténèbres",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Orgueil élégant",
+   "frag": "^le prince d"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "Le Prince gâté",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Baguette de prophétie du dictateur, Niv. d'objet : 100",
+   "frag": "âté$"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "Le Prix de l'anarchie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Faille voltaxique, Corrompue",
+   "frag": "^le prix de l'an"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "Le Prix de la Dévotion",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de mage, Qualité : +20%, Corrompu deux fois",
+   "frag": "^le prix de la d"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "Le Prix de la loyauté",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Peau des fidèles, <size:26>{Niv. d'objet : 25, Corrompue deux fois}",
+   "frag": "a loyauté$"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "Le Prix de la Prescience",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Temple vaal, Carte, Stade de Délire : 100%, Corrompue",
+   "frag": "escience$"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "Le Prix de la protection",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{Carte occupée par un Gardien de l'Ancien, Modificateurs : 8, Corrompue}",
+   "frag": "^le prix de la pro"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "Le Prodige raffiné",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure de torse, avec 6 châsses reliées, Niv. d'objet : 100",
+   "frag": "^le prod"
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "Le Professeur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Cloître putride",
+   "frag": "^le prof"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "Le Raccourci",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Flacon de vif-argent du Guépard, Niv. d'objet : 100",
+   "frag": "ourci$"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "Le Reflet du Cœur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Toucher de Kalandra",
+   "frag": "t du cœur$"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "Le Remords de la société",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'altération x10",
+   "frag": "ciété$"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "Le Renard dans la roncière",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Veste de ronces, Corrompue deux fois",
+   "frag": "^le rena"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "Le Répit de Lysah",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Amulette d'agate, Corrompue",
+   "frag": "sah$"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "Le Retour du Rat",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tavukaï",
+   "frag": "u rat$"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "Le Rêve du facteur d'arcs",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arc de héraut, avec 6 châsses reliées, Niv. d'objet : 91",
+   "frag": "'arcs$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "Le Rêve le plus sombre",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Séparés par le Sommeil, Corrompu",
+   "frag": "^le rêve l"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "Le Rêveur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Chayula",
+   "frag": "^le rêveu"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "Le Rhoa rabique",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Griffe géminée malveillante, Niv. d'objet : 83",
+   "frag": "^le rh"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "Le Risque",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pari de Ventor",
+   "frag": "^le ris"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "Le Rite des éléments",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme de Golem (niv. 21), Corrompue",
+   "frag": "^le rit"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "Le Roi fou",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Aspect vaal",
+   "frag": "i fou$"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "Le Roi maudit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Malédiction de Rigwald",
+   "frag": "^le roi m"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "Le Royaume",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Portail supérieur",
+   "frag": "le royaume$"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "Le Sacrifice",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Tenue sacrificielle avec 6 châsses reliées, Niv. d'objet : 100",
+   "frag": "e sacrifice$"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "Le Salut du Roi des épées",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Salut de Daresso",
+   "frag": "^le sal"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "Le Sang ardent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sang de Xoph, Corrompu",
+   "frag": "g ardent$"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "Le Savoir sépulcral",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Invocation d'Esprit enragé, Qualité : +20 %",
+   "frag": "cral$"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "Le Secours des Sans-péchés",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Foi en bouteille",
+   "frag": "^le sec"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "Le Seigneur de guerre",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Massue coronaire, avec 6 châsses reliées, Niv. d'objet : 83",
+   "frag": "^le seigneur de g"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "Le Seigneur de la célébration",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Sceptre de la Célébration, Objet du Façonneur",
+   "frag": "^le seigneur de la c"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "Le Seigneur en noir",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bague de Bameth, Niv. d'objet : 83",
+   "frag": " en noir$"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "Le Serment",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Serment de la mort",
+   "frag": "le serment$"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "Le Serment de Sambodhi",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le serment "
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "Le Sigil",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Amulette imprenable",
+   "frag": "igil$"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "Le Soleil",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "L'Éveil du Phénix",
+   "frag": "^le soleil$"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "Le Squelette",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Invocation de Squelettes (niv. 1), Qualité : +23%, Corrompue",
+   "frag": "^le sq"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "Le Stratège",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Apprentissage inspiré, Corrompu",
+   "frag": "tège$"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "Le Téméraire",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Nemesis, Corrompu",
+   "frag": "^le té"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "Le Thaumaturge",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Révélation de Shavronne, Corrompue",
+   "frag": "^le tha"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "Le Trépas",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Prise de Mon'tregul",
+   "frag": "^le trép"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "Le Trésor des saints",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe exalté x2",
+   "frag": "^le trésor d"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "Le Trésor enterré",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le trésor e"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "Le Trésor oublié",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ceinture en cuir, avec 2 influences",
+   "frag": "^le trésor o"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "Le Tricheur",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^le tri"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "Le Trône",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Racines de Kaom, Corrompues",
+   "frag": "ône$"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "Le Tyran",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arme impitoyable, Niv. d'objet : 100",
+   "frag": "^le ty"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "Le Vengeur",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mjöllnir, Corrompu",
+   "frag": "^le veng"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "Le Vent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Tranchevent",
+   "frag": "^le vent$"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "Le Vieil homme",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Canne à pêche, Corrompue deux fois",
+   "frag": "omme$"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "Le Virevoltant",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{Bague de diamant de la Rédemption, Niv. d'objet : 100, Objet du Rédempteur}",
+   "frag": "ltant$"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "Le Voleur de vie",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Cœur de Zerphi",
+   "frag": "^le vol"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "Le Voyage",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Tatouage initiatique",
+   "frag": "^le voy"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "Les Affres de la mort",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme transfigurée (niveau 19), Qualité : +19%",
+   "frag": "^les af"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "Les Damnés",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Arrache-âmes",
+   "frag": "^les da"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "Les Échos de l'amour",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pic de Fidélitas, Corrompu deux fois",
+   "frag": "^les éch"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "Les Élus",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Peau des Seigneurs, Corrompue",
+   "frag": "élus$"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "Les Éternels",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet d'Incarnation de l'Instigateur",
+   "frag": "es éternels$"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "Les Indiscernables",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "^les ind"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "Les Jumelles",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Griffe géminée de la célébration, Niv. d'objet : 83",
+   "frag": "^les jumel"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "Les Liaisons heureuses",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de fusion x20",
+   "frag": "^les lia"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "Les Liens éternels",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Réplique du Cortex",
+   "frag": "^les liens é"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "Les Liens qui entravent",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure avec 6 châsses reliées",
+   "frag": "ravent$"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "Les Meilleures intentions",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "La Salvatrice, Corrompue deux fois",
+   "frag": "ntions$"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "Les Mondes perdus",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, Palier : 15",
+   "frag": "^les mond"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "Les Moufles",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gants",
+   "frag": "fles$"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "Les Ombres terrifiantes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de Metamorph",
+   "frag": "^les om"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "Les Ossements",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Invocation de Squelettes vaal (niv. 21), Corrompue deux fois",
+   "frag": "^les os"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "Les Oubliés",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Umbilicus Immortalis",
+   "frag": "^les ou"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "Les Partisans",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Influence de Victario, Corrompue deux fois",
+   "frag": "sans$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "Les Passagers parasites",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": "s parasites$"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "Les Profonds",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Brise-marées",
+   "frag": "ofonds$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "Les Rats",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nid de rats",
+   "frag": "^les rat"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "Les Royaumes illimités",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte",
+   "frag": "^les ro"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "Les Sandales du berger",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Bottes, Niv. d'objet : 100, Corrompues deux fois",
+   "frag": "berger$"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "Les Ténèbres envahissantes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Carte, Corrompue",
+   "frag": "hissantes$"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "Les Ténèbres infinies",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Forgenéant",
+   "frag": "^les ténèbres i"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "Les Tréfonds insondables",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Chasse-lumière",
+   "frag": "dables$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "Les Trésors des Vaal",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau vaal, Corrompu, avec 2 implicites",
+   "frag": "s des vaal$"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "Les Vestiges immuables",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Temple vaal, Carte, Corrompue",
+   "frag": "uables$"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "Les Voix accablantes",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Shako interdit",
+   "frag": "ablantes$"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "Les Vues de l'esprit",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Projecteur astral",
+   "frag": "^les vu"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "Liés par la Flamme",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Lien de flammes (niv. 21), Qualité : +20%, Corrompue",
+   "frag": "^liés par la"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "Lorsque les Courants s’embrasent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Flambe-tempête, Qualité : +20%, Corrompue",
+   "frag": "’embrasent$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "Lueur d'espoir",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Anneau en or",
+   "frag": "^lueur d'e",
+   "also": [
+    "Le Gouffre"
+   ],
+   "shared": true
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "Lumière et Vérité",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Sceptre en cristal",
+   "frag": "t vérité$"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "Luxe et pouvoir",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Illumination (niv. 4), Corrompue",
+   "frag": "^lux"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "Matryoshka",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet, Vestigial, Niv. d'objet : 86",
+   "frag": "hka$"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "Mawr Blaidd",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Yeux du Grand Loup",
+   "frag": "^maw"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "Miséricorde du Lapidaire",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Amélioration, Valorisation ou Illumination, Qualité : +1-20%",
+   "frag": "^misé"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "Monochrome",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Casse-tête de Valdo",
+   "frag": "^monoc"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "Mordre à l'hameçon",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de pêche",
+   "frag": "^mordr"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "Ne pas avoir froid aux yeux",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Instinct contre-nature, Corrompu deux fois",
+   "frag": "^ne pa"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "Nécrose lacrymale",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Joyau, Mod implicite :, Le Sang corrompu ne peut vous être infligé, Corrompu",
+   "frag": "ymale$"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "Nouvelles toxiques",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Dendrobate, Corrompue deux fois",
+   "frag": "^nouvelles"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "Nuit éternelle",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mécanisme de Maloney",
+   "frag": "^nuit éte"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "Obsession ambitieuse",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe de Délire tissé",
+   "frag": "^obses"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "Paroles sibyllines",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Gueule de l'espièglerie",
+   "frag": "^paro"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "Perception altérée",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Simulacre",
+   "frag": "térée$"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "Perfection surnaturelle",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Objet, Modificateur surnaturel implicite parfait, Niv. d'objet : 100",
+   "frag": "^perfe"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "Pinceau, peinture et palette",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "L'Artiste",
+   "frag": "^pincea"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "Pioche porte-bonheur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Bonne pioche x10",
+   "frag": "^pio"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "Poursuite aviaire",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Force vitale vivace cristalisée x1500",
+   "frag": "viaire$"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "Pris dans les filets",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Gemme transfigurée niv.21, Qualité : +23%, Corrompue",
+   "frag": "^pris "
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "Promesses rompues",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Désactivée",
+   "frag": " rompues$"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "Protection astrale",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Bouclier, Objet du Façonneur",
+   "frag": "^protection a"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "Quelque chose de sombre",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Plan, Entièrement dévoilé, Niv. de la Zone : 83",
+   "frag": " de sombre$"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "Qui l'a demandé",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Arme du Dictateur, Fracturée, Niv. d'objet : 83",
+   "frag": "andé$"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "Rage azur",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte Punisseuse, Palier : 16",
+   "frag": "^rage a"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "Renaissance et renouvellement",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Amulette simplex, Niv. d'objet : 86",
+   "frag": "^renai"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "Sept ans de malheur",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Éclat de miroir",
+   "frag": "^sep"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "Seul dans les Ténèbres",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Objet de la, Mine d'Azurite",
+   "frag": "^seul d"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "Sombres Rêves",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Casque d'os, Objet de l'Ancien",
+   "frag": "^sombres"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "Souvenir de Dusty",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Objet, Fissuré, Niv. d'Objet : 100",
+   "frag": "sty$"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "Souvenirs incomplets",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Astrolabe",
+   "frag": "plets$"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "Tempérament chaotique",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe du chaos x5",
+   "frag": "^tempéram"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "Tempérance",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Relique, Niveau de l'objet: 83",
+   "frag": "^tempéran"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "Tendre l'autre joue",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pacifisme, Corrompu",
+   "frag": "joue$"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "Tentation du Léthé",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Nébulis",
+   "frag": "n du léthé$"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "Tourné vers l'avenir",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Réplique d'objet",
+   "frag": "^tourné"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "Trêve brisée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Pointe de fer brut",
+   "frag": "^trê"
+  },
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "Triskaïdékaphobie",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Carte, <size:26>{Palier : 13, Stade de Délire : 100%, Modificateurs : 8, Corrompue}",
+   "frag": "^trisk"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "Trois visages dans la pénombre",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe du chaos x3",
+   "frag": "^trois vi"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "Trois voix",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Essence x3",
+   "frag": "is voix$"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "Un dernier coup",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Accessoire expérimental, Niv. d'objet : 86",
+   "frag": "^un de"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "Un Goût d'inachevé",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Réplique de Souffle retenu",
+   "frag": "hevé$"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "Un Océan de bleu",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Orbe d'altération x13",
+   "frag": "^un oc"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "Un Sort pire que la mort",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Le Cortex, Corrompu",
+   "frag": "^un sort pi"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "Un Trésor aveuglant",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Les Voix, Corrompu",
+   "frag": "uglant$"
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "Un Vent glacial",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Vague de froid vaal (niv. 21), Qualité : +20%, Corrompue deux fois",
+   "frag": "^un ven"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "Une modeste requête",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Mégalomane, Corrompu",
+   "frag": "^une mo"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "Une Note portée par le vent",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Emblème d'Asenath",
+   "frag": " le vent$"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "Une Pierre perfectionnée",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Joyau, Primordial, Corrompu, avec 1 ou 2 implicites",
+   "frag": "^une pi"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "Une Rengaine familière",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Accessoire de Farrul, Niv. d'objet : 100, Objet du Façonneur & Chasseur",
+   "frag": "^une re"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "Voué à la perte",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Armure de torse, Niv. d'objet : 100",
+   "frag": "^voué"
+  }
+ ]
+}

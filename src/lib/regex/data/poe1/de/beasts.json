@@ -1,0 +1,4816 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "red",
+  "harvest"
+ ],
+ "facets": [
+  "family",
+  "group",
+  "genus"
+ ],
+ "labels": {
+  "family": {
+   "the-wilds": "Wildnis",
+   "the-sands": "Sande",
+   "the-deep": "Tiefen",
+   "the-caverns": "Höhlen"
+  },
+  "group": {
+   "ursae": "Ursae",
+   "primates": "Primaten",
+   "canines": "Hunde",
+   "felines": "Katzen",
+   "avians": "Vögel",
+   "crustaceans": "Krebstiere",
+   "cephalopods": "Cephalopoden",
+   "reptiles": "Reptilien",
+   "arachnids": "Arachniden",
+   "amphibians": "Amphibien",
+   "insects": "Insekten",
+   "unnaturals": "Unnatürliche(n)"
+  },
+  "genus": {
+   "gargantuans": "Giganten",
+   "goatmen": "Ziegenmenschen",
+   "goat-shamans": "Ziegenmensch-Schamanen",
+   "wolves": "Wölfe",
+   "hellions": "Biester",
+   "apes": "Affen",
+   "ape-chieftains": "Stammesführer",
+   "rhoas": "Rhoas",
+   "sand-spitters": "Sandspucker",
+   "sea-witches": "Seehexen",
+   "shield-crabs": "Schildkrabben",
+   "snakes": "Schlangen",
+   "spawn": "Ausgeburten",
+   "spiders": "Spinnen",
+   "maws": "Schlünde",
+   "chimerals": "Chimären",
+   "gem-frogs": "Quaker",
+   "carrion-queens": "Aas-Königinnen",
+   "carrion-insects": "Aas-Insekten",
+   "retches": "Würger",
+   "goliaths": "Goliaths",
+   "devourers": "Verschlinger",
+   "watchers": "Wächter",
+   "plummeting-ursae": "Fallende Ursae",
+   "vultures": "Geier",
+   "leapers": "Hüpfer",
+   "karui-hounds": "Karui-Hunde",
+   "pitbulls": "Pitbulls",
+   "cockerels": "Hähne",
+   "bulls": "Bullen",
+   "crabs": "Krebse",
+   "parasites": "Parasiten",
+   "hounds": "Hunde",
+   "arachnoscorpions": "Spinnenskorpione",
+   "lurchers": "Schleicher",
+   "rhexes": "Rhexe",
+   "scorpions": "Skorpione",
+   "octopuses": "Oktopusse",
+   "lynxes": "Luchse",
+   "tigers": "Tiger",
+   "spider-crabs": "Riesenkrabben",
+   "frogs": "Frösche"
+  }
+ },
+ "items": [
+  {
+   "id": "carrion-queen",
+   "name": "Aas-Königin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "s-königin$"
+  },
+  {
+   "id": "carrion-minion",
+   "name": "Aas-Scherge",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Aas-Insekten",
+   "frag": "-scherg"
+  },
+  {
+   "id": "carrion-swarmer",
+   "name": "Aas-Schwärmer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Aas-Insekten",
+   "frag": "ärmer$"
+  },
+  {
+   "id": "carrion-burrower",
+   "name": "Aas-Wühler",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Aas-Insekten",
+   "frag": "-wüh"
+  },
+  {
+   "id": "scavenging-vulture",
+   "name": "Aasfressender Geier",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "sfressen"
+  },
+  {
+   "id": "sewage-crawler",
+   "name": "Abwasserkriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "bwa"
+  },
+  {
+   "id": "aidan-the-frenzied",
+   "name": "Aidan der Rasende",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "dan "
+  },
+  {
+   "id": "spirit-of-aidan",
+   "name": "Aidans Geist",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "ans g"
+  },
+  {
+   "id": "albino-rhoa",
+   "name": "Albinorhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "norh"
+  },
+  {
+   "id": "nightmarish-crawler",
+   "name": "Albtraumhafter Kriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Aas-Insekten",
+   "frag": "fter kri"
+  },
+  {
+   "id": "nightmarish-carrion",
+   "name": "Albtraumhaftes Aas",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "aas$"
+  },
+  {
+   "id": "alpha-paradisae",
+   "name": "Alpha Paradisae",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "a pa"
+  },
+  {
+   "id": "mountain-hellion-alpha",
+   "name": "Alpha-Gebirgsbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "ha-g"
+  },
+  {
+   "id": "alpine-shaman",
+   "name": "Alpiner Schamane",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "piner s"
+  },
+  {
+   "id": "alpine-devil",
+   "name": "Alpiner Teufel",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "ner teu"
+  },
+  {
+   "id": "elder-blessed-cobra",
+   "name": "Ältestengesegnete Kobra",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "te kob"
+  },
+  {
+   "id": "elder-blessed-rhoa",
+   "name": "Ältestengesegneter Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "eter rh"
+  },
+  {
+   "id": "elder-blessed-retch",
+   "name": "Ältestengesegneter Würger",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "ter wü"
+  },
+  {
+   "id": "elder-blessed-goatman",
+   "name": "Ältestengesegneter Ziegenmensch",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "eter zie"
+  },
+  {
+   "id": "elder-blessed-hellion",
+   "name": "Ältestengesegnetes Biest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "tes bi"
+  },
+  {
+   "id": "amarissa-daughter-of-merveil",
+   "name": "Amarissa, Tochter der Merveil",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "sa,"
+  },
+  {
+   "id": "ambrosia-daughter-of-merveil",
+   "name": "Ambrosia, Tochter der Merveil",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "ambr"
+  },
+  {
+   "id": "arctic-wolf",
+   "name": "Arktischer Wolf",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Wölfe",
+   "frag": "scher wo"
+  },
+  {
+   "id": "risen-infested-beast",
+   "name": "Auferstandene infizierte Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "andene"
+  },
+  {
+   "id": "charged-shrieker",
+   "name": "Aufgeladener Kreischer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "ener kre"
+  },
+  {
+   "id": "eyepecker",
+   "name": "Augenpicker",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Hähne",
+   "frag": "npic"
+  },
+  {
+   "id": "merveil-s-chosen",
+   "name": "Auserwählte Merveils",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "lte mer"
+  },
+  {
+   "id": "azurite-widow",
+   "name": "Azuritwitwe",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ritw"
+  },
+  {
+   "id": "azure-ape",
+   "name": "Azurner Affe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "ner af"
+  },
+  {
+   "id": "azure-shrieker",
+   "name": "Azurner Kreischer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "urner k"
+  },
+  {
+   "id": "balah-duke",
+   "name": "Balah, Duke",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "alah"
+  },
+  {
+   "id": "bearded-skycaller",
+   "name": "Bärtiger Himmelsrufer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "lsru"
+  },
+  {
+   "id": "bearded-shaman",
+   "name": "Bärtiger Schamane",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "bär.*ane"
+  },
+  {
+   "id": "bearded-devil",
+   "name": "Bärtiger Teufel",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "ger teu"
+  },
+  {
+   "id": "mountain-lynx",
+   "name": "Bergluchs",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Luchse",
+   "frag": "gluc"
+  },
+  {
+   "id": "bestial-maw",
+   "name": "Bestienschlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "iensc"
+  },
+  {
+   "id": "merveil-s-favoured",
+   "name": "Bevorzugte Merveils",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "zugt"
+  },
+  {
+   "id": "blue-frog",
+   "name": "Blauer Frosch",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Frösche",
+   "frag": "uer fro"
+  },
+  {
+   "id": "blinkflame",
+   "name": "Blinzelflammer",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "zelf"
+  },
+  {
+   "id": "blood-chieftain",
+   "name": "Blut-Stammesführer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "t-stam"
+  },
+  {
+   "id": "blood-ape",
+   "name": "Blutaffe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "utaf"
+  },
+  {
+   "id": "carnage-chieftain",
+   "name": "Blutrausch-Stammesführer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "usch-s"
+  },
+  {
+   "id": "carnage-ape",
+   "name": "Blutrauschaffe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "auscha"
+  },
+  {
+   "id": "blood-stasis",
+   "name": "Blutstase",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "lutst"
+  },
+  {
+   "id": "blood-morpher",
+   "name": "Blutwandler",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "blutw"
+  },
+  {
+   "id": "virulent-spider",
+   "name": "Bösartige Spinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ge spin"
+  },
+  {
+   "id": "vicious-parasite",
+   "name": "Bösartiger Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "rtiger par"
+  },
+  {
+   "id": "vicious-hound",
+   "name": "Boshafter Hund",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Pitbulls",
+   "frag": " hund$"
+  },
+  {
+   "id": "scalding-arachnid",
+   "name": "Brodelnde Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Spinnenskorpione",
+   "frag": "^brod"
+  },
+  {
+   "id": "brooding-tarantula",
+   "name": "Brütende Tarantula",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "brüt"
+  },
+  {
+   "id": "brood-princess",
+   "name": "Brutprinzessin",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "rutp"
+  },
+  {
+   "id": "chimeric-croaker",
+   "name": "Chimärenquaker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "nqua"
+  },
+  {
+   "id": "chrome-touched-chimeral",
+   "name": "Chrombenetzte Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "zte ch"
+  },
+  {
+   "id": "chrome-touched-goliath",
+   "name": "Chrombenetzter Goliath",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "etzter g"
+  },
+  {
+   "id": "chrome-touched-croaker",
+   "name": "Chrombenetzter Quaker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "etzter q"
+  },
+  {
+   "id": "chrome-infused-chimeral",
+   "name": "Chromverstärkte Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "kte ch"
+  },
+  {
+   "id": "chrome-infused-goliath",
+   "name": "Chromverstärkter Goliath",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "rkter go"
+  },
+  {
+   "id": "chrome-infused-croaker",
+   "name": "Chromverstärkter Quaker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "rkter q"
+  },
+  {
+   "id": "cintiq-the-inescapable",
+   "name": "Cintiq, die Unausweichliche",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "iq,"
+  },
+  {
+   "id": "craiceann-first-of-the-deep",
+   "name": "Craiceann, Erster der Tiefe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Schleicher",
+   "frag": "eann,"
+  },
+  {
+   "id": "craicic-watcher",
+   "name": "Craicische Beobachterin",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "he beo"
+  },
+  {
+   "id": "craicic-spider-crab",
+   "name": "Craicische Riesenkrabbe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "spider-crabs"
+   },
+   "note": "Riesenkrabben",
+   "frag": "he rie"
+  },
+  {
+   "id": "craicic-shield-crab",
+   "name": "Craicische Schildkrabbe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "cische s"
+  },
+  {
+   "id": "craicic-savage-crab",
+   "name": "Craicische wilde Krabbe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": " wilde k"
+  },
+  {
+   "id": "craicic-croaker",
+   "name": "Craicischer Quaker",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "her quak"
+  },
+  {
+   "id": "craicic-sand-spitter",
+   "name": "Craicischer Sandspucker",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "her san"
+  },
+  {
+   "id": "craicic-maw",
+   "name": "Craicischer Schlund",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "cra.*und"
+  },
+  {
+   "id": "craicic-squid",
+   "name": "Craicischer Tintenfisch",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "her ti"
+  },
+  {
+   "id": "craicic-vassal",
+   "name": "Craicischer Vasall",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Oktopusse",
+   "frag": " vasa"
+  },
+  {
+   "id": "the-all-seeing-eye",
+   "name": "Das allsehende Auge",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": " alls"
+  },
+  {
+   "id": "the-basilisk",
+   "name": "Der Basilisk",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "^der bas",
+   "shared": true
+  },
+  {
+   "id": "the-conqueror-wurm",
+   "name": "Der Erobererwurm",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "rerwu"
+  },
+  {
+   "id": "the-faun",
+   "name": "Der Faun",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "aun$"
+  },
+  {
+   "id": "the-encephalophage",
+   "name": "Der Gehirnfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": " gehir"
+  },
+  {
+   "id": "the-hundred-foot-shadow",
+   "name": "Der Hundertfuß-Schatten",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "tfu"
+  },
+  {
+   "id": "the-cadaver-bull",
+   "name": "Der Kadaverbulle",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "erbul"
+  },
+  {
+   "id": "the-dweller-of-the-deep",
+   "name": "Der Tiefenbewohner",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "^der tie"
+  },
+  {
+   "id": "thicket-hulk",
+   "name": "Dickichtriese",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "htrie"
+  },
+  {
+   "id": "the-alpha-beast",
+   "name": "Die Alphabestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "phab"
+  },
+  {
+   "id": "the-burning-menace",
+   "name": "Die brennende Gefahr",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "de gefa"
+  },
+  {
+   "id": "the-great-white-bones",
+   "name": "Die großen weißen Knochen",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "en kn"
+  },
+  {
+   "id": "the-duchess",
+   "name": "Die Herzogin",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "ogin$"
+  },
+  {
+   "id": "the-sunburst-queen",
+   "name": "Die Sonnenexplosion-Königin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "n-kön"
+  },
+  {
+   "id": "the-weaver",
+   "name": "Die Weberin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "eberi"
+  },
+  {
+   "id": "the-great-white-beast",
+   "name": "Die weiße Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "ße be"
+  },
+  {
+   "id": "merveil-s-attendant",
+   "name": "Dienerin Merveils",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "n mer"
+  },
+  {
+   "id": "thistlesage",
+   "name": "Distelweiser",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "telw"
+  },
+  {
+   "id": "bramble-cobra",
+   "name": "Dornenkobra",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "nkob"
+  },
+  {
+   "id": "thornrunner",
+   "name": "Dornenläufer",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "nenlä"
+  },
+  {
+   "id": "filth-maw",
+   "name": "Dreckschlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "ecksc"
+  },
+  {
+   "id": "dune-hellion",
+   "name": "Dünenbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "^düne"
+  },
+  {
+   "id": "swarthy-mollusc",
+   "name": "Dunkle Molluske",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Oktopusse",
+   "frag": "lusk"
+  },
+  {
+   "id": "murk-runner",
+   "name": "Düsterläufer",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "düsterl"
+  },
+  {
+   "id": "echo-of-the-verdant",
+   "name": "Echo des Unerfahrenen",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "hrenen$"
+  },
+  {
+   "id": "invading-crustacean",
+   "name": "Eindringender Kruster",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "nder kru"
+  },
+  {
+   "id": "aboriginal-chieftain",
+   "name": "Eingeborener Stammesführer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "ingebo"
+  },
+  {
+   "id": "freezing-wolf",
+   "name": "Eiskalter Wolf",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Wölfe",
+   "frag": "lter wo"
+  },
+  {
+   "id": "escaped-rhex",
+   "name": "Entflohener Rhex",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "ner rh"
+  },
+  {
+   "id": "diseased-arachnid",
+   "name": "Erkrankte Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "kte ar"
+  },
+  {
+   "id": "farric-lynx-alpha",
+   "name": "Farrischer Alpha-Luchs",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Luchse",
+   "frag": "a-lu"
+  },
+  {
+   "id": "farric-tiger-alpha",
+   "name": "Farrischer Alpha-Tiger",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "Tiger",
+   "frag": "-tig"
+  },
+  {
+   "id": "farric-wolf-alpha",
+   "name": "Farrischer Alpha-Wolf",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Wölfe",
+   "frag": "-wolf$"
+  },
+  {
+   "id": "farric-gargantuan",
+   "name": "Farrischer Gigant",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "her gi"
+  },
+  {
+   "id": "farric-goliath",
+   "name": "Farrischer Goliath",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "her goli"
+  },
+  {
+   "id": "farric-ape",
+   "name": "Farrischer Großaffe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "ßaf"
+  },
+  {
+   "id": "farric-pit-hound",
+   "name": "Farrischer Kampfhund",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Pitbulls",
+   "frag": "fhu"
+  },
+  {
+   "id": "farric-magma-hound",
+   "name": "Farrischer Magmahund",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Karui-Hunde",
+   "frag": "ahund$"
+  },
+  {
+   "id": "farric-chieftain",
+   "name": "Farrischer Stammesführer",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "her stam"
+  },
+  {
+   "id": "farric-taurus",
+   "name": "Farrischer Stier",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Bullen",
+   "frag": "her stie"
+  },
+  {
+   "id": "farric-ursa",
+   "name": "Farrischer Ursa",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "her ur"
+  },
+  {
+   "id": "farric-goatman",
+   "name": "Farrischer Ziegenmensch",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "her zie"
+  },
+  {
+   "id": "farric-flame-hellion-alpha",
+   "name": "Farrisches Alpha-Flammenbiest",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "ha-fl"
+  },
+  {
+   "id": "farric-frost-hellion-alpha",
+   "name": "Farrisches Alpha-Frostbiest",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "a-fro"
+  },
+  {
+   "id": "farrul-first-of-the-plains",
+   "name": "Farrul, Erste des Flachlands",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "Tiger",
+   "frag": "rul,"
+  },
+  {
+   "id": "putrid-chimeral",
+   "name": "Faulige Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "ge chi"
+  },
+  {
+   "id": "putrid-serpent",
+   "name": "Faulige Schlange",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "ge schlan"
+  },
+  {
+   "id": "putrid-weaver",
+   "name": "Fauliger Weber",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "uliger we",
+   "shared": true
+  },
+  {
+   "id": "fetid-maw",
+   "name": "Fäulnisschlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "lniss"
+  },
+  {
+   "id": "boulderback",
+   "name": "Felsrücken",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Bullen",
+   "frag": "lsrü"
+  },
+  {
+   "id": "fenumal-hybrid-arachnid",
+   "name": "Fenumale Hybrid-Arachnide",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Spinnenskorpione",
+   "frag": "e hyb"
+  },
+  {
+   "id": "fenumal-queen",
+   "name": "Fenumale Königin",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "ale kö"
+  },
+  {
+   "id": "fenumal-plagued-arachnid",
+   "name": "Fenumale verseuchte Arachnide",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "umale v"
+  },
+  {
+   "id": "fenumal-widow",
+   "name": "Fenumale Witwe",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "umale w"
+  },
+  {
+   "id": "fenumal-scorpion",
+   "name": "Fenumaler Skorpion",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "ler sko"
+  },
+  {
+   "id": "fenumal-devourer",
+   "name": "Fenumaler Verschlinger",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "umaler v"
+  },
+  {
+   "id": "fenumal-scrabbler",
+   "name": "Fenumaler Wühler",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": " wüh"
+  },
+  {
+   "id": "fenumus-first-of-the-night",
+   "name": "Fenumus, Erste der Nacht",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Spinnenskorpione",
+   "frag": "umus,"
+  },
+  {
+   "id": "lowlands-hopper",
+   "name": "Flachlandflitzer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "dfli"
+  },
+  {
+   "id": "flame-hellion",
+   "name": "Flammenbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "^flammenbiest$"
+  },
+  {
+   "id": "fossil-eater",
+   "name": "Fossilfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "^fos"
+  },
+  {
+   "id": "mountain-hellion",
+   "name": "Gebirgsbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "^gebirgsb"
+  },
+  {
+   "id": "bleached-crawler",
+   "name": "Gebleichter Kriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "ichter kri"
+  },
+  {
+   "id": "bleached-crustacean",
+   "name": "Gebleichter Kruster",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "geb.*kru"
+  },
+  {
+   "id": "plumed-chimeral",
+   "name": "Gefiederte Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "efied"
+  },
+  {
+   "id": "gluttonous-gull",
+   "name": "Gefräßige Möwe",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "ge mö"
+  },
+  {
+   "id": "ghostram",
+   "name": "Geisterramme",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "rram"
+  },
+  {
+   "id": "mindless-scavenger",
+   "name": "Geistloser Aasfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "eistl"
+  },
+  {
+   "id": "genesis-paradisae",
+   "name": "Genesis Paradisae",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "sis p"
+  },
+  {
+   "id": "merveil-s-blessed",
+   "name": "Gesegnete Merveils",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "ete mer"
+  },
+  {
+   "id": "common-frog",
+   "name": "Gewöhnlicher Frosch",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Frösche",
+   "frag": "^gewöh"
+  },
+  {
+   "id": "vaulting-croaker",
+   "name": "Gewölbter Quaker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "ölbt"
+  },
+  {
+   "id": "venomous-spawn",
+   "name": "Giftige Ausgeburt",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "gif.*urt"
+  },
+  {
+   "id": "noxious-tarantula",
+   "name": "Giftige Tarantula",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ge tar"
+  },
+  {
+   "id": "poisonous-parasite",
+   "name": "Giftiger Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "gif.*par"
+  },
+  {
+   "id": "toxic-crawler",
+   "name": "Giftkriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "ftk"
+  },
+  {
+   "id": "brine-vassal",
+   "name": "Gischt-Vasall",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Oktopusse",
+   "frag": "-vas"
+  },
+  {
+   "id": "gorgol-alpha",
+   "name": "Gorgol-Alpha",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "-alp"
+  },
+  {
+   "id": "granite-eater",
+   "name": "Granitfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "nitfr"
+  },
+  {
+   "id": "grazing-taurus",
+   "name": "Grasender Stier",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Bullen",
+   "frag": "^gras"
+  },
+  {
+   "id": "tercel-rhoa",
+   "name": "Großer Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "ßer rh"
+  },
+  {
+   "id": "crypt-ambusher",
+   "name": "Gruftlauerer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ftla"
+  },
+  {
+   "id": "crypt-weaver",
+   "name": "Gruftweber",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "uftw"
+  },
+  {
+   "id": "hairy-bonecruncher",
+   "name": "Haariger Knochenmalmer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "ger knochenm"
+  },
+  {
+   "id": "rooster-demon",
+   "name": "Hahndämon",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Hähne",
+   "frag": "hndä"
+  },
+  {
+   "id": "rooster-fiend",
+   "name": "Hahnmonster",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Hähne",
+   "frag": "hnm"
+  },
+  {
+   "id": "adolescent-rhex",
+   "name": "Heranwachsender Rhex",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "anwa"
+  },
+  {
+   "id": "cave-weta",
+   "name": "Höhlen-Weta",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "-weta"
+  },
+  {
+   "id": "cave-beast",
+   "name": "Höhlenbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "hlenb"
+  },
+  {
+   "id": "cave-skitterer",
+   "name": "Höhlenhuscher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "nhus"
+  },
+  {
+   "id": "cave-crustacean",
+   "name": "Höhlenkruster",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "lenkru"
+  },
+  {
+   "id": "cavestalker",
+   "name": "Höhlenpirscher",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "enpir"
+  },
+  {
+   "id": "hollowskull-the-willing-host",
+   "name": "Hohlschädel, der Willfährige Wirt",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "hrig"
+  },
+  {
+   "id": "hill-devil",
+   "name": "Hügelteufel",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "^hüg"
+  },
+  {
+   "id": "ravenous-parasite",
+   "name": "Hungriger Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "griger p"
+  },
+  {
+   "id": "skitterling",
+   "name": "Huscher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "^huscher"
+  },
+  {
+   "id": "hybrid-arachnid",
+   "name": "Hybrid-Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Spinnenskorpione",
+   "frag": "^hybrid-arachnide$"
+  },
+  {
+   "id": "enraptured-arachnid",
+   "name": "Inbrünstige Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ge ara"
+  },
+  {
+   "id": "enraptured-beast",
+   "name": "Inbrünstige Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "nstige b"
+  },
+  {
+   "id": "enraptured-crab",
+   "name": "Inbrünstige Krabbe",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "ge krab"
+  },
+  {
+   "id": "infected-beast",
+   "name": "Infizierte Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "^infizierte b"
+  },
+  {
+   "id": "infested-crab",
+   "name": "Infizierte Krabbe",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "te krab"
+  },
+  {
+   "id": "infected-adder",
+   "name": "Infizierte Otter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "zierte o"
+  },
+  {
+   "id": "infested-serpent",
+   "name": "Infizierte Schlange",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "izierte s"
+  },
+  {
+   "id": "infected-watcher",
+   "name": "Infizierter Beobachter",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "infi.*beo"
+  },
+  {
+   "id": "infested-vulture",
+   "name": "Infizierter Geier",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "rter geie"
+  },
+  {
+   "id": "infested-skitterer",
+   "name": "Infizierter Huscher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "r hus"
+  },
+  {
+   "id": "infested-crawler",
+   "name": "Infizierter Kriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "rter kri"
+  },
+  {
+   "id": "infected-ambusher",
+   "name": "Infizierter Lauerer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": " lauere"
+  },
+  {
+   "id": "infected-rhoa",
+   "name": "Infizierter Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "inf.*hoa"
+  },
+  {
+   "id": "infested-maw",
+   "name": "Infizierter Schlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "zierter schl"
+  },
+  {
+   "id": "infested-sniper",
+   "name": "Infizierter Schütze",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": " schütze$"
+  },
+  {
+   "id": "infected-spiker",
+   "name": "Infizierter Stachler",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "infi.*ler"
+  },
+  {
+   "id": "infested-tunnelfiend",
+   "name": "Infizierter Tunnelunhold",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "ter tun"
+  },
+  {
+   "id": "infested-ursa",
+   "name": "Infizierter Ursa",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "zierter u"
+  },
+  {
+   "id": "maligaro-s-inspiration",
+   "name": "Inspiration Maligaros",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "ion ma"
+  },
+  {
+   "id": "unstable-weta",
+   "name": "Instabiles Weta",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": " weta"
+  },
+  {
+   "id": "inti-of-the-blood-moon",
+   "name": "Inti vom Blutmond",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "ti "
+  },
+  {
+   "id": "maze-slitherer",
+   "name": "Irrgarten-Gleiter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "-gle"
+  },
+  {
+   "id": "maze-needleback",
+   "name": "Irrgarten-Nadelrücken",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "delr"
+  },
+  {
+   "id": "maze-webspinner",
+   "name": "Irrgarten-Netzweber",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "zweb"
+  },
+  {
+   "id": "maze-hatchling",
+   "name": "Irrgarten-Schlüpfling",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "rten-s"
+  },
+  {
+   "id": "kamaq-soilmaker",
+   "name": "Kamaq, Erdschöpfer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "maq"
+  },
+  {
+   "id": "fighting-bull",
+   "name": "Kampfbulle",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Bullen",
+   "frag": "fbu"
+  },
+  {
+   "id": "sewer-drifter",
+   "name": "Kanalisationstreiber",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "onstre"
+  },
+  {
+   "id": "cavern-drifter",
+   "name": "Kavernentreiber",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "^kav"
+  },
+  {
+   "id": "shackled-hellion",
+   "name": "Kettenbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "tenbi"
+  },
+  {
+   "id": "gravel-eater",
+   "name": "Kiesfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "iesf"
+  },
+  {
+   "id": "fathom-screamer",
+   "name": "Klafterschreier",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "afters"
+  },
+  {
+   "id": "talon-archer",
+   "name": "Klauenbogenschütze",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Hähne",
+   "frag": "auenb"
+  },
+  {
+   "id": "razorleaf",
+   "name": "Klingenblatt",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "enbla"
+  },
+  {
+   "id": "bladeback-guardian",
+   "name": "Klingenrückenwächter",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "genrü"
+  },
+  {
+   "id": "bladetooth",
+   "name": "Klingenzahn",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "ingenz"
+  },
+  {
+   "id": "bone-cruncher",
+   "name": "Knochenmalmer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "^knochenm"
+  },
+  {
+   "id": "bone-scavenger",
+   "name": "Knochenplünderer",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "nplü"
+  },
+  {
+   "id": "bone-rhoa",
+   "name": "Knochenrhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "nrhoa$"
+  },
+  {
+   "id": "colossus-crusher",
+   "name": "Kolossbrecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "^kolossb"
+  },
+  {
+   "id": "konu-maker-of-wind",
+   "name": "Konu, Sturmschöpfer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "nu,"
+  },
+  {
+   "id": "scrabbling-spitter",
+   "name": "Krabbelnder Spucker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "bbel"
+  },
+  {
+   "id": "war-hound",
+   "name": "Kriegshund",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Karui-Hunde",
+   "frag": "egshu"
+  },
+  {
+   "id": "crustacean-pelter",
+   "name": "Krustenschleuderer",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "udere"
+  },
+  {
+   "id": "crustacean-sniper",
+   "name": "Krustenschütze",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "tenschü"
+  },
+  {
+   "id": "lurking-venom",
+   "name": "Lauernde Giftspinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "tspin"
+  },
+  {
+   "id": "avalanche-rider",
+   "name": "Lawinenreiter",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Bullen",
+   "frag": "nreit"
+  },
+  {
+   "id": "vivid-vulture",
+   "name": "Lebhafter Geier",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "fter gei"
+  },
+  {
+   "id": "vivid-abberarach",
+   "name": "Lebhafter Panzerskorpion",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Spinnenskorpione",
+   "frag": "rsko"
+  },
+  {
+   "id": "vivid-watcher",
+   "name": "Lebhafter Wächter",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "lebh.*wäc",
+   "shared": true
+  },
+  {
+   "id": "glade-mamba",
+   "name": "Lichtungsmamba",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "smam"
+  },
+  {
+   "id": "lola-the-fierce",
+   "name": "Lola, die Entschlossene",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Hunde",
+   "frag": "lol"
+  },
+  {
+   "id": "marrowcrush",
+   "name": "Markmalmer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "arkm"
+  },
+  {
+   "id": "strange-frog",
+   "name": "Merkwürdiger Frosch",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Frösche",
+   "frag": "erkw"
+  },
+  {
+   "id": "maligaro-s-muse",
+   "name": "Muse Maligaros",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "^muse"
+  },
+  {
+   "id": "mutant-arach",
+   "name": "Mutantenspinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "^muta"
+  },
+  {
+   "id": "mutated-arachnid",
+   "name": "Mutierte Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "rte ara"
+  },
+  {
+   "id": "mutated-broodqueen",
+   "name": "Mutierte Brutkönigin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "te brutk"
+  },
+  {
+   "id": "mutated-flamebeast",
+   "name": "Mutierte Flammenbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "tierte f"
+  },
+  {
+   "id": "mutated-adder",
+   "name": "Mutierte Otter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "tierte o"
+  },
+  {
+   "id": "mutated-winterclaw",
+   "name": "Mutierte Winterklaue",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "nterkl"
+  },
+  {
+   "id": "mutated-watcher",
+   "name": "Mutierter Beobachter",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "mut.*beo"
+  },
+  {
+   "id": "mutated-croaker",
+   "name": "Mutierter Quaker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Quaker",
+   "frag": "rter qua"
+  },
+  {
+   "id": "mutated-rhoa",
+   "name": "Mutierter Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "mut.*hoa"
+  },
+  {
+   "id": "mutated-maw",
+   "name": "Mutierter Schlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "muti.*schl"
+  },
+  {
+   "id": "mutated-chieftain",
+   "name": "Mutierter Stammesführer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "ter stam"
+  },
+  {
+   "id": "mutated-ursa",
+   "name": "Mutierter Ursa",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "tierter u"
+  },
+  {
+   "id": "mother-of-the-hive",
+   "name": "Mutter der Brut",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "r brut$"
+  },
+  {
+   "id": "mother-of-the-swarm",
+   "name": "Mutter des Schwarms",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "mut.*rms"
+  },
+  {
+   "id": "mystic-devourer",
+   "name": "Mystischer Verschlinger",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "her versc"
+  },
+  {
+   "id": "night-adder",
+   "name": "Nachtotter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "htot"
+  },
+  {
+   "id": "nadia-the-soothing",
+   "name": "Nadia, die Beschwichtigende",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "dia,"
+  },
+  {
+   "id": "spirit-of-nadia",
+   "name": "Nadias Geist",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "dias"
+  },
+  {
+   "id": "nameless-beast",
+   "name": "Namenlose Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "ose bes"
+  },
+  {
+   "id": "webbed-spider",
+   "name": "Nistende Spinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "nde spin"
+  },
+  {
+   "id": "obsidian-eater",
+   "name": "Obsidianfresser",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "anfr"
+  },
+  {
+   "id": "paradisae-venenum",
+   "name": "Paradisae Venenum",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "ae v"
+  },
+  {
+   "id": "parasite",
+   "name": "Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "^parasit$"
+  },
+  {
+   "id": "pitbull-demon",
+   "name": "Pitbull-Dämon",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Pitbulls",
+   "frag": "l-dä"
+  },
+  {
+   "id": "plated-parasite",
+   "name": "Plattierter Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "ter par"
+  },
+  {
+   "id": "brinecrack",
+   "name": "Pökelknacker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Schleicher",
+   "frag": "pök"
+  },
+  {
+   "id": "primitive-ape",
+   "name": "Primitiver Affe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "ver af"
+  },
+  {
+   "id": "fated-siren",
+   "name": "Prophezeite Sirene",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "hezeit"
+  },
+  {
+   "id": "q-uru",
+   "name": "Q'uru",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "q'u"
+  },
+  {
+   "id": "quetzerxi",
+   "name": "Quetzerxi",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "erx"
+  },
+  {
+   "id": "raihara-tukohama-s-loyal",
+   "name": "Raihara, Tukohamas Getreuer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Karui-Hunde",
+   "frag": "aih"
+  },
+  {
+   "id": "predatory-scorpion",
+   "name": "Räuberischer Skorpion",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "beris"
+  },
+  {
+   "id": "rhoa-mare",
+   "name": "Raubrhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "brh"
+  },
+  {
+   "id": "maternal-rhex",
+   "name": "Rhex-Mutter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "ex-mu"
+  },
+  {
+   "id": "spider-crab",
+   "name": "Riesenkrabbe",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "^riesenkrabbe$"
+  },
+  {
+   "id": "rima-deep-temptress",
+   "name": "Rima, Inbrünstige Verführerin",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "^rim"
+  },
+  {
+   "id": "rocco-the-bloodthirsty",
+   "name": "Rocco, der Blutrünstige",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Hunde",
+   "frag": "cco"
+  },
+  {
+   "id": "spinesnap",
+   "name": "Rückenschnapper",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "enschna"
+  },
+  {
+   "id": "ruins-hellion",
+   "name": "Ruinenbiest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "inenb"
+  },
+  {
+   "id": "armour-cruncher",
+   "name": "Rüstungsmalmer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "gsmal"
+  },
+  {
+   "id": "sand-leaper",
+   "name": "Sandhüpfer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "dhüp"
+  },
+  {
+   "id": "sand-skitterer",
+   "name": "Sandkriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "andkr"
+  },
+  {
+   "id": "sand-serpent",
+   "name": "Sandschlange",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "dschla"
+  },
+  {
+   "id": "sand-scorpion",
+   "name": "Sandskorpion",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "dsko"
+  },
+  {
+   "id": "saqawal-first-of-the-sky",
+   "name": "Saqawal, Erster des Himmels",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "wal,"
+  },
+  {
+   "id": "saqawine-blood-viper",
+   "name": "Saqawale Blutviper",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "wale b"
+  },
+  {
+   "id": "saqawine-chimeral",
+   "name": "Saqawale Chimäre",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "wale c"
+  },
+  {
+   "id": "saqawine-cobra",
+   "name": "Saqawale Kobra",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "le kob"
+  },
+  {
+   "id": "saqawine-vulture",
+   "name": "Saqawaler Geier",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "waler g"
+  },
+  {
+   "id": "saqawine-rhex",
+   "name": "Saqawaler Rhex",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "ler rhe"
+  },
+  {
+   "id": "saqawine-rhoa",
+   "name": "Saqawaler Rhoa",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "ler rho"
+  },
+  {
+   "id": "saqawine-retch",
+   "name": "Saqawaler Würger",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "ler wür"
+  },
+  {
+   "id": "purge-hound",
+   "name": "Säuberungshund",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Hunde",
+   "frag": "ngshu"
+  },
+  {
+   "id": "acid-slitherer",
+   "name": "Säuregleiter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "ureg"
+  },
+  {
+   "id": "scrabbling-menace",
+   "name": "Scharrende Plage",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": " plag"
+  },
+  {
+   "id": "shivershell",
+   "name": "Schauderhülle",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "derhü"
+  },
+  {
+   "id": "stygian-ape",
+   "name": "Schauerlicher Affe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "her af"
+  },
+  {
+   "id": "stygian-silverback",
+   "name": "Schauerlicher Silberrücken",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "lberr"
+  },
+  {
+   "id": "shield-crab",
+   "name": "Schildkrabbe",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "^schildkrabbe$"
+  },
+  {
+   "id": "scum-crawler",
+   "name": "Schlackenkriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Aas-Insekten",
+   "frag": "ackenk"
+  },
+  {
+   "id": "slimy-nemesis",
+   "name": "Schleimige Nemesis",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "e nem"
+  },
+  {
+   "id": "slimy-bloodsucker",
+   "name": "Schleimiger Blutsauger",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "imiger"
+  },
+  {
+   "id": "oozeback-bloom",
+   "name": "Schlickrücken",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "ckrü"
+  },
+  {
+   "id": "hatchling",
+   "name": "Schlüpfling",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "^schlüp"
+  },
+  {
+   "id": "dirt-scrabbler",
+   "name": "Schmutzwühler",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "zwü"
+  },
+  {
+   "id": "snow-wolf",
+   "name": "Schneewolf",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Wölfe",
+   "frag": "eewo"
+  },
+  {
+   "id": "dread-primate",
+   "name": "Schreckensprimat",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "sprim"
+  },
+  {
+   "id": "dire-wolf",
+   "name": "Schrecklicher Wolf",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Wölfe",
+   "frag": "icher wo"
+  },
+  {
+   "id": "host-cobra",
+   "name": "Schwarmkobra",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "armk"
+  },
+  {
+   "id": "host-adder",
+   "name": "Schwarmotter",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "rmot"
+  },
+  {
+   "id": "black-m-rrigan",
+   "name": "Schwarze Mórrigan",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "^schwarze m"
+  },
+  {
+   "id": "black-scorpion",
+   "name": "Schwarzer Skorpion",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "rzer s"
+  },
+  {
+   "id": "black-death",
+   "name": "Schwarzer Tod",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "zer t"
+  },
+  {
+   "id": "drifting-eye",
+   "name": "Schwebendes Auge",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "^schweb"
+  },
+  {
+   "id": "sulphurspawn",
+   "name": "Schwefelbrut",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Schleicher",
+   "frag": "lbru"
+  },
+  {
+   "id": "sulphuric-scorpion",
+   "name": "Schwefelskorpion",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "efels"
+  },
+  {
+   "id": "soulless-watcher",
+   "name": "Seelenloser Beobachter",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "ser beo"
+  },
+  {
+   "id": "sheaq-maker-of-floods",
+   "name": "Sheaq, Schöpfer der Fluten",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "eaq"
+  },
+  {
+   "id": "simi-the-nature-touched",
+   "name": "Simi, der Naturberührte",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "mi,"
+  },
+  {
+   "id": "singing-siren",
+   "name": "Singende Sirene",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "^singe"
+  },
+  {
+   "id": "siren-s-spawn",
+   "name": "Sirenen-Ausgeburt",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "-ausg"
+  },
+  {
+   "id": "skeletal-beast",
+   "name": "Skelettbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "tbestie$"
+  },
+  {
+   "id": "spindle-spider",
+   "name": "Spindelspinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "pind"
+  },
+  {
+   "id": "leaping-spider",
+   "name": "Springspinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "gspi"
+  },
+  {
+   "id": "spitting-parasite",
+   "name": "Spuckender Parasit",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Parasiten",
+   "frag": "^spuc"
+  },
+  {
+   "id": "porcupine-goliath",
+   "name": "Stachelschweingoliath",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Goliaths",
+   "frag": "ngoli"
+  },
+  {
+   "id": "steelchaw",
+   "name": "Stahlbeißer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Pitbulls",
+   "frag": "lbeiß"
+  },
+  {
+   "id": "host-chieftain",
+   "name": "Stammesführer-Wirt",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "-wirt"
+  },
+  {
+   "id": "dust-scrabbler",
+   "name": "Staubwühler",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Hüpfer",
+   "frag": "bwü"
+  },
+  {
+   "id": "rock-spitter",
+   "name": "Steinspucker",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Sandspucker",
+   "frag": "inspu"
+  },
+  {
+   "id": "mutewind-lynx",
+   "name": "Stummwind-Luchs",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Luchse",
+   "frag": "d-lu"
+  },
+  {
+   "id": "plummeting-ursa",
+   "name": "Stürzender Ursa",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "^stürz"
+  },
+  {
+   "id": "tamipin",
+   "name": "Tamipin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "mip"
+  },
+  {
+   "id": "tamulus",
+   "name": "Tamulus",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Skorpione",
+   "frag": "^tamu"
+  },
+  {
+   "id": "deep-crustacean",
+   "name": "Tiefenkruster",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "efenk"
+  },
+  {
+   "id": "ink-spinner",
+   "name": "Tintenspinner",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "intensp"
+  },
+  {
+   "id": "arakaali-s-daughter",
+   "name": "Tochter Arakaalis",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "r arak"
+  },
+  {
+   "id": "merveil-s-daughter",
+   "name": "Tochter Merveils",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Seehexen",
+   "frag": "ter me"
+  },
+  {
+   "id": "death-from-above",
+   "name": "Tod von oben",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "od v"
+  },
+  {
+   "id": "deathflutter",
+   "name": "Todesflatterer",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "desf"
+  },
+  {
+   "id": "deadly-tarantula",
+   "name": "Tödliche Tarantula",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "che tar"
+  },
+  {
+   "id": "rabid-broodqueen",
+   "name": "Tollwütige Brutkönigin",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": "ütige b"
+  },
+  {
+   "id": "rabid-rhoa",
+   "name": "Tollwütiger Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "ger rh"
+  },
+  {
+   "id": "rabid-minion",
+   "name": "Tollwütiger Scherge",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Aas-Königinnen",
+   "frag": " scherg"
+  },
+  {
+   "id": "rabid-maw",
+   "name": "Tollwütiger Schlund",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Schlünde",
+   "frag": "tol.*schl"
+  },
+  {
+   "id": "barrow-ape",
+   "name": "Tumulusaffe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "lusa"
+  },
+  {
+   "id": "tunnelfiend",
+   "name": "Tunnelunhold",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "^tunnelu"
+  },
+  {
+   "id": "tunnelworm",
+   "name": "Tunnelwurm",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "elwu"
+  },
+  {
+   "id": "tyrannursus-maximus",
+   "name": "Tyrannursus Maximus",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "nnur"
+  },
+  {
+   "id": "unstable-larva",
+   "name": "Unbeständige Larve",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "larv"
+  },
+  {
+   "id": "feral-chimeral",
+   "name": "Ungezähmte Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "hmte c"
+  },
+  {
+   "id": "ungulath",
+   "name": "Ungulath",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "ungu"
+  },
+  {
+   "id": "primordial-rhoa",
+   "name": "Ur-Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "^ur-"
+  },
+  {
+   "id": "ancient-devourer",
+   "name": "Uralter Verschlinger",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "alter v"
+  },
+  {
+   "id": "primal-beast",
+   "name": "Urbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "^urb"
+  },
+  {
+   "id": "junglemare",
+   "name": "Urwaldalbtraum",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "^urw"
+  },
+  {
+   "id": "primal-rhex-matriarch",
+   "name": "Urzeitliche Rhex-Matriarchin",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Karui-Hunde",
+   "frag": "e rhe"
+  },
+  {
+   "id": "primal-crushclaw",
+   "name": "Urzeitlicher Scherenquetscher",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "erenq"
+  },
+  {
+   "id": "primal-cystcaller",
+   "name": "Urzeitlicher Zystenrufer",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "zys"
+  },
+  {
+   "id": "vaal-recluse",
+   "name": "Vaal-Einsiedler",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "-einsi"
+  },
+  {
+   "id": "ventarus",
+   "name": "Ventarus",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "taru"
+  },
+  {
+   "id": "corrupted-beast",
+   "name": "Verderbte Bestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "bte bes"
+  },
+  {
+   "id": "corrupted-arach",
+   "name": "Verderbte Spinne",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "bte spin"
+  },
+  {
+   "id": "corrupted-rhoa",
+   "name": "Verderbter Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "bter rh"
+  },
+  {
+   "id": "corrupted-spitter",
+   "name": "Verderbter Speier",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "peier$"
+  },
+  {
+   "id": "fused-crawler",
+   "name": "Vereinigter Kriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "igter k"
+  },
+  {
+   "id": "cursed-spawn",
+   "name": "Verfluchte Ausgeburt",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "hte ausg"
+  },
+  {
+   "id": "buried-tarantula",
+   "name": "Vergrabene Tarantula",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "bene t"
+  },
+  {
+   "id": "twisted-chimeral",
+   "name": "Verkommene Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "ne chi"
+  },
+  {
+   "id": "rotting-vulture",
+   "name": "Verrottender Geier",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Geier",
+   "frag": "ver.*geie"
+  },
+  {
+   "id": "devourer",
+   "name": "Verschlinger",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "^verschlinger$"
+  },
+  {
+   "id": "plagued-arachnid",
+   "name": "Verseuchte Arachnide",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "^verseuchte ar"
+  },
+  {
+   "id": "infested-ape",
+   "name": "Verseuchter Affe",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Affen",
+   "frag": "ter af"
+  },
+  {
+   "id": "infested-crustacean",
+   "name": "Verseuchter Kruster",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Schildkrabben",
+   "frag": "vers.*kru"
+  },
+  {
+   "id": "infested-rhoa",
+   "name": "Verseuchter Rhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "hter rh"
+  },
+  {
+   "id": "avian-retch",
+   "name": "Vogelwürger",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Würger",
+   "frag": "elwü"
+  },
+  {
+   "id": "foreseen-spawn",
+   "name": "Vorgesehene Ausgeburt",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "^vorg"
+  },
+  {
+   "id": "guardian-of-the-mound",
+   "name": "Wächter des Berges",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "r des be"
+  },
+  {
+   "id": "crazed-flamebeast",
+   "name": "Wahnsinnige Flammenbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "nnige fl"
+  },
+  {
+   "id": "crazed-chieftain",
+   "name": "Wahnsinniger Stammesführer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "ger stam"
+  },
+  {
+   "id": "woods-ursa",
+   "name": "Wald-Ursa",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Fallende Ursae",
+   "frag": "-urs"
+  },
+  {
+   "id": "forest-beast",
+   "name": "Waldbestie",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "dbes"
+  },
+  {
+   "id": "barb-serpent",
+   "name": "Widerhakenschlange",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "rhak"
+  },
+  {
+   "id": "sickly-spinner",
+   "name": "Widerlicher Spinner",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": " spinner"
+  },
+  {
+   "id": "wild-bristle-matron",
+   "name": "Wilde Borstenmutter",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": " bors"
+  },
+  {
+   "id": "wild-chimeral",
+   "name": "Wilde Chimäre",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Chimären",
+   "frag": "de chi"
+  },
+  {
+   "id": "savage-crab",
+   "name": "Wilde Krabbe",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Krebse",
+   "frag": "^wilde krab"
+  },
+  {
+   "id": "wild-brambleback",
+   "name": "Wilder Dornenrücken",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "ape-chieftains"
+   },
+   "note": "Stammesführer",
+   "frag": "nenrü"
+  },
+  {
+   "id": "wild-rhex",
+   "name": "Wilder Rhex",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Rhexe",
+   "frag": "lder rh"
+  },
+  {
+   "id": "wild-hellion-alpha",
+   "name": "Wildes Alpha-Biest",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "ha-b"
+  },
+  {
+   "id": "feral-fowl",
+   "name": "Wildgewordenes Federvieh",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Hähne",
+   "frag": "ieh$"
+  },
+  {
+   "id": "enslaved-hellion",
+   "name": "Willenloses Biest",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Biester",
+   "frag": "illenl"
+  },
+  {
+   "id": "spine-serpent",
+   "name": "Wirbelschlange",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Schlangen",
+   "frag": "belsc"
+  },
+  {
+   "id": "stranglecreep",
+   "name": "Würgekriecher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Ausgeburten",
+   "frag": "rgekr"
+  },
+  {
+   "id": "strangledrift",
+   "name": "Würgetreiber",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Wächter",
+   "frag": "rgetr"
+  },
+  {
+   "id": "waste-lurcher",
+   "name": "Wüster Schleicher",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Schleicher",
+   "frag": "^wüster"
+  },
+  {
+   "id": "wrigglechaw",
+   "name": "Zappelkauer",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Verschlinger",
+   "frag": "lkau"
+  },
+  {
+   "id": "goatman",
+   "name": "Ziegenmensch",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "^ziegenmensch$"
+  },
+  {
+   "id": "goatman-fire-raiser",
+   "name": "Ziegenmensch-Brandstifter",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "ifter$"
+  },
+  {
+   "id": "goatman-shaman",
+   "name": "Ziegenmensch-Schamane",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Ziegenmensch-Schamanen",
+   "frag": "-schamane$"
+  },
+  {
+   "id": "goatman-stomper",
+   "name": "Ziegenmensch-Stampfer",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Ziegenmenschen",
+   "frag": "tampf"
+  },
+  {
+   "id": "pewterfang",
+   "name": "Zinnreißzahn",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Spinnen",
+   "frag": "innr"
+  },
+  {
+   "id": "zombie-rhoa",
+   "name": "Zombierhoa",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Rhoas",
+   "frag": "bierh"
+  },
+  {
+   "id": "fury-hound",
+   "name": "Zorneshund",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Karui-Hunde",
+   "frag": "eshu"
+  },
+  {
+   "id": "shaggy-monstrosity",
+   "name": "Zotteliges Ungetüm",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Giganten",
+   "frag": "etüm"
+  }
+ ]
+}

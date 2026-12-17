@@ -1,0 +1,47 @@
+Devasta inimigos ao atingir
+Adiciona de 5 a 13 de dano de fogo
+Adiciona de 2 a 24 de dano elétrico
++14 de precisão
+Velocidade de ataque aumentada em 6%
++8 à Força
+Ganha 7 de vida por inimigo morto
+=====
+Dano físico aumentado em 26%
++261 de precisão
+Requisitos de atributo reduzidos em 25%
+Ganha 19 de mana por inimigo morto
+=====
+Dano físico aumentado em 74%
+Concede 3 de vida por inimigo atingido
+Chance de golpe crítico aumentada em 20%
+15% de chance superior de as habilidades de pancada usadas por você causarem um tremor secundário
+=====
+Espírito aumentado em 12%
++19 de mana máximo
+=====
+Golpes causam dano propagado
+Dano físico aumentado em 41%
+Adiciona de 2 a 7 de dano físico
++11 de precisão
++2 ao nível de todas as habilidades corpo a corpo
++16 à Força
+Campo de visão aumentado em 5%
+=====
+8.09% do dano de ataques físicos é roubado como vida
+Dano físico aumentado em 40%
+Adiciona de 2 a 20 de dano elétrico
++12 de precisão
+Causa acúmulo de atordoamento aumentado em 27%
+Campo de visão aumentado em 5%
+=====
+Velocidade de recarga aumentada em 20%
+Adiciona de 7 a 9 de dano de fogo
+Ganha 11 de mana por inimigo morto
+=====
+Alcance dos golpes corpo a corpo com esta arma aumentado em 16%
+Adiciona de 8 a 12 de dano físico
+Adiciona de 3 a 5 de dano de frio
+Ganha 6 de vida por inimigo morto
+Causa acúmulo de atordoamento aumentado em 21%
+=====
+Incêndios infligidos por você causam dano 24% mais rápido

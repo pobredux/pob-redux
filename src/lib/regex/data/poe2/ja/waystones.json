@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "モンスターのアタックスピード、キャストスピードおよび移動スピードが(10-15)%増加する"
+   ],
+   "frag": "、キャ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのクリティカルヒット率が(80-300)%増加する",
+    "モンスターのクリティカルダメージボーナス +(11-30)%"
+   ],
+   "frag": "のクリ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのスタン蓄積が(50-110)%増加する"
+   ],
+   "frag": "タン蓄",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのダメージが(5-24)%増加する"
+   ],
+   "frag": "のダメージが",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのダメージは(6-16)%の元素耐性を貫通する"
+   ],
+   "frag": "%の元",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "モンスターのライフが(10-30)%上昇する"
+   ],
+   "frag": "%上昇",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "モンスターの命中力が(10-50)%増加する"
+   ],
+   "frag": "の命中",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはダメージの(5-24)%を追加冷気ダメージとして与える"
+   ],
+   "frag": "冷気ダ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはダメージの(5-24)%を追加混沌ダメージとして与える"
+   ],
+   "frag": "加混沌",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはダメージの(5-24)%を追加火ダメージとして与える"
+   ],
+   "frag": "加火ダ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはダメージの(5-24)%を追加雷ダメージとして与える"
+   ],
+   "frag": "加雷ダ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヒット時に(13-40)%の確率で毒を付与する"
+   ],
+   "frag": "で毒を",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "モンスターはヒット時に(5-25)%の確率で出血を付与する"
+   ],
+   "frag": "で出血",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "モンスターは与えた物理ダメージの(15-45)%と同量のアーマーを破壊する"
+   ],
+   "frag": "%と同",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "エリアには冷却領域がまだらに存在する"
+   ],
+   "frag": "には冷",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "エリアには感電領域がまだらに存在する"
+   ],
+   "frag": "には感",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "エリアには発火領域がまだらに存在する"
+   ],
+   "frag": "には発",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "エリアはエレメンタルウィークネスで定期的に呪われる"
+   ],
+   "frag": "はエレ",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "エリアはエンフィーブルで定期的に呪われる"
+   ],
+   "frag": "はエン",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "エリアはテンポラルチェーンで定期的に呪われる"
+   ],
+   "frag": "はテン",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "プレイヤーの耐性の最大値が(-10--3)%"
+   ],
+   "frag": "の最大",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "モンスターがクリティカルヒットから受ける追加ダメージが(15-30)%減少する"
+   ],
+   "frag": "から受",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "モンスターに対する呪いの効果が(20-50)%低下する"
+   ],
+   "frag": "いの効",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "モンスターのスタン閾値が(30-79)%増加する",
+    "モンスターは状態異常閾値が(30-79)%増加する"
+   ],
+   "frag": "タン閾",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "モンスターの元素系状態異常付与率が(60-130)%増加する"
+   ],
+   "frag": "与率が",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "モンスターの元素耐性 +(20-40)%"
+   ],
+   "frag": "ーの元素耐",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "モンスターはアーマーが高い"
+   ],
+   "frag": "はアー",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "モンスターは最大ライフの(12-25)%を追加最大エナジーシールドとして獲得する"
+   ],
+   "frag": "して獲",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "モンスターは回避力が高い"
+   ],
+   "frag": "は回避",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーのクールダウン解消レートが(15-30)%低下する"
+   ],
+   "frag": "のクー",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーのライフとエナジーシールドの回復レートが(20-40)%低下する"
+   ],
+   "frag": "とエナ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "全てのプレイヤーの獲得フラスコチャージが(20-35)%減少する"
+   ],
+   "frag": "の獲得",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "アイテムレアリティ",
+   "frag": "ムレアリティ:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "パックサイズ",
+   "frag": "イズ:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "モンスターレアリティ",
+   "frag": "ーレアリティ:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "モンスターエフェクティブ",
+   "frag": "ィブ:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "ウェイストーンドロップ確率",
+   "frag": "確率:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "獲得経験値",
+   "frag": "験値:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "マジックモンスター",
+   "frag": "クモンスター:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "レアモンスター",
+   "frag": "アモンスター:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "復活が利用可能",
+   "frag": "可能:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "コラプ",
+  "unidentified": "未鑑定",
+  "normal": " ノー",
+  "magic": " マジ",
+  "rare": " レア",
+  "unique": " ユニ"
+ },
+ "className": "ウェイストーン",
+ "tier": [
+  "ア",
+  "\\)"
+ ]
+}

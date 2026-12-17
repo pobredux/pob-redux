@@ -2005,6 +2005,8 @@
   "regex_pick_also": "也可能找到显示此名字的 {names}。",
   "regex_pick_shared": "名字完全相同的其他物品也会匹配。",
   "regex_pick_all": "全部",
+  "regex_game_language": "游戏语言",
+  "regex_game_language_hint": "你的游戏客户端的语言。搜索只匹配该语言的物品文本。",
   "regex_pick_part": "第 {part} 部分，共 {parts} 部分",
   "regex_pick_part_prev": "上一部分",
   "regex_pick_part_next": "下一部分",

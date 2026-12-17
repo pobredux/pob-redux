@@ -2617,6 +2617,8 @@
   "regex_pick_also": "Может также найти {names}, где показано это название.",
   "regex_pick_shared": "Другие предметы могут носить точно такое же название и тоже совпадут.",
   "regex_pick_all": "Все",
+  "regex_game_language": "Язык игры",
+  "regex_game_language_hint": "Язык вашего игрового клиента. Поиск находит текст предметов только на этом языке.",
   "regex_pick_part": "Часть {part} из {parts}",
   "regex_pick_part_prev": "Предыдущая часть",
   "regex_pick_part_next": "Следующая часть",

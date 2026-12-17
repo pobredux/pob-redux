@@ -1,0 +1,497 @@
+{
+ "version": "1.0.0.5",
+ "mods": [
+  {
+   "id": "MapMonsterDamageIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Dano de monstro aumentado em (5-24)%"
+   ],
+   "frag": "nstro ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersElementalPenetration1",
+   "affix": "prefix",
+   "text": [
+    "Dano dos monstros ignora (6-16)% das resistências elementais"
+   ],
+   "frag": "% da",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterPoisoning1",
+   "affix": "prefix",
+   "text": [
+    "Monsters have (13-40)% chance to Poison on Hit"
+   ],
+   "frag": "% c",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsChaos1",
+   "affix": "prefix",
+   "text": [
+    "Monstros causam (5-24)% do dano como dano de caos adicional"
+   ],
+   "frag": "e cao",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsFire1",
+   "affix": "prefix",
+   "text": [
+    "Monstros causam (5-24)% do dano como dano de fogo adicional"
+   ],
+   "frag": "go ad",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsCold1",
+   "affix": "prefix",
+   "text": [
+    "Monstros causam (5-24)% do dano como dano de frio adicional"
+   ],
+   "frag": "e fri",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterDamageAsLightning1",
+   "affix": "prefix",
+   "text": [
+    "Monstros causam (5-24)% do dano como dano elétrico adicional"
+   ],
+   "frag": "co ad",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterArmourBreak1",
+   "affix": "prefix",
+   "text": [
+    "Monstros quebram a armadura equivalente a (15-45)% do dano físico causado"
+   ],
+   "frag": " fí",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterBleeding1",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm (5-25)% de chance de infligir sangramento ao atingir"
+   ],
+   "frag": "ir s",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterAccuracy1",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm a precisão aumentada em (10-50)%"
+   ],
+   "frag": "cisã",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterSpeedIncrease3",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm a velocidade de ataque, de conjuração e de movimento aumentada em (10-15)%"
+   ],
+   "frag": ", d",
+   "tags": [
+    "map_key_high",
+    "map_key_highest"
+   ]
+  },
+  {
+   "id": "MapMonsterStunBuildup1",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm o acúmulo de atordoamento aumentado em (50-110)%"
+   ],
+   "frag": "acú",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterCritIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm uma chance de golpe crítico aumentada em (80-300)%",
+    "+(11-30)% ao bônus de dano crítico de monstros"
+   ],
+   "frag": " bô",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "ㅤ+(10-30)% de vida de monstro"
+   ],
+   "frag": "nstro$",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerMaximumResists1",
+   "affix": "suffix",
+   "text": [
+    "(-10--3)% de resistências máximas do jogador"
+   ],
+   "frag": " do j",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadChilledGround1",
+   "affix": "suffix",
+   "text": [
+    "Área tem trechos de chão congelado"
+   ],
+   "frag": "cong",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadShockedGround1",
+   "affix": "suffix",
+   "text": [
+    "Área tem trechos de chão eletrificado"
+   ],
+   "frag": "trif",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapSpreadBurningGround1",
+   "affix": "suffix",
+   "text": [
+    "Área tem trechos de chão incendiado"
+   ],
+   "frag": "ndia",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerFlaskChargeGain1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores ganham (20-35)% menos cargas de frasco"
+   ],
+   "frag": "% m",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerEnfeeble1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores são periodicamente amaldiçoados com Enfraquecimento"
+   ],
+   "frag": " enf",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalWeakness1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores são periodicamente amaldiçoados com fraqueza elemental"
+   ],
+   "frag": "om f",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerTemporalChains1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores são periodicamente amaldiçoados com Grilhões Temporais"
+   ],
+   "frag": "om g",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapPlayerCooldownRecovery1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores têm -(15-30)% de velocidade de recarga"
+   ],
+   "frag": "ecar",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapPlayerRecoveryRate1",
+   "affix": "suffix",
+   "text": [
+    "Jogadores têm -(20-40)% de recuperação de vida e de escudo de energia"
+   ],
+   "frag": "a e ",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterEnergyShield1",
+   "affix": "suffix",
+   "text": [
+    "Monstros ganham (12-25)% de vida máxima como escudo de energia máximo adicional"
+   ],
+   "frag": "a máx",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterArmoured1",
+   "affix": "suffix",
+   "text": [
+    "Monstros são blindados"
+   ],
+   "frag": " bli",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterEvasive1",
+   "affix": "suffix",
+   "text": [
+    "Monstros são evasivos"
+   ],
+   "frag": " ev",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier1",
+   "affix": "suffix",
+   "text": [
+    "Monstros sofrem dano adicional de golpes críticos reduzido em (15-30)"
+   ],
+   "frag": "frem",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementAilmentChance1",
+   "affix": "suffix",
+   "text": [
+    "Monstros têm a aplicação de afecção elemental aumentada em (60-130)%"
+   ],
+   "frag": "cçã",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterStunAilmentThreshold1",
+   "affix": "suffix",
+   "text": [
+    "Monstros têm a resistência-limite a atordoamento aumentada em (30-79)%",
+    "Monstros têm a resistência-limite a afecções aumentada em (30-79)%"
+   ],
+   "frag": "-li",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelf1",
+   "affix": "suffix",
+   "text": [
+    "ㅤ-(20-50)% de efeito de maldições em monstros"
+   ],
+   "frag": " efe",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalResistances1",
+   "affix": "suffix",
+   "text": [
+    "ㅤ+(20-40)% de resistências elementais para monstros"
+   ],
+   "frag": "a mon",
+   "tags": [
+    "map_key_high",
+    "map_key_highest",
+    "map_key_low",
+    "map_key_medium"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "rarity",
+   "label": "Raridade de Itens",
+   "frag": "ns:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Tamanho de Grupos de Monstros",
+   "frag": "s.de.monstros:.\\+"
+  },
+  {
+   "id": "monsterRarity",
+   "label": "Raridade de Monstros",
+   "frag": "e.de.monstros:.\\+"
+  },
+  {
+   "id": "effectiveness",
+   "label": "Efetividade dos Monstros",
+   "frag": "s.monstros:.\\+"
+  },
+  {
+   "id": "waystones",
+   "label": "Chance de obtenção de Pedra-guia",
+   "frag": "ia:.\\+"
+  },
+  {
+   "id": "experience",
+   "label": "Experiência Obtida",
+   "frag": "da:.\\+"
+  },
+  {
+   "id": "magicMonsters",
+   "label": "Monstros Mágicos",
+   "frag": "cos:.\\+"
+  },
+  {
+   "id": "rareMonsters",
+   "label": "Monstros Raros",
+   "frag": "aros:.\\+"
+  }
+ ],
+ "counts": [
+  {
+   "id": "revives",
+   "label": "Renascimentos Disponíveis",
+   "frag": "is:."
+  }
+ ],
+ "fixed": {
+  "corrupted": "^corro",
+  "unidentified": " id",
+  "normal": ": no",
+  "magic": ": má",
+  "rare": ": ra",
+  "unique": ": ún"
+ },
+ "className": "Pedras-guia",
+ "tier": [
+  "l.",
+  "\\)"
+ ]
+}

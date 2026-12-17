@@ -161,7 +161,7 @@ export function solveShortestFragment(
     for (let len = 3; len <= maxLen; len++) {
       for (let start = 0; start <= clean.length - len; start++) {
         const sub = clean.slice(start, start + len);
-        if (!/[a-z]/.test(sub)) continue;
+        if (!/\p{L}/u.test(sub)) continue;
         if (sub.startsWith(" ") && sub.endsWith(" ") && sub.trim().length < 2) continue;
         addCandidate(sub);
         if (isStart && start === 0) addCandidate(sub, true, false);
@@ -197,7 +197,7 @@ export function solveShortestFragment(
       .toLowerCase()
       .replace(/#/g, " ")
       .split(/\s+/)
-      .filter((w) => /[a-z]/.test(w));
+      .filter((w) => /\p{L}/u.test(w));
     const pieces: { text: string; pos: number }[] = [];
     let cursor = 0;
     const lowerNorm = normalized.toLowerCase();

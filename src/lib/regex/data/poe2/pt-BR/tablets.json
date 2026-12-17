@@ -1,0 +1,1237 @@
+{
+ "version": "",
+ "className": "Tábua",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "Tábua de Fenda",
+   "frag": "ua de f"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "Tábua de Expedição",
+   "frag": "ua de e"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "Tábua de Delírio",
+   "frag": "tá.*e d"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "Tábua de Ritual",
+   "frag": "ua de r"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "Tábua Irradiada",
+   "frag": "bua i"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "Tábua do Supervisor",
+   "frag": "rvis"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "Tábua do Abismo",
+   "frag": "ua do a"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "Tábua do Templo",
+   "frag": "ua do t"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Ganho de experiência no mapa aumentado em (12-18)%"
+   ],
+   "frag": "^gan",
+   "min": [
+    "a no mapa aumentado em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "Mapa contém (2-3) baús raros adicionais"
+   ],
+   "frag": "ús r",
+   "min": [
+    " ",
+    " b"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "Mapa contém 1 círculo de invocação adicional"
+   ],
+   "frag": "ão adi"
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "Mapa contém 1 espírito azmeri adicional"
+   ],
+   "frag": "to az"
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "Mapa contém 1 essência adicional"
+   ],
+   "frag": "cia adi"
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "Mapa é habitado por 1 Exilado Renegado adicional"
+   ],
+   "frag": "é h"
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Mapa tem a quantidade de monstros mágicos aumentada em (30-40)%"
+   ],
+   "frag": "cos au",
+   "min": [
+    "cos aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Mapa tem a quantidade de monstros raros aumentada em (25-35)%"
+   ],
+   "frag": "aros au",
+   "min": [
+    "aros aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Mapa tem a Raridade de monstro aumentada em (15-20)%"
+   ],
+   "frag": " a ra",
+   "min": [
+    "ro aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "Monstros têm a efetividade aumentada em (10-15)%"
+   ],
+   "frag": "ros t",
+   "min": [
+    "de aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Ouro encontrado no mapa aumentado em (25-35)%"
+   ],
+   "frag": "^our",
+   "min": [
+    "do no mapa aumentado em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Raridade de itens encontrados no mapa aumentada em (8-12)%"
+   ],
+   "frag": "rar.*enc",
+   "min": [
+    "ridade de itens encontrados no mapa aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "Tamanho de grupos do mapa aumentado em (5-7)%"
+   ],
+   "frag": "do map",
+   "min": [
+    "do mapa aumentado em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "A névoa de Delírio no mapa aplica (15-30)% mais delírio aos jogadores"
+   ],
+   "frag": "ais del",
+   "min": [
+    "ca ",
+    "% ma"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "A névoa de Delírio no mapa dura (6-12) segundos adicionais antes de se dissipar"
+   ],
+   "frag": " dur",
+   "min": [
+    "a ",
+    " s"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "A névoa de Delírio no mapa gera (12-26)% mais Lascas de Espelho"
+   ],
+   "frag": "ais la",
+   "min": [
+    " ",
+    "%.*la"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "A névoa de Delírio no mapa gera (15-30)% mais espelhos fractais"
+   ],
+   "frag": "ais e",
+   "min": [
+    " ",
+    "%.*fr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "A névoa de Delírio no mapa se dissipa (20-30)% mais devagar"
+   ],
+   "frag": "agar",
+   "min": [
+    "pa ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Abismos no mapa têm a geração de monstros aumentada em (20-30)%"
+   ],
+   "frag": " a g",
+   "min": [
+    "tros aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "Abismos no mapa têm uma chance aumentada em (10-20)% de levar a uma Profundeza Abissal"
+   ],
+   "frag": "sal$",
+   "min": [
+    " ",
+    "%.*le"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "Altares ritualísticos no mapa permitem recriar favores mais (1-3) vezes"
+   ],
+   "alt": [
+    "Altares ritualísticos no mapa permitem recriar favores mais uma vez"
+   ],
+   "frag": "perm",
+   "min": [
+    "s ",
+    " v"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "Chance aumentada em (20-30)% de obter moedas profanadas de Abismos no mapa"
+   ],
+   "frag": "bte",
+   "min": [
+    " ",
+    "%.*oe"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "Chance aumentada em (30-60)% de os baús de sinalizador vaal serem raros no mapa"
+   ],
+   "frag": "ús d",
+   "min": [
+    " ",
+    "%.* b"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "Chance de os sinalizadores vaal invocarem monstros adicionais no mapa aumentada em (25-50)%"
+   ],
+   "frag": "care",
+   "min": [
+    "is no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "Chefes de mapas concedem experiência aumentada em (40-80)%"
+   ],
+   "frag": "pas c",
+   "min": [
+    "ia aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "Dádivas do Ventre têm (10-30)% de chance de serem obtidas com um nível superior no mapa"
+   ],
+   "frag": " ní",
+   "min": [
+    " ",
+    "%.*ti"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "(10-25)% de chance de adicionar um monstro único de sinalizador vaal ao mapa"
+   ],
+   "frag": "ao m",
+   "min": [
+    "^",
+    "%.* ú"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "(5-10)% de chance de ganhar um cristal adicional dos sinalizadores vaal no mapa"
+   ],
+   "frag": " ganh",
+   "min": [
+    "^",
+    "%.*ga"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "(30-60)% de chance de grupos de monstros adicionais ao redor de sinalizadores vaal no mapa"
+   ],
+   "frag": "is ao",
+   "min": [
+    "^",
+    "%.*gr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "Efetividade de monstros raros da Fenda no mapa aumentada em (5-20)%"
+   ],
+   "frag": "^efet",
+   "min": [
+    "a no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "Encontros de Delírio no mapa têm (15-30)% mais chance de gerar chefes únicos"
+   ],
+   "frag": "es ú",
+   "min": [
+    " ",
+    "%.* g"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "Expedições contêm (1-2) caixas-forte enterradas no mapa"
+   ],
+   "alt": [
+    "Expedições contêm 1 caixa-forte enterrada no mapa"
+   ],
+   "frag": "forte en",
+   "min": [
+    "êm ",
+    " ca"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "Expedições contêm (1-2) Relíquias Vaal no mapa"
+   ],
+   "alt": [
+    "Expedições contêm 1 Relíquia Vaal no mapa"
+   ],
+   "frag": "\\d r",
+   "min": [
+    " ",
+    " r"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "Expedições contêm (1-2) Sentinelas de Verísio adicionais no mapa"
+   ],
+   "alt": [
+    "Expedições contêm 1 Sentinela de Verísio adicional no mapa"
+   ],
+   "frag": "tê.*in",
+   "min": [
+    " ",
+    " sen"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "Expedições contêm 1 chefe encapsulado no gelo adicional no mapa"
+   ],
+   "frag": "psu",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "Expedições têm +(30-40)% de chance superior de conter 1 Vestígio de Verísio adicional"
+   ],
+   "frag": "gio de ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "Expedições têm +(30-40)% de chance superior de duplicar os monstros rúnicos no mapa"
+   ],
+   "frag": "car ",
+   "min": [
+    "\\+",
+    "%.*du"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "Favores adiados em Altares Ritualísticos no mapa reaparecem (25-40)% mais rápido"
+   ],
+   "frag": "cem",
+   "min": [
+    "cem ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Favores adiados em Altares Ritualísticos no mapa têm o custo de tributo reduzido em (20-30)%"
+   ],
+   "frag": "adi.*cus",
+   "min": [
+    "diados em altares ritualísticos no mapa têm o custo de tributo reduzido em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "Favores recriados em Altares Ritualísticos no mapa têm (3-6)% de chance de não custarem tributos"
+   ],
+   "frag": "e nã",
+   "min": [
+    " ",
+    "%.*nã"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "Favores recriados em Altares Ritualísticos no mapa têm o custo de tributo reduzido em (20-30)%"
+   ],
+   "frag": "rec.*red",
+   "min": [
+    "riados em altares ritualísticos no mapa têm o custo de tributo reduzido em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "Favores ritualísticos no mapa têm uma chance aumentada em (35-70)% de serem Presságios"
+   ],
+   "frag": "rem p",
+   "min": [
+    " ",
+    "%.*sá"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "Fendas Instáveis no mapa geram (1-2) monstros raros adicionais quando estabilizadas"
+   ],
+   "alt": [
+    "Fendas Instáveis no mapa geram 1 monstro raro adicional quando estabilizadas"
+   ],
+   "frag": "uand",
+   "min": [
+    " ",
+    " .* q"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "Fendas Instáveis no mapa têm uma chance aumentada em (20-50)% de conter Vruun, Marechal de Xesht"
+   ],
+   "frag": " vr",
+   "min": [
+    " ",
+    "%.*vr"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "Fendas no mapa têm o tamanho dos grupos aumentado em (5-15)%"
+   ],
+   "frag": "s grupos a",
+   "min": [
+    "s grupos aumentado em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "Fossos Abissais no mapa têm o dobro de chance de conter recompensas"
+   ],
+   "frag": "nsas",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Fragmentos de Simulacrum encontrados no mapa têm o tamanho da pilha aumentado em (15-30)%"
+   ],
+   "frag": "acru",
+   "min": [
+    "ha aumentado em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "1 grupo de monstros adicional ao redor de sinalizadores vaal no mapa"
+   ],
+   "frag": "\\d g",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "Mais (2-3) monstros raros adicionais são gerados dos Abismos no mapa"
+   ],
+   "frag": "^mai",
+   "min": [
+    "is ",
+    " m"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalShrine",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém (1-2) altares adicionais"
+   ],
+   "alt": [
+    "Mapa contém 1 altar adicional"
+   ],
+   "frag": "\\d al",
+   "min": [
+    " ",
+    " al"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalStrongbox",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém (1-2) caixas-forte adicionais"
+   ],
+   "alt": [
+    "Mapa contém 1 caixa-forte adicional"
+   ],
+   "frag": "rte ad",
+   "min": [
+    "ém ",
+    " ca"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalSpirit",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém (1-2) espíritos azmeri adicionais"
+   ],
+   "alt": [
+    "Mapa contém 1 espírito azmeri adicional"
+   ],
+   "frag": "ri ad",
+   "min": [
+    " ",
+    " esp"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossAdditionalEssence",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém (1-2) essências adicionais"
+   ],
+   "alt": [
+    "Mapa contém 1 essência adicional"
+   ],
+   "frag": "ém.*ss",
+   "min": [
+    " ",
+    " ess"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém 1 Abismo adicional"
+   ],
+   "frag": "mo ad",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém 1 altar adicional"
+   ],
+   "frag": "ltar "
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "Mapa contém 1 caixa-forte adicional"
+   ],
+   "frag": "cai.*nal"
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem (20-40)% de chance de conter 4 Abismos adicionais"
+   ],
+   "frag": "r \\d+ a",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem 1 modificador aleatório adicional"
+   ],
+   "frag": "alea"
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter 1 círculo de invocação aumentada em (70-100)%"
+   ],
+   "frag": "ão aum"
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter altares aumentada em (70-100)%"
+   ],
+   "frag": "es au",
+   "min": [
+    "es aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter caixas-forte aumentada em (70-100)%"
+   ],
+   "frag": "ter c",
+   "min": [
+    "te aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter espíritos azmeri aumentada em (70-100)%"
+   ],
+   "frag": "i aum",
+   "min": [
+    "i aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter essências aumentada em (70-100)%"
+   ],
+   "frag": "ias au",
+   "min": [
+    "ias aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "Mapa tem uma chance de conter Exilados Renegados aumentada em (70-100)%"
+   ],
+   "frag": "r exi",
+   "min": [
+    "dos aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "Matar monstros raros no mapa pausa o temporizador do Espelho de Delírio por (3-5) segundos"
+   ],
+   "frag": "atar",
+   "min": [
+    "r ",
+    " s"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "Monstros abissais no mapa têm uma chance aumentada em (20-30)% de ter modificadores abissais"
+   ],
+   "frag": "es ab",
+   "min": [
+    " ",
+    "%.*sai"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "Monstros abissais têm a efetividade aumentada em (8-12)% por fosso fechado, até 100%"
+   ],
+   "frag": "% p",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Monstros de Delírio no mapa têm o tamanho de grupos aumentado em (15-30)%"
+   ],
+   "frag": "del.*aum",
+   "min": [
+    "e grupos aumentado em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "Monstros dos Vestígios de Verísio largam uma quantidade de verísio aumentada em (15-25)%"
+   ],
+   "frag": "am u",
+   "min": [
+    "io aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Monstros revividos nos Altares Ritualísticos no mapa têm uma chance aumentada em (25-40)% de serem raros"
+   ],
+   "frag": "aros$",
+   "min": [
+    " ",
+    "%.*ros$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "Monstros revividos nos Altares Ritualísticos no mapa têm uma chance aumentada em (35-70)% de serem mágicos"
+   ],
+   "frag": "m mág",
+   "min": [
+    " ",
+    "%.*m m"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "Monstros sacrificados em Altares Ritualísticos no mapa concedem (18-30)% a mais de tributo"
+   ],
+   "frag": "% a",
+   "min": [
+    " ",
+    "% a"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "Monstros Únicos têm 1 Modificador adicional"
+   ],
+   "frag": "os ú"
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "Os primeiros (1-2) monstros rúnicos desenterrados serão monstros raros no mapa"
+   ],
+   "alt": [
+    "O primeiro monstro rúnico desenterrado será um monstro raro no mapa"
+   ],
+   "frag": "desen",
+   "min": [
+    "os ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de Dádivas do Ventre encontradas no mapa aumentada em (30-60)%"
+   ],
+   "frag": " dá",
+   "min": [
+    "e encontradas no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de itens largados por chefes de mapas aumentada em (13-20)%"
+   ],
+   "frag": "qua.*pas",
+   "min": [
+    "tidade de itens largados por chefes de mapas aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de marcadores de monstros rúnicos no mapa aumentada em (15-25)%"
+   ],
+   "frag": "rcado",
+   "min": [
+    "e monstros rúnicos no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de Pedras-guia encontradas no mapa aumentada em (30-40)%"
+   ],
+   "frag": "-guia e",
+   "min": [
+    "a encontradas no mapa aumentada em ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de Pedras-guia largadas por chefes de mapa aumentada em (18-30)%"
+   ],
+   "frag": "gadas",
+   "min": [
+    "e mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "Quantidade de Sangue de Colmeia encontrado no mapa aumentada em (30-60)%"
+   ],
+   "frag": "e colm",
+   "min": [
+    "do no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "Quantidade dos Diários da Expedição largados por monstros rúnicos no mapa aumentada em (15-25)%"
+   ],
+   "frag": "diá",
+   "min": [
+    "r monstros rúnicos no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "Raridade de itens largados por chefes de mapas aumentada em (35-60)%"
+   ],
+   "frag": "rar.*lar",
+   "min": [
+    "ridade de itens largados por chefes de mapas aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "Raridade de monstro de Expedição no mapa aumentada em (15-25)%"
+   ],
+   "frag": "nstro d",
+   "min": [
+    "e expedição no mapa aumentada em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "Área de efeito do explosivo da Expedição no mapa aumentado em (5-10)%"
+   ],
+   "frag": "^áre",
+   "min": [
+    "ito do explosivo da expedição no mapa aumentado em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "Tamanho do grupo de monstros ao redor de sinalizadores vaal no mapa aumentado em (10-30)%"
+   ],
+   "frag": "o gru",
+   "min": [
+    "l no mapa aumentado em ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "Vestígios de Verísio têm +(25-35)% de chance de adicionar 1 modificador rúnico adicional no mapa"
+   ],
+   "frag": "o tê",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": ": no",
+  "magic": ": má",
+  "rare": ": ra"
+ },
+ "uses": [
+  " ",
+  " u"
+ ]
+}

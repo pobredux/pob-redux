@@ -10,6 +10,7 @@
   "other"
  ],
  "facets": [],
+ "labels": {},
  "items": [
   {
    "id": "DivinationCardAChillingWind",
@@ -59,7 +60,7 @@
    ],
    "facets": {},
    "note": "Cortex, Corrupted",
-   "frag": "^a fat"
+   "frag": "^a fate"
   },
   {
    "id": "DivinationCardAModestRequest",
@@ -199,7 +200,7 @@
    ],
    "facets": {},
    "note": "Voltaxic Rift, Corrupted",
-   "frag": "'s price$"
+   "frag": "^anarchy'"
   },
   {
    "id": "DivinationCardApocalypse",
@@ -259,7 +260,7 @@
    ],
    "facets": {},
    "note": "Weapon, Corrupted",
-   "frag": "enal$"
+   "frag": "s arsenal$"
   },
   {
    "id": "DivinationCardAudacity",
@@ -329,7 +330,7 @@
    ],
    "facets": {},
    "note": "Atziri's Reflection",
-   "frag": "^beauty"
+   "frag": "^beauty "
   },
   {
    "id": "DivinationCardBijoux",
@@ -759,7 +760,7 @@
    ],
    "facets": {},
    "note": "7x Divine Orb",
-   "frag": "auty$"
+   "frag": "e beauty$"
   },
   {
    "id": "DivinationCardDivineJustice",
@@ -849,7 +850,7 @@
    ],
    "facets": {},
    "note": "Granite Flask",
-   "frag": "^earth d"
+   "frag": "^earth "
   },
   {
    "id": "DivinationCardEchoesOfLove",
@@ -1692,7 +1693,7 @@
    ],
    "facets": {},
    "note": "One-Hand Weapon, Item Level: 100, Double-Influenced Item",
-   "frag": "oury$"
+   "frag": "^promet"
   },
   {
    "id": "DivinationCardProsperity",
@@ -2022,7 +2023,7 @@
    ],
    "facets": {},
    "note": "Level 4 Enhance, Corrupted",
-   "frag": "^the art",
+   "frag": "e artist$",
    "also": [
     "Brush, Paint and Palette"
    ]
@@ -2035,7 +2036,7 @@
    ],
    "facets": {},
    "note": "Item, Elevated Item, Influenced Item",
-   "frag": "irant$"
+   "frag": "^the asp"
   },
   {
    "id": "DivinationCardTheAstromancer",
@@ -3581,7 +3582,7 @@
    ],
    "facets": {},
    "note": "Blood of Corruption, Corrupted",
-   "frag": "oet$"
+   "frag": "e poet$"
   },
   {
    "id": "DivinationCardThePolymath",
@@ -3851,7 +3852,7 @@
    ],
    "facets": {},
    "note": "40x Scroll of Wisdom",
-   "frag": "olar$"
+   "frag": "^the sch"
   },
   {
    "id": "DivinationCardTheScout",
@@ -4061,7 +4062,7 @@
    ],
    "facets": {},
    "note": "Surgeon's Flask",
-   "frag": "geon$"
+   "frag": "rgeon$"
   },
   {
    "id": "DivinationCardTheSurveyor",
@@ -4111,7 +4112,7 @@
    ],
    "facets": {},
    "note": "Shavronne's Revelation, Corrupted",
-   "frag": "rgist$"
+   "frag": "^the tha"
   },
   {
    "id": "DivinationCardTheThrone",
@@ -4231,7 +4232,7 @@
    ],
    "facets": {},
    "note": "Nemesis Item, Corrupted",
-   "frag": "daunted$"
+   "frag": "^the unda"
   },
   {
    "id": "DivinationCardTheUndisputed",
@@ -4621,7 +4622,7 @@
    ],
    "facets": {},
    "note": "10x Grand Eldritch Ichor",
-   "frag": "d forest$"
+   "frag": "nd forest$"
   },
   {
    "id": "DivinationCardUnrequitedLove",

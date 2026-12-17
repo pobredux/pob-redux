@@ -1,0 +1,249 @@
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Heimtückische Wahl
+Karte (Level 6)
+--------
+Atlasbeute: +43% (augmented)
+Gegenstandsseltenheit: +26% (augmented)
+Monstergruppengröße: +17% (augmented)
+--------
+Gegenstandsstufe: 73
+--------
+Monsterstufe: 73
+--------
+Gebiet enthält viele Totems
+Spieler können keine Anfälligkeit verursachen
+Seltene Monster haben elementare Dornen, die 1200 Elementarschaden reflektieren
++20% zu Monster-Chaoswiderstand
++30% zu Monster-Elementarwiderständen
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Karte (Level 1)
+--------
+Gegenstandsstufe: 85
+--------
+Monsterstufe: 68
+--------
+Nicht identifiziert
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Zerklüfteter Kurs
+Karte (Level 7)
+--------
+Atlasbeute: +55% (augmented)
+Gegenstandsseltenheit: +33% (augmented)
+Monstergruppengröße: +21% (augmented)
+--------
+Gegenstandsstufe: 84
+--------
+Monsterstufe: 74
+--------
+Spieler sind verflucht mit 'Schwächen'
+31% mehr Monsterleben
+Einzigartiger Boss hat 30% erhöhtes Leben
+Einzigartiger Boss hat 55% vergrößerten Wirkungsbereich
+Einzigartige Bosse sind besessen
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Animus-Anstiftung
+Karte (Level 7)
+--------
+Atlasbeute: +49% (augmented)
+Gegenstandsseltenheit: +30% (augmented)
+Monstergruppengröße: +19% (augmented)
+--------
+Gegenstandsstufe: 79
+--------
+Monsterstufe: 74
+--------
+Gebiet hat eine größere Monstervielfalt
+Monster haben 15% Chance, bei Treffer zu entzünden, einzufrieren und zu schocken
+Spieler haben 40% verringerte Wirkung von Auren von Fertigkeiten (Fluchauren ausgenommen)
+Spieler haben 25% weniger Rüstung
+Spieler haben 30% verringerte Blockchance
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Vergessens-Geflecht
+Karte (Level 5)
+--------
+Atlasbeute: +56% (augmented)
+Gegenstandsseltenheit: +34% (augmented)
+Monstergruppengröße: +22% (augmented)
+--------
+Gegenstandsstufe: 73
+--------
+Monsterstufe: 72
+--------
+Seltene Monster haben physische Dornen, die 400 physischen Schaden reflektieren
+Seltene Monster haben elementare Dornen, die 900 Elementarschaden reflektieren
+Monster mit +20% physischer Schadensminderung
+Monster erhalten bei Treffer eine Raserei-Ladung
+Stärkungen auf Spielern klingen 30% schneller ab
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Grauenhafter Stein
+Karte (Level 7)
+--------
+Atlasbeute: +68% (augmented)
+Gegenstandsseltenheit: +41% (augmented)
+Monstergruppengröße: +26% (augmented)
+--------
+Gegenstandsstufe: 85
+--------
+Monsterstufe: 74
+--------
+Gebiet hat stellenweise schockenden Boden, der den erlittenen Schaden um 35% erhöht
+Gebiet ist von Skeletten bewohnt
+Monster haben 70% vergrößerten Wirkungsbereich
+22% erhöhte Monster-Bewegungsgeschwindigkeit
+31% erhöhte Monster-Angriffsgeschwindigkeit
+31% erhöhte Monster-Zaubergeschwindigkeit
+Spieler haben 25% weniger Rüstung
+Spieler haben 30% verringerte Blockchance
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Abgeschiedenes Territorium
+Karte (Level 7)
+--------
+Atlasbeute: +74% (augmented)
+Gegenstandsseltenheit: +43% (augmented)
+Monstergruppengröße: +28% (augmented)
+--------
+Gegenstandsstufe: 81
+--------
+Monsterstufe: 74
+--------
+Monster vergiften bei Treffer
+Einzigartiger Boss verursacht 20% erhöhten Schaden
+Einzigartiger Boss hat 25% erhöhte Angriffs- und Zaubergeschwindigkeit
+Einzigartige Bosse sind besessen
+Spieler haben 20% weniger Treffgenauigkeit
+Spieler haben 25% weniger Rüstung
+Spieler haben 30% verringerte Blockchance
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Abgelegenes Wappen
+Valdo-Karte
+--------
+Kartengebiet: Schwarzer Kern
+Belohnung: Die Ernte (Foil)
+Atlasbeute: +144% (augmented)
+Monstergruppengröße: +24% (augmented)
+--------
+Chance, dass fallen gelassene Karten umgewandelt werden in:
+Fäden: 45% (augmented)
+--------
+Gegenstandsstufe: 100
+--------
+Monsterstufe: 84
+--------
+Gebiet enthält 3 zusätzliche Gruppen von vier Kartenbossen
+Spieler haben 50% verringerte Bewegungsgeschwindigkeit
+Fortbewegungsfertigkeiten von Spielern sind deaktiviert
+Spieler können keine Fläschchenfüllungen erhalten
+Seltene Monster haben 20% Chance, bei Tod eine Kopie eines Kartenbosses zu beschwören
+Maximale Anzahl von Spielern im Gebiet beträgt eins
+Spieler im Gebiet sind 100% deliriös
+--------
+Reise zu dieser Karte, indem du sie in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden. Vernichte 90% aller Gegner in dieser Karte (einschließlich alle seltene und einzigartige), um die Belohnung zu erhalten. Das erzeugte Gebiet ist nicht von deinem Atlas-Fertigkeitenbaum beeinflusst und kann nicht durch den Kartenapparat verändert werden.
+--------
+Nicht modifizierbar
+--------
+Foil (Himmlischer Quarz)
+--------
+Hinweis: ~b/o 1 fusing
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Zeitlose Landschaft
+Valdo-Karte
+--------
+Kartengebiet: Dornental
+Belohnung: Pfeiler des gefangenen Gottes (Foil)
+Atlasbeute: +200% (augmented)
+Monstergruppengröße: +21% (augmented)
+--------
+Chance, dass fallen gelassene Karten umgewandelt werden in:
+Eroberer-Karte: 7% (augmented)
+Fäden: 56% (augmented)
+--------
+Gegenstandsstufe: 100
+--------
+Monsterstufe: 84
+--------
+Monster wenden bei Treffer für 4 Sekunden Versteinerung an
+Gebiet enthält die Gefürchteten
+Spieler haben 50% verringerte Bewegungsgeschwindigkeit
+Fortbewegungsfertigkeiten von Spielern sind deaktiviert
+Spieler erhalten Instabilität bei Tötung
+Instabile Spieler explodieren irgendwann
+Maximale Anzahl von Spielern im Gebiet beträgt eins
+Die Seherin beeinträchtigt Spieler
+--------
+Reise zu dieser Karte, indem du sie in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden. Vernichte 90% aller Gegner in dieser Karte (einschließlich alle seltene und einzigartige), um die Belohnung zu erhalten. Das erzeugte Gebiet ist nicht von deinem Atlas-Fertigkeitenbaum beeinflusst und kann nicht durch den Kartenapparat verändert werden.
+--------
+Nicht modifizierbar
+--------
+Foil (Himmlischer Rubin)
+--------
+Hinweis: ~b/o 1 fusing
+=====
+Gegenstandsklasse: Karten
+Seltenheit: Selten
+Stinkendes Geflecht
+Karte (Level 14)
+--------
+Atlasbeute: +61% (augmented)
+Gegenstandsseltenheit: +36% (augmented)
+Monstergruppengröße: +23% (augmented)
+--------
+Gegenstandsstufe: 85
+--------
+Monsterstufe: 81
+--------
+Monster haben 360% erhöhte kritische Trefferchance
+Monster haben +45% zu Multiplikator für kritische Treffer
+25% erhöhte Monster-Bewegungsgeschwindigkeit
+44% erhöhte Monster-Angriffsgeschwindigkeit
+36% erhöhte Monster-Zaubergeschwindigkeit
+Einzigartiger Boss hat 35% erhöhtes Leben
+Einzigartiger Boss hat 70% vergrößerten Wirkungsbereich
++25% zu Monster-Chaoswiderstand
++40% zu Monster-Elementarwiderständen
+--------
+Reise zu einer Karte dieses Levels oder niedriger, indem du dies in einem persönlichen Kartenapparat verwendest. Karten können nur einmal verwendet werden.
+--------
+Hinweis: ~b/o 20 alch

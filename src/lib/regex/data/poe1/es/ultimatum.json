@@ -1,0 +1,1308 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "um i",
+ "level": [
+  "ea: ",
+  "$"
+ ],
+ "unique": "io: (?!.* x\\d|refl)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "Derrota oleadas de enemigos",
+   "frag": "a ol"
+  },
+  {
+   "id": "Survival",
+   "name": "Sobrevive",
+   "frag": "ive$"
+  },
+  {
+   "id": "Defense",
+   "name": "Protege el altar",
+   "frag": "ge "
+  },
+  {
+   "id": "Conquer",
+   "name": "Permanece en los círculos de piedras",
+   "frag": "ece "
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "Duplica los objetos monetarios sacrificados",
+   "frag": "s ob"
+  },
+  {
+   "id": "cards",
+   "name": "Duplica las cartas de adivinación sacrificadas",
+   "frag": "e ad"
+  },
+  {
+   "id": "mirror",
+   "name": "Objeto y copia reflejada",
+   "frag": "cop"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "Orbe de caos",
+   "frag": "be de c"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "Orbe bendito",
+   "frag": "be b"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "Orbe de purga",
+   "frag": "purg"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "Orbe de fusión",
+   "frag": "e fus"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "Orbe de arrepentimiento",
+   "frag": "e de ar"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "Prisma del tallador de gemas",
+   "frag": "sma del"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "Orbe vaal",
+   "frag": "be v"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "Orbe regio",
+   "frag": "be r"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "Baraja apilada",
+   "frag": " api"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "Orbe divino",
+   "frag": "be di"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "Orbe antiguo",
+   "frag": "uo "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "Orbe de anulación",
+   "frag": "e anu"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "Orbe exaltado",
+   "frag": "ltado x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "Orbe de destrucción",
+   "frag": "be de d"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "Orbe del heraldo",
+   "frag": "hera"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "Orbe de horizontes",
+   "frag": "ontes"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "Orbe exaltado encriptado",
+   "frag": "ipt"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "Cincel del cartógrafo",
+   "frag": "cel "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "Orbe sagrado",
+   "frag": "be s"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "Orbe fracturante",
+   "frag": "be f"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "Orbe de azar",
+   "frag": "zar "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "Orbe de alteración",
+   "frag": "e alt"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "Orbe de alquimia",
+   "frag": "uim"
+  }
+ ],
+ "families": [
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "Alcance disminuido",
+   "frag": "nui",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "Alcance disminuido",
+     "text": "Los jugadores tienen un 60% menos de área de efecto y velocidad de proyectiles",
+     "frag": "nui"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "Alcance expansivo",
+   "frag": "sivo",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "Alcance expansivo",
+     "text": "Tienes el área de efecto aumentada un 80%",
+     "frag": "sivo"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "Altar de sangre",
+   "frag": "^alt",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "Altar de sangre",
+     "text": "Un anillo de sangre rodea el altar e inflige mucho daño físico degenerativo",
+     "frag": "ar de sangre$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "Altar de sangre II",
+     "text": "Un gran anillo de sangre rodea el altar e inflige mucho daño físico degenerativo",
+     "frag": "alt.*ii"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "Arena reducida",
+   "frag": "a red",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "Arena reducida",
+     "text": "El área del encuentro será mucho más pequeña",
+     "frag": "a red"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "Arenas movedizas",
+   "frag": "ove",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "Arenas movedizas I",
+     "text": "Aparecerá periódicamente un foso de arenas movedizas ralentizantes",
+     "frag": "as i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "Arenas movedizas II",
+     "text": "Aparecerá periódicamente un foso grande de arenas movedizas ralentizantes",
+     "frag": "zas ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "Arenas movedizas III",
+     "text": "Aparecerán periódicamente muchos fosos grandes de arenas movedizas ralentizantes",
+     "frag": "zas iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "Arenas movedizas IV",
+     "text": "Aparecerán periódicamente muchos fosos grandes de arenas movedizas ralentizantes que reducen la velocidad de recuperación de vida en un 50%",
+     "frag": "zas iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "Asalto refractante",
+   "frag": "^asa",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "Asalto refractante",
+     "text": "Ganas el 50% del daño físico como daño extra de un elemento aleatorio",
+     "frag": "^asa"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "Auras traicioneras",
+   "frag": "^aur",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "Auras traicioneras",
+     "text": "Tus auras que afectan a los aliados también afectan a los enemigos",
+     "frag": "^aur"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "Baile de cuchillas",
+   "frag": "^bai",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "Baile de cuchillas",
+     "text": "Periódicamente aparecerán unas cuchillas que volarán hacia ti y aplicarán Sangre corrupta con cada golpe",
+     "frag": "hillas$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "Baile de cuchillas II",
+     "text": "Periódicamente aparecerán muchas cuchillas que volarán hacia ti y aplicarán Sangre corrupta con cada golpe",
+     "frag": "las ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "Baile de cuchillas III",
+     "text": "Periódicamente aparecerán unos aluviones de cuchillas que volarán hacia ti y aplicarán Sangre corrupta con cada golpe",
+     "frag": "las iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "Baile de cuchillas IV",
+     "text": "Periódicamente aparecerán unos aluviones de cuchillas que volarán hacia ti, aplicarán Sangre corrupta con cada golpe y dejarán un rastro de suelo ensangrentado",
+     "frag": "las iv"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "Barrera protectora",
+   "frag": "^bar",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "Barrera protectora",
+     "text": "Obtienes periódicamente un Escudo de proximidad",
+     "frag": "^bar"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "Bolsillos llenos",
+   "frag": "lsi",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "Bolsillos llenos I",
+     "text": "Los monstruos tienen la cantidad de objetos que arrojan aumentada un 5%",
+     "frag": "nos i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "Bolsillos llenos II",
+     "text": "Los monstruos tienen la cantidad de objetos que arrojan aumentada un 8%",
+     "frag": "nos ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "Bolsillos llenos III",
+     "text": "Los monstruos tienen la cantidad de objetos que arrojan aumentada un 11%",
+     "frag": "nos iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "Bolsillos llenos IV",
+     "text": "Los monstruos tienen la cantidad de objetos que arrojan aumentada un 14%",
+     "frag": "nos iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "Cargas ",
+   "frag": "^car",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "Cargas ",
+     "text": "Pierdes una carga de poder, una de frenesí y una de aguante por segundo\r\nLos monstruos ganan cargas de poder, frenesí y aguante con cada golpe",
+     "frag": "^car"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "Combate catalizado",
+   "frag": "^com",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "Combate catalizado I",
+     "text": "Los monstruos raros tienen un 3% de probabilidad de arrojar un catalizador cuando los derrotas",
+     "frag": "zado i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "Combate catalizado II",
+     "text": "Los monstruos raros tienen un 6% de probabilidad de arrojar un catalizador cuando los derrotas",
+     "frag": "zado ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "Críticos desafortunados",
+   "frag": "rít",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "Críticos desafortunados",
+     "text": "Tu probabilidad de golpe crítico es desafortunada\r\nLos monstruos reciben el daño extra de los golpes críticos reducido un 50%",
+     "frag": "rít"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "Daño de rayo por costo de maná",
+   "frag": "yo p",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "Daño de rayo por costo de maná",
+     "text": "Recibes el 1000% de los costos de maná como daño de rayo",
+     "frag": "yo p"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "Destello de sangre",
+   "frag": "^deste",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "Destello de sangre I",
+     "text": "Los monstruos tienen la rareza de los objetos que arrojan aumentada un 10%",
+     "frag": "re i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "Destello de sangre II",
+     "text": "Los monstruos tienen la rareza de los objetos que arrojan aumentada un 14%",
+     "frag": "o de sangre ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "Destello de sangre III",
+     "text": "Los monstruos tienen la rareza de los objetos que arrojan aumentada un 18%",
+     "frag": "re iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "Destello de sangre IV",
+     "text": "Los monstruos tienen la rareza de los objetos que arrojan aumentada un 22%",
+     "frag": "re iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "Destino adivinado",
+   "frag": "o ad",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "Destino adivinado I",
+     "text": "Los monstruos tienen la probabilidad de arrojar cartas de adivinación aumentada un 80%",
+     "frag": "nado i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "Destino adivinado II",
+     "text": "Los monstruos tienen la probabilidad de arrojar cartas de adivinación aumentada un 120%",
+     "frag": "nado ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "El daño recibido escala",
+   "frag": "ecib",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "El daño recibido escala",
+     "text": "Durante el resto del encuentro, el daño recibido irá aumentando lentamente un 2% por segundo, hasta un 50%",
+     "frag": "ecib"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "El Maestro de pruebas",
+   "frag": "bas$",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "El Maestro de pruebas",
+     "text": "",
+     "frag": "bas$"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "Enemigos debilitados",
+   "frag": "debi",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "Enemigos debilitados I",
+     "text": "Los monstruos infligen el daño reducido un 8%",
+     "frag": "dos i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "Enemigos debilitados II",
+     "text": "Los monstruos infligen el daño reducido un 12%",
+     "frag": "tados ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "Enemigos debilitados III",
+     "text": "Los monstruos infligen el daño reducido un 16%",
+     "frag": "deb.*iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "Enemigos debilitados IV",
+     "text": "Los monstruos infligen el daño reducido un 20% y no pueden infligir golpes críticos",
+     "frag": "deb.*iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "Enemigos lentos",
+   "frag": "gos l",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "Enemigos lentos I",
+     "text": "Los monstruos tienen las velocidades de ataque, lanzamiento de hechizos y movimiento reducidas un 10%",
+     "frag": "tos i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "Enemigos lentos II",
+     "text": "Los monstruos tienen las velocidades de ataque, lanzamiento de hechizos y movimiento reducidas un 20%",
+     "frag": "tos ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "Escudo roto",
+   "frag": "^esc",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "Escudo roto",
+     "text": "No puedes bloquear",
+     "frag": "^esc"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "Espíritu menguante",
+   "frag": "^esp",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "Espíritu menguante",
+     "text": "Los jugadores tienen el efecto de las auras que no son maldiciones de tus habilidades reducido un 50%",
+     "frag": "^esp"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "Frascos entumecedores",
+   "frag": "^fra",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "Frascos entumecedores",
+     "text": "Usar un frasco te entumece en un 50% durante 4 segundos",
+     "frag": "^fra"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "Frío glacial",
+   "frag": "^frí",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "Frío glacial",
+     "text": "Periódicamente aparecerán unas pústulas congeladas que explotarán cuando te acerques a ellas",
+     "frag": "acial$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "Frío glacial II",
+     "text": "Periódicamente aparecerán muchas pústulas congeladas que explotarán rápidamente cuando te acerques a ellas",
+     "frag": "l ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "Frío glacial III",
+     "text": "Periódicamente aparecerán muchas pústulas congeladas que te escarcharán y explotarán rápidamente cuando te acerques a ellas",
+     "frag": "l iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "Frío glacial IV",
+     "text": "Periódicamente aparecerán muchas pústulas congeladas que te escarcharán, explotarán rápidamente cuando te acerques a ellas y te congelarán si te golpean",
+     "frag": "l iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "Impotencia ocasional",
+   "frag": "a oc",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "Impotencia ocasional",
+     "text": "Tú y tus esbirros no infligen nada de daño durante 2 segundos cada 8 segundos",
+     "frag": "a oc"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "Impureza",
+   "frag": "mpur",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "Impureza",
+     "text": "Los jugadores tienen -9% a todas las resistencias máximas",
+     "frag": "mpur"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "La velocidad de los monstruos escala",
+   "frag": "^la ",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "La velocidad de los monstruos escala",
+     "text": "Los monstruos ganan velocidades de ataque, lanzamiento de hechizos y movimiento aumentadas un 5% por cada segundo que permanezcan vivos, hasta un 50%",
+     "frag": "^la "
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "Las bonificaciones expiran más rápido",
+   "frag": "bon",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "Las bonificaciones expiran más rápido",
+     "text": "Las bonificaciones expiran cinco veces más rápido en los jugadores",
+     "frag": "bon"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "Lecciones difíciles",
+   "frag": "dif",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "Lecciones difíciles I",
+     "text": "Los monstruos otorgan la experiencia aumentada un 10% cuando los derrotas",
+     "frag": "es i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "Lecciones difíciles II",
+     "text": "Los monstruos otorgan la experiencia aumentada un 15% cuando los derrotas",
+     "frag": "es ii$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "Lecciones difíciles III",
+     "text": "Los monstruos otorgan la experiencia aumentada un 20% cuando los derrotas",
+     "frag": "es iii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "Lecciones difíciles IV",
+     "text": "Los monstruos otorgan la experiencia aumentada un 25% cuando los derrotas",
+     "frag": "es iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "Menos recuperación del tiempo de recarga",
+   "frag": "^men",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "Menos recuperación del tiempo de recarga",
+     "text": "Los tiempos de recarga duran cinco veces más",
+     "frag": "^men"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "Miasma asfixiante",
+   "frag": "^mia",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "Miasma asfixiante",
+     "text": "Te seguirá una nube que inflige daño de caos degenerativo",
+     "frag": "ma asfixiante$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "Miasma asfixiante II",
+     "text": "Te seguirá una nube grande que inflige daño de caos degenerativo",
+     "frag": "iante ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "Miasma asfixiante III",
+     "text": "Te seguirá una nube grande y rápida que inflige daño de caos degenerativo",
+     "frag": "asf.*iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "Miasma asfixiante IV",
+     "text": "Te seguirá una nube grande y muy rápida que te ralentiza e inflige daño de caos degenerativo",
+     "frag": "asf.*iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "Monstruos diestros",
+   "frag": "dies",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "Monstruos diestros",
+     "text": "Los monstruos atenúan el daño de hechizos y tienen evasión aumentada un 500%",
+     "frag": "dies"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "Monstruos escudados",
+   "frag": "cuda",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "Monstruos escudados",
+     "text": "Los monstruos tienen un 50% de probabilidad de bloquear el daño de los ataques y los hechizos",
+     "frag": "cuda"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "Monstruos imparables",
+   "frag": "arab",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "Monstruos imparables",
+     "text": "Los monstruos no se pueden ralentizar ni aturdir",
+     "frag": "arab"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "Monstruos impenetrables",
+   "frag": "enet",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "Monstruos impenetrables",
+     "text": "Las resistencias elementales de los monstruos no se pueden penetrar",
+     "frag": "enet"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "Monstruos mortales",
+   "frag": "uos m",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "Monstruos mortales",
+     "text": "Los golpes de los monstruos son siempre críticos",
+     "frag": "uos m"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "Monstruos precisos",
+   "frag": "ciso",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "Monstruos precisos",
+     "text": "Los golpes de los monstruos no se pueden evadir",
+     "frag": "ciso"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "Monstruos prismáticos",
+   "frag": "s pris",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "Monstruos prismáticos",
+     "text": "Los monstruos ganan el 50% del daño físico como daño extra de cada elemento",
+     "frag": "s pris"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "Monstruos profanos",
+   "frag": "fanos",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "Monstruos profanos",
+     "text": "Los monstruos infligen el 80% del daño físico agregado como daño de caos",
+     "frag": "fanos"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "Monstruos pútridos",
+   "frag": "s pú",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "Monstruos pútridos",
+     "text": "Los monstruos envenenan y aplican sangrado con cada golpe",
+     "frag": "s pú"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "Monstruos raros letales",
+   "frag": "aros",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "Monstruos raros letales",
+     "text": "Los monstruos raros tienen 2 modificadores adicionales",
+     "frag": "aros"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "Monstruos resistentes",
+   "frag": "s res",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "Monstruos resistentes",
+     "text": "Los monstruos tienen +50% a todas las resistencias",
+     "frag": "s res"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "Monstruos sobrepasados",
+   "frag": "brep",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "Monstruos sobrepasados",
+     "text": "Los golpes de los monstruos sobrepasan toda la reducción de daño físico",
+     "frag": "brep"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "Monstruos succionadores",
+   "frag": "suc",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "Monstruos succionadores",
+     "text": "Los golpes de los monstruos eliminan el 10% del escudo de energía y el maná actuales",
+     "frag": "suc"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "Muertos encolerizados",
+   "frag": "^mue",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "Muertos encolerizados",
+     "text": "Aparecerán unas calaveras que escupirán fuego si permaneces cerca de ellas",
+     "frag": "zados$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "Muertos encolerizados II",
+     "text": "Aparecerán muchas calaveras que escupirán fuego si permaneces cerca de ellas",
+     "frag": "zados ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "Muertos encolerizados III",
+     "text": "Aparecerán muchas calaveras que te perseguirán y escupirán fuego cuando estén cerca de ti",
+     "frag": "enc.*iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "Muertos encolerizados IV",
+     "text": "Aparecerán muchas calaveras que te perseguirán y escupirán rápidamente una gran oleada de fuego cuando estén cerca de ti",
+     "frag": "mue.*iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "Proyectiles aleatorios",
+   "frag": "^pro",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "Proyectiles aleatorios",
+     "text": "Tus proyectiles vuelan en direcciones aleatorias\r\nLos monstruos disparan proyectiles adicionales",
+     "frag": "^pro"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "Reacciones rápidas",
+   "frag": "^rea",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "Reacciones rápidas",
+     "text": "Tienes Fervor",
+     "frag": "^rea"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "Recuperación reducida",
+   "frag": "^recu",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "Recuperación reducida",
+     "text": "Velocidades de recuperación de vida, maná y escudo de energía reducidas un 60%",
+     "frag": "n reducida$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "Recuperación reducida II",
+     "text": "Velocidades de recuperación de vida, maná y escudo de energía reducidas un 90%",
+     "frag": "cida "
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "Reflejo de estados alterados y maldiciones",
+   "frag": "^ref",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "Reflejo de estados alterados y maldiciones",
+     "text": "Las maldiciones y los estados alterados no dañinos que aplicas se reflejan\r\nA los monstruos no les afectan las maldiciones",
+     "frag": "^ref"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "Riqueza abundante",
+   "frag": " abu",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "Riqueza abundante I",
+     "text": "Los monstruos convierten el 50% de los objetos de equipamiento que arrojan en oro",
+     "frag": "te i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "Riqueza abundante II",
+     "text": "Los monstruos convierten los objetos de equipamiento que arrojan en oro",
+     "frag": "abu.*ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "Robo craneal",
+   "frag": "^rob",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "Robo craneal",
+     "text": "Obtienes un mod. aleatorio de los monstruos raros que derrotas durante 20 segundos",
+     "frag": "^rob"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "Ruina",
+   "frag": "^ruina( [ivx]|$)",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "Ruina",
+     "text": "Un tipo de monstruo aplicará Ruina con su habilidad especial\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "^ruina$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "Ruina II",
+     "text": "Un tipo de monstruo aplicará el doble de Ruina con su habilidad especial\r\nFallas si alcanzas 7 de ruina",
+     "frag": "na ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "Ruina III",
+     "text": "Dos tipos de monstruos aplicarán el doble de Ruina con sus habilidades especiales\r\nFallas si alcanzas 7 de ruina",
+     "frag": "na iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "Ruina IV",
+     "text": "Dos tipos de monstruos aplicarán cuatro veces más de Ruina con sus habilidades especiales\r\nFallas si alcanzas 7 de ruina",
+     "frag": "na iv"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "Ruina acechante",
+   "frag": "ina a",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "Ruina acechante",
+     "text": "Te acecha una sombra invulnerable que aplica ruina con ataques cuerpo a cuerpo\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "ina acechante$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "Ruina acechante II",
+     "text": "Te acecha una sombra invulnerable que gana velocidad y aplica Ruina con ataques cuerpo a cuerpo y hechizos\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "hante ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "Ruina acechante III",
+     "text": "Te acecha una sombra invulnerable que gana más velocidad y aplica Ruina con ataques cuerpo a cuerpo y hechizos poderosos\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "ace.*iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "Ruina acechante IV",
+     "text": "Te acecha una sombra invulnerable que lanza hechizos que aplican Ruina de forma agresiva mientras se teletransporta a ubicaciones aleatorias\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "ace.*iv"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "Runas llamatormentas",
+   "frag": "^run",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "Runas llamatormentas",
+     "text": "Aparecerán unas runas que invocarán tormentas eléctricas mortales si permaneces sobre ellas",
+     "frag": "matormentas$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "Runas llamatormentas II",
+     "text": "Aparecerán unas runas grandes que invocarán tormentas eléctricas mortales si permaneces sobre ellas",
+     "frag": "tas ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "Runas llamatormentas III",
+     "text": "Aparecerán muchas runas grandes que invocarán tormentas eléctricas mortales si permaneces sobre ellas",
+     "frag": "tas iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "Runas llamatormentas IV",
+     "text": "Aparecerán muchas runas grandes que invocarán tormentas eléctricas mortales si permaneces sobre ellas durante un breve período de tiempo",
+     "frag": "tas iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "Sequía",
+   "frag": "seq",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "Sequía",
+     "text": "No puedes ganar cargas de frascos",
+     "frag": "seq"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "Tierra agitada",
+   "frag": "^tie",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "Tierra agitada",
+     "text": "Aparecerá una zona de Tierra impía que entumecerá a los jugadores y resucitará a los monstruos derrotados como zombies",
+     "frag": "itada$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "Tierra agitada II",
+     "text": "Aparecerán varias zonas de Tierra impía que entumecerán a los jugadores y resucitarán a los monstruos derrotados como zombies",
+     "frag": "ada ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "Tierra agitada III",
+     "text": "Aparecerán muchas zonas de Tierra impía que entumecerán a los jugadores y resucitarán a los monstruos derrotados como zombis que aplican Ruina\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "da iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "Tierra agitada IV",
+     "text": "Aparecerán muchas zonas de Tierra impía que entumecerán a los jugadores, les impedirán recuperar vida y escudo de energía y resucitarán a los monstruos derrotados como zombis que aplican Ruina\r\nFallas si alcanzas 7 de Ruina",
+     "frag": "da iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "Tiro astillado",
+   "frag": "^tir",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "Tiro astillado",
+     "text": "Disparas 2 proyectiles adicionales",
+     "frag": "^tir"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "Tótem de poder costoso",
+   "frag": "er co",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "Tótem de poder costoso",
+     "text": "Aparecerá un tótem invulnerable que imbuirá tanto a sus aliados como a sus enemigos con velocidad y beneficios poderosos para el daño físico, pero causará que los enemigos reciban un 10% de su vida y escudo de energía máximos como daño físico por segundo",
+     "frag": "er co"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "Tótem de potencia costosa",
+   "frag": "ia co",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "Tótem de potencia costosa",
+     "text": "Aparecerá un tótem invulnerable que imbuirá tanto a sus aliados como a sus enemigos con velocidad y beneficios poderosos para el daño elemental, pero causará que los enemigos reciban un 15% de su vida y escudo de energía máximos como daño de fuego por segundo",
+     "frag": "ia co"
+    }
+   ]
+  }
+ ]
+}

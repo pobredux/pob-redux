@@ -1,0 +1,26 @@
+Bosse verursachen 5% verringerten Schaden
+=====
+Erhaltet 19 Heiliges Wasser beim Abschluss eines Raums
+3% Chance, für jeden Eurer Schlüssel bei Raumabschluss aufgewertet zu werden
+=====
+6% erhöhte Menge fallen gelassener Schlüssel von Monstern
+Erhaltet 39 Heiliges Wasser am Anfang der Prüfung
+=====
+6% erhöhte Menge fallen gelassener Schlüssel von Monstern
+Erhaltet 41 Heiliges Wasser am Anfang der Prüfung
+=====
+Seltene Monster verursachen 6% verringerten Schaden
+Stellt beim Verehren eines Maraketh-Schreins 34 Ehre wieder her
+=====
+8% verringerte verlangsamende Wirkung von Schwächungen auf Euch
+6% erhöhte wiederhergestellte Ehre
+=====
+Bosse verursachen 5% verringerten Schaden
+Stellt beim Töten eines Bosses 43 Ehre wieder her
+=====
+9% erhöhte maximale Ehre
+=====
++28% zu Ehre-Widerstand
+=====
+15% verringerte verlangsamende Wirkung von Schwächungen auf Euch
+6% erhöhtes maximales Leben

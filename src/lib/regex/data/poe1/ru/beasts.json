@@ -1,0 +1,4814 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "red",
+  "harvest"
+ ],
+ "facets": [
+  "family",
+  "group",
+  "genus"
+ ],
+ "labels": {
+  "family": {
+   "the-wilds": "Леса",
+   "the-sands": "Пески",
+   "the-deep": "Глубины",
+   "the-caverns": "Пещеры"
+  },
+  "group": {
+   "ursae": "Медвежьи",
+   "primates": "Приматы",
+   "canines": "Псовые",
+   "felines": "Кошачьи",
+   "avians": "Пернатые",
+   "crustaceans": "Ракообразные",
+   "cephalopods": "Головоногие",
+   "reptiles": "Пресмыкающиеся",
+   "arachnids": "Паукообразные",
+   "amphibians": "Земноводные",
+   "insects": "Насекомые",
+   "unnaturals": "Необычные"
+  },
+  "genus": {
+   "gargantuans": "Громадины",
+   "goatmen": "Козероги",
+   "goat-shamans": "Шаманы козерогов",
+   "wolves": "Волки",
+   "hellions": "Адские львы",
+   "apes": "Приматы",
+   "ape-chieftains": "Вожаки приматов",
+   "rhoas": "Роа",
+   "sand-spitters": "Песчаные плевуны",
+   "sea-witches": "Морские ведьмы",
+   "shield-crabs": "Крепкие крабы",
+   "snakes": "Змеи",
+   "spawn": "Выродки",
+   "spiders": "Пауки",
+   "maws": "Пасти",
+   "chimerals": "Ящеры",
+   "gem-frogs": "Самоцветные лягушки",
+   "carrion-queens": "Матки трупоедов",
+   "carrion-insects": "Насекомые-трупоеды",
+   "retches": "Рыгатели",
+   "goliaths": "Исполины",
+   "devourers": "Пожиратели",
+   "watchers": "Смотрители",
+   "plummeting-ursae": "Падучие медведи",
+   "vultures": "Грифы",
+   "leapers": "Прыгуны",
+   "karui-hounds": "Гончие каруи",
+   "pitbulls": "Псы",
+   "cockerels": "Задиры",
+   "bulls": "Быки",
+   "crabs": "Крабы",
+   "parasites": "Паразиты",
+   "hounds": "Гончие",
+   "arachnoscorpions": "Арахноскорпионы",
+   "lurchers": "Ползуны",
+   "rhexes": "Рексы",
+   "scorpions": "Скорпионы",
+   "octopuses": "Осьминоги",
+   "lynxes": "Рыси",
+   "tigers": "Тигры",
+   "spider-crabs": "Крабы-пауки",
+   "frogs": "Лягушки"
+  }
+ },
+ "items": [
+  {
+   "id": "ruins-hellion",
+   "name": "Адский лев из развалин",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "ев и"
+  },
+  {
+   "id": "farric-flame-hellion-alpha",
+   "name": "Адский лев-альфа Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "в-альфа "
+  },
+  {
+   "id": "stygian-ape",
+   "name": "Адский примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "дский п"
+  },
+  {
+   "id": "azurite-widow",
+   "name": "Азуритовая вдова",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "итовая в"
+  },
+  {
+   "id": "amarissa-daughter-of-merveil",
+   "name": "Амарантия, дочь Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "^амар"
+  },
+  {
+   "id": "ambrosia-daughter-of-merveil",
+   "name": "Амброзия, дочь Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "амбр"
+  },
+  {
+   "id": "balah-duke",
+   "name": "Бала",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "^бала$"
+  },
+  {
+   "id": "dune-hellion",
+   "name": "Барханный адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "рханн"
+  },
+  {
+   "id": "escaped-rhex",
+   "name": "Беглый рекс",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "еглы"
+  },
+  {
+   "id": "mindless-scavenger",
+   "name": "Безмозглый мусорщик",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "сорщ"
+  },
+  {
+   "id": "soulless-watcher",
+   "name": "Безучастный смотритель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "безуч"
+  },
+  {
+   "id": "nameless-beast",
+   "name": "Безымянный зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "мянны"
+  },
+  {
+   "id": "rabid-maw",
+   "name": "Бешеная пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "шеная"
+  },
+  {
+   "id": "rabid-rhoa",
+   "name": "Бешеный роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "еный роа$",
+   "shared": true
+  },
+  {
+   "id": "elder-blessed-cobra",
+   "name": "Благословленная Древним кобра",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "им коб"
+  },
+  {
+   "id": "elder-blessed-hellion",
+   "name": "Благословлённый Древним адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "м ад"
+  },
+  {
+   "id": "elder-blessed-goatman",
+   "name": "Благословлённый Древним козерог",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "м коз"
+  },
+  {
+   "id": "elder-blessed-rhoa",
+   "name": "Благословлённый Древним роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "им ро"
+  },
+  {
+   "id": "elder-blessed-retch",
+   "name": "Благословлённый Древним рыгатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "м рыг"
+  },
+  {
+   "id": "merveil-s-blessed",
+   "name": "Блаженная Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "я мерв"
+  },
+  {
+   "id": "pewterfang",
+   "name": "Бледная вдова",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ледная вд",
+   "shared": true
+  },
+  {
+   "id": "the-cadaver-bull",
+   "name": "Бодливый остов",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "бодл"
+  },
+  {
+   "id": "war-hound",
+   "name": "Боевой пёс",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Гончие каруи",
+   "frag": "ой пё"
+  },
+  {
+   "id": "fighting-bull",
+   "name": "Бойцовый бык",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Быки",
+   "frag": "бык$"
+  },
+  {
+   "id": "sickly-spinner",
+   "name": "Больной паутинник",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "больной"
+  },
+  {
+   "id": "bearded-devil",
+   "name": "Бородатый дьявол",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "тый дь"
+  },
+  {
+   "id": "bearded-skycaller",
+   "name": "Бородатый призыватель небес",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "ль неб"
+  },
+  {
+   "id": "bearded-shaman",
+   "name": "Бородатый шаман",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "датый ш"
+  },
+  {
+   "id": "vivid-abberarach",
+   "name": "Буйный арахнион",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Арахноскорпионы",
+   "frag": "нио"
+  },
+  {
+   "id": "vivid-watcher",
+   "name": "Буйный наблюдатель",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "уйный н"
+  },
+  {
+   "id": "vivid-vulture",
+   "name": "Буйный стервятник",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "уйный с"
+  },
+  {
+   "id": "carnage-chieftain",
+   "name": "Буйствующий вожак обезьян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "уйству"
+  },
+  {
+   "id": "the-basilisk",
+   "name": "Василиск",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "^васи",
+   "shared": true
+  },
+  {
+   "id": "fenumal-widow",
+   "name": "Вдова Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "дова "
+  },
+  {
+   "id": "maligaro-s-inspiration",
+   "name": "Вдохновение Малигаро",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "е мали"
+  },
+  {
+   "id": "the-great-white-bones",
+   "name": "Великие белые кости",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "белые "
+  },
+  {
+   "id": "the-great-white-beast",
+   "name": "Великий белый зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "ий бел"
+  },
+  {
+   "id": "ventarus",
+   "name": "Вентарус",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "арус"
+  },
+  {
+   "id": "spindle-spider",
+   "name": "Веретянщик",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "етян"
+  },
+  {
+   "id": "tunnelfiend",
+   "name": "Верхолаз",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "^верхол"
+  },
+  {
+   "id": "stygian-silverback",
+   "name": "Вожак адских обезьян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "к ад"
+  },
+  {
+   "id": "aboriginal-chieftain",
+   "name": "Вожак доисторических обезьян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": " дои"
+  },
+  {
+   "id": "blood-chieftain",
+   "name": "Вожак кровавых обезьян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ак кр"
+  },
+  {
+   "id": "host-chieftain",
+   "name": "Вожак-переносчик",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ак-п"
+  },
+  {
+   "id": "farric-chieftain",
+   "name": "Вождь Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ждь ф"
+  },
+  {
+   "id": "farric-wolf-alpha",
+   "name": "Волк-альфа Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Волки",
+   "frag": "к-а"
+  },
+  {
+   "id": "the-all-seeing-eye",
+   "name": "Всевидящее око",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "севи"
+  },
+  {
+   "id": "scavenging-vulture",
+   "name": "Всеядный гриф",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "всея"
+  },
+  {
+   "id": "bleached-crawler",
+   "name": "Выбеленный ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "беле"
+  },
+  {
+   "id": "siren-s-spawn",
+   "name": "Выродок сирены",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "к сир"
+  },
+  {
+   "id": "gravel-eater",
+   "name": "Галечник",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "лечн"
+  },
+  {
+   "id": "hybrid-arachnid",
+   "name": "Гибридный арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Арахноскорпионы",
+   "frag": "дный арахнид$"
+  },
+  {
+   "id": "fenumal-hybrid-arachnid",
+   "name": "Гибридный арахнид Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Арахноскорпионы",
+   "frag": "гиб.*умы"
+  },
+  {
+   "id": "colossus-crusher",
+   "name": "Гигантский крушитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "нтский к"
+  },
+  {
+   "id": "eyepecker",
+   "name": "Глазохват",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Задиры",
+   "frag": "зохв"
+  },
+  {
+   "id": "deep-crustacean",
+   "name": "Глубинный краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "инный кра"
+  },
+  {
+   "id": "putrid-chimeral",
+   "name": "Гниющая химера",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "имера"
+  },
+  {
+   "id": "rotting-vulture",
+   "name": "Гниющий гриф",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "ий гри"
+  },
+  {
+   "id": "putrid-serpent",
+   "name": "Гниющий змей",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ий зме"
+  },
+  {
+   "id": "putrid-weaver",
+   "name": "Гниющий ткач",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ий тк"
+  },
+  {
+   "id": "ravenous-parasite",
+   "name": "Голодный паразит",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "дный пар"
+  },
+  {
+   "id": "blue-frog",
+   "name": "Голубая лягушка",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Лягушки",
+   "frag": "луба"
+  },
+  {
+   "id": "purge-hound",
+   "name": "Гончая очищения",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Гончие",
+   "frag": "^гонч"
+  },
+  {
+   "id": "gorgol-alpha",
+   "name": "Горгол-альфа",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "л-а"
+  },
+  {
+   "id": "mountain-lynx",
+   "name": "Горная рысь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Рыси",
+   "frag": "ысь$"
+  },
+  {
+   "id": "mountain-hellion",
+   "name": "Горный адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "рный адский лев$"
+  },
+  {
+   "id": "mountain-hellion-alpha",
+   "name": "Горный адский лев-альфа",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "ный.*ьфа"
+  },
+  {
+   "id": "alpine-devil",
+   "name": "Горный дьявол",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "ный дь"
+  },
+  {
+   "id": "alpine-shaman",
+   "name": "Горный шаман",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "ный шам"
+  },
+  {
+   "id": "the-burning-menace",
+   "name": "Горящая угроза",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "рящая у"
+  },
+  {
+   "id": "granite-eater",
+   "name": "Гранитный плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "тный плев"
+  },
+  {
+   "id": "saqawine-vulture",
+   "name": "Гриф Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "ф с"
+  },
+  {
+   "id": "farric-gargantuan",
+   "name": "Громадина Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "ина ф"
+  },
+  {
+   "id": "dirt-scrabbler",
+   "name": "Грязевой норовик",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "ой нор"
+  },
+  {
+   "id": "rooster-demon",
+   "name": "Демон-задира",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Задиры",
+   "frag": "н-з"
+  },
+  {
+   "id": "pitbull-demon",
+   "name": "Демон-пёс",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Псы",
+   "frag": "-пё"
+  },
+  {
+   "id": "wild-bristle-matron",
+   "name": "Дикая щетинистая матрона",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": " щет"
+  },
+  {
+   "id": "wild-hellion-alpha",
+   "name": "Дикий адский лев-альфа",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "ий ад"
+  },
+  {
+   "id": "feral-fowl",
+   "name": "Дикий кокатрикс",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Задиры",
+   "frag": " кока"
+  },
+  {
+   "id": "wild-rhex",
+   "name": "Дикий рекс",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "кий рек"
+  },
+  {
+   "id": "wild-brambleback",
+   "name": "Дикий шипоспин",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ипосп"
+  },
+  {
+   "id": "wild-chimeral",
+   "name": "Дикий ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "икий я"
+  },
+  {
+   "id": "porcupine-goliath",
+   "name": "Дикобразный исполин",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "азный и"
+  },
+  {
+   "id": "primal-beast",
+   "name": "Доисторический зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "кий зве"
+  },
+  {
+   "id": "primordial-rhoa",
+   "name": "Доисторический роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "кий роа$"
+  },
+  {
+   "id": "arakaali-s-daughter",
+   "name": "Дочь Аракаали",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "чь а"
+  },
+  {
+   "id": "merveil-s-daughter",
+   "name": "Дочь Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "^дочь м"
+  },
+  {
+   "id": "spirit-of-nadia",
+   "name": "Дух Нади",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "нади$"
+  },
+  {
+   "id": "spirit-of-aidan",
+   "name": "Дух Эйдана",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": " эйд"
+  },
+  {
+   "id": "hill-devil",
+   "name": "Дьявол холма",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "л хо"
+  },
+  {
+   "id": "scalding-arachnid",
+   "name": "Едкий арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Арахноскорпионы",
+   "frag": "едкий а"
+  },
+  {
+   "id": "dread-primate",
+   "name": "Жуткий примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "ткий прим"
+  },
+  {
+   "id": "enraptured-arachnid",
+   "name": "Завороженный арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "зав.*арах"
+  },
+  {
+   "id": "enraptured-beast",
+   "name": "Завороженный зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "енный зве"
+  },
+  {
+   "id": "enraptured-crab",
+   "name": "Завороженный краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "зав.*краб"
+  },
+  {
+   "id": "infected-ambusher",
+   "name": "Заражённая невидь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "идь"
+  },
+  {
+   "id": "infested-maw",
+   "name": "Заражённая пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "зар.*паст"
+  },
+  {
+   "id": "corrupted-arach",
+   "name": "Заражённый арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "зар.*нид"
+  },
+  {
+   "id": "infected-adder",
+   "name": "Заражённый аспид",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ый аспи"
+  },
+  {
+   "id": "infested-tunnelfiend",
+   "name": "Заражённый верхолаз",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "й верх"
+  },
+  {
+   "id": "rabid-broodqueen",
+   "name": "Заражённый вожак",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "ый вожа"
+  },
+  {
+   "id": "infested-vulture",
+   "name": "Заражённый гриф",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "нный гри"
+  },
+  {
+   "id": "infected-beast",
+   "name": "Заражённый зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "зара.*ерь"
+  },
+  {
+   "id": "infested-serpent",
+   "name": "Заражённый змей",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "зар.*мей"
+  },
+  {
+   "id": "infected-spiker",
+   "name": "Заражённый иглогрив",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "глог"
+  },
+  {
+   "id": "infested-crustacean",
+   "name": "Заражённый краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "зар.*краб"
+  },
+  {
+   "id": "infested-skitterer",
+   "name": "Заражённый легколап",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "нный лег"
+  },
+  {
+   "id": "infested-ursa",
+   "name": "Заражённый медведь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "ый медв"
+  },
+  {
+   "id": "infested-crawler",
+   "name": "Заражённый ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "ённый полз"
+  },
+  {
+   "id": "infested-ape",
+   "name": "Заражённый примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "нный прим"
+  },
+  {
+   "id": "rabid-minion",
+   "name": "Заражённый прислужник",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "лужн"
+  },
+  {
+   "id": "infested-rhoa",
+   "name": "Заражённый роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "зар.*роа"
+  },
+  {
+   "id": "infected-watcher",
+   "name": "Заражённый смотритель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "зара.*смо"
+  },
+  {
+   "id": "infested-sniper",
+   "name": "Заражённый стрелок",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "зара.*лок"
+  },
+  {
+   "id": "buried-tarantula",
+   "name": "Зарывающийся птицеед",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "зары"
+  },
+  {
+   "id": "charged-shrieker",
+   "name": "Заряженный визгун",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "зар.*виз"
+  },
+  {
+   "id": "webbed-spider",
+   "name": "Затянутый паутиной паук",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "^затя"
+  },
+  {
+   "id": "bestial-maw",
+   "name": "Звериная пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "иная пас"
+  },
+  {
+   "id": "chrome-touched-goliath",
+   "name": "Зеркальный исполин",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "ьный исп"
+  },
+  {
+   "id": "chrome-touched-croaker",
+   "name": "Зеркальный квакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "ный квак"
+  },
+  {
+   "id": "chrome-touched-chimeral",
+   "name": "Зеркальный ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "ьный яще"
+  },
+  {
+   "id": "fetid-maw",
+   "name": "Зловонная пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "онная пас",
+   "shared": true
+  },
+  {
+   "id": "the-conqueror-wurm",
+   "name": "Змей Завоеватель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "мей з"
+  },
+  {
+   "id": "host-cobra",
+   "name": "Змей-переносчик",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ей-п"
+  },
+  {
+   "id": "zombie-rhoa",
+   "name": "Зомби-роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "-ро"
+  },
+  {
+   "id": "bramble-cobra",
+   "name": "Игольчатая кобра",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ьчата"
+  },
+  {
+   "id": "merveil-s-chosen",
+   "name": "Избранник Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "ик ме"
+  },
+  {
+   "id": "mutant-arach",
+   "name": "Изуродованный арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "изур"
+  },
+  {
+   "id": "oozeback-bloom",
+   "name": "Илистый грязеспин",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "зес"
+  },
+  {
+   "id": "inti-of-the-blood-moon",
+   "name": "Инти Кроваволунный",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "волу"
+  },
+  {
+   "id": "corrupted-beast",
+   "name": "Искажённый зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "иска.*звер"
+  },
+  {
+   "id": "corrupted-rhoa",
+   "name": "Искажённый роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "иск.*роа"
+  },
+  {
+   "id": "twisted-chimeral",
+   "name": "Исковерканный ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "нный ящ"
+  },
+  {
+   "id": "fossil-eater",
+   "name": "Ископаемый плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "емый пл"
+  },
+  {
+   "id": "farric-goliath",
+   "name": "Исполин Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "ин ф"
+  },
+  {
+   "id": "bleached-crustacean",
+   "name": "Иссушенный краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "исс.*краб"
+  },
+  {
+   "id": "rooster-fiend",
+   "name": "Исчадие-задира",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Задиры",
+   "frag": "е-з"
+  },
+  {
+   "id": "q-uru",
+   "name": "К'уру",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "'ур"
+  },
+  {
+   "id": "craicic-squid",
+   "name": "Кальмар Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "ар кр"
+  },
+  {
+   "id": "rock-spitter",
+   "name": "Каменный плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "нный плев"
+  },
+  {
+   "id": "boulderback",
+   "name": "Камнеспин",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Быки",
+   "frag": "мнес"
+  },
+  {
+   "id": "craicic-croaker",
+   "name": "Квакун Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "кун "
+  },
+  {
+   "id": "quetzerxi",
+   "name": "Квецеркси",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "ркс"
+  },
+  {
+   "id": "acid-slitherer",
+   "name": "Кислотный ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "лотный пол"
+  },
+  {
+   "id": "saqawine-cobra",
+   "name": "Кобра Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "^кобр"
+  },
+  {
+   "id": "talon-archer",
+   "name": "Когтистый лучник",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "cockerels"
+   },
+   "note": "Задиры",
+   "frag": "гтисты"
+  },
+  {
+   "id": "goatman",
+   "name": "Козерог",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "^козерог$"
+  },
+  {
+   "id": "farric-goatman",
+   "name": "Козерог Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "г фар"
+  },
+  {
+   "id": "goatman-fire-raiser",
+   "name": "Козерог-заклинатель огня",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "г-з"
+  },
+  {
+   "id": "goatman-stomper",
+   "name": "Козерог-топтун",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "г-т"
+  },
+  {
+   "id": "barb-serpent",
+   "name": "Колючюй змей",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "чюй"
+  },
+  {
+   "id": "konu-maker-of-wind",
+   "name": "Кону, Гонитель ветров",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": " гони"
+  },
+  {
+   "id": "mother-of-the-hive",
+   "name": "Королева улья",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "ева ул"
+  },
+  {
+   "id": "fenumal-queen",
+   "name": "Королева Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "ева ф"
+  },
+  {
+   "id": "shaggy-monstrosity",
+   "name": "Косматая образина",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "азин"
+  },
+  {
+   "id": "bone-cruncher",
+   "name": "Костолом",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "^костолом$"
+  },
+  {
+   "id": "marrowcrush",
+   "name": "Костомел",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "мел$"
+  },
+  {
+   "id": "skeletal-beast",
+   "name": "Костяк зверя",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "тяк "
+  },
+  {
+   "id": "bone-rhoa",
+   "name": "Костяной роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "ой роа$"
+  },
+  {
+   "id": "bone-scavenger",
+   "name": "Костяной роа-стервятник",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "-сте"
+  },
+  {
+   "id": "nightmarish-carrion",
+   "name": "Кошмарная гниль",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "ная гн"
+  },
+  {
+   "id": "nightmarish-crawler",
+   "name": "Кошмарный ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Насекомые-трупоеды",
+   "frag": "кош.*зун"
+  },
+  {
+   "id": "spider-crab",
+   "name": "Краб-паук",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "-паук$"
+  },
+  {
+   "id": "craicic-spider-crab",
+   "name": "Краб-паук Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "spider-crabs"
+   },
+   "note": "Крабы-пауки",
+   "frag": "ук к"
+  },
+  {
+   "id": "craiceann-first-of-the-deep",
+   "name": "Краценн, Первый Глубин",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Ползуны",
+   "frag": "нн,"
+  },
+  {
+   "id": "shield-crab",
+   "name": "Крепкий краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "кий краб$"
+  },
+  {
+   "id": "craicic-shield-crab",
+   "name": "Крепкий краб Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "ий краб "
+  },
+  {
+   "id": "saqawine-blood-viper",
+   "name": "Кровавая гадюка Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "дюка "
+  },
+  {
+   "id": "blood-morpher",
+   "name": "Кровавый погонщик",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "огонщ"
+  },
+  {
+   "id": "blood-ape",
+   "name": "Кровавый примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "вый прим"
+  },
+  {
+   "id": "blood-stasis",
+   "name": "Кровавый усыпитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "сыпи"
+  },
+  {
+   "id": "armour-cruncher",
+   "name": "Крушитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "^крушитель$"
+  },
+  {
+   "id": "spinesnap",
+   "name": "Кусака",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "усак"
+  },
+  {
+   "id": "kamaq-soilmaker",
+   "name": "Кэмак, Маратель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "кэм"
+  },
+  {
+   "id": "maze-needleback",
+   "name": "Лабиринтный игольник",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "гольни"
+  },
+  {
+   "id": "maze-webspinner",
+   "name": "Лабиринтный паутинник",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ный паут"
+  },
+  {
+   "id": "maze-hatchling",
+   "name": "Лабиринтный паучок",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "аучо"
+  },
+  {
+   "id": "maze-slitherer",
+   "name": "Лабиринтный ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "нтный по"
+  },
+  {
+   "id": "avalanche-rider",
+   "name": "Лавинный всадник",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Быки",
+   "frag": "^лави"
+  },
+  {
+   "id": "azure-shrieker",
+   "name": "Лазурный визгун",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "зурный ви",
+   "shared": true
+  },
+  {
+   "id": "azure-ape",
+   "name": "Лазурный примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "рный прим"
+  },
+  {
+   "id": "shivershell",
+   "name": "Ледяной панцирь",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "дяной пан",
+   "shared": true
+  },
+  {
+   "id": "glade-mamba",
+   "name": "Лесной аспид",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ой асп"
+  },
+  {
+   "id": "forest-beast",
+   "name": "Лесной зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "сной з"
+  },
+  {
+   "id": "woods-ursa",
+   "name": "Лесной медведь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "сной м"
+  },
+  {
+   "id": "lola-the-fierce",
+   "name": "Лола, Свирепая",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Гончие",
+   "frag": "^лол"
+  },
+  {
+   "id": "hairy-bonecruncher",
+   "name": "Лохматый костолом",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "охм"
+  },
+  {
+   "id": "dire-wolf",
+   "name": "Лютоволк",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Волки",
+   "frag": "ютов"
+  },
+  {
+   "id": "farric-magma-hound",
+   "name": "Магмовая гончая Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Гончие каруи",
+   "frag": "вая гон"
+  },
+  {
+   "id": "hatchling",
+   "name": "Малёк",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "алёк$"
+  },
+  {
+   "id": "skitterling",
+   "name": "Малёк-прыгун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ёк-"
+  },
+  {
+   "id": "carrion-queen",
+   "name": "Матка трупоедов",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "^матк"
+  },
+  {
+   "id": "the-duchess",
+   "name": "Матрона",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "^матро"
+  },
+  {
+   "id": "junglemare",
+   "name": "Мать джунглей",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ать дж"
+  },
+  {
+   "id": "mother-of-the-swarm",
+   "name": "Мать роя",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "ь роя"
+  },
+  {
+   "id": "farric-ursa",
+   "name": "Медведь Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "едь ф"
+  },
+  {
+   "id": "stranglecreep",
+   "name": "Медноклык",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "нокл"
+  },
+  {
+   "id": "filth-maw",
+   "name": "Мерзкая пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "рзкая пас",
+   "shared": true
+  },
+  {
+   "id": "carrion-minion",
+   "name": "Мерзкий выродок",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Насекомые-трупоеды",
+   "frag": "рзкий выр",
+   "shared": true
+  },
+  {
+   "id": "carrion-swarmer",
+   "name": "Мерзкий жук",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Насекомые-трупоеды",
+   "frag": " жук"
+  },
+  {
+   "id": "carrion-burrower",
+   "name": "Мерзкий копатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Насекомые-трупоеды",
+   "frag": "й коп"
+  },
+  {
+   "id": "slimy-bloodsucker",
+   "name": "Мерзкий кровосос",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "й крово"
+  },
+  {
+   "id": "slimy-nemesis",
+   "name": "Мерзкий мститель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "зкий мс"
+  },
+  {
+   "id": "blinkflame",
+   "name": "Мерцающий пламень",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "ий плам"
+  },
+  {
+   "id": "crypt-ambusher",
+   "name": "Могильный охотник",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "гильный о"
+  },
+  {
+   "id": "farric-frost-hellion-alpha",
+   "name": "Морозный адский лев Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "ев ф"
+  },
+  {
+   "id": "freezing-wolf",
+   "name": "Морозный волк",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Волки",
+   "frag": "зный вол"
+  },
+  {
+   "id": "brine-vassal",
+   "name": "Морской слуга",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Осьминоги",
+   "frag": "кой слу"
+  },
+  {
+   "id": "brinecrack",
+   "name": "Морской щелкун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Ползуны",
+   "frag": "й ще"
+  },
+  {
+   "id": "brooding-tarantula",
+   "name": "Мрачный птицеед",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "чный пт"
+  },
+  {
+   "id": "maligaro-s-muse",
+   "name": "Муза Малигаро",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "муза"
+  },
+  {
+   "id": "mutated-maw",
+   "name": "Мутировавшая пасть",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "овавша"
+  },
+  {
+   "id": "mutated-arachnid",
+   "name": "Мутировавший арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ший ара"
+  },
+  {
+   "id": "mutated-adder",
+   "name": "Мутировавший аспид",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ий асп"
+  },
+  {
+   "id": "mutated-broodqueen",
+   "name": "Мутировавший вожак",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "ший вожак$"
+  },
+  {
+   "id": "mutated-chieftain",
+   "name": "Мутировавший вожак обезьян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "ший.*ьян"
+  },
+  {
+   "id": "mutated-flamebeast",
+   "name": "Мутировавший жарошкур",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "авший жа"
+  },
+  {
+   "id": "mutated-croaker",
+   "name": "Мутировавший квакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "вавший к"
+  },
+  {
+   "id": "mutated-ursa",
+   "name": "Мутировавший медведь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "вавший м"
+  },
+  {
+   "id": "mutated-rhoa",
+   "name": "Мутировавший роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "ший роа"
+  },
+  {
+   "id": "mutated-watcher",
+   "name": "Мутировавший смотритель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "вавший с"
+  },
+  {
+   "id": "mutated-winterclaw",
+   "name": "Мутировавший хладокраб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "адокр"
+  },
+  {
+   "id": "nadia-the-soothing",
+   "name": "Надя Кроткая",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "адя "
+  },
+  {
+   "id": "invading-crustacean",
+   "name": "Нападающий краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "щий кра"
+  },
+  {
+   "id": "gluttonous-gull",
+   "name": "Ненасытный падальщик",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "й падал"
+  },
+  {
+   "id": "unstable-larva",
+   "name": "Нестабильный кальмар",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "й кал"
+  },
+  {
+   "id": "unstable-weta",
+   "name": "Нестабильный кузнечик",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "ьный куз"
+  },
+  {
+   "id": "sewage-crawler",
+   "name": "Нечистотник",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "^нечистот"
+  },
+  {
+   "id": "fenumal-scrabbler",
+   "name": "Норовик Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "вик "
+  },
+  {
+   "id": "night-adder",
+   "name": "Ночной уж",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": " уж$"
+  },
+  {
+   "id": "crazed-chieftain",
+   "name": "Обезумевший вожак обезъян",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "езъ"
+  },
+  {
+   "id": "crazed-flamebeast",
+   "name": "Обезумевший жарошкур",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "евший жа"
+  },
+  {
+   "id": "the-dweller-of-the-deep",
+   "name": "Обитатель глубин",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "ль гл"
+  },
+  {
+   "id": "obsidian-eater",
+   "name": "Обсидиановый плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "ановый п"
+  },
+  {
+   "id": "common-frog",
+   "name": "Обычная лягушка",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Лягушки",
+   "frag": "^обычна"
+  },
+  {
+   "id": "flame-hellion",
+   "name": "Огненный адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "ненный ад"
+  },
+  {
+   "id": "fury-hound",
+   "name": "Огненный пёс",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Гончие каруи",
+   "frag": "ый пё"
+  },
+  {
+   "id": "feral-chimeral",
+   "name": "Одичавший ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "чавш"
+  },
+  {
+   "id": "risen-infested-beast",
+   "name": "Остов заражённого зверя",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "^остов"
+  },
+  {
+   "id": "diseased-arachnid",
+   "name": "Отравленный арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "отр.*нид"
+  },
+  {
+   "id": "vaal-recluse",
+   "name": "Отшельник ваал",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ник ва"
+  },
+  {
+   "id": "plummeting-ursa",
+   "name": "Падучий медведь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "plummeting-ursae"
+   },
+   "note": "Падучие медведи",
+   "frag": "^паду"
+  },
+  {
+   "id": "parasite",
+   "name": "Паразит",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "^паразит$"
+  },
+  {
+   "id": "spitting-parasite",
+   "name": "Паразит-плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "-пл"
+  },
+  {
+   "id": "strangledrift",
+   "name": "Парящий душитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "^паря"
+  },
+  {
+   "id": "craicic-maw",
+   "name": "Пасть Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "maws"
+   },
+   "note": "Пасти",
+   "frag": "сть кра"
+  },
+  {
+   "id": "grazing-taurus",
+   "name": "Пасущийся телец",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Быки",
+   "frag": "асущ"
+  },
+  {
+   "id": "wrigglechaw",
+   "name": "Пеленатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "енате"
+  },
+  {
+   "id": "primal-rhex-matriarch",
+   "name": "Первобытная рекс-матриарх",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Гончие каруи",
+   "frag": "с-м"
+  },
+  {
+   "id": "primal-crushclaw",
+   "name": "Первобытный клешнелом",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "ешне"
+  },
+  {
+   "id": "primal-cystcaller",
+   "name": "Первобытный наростень",
+   "kinds": [
+    "harvest"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "аросте"
+  },
+  {
+   "id": "the-alpha-beast",
+   "name": "Первородный зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "дный зве"
+  },
+  {
+   "id": "avian-retch",
+   "name": "Пернатый рыгатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "й рыг"
+  },
+  {
+   "id": "plumed-chimeral",
+   "name": "Пернатый ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "тый ящ"
+  },
+  {
+   "id": "sand-skitterer",
+   "name": "Песчаный быстроног",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "роног"
+  },
+  {
+   "id": "sand-serpent",
+   "name": "Песчаный змей",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "аный з"
+  },
+  {
+   "id": "craicic-sand-spitter",
+   "name": "Песчаный плевун Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "вун "
+  },
+  {
+   "id": "sand-leaper",
+   "name": "Песчаный прыгун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "аный пр"
+  },
+  {
+   "id": "sand-scorpion",
+   "name": "Песчаный скорпион",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "аный с"
+  },
+  {
+   "id": "cave-beast",
+   "name": "Пещерный зверь",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "рный зве"
+  },
+  {
+   "id": "cave-crustacean",
+   "name": "Пещерный краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "рный кра"
+  },
+  {
+   "id": "cave-weta",
+   "name": "Пещерный кузнечик",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "рный куз"
+  },
+  {
+   "id": "cave-skitterer",
+   "name": "Пещерный легколап",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "рный ле"
+  },
+  {
+   "id": "cavestalker",
+   "name": "Пещерный охотник",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "ерный охо",
+   "shared": true
+  },
+  {
+   "id": "cavern-drifter",
+   "name": "Пещерный плывун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "рный плы"
+  },
+  {
+   "id": "plated-parasite",
+   "name": "Пластинчатый паразит",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "атый пар"
+  },
+  {
+   "id": "scrabbling-spitter",
+   "name": "Плевун-копатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "ун-"
+  },
+  {
+   "id": "shackled-hellion",
+   "name": "Пленённый адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "^пленё"
+  },
+  {
+   "id": "drifting-eye",
+   "name": "Плывущий глаз",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "^плы"
+  },
+  {
+   "id": "crypt-weaver",
+   "name": "Подземельный ткач",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "мельн"
+  },
+  {
+   "id": "farric-pit-hound",
+   "name": "Подземная гончая Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Псы",
+   "frag": "мная гон"
+  },
+  {
+   "id": "tunnelworm",
+   "name": "Подземный поглотитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "емный погл"
+  },
+  {
+   "id": "devourer",
+   "name": "Пожиратель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "^пожиратель$"
+  },
+  {
+   "id": "fenumal-devourer",
+   "name": "Пожиратель Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "ль ф"
+  },
+  {
+   "id": "enslaved-hellion",
+   "name": "Порабощенный адский лев",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "бощенн"
+  },
+  {
+   "id": "foreseen-spawn",
+   "name": "Порождение пророчества",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "дение про"
+  },
+  {
+   "id": "genesis-paradisae",
+   "name": "Порождение рая",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": " рая"
+  },
+  {
+   "id": "singing-siren",
+   "name": "Поющая сирена",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "оюща"
+  },
+  {
+   "id": "merveil-s-favoured",
+   "name": "Приближенный Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "й мерв"
+  },
+  {
+   "id": "fathom-screamer",
+   "name": "Призрачный крикун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "приз.*крик"
+  },
+  {
+   "id": "ghostram",
+   "name": "Призрачный таранщик",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "аранщ"
+  },
+  {
+   "id": "carnage-ape",
+   "name": "Примат убийца",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "ат уб"
+  },
+  {
+   "id": "farric-ape",
+   "name": "Примат Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "ат ф"
+  },
+  {
+   "id": "primitive-ape",
+   "name": "Примитивный примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "вный прим"
+  },
+  {
+   "id": "cursed-spawn",
+   "name": "Проклятый ужас",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "ятый уж"
+  },
+  {
+   "id": "leaping-spider",
+   "name": "Прыгающий паук",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "^прыг"
+  },
+  {
+   "id": "hollowskull-the-willing-host",
+   "name": "Пусточереп, Послушный переносчик",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "еп, п"
+  },
+  {
+   "id": "dust-scrabbler",
+   "name": "Пыльный норовик",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "ый нор"
+  },
+  {
+   "id": "lowlands-hopper",
+   "name": "Равнинный скакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "leapers"
+   },
+   "note": "Прыгуны",
+   "frag": "нинн"
+  },
+  {
+   "id": "fused-crawler",
+   "name": "Размякший панцерник",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "мяк"
+  },
+  {
+   "id": "raihara-tukohama-s-loyal",
+   "name": "Раихара, приверженец Тукохамы",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "karui-hounds"
+   },
+   "note": "Гончие каруи",
+   "frag": "аих"
+  },
+  {
+   "id": "alpha-paradisae",
+   "name": "Райский вожак",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "йский в"
+  },
+  {
+   "id": "paradisae-venenum",
+   "name": "Райский Ядоклюв",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "оклю"
+  },
+  {
+   "id": "crustacean-pelter",
+   "name": "Рак-метатель",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "к-м"
+  },
+  {
+   "id": "crustacean-sniper",
+   "name": "Рак-стрелок",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "к-с"
+  },
+  {
+   "id": "saqawine-rhex",
+   "name": "Рекс Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "кс с"
+  },
+  {
+   "id": "adolescent-rhex",
+   "name": "Рекс-детёныш",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "-де"
+  },
+  {
+   "id": "rima-deep-temptress",
+   "name": "Рима, Греховодница из глубин",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "^рим"
+  },
+  {
+   "id": "saqawine-rhoa",
+   "name": "Роа Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "оа с"
+  },
+  {
+   "id": "albino-rhoa",
+   "name": "Роа-альбинос",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "нос$"
+  },
+  {
+   "id": "tercel-rhoa",
+   "name": "Роа-самец",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "-са"
+  },
+  {
+   "id": "rocco-the-bloodthirsty",
+   "name": "Рокко, Жаждущий крови",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "hounds"
+   },
+   "note": "Гончие",
+   "frag": ", жа"
+  },
+  {
+   "id": "saqawine-retch",
+   "name": "Рыгатель Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "^рыг"
+  },
+  {
+   "id": "mutewind-lynx",
+   "name": "Рысь из Немого ветра",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Рыси",
+   "frag": "ысь "
+  },
+  {
+   "id": "farric-lynx-alpha",
+   "name": "Рысь-альфа Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "lynxes"
+   },
+   "note": "Рыси",
+   "frag": "сь-"
+  },
+  {
+   "id": "saqawal-first-of-the-sky",
+   "name": "Сакаваль, Первый Неба",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "^сака"
+  },
+  {
+   "id": "rhoa-mare",
+   "name": "Самка роа",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "самк"
+  },
+  {
+   "id": "savage-crab",
+   "name": "Свирепый краб",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "пый краб$"
+  },
+  {
+   "id": "craicic-savage-crab",
+   "name": "Свирепый краб Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "crabs"
+   },
+   "note": "Крабы",
+   "frag": "пый.*нна"
+  },
+  {
+   "id": "merveil-s-attendant",
+   "name": "Свита Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "вита "
+  },
+  {
+   "id": "arctic-wolf",
+   "name": "Северный волк",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Волки",
+   "frag": "еверны"
+  },
+  {
+   "id": "sulphurspawn",
+   "name": "Серное отродье",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Ползуны",
+   "frag": "дье$"
+  },
+  {
+   "id": "sulphuric-scorpion",
+   "name": "Серный скорпион",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "серный ско",
+   "shared": true
+  },
+  {
+   "id": "simi-the-nature-touched",
+   "name": "Сими, Помазанный природой",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "ape-chieftains"
+   },
+   "note": "Вожаки приматов",
+   "frag": "сими"
+  },
+  {
+   "id": "cintiq-the-inescapable",
+   "name": "Синтик, Неотвратимый",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ик, н"
+  },
+  {
+   "id": "fated-siren",
+   "name": "Сирена из пророчества",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "ена из"
+  },
+  {
+   "id": "vaulting-croaker",
+   "name": "Скачущий квакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "ачущий к"
+  },
+  {
+   "id": "fenumal-scorpion",
+   "name": "Скорпион Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "ион ф"
+  },
+  {
+   "id": "craicic-vassal",
+   "name": "Слуга Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Осьминоги",
+   "frag": "уга к"
+  },
+  {
+   "id": "merveil-s-retainer",
+   "name": "Слуга Мервейл",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "га ме"
+  },
+  {
+   "id": "deathflutter",
+   "name": "Смертоносец",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "retches"
+   },
+   "note": "Рыгатели",
+   "frag": "ртоносе"
+  },
+  {
+   "id": "deadly-tarantula",
+   "name": "Смертоносный птицеед",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "сный пт"
+  },
+  {
+   "id": "death-from-above",
+   "name": "Смерть свыше",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "ь свы"
+  },
+  {
+   "id": "craicic-watcher",
+   "name": "Смотритель Краценна",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "ль кра"
+  },
+  {
+   "id": "snow-wolf",
+   "name": "Снежный волк",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "wolves"
+   },
+   "note": "Волки",
+   "frag": "жный во"
+  },
+  {
+   "id": "maternal-rhex",
+   "name": "Созревший рекс",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhexes"
+   },
+   "note": "Рексы",
+   "frag": "ший рек"
+  },
+  {
+   "id": "the-sunburst-queen",
+   "name": "Солнцеликая царица",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-queens"
+   },
+   "note": "Матки трупоедов",
+   "frag": "нцел"
+  },
+  {
+   "id": "bladetooth",
+   "name": "Сталезуб",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "hellions"
+   },
+   "note": "Адские львы",
+   "frag": "алез"
+  },
+  {
+   "id": "steelchaw",
+   "name": "Стальной жевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Псы",
+   "frag": "жеву"
+  },
+  {
+   "id": "ancient-devourer",
+   "name": "Старейший пожиратель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "арейший"
+  },
+  {
+   "id": "the-hundred-foot-shadow",
+   "name": "Стофутовая тень",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "vultures"
+   },
+   "note": "Грифы",
+   "frag": "фут"
+  },
+  {
+   "id": "scum-crawler",
+   "name": "Сточник",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "carrion-insects"
+   },
+   "note": "Насекомые-трупоеды",
+   "frag": "^сточни"
+  },
+  {
+   "id": "sewer-drifter",
+   "name": "Сточный плывун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "watchers"
+   },
+   "note": "Смотрители",
+   "frag": "чный плы"
+  },
+  {
+   "id": "waste-lurcher",
+   "name": "Сточный ползун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "lurchers"
+   },
+   "note": "Ползуны",
+   "frag": "точный по"
+  },
+  {
+   "id": "guardian-of-the-mound",
+   "name": "Страж кургана",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "ж к"
+  },
+  {
+   "id": "strange-frog",
+   "name": "Странная лягушка",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "frogs"
+   },
+   "note": "Лягушки",
+   "frag": "нная ля"
+  },
+  {
+   "id": "razorleaf",
+   "name": "Страшный душитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ашный ду",
+   "shared": true
+  },
+  {
+   "id": "mystic-devourer",
+   "name": "Таинственный пожиратель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "devourers"
+   },
+   "note": "Пожиратели",
+   "frag": "ый пожи"
+  },
+  {
+   "id": "tamulus",
+   "name": "Тамалус",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "алус"
+  },
+  {
+   "id": "tamipin",
+   "name": "Тамипин",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "мип"
+  },
+  {
+   "id": "lurking-venom",
+   "name": "Таящийся отравитель",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "йся отр"
+  },
+  {
+   "id": "farric-taurus",
+   "name": "Телец Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "bulls"
+   },
+   "note": "Быки",
+   "frag": "ц фа"
+  },
+  {
+   "id": "murk-runner",
+   "name": "Тёмный бегун",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "avians",
+    "genus": "rhoas"
+   },
+   "note": "Роа",
+   "frag": "егун"
+  },
+  {
+   "id": "swarthy-mollusc",
+   "name": "Тёмный моллюск",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "octopuses"
+   },
+   "note": "Осьминоги",
+   "frag": "юск$"
+  },
+  {
+   "id": "farric-tiger-alpha",
+   "name": "Тигр-альфа Фаррул",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "Тигры",
+   "frag": "гр-"
+  },
+  {
+   "id": "tyrannursus-maximus",
+   "name": "Тиранурсус Максимус",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "нурс"
+  },
+  {
+   "id": "the-weaver",
+   "name": "Ткачиха",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ачих"
+  },
+  {
+   "id": "host-adder",
+   "name": "Уж-переносчик",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ж-п"
+  },
+  {
+   "id": "vicious-parasite",
+   "name": "Ужасный паразит",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "сный пар"
+  },
+  {
+   "id": "ungulath",
+   "name": "Унгулат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "^унг"
+  },
+  {
+   "id": "the-faun",
+   "name": "Фавн",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goatmen"
+   },
+   "note": "Козероги",
+   "frag": "авн$"
+  },
+  {
+   "id": "farrul-first-of-the-plains",
+   "name": "Фаррул, Первая Равнин",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-wilds",
+    "group": "felines",
+    "genus": "tigers"
+   },
+   "note": "Тигры",
+   "frag": "ул,"
+  },
+  {
+   "id": "fenumus-first-of-the-night",
+   "name": "Фенума, Первая Ночи",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "arachnoscorpions"
+   },
+   "note": "Арахноскорпионы",
+   "frag": "нума"
+  },
+  {
+   "id": "chimeric-croaker",
+   "name": "Химеровый квакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "еровый к"
+  },
+  {
+   "id": "predatory-scorpion",
+   "name": "Хищный скорпион",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "хищный с"
+  },
+  {
+   "id": "barrow-ape",
+   "name": "Холмовой примат",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "лмов"
+  },
+  {
+   "id": "chrome-infused-goliath",
+   "name": "Хромовый исполин",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "вый исп"
+  },
+  {
+   "id": "chrome-infused-croaker",
+   "name": "Хромовый квакун",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "amphibians",
+    "genus": "gem-frogs"
+   },
+   "note": "Самоцветные лягушки",
+   "frag": "мовый кв"
+  },
+  {
+   "id": "chrome-infused-chimeral",
+   "name": "Хромовый ящер",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "вый ящ"
+  },
+  {
+   "id": "scrabbling-menace",
+   "name": "Царапающая угроза",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "shield-crabs"
+   },
+   "note": "Крепкие крабы",
+   "frag": "апаю"
+  },
+  {
+   "id": "brood-princess",
+   "name": "Царевна выводка",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "sea-witches"
+   },
+   "note": "Морские ведьмы",
+   "frag": "а выв"
+  },
+  {
+   "id": "thicket-hulk",
+   "name": "Чащобная громадина",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "ursae",
+    "genus": "gargantuans"
+   },
+   "note": "Громадины",
+   "frag": "щобна"
+  },
+  {
+   "id": "black-death",
+   "name": "Чёрная смерть",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "рная см"
+  },
+  {
+   "id": "black-m-rrigan",
+   "name": "Чернокрылая Морриган",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "нокры"
+  },
+  {
+   "id": "ink-spinner",
+   "name": "Чернопряд",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "нопр"
+  },
+  {
+   "id": "black-scorpion",
+   "name": "Чёрный скорпион",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "scorpions"
+   },
+   "note": "Скорпионы",
+   "frag": "ёрный ско",
+   "shared": true
+  },
+  {
+   "id": "thistlesage",
+   "name": "Чертополох",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "лох$"
+  },
+  {
+   "id": "plagued-arachnid",
+   "name": "Чумной арахнид",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ой арахнид$"
+  },
+  {
+   "id": "fenumal-plagued-arachnid",
+   "name": "Чумной арахнид Фенумы",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "ной.*умы"
+  },
+  {
+   "id": "goatman-shaman",
+   "name": "Шаман козерогов",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "аман "
+  },
+  {
+   "id": "sheaq-maker-of-floods",
+   "name": "Шиак, Собиратель туч",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "goat-shamans"
+   },
+   "note": "Шаманы козерогов",
+   "frag": "^шиа"
+  },
+  {
+   "id": "spine-serpent",
+   "name": "Шипастый змей",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "астый з"
+  },
+  {
+   "id": "bladeback-guardian",
+   "name": "Шипастый страж",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "unnaturals",
+    "genus": "goliaths"
+   },
+   "note": "Исполины",
+   "frag": "астый с"
+  },
+  {
+   "id": "thornrunner",
+   "name": "Шипоносец",
+   "kinds": [],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "snakes"
+   },
+   "note": "Змеи",
+   "frag": "ипон"
+  },
+  {
+   "id": "aidan-the-frenzied",
+   "name": "Эйдан Бешеный",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "^эйд"
+  },
+  {
+   "id": "the-encephalophage",
+   "name": "Энцефалофаг",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "цеф"
+  },
+  {
+   "id": "echo-of-the-verdant",
+   "name": "Эхо зелени",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "primates",
+    "genus": "apes"
+   },
+   "note": "Приматы",
+   "frag": "^эхо "
+  },
+  {
+   "id": "venomous-spawn",
+   "name": "Ядовитый выродок",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "cephalopods",
+    "genus": "spawn"
+   },
+   "note": "Выродки",
+   "frag": "итый вы",
+   "shared": true
+  },
+  {
+   "id": "toxic-crawler",
+   "name": "Ядовитый нечистотник",
+   "kinds": [],
+   "facets": {
+    "family": "the-deep",
+    "group": "crustaceans",
+    "genus": "sand-spitters"
+   },
+   "note": "Песчаные плевуны",
+   "frag": "й неч"
+  },
+  {
+   "id": "poisonous-parasite",
+   "name": "Ядовитый паразит",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "insects",
+    "genus": "parasites"
+   },
+   "note": "Паразиты",
+   "frag": "итый пар"
+  },
+  {
+   "id": "virulent-spider",
+   "name": "Ядовитый паук",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "итый пау"
+  },
+  {
+   "id": "corrupted-spitter",
+   "name": "Ядовитый плевун",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "тый плев"
+  },
+  {
+   "id": "noxious-tarantula",
+   "name": "Ядовитый птицеед",
+   "kinds": [],
+   "facets": {
+    "family": "the-caverns",
+    "group": "arachnids",
+    "genus": "spiders"
+   },
+   "note": "Пауки",
+   "frag": "тый пт"
+  },
+  {
+   "id": "vicious-hound",
+   "name": "Яростная гончая",
+   "kinds": [],
+   "facets": {
+    "family": "the-wilds",
+    "group": "canines",
+    "genus": "pitbulls"
+   },
+   "note": "Псы",
+   "frag": "чая$"
+  },
+  {
+   "id": "saqawine-chimeral",
+   "name": "Ящер Сакаваля",
+   "kinds": [
+    "red"
+   ],
+   "facets": {
+    "family": "the-sands",
+    "group": "reptiles",
+    "genus": "chimerals"
+   },
+   "note": "Ящеры",
+   "frag": "р са"
+  }
+ ]
+}

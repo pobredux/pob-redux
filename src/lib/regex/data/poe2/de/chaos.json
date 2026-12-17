@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^inschrift ",
+ "name": "Inschrift des Ultimatums",
+ "level": [
+  "tsstufe: ",
+  "$"
+ ],
+ "trials": [
+  "en: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "Feige",
+   "frag": "eig"
+  },
+  {
+   "id": "deadly",
+   "name": "Tödlich",
+   "frag": "dli"
+  },
+  {
+   "id": "victorious",
+   "name": "Siegreich",
+   "frag": "egr"
+  }
+ ]
+}

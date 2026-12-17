@@ -1,0 +1,578 @@
+{
+ "version": "3.30.0.9.2",
+ "links": true,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "+# de vida máxima",
+    "frag": " vida má",
+    "min": [
+     "\\+",
+     " .*vi"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "+# de mana máximo",
+    "frag": "na máximo$",
+    "min": [
+     "\\+",
+     " de m.*mo"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "+# de Escudo de Energia máximo",
+    "frag": "\\d .*cu",
+    "min": [
+     "\\+",
+     " .*sc"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "+#% de Resistência a Fogo",
+    "frag": "a fogo$",
+    "min": [
+     "\\+",
+     "%.*go$"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "+#% de Resistência a Gelo",
+    "frag": "a gelo$",
+    "min": [
+     "\\+",
+     "%.*lo$"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "+#% de Resistência a Raio",
+    "frag": " a raio$",
+    "min": [
+     "\\+",
+     "%.*aio$"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "+#% de Resistência a Caos",
+    "frag": "a caos$",
+    "min": [
+     "\\+",
+     "%.*aos$"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "+#% de todas Resistências Elementais",
+    "frag": "^\\+\\d+%.*le",
+    "min": [
+     "^\\+",
+     "%.*le"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "+# de Força",
+    "frag": "e força$",
+    "min": [
+     "\\+",
+     " .*ça$"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "+# de Destreza",
+    "frag": "\\+\\d+ de d.*za$",
+    "min": [
+     "\\+",
+     " de d.*za$"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "+# de Inteligência",
+    "frag": "\\+\\d+ de i",
+    "min": [
+     "\\+",
+     " de i"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "+# de todos Atributos",
+    "frag": "s atr",
+    "min": [
+     "\\+",
+     " .*at"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "Velocidade de movimento aumentada em #%",
+    "frag": "imento aumentada em \\d+%$",
+    "min": [
+     "imento aumentada em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "Velocidade de Ataque aumentada em #%",
+    "frag": "ve.*ue a",
+    "min": [
+     "e aumentada em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "Velocidade de conjuração aumentada em #%",
+    "frag": "de de co",
+    "min": [
+     "de conjuração aumentada em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "+#% à raridade de itens",
+    "frag": "e it",
+    "min": [
+     "\\+",
+     "%.* i"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "Dano Físico aumentado em #%",
+    "frag": "fí.*tado",
+    "min": [
+     "sico aumentado em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Adiciona de # a # de dano físico",
+    "frag": "no físico$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Adiciona de # a # de dano de fogo",
+    "frag": "\\d d.*go$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Adiciona de # a # de dano de frio",
+    "frag": "\\d .*rio$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Adiciona de # a # de dano elétrico",
+    "frag": "\\d .*rico$"
+   },
+   {
+    "id": "addsChaos",
+    "text": "Adiciona de # a # de dano de caos",
+    "frag": "o de caos$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "Dano Mágico aumentado em #%",
+    "frag": "gico a",
+    "min": [
+     "gico aumentado em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "spellFire",
+    "text": "Adiciona de # a # de dano de fogo a magias",
+    "frag": "a d.*go a"
+   },
+   {
+    "id": "spellCold",
+    "text": "Adiciona de # a # de dano de frio a magias",
+    "frag": "io a "
+   },
+   {
+    "id": "spellLightning",
+    "text": "Adiciona de # a # de dano elétrico a magias",
+    "frag": "co a "
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "Chance de Crítico aumentada em #%",
+    "frag": "e de c.*co a",
+    "min": [
+     "e de crítico aumentada em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "critGlobal",
+    "text": "Chance Global de Crítico aumentada em #%",
+    "frag": "bal.*aum",
+    "min": [
+     "l de crítico aumentada em ",
+     "%$"
+    ]
+   },
+   {
+    "id": "critMulti",
+    "text": "+#% ao Multiplicador Global de Crítico",
+    "frag": "cador g",
+    "min": [
+     "\\+",
+     "%.*gl"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "dot",
+    "text": "+#% ao multiplicador do dano degenerativo",
+    "frag": "ao.* do",
+    "min": [
+     "\\+",
+     "% a.* do"
+    ]
+   },
+   {
+    "id": "fireDot",
+    "text": "+#% ao multiplicador de dano de fogo degenerativo",
+    "frag": "go deg",
+    "min": [
+     "\\+",
+     "%.*go d"
+    ]
+   },
+   {
+    "id": "coldDot",
+    "text": "+#% ao multiplicador de dano de frio degenerativo",
+    "frag": "io deg",
+    "min": [
+     "\\+",
+     "%.*io d"
+    ]
+   },
+   {
+    "id": "chaosDot",
+    "text": "+#% ao multiplicador de dano de caos degenerativo",
+    "frag": "aos d",
+    "min": [
+     "\\+",
+     "%.*e ca"
+    ]
+   },
+   {
+    "id": "physDot",
+    "text": "+#% ao multiplicador de dano físico degenerativo",
+    "frag": "co deg",
+    "min": [
+     "\\+",
+     "%.*fí"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "gems",
+    "text": "+# ao nível das gemas encaixadas",
+    "frag": " gemas en",
+    "min": [
+     "\\+",
+     " .*mas en"
+    ]
+   },
+   {
+    "id": "fireGems",
+    "text": "+# ao nível das gemas de fogo encaixadas",
+    "frag": "go enc",
+    "min": [
+     "\\+",
+     " .*go "
+    ]
+   },
+   {
+    "id": "coldGems",
+    "text": "+# ao nível das gemas de frio encaixadas",
+    "frag": "frio en",
+    "min": [
+     "\\+",
+     " .*fri"
+    ]
+   },
+   {
+    "id": "lightningGems",
+    "text": "+# ao nível das gemas elétricas encaixadas",
+    "frag": "cas e",
+    "min": [
+     "\\+",
+     " .*lé"
+    ]
+   },
+   {
+    "id": "chaosGems",
+    "text": "+# ao nível das gemas de caos encaixadas",
+    "frag": "aos en",
+    "min": [
+     "\\+",
+     " .*aos "
+    ]
+   },
+   {
+    "id": "bowGems",
+    "text": "+# ao nível das gemas de arco encaixadas",
+    "frag": " arco e",
+    "min": [
+     "\\+",
+     " .*rc"
+    ]
+   },
+   {
+    "id": "meleeGems",
+    "text": "+# ao Nível das Gemas Corpo a Corpo Encaixadas",
+    "frag": "mas c",
+    "min": [
+     "\\+",
+     " .*rp"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "+# ao Nível de todas as Gemas Habilidades Mágicas",
+    "frag": "gica",
+    "min": [
+     "\\+",
+     " .*ág"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "+# ao Nível de todas as Gemas Habilidades de Magias de Fogo",
+    "frag": "des.*fog",
+    "min": [
+     "\\+",
+     " .*es.*go$"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "+# ao Nível de todas as Gemas de Habilidades de Magias de Gelo",
+    "frag": "s de ge",
+    "min": [
+     "\\+",
+     " .*s de g"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "+# ao Nível de todas as Gemas Habilidades de Magias de Raio",
+    "frag": "s de ra",
+    "min": [
+     "\\+",
+     " .*s de r"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "+# ao Nível de todas as Gemas Habilidades de Magias de Caos",
+    "frag": "ias de c",
+    "min": [
+     "\\+",
+     " .*ag.*os$"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "+# ao Nível de todas as Gemas Habilidades de Magias Físicas",
+    "frag": "as fí",
+    "min": [
+     "\\+",
+     " .*s f"
+    ]
+   },
+   {
+    "id": "minionLevels",
+    "text": "+# ao Nível de todas as Gemas de Habilidades de Lacaios",
+    "frag": "e laca",
+    "min": [
+     "\\+",
+     " .* l"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Frascos de Vida",
+   "frag": ".*vid"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Frascos de Mana",
+   "frag": ".*man"
+  },
+  {
+   "id": "HybridFlask",
+   "name": "Frascos Híbridos",
+   "frag": ".*hí"
+  },
+  {
+   "id": "Amulet",
+   "name": "Amuletos",
+   "frag": "amu"
+  },
+  {
+   "id": "Ring",
+   "name": "Anéis",
+   "frag": "an"
+  },
+  {
+   "id": "Claw",
+   "name": "Garras",
+   "frag": "ga"
+  },
+  {
+   "id": "Dagger",
+   "name": "Adagas",
+   "frag": "adagas$"
+  },
+  {
+   "id": "Wand",
+   "name": "Varinhas",
+   "frag": "vari"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "Espadas de Uma Mão",
+   "frag": ".*das.de.u"
+  },
+  {
+   "id": "Thrusting One Hand Sword",
+   "name": "Espadas de Estocada de Uma Mão",
+   "frag": ".*est"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "Machados de Uma Mão",
+   "frag": ".*dos.de.u"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "Maças de Uma Mão",
+   "frag": "maças.de.u"
+  },
+  {
+   "id": "Bow",
+   "name": "Arcos",
+   "frag": "ar"
+  },
+  {
+   "id": "Staff",
+   "name": "Cajados",
+   "frag": "cajados$"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Espadas de Duas Mãos",
+   "frag": ".*das.de.d"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Machados de Duas Mãos",
+   "frag": ".*os.de.d"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Maças de Duas Mãos",
+   "frag": "maças.de.d"
+  },
+  {
+   "id": "Quiver",
+   "name": "Aljavas",
+   "frag": "alj"
+  },
+  {
+   "id": "Belt",
+   "name": "Cintos",
+   "frag": "ci"
+  },
+  {
+   "id": "Gloves",
+   "name": "Luvas",
+   "frag": "l"
+  },
+  {
+   "id": "Boots",
+   "name": "Botas",
+   "frag": "bo"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Peitorais",
+   "frag": "pei"
+  },
+  {
+   "id": "Helmet",
+   "name": "Elmos",
+   "frag": "el"
+  },
+  {
+   "id": "Shield",
+   "name": "Escudos",
+   "frag": "esc"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Cetros",
+   "frag": "ce"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Frascos de Utilidade",
+   "frag": ".*de$"
+  },
+  {
+   "id": "Rune Dagger",
+   "name": "Adagas Rúnicas",
+   "frag": ".*rú"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Cajados de Guerra",
+   "frag": ".*gu"
+  }
+ ],
+ "labels": {
+  "className": "m:.",
+  "sockets": "xes:",
+  "quality": "e:.\\+"
+ },
+ "fixed": {
+  "normal": ": n",
+  "magic": ": má",
+  "rare": ": ra"
+ }
+}

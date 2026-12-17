@@ -1,0 +1,27 @@
+Chefes causam dano reduzido em 5%
+=====
+Quantidade de chaves largadas por monstros aumentada em 6%
+Ganha 41 de Água Sagrada no início da Provação
+=====
+Potência das penalidades de desaceleração em você reduzida em 8%
+Restauração de Honra aumentada em 6%
+=====
+Vida máxima aumentada em 5%
+Fontes têm 5% de chance de conceder o dobro de Água Sagrada
+=====
+Chefes causam dano reduzido em 5%
+Restaura 43 de Honra ao matar um chefe
+=====
+Quantidade de chaves largadas por monstros aumentada em 6%
+Ganha 39 de Água Sagrada no início da Provação
+=====
+Restaura 40 de Honra ao matar um chefe
+=====
+Monstros raros causam dano reduzido em 6%
+Restaura 34 de Honra  ao venerar um Altar Maraketh
+=====
+Honra máxima aumentada em 11%
+Monstros têm 5% de chance de largar o dobro de Água Sagrada
+=====
+Potência das penalidades de desaceleração em você reduzida em 15%
+Vida máxima aumentada em 6%

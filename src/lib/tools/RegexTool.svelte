@@ -9,6 +9,7 @@
   import HeistRegex from "$lib/components/regex/HeistRegex.svelte";
   import GemsRegex from "$lib/components/regex/GemsRegex.svelte";
   import PickRegex from "$lib/components/regex/PickRegex.svelte";
+  import { GAME_LANGUAGES, regexLanguages } from "$lib/regex/data";
   import { scrollHint } from "$lib/scroll-hint";
   import { wheelX } from "$lib/wheel-x";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -38,6 +39,7 @@
   const pages = $derived(GAME_PAGES[game.current].map((id) => ({ id, label: labels[id]() })));
   const pageLabel = $derived(labels[regexes.view]());
   const saved = $derived(regexes.list.filter((e) => e.page === regexes.view));
+  const languages = $derived(regexLanguages(game.current));
 
   async function copy(e: SavedRegex) {
     await copyText(e.query);
@@ -82,6 +84,13 @@
           <button class="page" class:on={regexes.view === p.id} role="tab" aria-selected={regexes.view === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
         {/each}
       </div>
+      {#if regexes.view !== "items" && languages.length > 1}
+        <select class="select sm lang" value={regexes.lang} title={m.regex_game_language_hint()} aria-label={m.regex_game_language()} onchange={(e) => regexes.setLang(e.currentTarget.value)}>
+          {#each languages as l (l)}
+            <option value={l}>{GAME_LANGUAGES[l]}</option>
+          {/each}
+        </select>
+      {/if}
       {#if entry}
         {#key entry.id}
           <input
@@ -241,9 +250,14 @@
   }
   .pages {
     display: flex;
+    flex: 1 1 auto;
     gap: 2px;
     min-width: 0;
     overflow-x: auto;
+  }
+  .lang {
+    flex: none;
+    width: auto;
   }
   .page {
     flex: none;
@@ -266,7 +280,6 @@
     background: var(--bg-active);
   }
   .rename {
-    margin-left: auto;
     width: min(50%, 320px);
     font-weight: 600;
   }

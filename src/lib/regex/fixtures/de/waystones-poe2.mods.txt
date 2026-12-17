@@ -1,0 +1,43 @@
+12% mehr Monsterleben
+Monster erleiden 18% verringerten extra Schaden von kritischen Treffern
+Monster haben 14% Chance, bei Treffer zu vergiften
+25% weniger Wirkung von Flüchen auf Monster
+Spieler haben 15% weniger Abklingzeit-Rate
+=====
+Spieler werden periodisch verflucht mit Fesseln der Zeit
+Monster verursachen 5% des Schadens als extra Chaosschaden
+Monster erleiden 15% verringerten extra Schaden von kritischen Treffern
+Monster haben 6% Chance, bei Treffer Bluten zu verursachen
+Monster haben 50% erhöhten Betäubungsaufbau
+Monster erhalten 25% des maximalen Lebens als extra maximalen Energieschild
+=====
+Monster haben 84% erhöhte kritische Trefferchance
+Monster haben +15% zu Bonus für kritische Treffer
+Monster verursachen 7% des Schadens als extra Chaosschaden
++22% zu Monster-Elementarwiderständen
+Monster zerbrechen Rüstung in Höhe von 18% des verursachten physischen Schadens
+=====
+Gebiet hat stellenweise entzündeten Boden
+11% mehr Monsterleben
+Monster verursachen 8% des Schadens als extra Kälteschaden
+Monster erleiden 18% verringerten extra Schaden von kritischen Treffern
+Monster haben 54% erhöhten Betäubungsaufbau
+=====
+Gebiet hat stellenweise unterkühlenden Boden
+21% mehr Monsterleben
+Monster haben 202% erhöhte kritische Trefferchance
+Monster haben +21% zu Bonus für kritische Treffer
+Monster sind ausweichend
+Monster haben 107% erhöhte Anwendung von elementaren Beeinträchtigungen
+Monster haben 93% erhöhten Betäubungsaufbau
+=====
+Gebiet hat stellenweise unterkühlenden Boden
+Monster sind ausweichend
++29% zu Monster-Elementarwiderständen
+Monster haben 24% Chance, bei Treffer zu vergiften
+Monster haben 76% erhöhten Betäubungsaufbau
+=====
+Monster verursachen 5% des Schadens als extra Chaosschaden
+Monster haben 16% erhöhte Treffgenauigkeit
+Monster sind ausweichend
+Monsterschaden durchdringt 8% Elementarwiderstände

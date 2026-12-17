@@ -1,0 +1,1623 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "ดจาร",
+ "level": [
+  "วล: ",
+  "$"
+ ],
+ "unique": "วย: (?!.* x\\d|ไอเ)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "สยบศัตรูที่มาโจมตีเป็นระลอก",
+   "frag": " สย"
+  },
+  {
+   "id": "Survival",
+   "name": "เอาตัวรอด",
+   "frag": " เอ"
+  },
+  {
+   "id": "Defense",
+   "name": "ปกป้องแท่น",
+   "frag": " ปก"
+  },
+  {
+   "id": "Conquer",
+   "name": "ยืนอยู่ในวงศิลา",
+   "frag": " ยื"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "เพิ่ม เงินตรา ที่สังเวยเป็น สองเท่า",
+   "frag": "ม เ"
+  },
+  {
+   "id": "cards",
+   "name": "เพิ่ม ไพ่พยากรณ์ ที่สังเวยเป็น สองเท่า",
+   "frag": " ไพ"
+  },
+  {
+   "id": "mirror",
+   "name": "ไอเทม และ สำเนาไอเทมที่ถูกสะท้อน",
+   "frag": " แล"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "Chaos Orb",
+   "frag": "os o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "Blessed Orb",
+   "frag": "ssed"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "Orb of Scouring",
+   "frag": "f sc"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "Orb of Fusing",
+   "frag": "fusi"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "Orb of Regret",
+   "frag": "gret "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "Gemcutter's Prism",
+   "frag": "ism x"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "Vaal Orb",
+   "frag": "aal o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "Regal Orb",
+   "frag": "rega"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "สำรับไพ่ปริศนา",
+   "frag": "นา "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "Divine Orb",
+   "frag": "e orb"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "Ancient Orb",
+   "frag": "t or"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "Orb of Annulment",
+   "frag": "nnu"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "Exalted Orb",
+   "frag": ": exa"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "Orb of Unmaking",
+   "frag": "nma"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "Harbinger's Orb",
+   "frag": "bing"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "Orb of Horizons",
+   "frag": "zons"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "Veiled Exalted Orb",
+   "frag": "eile"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "สิ่วนักเขียนแผนที่",
+   "frag": "นัก"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "Sacred Orb",
+   "frag": "red o"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "Fracturing Orb",
+   "frag": "g orb "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "Orb of Chance",
+   "frag": "hanc"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "Orb of Alteration",
+   "frag": "f alt"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "Orb of Alchemy",
+   "frag": "emy"
+  }
+ ],
+ "families": [
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "ขยายระยะ",
+   "frag": "ขยา",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "ขยายระยะ",
+     "text": "คุณมี พื้นที่ส่งผล เพิ่มขึ้น 80%",
+     "frag": "ขยา"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "ขวดยาที่ขัดขวาง",
+   "frag": "ขวด",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "ขวดยาที่ขัดขวาง",
+     "text": "การ​ใช้ ขวดยา ทำให้​คุณ​ติด​สถานะ ขัดขวาง 50% 4 วินาที",
+     "frag": "ขวด"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "คริติคอลอับโชค",
+   "frag": "คริ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "คริติคอลอับโชค",
+     "text": "คุณ โชคร้าย ใน​การ​คำนวณ​โอกาส​คริติคอล\r\nมอนสเตอร์ ได้​รับ​ความ​เสียหาย​เพิ่มเติม​จาก​คริติคอล ลดลง 50%",
+     "frag": "คริ"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "ความย่อยยับที่ย่องตาม ระดับ 1",
+   "frag": "าม ระดับ 1",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "ความย่อยยับที่ย่องตาม ระดับ 1",
+     "text": "วิญญาณ​อมตะ จะ​แอบ​ย่อง​ตาม​คุณ และ การ​โจมตี​ประชิด ของ​มัน​สร้าง​สถานะ ย่อยยับ\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "าม ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon2",
+   "name": "ความย่อยยับที่ย่องตาม ระดับ 2",
+   "frag": "าม ระดับ 2",
+   "tiers": [
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "ความย่อยยับที่ย่องตาม ระดับ 2",
+     "text": "วิญญาณ​อมตะ จะ​แอบ​ย่อง​ตาม​คุณ มัน​จะ​เพิ่ม​ความเร็ว​ขึ้น และ การ​โจมตี​ประชิด​และ​เวท ของ​มัน​สร้าง​สถานะ ย่อยยับ\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "าม ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon3",
+   "name": "ความย่อยยับที่ย่องตาม ระดับ 3",
+   "frag": "ม ระดับ 3",
+   "tiers": [
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "ความย่อยยับที่ย่องตาม ระดับ 3",
+     "text": "วิญญาณ​อมตะ จะ​แอบ​ย่อง​ตาม​คุณ มัน​จะ​เพิ่ม​ความเร็ว​ขึ้น​อีก และ การ​โจมตี​ประชิด​และ​เวท​อัน​ทรงพลัง ของ​มัน​สร้าง​สถานะ ย่อยยับ\r\nการ​เผชิญหน้า​ล้ม​เหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "ม ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon4",
+   "name": "ความย่อยยับที่ย่องตาม ระดับ 4",
+   "frag": "ม ระดับ 4",
+   "tiers": [
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "ความย่อยยับที่ย่องตาม ระดับ 4",
+     "text": "วิญญาณ​อมตะ จะ​แอบ​ย่อง​ตาม​คุณ มัน​จะ​ร่าย เวท ที่​สร้าง​สถานะ ย่อยยับ อย่าง​เกรี้ยว​กราด​พร้อม​เทเลพอร์ต​ไป​ยัง​ตำแหน่ง​แบบ​สุ่ม\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "ม ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "ความเย็นพุพอง ระดับ 1",
+   "frag": "อง ระดับ 1",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "ความเย็นพุพอง ระดับ 1",
+     "text": "ตุ่ม​หนอง​เยือก​แข็ง จะ​ปรากฏ​เป็น​ระยะ​และ​จะ ระเบิด เมื่อ​คุณ​เข้า​ใกล้",
+     "frag": "อง ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon2",
+   "name": "ความเย็นพุพอง ระดับ 2",
+   "frag": "อง ระดับ 2",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "ความเย็นพุพอง ระดับ 2",
+     "text": "ตุ่ม​หนอง​เยือก​แข็ง​จำนวน​มาก จะ​ปรากฏ​เป็น​ระยะ​และ​จะ ระเบิด​ถี่ๆ เมื่อ​คุณ​เข้า​ใกล้",
+     "frag": "อง ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon3",
+   "name": "ความเย็นพุพอง ระดับ 3",
+   "frag": "อง ระดับ 3",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "ความเย็นพุพอง ระดับ 3",
+     "text": "ตุ่ม​หนอง​เยือก​แข็ง​จำนวน​มาก จะ​ปรากฏ​เป็น​ระยะ, สร้าง​สถานะ หนาวเย็น ต่อ​คุณ และ​จะ ระเบิด​ถี่ๆ เมื่อ​คุณ​เข้า​ใกล้",
+     "frag": "อง ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon4",
+   "name": "ความเย็นพุพอง ระดับ 4",
+   "frag": "อง ระดับ 4",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "ความเย็นพุพอง ระดับ 4",
+     "text": "ตุ่ม​หนอง​เยือก​แข็ง​จำนวน​มาก จะ​ปรากฏ​เป็น​ระยะ, สร้าง​สถานะ หนาวเย็น ต่อ​คุณ และ​จะ ระเบิด​ถี่ๆ เมื่อ​คุณ​เข้า​ใกล้ ซึ่ง​จะ​สร้าง​สถานะ น้ำแข็ง เมื่อ​ปะทะ",
+     "frag": "อง ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "ความเสียหายสายฟ้าจากค่าใช้งานมานา",
+   "frag": "กค่",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "ความเสียหายสายฟ้าจากค่าใช้งานมานา",
+     "text": "รับ​ความ​เสียหาย สายฟ้า เท่ากับ 1000% ของ ค่า​ใช้​งาน​มานา",
+     "frag": "กค่"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "จิตวิญญาณเสื่อมโทรม",
+   "frag": "จิต",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "จิตวิญญาณเสื่อมโทรม",
+     "text": "ผู้เล่น มีผลของ ออร่าที่ไม่ใช่คำสาป จากสกิล ลดลง 50%",
+     "frag": "จิต"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "จู่โจมหลากสี",
+   "frag": "กสี",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "จู่โจมหลากสี",
+     "text": "คุณนำความเสียหาย กายภาพ 50% ไปเสริมเป็น ธาตุแบบสุ่ม",
+     "frag": "กสี"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "ชาร์จที่ถูกกลืน",
+   "frag": "กกล",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "ชาร์จที่ถูกกลืน",
+     "text": "สูญเสีย Power, Frenzy, Endurance Charge 1 ลูก ทุก​วินาที\r\nมอนสเตอร์ ได้รับ Power, Frenzy, Endurance Charge เมื่อ​ปะทะ",
+     "frag": "กกล"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "ด้อยระยะ",
+   "frag": "ด้อ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "ด้อยระยะ",
+     "text": "ผู้เล่น มี​พื้นที่​ส่ง​ผล​และ​ความเร็ว​โพรเจกไทล์ ลดลง 60%",
+     "frag": "ด้อ"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "เต็มกระเป๋า ระดับ 1",
+   "frag": "๋า ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "เต็มกระเป๋า ระดับ 1",
+     "text": "มอนสเตอร์ มีจำนวนของไอเทมที่ดรอป เพิ่มขึ้น 5%",
+     "frag": "๋า ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease2",
+   "name": "เต็มกระเป๋า ระดับ 2",
+   "frag": "๋า ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "เต็มกระเป๋า ระดับ 2",
+     "text": "มอนสเตอร์ มีจำนวนของไอเทมที่ดรอป เพิ่มขึ้น 8%",
+     "frag": "๋า ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease3",
+   "name": "เต็มกระเป๋า ระดับ 3",
+   "frag": "๋า ระดับ 3",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "เต็มกระเป๋า ระดับ 3",
+     "text": "มอนสเตอร์ มีจำนวนของไอเทมที่ดรอป เพิ่มขึ้น 11%",
+     "frag": "๋า ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease4",
+   "name": "เต็มกระเป๋า ระดับ 4",
+   "frag": "๋า ระดับ 4",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "เต็มกระเป๋า ระดับ 4",
+     "text": "มอนสเตอร์ มีจำนวนของไอเทมที่ดรอป เพิ่มขึ้น 14%",
+     "frag": "๋า ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "โต้ตอบทันควัน",
+   "frag": "ควั",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "โต้ตอบทันควัน",
+     "text": "คุณมีสถานะ เร่งราวี",
+     "frag": "ควั"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "ทรัพย์พวยพุ่ง ระดับ 1",
+   "frag": "่ง ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "ทรัพย์พวยพุ่ง ระดับ 1",
+     "text": "มอนสเตอร์ แปลง ไอเทมสวมใส่ที่ดรอป 50% เป็น ทอง",
+     "frag": "่ง ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold2",
+   "name": "ทรัพย์พวยพุ่ง ระดับ 2",
+   "frag": "่ง ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "ทรัพย์พวยพุ่ง ระดับ 2",
+     "text": "มอนสเตอร์ แปลง ไอเทมสวมใส่ที่ดรอป เป็น ทอง",
+     "frag": "่ง ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "ทรายดูด ระดับ 1",
+   "frag": "ูด ระดับ 1",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "ทรายดูด ระดับ 1",
+     "text": "หลุมทรายดูดที่ทำให้เชื่องช้าแห่งหนึ่ง จะปรากฏเป็นระยะ",
+     "frag": "ูด ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon2",
+   "name": "ทรายดูด ระดับ 2",
+   "frag": "ูด ระดับ 2",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "ทรายดูด ระดับ 2",
+     "text": "หลุมทรายดูดขนาดใหญ่ที่ทำให้เชื่องช้าแห่งหนึ่ง จะปรากฏเป็นระยะ",
+     "frag": "ูด ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon3",
+   "name": "ทรายดูด ระดับ 3",
+   "frag": "ูด ระดับ 3",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "ทรายดูด ระดับ 3",
+     "text": "หลุมทรายดูดขนาดใหญ่ที่ทำให้เชื่องช้าจำนวนมาก จะปรากฏเป็นระยะ",
+     "frag": "ูด ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon4",
+   "name": "ทรายดูด ระดับ 4",
+   "frag": "ูด ระดับ 4",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "ทรายดูด ระดับ 4",
+     "text": "หลุมทรายดูดขนาดใหญ่ที่ทำให้เชื่องช้าและลดความเร็วในการ เติมพลังชีวิต จำนวนมาก จะปรากฏเป็นระยะ",
+     "frag": "ูด ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "แท่นโลหิต ระดับ 1",
+   "frag": "หิต ระดับ 1",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "แท่นโลหิต ระดับ 1",
+     "text": "วงแหวน​โลหิต ล้อม​รอบ​แท่น สร้าง​ความ​เสียหาย กายภาพ ต่อเนื่อง​อย่าง​หนัก",
+     "frag": "หิต ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon2",
+   "name": "แท่นโลหิต ระดับ 2",
+   "frag": "หิต ระดับ 2",
+   "tiers": [
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "แท่นโลหิต ระดับ 2",
+     "text": "วงแหวน​โลหิต​ขนาด​ใหญ่ ล้อม​รอบ​แท่น สร้าง​ความ​เสียหาย กายภาพ ต่อเนื่อง​อย่าง​หนัก",
+     "frag": "หิต ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "โทเทมแห่งความเกรียงไกรอันแสนแพง",
+   "frag": "กรอ",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "โทเทมแห่งความเกรียงไกรอันแสนแพง",
+     "text": "โทเทม​อมตะ จะ​ปรากฏ ซึ่ง​จะ​เพิ่ม ความเร็ว และ​ความ​เสียหาย กายภาพ อัน​ทรงพลัง​ให้​กับ​เพื่อน​และ​ศัตรู​ของ​มัน แต่​ทำให้​ศัตรู​ได้​รับ​ความ​เสียหาย กายภาพ ต่อ​วินาที เท่ากับ 10% ของ พลังชีวิต​และ​โล่พลังงาน​สูงสุด​ของ​มัน",
+     "frag": "กรอ"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "โทเทมแห่งศักยภาพอันแสนแพง",
+   "frag": "กยภ",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "โทเทมแห่งศักยภาพอันแสนแพง",
+     "text": "โทเทม​อมตะ จะ​ปรากฏ ซึ่ง​จะ​เพิ่ม ความเร็ว และ​ความ​เสียหาย ธาตุ อัน​ทรงพลัง​ให้​กับ​เพื่อน​และ​ศัตรู​ของ​มัน แต่​ทำให้​ศัตรู​ได้รับ​ความ​เสียหาย ไฟ ต่อ​วินาที เท่ากับ 15% ของ พลังชีวิต​และ​โล่พลังงาน​สูงสุด​ของ​มัน",
+     "frag": "กยภ"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "บทเรียนเข้มงวด ระดับ 1",
+   "frag": "วด ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "บทเรียนเข้มงวด ระดับ 1",
+     "text": "มอนสเตอร์ ให้ค่าประสบการณ์ เพิ่มขึ้น 10% เมื่อถูกสังหาร",
+     "frag": "วด ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted2",
+   "name": "บทเรียนเข้มงวด ระดับ 2",
+   "frag": "วด ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "บทเรียนเข้มงวด ระดับ 2",
+     "text": "มอนสเตอร์ ให้ค่าประสบการณ์ เพิ่มขึ้น 15% เมื่อถูกสังหาร",
+     "frag": "วด ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted3",
+   "name": "บทเรียนเข้มงวด ระดับ 3",
+   "frag": "วด ระดับ 3",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "บทเรียนเข้มงวด ระดับ 3",
+     "text": "มอนสเตอร์ ให้ค่าประสบการณ์ เพิ่มขึ้น 20% เมื่อถูกสังหาร",
+     "frag": "วด ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted4",
+   "name": "บทเรียนเข้มงวด ระดับ 4",
+   "frag": "วด ระดับ 4",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "บทเรียนเข้มงวด ระดับ 4",
+     "text": "มอนสเตอร์ ให้ค่าประสบการณ์ เพิ่มขึ้น 25% เมื่อถูกสังหาร",
+     "frag": "วด ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "บัฟหมดเวลาเร็วขึ้น",
+   "frag": "ดเว",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "บัฟหมดเวลาเร็วขึ้น",
+     "text": "บัฟ ต่อ​ตัวผู้​เล่น​หมด​เวลา เร็ว​ขึ้น 5 เท่า",
+     "frag": "ดเว"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "ปฏิกิริยาเร่งศึก ระดับ 1",
+   "frag": "ก ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "ปฏิกิริยาเร่งศึก ระดับ 1",
+     "text": "มอนสเตอร์แรร์ มีโอกาสดรอป ตัวเร่งปฏิกิริยา 1 ชิ้น 3% เมื่อถูกสังหาร",
+     "frag": "ก ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance2",
+   "name": "ปฏิกิริยาเร่งศึก ระดับ 2",
+   "frag": "ก ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "ปฏิกิริยาเร่งศึก ระดับ 2",
+     "text": "มอนสเตอร์แรร์ มีโอกาสดรอป ตัวเร่งปฏิกิริยา 1 ชิ้น 6% เมื่อถูกสังหาร",
+     "frag": "ก ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "ผู้คุมบททดสอบ",
+   "frag": "^ผู้",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "ผู้คุมบททดสอบ",
+     "text": "",
+     "frag": "^ผู้"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "พานพบพรหมลิขิต ระดับ 1",
+   "frag": "ขิต ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "พานพบพรหมลิขิต ระดับ 1",
+     "text": "มอนสเตอร์ มีโอกาสดรอป ไพ่พยากรณ์ เพิ่มขึ้น 80%",
+     "frag": "ขิต ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease2",
+   "name": "พานพบพรหมลิขิต ระดับ 2",
+   "frag": "ขิต ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "พานพบพรหมลิขิต ระดับ 2",
+     "text": "มอนสเตอร์ มีโอกาสดรอป ไพ่พยากรณ์ เพิ่มขึ้น 120%",
+     "frag": "ขิต ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "พื้นเฮี้ยน ระดับ 1",
+   "frag": "ยน ระดับ 1",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "พื้นเฮี้ยน ระดับ 1",
+     "text": "พื้น​เสื่อม​สักการะ​แห่ง​หนึ่ง จะ​ปรากฏ ซึ่ง​จะ​สร้าง​สถานะ ขัดขวาง ต่อ​ผู้เล่น และ​คืน​ชีพ​มอนสเตอร์​ที่​ถูก​สังหาร​ขึ้น​มา​เป็น ซอมบี้",
+     "frag": "ยน ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon2",
+   "name": "พื้นเฮี้ยน ระดับ 2",
+   "frag": "ยน ระดับ 2",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "พื้นเฮี้ยน ระดับ 2",
+     "text": "พื้น​เสื่อม​สักการะ​จำนวน​มาก จะ​ปรากฏ ซึ่ง​จะ​สร้าง​สถานะ ขัดขวาง ต่อ​ผู้​เล่น และ​คืน​ชีพ​มอนสเตอร์​ที่​ถูก​สังหาร​ขึ้น​มา​เป็น ซอมบี้",
+     "frag": "ยน ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon3",
+   "name": "พื้นเฮี้ยน ระดับ 3",
+   "frag": "ยน ระดับ 3",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "พื้นเฮี้ยน ระดับ 3",
+     "text": "พื้น​เสื่อม​สักการะ​จำนวน​มาก จะ​ปรากฏ ซึ่ง​จะ​สร้าง​สถานะ ขัดขวาง ต่อ​ผู้​เล่น และ​คืน​ชีพ​มอนสเตอร์​ที่​ถูก​สังหาร​ขึ้น​มา​เป็น ซอมบี้​ที่​สร้าง​สถานะ ย่อยยับ\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "ยน ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon4",
+   "name": "พื้นเฮี้ยน ระดับ 4",
+   "frag": "ยน ระดับ 4",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "พื้นเฮี้ยน ระดับ 4",
+     "text": "พื้น​เสื่อม​สักการะ​จำนวน​มาก จะ​ปรากฏ ซึ่ง​จะ​สร้าง​สถานะ ขัดขวาง ต่อ​ผู้เล่น, ทำให้​ผู้เล่น​ไม่​สามารถ เติม พลังชีวิต​และ​โล่​พลังงาน ได้ และ​คืน​ชีพ​มอนสเตอร์​ที่​ถูก​สังหาร​ขึ้น​มา​เป็น ซอมบี้ที่​สร้าง​สถานะ ย่อยยับ\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "ยน ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "มอนสเตอร์คล่องแคล่ว",
+   "frag": "คล่",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "มอนสเตอร์คล่องแคล่ว",
+     "text": "มอนสเตอร์ ยับยั้ง ความ​เสียหาย​เวท และ​ได้รับ อัตรา​การ​หลบหลีก เพิ่มขึ้น 500%",
+     "frag": "คล่"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "มอนสเตอร์ดูดกลืน",
+   "frag": "ดกล",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "มอนสเตอร์ดูดกลืน",
+     "text": "การ​ปะทะ​ของ​มอนสเตอร์ กำจัด โล่พลังงาน​และ​มานา​ที่​มี 10%",
+     "frag": "ดกล"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "มอนสเตอร์ต้านทาน",
+   "frag": "ต้า",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "มอนสเตอร์ต้านทาน",
+     "text": "มอนสเตอร์ มี​ค่า​ต้านทาน ทุกชนิด +50%",
+     "frag": "ต้า"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "มอนสเตอร์ติดโล่",
+   "frag": "ดโล",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "มอนสเตอร์ติดโล่",
+     "text": "มอนสเตอร์ มี​โอกาส​บล็อค ความ​เสียหาย โจมตี​และ​เวท 50%",
+     "frag": "ดโล"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "มอนสเตอร์ท่วมท้น",
+   "frag": "ท่ว",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "มอนสเตอร์ท่วมท้น",
+     "text": "การ​ปะทะ​ของ​มอนสเตอร์ ท่วมท้น ค่า​ป้องกัน​กายภาพ ทั้งหมด",
+     "frag": "ท่ว"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "มอนสเตอร์นอกรีต",
+   "frag": "นอก",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "มอนสเตอร์นอกรีต",
+     "text": "มอนสเตอร์ นำ​ความ​เสียหาย กายภาพ 80% ไป​เสริม​เป็น เคออส",
+     "frag": "นอก"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "มอนสเตอร์เน่าเหม็น",
+   "frag": "น่า",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "มอนสเตอร์เน่าเหม็น",
+     "text": "มอนสเตอร์ สร้างสถานะ พิษและเลือดไหล เมื่อปะทะ",
+     "frag": "น่า"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "มอนสเตอร์แน่นหนา",
+   "frag": "นหน",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "มอนสเตอร์แน่นหนา",
+     "text": "ไม่สามารถ เจาะต้านทาน ของมอนสเตอร์ได้",
+     "frag": "นหน"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "มอนสเตอร์แม่นยำ",
+   "frag": "นยำ",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "มอนสเตอร์แม่นยำ",
+     "text": "การ​ปะทะ​ขอ​งมอนสเตอร์ ไม่​สามารถ​หลบหลีก​ได้",
+     "frag": "นยำ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "มอนสเตอร์ไม่อาจหยุดยั้ง",
+   "frag": "จหย",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "มอนสเตอร์ไม่อาจหยุดยั้ง",
+     "text": "มอนสเตอร์ ไม่​ถูก​ทำให้ เชื่องช้า และ​ไม่​ติด​สถานะ สตัน",
+     "frag": "จหย"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "มอนสเตอร์ร้ายกาจ",
+   "frag": "กาจ",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "มอนสเตอร์ร้ายกาจ",
+     "text": "การ​ปะทะ​ของ​มอนสเตอร์ คริติคอล เสมอ",
+     "frag": "กาจ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "มอนสเตอร์แรร์ร้ายแรง",
+   "frag": "ยแร",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "มอนสเตอร์แรร์ร้ายแรง",
+     "text": "มอนสเตอร์​แรร์ มีม็อด เพิ่มเติม 2 อย่าง",
+     "frag": "ยแร"
+    }
+   ]
+  },
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "มอนสเตอร์หลากธาตุ",
+   "frag": "กธา",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "มอนสเตอร์หลากธาตุ",
+     "text": "มอนสเตอร์ นำ​ความ​เสียหาย กายภาพ 50% ไป​เสริม​เป็น ทุกธาตุ",
+     "frag": "กธา"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "ม่านพลังคุ้มครอง",
+   "frag": "ครอ",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "ม่านพลังคุ้มครอง",
+     "text": "คุณได้รับ โล่พิทักษ์ผู้ใกล้ชิด เป็นระยะ",
+     "frag": "ครอ"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "ยกระดับความเร็วมอนสเตอร์",
+   "frag": "มเร",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "ยกระดับความเร็วมอนสเตอร์",
+     "text": "มอนสเตอร์ มี​ความเร็ว​ใน​การ​โจมตี, ร่าย, เคลื่อนที่ เพิ่มขึ้น 5% ต่อ​จำนวน​วินาที​ที่​มัน​มี​ชีวิต สูงสุด 50%",
+     "frag": "มเร"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "ยกระดับความเสียหายที่ได้รับ",
+   "frag": "ด้ร",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "ยกระดับความเสียหายที่ได้รับ",
+     "text": "ค่อยๆ เพิ่ม​ความ​เสียหาย​ที่​ได้​รับ​วินาที​ละ 2% ตลอด​การ​เผชิญหน้า สูงสุด​ไม่​เกิน 50%",
+     "frag": "ด้ร"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "ย่อยยับ ระดับ 1",
+   "frag": "บ ระดับ 1",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "ย่อยยับ ระดับ 1",
+     "text": "มอนสเตอร์ 1 ชนิด​จะ​สร้าง​สถานะ ย่อยยับ ด้วย ความ​สามารถ​พิเศษ ของ​มัน\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "บ ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin2",
+   "name": "ย่อยยับ ระดับ 2",
+   "frag": "บ ระดับ 2",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "ย่อยยับ ระดับ 2",
+     "text": "มอนสเตอร์ 1 ชนิด​จะ​สร้าง​สถานะ ย่อยยับ 2 ระดับ ด้วย ความ​สามารถ​พิเศษ ของ​มัน\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "บ ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin3",
+   "name": "ย่อยยับ ระดับ 3",
+   "frag": "บ ระดับ 3",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "ย่อยยับ ระดับ 3",
+     "text": "มอนสเตอร์ 2 ชนิด​จะ​สร้าง​สถานะ ย่อยยับ 2 ระดับ ด้วย ความ​สามารถ​พิเศษ ของ​พวก​มัน\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "บ ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin4",
+   "name": "ย่อยยับ ระดับ 4",
+   "frag": "บ ระดับ 4",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "ย่อยยับ ระดับ 4",
+     "text": "มอนสเตอร์ 2 ชนิด​จะ​สร้าง​สถานะ ย่อยยับ 4 ระดับ ด้วย ความ​สามารถ​พิเศษ ของ​พวก​มัน\r\nการ​เผชิญหน้า​ล้มเหลว เมื่อ​ติด​สถานะ ย่อยยับ 7 ระดับ",
+     "frag": "บ ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "ยิงลูกแตก",
+   "frag": "งลู",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "ยิงลูกแตก",
+     "text": "คุณยิง โพรเจกไทล์ เพิ่มเติม 2 ลูก",
+     "frag": "งลู"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "ลดการเติม ระดับ 1",
+   "frag": "ิม ระดับ 1",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "ลดการเติม ระดับ 1",
+     "text": "ลด​ความเร็วในการ เติม พลังชีวิต, มานา, โล่พลังงาน 60%",
+     "frag": "ิม ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction2",
+   "name": "ลดการเติม ระดับ 2",
+   "frag": "ิม ระดับ 2",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "ลดการเติม ระดับ 2",
+     "text": "ลด​ความเร็วในการ เติม พลังชีวิต, มานา, โล่พลังงาน 90%",
+     "frag": "ิม ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "ลดการฟื้นฟูคูลดาวน์",
+   "frag": "คูล",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "ลดการฟื้นฟูคูลดาวน์",
+     "text": "คูลดาวน์​ของ​ผู้เล่น ใช้​เวลา​นาน​ขึ้น 5 เท่า",
+     "frag": "คูล"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "ลักกะโหลก",
+   "frag": "กกะ",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "ลักกะโหลก",
+     "text": "คุณได้รับ ม็อดแบบสุ่ม 1 อย่าง 20 วินาที จากมอนสเตอร์แรร์ที่ถูกสังหาร",
+     "frag": "กกะ"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "เลือดแวววาว ระดับ 1",
+   "frag": "ว ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "เลือดแวววาว ระดับ 1",
+     "text": "มอนสเตอร์ มีระดับความหายากของไอเทมที่ดรอป เพิ่มขึ้น 10%",
+     "frag": "ว ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease2",
+   "name": "เลือดแวววาว ระดับ 2",
+   "frag": "ว ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "เลือดแวววาว ระดับ 2",
+     "text": "มอนสเตอร์ มีระดับความหายากของไอเทมที่ดรอป เพิ่มขึ้น 14%",
+     "frag": "ว ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease3",
+   "name": "เลือดแวววาว ระดับ 3",
+   "frag": "ว ระดับ 3",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "เลือดแวววาว ระดับ 3",
+     "text": "มอนสเตอร์ มีระดับความหายากของไอเทมที่ดรอป เพิ่มขึ้น 18%",
+     "frag": "ว ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease4",
+   "name": "เลือดแวววาว ระดับ 4",
+   "frag": "ว ระดับ 4",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "เลือดแวววาว ระดับ 4",
+     "text": "มอนสเตอร์ มีระดับความหายากของไอเทมที่ดรอป เพิ่มขึ้น 22%",
+     "frag": "ว ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "เลื่อยโลดแล่น ระดับ 1",
+   "frag": "่น ระดับ 1",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "เลื่อยโลดแล่น ระดับ 1",
+     "text": "เลื่อย จะ​ปรากฏ​เป็น​ระยะ​และ​พุ่ง​เข้าหา​คุณ สร้าง​สถานะ โลหิต​มลทิน เมื่อ​ปะทะ",
+     "frag": "่น ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon2",
+   "name": "เลื่อยโลดแล่น ระดับ 2",
+   "frag": "่น ระดับ 2",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "เลื่อยโลดแล่น ระดับ 2",
+     "text": "เลื่อย​จำนวน​มาก จะ​ปรากฏ​เป็น​ระยะ​และ​พุ่ง​เข้าหา​คุณ สร้าง​สถานะ โลหิต​มลทิน เมื่อ​ปะทะ",
+     "frag": "่น ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon3",
+   "name": "เลื่อยโลดแล่น ระดับ 3",
+   "frag": "่น ระดับ 3",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "เลื่อยโลดแล่น ระดับ 3",
+     "text": "เลื่อย​จำนวน​มหาศาล จะ​ปรากฏ​เป็น​ระยะ และ​พุ่ง​เข้าหา​คุณ สร้าง​สถานะ โลหิต​มลทิน เมื่อ​ปะทะ",
+     "frag": "่น ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon4",
+   "name": "เลื่อยโลดแล่น ระดับ 4",
+   "frag": "่น ระดับ 4",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "เลื่อยโลดแล่น ระดับ 4",
+     "text": "เลื่อย​จำนวน​มหาศาล จะ​ปรากฏ​เป็น​ระยะ และ​พุ่ง​เข้าหา​คุณ สร้าง​สถานะ โลหิต​มลทิน เมื่อ​ปะทะ​และ​ทิ้ง พื้นเลือด ไว้​เป็น​ทาง",
+     "frag": "่น ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "โล่แตกสลาย",
+   "frag": "กสล",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "โล่แตกสลาย",
+     "text": "คุณไม่สามารถบล็อคได้",
+     "frag": "กสล"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "ศพเดือดดาล ระดับ 1",
+   "frag": "ล ระดับ 1",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "ศพเดือดดาล ระดับ 1",
+     "text": "กะโหลก จะ​ปรากฏ​และ พ่น​ไฟ หาก​คุณ​ยืน​อยู่​ใกล้​มัน",
+     "frag": "ล ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon2",
+   "name": "ศพเดือดดาล ระดับ 2",
+   "frag": "ล ระดับ 2",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "ศพเดือดดาล ระดับ 2",
+     "text": "กะโหลก​จำนวน​มาก จะ​ปรากฏ​และ พ่น​ไฟ หาก​คุณ​ยืน​อยู่​ใกล้​มัน",
+     "frag": "ล ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon3",
+   "name": "ศพเดือดดาล ระดับ 3",
+   "frag": "ล ระดับ 3",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "ศพเดือดดาล ระดับ 3",
+     "text": "กะโหลก​จำนวน​มาก จะ​ปรากฏ​และ​ตาม​ติด​คุณ และ พ่นไฟ เมื่อ​อยู่​ใกล้​คุณ",
+     "frag": "ล ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon4",
+   "name": "ศพเดือดดาล ระดับ 4",
+   "frag": "ล ระดับ 4",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "ศพเดือดดาล ระดับ 4",
+     "text": "กะโหลก​จำนวน​มาก จะ​ปรากฏ​และ​ตาม​ติด​คุณ และ พ่น​ไฟ​ขนาด​ใหญ่​อย่าง​รวดเร็ว เมื่อ​อยู่​ใกล้​คุณ",
+     "frag": "ล ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "ศัตรูอ่อนแรง ระดับ 1",
+   "frag": "รง ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "ศัตรูอ่อนแรง ระดับ 1",
+     "text": "มอนสเตอร์ สร้างความเสียหาย ลดลง 8%",
+     "frag": "รง ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened2",
+   "name": "ศัตรูอ่อนแรง ระดับ 2",
+   "frag": "รง ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "ศัตรูอ่อนแรง ระดับ 2",
+     "text": "มอนสเตอร์ สร้างความเสียหาย ลดลง 12%",
+     "frag": "รง ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened3",
+   "name": "ศัตรูอ่อนแรง ระดับ 3",
+   "frag": "รง ระดับ 3",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "ศัตรูอ่อนแรง ระดับ 3",
+     "text": "มอนสเตอร์ สร้างความเสียหาย ลดลง 16%",
+     "frag": "รง ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened4",
+   "name": "ศัตรูอ่อนแรง ระดับ 4",
+   "frag": "รง ระดับ 4",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "ศัตรูอ่อนแรง ระดับ 4",
+     "text": "มอนสเตอร์ สร้างความเสียหาย ลดลง 16% และไม่สามารถคริติคอลได้",
+     "frag": "รง ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "ศัตรูอุ้ยอ้าย ระดับ 1",
+   "frag": "ย ระดับ 1",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "ศัตรูอุ้ยอ้าย ระดับ 1",
+     "text": "มอนสเตอร์ มีความเร็วในการโจมตี, ร่าย, เคลื่อนที่ ลดลง 10%",
+     "frag": "ย ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower2",
+   "name": "ศัตรูอุ้ยอ้าย ระดับ 2",
+   "frag": "ย ระดับ 2",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "ศัตรูอุ้ยอ้าย ระดับ 2",
+     "text": "มอนสเตอร์ มีความเร็วในการโจมตี, ร่าย, เคลื่อนที่ ลดลง 20%",
+     "frag": "ย ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "สะท้อนสถานะเจ็บป่วยและคำสาป",
+   "frag": "คำส",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "สะท้อนสถานะเจ็บป่วยและคำสาป",
+     "text": "คำสาป​และ​ สถานะเจ็บป่วย​ไร้​ความเสียหาย ที่​คุณ​สร้าง​จะ​ถูก​สะท้อน\r\nมอนสเตอร์ ไม่ได้​รับ​ผล​จาก​คำสาป",
+     "frag": "คำส"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "สังเวียนที่ถูกจำกัด",
+   "frag": "กจำ",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "สังเวียนที่ถูกจำกัด",
+     "text": "พื้นที่​การ​เผชิญหน้า จะ​มี​ขนาด​เล็ก​ลง​มาก",
+     "frag": "กจำ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "สิ้นพิสุทธิ์",
+   "frag": "ทธิ",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "สิ้นพิสุทธิ์",
+     "text": "ผู้เล่น มีค่าต้านทาน ทุกชนิด สูงสุด -9%",
+     "frag": "ทธิ"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "สุ่มโพรเจกไทล์",
+   "frag": "กไท",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "สุ่มโพรเจกไทล์",
+     "text": "​โพรเจกไทล์ของ​คุณ สุ่มทิศทาง\r\nมอนสเตอร์ ยิง​​โพรเจกไทล์ เพิ่มเติม",
+     "frag": "กไท"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "หมดกำลังชั่วครู่",
+   "frag": "กำล",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "หมดกำลังชั่วครู่",
+     "text": "คุณ​และ​มิเนียน​ของ​คุณ ไม่​สร้าง​ความเสียหาย​ใดๆ 2 วินาที ทุก 8 วินาที",
+     "frag": "กำล"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "แห้งแล้ง",
+   "frag": "งแล",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "แห้งแล้ง",
+     "text": "ไม่​สามารถ​รับ ชาร์จขวดยา ได้",
+     "frag": "งแล"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "ออร่าทรยศ",
+   "frag": "ทรย",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "ออร่าทรยศ",
+     "text": "ออร่า​ของ​คุณ ที่​ส่ง​ผล​กับ เพื่อน จะ​ส่ง​ผล​กับ ศัตรู เช่นกัน",
+     "frag": "ทรย"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "อักขระเรียกสายฟ้า ระดับ 1",
+   "frag": "้า ระดับ 1",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "อักขระเรียกสายฟ้า ระดับ 1",
+     "text": "อักขระ​ จะ​ปรากฏ​และ​จะ​เรียก พายุ​สายฟ้า​อันตราย หาก​คุณ​ยืน​อยู่​ใน​นั้น",
+     "frag": "้า ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon2",
+   "name": "อักขระเรียกสายฟ้า ระดับ 2",
+   "frag": "้า ระดับ 2",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "อักขระเรียกสายฟ้า ระดับ 2",
+     "text": "อักขระ​ขนาด​ใหญ่ จะ​ปรากฏ​และ​จะ​เรียก พายุ​สายฟ้า​อันตราย หาก​คุณ​ยืน​อยู่​ใน​นั้น",
+     "frag": "้า ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon3",
+   "name": "อักขระเรียกสายฟ้า ระดับ 3",
+   "frag": "้า ระดับ 3",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "อักขระเรียกสายฟ้า ระดับ 3",
+     "text": "อักขระ​ขนาด​ใหญ่​จำนวน​มาก จะ​ปรากฏ​และ​จะ​เรียก​พายุ สายฟ้า​อันตราย หาก​คุณ​ยืน​อยู่​ใน​นั้น",
+     "frag": "้า ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon4",
+   "name": "อักขระเรียกสายฟ้า ระดับ 4",
+   "frag": "้า ระดับ 4",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "อักขระเรียกสายฟ้า ระดับ 4",
+     "text": "อักขระ​ขนาด​ใหญ่​จำนวน​มาก จะ​ปรากฏ​และ​จะ​เรียก​พายุ สายฟ้า​อันตราย หาก​คุณ​ยืน​อยู่​ใน​นั้น​เป็น​ระยะ​เวลา​สั้นๆ",
+     "frag": "้า ระดับ 4"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "ไอพิษอุดตัน ระดับ 1",
+   "frag": "ัน ระดับ 1",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "ไอพิษอุดตัน ระดับ 1",
+     "text": "กลุ่ม​ควัน ที่​สร้าง​ความ​เสียหาย เคออส ต่อเนื่อง จะ​ติดตาม​คุณ",
+     "frag": "ัน ระดับ 1"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon2",
+   "name": "ไอพิษอุดตัน ระดับ 2",
+   "frag": "ัน ระดับ 2",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "ไอพิษอุดตัน ระดับ 2",
+     "text": "กลุ่ม​ควัน​ขนาด​ใหญ่ ที่​สร้าง​ความ​เสียหาย เคออส ต่อเนื่อง​จะ​ติดตาม​คุณ",
+     "frag": "ัน ระดับ 2"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon3",
+   "name": "ไอพิษอุดตัน ระดับ 3",
+   "frag": "ัน ระดับ 3",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "ไอพิษอุดตัน ระดับ 3",
+     "text": "กลุ่ม​ควัน​ขนาด​ใหญ่​และ​ว่องไว ที่​สร้าง​ความ​เสียหาย เคออส ต่อเนื่อง​จะ​ติดตาม​คุณ",
+     "frag": "ัน ระดับ 3"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon4",
+   "name": "ไอพิษอุดตัน ระดับ 4",
+   "frag": "ัน ระดับ 4",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "ไอพิษอุดตัน ระดับ 4",
+     "text": "กลุ่ม​ควัน​ขนาด​ใหญ่​และ​ว่องไว​ยิ่ง ที่​สร้าง​ความ​เสียหาย เคออส ต่อเนื่อง​และ​ทำให้​คุณ​เชื่อง​ช้า​จะ​ติดตาม​คุณ",
+     "frag": "ัน ระดับ 4"
+    }
+   ]
+  }
+ ]
+}

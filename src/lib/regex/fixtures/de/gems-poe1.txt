@@ -1,0 +1,312 @@
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Spektralwurf
+--------
+Angriff, Projektil, Vaal
+Stufe: 1
+Kosten: 5 Mana
+Angriffsgeschwindigkeit: 120% des Basiswerts
+Angriffsschaden: 100% des Basiswerts
+--------
+Anforderungen:
+Stufe: 1
+--------
+Wirft eine spektrale Kopie Eurer Nahkampfwaffe. Diese fliegt von Euch weg und wieder auf Euch zu und verursacht bei Gegnern in seiner Flugbahn mit einem wirbelnden Angriff Schaden.
+--------
+Vaal-Spektralwurf
+--------
+Seelen pro Nutzung: 15
+Kann 1 Nutzung speichern
+Kein Seelenerhalt für: 4 Sek.
+Angriffsgeschwindigkeit: 120% des Basiswerts
+Angriffsschaden: 100% des Basiswerts
+--------
+Wirft mehrere spektrale Kopien Eurer Nahkampfwaffe. Diese fliegen von Euch weg und wieder auf Euch zu und verursachen bei Gegnern in ihrer Flugbahn mit einem wirbelnden Angriff Schaden.
+--------
+Feuert 8 Projektile in jeweils zwei gespiegelten Spiralen
+Kann nicht ausgewichen werden
+--------
+Erfahrung: 1/70
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+--------
+Verderbt
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Manaverstärkter Stab
+--------
+Arkan, Zauber, Wirkungsbereich, Dauer, Blitz
+Stufe: 1
+Reservierung: 30% Mana
+Abklingzeit: 1.00 Sek
+Zauberzeit: Sofort
+Kritische Trefferchance: 6.00%
+Effektivität zusätzlichen Schadens: 450%
+--------
+Anforderungen:
+Stufe: 16
+Str: 18
+Int: 26
+--------
+Verstärkt Euren Stab mit arkaner Energie, was Eure Manakosten verringert und Eure Chance auf Blocken erhöht. Wenn Ihr blockt, entfesselt Ihr eine arkane Welle, die Gegnern in einem ringförmigen Bereich über eine Dauer Schaden zufügt.
+--------
+Basisdauer beträgt 0.35 Sekunden
+Manareservierung dieser Fertigkeit beträgt immer 30%
+Verursacht Basis-Blitzschaden in Höhe von 35% des maximalen Manas
+Entfesselt beim Blocken eine Arkane Welle, nicht mehr als einmal jede Sekunde
+Stärkung gewährt 30% weniger Manakosten von Fertigkeiten
+Stärkung gewährt 20% mehr Chance, Angriffs- und Zauberschaden zu blocken
+--------
+Erfahrung: 1/49725
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Spurt
+--------
+Zauber, Bewegung, Fortbewegung, Spurt
+Stufe: 1
+Kosten: 4 Mana
+Abklingzeit: 2.50 Sek
+Zauberzeit: 0.15 Sek
+--------
+Anforderungen:
+Stufe: 4
+Ges: 16
+--------
+Führt eine Reihe von kurzen Teleportationen an einen Zielort durch. Bei Verwendung der Option "Angriff auf der Stelle" wird die Richtung umgekehrt. Teilt sich eine Abklingzeit mit anderen Spurt-Fertigkeiten.
+--------
+Die Zaubergeschwindigkeit dieser Fertigkeit kann nicht modifiziert werden
+--------
+Erfahrung: 1/841
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Spurt
+--------
+Zauber, Bewegung, Fortbewegung, Spurt
+Stufe: 4
+Kosten: 6 Mana
+Abklingzeit: 2.50 Sek
+Zauberzeit: 0.15 Sek
+--------
+Anforderungen:
+Stufe: 12
+Ges: 33
+--------
+Führt eine Reihe von kurzen Teleportationen an einen Zielort durch. Bei Verwendung der Option "Angriff auf der Stelle" wird die Richtung umgekehrt. Teilt sich eine Abklingzeit mit anderen Spurt-Fertigkeiten.
+--------
+3% beschleunigte Abklingzeit-Rate
+9% erhöhte Fortbewegungsdistanz
+Die Zaubergeschwindigkeit dieser Fertigkeit kann nicht modifiziert werden
+--------
+Erfahrung: 21983/22895
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+=====
+Gegenstandsklasse: Unterstützungsgemmen
+Seltenheit: Gemme
+Unterstützung: Aus nächster Nähe
+--------
+Projektil, Angriff, Unterstützung
+Stufe: 1
+Kosten- & Reservierungsmultiplikator: 110%
+--------
+Anforderungen:
+Stufe: 18
+Ges: 33
+--------
+Unterstützt Projektilfertigkeiten.
+--------
+Treffer mit Projektilangriffen von unterstützten Fertigkeiten verursachen bis zu 30% mehr Schaden am Anfang ihrer Bewegung; der Schaden wird geringer, je weiter sich das Projektil entfernt
+--------
+Erfahrung: 1/69833
+--------
+Dies ist eine Unterstützungsgemme. Sie gewährt deinem Charakter keinen Bonus, sondern den Fertigkeiten in Fassungen, mit denen sie verbunden ist. Setze sie in eine Gegenstandsfassung ein, die mit einer Fassung verbunden ist, die die aktive Fertigkeitengemme enthält, die du verstärken möchtest. Entferne sie mit Rechtsklick aus ihrer Fassung.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Eisgeschoss
+--------
+Angriff, Projektil, Wirkungsbereich, Kälte, Vaal, Dauer, Bogen
+Stufe: 1
+Kosten: 6 Mana
+Angriffsschaden: 149.5% des Basiswerts
+Effektivität zusätzlichen Schadens: 149%
+--------
+Anforderungen:
+Stufe: 1
+--------
+Schießt einen Pfeil ab, dessen physischer Schaden gegen sein Ziel teilweise in Kälteschaden umgewandelt wird. Auf einer kegelförmigen Fläche hinter dem Ziel wird der physische Schaden komplett in Kälteschaden umgewandelt.
+--------
+60% des physischen Schadens werden in Kälteschaden umgewandelt
+Basisradius beträgt 2.4 Meter
+Unterkühlt Gegner, was 100% mehr verursachtem Schaden entspricht
+--------
+Vaal-Eisgeschoss
+--------
+Seelen pro Nutzung: 40
+Kann 1 Nutzung speichern
+Kein Seelenerhalt für: 8 Sek.
+Angriffsschaden: 74.7% des Basiswerts
+Effektivität zusätzlichen Schadens: 75%
+--------
+Schießt einen Pfeil ab, dessen physischer Schaden gegen sein Ziel teilweise in Kälteschaden umgewandelt wird. Auf einer kegelförmigen Fläche hinter dem Ziel wird der physische Schaden komplett in Kälteschaden umgewandelt. Wenn Ihr diese Fertigkeit benutzt, beschwört diese für eine Dauer eine Gruppe aus Phantomscharfschützen. Kann nicht von Totems, Fallen oder Minen benutzt werden.
+--------
+Basisdauer beträgt 6.00 Sekunden
+60% des physischen Schadens werden in Kälteschaden umgewandelt
+Modifikatoren für Fertigkeitseffektdauer beeinflussen auch die 'Kein Seelenerhalt'-Dauer dieser Fertigkeit
+Maximal 6 beschworener Phantomscharfschützen
+Beschwört 6 Phantomscharfschützen, der diese Fertigkeit benutzt
+Phantomscharfschützen feuern auf Euer Ziel, wenn Ihr 'Eisgeschoss' benutzt
+Modifikatoren für die Projektilanzahl gelten nicht für
+diese Fertigkeit, wenn sie von Phantomscharfschützen benutzt wird
+--------
+Erfahrung: 1/70
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+--------
+Verderbt
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Vulkanische Spalte
+--------
+Nahkampf, Angriff, Projektil, Wirkungsbereich, Hieb, Feuer, Vaal
+Stufe: 1
+Kosten: 8 Mana
+Angriffsgeschwindigkeit: 80% des Basiswerts
+Angriffsschaden: 177.9% des Basiswerts
+Effektivität zusätzlichen Schadens: 177%
+--------
+Anforderungen:
+Stufe: 12
+Str: 33
+--------
+Schlagt auf den Boden, wodurch eine Spalte entsteht, die sich nach außen bewegt und dabei Flächenschaden verursacht. Wenn sie den Zielort erreicht, bricht sie aus und entfesselt eine Explosion aus Lavaprojektilen. Erfordert eine Axt, einen Streitkolben, ein Zepter, einen Stab oder kann unbewaffnet verwendet werden.
+--------
+Feuert 5 Projektile
+60% des physischen Schadens werden in Feuerschaden umgewandelt
+Projektile verursachen 50% weniger Schaden mit Treffern und Beeinträchtigungen
+--------
+Vaal-Vulkanische Spalte
+--------
+Seelen pro Nutzung: 25
+Kann 1 Nutzung speichern
+Kein Seelenerhalt für: 6 Sek.
+Angriffsgeschwindigkeit: 80% des Basiswerts
+Angriffsschaden: 201.2% des Basiswerts
+Effektivität zusätzlichen Schadens: 201%
+--------
+Schlagt auf den Boden, wodurch eine Spalte entsteht, die sich nach außen bewegt und dabei Flächenschaden verursacht. Wenn sie den Zielort erreicht, bricht sie aus und entfesselt eine Explosion aus Lavaprojektilen. Nach dem Ausbrechen bewegt sich die Spalte weiter auf Gegner zu und bricht wiederholt aus. Erfordert eine Axt, einen Streitkolben, ein Zepter, einen Stab oder kann unbewaffnet verwendet werden.
+--------
+Feuert 9 Projektile
+60% des physischen Schadens werden in Feuerschaden umgewandelt
+50% mehr Wirkungsbereich
+Spalte bricht 5 zusätzliche Male aus
+--------
+Erfahrung: 1/15249
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+--------
+Verderbt
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Doppelschlag
+--------
+Angriff, Nahkampf, Schlag, Dauer, Vaal, Physisch
+Stufe: 1
+Kosten: 7 Mana
+Angriffsgeschwindigkeit: 80% des Basiswerts
+Angriffsschaden: 143.8% des Basiswerts
+Effektivität zusätzlichen Schadens: 143%
+--------
+Anforderungen:
+Stufe: 1
+--------
+Führt zwei schnelle Schläge mit Eurer Nahkampfwaffe aus.
+--------
+25% Chance, Bluten zu verursachen
+--------
+Vaal-Doppelschlag
+--------
+Seelen pro Nutzung: 30
+Kann 2 Nutzungen speichern
+Kein Seelenerhalt für: 8 Sek.
+Angriffsschaden: 40.3% des Basiswerts
+Effektivität zusätzlichen Schadens: 41%
+--------
+Führt zwei schnelle Schläge mit Eurer Nahkampfwaffe aus. Die beiden Schläge beschwören jeweils eine Zeit lang einen Klon, der auf diese Art und Weise für eine Dauer Gegner angreift.
+--------
+Basisdauer beträgt 6.00 Sekunden
+Modifikatoren für Fertigkeitseffektdauer beeinflussen auch die 'Kein Seelenerhalt'-Dauer dieser Fertigkeit
+Kann nicht ausgewichen werden
+25% Chance, Bluten zu verursachen
+Maximal 8 beschworene Doppelgänger
+--------
+Erfahrung: 1/70
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+--------
+Verderbt
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Fertigkeitengemmen
+Seltenheit: Gemme
+Bekehrungsfalle
+--------
+Falle, Zauber, Dauer
+Stufe: 1
+Kosten: 6 Mana
+Abklingzeit: 8.00 Sek (3 Nutzungen)
+Zauberzeit: 1.00 Sek
+--------
+Anforderungen:
+Stufe: 4
+--------
+Wirft eine Falle, die, wenn sie von einem Gegner ausgelöst wird, diesen Gegner kurzzeitig für Euch kämpfen lässt. Hat keinen Effekt auf einzigartige Monster oder Spieler.
+--------
+Fallen lösen am Ende ihrer Dauer nicht aus
+Falle ist 4 Sekunden aktiv
+Basisdauer beträgt 5.30 Sekunden
+--------
+Erfahrung: 1/841
+--------
+Setze die Gemme in eine Fassung ein, um diese Fertigkeit zu erhalten. Entferne sie mit Rechtsklick aus der Fassung.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Unterstützungsgemmen
+Seltenheit: Gemme
+Unterstützung: Mehrfachfallen
+--------
+Unterstützung, Falle
+Stufe: 1
+Kosten- & Reservierungsmultiplikator: 140%
+--------
+Anforderungen:
+Stufe: 8
+--------
+Unterstützt Fallenfertigkeiten, die dann zusätzliche Fallen entlang einer Line werfen.
+--------
+Unterstützte Fertigkeiten werfen bis zu 2 zusätzliche Fallen
+Unterstützte Fertigkeiten verursachen 58% weniger Schaden
+Unterstützte Fertigkeiten erlauben gleichzeitige Platzierung von bis zu 3 zusätzlichen Fallen
+--------
+Erfahrung: 1/3231
+--------
+Dies ist eine Unterstützungsgemme. Sie gewährt deinem Charakter keinen Bonus, sondern den Fertigkeiten in Fassungen, mit denen sie verbunden ist. Setze sie in eine Gegenstandsfassung ein, die mit einer Fassung verbunden ist, die die aktive Fertigkeitengemme enthält, die du verstärken möchtest. Entferne sie mit Rechtsklick aus ihrer Fassung.

@@ -1,0 +1,525 @@
+{
+ "version": "1.0.0.5",
+ "links": false,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "+# zu maximalem Leben",
+    "frag": "lem l",
+    "min": [
+     "\\+",
+     " .* l"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "+# zu maximalem Mana",
+    "frag": "lem m",
+    "min": [
+     "\\+",
+     " .*na$"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "+# zu maximalem Energieschild",
+    "frag": "\\d .*ld$",
+    "min": [
+     "\\+",
+     " .*ld$"
+    ]
+   },
+   {
+    "id": "spirit",
+    "text": "+# zu Wille",
+    "frag": "u wil",
+    "min": [
+     "\\+",
+     " zu w"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "+#% zu Feuerwiderstand",
+    "frag": "u feuerw",
+    "min": [
+     "\\+",
+     "% zu f.*rw"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "+#% zu Kältewiderstand",
+    "frag": "u kältew",
+    "min": [
+     "\\+",
+     "% zu k.*ew"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "+#% zu Blitzwiderstand",
+    "frag": "u blitzw",
+    "min": [
+     "\\+",
+     "% zu b.*zw"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "+#% zu Chaoswiderstand",
+    "frag": "u c",
+    "min": [
+     "\\+",
+     "%.*u c"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "+#% zu allen Elementarwiderständen",
+    "frag": "^\\+\\d+%.*llen e",
+    "min": [
+     "^\\+",
+     "%.*llen e"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "+# zu Stärke",
+    "frag": "u s",
+    "min": [
+     "\\+",
+     " .*är"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "+# zu Geschick",
+    "frag": "u g",
+    "min": [
+     "\\+",
+     " .*ck"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "+# zu Intelligenz",
+    "frag": "u i",
+    "min": [
+     "\\+",
+     " .* i"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "+# zu allen Attributen",
+    "frag": "bute",
+    "min": [
+     "\\+",
+     " .*ib"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "#% erhöhte Bewegungsgeschwindigkeit",
+    "frag": "^\\d+%.*ew.*it$",
+    "min": [
+     "^",
+     "%.*ew.*it$"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "#% erhöhte Angriffsgeschwindigkeit",
+    "frag": "^\\d+%.*fsg",
+    "min": [
+     "^",
+     "%.*fsg"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "#% erhöhte Zaubergeschwindigkeit",
+    "frag": "^\\d+%.* z.*it$",
+    "min": [
+     "^",
+     "%.* z.*it$"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "#% erhöhte Seltenheit gefundener Gegenstände",
+    "frag": "\\d%.*fu",
+    "min": [
+     "^",
+     "%.*fu"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "#% erhöhter physischer Schaden",
+    "frag": "hter ph",
+    "min": [
+     "^",
+     "%.*r ph"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Fügt # bis # physischen Schaden hinzu",
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? physischen schaden hinzu$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Fügt # bis # Feuerschaden hinzu",
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? feuerschaden hinzu$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Fügt # bis # Kälteschaden hinzu",
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? kälteschaden hinzu$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Fügt # bis # Blitzschaden hinzu",
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? blitzschaden hinzu$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "#% erhöhter Zauberschaden",
+    "frag": "\\d% e.* z.*en$",
+    "min": [
+     "^",
+     "% e.* z.*en$"
+    ]
+   },
+   {
+    "id": "extraFire",
+    "text": "Verursacht #% des Schadens als extra Feuerschaden",
+    "frag": "a f",
+    "min": [
+     " ",
+     "%.*a f"
+    ]
+   },
+   {
+    "id": "extraCold",
+    "text": "Verursacht #% des Schadens als extra Kälteschaden",
+    "frag": "a k",
+    "min": [
+     " ",
+     "%.*kä"
+    ]
+   },
+   {
+    "id": "extraLightning",
+    "text": "Verursacht #% des Schadens als extra Blitzschaden",
+    "frag": "cht.*blit",
+    "min": [
+     "t ",
+     "%.*bl"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "#% erhöhte kritische Trefferchance",
+    "frag": "^\\d+%.* k.*ce$",
+    "min": [
+     "^",
+     "%.* k.*ce$"
+    ]
+   },
+   {
+    "id": "critBonus",
+    "text": "#% erhöhter Bonus für kritische Treffer",
+    "frag": "^\\d+%.* t.*er$",
+    "min": [
+     "^",
+     "%.* t.*er$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "+# zur Stufe aller Zauberfertigkeiten",
+    "frag": "ller z",
+    "min": [
+     "\\+",
+     " .*rf"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "+# zur Stufe aller Feuerzauber-Fertigkeiten",
+    "frag": "uerz",
+    "min": [
+     "\\+",
+     " .*ue"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "+# zur Stufe aller Kältezauber-Fertigkeiten",
+    "frag": "tez",
+    "min": [
+     "\\+",
+     " .*ez"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "+# zur Stufe aller Blitzzauber-Fertigkeiten",
+    "frag": "tzz",
+    "min": [
+     "\\+",
+     " .*bl"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "+# zur Stufe aller Chaoszauber-Fertigkeiten",
+    "frag": "osz",
+    "min": [
+     "\\+",
+     " .* c"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "+# zur Stufe aller physischen Zauber-Fertigkeiten",
+    "frag": "en za",
+    "min": [
+     "\\+",
+     " .*ph"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "minionLevels",
+    "text": "+# zur Stufe aller Kreaturen-Fertigkeiten",
+    "frag": "r kre",
+    "min": [
+     "^\\+",
+     " .*kr"
+    ]
+   },
+   {
+    "id": "meleeLevels",
+    "text": "+# zur Stufe aller Nahkampf-Fertigkeiten",
+    "frag": "f-f",
+    "min": [
+     "\\+",
+     " .*f-f"
+    ]
+   },
+   {
+    "id": "projectileLevels",
+    "text": "+# zur Stufe aller Projektil-Fertigkeiten",
+    "frag": "il-",
+    "min": [
+     "\\+",
+     " .*oj"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Lebensfläschchen",
+   "frag": "le"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Manafläschchen",
+   "frag": "ma"
+  },
+  {
+   "id": "Amulet",
+   "name": "Amulette",
+   "frag": "am"
+  },
+  {
+   "id": "Ring",
+   "name": "Ringe",
+   "frag": "rin"
+  },
+  {
+   "id": "Claw",
+   "name": "Klauen",
+   "frag": "kla"
+  },
+  {
+   "id": "Dagger",
+   "name": "Dolche",
+   "frag": "do"
+  },
+  {
+   "id": "Wand",
+   "name": "Zauberstäbe",
+   "frag": "za"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "Einhandschwerter",
+   "frag": "einhandsc"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "Einhandäxte",
+   "frag": "einhandä"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "Einhandstreitkolben",
+   "frag": "einhandst"
+  },
+  {
+   "id": "Bow",
+   "name": "Bögen",
+   "frag": "bö"
+  },
+  {
+   "id": "Staff",
+   "name": "Stäbe",
+   "frag": "stä"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Zweihandschwerter",
+   "frag": ".*ihandsc"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Zweihandäxte",
+   "frag": ".*ihandä"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Zweihandstreitkolben",
+   "frag": ".*ihandst"
+  },
+  {
+   "id": "Quiver",
+   "name": "Köcher",
+   "frag": "köc"
+  },
+  {
+   "id": "Belt",
+   "name": "Gürtel",
+   "frag": "gü"
+  },
+  {
+   "id": "Gloves",
+   "name": "Handschuhe",
+   "frag": "ha"
+  },
+  {
+   "id": "Boots",
+   "name": "Stiefel",
+   "frag": "sti"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Körperrüstungen",
+   "frag": "kör"
+  },
+  {
+   "id": "Helmet",
+   "name": "Helme",
+   "frag": "hel"
+  },
+  {
+   "id": "TowerShield",
+   "name": "Turmschilde",
+   "frag": "tu"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Zepter",
+   "frag": "ze"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Phiolen",
+   "frag": "ph"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Kampfstäbe",
+   "frag": "kam"
+  },
+  {
+   "id": "Spear",
+   "name": "Speere",
+   "frag": "spe"
+  },
+  {
+   "id": "Crossbow",
+   "name": "Armbrüste",
+   "frag": "arm"
+  },
+  {
+   "id": "Focus",
+   "name": "Fokusse",
+   "frag": "fo"
+  },
+  {
+   "id": "Flail",
+   "name": "Flegel",
+   "frag": "fl"
+  },
+  {
+   "id": "Buckler",
+   "name": "Faustschild",
+   "frag": "fau"
+  },
+  {
+   "id": "TrapTool",
+   "name": "Fallen",
+   "frag": "fal"
+  },
+  {
+   "id": "Talisman",
+   "name": "Talismane",
+   "frag": "tal"
+  },
+  {
+   "id": "Targe",
+   "name": "Tartschen",
+   "frag": "tar"
+  },
+  {
+   "id": "CrestShield",
+   "name": "Wappenschilde",
+   "frag": "wa"
+  }
+ ],
+ "labels": {
+  "className": "e:.",
+  "sockets": "gen:",
+  "quality": "t:.\\+",
+  "itemLevel": "sstufe:.",
+  "reqLevel": "t:.stufe."
+ },
+ "fixed": {
+  "normal": ": n",
+  "magic": "t: m",
+  "rare": ": se"
+ }
+}

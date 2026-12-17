@@ -1,0 +1,44 @@
+{
+ "version": "1.0.0.5",
+ "base": "^アルティメイタムの",
+ "name": "アルティメイタムの刻印",
+ "level": [
+  "アレベル: ",
+  "$"
+ ],
+ "trials": [
+  "練数: ",
+  "$"
+ ],
+ "lengths": [
+  {
+   "length": 4,
+   "minLevel": 1
+  },
+  {
+   "length": 7,
+   "minLevel": 60
+  },
+  {
+   "length": 10,
+   "minLevel": 75
+  }
+ ],
+ "fates": [
+  {
+   "id": "cowardly",
+   "name": "卑怯者",
+   "frag": "卑怯者"
+  },
+  {
+   "id": "deadly",
+   "name": "致死",
+   "frag": "^致死$"
+  },
+  {
+   "id": "victorious",
+   "name": "勝利",
+   "frag": "^勝利$"
+  }
+ ]
+}

@@ -1,0 +1,623 @@
+{
+ "version": "",
+ "className": "Реликвии",
+ "bases": [
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x2",
+   "name": "Урна",
+   "frag": "(^|\\s)урна(?! г)"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x3",
+   "name": "Амфора",
+   "frag": "амф"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic1x4",
+   "name": "Ваза",
+   "frag": "ваз"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x1",
+   "name": "Печать",
+   "frag": "печать(?! нем)"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic2x2",
+   "name": "Ларец",
+   "frag": "ларец(?! обы)"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic3x1",
+   "name": "Гобелен",
+   "frag": "гобе"
+  },
+  {
+   "id": "Metadata/Items/Relics/SanctumRelic4x1",
+   "name": "Курительница",
+   "frag": "кури"
+  }
+ ],
+ "mods": [
+  {
+   "id": "SanctumMaximumLife1",
+   "affix": "prefix",
+   "text": [
+    "(5-25)% увеличение максимума здоровья"
+   ],
+   "frag": " зд",
+   "min": [
+    "^",
+    "%.*зд"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonour1",
+   "affix": "prefix",
+   "text": [
+    "(9-45)% увеличение максимума чести"
+   ],
+   "frag": "ма ч",
+   "min": [
+    "^",
+    "%.*а ч"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveRecovery1",
+   "affix": "prefix",
+   "text": [
+    "(6-45)% увеличение восстановления чести"
+   ],
+   "frag": "новл",
+   "min": [
+    "^",
+    "%.*сс"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumStartingGold1",
+   "affix": "prefix",
+   "text": [
+    "Дарует святой воды в начале испытания: (30-59)"
+   ],
+   "frag": "ия:",
+   "min": [
+    "я: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Монстры получают увеличенный на (11-30)% урон"
+   ],
+   "frag": "^монстры п",
+   "min": [
+    "^монстры получают увеличенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры получают увеличенный на (11-30)% урон"
+   ],
+   "frag": "кие.*ают",
+   "min": [
+    " монстры получают увеличенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossIncreasedDamageTaken1",
+   "affix": "prefix",
+   "text": [
+    "Боссы получают увеличенный на (11-30)% урон"
+   ],
+   "frag": "ссы п",
+   "min": [
+    "сы получают увеличенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantExtraOptions1",
+   "affix": "prefix",
+   "text": [
+    "Торговец предлагает дополнительный товар на выбор"
+   ],
+   "frag": "гае",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят уменьшенный на (6-12)% урон"
+   ],
+   "frag": "^монстры н",
+   "min": [
+    "^монстры наносят уменьшенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumGuardsReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры наносят уменьшенный на (5-10)% урон"
+   ],
+   "frag": "кие.*нан",
+   "min": [
+    " монстры наносят уменьшенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumBossReducedDamage1",
+   "affix": "prefix",
+   "text": [
+    "Боссы наносят уменьшенный на (5-10)% урон"
+   ],
+   "frag": "сы н",
+   "min": [
+    "сы наносят уменьшенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumDefences1",
+   "affix": "prefix",
+   "text": [
+    "(20-70)% увеличение брони, уклонения и энергетического щита"
+   ],
+   "frag": "ни,",
+   "min": [
+    "^",
+    "%.* б"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedTrapDamage2",
+   "affix": "prefix",
+   "text": [
+    "Ловушки наносят уменьшенный на (5-10)% урон"
+   ],
+   "frag": "ки н",
+   "min": [
+    "и наносят уменьшенный на ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMovementSpeed1",
+   "affix": "prefix",
+   "text": [
+    "(3-10)% повышение скорости передвижения"
+   ],
+   "frag": "% п",
+   "min": [
+    "^",
+    "% п"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumAdditionalKeyChance1",
+   "affix": "prefix",
+   "text": [
+    "Когда вы получаете ключ, вы с (7-16)% шансом получаете еще один"
+   ],
+   "frag": " ещ",
+   "min": [
+    " ",
+    "%.* п"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonsterSpeed1",
+   "affix": "prefix",
+   "text": [
+    "Скорость атаки, сотворения чар и передвижения монстров снижена на (4-7)%"
+   ],
+   "frag": ", с",
+   "min": [
+    " ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumChanceToPreventHonourDeath1",
+   "affix": "prefix",
+   "text": [
+    "(5-12)% шанс при вотере всей вашей чести вместо этого остаться с 1 честью"
+   ],
+   "frag": " вм",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyUpgradeChance1",
+   "affix": "prefix",
+   "text": [
+    "(3-9)% шанс для каждого из ваших ключей улучшиться при завершении этажа"
+   ],
+   "frag": "ждо",
+   "min": [
+    "^",
+    "%.*ка"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumMonstersDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "Из монстров с (5-15)% шансом может выпасть двойное количество святой воды"
+   ],
+   "frag": "т вы",
+   "min": [
+    "в с ",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumFountainDoubleGoldChance1",
+   "affix": "suffix",
+   "text": [
+    "Фонтаны с (5-15)% шансом могут даровать двойное количество святой воды"
+   ],
+   "frag": "гут",
+   "min": [
+    " ",
+    "%.*ог"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumMerchantReducedCosts1",
+   "affix": "suffix",
+   "text": [
+    "(6-10)% снижение цен у торговца"
+   ],
+   "frag": "% с",
+   "min": [
+    "^",
+    "% с"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnBossKill1",
+   "affix": "suffix",
+   "text": [
+    "Восстанавливает (40-150) чести при убийстве босса"
+   ],
+   "frag": "ве ",
+   "min": [
+    " ",
+    " .*уб"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRestoreHonourOnFountainUse1",
+   "affix": "suffix",
+   "text": [
+    "Восстанавливает (25-75) чести при оказании почестей у маракетского алтаря"
+   ],
+   "frag": "у м",
+   "min": [
+    " ",
+    " .* о"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumGoldOnRoomCompletion1",
+   "affix": "suffix",
+   "text": [
+    "Дарует святой воды по завершению вами комнаты: (11-30)"
+   ],
+   "frag": "ми ",
+   "min": [
+    "ы: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumResolveOnRoomComplete1",
+   "affix": "suffix",
+   "text": [
+    "Восстанавливает (10-30) чести при завершении комнаты"
+   ],
+   "frag": "ии ко",
+   "min": [
+    " ",
+    " .* з"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor1",
+   "affix": "suffix",
+   "text": [
+    "На карте испытаний раскрывается дополнительная комната"
+   ],
+   "frag": "мната",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumRevealExtraRoomEachFloor2",
+   "affix": "suffix",
+   "text": [
+    "На карте испытаний раскрывается дополнительных комнат: (2-4)"
+   ],
+   "frag": "ат:",
+   "min": [
+    "т: ",
+    "$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic3x1",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumAvoidAfflictionChance1",
+   "affix": "suffix",
+   "text": [
+    "(6-15)% шанс избежать получения проклятия"
+   ],
+   "frag": "ежа",
+   "min": [
+    "^",
+    "%.*зб"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumRelicQuantity1",
+   "affix": "suffix",
+   "text": [
+    "(6-20)% увеличение количества реликвий, выпадающих из монстров"
+   ],
+   "frag": "ий,",
+   "min": [
+    "^",
+    "%.* р"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumDodgeRollDistance1",
+   "affix": "suffix",
+   "text": [
+    "+(0.3-0.7) м к дальности кувырка"
+   ],
+   "frag": "кув",
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumSlowResistance1",
+   "affix": "suffix",
+   "text": [
+    "(8-20)% ослабление влияния замедления от отрицательных эффектов на вас"
+   ],
+   "frag": "% о",
+   "min": [
+    "^",
+    "% о"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumReducedCritDamage1",
+   "affix": "suffix",
+   "text": [
+    "(12-25)% уменьшение дополнительного критического урона от ударов по вам"
+   ],
+   "frag": "о у",
+   "min": [
+    "^",
+    "% ум"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourOnGainKey1",
+   "affix": "suffix",
+   "text": [
+    "Восстанавливает (25-75) чести при поднятии ключа"
+   ],
+   "frag": "днят",
+   "min": [
+    " ",
+    " .*од"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(8-40)% к сопротивлению чести"
+   ],
+   "frag": " к с",
+   "min": [
+    "\\+",
+    "% к с"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic1x3",
+    "Metadata/Items/Relics/SanctumRelic2x1",
+    "Metadata/Items/Relics/SanctumRelic3x1"
+   ]
+  },
+  {
+   "id": "SanctumMaximumHonourResistance1",
+   "affix": "suffix",
+   "text": [
+    "+(2-5)% к максимальному сопротивлению чести"
+   ],
+   "frag": "му ",
+   "min": [
+    "\\+",
+    "%.* м"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x4",
+    "Metadata/Items/Relics/SanctumRelic2x2",
+    "Metadata/Items/Relics/SanctumRelic4x1"
+   ]
+  },
+  {
+   "id": "SanctumKeyDropChance1",
+   "affix": "suffix",
+   "text": [
+    "(6-25)% увеличение количества выпадающих из монстров ключей"
+   ],
+   "frag": "в к",
+   "min": [
+    "^",
+    "%.*ей$"
+   ],
+   "on": [
+    "Metadata/Items/Relics/SanctumRelic1x2",
+    "Metadata/Items/Relics/SanctumRelic2x1"
+   ]
+  }
+ ]
+}

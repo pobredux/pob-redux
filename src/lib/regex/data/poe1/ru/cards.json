@@ -1,0 +1,4744 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "Mawr Blaidd",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Глаза Великого волка",
+   "frag": "^maw"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "Академик",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Перенятый опыт",
+   "frag": "^ака"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "Акклиматизация",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20 сфер перемен",
+   "frag": "^аккл"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "Амбициозная одержимость",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Нитяная сфера Делириума",
+   "frag": "ржимость$"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "Аномальное увядание",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Фрагмент убер-Древнего",
+   "frag": " увядание$"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "Апокалипсис",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Глаза Великого волка, Уровень предмета: 82, Осквернено",
+   "frag": "алипсис$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "Аптекарь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Волшебная кровь",
+   "frag": "екарь$"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "Армия крови",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Общая плоть",
+   "frag": "^арм"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "Арсенал Атзири",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Оружие, Осквернено",
+   "frag": "л атзири$"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "Астральная защита",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Щит, Предмет Создателя",
+   "frag": "^астральная з"
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "Астромант",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{Покров вечности, Дважды осквернено}",
+   "frag": "^астромант$"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "Баламут",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 сфер хаоса",
+   "frag": "амут$"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "Баловень",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Диктаторский Жезл пророчества, Уровень предмета: 100",
+   "frag": "^бало"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "Башня",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Посох",
+   "frag": "^башня$"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "Без следа",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "30 сфер очищения",
+   "frag": "^без сл"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "Бездонные глубины",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ловец света",
+   "frag": "^бездонные"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "Бездушие",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Самоцвет, Собственное свойство:, На вас нельзя наложить эффект Осквернённой крови, Осквернено",
+   "frag": "^безду"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "Безжалостное орудие",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Безжалостное двуручное оружие, Уровень предмета: 100}",
+   "frag": "рудие$"
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "Безмятежные минуты",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Вневременной самоцвет",
+   "frag": "нуты$"
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "Безответная любовь",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "19 осколков зеркала",
+   "frag": "^безот"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "Безумие Доэдре",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Доэдре",
+   "frag": "^безуми"
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "Безумная кошка",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Волшебная кровь, Уровень предмета: 84, Осквернено",
+   "frag": "ошка$"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "Безумный царь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Аспект ваал",
+   "frag": "ый царь$"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "Безустанный экстрактор",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 масел",
+   "frag": "^безус"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "Белая пелена",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Беда Коспри",
+   "frag": "^бела"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "Белый рыцарь",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Звёздные латы с шестью связанными гнёздами, Уровень предмета: 100, Предмет Крестоносца",
+   "frag": "^белый р"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "Бесконечная ночь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Механизм Мэлоуни",
+   "frag": " ночь$"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "Бесконечная тьма",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Горн пустоты",
+   "frag": "ечная тьма$"
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "Бесконечные перемены",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер небытия",
+   "frag": "емены$"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "Бескрайние владения",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта",
+   "frag": "^бескрайние"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "Беспощадный ремень",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ремень Мегинорда, Осквернено",
+   "frag": "дный ремень$"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "Бессмертная решимость",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех с шестью связанными гнёздами, Предмет с влиянием",
+   "frag": "^бессмертная р"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "Бессмертный",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Зеркальный лабиринт",
+   "frag": "ртный$"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "Бесформенное море",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Варунастра",
+   "frag": "нное море$"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "Бешеный Роа",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Коварный коготь-близнец, Уровень предмета: 83",
+   "frag": "еный роа$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "Бисер перед свиньями",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Прогенез",
+   "frag": "^бис"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "Благо ювелира",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех с пятью связанными гнёздами, Предмет с влиянием",
+   "frag": "^благо "
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "Благословение Господа",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Благословенная бижутерия, Уровень предмета: 85",
+   "frag": "пода$"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "Благословение Муши",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Преображённый камень 21 уровня, Осквернено",
+   "frag": "муши$"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "Близнецы",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Коготь-близнец триумфа, Уровень: 83",
+   "frag": "^близнецы$"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "Богатство",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Реликтовое золотое кольцо",
+   "frag": "^богатство$"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "Богатство и власть",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Наставник 4 уровня, Осквернено",
+   "frag": "и власть$"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "Божественная красота",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7 божественных сфер",
+   "frag": "нная красота$"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "Божественное правосудие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Великий образ, Осквернено",
+   "frag": "судие$"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "Большего всегда мало",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "мало$"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "Братские сбережения",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 сфер возвышения",
+   "frag": "^братс"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "В погоне за риском",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Синтеза",
+   "frag": "иском$"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "Валькирия",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Немезиды",
+   "frag": "^валь"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "Ведьма",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Решимость Киары",
+   "frag": "дьма$"
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "Вездесущая тьма",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Карта, Осквернено",
+   "frag": "^вез"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "Величайшие намерения",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Спаситель, Дважды осквернено",
+   "frag": "^величайши"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "Верность",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 сферы соединения",
+   "frag": "^верность$"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "Верстак умельца",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 ископаемых",
+   "frag": "^верс"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "Ветер",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Рассекатель ветра",
+   "frag": "^ветер$"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "Вечная война",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Вневременной самоцвет, Дважды осквернено",
+   "frag": "йна$"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "Вечные",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Воплощения Источника",
+   "frag": "ечные$"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "Вечные муки",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Первое писание, Уровень предмета: 83",
+   "frag": "муки$"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "Вечные узы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Копия Коры",
+   "frag": "^вечные уз",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "Взгляд вперёд",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Копия предмета",
+   "frag": "рёд$"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "Владыка триумфа",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Скипетр триумфа, Предмет Создателя",
+   "frag": "а триумфа$"
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "Воевода",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Венечный молот с шестью связанными гнёздами, Уровень предмета: 83",
+   "frag": "^воев"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "Вожак стаи",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Вой альфы",
+   "frag": "к стаи$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "Возвращение крысы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Тавукаи",
+   "frag": " крысы$"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "Возрождение и обновление",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Простой амулет, Уровень предмета: 86",
+   "frag": "и обновление$"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "Воитель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Топор",
+   "frag": "^воит"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "Волк",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Ригвальда",
+   "frag": "^волк$"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "Волчье наследие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сокровищница Атзири",
+   "frag": "^волчье"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "Восторг картографа",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 5",
+   "frag": "^восторг к"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "Враг",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Охотник за головами, Осквернено",
+   "frag": "^враг$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "Выгоревший луг",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Зачинщики разрушений",
+   "frag": "луг$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "Выгравированные в крови",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Иглы Ригвальда, Дважды осквернено",
+   "frag": "^выгр"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "Выживший",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7 сфер алхимии",
+   "frag": "ший$"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "Выносливость",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Оживляющий Багровый самоцвет",
+   "frag": "сливость$"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "Высокомерие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кольцо",
+   "frag": "мерие$"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "Высокомерие ваал",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет, Дважды осквернено",
+   "frag": "рие ваал$"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "Гармония душ",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "9 визжащих Сущностей",
+   "frag": "ония душ$"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "Героическая попытка",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "17 цветных сфер",
+   "frag": "^герои"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "Гетерохромия",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кольцо с двумя камнями",
+   "frag": "^гет"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "Гладиатор",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кошмарный бацинет",
+   "frag": "иатор$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "Глаз дракона",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Самоцвет, Осквернено",
+   "frag": "^глаз д"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "Глаза разума",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Астральный фонарь",
+   "frag": "^глаза р"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "Глубокие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Волнолом",
+   "frag": "окие$"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "Гнев",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер хаоса",
+   "frag": "^гнев$"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "Головоломка",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "омка$"
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "Голод",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Вкус ненависти",
+   "frag": "^голод$"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "Гора",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Самоцвет могущества",
+   "frag": "^гора$"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "Гордость Первых",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мех Фаррул",
+   "frag": "ь первых$"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "Гордыня",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сердце Каома, Осквернено",
+   "frag": "ордыня$"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "Горемыка",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пояс",
+   "frag": "мыка$"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "Горящая кровь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кровь Ксофа, Осквернено",
+   "frag": "^горящая к"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "Господин в чёрном",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольцо Бэмита, Уровень предмета: 83",
+   "frag": "рном$"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "Дань Венценосца мечей",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Салют Дарессо",
+   "frag": "^дань в"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "Дар кузнеца",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Радужное кольцо",
+   "frag": "^дар к"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "Дар Первых",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Бестиария",
+   "frag": "^дар пе"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "Дар правосудия",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Подношение богине",
+   "frag": "^дар пр"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "Дары царицы каменитов",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень поддержки 20 уровня",
+   "frag": "нитов$"
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "Двойник",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Стрела-двойник, Качество: +20%",
+   "frag": "^двойник$"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "Двойственность",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех, Уровень предмета: 100, Предмет с двойным влиянием",
+   "frag": "^двойс"
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "Дементофобия",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер Делириума",
+   "frag": "^деме"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "Демон",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Охотник за головами, Дважды осквернено",
+   "frag": "^демон$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "Демоница",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Рука смерти",
+   "frag": "оница$"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "Дерзкие амбиции",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Омейокан",
+   "frag": "^дерзки"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "Джентльмен",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Меч, Осквернено",
+   "frag": "^дже"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "Дикобраз",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Короткий лук с шестью связанными гнёздами, Уровень предмета: 50",
+   "frag": "кобраз$"
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "До последнего",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Отречение",
+   "frag": "^до п"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "Доброта Аливии",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Царица леса",
+   "frag": "ивии$"
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "Дождь-искуситель",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 6",
+   "frag": "^дождь-"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "Доктор",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Охотник за головами",
+   "frag": "октор$",
+   "also": [
+    "Медсестра"
+   ]
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "Долгий дозор",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Четвёртый завет",
+   "frag": "дозор$"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "Долгое собрание",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "сфера возвышения Убийцы Древнего",
+   "frag": "^долгое"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "Долина стальных ларей",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "ларей$"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "Доля Камерии",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^доля ка"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "Дом",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Исключительный камень поддержки, Качество: +1-20%",
+   "frag": "^дом$"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "Драгоценности",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кластерный самоцвет, Уровень предмета: 84",
+   "frag": "ценности$"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "Дракон",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сверкающий эликсир",
+   "frag": "ракон$"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "Дремлющий зверь",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Прядь Хинекоры",
+   "frag": "^дрем"
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "Дружба",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Бунт Ола",
+   "frag": "^друж"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "Дурак",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20 сфер удачи",
+   "frag": "^дура"
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "Дух приключений",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Влияние Виктарио",
+   "frag": "^дух пр"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "Душа",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сборщик душ",
+   "frag": "^душа$"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "Дюжий волшебник",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Безжалостный жезл торнадо, Уровень предмета: 100",
+   "frag": "^дюжий в"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "Единство",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ле Хоп Всеобщий, Осквернено",
+   "frag": "^единство"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "Её маска",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^её м"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "Жажда знаний",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ненасытность",
+   "frag": "^жажда з"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "Женщина-медведь",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Живучая Медвежья морда, Предмет Вождя",
+   "frag": "^жен"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "Жертвоприношение",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Жертвенное облачение с шестью связанными гнёздами, Уровень предмета: 100",
+   "frag": "^жертво"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "Жнец",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Жатва",
+   "frag": "^жнец$"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "Жрица Лунарис",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Повелитель осколков",
+   "frag": "^жри"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "Журналист",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Шлем, Предмет с двумя завуалированными свойствами",
+   "frag": "налист$"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "Забытое богатство",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 сферы возвышения",
+   "frag": "^забытое бог"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "Забытое сокровище",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ремень, Предмет с двойным влиянием",
+   "frag": "^забытое со"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "Забытые",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Умбиликус Имморталис",
+   "frag": "^забытые$"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "Завершающий штрих",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1 насыщенный катализатор",
+   "frag": "рих$"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "Загробное знание",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Призыв неистового духа, Качество: +20%",
+   "frag": "^загро"
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "Запретная сила",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Костёр, Осквернено",
+   "frag": "тная сила$"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "Запретный плод",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Убер верховный фрагмент",
+   "frag": "плод$"
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "Затерянные миры",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 15",
+   "frag": " миры$"
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "Зверь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Брюхо Зверя",
+   "frag": "^зверь$"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "Зеркальный лабиринт",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Зеркало Каландры",
+   "frag": "й лабиринт$",
+   "also": [
+    "Бессмертный"
+   ]
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "Злая мощь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Стрелы рока",
+   "frag": "^злая мощ"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "Знак Винии",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер раскаяния",
+   "frag": "винии$"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "Знакомый зов",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Бижутерия Фаррул, Уровень предмета: 100, Предмет Создателя и Охотника",
+   "frag": "^знакомы"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "Золотой век",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Смертельный посох затмения, Уровень предмета: 100",
+   "frag": "век$"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "Игрок",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Гадальная карта",
+   "frag": "игрок$"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "Идеал",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Бижутерия, Уровень предмета: 100, Предмет Создателя",
+   "frag": "^идеал$"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "Избранный",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кожа Повелителей, Осквернено",
+   "frag": "ранный$"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "Изменённое восприятие",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Симулякр",
+   "frag": "е восприятие$"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "Изменчивая сила",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень ваал высокого качества, Качество: +20%, Осквернено",
+   "frag": "вая сила$"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "Изобретатель",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер ваал",
+   "frag": "^изобретатель$"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "Император Чистоты",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольчуга послушника с шестью связанными гнёздами, Уровень предмета: 60",
+   "frag": "^император "
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "Имперское наследие",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Императорский лук с шестью связанными гнёздами, Уровень предмета: 100",
+   "frag": "^имперское н"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "Инокулированный",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Необыкновенный доспех",
+   "frag": "^инок"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "Искатель",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 сферы отмены",
+   "frag": "искатель$"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "Искра и пламя",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Передышка Берека",
+   "frag": "^искра и"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "Искушающие ожидания",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет для рыбалки",
+   "frag": "жидания$"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "Исполнитель",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Колючие перчатки завоевания (Добивание), Уровень предмета: 86, Предмет Вождя",
+   "frag": "^исполн"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "Испытание",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 15, Осквернено",
+   "frag": "^испытание$"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "Испытание Хранителя",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта Хранителя Создателя",
+   "frag": "^испытание х"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "Исследователь",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Осквернено",
+   "frag": "ователь$"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "История",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2 пряди Хинекоры",
+   "frag": "стория$"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "Какофония",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 оглушающих Сущности",
+   "frag": "^какоф"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "Камнерезчик",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Призма камнереза",
+   "frag": "^камнерезч"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "Канун бури",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Электрошок",
+   "frag": "н бури$"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "Капля чернил",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Перо поэта",
+   "frag": "нил$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "Картограф",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "тограф$"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "Катаклизм",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень чар 21 уровня, Осквернено",
+   "frag": "^катак"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "Катализатор",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера ваал",
+   "frag": "^катализатор$"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "Кающийся",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кольцо без камня",
+   "frag": "^каю"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "Кисть, краска и палитра",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Художник",
+   "frag": "итра$"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "Клинок Венценосца",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Кровожадный Меч вечного, Уровень: 66}",
+   "frag": "ценосца$"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "Клятва",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Клятва смерти",
+   "frag": "^клятва$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "Клятва камнерезчика",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень, Качество: +20%",
+   "frag": "зчика$"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "Клятва Самбодхи",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^клятва са"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "Князь тьмы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Изящный эготизм",
+   "frag": "^кня"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "Когда пылают реки",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пламя бури, Качество: +20%, Осквернено",
+   "frag": "т реки$"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "Колючее соцветие",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень хаоса 21 уровня, Качество: +23%, Дважды осквернено",
+   "frag": "^колючее со"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "Корона Нука",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Костяной шлем, Уровень предмета: 100, Предмет Древнего",
+   "frag": "нука$"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "Кости",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Сотворение скелетов ваал 21 уровня, Дважды осквернено",
+   "frag": "^кости$"
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "Кошачий совет",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Фаррул",
+   "frag": "овет$"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "Кратчайший путь",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Ртутный флакон гепарда, Уровень предмета: 100",
+   "frag": "^крат"
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "Крепкое сердце",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Предмет, Уровень предмета: 100, Предмет Древнего",
+   "frag": "^крепкое се"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "Крикливая мощь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Самоцвет",
+   "frag": "^крикл"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "Кроличья лапка",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^крол"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "Крысы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Крысиное гнездо",
+   "frag": "^крысы"
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "Крючок",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Преображённый камень 21 уровня, Качество: +23%, Осквернено",
+   "frag": "^крю"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "Кузня Прометея",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Одноручное оружие, Уровень предмета: 100, Предмет с двойным влиянием",
+   "frag": "етея$"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "Лазурная ярость",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карающая карта, Уровень карты: 16",
+   "frag": "^лазурная я"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "Лев",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Львиного глаза",
+   "frag": "^лев$"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "Левиафан",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Мейвен, Дважды осквернено",
+   "frag": "фан$"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "Лёгкая прогулка",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 15, Свойств: 8, Осквернено",
+   "frag": "гулка$"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "Летейское искушение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Небулис",
+   "frag": "^лете"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "Лис в терновнике",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Колючий панцирь, Дважды осквернено",
+   "frag": "^лис "
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "Лиса",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень 20 уровня",
+   "frag": "^лиса"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "Лисья хитрость",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера скрытого возвышения",
+   "frag": "^лисья х"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "Лич",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Полуночная сделка, Осквернено",
+   "frag": "^лич$"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "Ловкач",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^ловкач$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "Луна в сумерках",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сумеречный храм",
+   "frag": "рках$"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "Любовник",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Бижутерия, Уровень: 79",
+   "frag": "овник$"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "Любовь сквозь лёд",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Неестественный инстинкт, Дважды осквернено",
+   "frag": "ь лёд$"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "Магмовый краб",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Расплавленный панцирь ваал 21 уровня, Дважды осквернено",
+   "frag": "вый краб$"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "Магнум опус",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "пус$"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "Мастер-ремесленник",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20 шт. валюты, повышающей качество",
+   "frag": "^мастер-"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "Матрёшка",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет, Вырожденный, Уровень предмета: 86",
+   "frag": "ёшка$"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "Медсестра",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Доктор",
+   "frag": "^медс",
+   "also": [
+    "Пациент"
+   ]
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "Меч из энергии",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Эфемерное острие",
+   "frag": "^меч и"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "Мечта лучника",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Лук предвестника с шестью связанными гнёздами, Уровень предмета: 91",
+   "frag": "^мечта "
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "Мистический идеал",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Предмет, Уровень предмета: 100, Идеальное мистическое собственное свойство",
+   "frag": " идеал$"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "Многообещающие амбиции",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Экспериментальный предмет, Уровень предмета: 100, Предмет с двойным влиянием",
+   "frag": "^многоо"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "Молчание и хлад",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Обитель демонов",
+   "frag": "хлад$"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "Монохромность",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Куб загадок Валдо",
+   "frag": "^монох"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "Мореплаватель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мао Кун",
+   "frag": "^мореп"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "Мститель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мьёльнир, Осквернено",
+   "frag": "^мститель$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "Мудрость Самбодхи",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Табула раса, Дважды осквернено",
+   "frag": "^мудрость с"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "Музыка на ветру",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Отметина Азенат",
+   "frag": "^музы"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "На произвол судьбы",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 16, Осквернено, неопознано",
+   "frag": "^на про"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "Наблюдатель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Корона глаз",
+   "frag": "^наблюдатель$"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "Наглость",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кулак Дориани, Осквернено",
+   "frag": "^нагл"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "Награда Азирана",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Радужный самоцвет, Осквернено",
+   "frag": "зирана$"
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "Надежда",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Радужное кольцо, Осквернено",
+   "frag": "^надеж"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "Наёмник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Щит, Осквернено",
+   "frag": "^наёмник$"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "Наивный малец",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^наи"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "Нарушенное перемирие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Острие холодного железа",
+   "frag": "ирие$"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "Нарушенные обещания",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^нарушенны"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "Насыщение душами",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "шами$"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "Небесный гром",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Грозовая туча",
+   "frag": "бесный гром$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "Небесный камень",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольцо с опалом, Уровень предмета: 100, Предмет Создателя",
+   "frag": "^небесный кам",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "Небесный судья",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Звёздные латы с шестью связанными гнёздами",
+   "frag": "^небесный суд",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "Невинный",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40 сфер раскаяния",
+   "frag": "винный$"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "Неизбежный крах",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех, Уровень предмета: 100",
+   "frag": "крах$"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "Ненасытный",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Жатва, Осквернено",
+   "frag": "^ненасытный$"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "Неожиданная награда",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Меняющий характеристики самоцвет, Осквернено",
+   "frag": "^неожиданна"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "Неоспоримый",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Безжалостный топор ваал, Уровень предмета: 100, Предмет Древнего",
+   "frag": "^неосп"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "Несовершенные воспоминания",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Астролябия",
+   "frag": "^несовершенные"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "Неуловимая добыча",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Копия Затаённого дыхания",
+   "frag": "ыча$"
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "Неустрашимый",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Немезиды, Осквернено",
+   "frag": "^неустр"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "Нечто тёмное",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Чертёж, Уровень области: 83, Полностью раскрытый",
+   "frag": "^нечт"
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "Ничто",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "что$"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "Новое изобретение",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Шлем, Предмет с двойным влиянием, Уровень предмета: 100",
+   "frag": "^ново"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "Облачённый в мечты",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Звёздные латы с шестью связанными гнёздами, Уровень предмета: 100, Предмет с влиянием",
+   "frag": "^облачё"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "Обманщик",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пояс обманщика, Осквернено",
+   "frag": "^обманщ"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "Объятья зимы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Обод страха, Три собственных свойства, Синтезированный",
+   "frag": "^объять"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "Огонь незнамо откуда",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Нимис",
+   "frag": "куда$"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "Одарённый франт",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех с шестью связанными гнёздами, Уровень предмета: 100",
+   "frag": "рант$"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "Один в темноте",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Спуска",
+   "frag": "^один в т"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "Одинокий воин",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Противление судьбе",
+   "frag": "нокий воин$"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "Одно последнее дельце",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Экспериментальная бижутерия, Уровень предмета: 86",
+   "frag": "ельце$"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "Озеро",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Отражающий туман",
+   "frag": "^озе"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "Око самурая",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Глаз хранителя",
+   "frag": "урая$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "Око ужаса",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Волшебная кровь, <brequelmutated> {Нечестивый}",
+   "frag": "^око у"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "Оковы",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Нательный доспех с шестью связанными гнёздами",
+   "frag": "^оковы$"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "Оправданные амбиции",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Карта Синтеза",
+   "frag": "^опр"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "Освобождённый",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мордобои, Дважды осквернено",
+   "frag": "дённый$"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "Осквернённая добродетель",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Исключительный камень поддержки 4 уровня, Качество: +23%, Дважды осквернено",
+   "frag": "ная добродетель$"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "Осколок Божественности",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Божественный сосуд",
+   "frag": "^осколок б"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "Осколок рока",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Оживляющий самоцвет",
+   "frag": "к рока$"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "Осуждающие голоса",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Запрещённый кивер",
+   "frag": "е голоса$"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "От костей к пеплу",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пламя Нгамаху, Дважды осквернено",
+   "frag": "плу$"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "Отголоски любви",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Шип Фиделиса, Дважды осквернено",
+   "frag": "бви$"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "Отеческая любовь",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^оте"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "Отравленная вера",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Клык Аракаали, Осквернено",
+   "frag": "^отравленная ве"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "Отражение сердца",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Касание Каландры",
+   "frag": "е сердца$"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "Отчаянный поход",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Призматический страж",
+   "frag": "^отчаянн"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "Отшельник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Живой побег",
+   "frag": "ельник$"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "Охотник за сокровищами",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сокровищница Атзири, Осквернено",
+   "frag": "^охотник за с"
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "Падальщик",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Стёганый труп",
+   "frag": "^падал"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "Пакт",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Рука помощи",
+   "frag": "^пакт$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "Паразитирующие пассажиры",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "ажиры$"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "Пари полубога",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера отмены",
+   "frag": "^пари "
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "Паутина",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Оружие, способное иметь несколько ремесленных свойств",
+   "frag": "^паут"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "Пациент",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "Медсестра",
+   "frag": "^пац"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "Первородный",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Самоцвет, Первородный",
+   "frag": "родный$",
+   "also": [
+    "Совершенный камень"
+   ],
+   "shared": true
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "Передышка Лисы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Амулет с агатом, Осквернено",
+   "frag": "а лисы$"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "Пережитки прошлого",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта храма ваал, Осквернено",
+   "frag": "^переж"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "Перекати-поле",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{Кольцо с бриллиантом искупления, Уровень предмета: 100, Предмет Избавительницы}",
+   "frag": "-поле$"
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "Перерождение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Меч Чарана",
+   "frag": "^перер"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "Пернатая погоня",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "1500 буйной кристаллизованной жизненной силы",
+   "frag": "^перната"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "Песнопение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Шепчущий лёд",
+   "frag": "^песно"
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "Печать",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Неприступный амулет",
+   "frag": "^печать$"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "Пир",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пир Ромиры, Осквернено",
+   "frag": "^пир$"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "Побег",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Скороходы",
+   "frag": "^побег$"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "Побочное задание",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Отголосок Воплощения",
+   "frag": "^побо"
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "Подарок Азенат",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мягкое касание Азенат, Дважды осквернено",
+   "frag": "к азенат$"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "Подарок брата",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 божественных сфер",
+   "frag": "брата$"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "Подарок на свадьбу",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Клык Аракаали",
+   "frag": "ьбу$"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "Подарок убийцы",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Дивинариус, Дважды осквернено",
+   "frag": "^подарок у"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "Подземный лес",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 великих зловещих ихоров",
+   "frag": "мный лес$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "Подношение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Наряд Шавронн",
+   "frag": "дношение$"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "Подставь другую щёку",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Миролюбие, Осквернено",
+   "frag": "ёку$"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "Подчинение Диаллы",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень поддержки, Качество: +23%, Осквернено",
+   "frag": "^подч"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "Пожиратель миров",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Звёздный горн",
+   "frag": "^пожиратель м"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "Поклонник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Атзири",
+   "frag": "^покло"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "Полимат",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Астраментис",
+   "frag": "^полим"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "Поминовение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Знак предтечи, Осквернено",
+   "frag": "^поми"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "Помощь безгрешных",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Вера в бутылке",
+   "frag": "^помо"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "Поражённый молнией",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Испепеляющая бижутерия, Уровень предмета: 76",
+   "frag": "^поражё"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "Порочность хранителя",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Мистический Костяной шлем (Средоточие), Уровень предмета: 89, Предмет Древнего",
+   "frag": "^порочнос"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "Посланник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Предвестника",
+   "frag": "^посланн"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "Последний воин",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Немилость Атзири",
+   "frag": "ний воин$"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "Последний смех",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Копия Полёта Драконьего клыка, Осквернено",
+   "frag": "мех$"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "Последний ужин",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кухонный нож Бино",
+   "frag": "ужин$"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "Последняя надежда",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^последняя н"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "Посмертная красота",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Отражение Атзири",
+   "frag": "^посмертна"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "Потомок Лунарис",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Умирающее солнце",
+   "frag": "^потомо"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "Потомство",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Моток Рюслаты",
+   "frag": "^потомс"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "Похититель жизни",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сердце Зерфи",
+   "frag": "ь жизни$"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "Поэт",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кровь порчи, Осквернено",
+   "frag": "^поэт$"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "Правая рука Архимага",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Мастерский жезл пророчества, Уровень предмета: 100",
+   "frag": "^права"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "Правда в силе",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Трепанатор",
+   "frag": "в силе$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "Правитель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Свет смысла",
+   "frag": "^правит"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "Предатель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Жезл, Осквернено",
+   "frag": "^предатель$"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "Предательство",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Виртуозность Малигаро",
+   "frag": "дательство$"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "Предрассудки",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет, Предмет с влиянием",
+   "frag": "удки$"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "Презрение",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера Делириума",
+   "frag": "езрение$"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "Преображение",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Порочная мифическая сфера",
+   "frag": "бражение$"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "Преследующие тени",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Метаморфа",
+   "frag": "е тени$"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "Престол",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Корни Каома, Осквернено",
+   "frag": "стол$"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "Претендент",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Предмет, Возвышенный предмет, Предмет с влиянием",
+   "frag": "дент$"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "Приземление",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^призе"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "Призыв",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Иномирья",
+   "frag": "^призыв$"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "Призыв Первых",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Талисман",
+   "frag": "^призыв п"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "Призыватель",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень приспешника, Качество: +20%",
+   "frag": "^призыватель$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "Призыватель бури",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Посох Агнерод",
+   "frag": "атель бури$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "Пришествие хаоса",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера хаоса",
+   "frag": "е хаоса$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "Проблеск надежды",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Золотое кольцо",
+   "frag": "^проблеск "
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "Пробуждённые",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Бижутерия, Уровень предмета: 86, Предмет с двойным влиянием",
+   "frag": "дённые$"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "Провидец",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Взгляд Львиного глаза",
+   "frag": "^провидец"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "Проводник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кулак Дориани",
+   "frag": "^проводник$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "Прозрение Дориани",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Преображённый камень 21 уровня, Качество: +20%, Осквернено",
+   "frag": "^прозрение д"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "Проклятые",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Жнец душ",
+   "frag": "ятые$"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "Проклятые слова",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Озорная пасть",
+   "frag": "тые слова$"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "Проклятый монарх",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Проклятие Ригвальда",
+   "frag": "тый монарх$"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "Пронзатель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пронзатель шей, Осквернено",
+   "frag": "^пронзатель$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "Пронизывающий ветер",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Укус стужи ваал 21 уровня, Качество: +20%, Дважды осквернено",
+   "frag": "ывающий ветер$"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "Пропасть",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Нить надежды, Дважды осквернено",
+   "frag": "^пропас"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "Пропитание",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "итание$"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "Пророчество Акила",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Элегантный круглый щит, Дважды осквернено",
+   "frag": "кила$"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "Просветлённый",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Наставник 3 уровня",
+   "frag": "етлённый$"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "Просители",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Диктаторское оружие, Уровень предмета: 83, Расколотый",
+   "frag": "сители$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "Простор",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Песнь сирен",
+   "frag": "остор$"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "Противоборство",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кушак",
+   "frag": "^противо"
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "Профессор",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Тлетворная Обитель",
+   "frag": "сор$"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "Прощальный дар матери",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Изобретательность, Осквернено",
+   "frag": "^прощ"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "Пустота",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^пустота"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "Путешествие",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Татуировка странствия",
+   "frag": "^путеш"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "Путь к власти",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Руническое одноручное оружие, Уровень: 100",
+   "frag": "^путь к "
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "Пылающий огонь",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Чин Сол",
+   "frag": "ий огонь$"
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "Пыльное воспоминание",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Предмет, Уровень предмета: 100, Расколотый",
+   "frag": "^пыльное в"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "Пьющий землю",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Гранитный флакон",
+   "frag": "^пью"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "Пьяный патриций",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Чистое прорицание",
+   "frag": "^пья"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "Разведчик",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "7 сфер возвышения",
+   "frag": "^разведчик$"
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "Разлом",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Разлома",
+   "frag": "^разлом$"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "Разрушитель",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Немилость Атзири, Осквернено",
+   "frag": "^разрушитель$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "Растраченное богатство",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Свет смысла, Осквернено",
+   "frag": "^растр"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "Решение охотника",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Лук",
+   "frag": "^решение о"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "Ржавый бард",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "4 порочных мифических сферы",
+   "frag": "бард$"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "Риск",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Игра Вентора",
+   "frag": "^риск$"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "Ритуал стихий",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень голема 21 уровня, Осквернено",
+   "frag": "^ритуал "
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "Рождение трёх",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Запрет богини",
+   "frag": "рёх$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "Росомаха",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Когти, Осквернено",
+   "frag": "^росо"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "Рукавички",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Перчатки",
+   "frag": "ички$"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "Рунная удача",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 единиц валюты для обновления ассортимента торговца",
+   "frag": "^рунная уд"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "Сандалии пастуха",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Обувь, Уровень предмета: 100, Дважды осквернено",
+   "frag": "туха$"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "Свет и правда",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кристальный скипетр",
+   "frag": "вда$"
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "Светящийся клад",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Голоса, Осквернено",
+   "frag": " клад$"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "Сделка",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^сделка$"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "Сделка вслепую",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кольцо, Осквернено",
+   "frag": "пую$"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "Семь лет неудач",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Осколок зеркала",
+   "frag": "удач$"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "Сердце вождя",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Сердце Каома",
+   "frag": "е вождя$"
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "Сердце дракона",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Усилитель 4 уровня, Осквернено",
+   "frag": "^сердце д"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "Сефирот",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 божественных сфер",
+   "frag": "^сеф"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "Сила природы",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Посох с пятью связанными гнёздами, Уровень: 66",
+   "frag": "^сила при"
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "Синее море",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "13 сфер перемен",
+   "frag": "^синее м"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "Сирена",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Шепчущий лёд, Осквернено",
+   "frag": "^сирена$"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "Скелет",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Сотворение скелетов 1 уровня, Качество: +23%, Осквернено",
+   "frag": "^скелет$"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "Скопидом",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "Сфера возвышения",
+   "frag": "идом$"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "Скопище знаний",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Руки машины, Дважды осквернено",
+   "frag": "^скопищ"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "Скромная просьба",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Мания величия, Осквернено",
+   "frag": "сьба$"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "Скрытный",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^скрытн"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "Смертельная тоска",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Преображённый камень 19 уровня, Качество: +19%",
+   "frag": "тоска$"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "Смертельные замыслы",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень ловушки 21 уровня, Качество: +23%, Дважды осквернено",
+   "frag": "слы$"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "Смертоносное веселье",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Осушение потока, Дважды осквернено",
+   "frag": "селье$"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "Смерть",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Хватка Мон'Трегула",
+   "frag": "^смерть$"
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "Смирение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Табула раса",
+   "frag": "^смир"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "Смотритель",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Амулет, Осквернено",
+   "frag": "^смотритель$"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "Сновидец",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Чаюлы",
+   "frag": "^снов"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "Соблазнительная награда",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер возвышения",
+   "frag": "^соблазни"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "Собратья по изгнанию",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Без ничего, Осквернено",
+   "frag": "^собрат"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "Совершенный камень",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Самоцвет, Первородный, 1-2 собственных свойства, Осквернено",
+   "frag": "^совершенный ка"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "Соглашение",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "оглашение$"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "Сокровища ваал",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Самоцвет ваал, Два собственных свойства, Осквернено",
+   "frag": "ща ваал$"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "Сокровище святоши",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2 сферы возвышения",
+   "frag": "ятоши$"
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "Солнце",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Возрождение Феникса",
+   "frag": "^солнце$"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "Союз",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 призм камнереза",
+   "frag": "оюз$"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "Спокойствие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Раскаты хаоса",
+   "frag": "^спок"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "Спрятанное сокровище",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^спрятанно"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "Старик",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Удочка, Дважды осквернено",
+   "frag": "арик$"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "Стихийная пустота",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{Неистовствующее кольцо с опалом, Уровень предмета: 100, Предмет Древнего}",
+   "frag": "я пустота$"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "Страдания в темноте",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Саван бессветных",
+   "frag": "^страдан"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "Страна грёз",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Богадельня Паршута",
+   "frag": "^страна"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "Стратег",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Перенятый опыт, Осквернено",
+   "frag": "тег$"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "Стремление",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Неутолимый голод",
+   "frag": "^стремл",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "Судьбоносная встреча",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет из лиги, Предмет с двойным влиянием, Уровень предмета: 97, Дважды осквернено",
+   "frag": "еча$"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "Счастливая колода",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 колод карт",
+   "frag": "колода$"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "Счастливец",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2 божественные сферы",
+   "frag": "тливец$"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "Счастливый бастион",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Свалинн",
+   "frag": "^счастливы"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "Счастье камнереза",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Усилитель, Улучшитель или Наставник",
+   "frag": "^счасть"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "Сюрприз",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет",
+   "frag": "^сюр"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "Тайник",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Бижутерия",
+   "frag": "^тайник$"
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "Тело",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Нательный доспех",
+   "frag": "^тело"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "Тёмная половина",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 мистических сфер хаоса",
+   "frag": "ловина$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "Темнейший сон",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Разорванные во сне, Осквернено",
+   "frag": "^темн"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "Тёмное искушение",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Изничтожение",
+   "frag": "^тёмное иск"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "Тёмные мечты",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Костяной шлем, Предмет Древнего",
+   "frag": "^тёмные м"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "Тёмный маг",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Посох с шестью связанными гнёздами, Уровень: 55",
+   "frag": "ый маг$"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "Тень Волка",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Ярость Хьяона",
+   "frag": "^тень в"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "Тиран",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Безжалостное оружие, Уровень предмета: 100",
+   "frag": "^тиран$"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "Токсичные вести",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Дендрогнев, Дважды осквернено",
+   "frag": "вести$"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "Толстосум",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольцо, Уровень предмета: 100",
+   "frag": "сум$"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "Топограф",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 14",
+   "frag": "^топог"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "Торговец рыбой",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Перо белого роа",
+   "frag": "ц рыбой$"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "Три голоса",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "3 Сущности",
+   "frag": "^три г"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "Три лика в темноте",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "3 сферы хаоса",
+   "frag": "^три л"
+  },
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "Трискайдекафобия",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, <size:26>{Уровень карты: 13, Делириум: 100%, Свойств: 8, Осквернено}",
+   "frag": "^трис"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "Трофей охотника",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Укрощение",
+   "frag": "^трофей "
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "Тщеславие",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Табула раса, Осквернено",
+   "frag": "^тще"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "Тюремщик",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Пояс, Предмет с двойным влиянием",
+   "frag": "^тюр"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "Увядшая роза",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Камень ауры 21 уровня, Осквернено",
+   "frag": "шая роза$"
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "Угасающий свет",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольцо с бриллиантом, Уровень предмета: 100, Предмет Создателя и Древнего",
+   "frag": "ающий свет$"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "Удача ваал",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Перчатки ваал, Осквернено",
+   "frag": "^удача в"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "Удача императора",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 сфер",
+   "frag": "^удача и"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "Удачная сделка",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "20 сфер соединения",
+   "frag": "^удачн"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "Удушающая вина",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Подавленный вздох",
+   "frag": "щая вина$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "Ужасная тайна космоса",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Преображённый камень голема 21 уровня, Качество: +23%, Осквернено",
+   "frag": "а космоса$"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "Узы пламени",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Пламенная связь 21 уровня, Качество: +20%, Осквернено",
+   "frag": "^узы п"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "Укоризна общества",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "10 сфер перемен",
+   "frag": "^укор"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "Укус Волчьего короля",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Иглы Ригвальда",
+   "frag": "ороля$"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "Улов",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Удочка, Уровень предмета: 99",
+   "frag": "улов$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "Умеренность",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Реликвия, Уровень предмета: 83",
+   "frag": "^умер"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "Упоение",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "5 сфер царей",
+   "frag": "^упое"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "Услуга душегуба",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кинжал",
+   "frag": "^услу"
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "Утерянная реликвия",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет из лиги",
+   "frag": "^уте"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "Утраченная любовь Лантадора",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Кольцо с двумя камнями",
+   "frag": "^утрач"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "Участь хуже смерти",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кора, Осквернено",
+   "frag": "^уча"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "Учёный",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "40 свитков мудрости",
+   "frag": "^учёный$"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "Хирург",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Хирургический флакон",
+   "frag": "рург$"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "Хозяин",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^хоз"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "Хрупкий император",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Благочестие Волла, Осквернено",
+   "frag": "ратор$"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "Художник",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Улучшитель 4 уровня, Осквернено",
+   "frag": "дожник$",
+   "also": [
+    "Кисть, краска и палитра"
+   ]
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "Царица",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Проницательность Атзири",
+   "frag": "^царица$"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "Царство",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Портал, Качество: +1-20%",
+   "frag": "^царство"
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "Цель путешествия",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Глаз хранителя, Дважды осквернено",
+   "frag": "^цель "
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "Цена анархии",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Раскаты хаоса, Осквернено",
+   "frag": "^цена а"
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "Цена защиты",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{Карта, захваченная хранителем Древнего, Свойств: 8, Осквернено}",
+   "frag": "^цена защ"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "Цена послушания",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Волшебная кровь, Качество: +20%, Дважды осквернено",
+   "frag": "ушания$"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "Цена преданности",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Кожа верных, <size:26>{Уровень предмета: 25, Дважды осквернено}",
+   "frag": "данности$"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "Цена предвидения",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта храма ваал, Делириум: 100%, Осквернено",
+   "frag": "^цена предв"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "Ценный раритет",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет, Предмет с двойным влиянием",
+   "frag": "^ценный р"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "Человек с медведем",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "дем$"
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "Чемпион Арены",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Карта, Уровень карты: 12",
+   "frag": "н арены$"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "Чёрный ворон",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Доспех с жизнью",
+   "frag": "орон$"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "Чудо",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "Пробуждённый исключительный камень",
+   "frag": "^чудо$"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "Чудотворец",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Откровение Шавронн, Осквернено",
+   "frag": "^чудотво"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "Шах и мат",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "76 осколков Симулякра",
+   "frag": " мат$"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "Шулер",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "Отключено",
+   "frag": "^шул"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "Шут",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{Безжалостное одноручное оружие, Уровень предмета: 100}",
+   "frag": "шут$"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "Щитоносец",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Оруженосец",
+   "frag": "^щитон"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "Энтузиасты",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Влияние Виктарио, Дважды осквернено",
+   "frag": "^энту"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "Эстет",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "Предмет Шавронн",
+   "frag": "^эст"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "Эфемерность",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "Наряд ваал с шестью связанными гнёздами",
+   "frag": "мерность$"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "Я вижу братьев",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "2 раскалывающие сферы",
+   "frag": "^я в"
+  }
+ ]
+}

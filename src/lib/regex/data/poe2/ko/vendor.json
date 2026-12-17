@@ -1,0 +1,525 @@
+{
+ "version": "1.0.0.5",
+ "links": false,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "생명력 최대치 +#",
+    "frag": "력 최",
+    "min": [
+     "력 최대치 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "마나 최대치 +#",
+    "frag": "나 최",
+    "min": [
+     "나 최대치 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "에너지 보호막 최대치 +#",
+    "frag": "^에너지 보호막 최대치 \\+\\d+$",
+    "min": [
+     "^에너지 보호막 최대치 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "spirit",
+    "text": "정신력 +#",
+    "frag": "력 \\+\\d+$",
+    "min": [
+     "력 \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "화염 저항 +#%",
+    "frag": "염 저항 \\+\\d+%$",
+    "min": [
+     "염 저항 \\+",
+     "%$"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "냉기 저항 +#%",
+    "frag": "^냉기 저항 \\+\\d+%$",
+    "min": [
+     "^냉기 저항 \\+",
+     "%$"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "번개 저항 +#%",
+    "frag": "^번개 저항 \\+\\d+%$",
+    "min": [
+     "^번개 저항 \\+",
+     "%$"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "카오스 저항 +#%",
+    "frag": "^카오스 저항 \\+\\d+%$",
+    "min": [
+     "^카오스 저항 \\+",
+     "%$"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "모든 원소 저항 +#%",
+    "frag": "^모든 원소 저항 \\+\\d+%$",
+    "min": [
+     "^모든 원소 저항 \\+",
+     "%$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "힘 +#",
+    "frag": "힘 \\+\\d+$",
+    "min": [
+     "힘 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "민첩 +#",
+    "frag": "첩 \\+\\d+$",
+    "min": [
+     "첩 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "지능 +#",
+    "frag": "능 \\+\\d+$",
+    "min": [
+     "능 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "모든 능력치 +#",
+    "frag": " 능력",
+    "min": [
+     "력치 \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "이동 속도 #% 증가",
+    "frag": "^이동 속",
+    "min": [
+     "^이동 속도 ",
+     "%"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "공격 속도 #% 증가",
+    "frag": "^공격 속",
+    "min": [
+     "^공격 속도 ",
+     "%"
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "시전 속도 #% 증가",
+    "frag": "^시전 ",
+    "min": [
+     "^시전 속도 ",
+     "%"
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "발견하는 아이템 희귀도 #% 증가",
+    "frag": " 아이템 희",
+    "min": [
+     "템 희귀도 ",
+     "%"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "물리 피해 #% 증가",
+    "frag": "리 피.* 증",
+    "min": [
+     "리 피해 ",
+     "% 증"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "물리 피해 #~# 추가",
+    "frag": "^물리 피해 \\d+~"
+   },
+   {
+    "id": "addsFire",
+    "text": "화염 피해 #~# 추가",
+    "frag": "^화염 피해 \\d+~"
+   },
+   {
+    "id": "addsCold",
+    "text": "냉기 피해 #~# 추가",
+    "frag": "^냉기 피해 \\d+~"
+   },
+   {
+    "id": "addsLightning",
+    "text": "번개 피해 #~# 추가",
+    "frag": "^번개 피해 \\d+~"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "주문 피해 #% 증가",
+    "frag": "^주문 피해 \\d+%.*증가",
+    "min": [
+     "^주문 피해 ",
+     "%.*증가"
+    ]
+   },
+   {
+    "id": "extraFire",
+    "text": "피해의 #%를 추가 화염 피해로 획득",
+    "frag": "가 화",
+    "min": [
+     " ",
+     "%.* 화"
+    ]
+   },
+   {
+    "id": "extraCold",
+    "text": "피해의 #%를 추가 냉기 피해로 획득",
+    "frag": "가 냉",
+    "min": [
+     " ",
+     "%.*가 냉"
+    ]
+   },
+   {
+    "id": "extraLightning",
+    "text": "피해의 #%를 추가 번개 피해로 획득",
+    "frag": "^피해의 \\d+%.* 번",
+    "min": [
+     "^피해의 ",
+     "%.* 번"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "치명타 확률 #% 증가",
+    "frag": "^치명타 확",
+    "min": [
+     "^치명타 확률 ",
+     "%"
+    ]
+   },
+   {
+    "id": "critBonus",
+    "text": "치명타 피해 보너스 #% 증가",
+    "frag": "^치명타 피해 보너스 \\d+%",
+    "min": [
+     "^치명타 피해 보너스 ",
+     "%"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "모든 주문 스킬 레벨 +#",
+    "frag": "든 주",
+    "min": [
+     "든 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "모든 화염 주문 스킬 레벨 +#",
+    "frag": "든 화",
+    "min": [
+     "염 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "모든 냉기 주문 스킬 레벨 +#",
+    "frag": "기 주",
+    "min": [
+     "기 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "모든 번개 주문 스킬 레벨 +#",
+    "frag": "개 주",
+    "min": [
+     "개 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "모든 카오스 주문 스킬 레벨 +#",
+    "frag": "든 카",
+    "min": [
+     "스 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "모든 물리 주문 스킬 레벨 +#",
+    "frag": "든 물",
+    "min": [
+     "리 주문 스킬 레벨 \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "minionLevels",
+    "text": "모든 소환수 스킬 레벨 +#",
+    "frag": "든 소",
+    "min": [
+     "수 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "meleeLevels",
+    "text": "모든 근접 스킬 레벨 +#",
+    "frag": "든 근",
+    "min": [
+     "접 스킬 레벨 \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "projectileLevels",
+    "text": "모든 투사체 스킬 레벨 +#",
+    "frag": "든 투",
+    "min": [
+     "체 스킬 레벨 \\+",
+     "$"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "생명력 플라스크",
+   "frag": "생명력"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "마나 플라스크",
+   "frag": "마나"
+  },
+  {
+   "id": "Amulet",
+   "name": "목걸이",
+   "frag": "목"
+  },
+  {
+   "id": "Ring",
+   "name": "반지",
+   "frag": "반"
+  },
+  {
+   "id": "Claw",
+   "name": "클로",
+   "frag": "클"
+  },
+  {
+   "id": "Dagger",
+   "name": "단검",
+   "frag": "단"
+  },
+  {
+   "id": "Wand",
+   "name": "마법봉",
+   "frag": "마법"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "한손 검",
+   "frag": "한손.검"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "한손 도끼",
+   "frag": "한손.도"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "한손 철퇴",
+   "frag": "한손.철"
+  },
+  {
+   "id": "Bow",
+   "name": "활",
+   "frag": "활"
+  },
+  {
+   "id": "Staff",
+   "name": "지팡이",
+   "frag": "지팡"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "양손 검",
+   "frag": "양손.검"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "양손 도끼",
+   "frag": "양손.도"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "양손 철퇴",
+   "frag": "양손.철"
+  },
+  {
+   "id": "Quiver",
+   "name": "화살통",
+   "frag": "화살"
+  },
+  {
+   "id": "Belt",
+   "name": "허리띠",
+   "frag": "허"
+  },
+  {
+   "id": "Gloves",
+   "name": "장갑",
+   "frag": "장갑"
+  },
+  {
+   "id": "Boots",
+   "name": "장화",
+   "frag": "장화"
+  },
+  {
+   "id": "Body Armour",
+   "name": "갑옷",
+   "frag": "갑"
+  },
+  {
+   "id": "Helmet",
+   "name": "투구",
+   "frag": "투"
+  },
+  {
+   "id": "TowerShield",
+   "name": "거대 방패",
+   "frag": "거"
+  },
+  {
+   "id": "Sceptre",
+   "name": "셉터",
+   "frag": "셉"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "호신부",
+   "frag": "호"
+  },
+  {
+   "id": "Warstaff",
+   "name": "육척봉",
+   "frag": "육"
+  },
+  {
+   "id": "Spear",
+   "name": "창",
+   "frag": "창"
+  },
+  {
+   "id": "Crossbow",
+   "name": "쇠뇌",
+   "frag": "쇠"
+  },
+  {
+   "id": "Focus",
+   "name": "집중구",
+   "frag": "집"
+  },
+  {
+   "id": "Flail",
+   "name": "도리깨",
+   "frag": "도리"
+  },
+  {
+   "id": "Buckler",
+   "name": "버클러",
+   "frag": "버"
+  },
+  {
+   "id": "TrapTool",
+   "name": "덫",
+   "frag": "덫"
+  },
+  {
+   "id": "Talisman",
+   "name": "부적",
+   "frag": "부"
+  },
+  {
+   "id": "Targe",
+   "name": "타지",
+   "frag": "타"
+  },
+  {
+   "id": "CrestShield",
+   "name": "문양 방패",
+   "frag": "문"
+  }
+ ],
+ "labels": {
+  "className": "류:.",
+  "sockets": "홈:",
+  "quality": "티:.\\+",
+  "itemLevel": "템.레벨:.",
+  "reqLevel": "항:.레벨."
+ },
+ "fixed": {
+  "normal": " 일반",
+  "magic": " 마법$",
+  "rare": ": 희"
+ }
+}

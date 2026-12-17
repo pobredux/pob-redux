@@ -1,6 +1,7 @@
 <script lang="ts">
   import { compileGems, emptyGems, GEM_KINDS, showGem, type GemKind, type GemsData, type GemsState } from "$lib/regex/gems";
   import { regexes } from "$lib/state/regex.svelte";
+  import { loadRegexData } from "$lib/regex/data";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
   import RegexTester from "./RegexTester.svelte";
@@ -24,8 +25,10 @@
 
   $effect(() => {
     let live = true;
-    import("$lib/regex/data/poe1/gems.json")
-      .then((mod) => live && (data = mod.default as unknown as GemsData))
+    data = null;
+    error = null;
+    loadRegexData<GemsData>("poe1", "gems", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

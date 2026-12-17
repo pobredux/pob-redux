@@ -1,0 +1,1827 @@
+{
+ "version": "3.30.0.9.2",
+ "mods": [
+  {
+   "id": "MapMonsterDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(14-40)% увеличение урона монстров"
+   ],
+   "frag": "ие ур",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFast2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(15-30)% повышение скорости передвижения монстров",
+    "(20-45)% повышение скорости атаки монстров",
+    "(20-45)% повышение скорости сотворения чар монстров"
+   ],
+   "frag": "чар ",
+   "shares": [
+    "MapUberModTurbo"
+   ],
+   "tags": [
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapNemesisModOnRaresMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "(20-30)% увеличение количества редких монстров"
+   ],
+   "frag": "их мо",
+   "shares": [
+    "MapUberModRareMonsters"
+   ],
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModTurbo",
+   "affix": "prefix",
+   "text": [
+    "(35-45)% повышение скорости сотворения чар монстров",
+    "(35-45)% повышение скорости атаки монстров",
+    "(25-30)% повышение скорости передвижения монстров"
+   ],
+   "frag": "чар ",
+   "shares": [
+    "MapMonsterFast2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAllResistances2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "+(15-25)% к сопротивлению монстров хаосу",
+    "+(20-40)% к сопротивлению монстров стихиям"
+   ],
+   "frag": "в х",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalResistance2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "+(20-40)% к сопротивлению монстров физическому урону"
+   ],
+   "frag": "у у",
+   "shares": [
+    "MapUberModResistancePDR"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModResistancePDR",
+   "affix": "prefix",
+   "text": [
+    "+50% к сопротивлению монстров физическому урону",
+    "+55% к сопротивлению монстров стихиям",
+    "+35% к сопротивлению монстров хаосу"
+   ],
+   "frag": "у у",
+   "shares": [
+    "MapMonsterPhysicalResistance2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersImpaleOnHit2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Атаки монстров с (25-60)% шансом могут наложить Прокол при нанесении удара"
+   ],
+   "frag": "^ата",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModSynthMiniboss",
+   "affix": "prefix",
+   "text": [
+    "Босса карты сопровождает босс Синтеза"
+   ],
+   "frag": "с си",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapTotemsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "В области много тотемов"
+   ],
+   "frag": "и мн",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapTwoBossesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "В области можно встретить двух уникальных боссов"
+   ],
+   "frag": "вух",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModLabyrinthHazards",
+   "affix": "prefix",
+   "text": [
+    "В области можно встретить опасности Лабиринта"
+   ],
+   "frag": "снос",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAbominationMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "В областях встречаются Отродья"
+   ],
+   "frag": "ечаю",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonstersAllDamageAlwaysIgnitesMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "Весь урон от ударов монстров всегда поджигает"
+   ],
+   "frag": "гае",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModSawblades",
+   "affix": "prefix",
+   "text": [
+    "Игроков атакуют окровавленные пилы"
+   ],
+   "frag": " пил",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterMultipleProjectilesWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры выпускают дополнительных снарядов: 2"
+   ],
+   "frag": "дов:",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModProjAOE",
+   "affix": "prefix",
+   "text": [
+    "Монстры выпускают дополнительных снарядов: 2",
+    "Монстры имеют 100% увеличение области действия"
+   ],
+   "frag": "дов:",
+   "shares": [
+    "MapMonsterMultipleProjectilesWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersAvoidPoisonBleedBlind2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры имеют (20-50)% шанс избежать отравления, Прокола и кровотечения"
+   ],
+   "frag": " и к",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAttackBlock",
+   "affix": "prefix",
+   "text": [
+    "Монстры имеют +50% к шансу блокировать урон от атак"
+   ],
+   "frag": "к ш",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapHexproofMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры имеют свойство Заговоренный"
+   ],
+   "frag": "во з",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterAilments",
+   "affix": "prefix",
+   "text": [
+    "Монстры накладывают поджог, заморозку и шок при нанесении удара",
+    "Весь урон монстром может поджечь, заморозить и наложить шок"
+   ],
+   "frag": "г, ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVines",
+   "affix": "prefix",
+   "text": [
+    "Монстры накладывают цепких лиан при нанесении удара: 2"
+   ],
+   "frag": "ара:",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsElemental",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (180-200)% от их физического урона в виде дополнительного урона от случайной стихии"
+   ],
+   "frag": "айной",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChaosDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (21-35)% от их физического урона в виде дополнительного урона хаосом",
+    "Монстры накладывают Истощение на 2 секунды при нанесении удара"
+   ],
+   "frag": "тощ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLightningDamage2MapWorlds__",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (50-110)% дополнительного физического урона в виде урона от молнии"
+   ],
+   "frag": "лнии",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterFireDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (50-110)% дополнительного физического урона в виде урона от огня"
+   ],
+   "frag": "от о",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterColdDamage2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (50-110)% дополнительного физического урона в виде урона от холода"
+   ],
+   "frag": "т х",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDamageAsChaos",
+   "affix": "prefix",
+   "text": [
+    "Монстры наносят (80-100)% от их физического урона в виде дополнительного урона хаосом"
+   ],
+   "frag": "аосо",
+   "shares": [
+    "MapMonsterChaosDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCannotBeStunned2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры не могут быть оглушены",
+    "На (15-30)% больше здоровья монстров"
+   ],
+   "frag": " огл",
+   "shares": [
+    "MapUberModJuggernaut"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaximumLifeAddedEnergyShield2MapWorlds_____",
+   "affix": "prefix",
+   "text": [
+    "Монстры получают (20-80)% от максимума здоровья в виде дополнительного энергетического щита"
+   ],
+   "frag": "ма з",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterChainMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры поражают целей по цепи: 2"
+   ],
+   "frag": "пи:",
+   "shares": [
+    "MapUberModChain"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModChain",
+   "affix": "prefix",
+   "text": [
+    "Монстры поражают целей по цепи: 3",
+    "Снаряды монстров наносят удар по цепи при столкновении с окружающей средой"
+   ],
+   "frag": "дой",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToInflictStatusAilments2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры с (15-20)% шансом могут поджечь, заморозить и наложить шок при нанесении удара"
+   ],
+   "frag": "ь шок ",
+   "tags": [
+    "has_uber_map_prefix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersChanceToSuppressSpells2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Монстры с +(30-100)% шансом могут подавить урон от чар"
+   ],
+   "frag": "вить ",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLife2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "На (20-100)% больше здоровья монстров"
+   ],
+   "frag": "вья м",
+   "shares": [
+    "MapMonsterCannotBeStunned2MapWorlds"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessFlaskEffect",
+   "affix": "prefix",
+   "text": [
+    "На 40% меньше накладываемого на игроков эффекта флакона"
+   ],
+   "frag": "а фл",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksHumanoidsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена гуманоидами"
+   ],
+   "frag": "гум",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksDemonsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена демонами"
+   ],
+   "frag": "а де",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksAnimalsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена животными"
+   ],
+   "frag": "тным",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGoatmenMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена козерогами"
+   ],
+   "frag": "коз",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksKitavaMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населена культистами Китавы"
+   ],
+   "frag": "стам",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksRangedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена монстрами дальнего боя"
+   ],
+   "frag": "боя",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksUndeadMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населена нежитью"
+   ],
+   "frag": "ежит",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksGhostsMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена призраками"
+   ],
+   "frag": "ена п",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSpawnsSeaWitchesMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Область населена сиренами и их порождениями"
+   ],
+   "frag": " и и",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSkeletonsMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населена скелетами"
+   ],
+   "frag": " ске",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksLunarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населена фанатиками Лунарис"
+   ],
+   "frag": "и лу",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMonsterPacksSolarisMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населена фанатиками Солярис"
+   ],
+   "frag": "и сол",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapMoreMonsterPackVarietyMapWorlds_",
+   "affix": "prefix",
+   "text": [
+    "Область населяют разнообразные монстры"
+   ],
+   "frag": "ноо",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModExarch",
+   "affix": "prefix",
+   "text": [
+    "Область содержит руны Пылающего экзарха"
+   ],
+   "frag": "кза",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModDrowningOrbs",
+   "affix": "prefix",
+   "text": [
+    "Область содержит утопляющие сферы"
+   ],
+   "frag": " уто",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShaperTouched",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры в области находятся под влиянием касания Создателя"
+   ],
+   "frag": "д вл",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareMonsters",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры обладают 1 дополнительным свойством",
+    "(35-45)% увеличение количества редких монстров"
+   ],
+   "frag": "вом$",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModVolatiles",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры обладают нестабильным ядром"
+   ],
+   "frag": "м я",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterElementalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры обладают стихийными шипами, отражая (900-1500) урона от стихий"
+   ],
+   "frag": "йным",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterPhysicalReflection2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры обладают физическими шипами, отражая (400-800) физического урона"
+   ],
+   "frag": "т фи",
+   "shares": [
+    "MapUberModReflect"
+   ],
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModReflect",
+   "affix": "prefix",
+   "text": [
+    "Редкие монстры обладают физическими шипами, отражая 1500 физического урона",
+    "Редкие монстры обладают стихийными шипами, отражая 2500 урона от стихий"
+   ],
+   "frag": "т фи",
+   "shares": [
+    "MapMonsterPhysicalReflection2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven",
+   "affix": "prefix",
+   "text": [
+    "Скорость действий монстров не может быть изменена ниже базового значения",
+    "Скорость передвижения монстров не может быть изменена ниже базового значения",
+    "Монстров нельзя спровоцировать"
+   ],
+   "frag": "оци",
+   "tags": [
+    "default",
+    "has_uber_map_prefix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapBossPossessedMapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Уникальные боссы одержимы"
+   ],
+   "frag": "сы о",
+   "tags": [
+    "default",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMassiveBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Уникальный босс имеет (25-35)% увеличение здоровья",
+    "Уникальный босс имеет (45-70)% увеличение области действия"
+   ],
+   "frag": "ие зд",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDangerousBoss1MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Урон уникального босса увеличен на (15-25)%",
+    "Уникальный босс имеет увеличенную на (20-30)% скорость атаки и сотворения чар"
+   ],
+   "frag": "н у",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersCurseEffectOnSelfFinal2MapWorlds",
+   "affix": "prefix",
+   "text": [
+    "Эффект от проклятий на монстрах на (25-60)% меньше"
+   ],
+   "frag": "^эфф",
+   "tags": [
+    "has_uber_map_prefix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersEvasionAndUnluckyDodge1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "-(10-20)% к количеству предотвращенного игроками подавленного урона от чар",
+    "Меткость монстров повышена на (30-50)%"
+   ],
+   "frag": "ву ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerMaxResists1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "(-12-20)% к максимуму всех сопротивлений игроков"
+   ],
+   "frag": "ех с",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBloodlinesModOnMagicsMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "(20-30)% увеличение количества волшебных монстров"
+   ],
+   "frag": "а вол",
+   "tags": [
+    "default"
+   ]
+  },
+  {
+   "id": "MapUberModCrit",
+   "affix": "suffix",
+   "text": [
+    "+(70-75)% к множителю критического удара монстров",
+    "Монстры имеют (650-700)% повышение шанса критического удара"
+   ],
+   "frag": "лю ",
+   "shares": [
+    "MapMonsterCriticalStrikesAndDamage2MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEnduranceCharges",
+   "affix": "suffix",
+   "text": [
+    "+1 к максимуму зарядов выносливости монстров",
+    "Монстры получают заряд выносливости при получении удара"
+   ],
+   "frag": "в вын",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelApexWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Апекс-Часового"
+   ],
+   "frag": "-ча",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsWildwoodWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить вход в Диколесье Вириди"
+   ],
+   "frag": " вх",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModPlayerMarked",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить движущуюся помеченную землю, накладывающую случайные метки"
+   ],
+   "frag": "жущ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapContainsDeliriumMirrorWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Зеркало Делириума"
+   ],
+   "frag": "ло д",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsMirageWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Мираж"
+   ],
+   "frag": "ираж",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondPaleFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Призывателя Беидата"
+   ],
+   "frag": "беи",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondFleshFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Призывателя Гхорра"
+   ],
+   "frag": " гх",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsBeyondDemonFactionWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Призывателя К'Таш"
+   ],
+   "frag": " к'",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelStalkerWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Часового-охотника"
+   ],
+   "frag": "-ох",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapContainsSentinelPandemoniumWorlds",
+   "affix": "suffix",
+   "text": [
+    "В области можно встретить Часового-пандемония"
+   ],
+   "frag": "-па",
+   "tags": [
+    "default",
+    "has_uber_map_suffix"
+   ]
+  },
+  {
+   "id": "MapUberModAurasAffectMonsters",
+   "affix": "suffix",
+   "text": [
+    "Действующие на союзников ауры от умений игрока также действуют и на врагов"
+   ],
+   "frag": "уры",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersReducedAuraEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки имеют (25-60)% ослабление эффекта аур не-проклятий от умений"
+   ],
+   "frag": "-пр",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModLessPlayerLeech",
+   "affix": "suffix",
+   "text": [
+    "Игроки имеют (50-60)% уменьшение восстановления здоровья, маны и энергетического щита в секунду от похищения"
+   ],
+   "frag": "ду ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersAccuracyRating2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки имеют на (15-25)% меньше меткости"
+   ],
+   "frag": "ше м",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessCooldownRecovery2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки имеют на (20-40)% меньше скорости перезарядки умений"
+   ],
+   "frag": "дки ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerElementalEquilibriumMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки не могут накладывать Восприимчивость"
+   ],
+   "frag": "иим",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapPlayerNoLifeESRegenMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки не могут регенерировать здоровье, ману или энергетический щит"
+   ],
+   "frag": "ье,",
+   "tags": [
+    "has_uber_map_suffix",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersGainReducedFlaskCharges2MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "Игроки получают уменьшение зарядов флакона на (30-50)%"
+   ],
+   "frag": "в фл",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseVulnerability1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки прокляты Беззащитностью"
+   ],
+   "frag": "ззащ",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModCurses",
+   "affix": "suffix",
+   "text": [
+    "Игроки прокляты Беззащитностью",
+    "Игроки прокляты Путами времени",
+    "Игроки прокляты Уязвимостью к стихиям"
+   ],
+   "frag": " уя",
+   "shares": [
+    "MapPlayerCurseElementalWeakness1MapWorlds"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseTemporalChains1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки прокляты Путами времени"
+   ],
+   "frag": "утам",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseEnfeeblement1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки прокляты Слабостью"
+   ],
+   "frag": " сла",
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerCurseElementalWeakness1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Игроки прокляты Уязвимостью к стихиям"
+   ],
+   "frag": " уя",
+   "shares": [
+    "MapUberModCurses"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModFlaskMeteor",
+   "affix": "suffix",
+   "text": [
+    "Игроки становятся целью Метеорита, когда используют флакон"
+   ],
+   "frag": "зую",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAllBossesAtOnceMaven",
+   "affix": "suffix",
+   "text": [
+    "Мейвен выпускает всех боссов разом"
+   ],
+   "frag": "кае",
+   "tags": [
+    "maven_map",
+    "maven_void_map",
+    "maven_void_map_feared",
+    "maven_void_map_hidden"
+   ]
+  },
+  {
+   "id": "MapUberModMavenFollower",
+   "affix": "suffix",
+   "text": [
+    "Мейвен мешает игрокам"
+   ],
+   "frag": "шае",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterCriticalStrikesAndDamage2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры имеют (160-400)% повышение шанса критического удара",
+    "+(30-45)% к множителю критического удара монстров"
+   ],
+   "frag": "нса",
+   "shares": [
+    "MapUberModCrit"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterAreaOfEffect2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры имеют (45-100)% увеличение области действия"
+   ],
+   "frag": "еют.*вия",
+   "shares": [
+    "MapUberModProjAOE"
+   ],
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersMaimOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры накладывают увечье при нанесении удара атаками"
+   ],
+   "frag": "вечь",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModJuggernaut",
+   "affix": "suffix",
+   "text": [
+    "Монстры не могут быть оглушены",
+    "Скорость действий монстров не может быть изменена ниже базового значения",
+    "Скорость передвижения монстров не может быть изменена ниже базового значения"
+   ],
+   "frag": "вий",
+   "shares": [
+    "MapMonstersCantBeSlowedOrTauntedMapWorldsMaven"
+   ],
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBlindOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры ослепляют при нанесении удара"
+   ],
+   "frag": "лепл",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapPoisoningMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры отравляют при нанесении удара"
+   ],
+   "frag": "ы отр",
+   "shares": [
+    "MapUberModPoison"
+   ],
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPoison",
+   "affix": "suffix",
+   "text": [
+    "Монстры отравляют при нанесении удара",
+    "Монстры имеют 100% увеличение длительности яда",
+    "Весь урон от ударов монстров может отравить"
+   ],
+   "frag": "и я",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersBaseSelfCriticalMultiplier2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают (25-45)% уменьшение дополнительного урона от критических ударов"
+   ],
+   "frag": "х уд",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersEnduranceChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают заряд выносливости при нанесении удара"
+   ],
+   "frag": "д в.* н",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonstersPowerChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают заряд энергии при нанесении удара"
+   ],
+   "frag": "д эн",
+   "shares": [
+    "MapUberModPowerCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModPowerCharges",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают заряд энергии при нанесении удара",
+    "+1 к максимуму зарядов энергии монстров"
+   ],
+   "frag": "в эне",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersFrenzyChargeOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают заряд ярости при нанесении удара"
+   ],
+   "frag": "д я",
+   "shares": [
+    "MapUberModFrenzyCharges"
+   ],
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModFrenzyCharges",
+   "affix": "suffix",
+   "text": [
+    "Монстры получают заряд ярости при нанесении удара",
+    "+1 к максимуму зарядов ярости монстров"
+   ],
+   "frag": "ов я",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersStealChargesOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры похищают заряды энергии, ярости и выносливости при нанесении удара"
+   ],
+   "frag": ", я",
+   "tags": [
+    "default",
+    "has_uber_map_suffix",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapMonsterStatusAilmentAvoidance2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры с (30-70)% шансом могут избежать стихийных состояний"
+   ],
+   "frag": "т из",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonstersHinderOnHitMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Монстры сковывают при нанесении удара чарами"
+   ],
+   "frag": "выв",
+   "tags": [
+    "default",
+    "maven_map",
+    "primordial_map"
+   ]
+  },
+  {
+   "id": "MapUberModGlobalDefences",
+   "affix": "suffix",
+   "text": [
+    "На (25-30)% меньше защиты игроков"
+   ],
+   "frag": "иты ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModShrineBuff",
+   "affix": "suffix",
+   "text": [
+    "На уникальных монстров действует случайный положительный эффект алтарей"
+   ],
+   "frag": "й эф",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersLessAoERadius2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Область действия у игроков на (15-30)% меньше"
+   ],
+   "frag": " у и",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapBurningGround1MapWorlds_",
+   "affix": "suffix",
+   "text": [
+    "Область имеет участки горящей земли"
+   ],
+   "frag": "и го",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapChilledGroundSuffix1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Область имеет участки замерзшей земли"
+   ],
+   "frag": "зше",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapDesecratedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Область имеет участки осквернённой земли"
+   ],
+   "frag": "и оск",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModElderNovas",
+   "affix": "suffix",
+   "text": [
+    "Область содержит нестабильные исчадия с щупальцами"
+   ],
+   "frag": "с щ",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapShockedGround1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Область содержит участки заряженной земли, повышающей получаемый урон на (20-50)%"
+   ],
+   "frag": "ли,",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapConsecratedGround2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Область содержит участки освященной земли"
+   ],
+   "frag": " освя",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModMonsterDebuffSpeed",
+   "affix": "suffix",
+   "text": [
+    "Отрицательные эффекты на монстрах истекают на 100% быстрее"
+   ],
+   "frag": "рах и",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBuffsExpireFaster2MapWorlds___",
+   "affix": "suffix",
+   "text": [
+    "Положительные эффекты на игроках истекают на (30-100)% быстрее"
+   ],
+   "frag": "ках ",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map",
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRaresLastGasp",
+   "affix": "suffix",
+   "text": [
+    "Редкие монстры в области временно воскресают при смерти"
+   ],
+   "frag": "саю",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModRareFracture",
+   "affix": "suffix",
+   "text": [
+    "Редкие монстры с 25% шансом могут расколоться при смерти"
+   ],
+   "frag": "отьс",
+   "tags": [
+    "uber_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayerReducedRegen1MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "Скорость восстановления здоровья и энергетического щита игроков на (20-60)% меньше"
+   ],
+   "frag": "вья и",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapPlayersBlockAndArmour2MapWorlds",
+   "affix": "suffix",
+   "text": [
+    "У игроков шанс блока снижен на (20-40)%",
+    "У игроков на (20-30)% меньше брони"
+   ],
+   "frag": "в ш",
+   "tags": [
+    "has_uber_map_suffix",
+    "low_tier_map",
+    "maven_map",
+    "mid_tier_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapMonsterLifeLeechImmunityMapWorlds",
+   "affix": "suffix",
+   "text": [
+    "У монстров нельзя похищать ресурсы"
+   ],
+   "frag": "рсы",
+   "tags": [
+    "maven_map",
+    "primordial_map",
+    "top_tier_map"
+   ]
+  },
+  {
+   "id": "MapUberModEleDamagePenetration",
+   "affix": "suffix",
+   "text": [
+    "Урон монстров пробивает 15% сопротивлений стихиям"
+   ],
+   "frag": "% со",
+   "tags": [
+    "uber_tier_map"
+   ]
+  }
+ ],
+ "props": [
+  {
+   "id": "atlasDrops",
+   "label": "Награды в Атласе",
+   "frag": "се:.\\+"
+  },
+  {
+   "id": "quantity",
+   "label": "Количество предметов",
+   "frag": "о.предметов:.\\+"
+  },
+  {
+   "id": "rarity",
+   "label": "Редкость предметов",
+   "frag": "ь.предметов:.\\+"
+  },
+  {
+   "id": "packSize",
+   "label": "Размер групп монстров",
+   "frag": "ров:.\\+"
+  },
+  {
+   "id": "maps",
+   "label": "Больше карт",
+   "frag": "е.карт:.\\+"
+  },
+  {
+   "id": "currency",
+   "label": "Больше валюты",
+   "frag": "ты:.\\+"
+  },
+  {
+   "id": "threads",
+   "label": "Больше нитей",
+   "frag": "ей:.\\+"
+  },
+  {
+   "id": "divination",
+   "label": "Больше гадальных карт",
+   "frag": "х.карт:.\\+"
+  },
+  {
+   "id": "quality",
+   "label": "Качество",
+   "frag": "во:.\\+"
+  }
+ ],
+ "fixed": {
+  "corrupted": "рне",
+  "unidentified": "еоп",
+  "normal": "ь: о",
+  "magic": "ь: в",
+  "rare": "ь: р",
+  "unique": ": ун"
+ },
+ "className": "Карты",
+ "tier": [
+  "\\..",
+  "\\)"
+ ]
+}

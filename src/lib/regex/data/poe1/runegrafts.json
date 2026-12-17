@@ -3,6 +3,7 @@
  "scope": "",
  "kinds": [],
  "facets": [],
+ "labels": {},
  "items": [
   {
    "id": "RunegraftWarcrySpeed",
@@ -162,7 +163,7 @@
    "kinds": [],
    "facets": {},
    "note": "10% reduced Attributes, 40% increased Defences, 40% increased Global Defences",
-   "frag": "e fortr"
+   "frag": "he fortr"
   },
   {
    "id": "RunegraftOffhandInvert",

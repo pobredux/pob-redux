@@ -1,0 +1,355 @@
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Trampa de rayo
+--------
+Trampa, Crítico, Hechizo, Proyectil, Duración, Vaal, Rayo
+Nivel: 1
+Costo: 8 de maná
+Tiempo de lanzamiento: 1.00 seg
+Probabilidad de golpe crítico: 6.00%
+Efectividad del daño agregado: 240%
+--------
+Requisitos:
+Nivel: 12
+Des: 14
+Int: 21
+--------
+Lanza una trampa que dispara un anillo de proyectiles a través del enemigo que la ha activado y le inflige daño de rayo a él y a los subsiguientes objetivos.
+--------
+Inflige de 15 a 46 de daño de rayo
+La trampa dura 4 segundos
+Dispara 9 proyectiles
+Dispara proyectiles en círculo
+20% de probabilidad de electrocutar a los enemigos
+Probabilidad de golpe crítico aumentada un 80% contra enemigos electrocutados
+--------
+Trampa de rayos vaal
+--------
+Almas por uso: 20
+Puede almacenar 3 usos
+Prevención de obtención de almas: 4 seg
+Tiempo de lanzamiento: 1.00 seg
+Probabilidad de golpe crítico: 6.00%
+Efectividad del daño agregado: 250%
+--------
+Lanza una trampa que dispara un anillo de proyectiles a través del enemigo que la ha activado, le inflige daño de rayo a él y a los subsiguientes objetivos y deja un rastro de suelo electrificado.
+--------
+Inflige de 26 a 79 de daño de rayo
+Los proyectiles perforan a todos los objetivos
+La trampa dura 4 segundos
+La duración base es de 4.00 segundos
+Dispara 9 proyectiles
+Los modificadores de duración del efecto de las habilidades también se aplican a la prevención de obtención de almas de esta habilidad
+Dispara proyectiles en círculo
+Los proyectiles dejan suelo electrificado tras de sí
+Daño recibido aumentado un 15% sobre suelo electrificado
+--------
+Experiencia: 1/15249
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Lanzamiento espectral
+--------
+Ataque, Proyectil, Vaal
+Nivel: 1
+Costo: 5 de maná
+Velocidad de ataque: 120% de la base
+Daño de ataque: 100% de la base
+--------
+Requisitos:
+Nivel: 1
+--------
+Lanza una copia espectral de tu arma cuerpo a cuerpo. Sale volando y luego regresa a ti en un ataque giratorio que daña a los enemigos que están en su camino.
+--------
+Lanzamiento espectral vaal
+--------
+Almas por uso: 15
+Puede almacenar 1 uso
+Prevención de obtención de almas: 4 seg
+Velocidad de ataque: 120% de la base
+Daño de ataque: 100% de la base
+--------
+Lanza varias copias espectrales de tu arma cuerpo a cuerpo. Vuelan hacia afuera y luego regresan a ti en un ataque giratorio que daña a los enemigos en su camino.
+--------
+Dispara 8 proyectiles en las dos espirales espejadas que genera
+No se puede evadir
+--------
+Experiencia: 1/70
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Gemas de asistencia 
+Rareza: Gema
+Asistencia de Carga de poder en golpe crítico
+--------
+Crítico, Asistencia
+Nivel: 1
+Multiplicador de costo y reserva: 120%
+--------
+Requisitos:
+Nivel: 18
+Int: 33
+--------
+Asiste cualquier habilidad que golpee enemigos.
+--------
+Las habilidades asistidas tienen un 35% de probabilidad de ganar una carga de poder con cada golpe crítico
+Las habilidades asistidas infligen un 4% más de daño por cada carga de poder
+--------
+Experiencia: 1/69833
+--------
+Esta es una gema de asistencia. No otorga una bonificación a tu personaje, sino a las habilidades a las que esté conectada. Colócala en un engarce de objeto conectado a otro engarce que contenga la gema de habilidad activa que quieras potenciar. Haz clic derecho para retirar de un engarce.
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Lanzamiento espectral
+--------
+Ataque, Proyectil, Vaal
+Nivel: 1
+Costo: 5 de maná
+Velocidad de ataque: 120% de la base
+Daño de ataque: 100% de la base
+--------
+Requisitos:
+Nivel: 1
+--------
+Lanza una copia espectral de tu arma cuerpo a cuerpo. Sale volando y luego regresa a ti en un ataque giratorio que daña a los enemigos que están en su camino.
+--------
+Lanzamiento espectral vaal
+--------
+Almas por uso: 15
+Puede almacenar 1 uso
+Prevención de obtención de almas: 4 seg
+Velocidad de ataque: 120% de la base
+Daño de ataque: 100% de la base
+--------
+Lanza varias copias espectrales de tu arma cuerpo a cuerpo. Vuelan hacia afuera y luego regresan a ti en un ataque giratorio que daña a los enemigos en su camino.
+--------
+Dispara 8 proyectiles en las dos espirales espejadas que genera
+No se puede evadir
+--------
+Experiencia: 1/70
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Golpe fundido
+--------
+Ataque, Proyectil, AdE, Cuerpo a cuerpo, Golpe, Fuego, Encadenamiento, Vaal
+Nivel: 1
+Costo: 6 de maná
+Daño de ataque: 126.5% de la base
+Efectividad del daño agregado: 126%
+--------
+Requisitos:
+Nivel: 1
+--------
+Infunde tu arma cuerpo a cuerpo con energías fundidas para que ataque con daño físico y de fuego. Este ataque lanza bolas de magma fundido hacia delante desde los enemigos que golpeas. Las bolas se dividen entre todos los enemigos golpeados por el ataque e infligen daño de ataques en área a los enemigos allá donde caen.
+--------
+Dispara 4 proyectiles
+El 60% del daño físico se convierte en daño de fuego
+Los proyectiles infligen un 60% menos de daño con golpes y estados alterados
+--------
+Golpe fundido vaal
+--------
+Almas por uso: 15
+Puede almacenar 3 usos
+Prevención de obtención de almas: 3 seg
+Velocidad de ataque: 70% de la base
+Daño de ataque: 86.3% de la base
+Efectividad del daño agregado: 87%
+--------
+Infunde tu arma cuerpo a cuerpo con energías fundidas para que ataque con daño físico y de fuego. Este ataque lanza bolas de magma fundido hacia delante que infligen daño de ataques en área a los enemigos allá donde caen.
+--------
+Dispara 9 proyectiles
+Se encadena +8 veces
+El 60% del daño físico se convierte en daño de fuego
++0.4 metros al radio
+No se puede evadir
+Los proyectiles se pueden encadenar cuando impactan en el suelo
+Los proyectiles no cambian de dirección cuando se encadenan
+--------
+Experiencia: 1/70
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Lluvia de flechas
+--------
+Ataque, AdE, Proyectil, Vaal, Arco
+Nivel: 1
+Costo: 6 de maná
+Daño de ataque: 48% de la base
+Efectividad del daño agregado: 48%
+--------
+Requisitos:
+Nivel: 12
+Des: 33
+--------
+Dispara múltiples flechas al aire que caen al cabo un tiempo en una secuencia. Comienzan a caer en la ubicación objetivo y se extienden hacia el exterior en todas direcciones. Cada flecha inflige daño en un área a su alrededor. La mitad de las flechas caerán directamente sobre los objetivos si hay objetivos a su alcance.
+--------
+Dispara 18 flechas
+--------
+Lluvia de flechas vaal
+--------
+Almas por uso: 20
+Puede almacenar 2 usos
+Prevención de obtención de almas: 5 seg
+Daño de ataque: 80% de la base
+Efectividad del daño agregado: 80%
+--------
+Dispara múltiples flechas al aire que caen al cabo un tiempo en varias secuencias. Comienzan a caer en la ubicación objetivo y se extienden hacia el exterior en todas direcciones. Cada flecha inflige daño en un área a su alrededor. La mitad de las flechas caerán directamente sobre los objetivos si hay objetivos a su alcance.
+--------
+Dispara 28 flechas
+Dispara 4 secuencias de flechas adicionales
+No se puede evadir
+Lisia con Cada Golpe
+Área de Efecto de Lisiar aumentada un 150%
+--------
+Experiencia: 1/15249
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Conducto de rayo
+--------
+Hechizo, AdE, Rayo
+Nivel: 1
+Costo: 8 de maná
+Tiempo de lanzamiento: 0.50 seg
+Probabilidad de golpe crítico: 6.00%
+Efectividad del daño agregado: 170%
+--------
+Requisitos:
+Nivel: 28
+Int: 67
+--------
+Un rayo golpea a todos los enemigos electrocutados que están alrededor de una ubicación objetivo y luego elimina la electrocución de esos enemigos. Las electrocuciones no pueden expirar en los enemigos que estén al alcance de este hechizo mientras se lanza. No se puede asistir con Asistencia de Cascada de hechizos ni con Asistencia de Descarga.
+--------
+Inflige de 36 a 108 de daño de rayo
+No puede aplicar Electrocución
+El tiempo de lanzamiento de este hechizo se agrega a su tiempo de recarga si se activa
+El radio base es de 6 metros
+10% más de daño con golpes por cada 5% de efecto de la electrocución en el enemigo
+--------
+Experiencia: 1/199345
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Nota: ~b/o 1 alch
+=====
+Clase de objeto: Gemas de habilidad
+Rareza: Gema
+Flecha de rayo
+--------
+Ataque, AdE, Proyectil, Rayo, Vaal, Arco
+Nivel: 1
+Costo: 6 de maná
+Daño de ataque: 149.5% de la base
+Efectividad del daño agregado: 149%
+--------
+Requisitos:
+Nivel: 12
+Des: 33
+--------
+Dispara una flecha cargada que inflige daño a los enemigos haciendo que les caiga una descarga de rayo que también daña a varios enemigos circundantes.
+--------
+El 50% del daño físico se convierte en daño de rayo
+Golpea hasta a 3 enemigos adicionales cercanos al objetivo
+Electrocuta a los enemigos como si infligiera un 100% más de daño
+--------
+Flecha de rayo vaal
+--------
+Almas por uso: 20
+Puede almacenar 2 usos
+Prevención de obtención de almas: 8 seg
+Daño de ataque: 71.3% de la base
+Efectividad del daño agregado: 72%
+--------
+Dispara flechas cargadas que viajan continuamente durante un corto periodo de tiempo antes de cambiar de dirección. Cuando golpean a los enemigos, estos reciben una descarga de rayo que daña a una cierta cantidad de enemigos circundantes.
+--------
+Los proyectiles perforan a todos los objetivos
+El 50% del daño físico se convierte en daño de rayo
+Dispara 5 flechas
+Los proyectiles cambian de dirección 9 veces
+Los proyectiles pueden golpear a los objetivos cada vez que cambian de dirección
+Los modificadores que provocarían que los proyectiles se bifurcaran
+o encadenaran hacen que cambien de dirección más veces adicionales
+Dispara proyectiles secuencialmente
+Golpea hasta a 3 enemigos adicionales cercanos al objetivo
+Los proyectiles no se pueden dividir
+--------
+Experiencia: 1/15249
+--------
+Colócala en un engarce de objeto para obtener esta habilidad. Haz clic derecho para retirar de un engarce.
+--------
+Corrupto
+--------
+Nota: ~price 1 alch
+=====
+Clase de objeto: Gemas de asistencia 
+Rareza: Gema
+Asistencia de Carne fresca
+--------
+Crítico, Asistencia, Esbirro
+Nivel: 1
+Multiplicador de costo y reserva: 140%
+--------
+Requisitos:
+Nivel: 18
+Int: 33
+--------
+Asiste habilidades que crean esbirros.
+--------
+Los esbirros creados por las habilidades asistidas obtienen Ira despertada y Adrenalina durante el 10% de su duración, hasta un máximo de 10 segundos
+Ira despertada otorga +2% a la probabilidad de golpe crítico
+Ira despertada otorga +50% al multiplicador de golpe crítico
+--------
+Experiencia: 1/69833
+--------
+Esta es una gema de asistencia. No otorga una bonificación a tu personaje, sino a las habilidades a las que esté conectada. Colócala en un engarce de objeto conectado a otro engarce que contenga la gema de habilidad activa que quieras potenciar. Haz clic derecho para retirar de un engarce.
+=====
+Clase de objeto: Gemas de asistencia 
+Rareza: Gema
+Asistencia de Invocar fantasma
+--------
+Asistencia, Esbirro
+Nivel: 15
+Multiplicador de costo y reserva: 120%
+--------
+Requisitos:
+Nivel: 55
+Int: 88
+--------
+Asiste habilidades que puedan golpear enemigos o crear esbirros. Cuando esas habilidades o esbirros maten enemigos o golpeen a enemigos raros o únicos, tendrán una probabilidad de invocar a un esbirro fantasma que usará un hechizo de proyectil perforante que inflige daño físico.
+--------
+64% de probabilidad de invocar un fantasma cuando las habilidades asistidas, o los esbirros que no sean fantasmas de las habilidades asistidas, infligen un golpe mortal
+Máximo de fantasmas que puedes invocar: 9
+20% de probabilidad de invocar un fantasma cuando las habilidades asistidas o los esbirros que no sean fantasmas de las habilidades asistidas golpean a un enemigo raro o único
+Los Fantasmas duran 15 segundos
+--------
+Experiencia: 7146868/7611351
+--------
+Esta es una gema de asistencia. No otorga una bonificación a tu personaje, sino a las habilidades a las que esté conectada. Colócala en un engarce de objeto conectado a otro engarce que contenga la gema de habilidad activa que quieras potenciar. Haz clic derecho para retirar de un engarce.

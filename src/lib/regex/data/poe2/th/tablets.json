@@ -1,0 +1,1150 @@
+{
+ "version": "",
+ "className": "แผ่นหิน",
+ "bases": [
+  {
+   "id": "Metadata/Items/TowerAugment/BreachAugment",
+   "name": "แผ่นหินบรีช",
+   "frag": "ินบ"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/ExpeditionAugment",
+   "name": "แผ่นหินกองสำรวจ",
+   "frag": "ินก"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/DeliriumAugment",
+   "name": "แผ่นหินเดลิเรียม",
+   "frag": "ินเ"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/RitualAugment",
+   "name": "แผ่นหินพิธีกรรม",
+   "frag": "ินพ"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/GenericAugment",
+   "name": "แผ่นหินอาบรังสี",
+   "frag": "นอา"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/MapBossAugment",
+   "name": "แผ่นหินผู้คุม",
+   "frag": "นผ"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/AbyssAugment",
+   "name": "แผ่นหินอะบิส",
+   "frag": "นอะ"
+  },
+  {
+   "id": "Metadata/Items/TowerAugment/IncursionAugment",
+   "name": "แผ่นหินวิหาร",
+   "frag": "ิห"
+  }
+ ],
+ "mods": [
+  {
+   "id": "TowerMonsterEffectiveness1",
+   "affix": "prefix",
+   "text": [
+    "มอนสเตอร์ มีประสิทธิภาพ เพิ่มขึ้น (10-15)%"
+   ],
+   "frag": "ร์ ม",
+   "min": [
+    "พ เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDroppedItemRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มระดับความหายากของไอเทมที่พบในแผนที่ (8-12)%"
+   ],
+   "frag": "มร.*่พ",
+   "min": [
+    "กของไอเทมที่พบในแผนที่ ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerPackSizeIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มขนาดกองมอนสเตอร์ ในแผนที่ (5-7)%"
+   ],
+   "frag": "มขนาดกองม",
+   "min": [
+    "งมอนสเตอร์ ในแผนที่ ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerMagicPackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี มอนสเตอร์เมจิก เพิ่มขึ้น (30-40)%"
+   ],
+   "frag": "ี มอ",
+   "min": [
+    "ี มอนสเตอร์เมจิก เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerRarePackIncrease1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่ มีจำนวนของ มอนสเตอร์แรร์ เพิ่มขึ้น (25-35)%"
+   ],
+   "frag": " มีจ",
+   "min": [
+    "ง มอนสเตอร์แรร์ เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerMonsterRarityIncrease1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี ระดับความหายากของ มอนสเตอร์ เพิ่มขึ้น (15-20)%"
+   ],
+   "frag": "ี ร",
+   "min": [
+    " มอนสเตอร์ เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerDroppedGoldIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่ม ทอง ที่พบในแผนที่ (25-35)%"
+   ],
+   "frag": " ทอ",
+   "min": [
+    "อง ที่พบในแผนที่ ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerExperienceGainIncrease1",
+   "affix": "prefix",
+   "text": [
+    "เพิ่มค่าประสบการณ์ที่ได้รับ ในแผนที่ (12-18)%"
+   ],
+   "frag": "ณ์ท",
+   "min": [
+    "บ ในแผนที่ ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerRareChestCount1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี หีบแรร์ เพิ่มเติม (2-3) ใบ"
+   ],
+   "frag": "มี ห",
+   "min": [
+    "์ เพิ่มเติม ",
+    " ใ"
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssence1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี เอสเซนส์ เพิ่มเติม (1-2) ผลึก"
+   ],
+   "frag": "ผลึ",
+   "min": [
+    " ",
+    " ผ"
+   ]
+  },
+  {
+   "id": "TowerAdditionalAzmeriWisp1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี วิญญาณแอสเมรี เพิ่มเติม (1-2) ตน"
+   ],
+   "frag": " ตน",
+   "min": [
+    " ",
+    " ตน$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExile1",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี เอ็กไซล์อันธพาล อาศัยอยู่ เพิ่มเติม 1 คน"
+   ],
+   "frag": " คน"
+  },
+  {
+   "id": "TowerAdditionalStoneCircle",
+   "affix": "prefix",
+   "text": [
+    "แผนที่มี วงศิลาอัญเชิญ เพิ่มเติม 1 วง"
+   ],
+   "frag": "ญ เ"
+  },
+  {
+   "id": "TowerMapDroppedMapsIncrease",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ ศิลานำทาง ที่พบในแผนที่ (30-40)%"
+   ],
+   "frag": "าง ที่พ",
+   "min": [
+    "าง ที่พบในแผนที่ ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrineChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี แท่นบูชา เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "สมี แ",
+   "min": [
+    "า เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalShrine1",
+   "affix": "suffix",
+   "text": [
+    "แผนที่มี แท่นบูชา เพิ่มเติม (1-2) แท่น"
+   ],
+   "frag": "ท่น$",
+   "min": [
+    " ",
+    " แท"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongboxChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี กล่องนิรภัย เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "สมี ก",
+   "min": [
+    "ย เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalStrongbox1",
+   "affix": "suffix",
+   "text": [
+    "แผนที่มี กล่องนิรภัย เพิ่มเติม (1-2) ใบ"
+   ],
+   "frag": "่มี ก",
+   "min": [
+    "ย เพิ่มเติม ",
+    " "
+   ]
+  },
+  {
+   "id": "TowerAdditionalEssenceChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี เอสเซนส์ เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "สมี เอส",
+   "min": [
+    "ส์ เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalSpiritChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี วิญญาณแอสเมรี เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "สมี วิ",
+   "min": [
+    "ี เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerAdditionalExileChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี เอ็กไซล์อันธพาล เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "าล เ",
+   "min": [
+    "ล เพิ่มขึ้น ",
+    "%$"
+   ]
+  },
+  {
+   "id": "TowerStoneCircleChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี วงศิลาอัญเชิญ 1 วง เพิ่มขึ้น (70-100)%"
+   ],
+   "frag": "วง "
+  },
+  {
+   "id": "TowerMapAdditionalModifier",
+   "affix": "suffix",
+   "text": [
+    "แผนที่มี ม็อดแบบสุ่ม เพิ่มเติม 1 อย่าง"
+   ],
+   "frag": "ดแบ"
+  },
+  {
+   "id": "TowerMapAdditionalUniqueMonsterModifier",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ยูนิค มีม็อด เพิ่มเติม 1 อย่าง"
+   ],
+   "frag": "ร์ย"
+  },
+  {
+   "id": "TowerBreachHivebloodQuantity",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ โลหิตรวงรัง ที่พบในแผนที่ (30-60)%"
+   ],
+   "frag": " โล",
+   "min": [
+    "ัง ที่พบในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftQuantity",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ ผลฝากครรภ์ ที่พบในแผนที่ (30-60)%"
+   ],
+   "frag": "ง ผ",
+   "min": [
+    "์ ที่พบในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachWombgiftLevelChance",
+   "affix": "suffix",
+   "text": [
+    "ผลฝากครรภ์ มีโอกาสดรอปในแผนที่โดยมี เลเวล สูงขึ้น 1 เลเวล (10-30)%"
+   ],
+   "frag": " เล",
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachBossChance",
+   "affix": "suffix",
+   "text": [
+    "บรีชที่ไม่เสถียร ในแผนที่ มีโอกาสมี วรูณ จอมทัพแห่งเซ็ชท์ เพิ่มขึ้น (20-50)%"
+   ],
+   "frag": " จอ",
+   "min": [
+    "ท์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachAdditionalRares",
+   "affix": "suffix",
+   "text": [
+    "บรีชที่ไม่เสถียร ในแผนที่ เรียก มอนสเตอร์แรร์ เพิ่มเติม (1-2) ตัว เมื่อรักษาเสถียรภาพสำเร็จ"
+   ],
+   "frag": "กษา",
+   "min": [
+    " ",
+    " .*เม"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachRareMonsterPotency",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มประสิทธิภาพของ มอนสเตอร์บรีชแรร์ ในแผนที่ (5-20)%"
+   ],
+   "frag": "ชแร",
+   "min": [
+    "ชแรร์ ในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerBreachMonsterQuantity",
+   "affix": "suffix",
+   "text": [
+    "บรีช ในแผนที่ มีขนาดกองมอนสเตอร์ เพิ่มขึ้น (5-15)%"
+   ],
+   "frag": "บร.*อร์ เ",
+   "min": [
+    "ช ในแผนที่ มีขนาดกองมอนสเตอร์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/BreachAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionExplosionRadius",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มพื้นที่ส่งผลของ วัตถุระเบิดกองสำรวจ ในแผนที่ (5-10)%"
+   ],
+   "frag": "งผล",
+   "min": [
+    "อง วัตถุระเบิดกองสำรวจ ในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionLogbookIncrease",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ สมุดปูมเดินทางกองสำรวจ ที่ดรอปจาก มอนสเตอร์อักขระ ในแผนที่ (15-25)%"
+   ],
+   "frag": " สม",
+   "min": [
+    "ะ ในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionRunicMonsters",
+   "affix": "suffix",
+   "text": [
+    "ด่านมีจำนวนของ เครื่องหมายมอนสเตอร์แรร์อักขระ เพิ่มขึ้น (15-25)%"
+   ],
+   "frag": "ยมอ",
+   "min": [
+    "ะ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedVerisium",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์จาก ซากอารยธรรมเวรีเซียม ดรอป เวรีเซียม เพิ่มขึ้น (15-25)%"
+   ],
+   "frag": " ดร",
+   "min": [
+    "ซียม เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionUnearthedRares",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์อักขระ (1-2) ตัวแรกที่ถูกขุดซาก จะเป็น มอนสเตอร์แรร์ ในแผนที่"
+   ],
+   "alt": [
+    "มอนสเตอร์อักขระ ตัวแรกที่ถูกขุดซาก จะเป็น มอนสเตอร์แรร์ ในแผนที่"
+   ],
+   "frag": "วแ",
+   "min": [
+    "ะ ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionAdditionalSentinels",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีหุ่นเฝ้าระวังเวรีเซียม เพิ่มเติม (1-2) ตัว ในแผนที่"
+   ],
+   "frag": "นเฝ",
+   "min": [
+    "ม เพิ่มเติม ",
+    " ต"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionIncreasedMonsterRarity",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มระดับความหายากของ มอนสเตอร์กองสำรวจ ในแผนที่ (15-25)%"
+   ],
+   "frag": "เพ.*์ก",
+   "min": [
+    "์กองสำรวจ ในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionFrozenBosses",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีบอสที่ถูกผนึกในน้ำแข็ง เพิ่มเติม 1 ตัว ในแผนที่"
+   ],
+   "frag": "กผน",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionBuriedStrongboxes",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีกล่องนิรภัยฝังดิน เพิ่มเติม (1-2) ใบ ในแผนที่"
+   ],
+   "frag": "งดิ",
+   "min": [
+    " ",
+    " ใบ "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionVaalRemnants",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีวัตถุโบราณวาล์ เพิ่มเติม (1-2) ชิ้น ในแผนที่"
+   ],
+   "frag": "ณวา",
+   "min": [
+    " ",
+    " ช.*ี่$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForVerisiumRemnant",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีโอกาสมี ซากอารยธรรมเวรีเซียม เพิ่มเติม 1 ชิ้น ในแผนที่ +(30-40)% โดยไม่จำกัดโอกาสสูงสุด"
+   ],
+   "frag": "สมี ซ",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpeditionChanceForTwinnedElites",
+   "affix": "suffix",
+   "text": [
+    "กองสำรวจ มีโอกาสสร้างซ้ำ มอนสเตอร์อักขระ ในแผนที่ +(30-40)% โดยไม่จำกัดโอกาสสูงสุด"
+   ],
+   "frag": "สสร",
+   "min": [
+    "ะ ในแผนที่ \\+",
+    "%"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerExpedition2RunicModPassoverChance",
+   "affix": "suffix",
+   "text": [
+    "ซากอารยธรรมเวรีเซียม มีโอกาสเพิ่ม ม็อดอักขระ เพิ่มเติม 1 อย่าง ในแผนที่ +(25-35)%"
+   ],
+   "frag": "ดอั",
+   "on": [
+    "Metadata/Items/TowerAugment/ExpeditionAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumMonsterSplinterIncrease",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มขนาดกองของ สะเก็ดเมืองจำแลง ที่พบในแผนที่ (15-30)%"
+   ],
+   "frag": "งขอ",
+   "min": [
+    "ลง ที่พบในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogDissipationDelayNew",
+   "affix": "suffix",
+   "text": [
+    "หมอกเดลิเรียม ในแผนที่ คงอยู่ เพิ่มเติม (6-12) วินาที ก่อนที่จะสลายไป"
+   ],
+   "frag": " ก่",
+   "min": [
+    " ",
+    " .* ก"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumFogPersistence",
+   "affix": "suffix",
+   "text": [
+    "หมอกเดลิเรียม ในแผนที่ สลายตัว ช้าลง (20-30)%"
+   ],
+   "frag": " ช้",
+   "min": [
+    "าลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDifficultyIncrease",
+   "affix": "suffix",
+   "text": [
+    "หมอกเดลิเรียม ในแผนที่ ทำให้ผู้เล่นได้รับ ระดับเดลิเรียม เพิ่มขึ้น (15-30)%"
+   ],
+   "frag": "รียม เ",
+   "min": [
+    "รียม เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumPackSizeIncrease",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์เดลิเรียม ในแผนที่ มีขนาดกองมอนสเตอร์ เพิ่มขึ้น (15-30)%"
+   ],
+   "frag": "์เด",
+   "min": [
+    "ม ในแผนที่ มีขนาดกองมอนสเตอร์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumDoodadsIncrease",
+   "affix": "suffix",
+   "text": [
+    "หมอกเดลิเรียม ในแผนที่เรียก กระจกแตกร้าว เพิ่มขึ้น (15-30)%"
+   ],
+   "frag": "ก ก",
+   "min": [
+    "ว เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumRareMonsterPause",
+   "affix": "suffix",
+   "text": [
+    "การสังหาร มอนสเตอร์แรร์ ในแผนที่จะหยุดเวลาของ กระจกเดลิเรียม (3-5) วินาที"
+   ],
+   "frag": "ง ก",
+   "min": [
+    "ยม ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumBossChance",
+   "affix": "suffix",
+   "text": [
+    "การเผชิญหน้าเดลิเรียม ในแผนที่ มีโอกาสเรียก บอสยูนิค มากขึ้น (15-30)%"
+   ],
+   "frag": "ญหน",
+   "min": [
+    "กขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerDeliriumAdditionalShardsChance",
+   "affix": "suffix",
+   "text": [
+    "หมอกเดลิเรียม ในแผนที่ เรียกเศษกระจก เพิ่มขึ้น (12-26)%"
+   ],
+   "frag": "กเศ",
+   "min": [
+    "จก เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/DeliriumAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualTributeIncrease",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ที่ถูกสังเวยที่ แท่นพิธีกรรม ในแผนที่ให้ บรรณาการ เพิ่มขึ้น (18-30)%"
+   ],
+   "frag": "กสั",
+   "min": [
+    " บรรณาการ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRerollCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "การสุ่มของสนองบรรณาการที่ แท่นพิธีกรรม ในแผนที่มี ค่าบรรณาการ ลดลง (20-30)%"
+   ],
+   "frag": "รสุ",
+   "min": [
+    "มของสนองบรรณาการที่ แท่นพิธีกรรม ในแผนที่มี ค่าบรรณาการ ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferCostIncrease",
+   "affix": "suffix",
+   "text": [
+    "การผัดผ่อนของสนองบรรณาการที่ แท่นพิธีกรรม ในแผนที่มี ค่าบรรณาการ ลดลง (20-30)%"
+   ],
+   "frag": "รผั",
+   "min": [
+    "นของสนองบรรณาการที่ แท่นพิธีกรรม ในแผนที่มี ค่าบรรณาการ ลดลง ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualDeferSpeed",
+   "affix": "suffix",
+   "text": [
+    "ของสนองบรรณาการ ที่ถูกผัดผ่อนใน แท่นพิธีกรรม ในแผนที่ ปรากฏใหม่ เร็วขึ้น (25-40)%"
+   ],
+   "frag": " ปร",
+   "min": [
+    "่ เร็วขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualAdditionalReroll",
+   "affix": "suffix",
+   "text": [
+    "แท่นพิธีกรรม ในแผนที่ สามารถ สุ่มของสนองบรรณาการ ได้ เพิ่มเติม (1-3) ครั้ง"
+   ],
+   "frag": " สา",
+   "min": [
+    "ม ",
+    " คร"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualChanceForNoCost",
+   "affix": "suffix",
+   "text": [
+    "ของสนองบรรณาการ ที่ถูกสุ่มใน แท่นพิธีกรรม ในแผนที่ มีโอกาส ไม่มีค่าบรรณาการ (3-6)%"
+   ],
+   "frag": "กสุ",
+   "min": [
+    "ร ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualRareMonsters",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ที่คืนชีพจาก แท่นพิธีกรรม ในแผนที่ มีโอกาสเป็น มอนสเตอร์เมจิก เพิ่มขึ้น (35-70)%"
+   ],
+   "frag": "จาก.*จิก",
+   "min": [
+    "น มอนสเตอร์เมจิก เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualMagicMonsters",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์ที่คืนชีพจาก แท่นพิธีกรรม ในแผนที่ มีโอกาสเป็น มอนสเตอร์แรร์ เพิ่มขึ้น (25-40)%"
+   ],
+   "frag": "จาก.*รร์",
+   "min": [
+    "น มอนสเตอร์แรร์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerRitualOmenChance",
+   "affix": "suffix",
+   "text": [
+    "ของสนองบรรณาการพิธีกรรม ในแผนที่ มีโอกาสเป็น ลางบอกเหตุ เพิ่มขึ้น (35-70)%"
+   ],
+   "frag": " ลา",
+   "min": [
+    "ุ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/RitualAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossWaystoneChance",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของ ศิลานำทาง ที่ดรอปจาก บอสประจำแผนที่ (18-30)%"
+   ],
+   "frag": "ง ที่ด",
+   "min": [
+    " ที่ดรอปจาก บอสประจำแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossExperience",
+   "affix": "suffix",
+   "text": [
+    "บอสประจำแผนที่ ให้ค่าประสบการณ์ เพิ่มขึ้น อีก (40-80)%"
+   ],
+   "frag": " อี",
+   "min": [
+    "ก ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossRarity",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มระดับความหายากของไอเทมที่ดรอปจาก บอสประจำแผนที่ (35-60)%"
+   ],
+   "frag": "มร.*่ด",
+   "min": [
+    "กของไอเทมที่ดรอปจาก บอสประจำแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerMapBossQuantity",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มจำนวนของไอเทมที่ดรอปจาก บอสประจำแผนที่ (13-20)%"
+   ],
+   "frag": "มจ.*มที่ด",
+   "min": [
+    "นของไอเทมที่ดรอปจาก บอสประจำแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/MapBossAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "อะบิส ในแผนที่ เรียกมอนสเตอร์ เพิ่มขึ้น (20-30)%"
+   ],
+   "frag": "ยกมอ",
+   "min": [
+    "กมอนสเตอร์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssRareMonsterIncrease",
+   "affix": "suffix",
+   "text": [
+    "อะบิส ในแผนที่ เรียก มอนสเตอร์แรร์ เพิ่มเติม (2-3) ตัว"
+   ],
+   "frag": "บิส.*ตัว",
+   "min": [
+    "ส ในแผนที่ เรียก มอนสเตอร์แรร์ เพิ่มเติม ",
+    " "
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssEffectivenessPerChasm",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์อะบิส มีประสิทธิภาพ เพิ่มขึ้น (8-12)% ตามจำนวนหลุมที่ปิด สูงสุด 100%"
+   ],
+   "frag": "% ต",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssDepthsChance",
+   "affix": "suffix",
+   "text": [
+    "อะบิส ในแผนที่ มีโอกาสนำไปสู่ เบื้องลึกอะบิส เพิ่มขึ้น (10-20)%"
+   ],
+   "frag": " เบ",
+   "min": [
+    "กอะบิส เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssAdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่มี อะบิส เพิ่มเติม 1 แห่ง"
+   ],
+   "frag": "ห่ง$",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssIncreasedRewards",
+   "affix": "suffix",
+   "text": [
+    "หลุมอะบิส ในแผนที่ มีโอกาสมี ของรางวัล มากขึ้นเป็นสองเท่า"
+   ],
+   "frag": "นเป",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyss4AdditionalChance",
+   "affix": "suffix",
+   "text": [
+    "แผนที่ มีโอกาสมี อะบิส เพิ่มเติม 4 แห่ง (20-40)%"
+   ],
+   "frag": "สมี อ",
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraModifiers",
+   "affix": "suffix",
+   "text": [
+    "มอนสเตอร์อะบิส ในแผนที่ มีโอกาสมี ม็อดอะบิส เพิ่มขึ้น (20-30)%"
+   ],
+   "frag": "ดอะ",
+   "min": [
+    "ดอะบิส เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerAbyssExtraTickets",
+   "affix": "suffix",
+   "text": [
+    "อะบิส ในแผนที่ มีโอกาสให้ เงินตราสามานย์ เพิ่มขึ้น (20-30)%"
+   ],
+   "frag": " เง",
+   "min": [
+    "ย์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/AbyssAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionPackSize",
+   "affix": "suffix",
+   "text": [
+    "เพิ่มขนาดของมอนสเตอร์รอบ สัญญาณไฟวาล์ ในแผนที่ (10-30)%"
+   ],
+   "frag": "ดขอ",
+   "min": [
+    "บ สัญญาณไฟวาล์ ในแผนที่ ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacks",
+   "affix": "suffix",
+   "text": [
+    "มีกองมอนสเตอร์รอบ สัญญาณไฟวาล์ เพิ่มเติม 1 กอง ในแผนที่"
+   ],
+   "frag": "^มีก",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionExtraPacksChance",
+   "affix": "suffix",
+   "text": [
+    "มีโอกาสมีกองมอนสเตอร์รอบ สัญญาณไฟวาล์ เพิ่มเติม 1 กอง ในแผนที่ (30-60)%"
+   ],
+   "frag": "สมีก",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionSecondaryEncounters",
+   "affix": "suffix",
+   "text": [
+    "สัญญาณไฟวาล์ ในแผนที่ มีโอกาสอัญเชิญมอนสเตอร์ เพิ่มเติม เพิ่มขึ้น (25-50)%"
+   ],
+   "frag": "ญมอ",
+   "min": [
+    "ิม เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionTokenChance",
+   "affix": "suffix",
+   "text": [
+    "มีโอกาสได้รับ คริสตัล เพิ่มเติม 1 ชิ้นจาก สัญญาณไฟวาล์ ในแผนที่ (5-10)%"
+   ],
+   "frag": "ก ส",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionBossChance",
+   "affix": "suffix",
+   "text": [
+    "มีโอกาสเพิ่ม มอนสเตอร์สัญญาณไฟวาล์ยูนิค 1 ตัว ลงไปในแผนที่ (10-25)%"
+   ],
+   "frag": "ล์ย",
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  },
+  {
+   "id": "TowerIncursionRareChestChance",
+   "affix": "suffix",
+   "text": [
+    "หีบสัญญาณไฟวาล์ ในแผนที่ มีโอกาสเป็น หีบแรร์ เพิ่มขึ้น (30-60)%"
+   ],
+   "frag": "น ห",
+   "min": [
+    "บแรร์ เพิ่มขึ้น ",
+    "%$"
+   ],
+   "on": [
+    "Metadata/Items/TowerAugment/IncursionAugment"
+   ]
+  }
+ ],
+ "fixed": {
+  "normal": " ปก",
+  "magic": ": เ",
+  "rare": " แร"
+ },
+ "uses": [
+  "^เหลือการใช้งานอีก ",
+  " "
+ ]
+}

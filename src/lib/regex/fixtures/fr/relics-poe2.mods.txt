@@ -1,0 +1,25 @@
+Les Boss ont 5% de Réduction de Dégâts
+=====
+5% d'Augmentation de la Vie maximale
+Les Fontaines ont 5% de chances d'octroyer le double d'Eaux sacrées
+=====
+Les Fontaines ont 5% de chances d'octroyer le double d'Eaux sacrées
+9% d'Augmentation de l'Honneur restauré
+=====
+11% d'Augmentation de l'Honneur maximum
+Les Monstres ont 5% de chances de céder le double d'Eaux sacrées
+=====
++28% à la Résistance de l'Honneur
+=====
+Les Monstres Rares ont 6% de Réduction des Dégâts
+Restaure 34 d'Honneur lorsque vous priez à un Autel maraketh
+=====
+Les Ralentissements émanant des Effets néfastes vous affectant ont 8% de Réduction d'Efficacité
+6% d'Augmentation de l'Honneur restauré
+=====
+Restaure 40 d'Honneur en tuant un Boss
+=====
+Les Monstres ont 9% de chances de céder le double d'Eaux sacrées
+Vous gagnez 41 Eaux sacrées au début de l'Épreuve
+=====
+Les Touches vous prenant pour cible ont 12% de Réduction de Bonus de Dégâts critiques

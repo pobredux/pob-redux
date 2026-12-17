@@ -3,7 +3,7 @@ import { anyOf, atLeast, between, joinTerms, RARITIES, rarityTerm, span, term, t
 export type MapsMod = { id: string; affix: "prefix" | "suffix"; text: string[]; frag: string; clash?: true; shares?: string[]; tags: string[] };
 export type MapsProp = { id: string; label: string; frag: string };
 export type MapsFixed = Record<"corrupted" | "unidentified" | "normal" | "magic" | "rare" | "unique", string>;
-export type MapsData = { version: string; className: string; mods: MapsMod[]; props: MapsProp[]; counts?: MapsProp[]; fixed: MapsFixed };
+export type MapsData = { version: string; className: string; mods: MapsMod[]; props: MapsProp[]; counts?: MapsProp[]; fixed: MapsFixed; tier: [string, string] };
 
 export type Tri = "any" | "yes" | "no";
 export type MapRarity = Rarity;
@@ -75,7 +75,7 @@ export function compileMaps(data: MapsData, s: MapsState): { query: string; term
   terms.push(rarityTerm(data.fixed, s.rarity));
 
   const tier = span(s.tier[0], s.tier[1], 1, MAX_TIER);
-  if (tier) terms.push(`r.${between(...tier)}\\)`);
+  if (tier) terms.push(term(`${data.tier[0]}${between(...tier)}${data.tier[1]}`));
 
   if (s.corrupted !== "any") terms.push(term(data.fixed.corrupted, s.corrupted === "no"));
   if (s.unidentified !== "any") terms.push(term(data.fixed.unidentified, s.unidentified === "no"));

@@ -6,14 +6,36 @@
   "group",
   "target"
  ],
+ "labels": {
+  "group": {
+   "Ngamahu": "Ngamahu",
+   "Kitava": "Kitava",
+   "Tukohama": "Tukohama",
+   "Rongokurai": "Rongokurai",
+   "Tasalio": "Tasalio",
+   "Arohongui": "Arohongui",
+   "Ramako": "Ramako",
+   "Hinekora": "Hinekora",
+   "Tawhoa": "Tawhoa",
+   "Valako": "Valako"
+  },
+  "target": {
+   "small-strength": "Small Strength",
+   "small-intelligence": "Small Intelligence",
+   "small-dexterity": "Small Dexterity",
+   "small-attribute": "Small Attribute",
+   "notable": "Notable",
+   "keystone": "Keystone",
+   "ascendancy-notable": "Ascendancy Notable"
+  }
+ },
  "items": [
   {
    "id": "AncestralTattooSpecialUnique1",
    "name": "Ancestral Tattoo of Bloodlines",
    "kinds": [],
    "facets": {
-    "group": "Ancestral",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "2% increased Recovery Rate of Life, Mana and Energy Shield, per Tribe for which you have an allocated Tattoo",
    "frag": "l tat"
@@ -23,8 +45,7 @@
    "name": "Forbidden Tattoo of the Duelist",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Duelist Ascendancy Notable",
    "frag": "elist$"
@@ -34,8 +55,7 @@
    "name": "Forbidden Tattoo of the Marauder",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Marauder Ascendancy Notable",
    "frag": "uder$"
@@ -45,8 +65,7 @@
    "name": "Forbidden Tattoo of the Ranger",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Ranger Ascendancy Notable",
    "frag": "tatt.*ran"
@@ -56,8 +75,7 @@
    "name": "Forbidden Tattoo of the Scion",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Scion Ascendancy Notable",
    "frag": "scion$"
@@ -67,8 +85,7 @@
    "name": "Forbidden Tattoo of the Shadow",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Shadow Ascendancy Notable",
    "frag": "e shadow$"
@@ -78,8 +95,7 @@
    "name": "Forbidden Tattoo of the Templar",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Templar Ascendancy Notable",
    "frag": "too.*lar"
@@ -89,8 +105,7 @@
    "name": "Forbidden Tattoo of the Witch",
    "kinds": [],
    "facets": {
-    "group": "Forbidden",
-    "target": "Ascendancy Notable"
+    "target": "ascendancy-notable"
    },
    "note": "Grants a random Witch Ascendancy Notable",
    "frag": "den.*witc"
@@ -100,8 +115,7 @@
    "name": "Honoured Tattoo of the Barbarian",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "You and nearby allies gain 1% additional maximum Cold Resistance, +1% to maximum Cold Resistance, +1 to Maximum Frenzy Charges",
    "frag": "bari"
@@ -111,8 +125,7 @@
    "name": "Honoured Tattoo of the Berserker",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "You gain Onslaught for 4 seconds on Hit",
    "frag": "tatt.*ber"
@@ -122,8 +135,7 @@
    "name": "Honoured Tattoo of the Dove",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "Cursed enemies have +4% to Chaos Resistance, Enemies get +4% to Chaos Resistance, Grants Minions +4% to Chaos Resistance, Nearby Enemies have +4% to Chaos Resistance, +4% to Chaos Resistance",
    "frag": "hon.*dov"
@@ -133,8 +145,7 @@
    "name": "Honoured Tattoo of the Flock",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "1% increased Aura effect, Non-Curse Auras from Supported Skills have 1% increased Effect, 1% increased effect of Non-Curse Auras from your Skills",
    "frag": "e flock$"
@@ -144,8 +155,7 @@
    "name": "Honoured Tattoo of the Flood",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "Gain Arcane Surge on Hit with Spells",
    "frag": "flood$"
@@ -155,8 +165,7 @@
    "name": "Honoured Tattoo of the Hatungo",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "1% increased Reservation Efficiency, Supported Skills have 1% increased Reservation Efficiency, 1% increased Reservation Efficiency of Skills",
    "frag": "ngo$"
@@ -166,8 +175,7 @@
    "name": "Honoured Tattoo of the Hunter",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+1 to Level of all Dexterity Skill Gems",
    "frag": "hon.*hunt"
@@ -177,8 +185,7 @@
    "name": "Honoured Tattoo of the Makanga",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "Monsters have +2% to all maximum Resistances, +2% to all maximum Resistances",
    "frag": "e maka"
@@ -188,8 +195,7 @@
    "name": "Honoured Tattoo of the Mountain",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "You and nearby allies gain 1% additional maximum Fire Resistance, +1% to maximum Fire Resistance, +1 to Maximum Endurance Charges",
    "frag": "hon.*mou"
@@ -199,8 +205,7 @@
    "name": "Honoured Tattoo of the Oak",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "Monsters have 2% increased Maximum Life, 2% increased maximum Life",
    "frag": "f the oa"
@@ -210,8 +215,7 @@
    "name": "Honoured Tattoo of the Pa",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "Melee Hits Fortify",
    "frag": " pa$"
@@ -221,8 +225,7 @@
    "name": "Honoured Tattoo of the Pillager",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "+3% to Item Rarity",
    "frag": "lager"
@@ -232,8 +235,7 @@
    "name": "Honoured Tattoo of the Sky",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "You and nearby allies gain +3% to all Elemental Resistances, Cursed enemies have +3% to Elemental Resistances, Minions gain +3% to all Elemental Resistances, +3% to all Elemental Resistances",
    "frag": "hon.*sky"
@@ -243,8 +245,7 @@
    "name": "Honoured Tattoo of the Storm",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "You and nearby allies gain 1% additional maximum Lightning Resistance, +1% to maximum Lightning Resistance, +1 to Maximum Power Charges",
    "frag": "o of the st"
@@ -254,8 +255,7 @@
    "name": "Honoured Tattoo of the Tuatara",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "+4 to all Attributes",
    "frag": "ara$"
@@ -265,8 +265,7 @@
    "name": "Honoured Tattoo of the Turtle",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Small Attribute"
+    "target": "small-attribute"
    },
    "note": "3% increased Defences, 3% increased Global Defences",
    "frag": "hon.*turt"
@@ -276,8 +275,7 @@
    "name": "Honoured Tattoo of the Warlord",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+1 to Level of all Strength Skill Gems",
    "frag": "hon.*warl"
@@ -287,8 +285,7 @@
    "name": "Honoured Tattoo of the Wise",
    "kinds": [],
    "facets": {
-    "group": "Honoured",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+1 to Level of all Intelligence Skill Gems",
    "frag": " wise$"
@@ -298,8 +295,7 @@
    "name": "Journey Tattoo of Makanui",
    "kinds": [],
    "facets": {
-    "group": "Journey",
-    "target": "Keystone"
+    "target": "keystone"
    },
    "note": "Grants a random Keystone",
    "frag": "anui"
@@ -309,8 +305,7 @@
    "name": "Journey Tattoo of the Body",
    "kinds": [],
    "facets": {
-    "group": "Journey",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+25 to maximum Life per Allocated Journey Tattoo of the Body",
    "frag": "^journey tattoo of the b"
@@ -320,8 +315,7 @@
    "name": "Journey Tattoo of the Mind",
    "kinds": [],
    "facets": {
-    "group": "Journey",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+30 to maximum Mana per Allocated Journey Tattoo of the Mind",
    "frag": "^journey tattoo of the m"
@@ -331,8 +325,7 @@
    "name": "Journey Tattoo of the Soul",
    "kinds": [],
    "facets": {
-    "group": "Journey",
-    "target": "Notable"
+    "target": "notable"
    },
    "note": "+40 to maximum Energy Shield per Allocated Journey Tattoo of the Soul",
    "frag": "^journey tattoo of the s"
@@ -342,8 +335,8 @@
    "name": "Loyalty Tattoo of Ahuana",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Dexterity"
+    "group": "Ramako",
+    "target": "small-dexterity"
    },
    "note": "Trigger level 1 Summon Spirit of Ahuana Skill when you Suppress, Spell Damage from a Unique Enemy",
    "frag": "huana$"
@@ -353,8 +346,8 @@
    "name": "Loyalty Tattoo of Akoya",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Strength"
+    "group": "Tukohama",
+    "target": "small-strength"
    },
    "note": "Trigger level 1 Summon Spirit of Akoya Skill when you reach Maximum Rage while, a Unique Enemy is in your Presence",
    "frag": "oya$"
@@ -364,8 +357,8 @@
    "name": "Loyalty Tattoo of Ikiaho",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Dexterity"
+    "group": "Arohongui",
+    "target": "small-dexterity"
    },
    "note": "Trigger level 1 Summon Spirit of Ikiaho Skill when you use a Travel, Skill while a Unique Enemy is in your Presence",
    "frag": "aho$"
@@ -375,8 +368,8 @@
    "name": "Loyalty Tattoo of Kahuturoa",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Strength"
+    "group": "Rongokurai",
+    "target": "small-strength"
    },
    "note": "Trigger level 1 Summon Spirit of Kahuturoa Skill when you take, a Critical Strike from a Unique Enemy",
    "frag": "roa$"
@@ -386,8 +379,8 @@
    "name": "Loyalty Tattoo of Kaom",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Strength"
+    "group": "Ngamahu",
+    "target": "small-strength"
    },
    "note": "Trigger level 1 Summon Spirit of Kaom Skill when a Totem dies while, a Unique Enemy is in your Presence",
    "frag": "f kaom$"
@@ -397,8 +390,8 @@
    "name": "Loyalty Tattoo of Kiloava",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Intelligence"
+    "group": "Valako",
+    "target": "small-intelligence"
    },
    "note": "Trigger level 1 Summon Spirit of Kiloava Skill when you Block Damage from a Unique Enemy",
    "frag": "oava$"
@@ -408,8 +401,8 @@
    "name": "Loyalty Tattoo of Maata",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Intelligence"
+    "group": "Tawhoa",
+    "target": "small-intelligence"
    },
    "note": "Trigger level 1 Summon Spirit of Maata Skill when you reach Low Life while, a Unique Enemy is in your Presence",
    "frag": "aata$"
@@ -419,8 +412,8 @@
    "name": "Loyalty Tattoo of Rakiata",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Dexterity"
+    "group": "Tasalio",
+    "target": "small-dexterity"
    },
    "note": "Trigger level 1 Summon Spirit of Rakiata Skill on Critical Strike against Marked Unique Enemy",
    "frag": "iata$"
@@ -430,8 +423,8 @@
    "name": "Loyalty Tattoo of Tawhanuku",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Intelligence"
+    "group": "Hinekora",
+    "target": "small-intelligence"
    },
    "note": "Trigger level 1 Summon Spirit of Tawhanuku Skill when Energy Shield Recharge starts while a Unique Enemy is in your Presence",
    "frag": "uku$"
@@ -441,8 +434,8 @@
    "name": "Loyalty Tattoo of Utula",
    "kinds": [],
    "facets": {
-    "group": "Loyalty",
-    "target": "Small Strength"
+    "group": "Kitava",
+    "target": "small-strength"
    },
    "note": "Trigger level 1 Summon Spirit of Utula Skill on taking a Savage Hit from a Unique Enemy",
    "frag": "o of u"
@@ -453,7 +446,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "You and nearby allies gain 1% additional maximum Cold Resistance, +1% to maximum Cold Resistance",
    "frag": "gui ma"
@@ -464,7 +457,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "You and nearby allies gain 6% additional Cold Resistance, Cursed enemies have +6% to Cold Resistance, Cold Exposure applies +6% to Cold Resistance, Nearby Enemies have +6% to Cold Resistance, +6% to Cold Resistance",
    "frag": "i mo"
@@ -475,7 +468,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "Monsters have 10% chance to Avoid being Chilled, Avoids Chilled, 10% chance to Avoid being Chilled, You and nearby Allies have 10% chance to avoid being Frozen, Monsters have 10% chance to Avoid being Frozen, Avoids Frozen, 10% chance to Avoid being Frozen",
    "frag": "i sco"
@@ -486,7 +479,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% increased Effect of Herald Buffs on you",
    "frag": "ui sh"
@@ -497,7 +490,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% chance to Freeze, Monsters' Hits have 5% chance to Freeze, Supported Skills have 5% chance to Freeze, This Attack and Minions have 5% chance to Freeze enemies, Minions have 5% chance to Freeze enemies, This Spell and Minions have 5% chance to Freeze enemies, 5% chance to Freeze enemies",
    "frag": "i warm"
@@ -508,7 +501,7 @@
    "kinds": [],
    "facets": {
     "group": "Arohongui",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "5% increased Cold Damage, Supported Skills deal 5% increased Cold Damage, Minions deal 5% increased Cold Damage",
    "frag": "ui warr"
@@ -519,7 +512,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "6% reduced Effect of Curses on you",
    "frag": "ora d"
@@ -530,7 +523,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "8% increased Effect of Supported Curses, 8% increased Effect of Curse, 8% increased Effect of your Curses",
    "frag": "ora m"
@@ -541,7 +534,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "8% increased Mana Regeneration Rate",
    "frag": "ora sh"
@@ -552,7 +545,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Cursed enemies have +3% to Chaos Resistance, Enemies get +3% to Chaos Resistance, Grants Minions +3% to Chaos Resistance, Nearby Enemies have +3% to Chaos Resistance, +3% to Chaos Resistance",
    "frag": "oryt"
@@ -563,7 +556,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Supported Skills have 5% increased Minion maximum Life, 5% increased Minion Maximum Life, Minions have 5% increased maximum Life",
    "frag": "ra warm"
@@ -574,7 +567,7 @@
    "kinds": [],
    "facets": {
     "group": "Hinekora",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "3% increased maximum Energy Shield",
    "frag": "ra warr"
@@ -585,10 +578,10 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "0.5% of Attack Damage Leeched as Life, Supported Skills have 0.5% of Attack Damage Leeched as Life",
-   "frag": "ava bl"
+   "frag": "ava b"
   },
   {
    "id": "AncestralTattooKitava4",
@@ -596,7 +589,7 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Killing Blows have 4% chance to Consume corpses to recover 10% of Maximum Life",
    "frag": "rt e"
@@ -607,7 +600,7 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "80% increased Maximum total Life Recovery per second from Leech",
    "frag": "ava m"
@@ -618,7 +611,7 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "10% chance to Avoid Bleeding",
    "frag": "bel$"
@@ -629,7 +622,7 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Monsters' Attack Hits have 5% chance to inflict Bleeding, Supported Attacks have 5% chance to cause Bleeding, This Attack and Minions have 5% chance to cause Bleeding, This Attack and Minions cause Bleeding, This Attack and Minions cannot cause Bleeding, Minions' Attacks have 5% chance to cause Bleeding, Minions' Attacks cause Bleeding, Minions cannot cause Bleeding, Minion's Attacks have 5% chance to inflict Bleeding, Minion's Attacks inflict Bleeding, Minion cannot inflict Bleeding, 5% chance to cause Bleeding, Attacks have 5% chance to cause Bleeding",
    "frag": "ava sh"
@@ -640,7 +633,7 @@
    "kinds": [],
    "facets": {
     "group": "Kitava",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "5% increased Physical Damage, You and nearby allies gain 5% increased Physical Damage, Supported Skills deal 5% increased Physical Damage, Minions deal 5% increased Physical Damage, 5% increased Global Physical Damage",
    "frag": "ava w"
@@ -651,7 +644,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "You and nearby allies gain 6% additional Fire Resistance, Cursed enemies have +6% to Fire Resistance, Fire Exposure applies +6% to Fire Resistance, +6% to Fire Resistance",
    "frag": "hu f"
@@ -662,7 +655,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "You and nearby allies gain 1% additional maximum Fire Resistance, +1% to maximum Fire Resistance",
    "frag": "hu m"
@@ -673,7 +666,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Ignite on Cursed enemies has 10% reduced Duration, 10% reduced Ignite Duration on you",
    "frag": "hu s"
@@ -684,7 +677,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "5% chance to Ignite, Monsters' Hits have 5% chance to Ignite, Supported Skills have 5% chance to Ignite, This Attack and Minions have 5% chance to Ignite enemies, Minions have 5% chance to Ignite enemies, This Spell and Minions have 5% chance to Ignite enemies, 5% chance to Ignite enemies",
    "frag": "u warm"
@@ -695,7 +688,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "5% increased Fire Damage, Supported Skills deal 5% increased Fire Damage, Minions deal 5% increased Fire Damage",
    "frag": "u warr"
@@ -706,7 +699,7 @@
    "kinds": [],
    "facets": {
     "group": "Ngamahu",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Supported Skills have 5% increased Totem Life, 5% increased Totem Life",
    "frag": "hu wo"
@@ -717,7 +710,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "5% increased Accuracy Rating, You and nearby allies gain 5% increased Accuracy Rating, Banner grants 5% increased Accuracy Rating to You and Allies, Cursed enemies have 5% increased Accuracy Rating, Supported Skills have 5% increased Accuracy Rating, This Attack and Minions have 5% increased Accuracy Rating, Minions have 5% increased Accuracy Rating, 5% increased Global Accuracy Rating",
    "frag": "ko a"
@@ -728,7 +721,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "You and nearby allies gain 2% increased Movement Speed, Banner grants 2% increased Movement Speed to You and Allies, Buff grants 2% increased Movement Speed, Monsters have 2% increased Movement Speed, Minions have 2% increased Movement Speed, Grants Minions 2% increased Movement Speed, You and nearby Allies have 2% increased Movement Speed, 2% increased Movement Speed",
    "frag": "eetf"
@@ -739,7 +732,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "Fires an additional Projectile, Supported Skills fire an additional Projectile, Minions fire 1 additional Projectile, Skills fire an additional Projectile",
    "frag": "mako m"
@@ -750,7 +743,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "6% increased Evasion Rating",
    "frag": "mako sc"
@@ -761,7 +754,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "Banner grants +2% chance to Suppress Spell Damage to You and Allies, +2% chance to Suppress Spell Damage",
    "frag": "mako sh"
@@ -772,7 +765,7 @@
    "kinds": [],
    "facets": {
     "group": "Ramako",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "5% increased Projectile Speed, You and nearby Allies have 5% increased Projectile Speed, Supported Skills have 5% increased Projectile Speed, This Attack and Minions have 5% increased Projectile Speed, Minions have 5% increased Projectile Speed",
    "frag": "o sn"
@@ -783,7 +776,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "10% increased Stun Threshold",
    "frag": "ai b"
@@ -794,7 +787,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "10% increased Stun Duration on Enemies, Supported Skills have 10% increased Stun Duration on Enemies, This Attack and Minions have 10% increased Stun Duration on enemies, Minions have 10% increased Stun Duration on enemies, This Spell and Minions have 10% increased Stun Duration on enemies, 10% increased Stun Duration on enemies",
    "frag": "i go"
@@ -805,7 +798,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Guard Skills have 6% increased Duration",
    "frag": "i gu"
@@ -816,7 +809,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "8% chance to Defend with 200% of Armour",
    "frag": "ai m"
@@ -827,7 +820,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Cursed enemies take 5% reduced Extra Damage from Critical Strikes, You take 5% reduced Extra Damage from Critical Strikes",
    "frag": "ai tu"
@@ -838,7 +831,7 @@
    "kinds": [],
    "facets": {
     "group": "Rongokurai",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Buff grants 6% increased Armour, 6% increased Armour",
    "frag": "ai w"
@@ -849,7 +842,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Supported Attacks have 5% chance to Maim on Hit, This Attack and Minions Attacks have 5% chance to Maim on Hit, Minions Attacks have 5% chance to Maim on Hit, 5% chance to Maim on Hit, Attacks have 5% chance to Maim on Hit",
    "frag": "io b"
@@ -860,7 +853,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Supported Skills have +8% increased Cooldown Recovery Rate, Nearby Enemies have 8% increased Cooldown Recovery Rate, 8% increased Cooldown Recovery Rate",
    "frag": "io m"
@@ -871,7 +864,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "4% increased Effect of Mark, 4% increased Effect of Marks from Supported Skills, 4% increased Effect of your Marks",
    "frag": "io sc"
@@ -882,7 +875,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% chance to Hinder Enemies on Hit, 5% chance to Hinder Enemies on Hit with Spells",
    "frag": "io sh"
@@ -893,7 +886,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "You and nearby Allies have 10% chance to Avoid being Stunned, 10% chance to Avoid being Stunned",
    "frag": "eshif"
@@ -904,7 +897,7 @@
    "kinds": [],
    "facets": {
     "group": "Tasalio",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "5% chance to Blind Enemies on Hit with Attacks",
    "frag": "io wa"
@@ -915,7 +908,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "4% increased Flask Effect Duration",
    "frag": " herb"
@@ -926,7 +919,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "Flasks applied to you have 8% increased Effect",
    "frag": "oa mak"
@@ -937,7 +930,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "8% increased Life Recovery from Flasks",
    "frag": "oa n"
@@ -948,7 +941,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Dexterity"
+    "target": "small-dexterity"
    },
    "note": "10% chance to Avoid being Poisoned",
    "frag": "oa sc"
@@ -959,7 +952,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "Supported Skills have 5% chance to Poison on Hit, This Attack and Minions have 5% chance to Poison on Hit, Minions have 5% chance to Poison on Hit, This Spell and Minions have 5% chance to Poison on Hit, 5% chance to Poison on Hit",
    "frag": "oa sh"
@@ -970,7 +963,7 @@
    "kinds": [],
    "facets": {
     "group": "Tawhoa",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% increased Chaos Damage, Supported Skills deal 5% increased Chaos Damage, Minions deal 5% increased Chaos Damage",
    "frag": "oa w"
@@ -981,7 +974,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "10% chance to Knock Enemies Back on hit, Supported Skills have 10% chance to Knock Enemies Back on hit, This Attack and Minions have an additional 10% chance to Knock Enemies Back on Hit, Minions have an additional 10% chance to Knock Enemies Back on Hit, This Spell and Minions have an additional 10% chance to Knock Enemies Back on Hit",
    "frag": "ama b"
@@ -992,7 +985,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Nearby Enemies have 16% increased Life Regeneration rate, 16% increased Life Regeneration rate",
    "frag": "ma m"
@@ -1003,7 +996,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "You and nearby Allies Regenerate 0.3% of Life per second, Regenerate 0.3% of Life per second",
    "frag": "ama s"
@@ -1014,7 +1007,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Supported Warcries have 8% increased Cooldown Recovery Rate, 8% increased Warcry Cooldown Recovery Rate",
    "frag": " warca"
@@ -1025,7 +1018,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "5% increased Melee Damage, Supported Skills deal 5% increased Melee Damage",
    "frag": "ma warm"
@@ -1036,7 +1029,7 @@
    "kinds": [],
    "facets": {
     "group": "Tukohama",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Melee Hits which Stun have 5% chance to Fortify",
    "frag": "ma warr"
@@ -1047,7 +1040,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "You and nearby allies gain 1% additional maximum Lightning Resistance, +1% to maximum Lightning Resistance",
    "frag": "lako m"
@@ -1058,7 +1051,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "10% reduced Effect of Shock on you",
    "frag": "lako sc"
@@ -1069,7 +1062,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% chance to Shock, Monsters' Hits have 5% chance to Shock, Supported Skills have 5% chance to Shock, This Attack and Minions have 5% chance to Shock enemies, Minions have 5% chance to Shock enemies, This Spell and Minions have 5% chance to Shock enemies, 5% chance to Shock enemies",
    "frag": "lako sha"
@@ -1080,7 +1073,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Strength"
+    "target": "small-strength"
    },
    "note": "Banner grants +1% Chance to Block Attack Damage to You and Allies, +1% Chance to Block Attack Damage",
    "frag": "o shi"
@@ -1091,7 +1084,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "You and nearby allies gain 6% additional Lightning Resistance, Cursed enemies have +6% to Lightning Resistance, Lightning Exposure applies +6% to Lightning Resistance, +6% to Lightning Resistance",
    "frag": "ko st"
@@ -1102,7 +1095,7 @@
    "kinds": [],
    "facets": {
     "group": "Valako",
-    "target": "Small Intelligence"
+    "target": "small-intelligence"
    },
    "note": "5% increased Lightning Damage, Supported Skills deal 5% increased Lightning Damage, Minions deal 5% increased Lightning Damage",
    "frag": "ko w"

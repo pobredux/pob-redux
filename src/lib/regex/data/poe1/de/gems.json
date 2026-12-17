@@ -1,0 +1,7616 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "it: g",
+ "level": [
+  "stufe: ",
+  "( |$)"
+ ],
+ "max": "fe:.*\\(ma",
+ "quality": [
+  "qualität: \\+",
+  "%"
+ ],
+ "maxLevel": 21,
+ "maxQuality": 23,
+ "gems": [
+  {
+   "id": "DevouringTotem",
+   "name": "Aasfresser-Totem",
+   "frag": "^aasf",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolem",
+   "name": "Aasgolem beschwören",
+   "frag": "asgolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltX",
+   "name": "Aasgolem der Horden beschwören",
+   "frag": "aas.*hor",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonCarrionGolemAltY",
+   "name": "Aasgolem des Plünderns beschwören",
+   "frag": "derns",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Absolution",
+   "name": "Absolution",
+   "frag": "^absolution$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AbsolutionAltX",
+   "name": "Absolution des Inspirierens",
+   "frag": "irie",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestralProtector",
+   "name": "Ahnen-Beschützer",
+   "frag": "-besc",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestralWarchief",
+   "name": "Ahnen-Kriegshäuptling",
+   "frag": "^ahnen-kriegshäuptling$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AncestorTotemSlash",
+   "name": "Ahnen-Schwertmeister",
+   "frag": "hnen-s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Grace",
+   "name": "Anmut",
+   "frag": "^anm",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkitterbots",
+   "name": "Arachnobots beschwören",
+   "frag": "^arachnobots b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneLink",
+   "name": "Arkane Verbindung",
+   "frag": "ane ve",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcaneCloak",
+   "name": "Arkaner Schutz",
+   "frag": "^arkaner",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcticArmour",
+   "name": "Arktische Rüstung",
+   "frag": "^arkt",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallista",
+   "name": "Artillerie-Balliste",
+   "frag": "e-balliste$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltX",
+   "name": "Artillerie-Balliste der Querschläger",
+   "frag": " quer",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArtilleryBallistaAltY",
+   "name": "Artillerie-Balliste des konzentrierten Feuers",
+   "frag": "des ko",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnives",
+   "name": "Ätherische Klingen",
+   "frag": "he klingen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltY",
+   "name": "Ätherische Klingen des Massakers",
+   "frag": "sak",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EtherealKnivesAltX",
+   "name": "Ätherische Klingen des Verbleibens",
+   "frag": "äth.*ens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CausticArrow",
+   "name": "Ätzender Pfeil",
+   "frag": "^ätzender pfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CausticArrowAltX",
+   "name": "Ätzender Pfeil des Gifts",
+   "frag": "fts$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinter",
+   "name": "Auge des Winters",
+   "frag": "e des winters$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltX",
+   "name": "Auge des Winters der Endgültigkeit",
+   "frag": "dgü",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EyeOfWinterAltY",
+   "name": "Auge des Winters der Vergänglichkeit",
+   "frag": "s der v",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Exsanguinate",
+   "name": "Ausbluten",
+   "frag": "^ausbluten$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExsanguinateAltX",
+   "name": "Ausbluten der Übertragung",
+   "frag": "n der ü",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Eviscerate",
+   "name": "Ausweiden",
+   "frag": "weiden$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Autoexertion",
+   "name": "Automatischer Schrei",
+   "frag": "atischer",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Automation",
+   "name": "Automatisieren",
+   "frag": "atisi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrap",
+   "name": "Bärenfalle",
+   "frag": "renfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BearTrapAltX",
+   "name": "Bärenfalle der Spieße",
+   "frag": "eße$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CallMercenary",
+   "name": "Befehl: Zu mir!",
+   "frag": "hl:",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlow",
+   "name": "Beherrschender Schlag",
+   "frag": "nder schlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DominatingBlowAltX",
+   "name": "Beherrschender Schlag der Inspiration",
+   "frag": "r insp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConversionTrap",
+   "name": "Bekehrungsfalle",
+   "frag": "^bekehru",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallista",
+   "name": "Belagerungsballiste",
+   "frag": "sballiste$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltX",
+   "name": "Belagerungsballiste des Zersplitterns",
+   "frag": "itterns",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SiegeBallistaAltY",
+   "name": "Belagerungsballiste von Trarthus",
+   "frag": "iste v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoryanisTouch",
+   "name": "Berührung Gottes",
+   "frag": "^berü",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Punishment",
+   "name": "Bestrafung",
+   "frag": "^bestr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlindingAura",
+   "name": "Blendaura",
+   "frag": "daura$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnap",
+   "name": "Blitzeis",
+   "frag": "^blitzeis$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ColdSnapAltX",
+   "name": "Blitzeis der Energie",
+   "frag": "zeis ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTrap",
+   "name": "Blitzfalle",
+   "frag": "^blitzfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTrapAltX",
+   "name": "Blitzfalle des Funkens",
+   "frag": "s fu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonLightningGolem",
+   "name": "Blitzgolem beschwören",
+   "frag": "^blitzgolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonLightningGolemAltX",
+   "name": "Blitzgolem der Horden beschwören",
+   "frag": "zgolem d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningChannel",
+   "name": "Blitzkanal",
+   "frag": "zka",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLance",
+   "name": "Blitzlanze",
+   "frag": "anze$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltX",
+   "name": "Blitzlanze der Abzweigung",
+   "frag": "der abz",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CracklingLanceAltY",
+   "name": "Blitzlanze der Auslöschung",
+   "frag": "e der aus",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrap",
+   "name": "Blitzleiterfalle",
+   "frag": "terfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltX",
+   "name": "Blitzleiterfalle der Elektrisierung",
+   "frag": "r elek",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningSpireTrapAltY",
+   "name": "Blitzleiterfalle der Überladung",
+   "frag": "e der ü",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningConduit",
+   "name": "Blitzleitung",
+   "frag": "zleitung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningConduitAltX",
+   "name": "Blitzleitung der Himmel",
+   "frag": "mel$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningArrow",
+   "name": "Blitzpfeil",
+   "frag": "^blitzpfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningArrowAltX",
+   "name": "Blitzpfeil des Stromschlags",
+   "frag": "romsc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrils",
+   "name": "Blitzranken",
+   "frag": "zranken$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltY",
+   "name": "Blitzranken der Eskalation",
+   "frag": "esk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningTendrilsAltX",
+   "name": "Blitzranken der Exzentrizität",
+   "frag": "exz",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningStrike",
+   "name": "Blitzschlag",
+   "frag": "^blitzschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningStrikeAltX",
+   "name": "Blitzschlag des Bogens",
+   "frag": "g des bo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LightningWarp",
+   "name": "Blitzteleportation",
+   "frag": "^blitzt",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LightningCircle",
+   "name": "Blitzzirkel",
+   "frag": "zzi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodAndSand",
+   "name": "Blut und Sand",
+   "frag": "sand$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodOffering",
+   "name": "Blutopfer",
+   "frag": "^bluto",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BloodRage",
+   "name": "Blutrausch",
+   "frag": "^blutra",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Malevolence",
+   "name": "Boshaftigkeit",
+   "frag": "^bos",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrap",
+   "name": "Brandfalle",
+   "frag": "dfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireTrapAltX",
+   "name": "Brandfalle der Explosion",
+   "frag": "dfalle ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BurningArrow",
+   "name": "Brennender Pfeil",
+   "frag": "^brennender pfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BurningArrowAltX",
+   "name": "Brennender Pfeil der Durchschlagskraft",
+   "frag": "agsk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolem",
+   "name": "Chaosgolem beschwören",
+   "frag": "osgolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltX",
+   "name": "Chaosgolem der Horden beschwören",
+   "frag": "cha.*hord",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonChaosGolemAltY",
+   "name": "Chaosgolem des Mahlstroms beschwören",
+   "frag": "oms ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulThree",
+   "name": "Die Große Lawine",
+   "frag": "law",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DiscorectangleSlam",
+   "name": "Discorectangle Slam",
+   "frag": "ctan",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Discipline",
+   "name": "Disziplin",
+   "frag": "^disz",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blitz",
+   "name": "DNT Blitz",
+   "frag": "dnt bl",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HandcastRapidFireSupport",
+   "name": "DNT Handcast Rapid Fire",
+   "frag": "dca",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "ProjectilePortal",
+   "name": "DNT Projectile Portal",
+   "frag": " portal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Backstab",
+   "name": "Dolchstoß",
+   "frag": "^dol",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrike",
+   "name": "Doppelschlag",
+   "frag": "^doppelschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltX",
+   "name": "Doppelschlag des Aufspießens",
+   "frag": "ag des a",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DoubleStrikeAltY",
+   "name": "Doppelschlag des Momentums",
+   "frag": "ntums",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Puncture",
+   "name": "Durchstoßen",
+   "frag": "hstoßen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PunctureAltX",
+   "name": "Durchstoßen des Erstechens",
+   "frag": "echens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Cremation",
+   "name": "Einäscherung",
+   "frag": "herung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CremationAltX",
+   "name": "Einäscherung der Exhumierung",
+   "frag": " exh",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CremationAltY",
+   "name": "Einäscherung des Vulkans",
+   "frag": "kans",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IntimidatingCry",
+   "name": "Einschüchternder Schrei",
+   "frag": "^einsc",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrap",
+   "name": "Eisfalle",
+   "frag": "isfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceTrapAltX",
+   "name": "Eisfalle der Leere",
+   "frag": "isfalle ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Icefire",
+   "name": "Eisfeuer",
+   "frag": "isfe",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShot",
+   "name": "Eisgeschoss",
+   "frag": "^eisgeschoss$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceShotAltX",
+   "name": "Eisgeschoss der Durchdringung",
+   "frag": "ringung$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolem",
+   "name": "Eisgolem beschwören",
+   "frag": "^eisgolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltX",
+   "name": "Eisgolem der Horden beschwören",
+   "frag": "eis.*hor",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonIceGolemAltY",
+   "name": "Eisgolem des Zerschmetterns beschwören",
+   "frag": "m des ze",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceCrash",
+   "name": "Eishieb",
+   "frag": "shieb$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceCrashAltX",
+   "name": "Eishieb der Kadenz",
+   "frag": " kad",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialShieldSwipe",
+   "name": "Eisiger Schildhieb",
+   "frag": "dhi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMine",
+   "name": "Eiskristallmine",
+   "frag": "lmine$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IcicleMineAltY",
+   "name": "Eiskristallmine der Sabotage",
+   "frag": "eis.*sab",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IcicleMineAltX",
+   "name": "Eiskristallmine des Fächers",
+   "frag": " fäc",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNova",
+   "name": "Eisnova",
+   "frag": "^eisnova$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceNovaAltX",
+   "name": "Eisnova der Frostkugeln",
+   "frag": "a der f",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceNovaAltY",
+   "name": "Eisnova der Tiefkühlung",
+   "frag": "efk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IceSpear",
+   "name": "Eisspeer",
+   "frag": "eer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IceSpearAltX",
+   "name": "Eisspeer der Spaltung",
+   "frag": "eer d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ElementalWeakness",
+   "name": "Elementarempfindlichkeit",
+   "frag": "dlichkeit$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalProjectiles",
+   "name": "Elementarprojektile",
+   "frag": "arpr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHit",
+   "name": "Elementartreffer",
+   "frag": "rtreffer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ElementalHitAltX",
+   "name": "Elementartreffer des Spektrums",
+   "frag": "rums",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GluttonyOfElements",
+   "name": "Elementvöllerei",
+   "frag": "ntv",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "PowerSiphon",
+   "name": "Energieentladung",
+   "frag": "^energieentladung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PowerSiphonAltX",
+   "name": "Energieentladung des Erzmagiers",
+   "frag": "s erzm",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EnergyBlade",
+   "name": "Energieklinge",
+   "frag": "eklinge$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WallOfForce",
+   "name": "Energiemauer",
+   "frag": "emauer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flammability",
+   "name": "Entflammbarkeit",
+   "frag": "mbarkeit$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OilArrow",
+   "name": "Entflammender Schuss",
+   "frag": "mmender",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrain",
+   "name": "Entkräften",
+   "frag": "äften$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltY",
+   "name": "Entkräften der Bosheit",
+   "frag": "en der bo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EssenceDrainAltX",
+   "name": "Entkräften der Verzweiflung",
+   "frag": "ten der v",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftEshThree",
+   "name": "Entkräftender Griff",
+   "frag": "der gri",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrap",
+   "name": "Entkräftungsfalle",
+   "frag": "tungsfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SiphoningTrapAltX",
+   "name": "Entkräftungsfalle des Schmerzes",
+   "frag": "gsfalle ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Discharge",
+   "name": "Entladung",
+   "frag": "^entladung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DischargeAltX",
+   "name": "Entladung des Elends",
+   "frag": "ends",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Determination",
+   "name": "Entschlossenheit",
+   "frag": "^entsc",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Desecrate",
+   "name": "Entweihen",
+   "frag": "ihen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ignite",
+   "name": "Entzünden",
+   "frag": "^entzünden",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Earthquake",
+   "name": "Erdbeben",
+   "frag": "^erdbeben$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthquakeAltX",
+   "name": "Erdbeben der Ausweitung",
+   "frag": "sweit",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Earthshatter",
+   "name": "Erdspalter",
+   "frag": "lter$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EarthshatterAltX",
+   "name": "Erdspalter der Zerbrechlichkeit",
+   "frag": "hlichk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "EarthshatterAltY",
+   "name": "Erdspalter des Vorsprungs",
+   "frag": "orsp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PetrifiedBlood",
+   "name": "Erstarrtes Blut",
+   "frag": "^ersta",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnhance",
+   "name": "Erweckte Unterstützung: Aufwertung",
+   "frag": "erw.*aufw",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBlasphemy",
+   "name": "Erweckte Unterstützung: Blasphemie",
+   "frag": "erw.*bla",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedViciousProjectiles",
+   "name": "Erweckte Unterstützung: Bösartige Projektile",
+   "frag": "erw.*bös",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBurningDamage",
+   "name": "Erweckte Unterstützung: Brandschaden",
+   "frag": " unterstützung: bra",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedBrutality",
+   "name": "Erweckte Unterstützung: Brutalität",
+   "frag": "erw.*bru",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedColdPenetration",
+   "name": "Erweckte Unterstützung: Durchdringende Kälte",
+   "frag": " unterstützung: durchdringende ",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedLightningPenetration",
+   "name": "Erweckte Unterstützung: Durchdringender Blitz",
+   "frag": " unterstützung: durchdringender",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFirePenetration",
+   "name": "Erweckte Unterstützung: Durchdringendes Feuer",
+   "frag": " unterstützung: durchdringendes",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalFocus",
+   "name": "Erweckte Unterstützung: Elementarfokus",
+   "frag": "erw.*kus",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedElementalDamageWithAttacks",
+   "name": "Erweckte Unterstützung: Elementarschaden mit Angriffen",
+   "frag": " unterstützung: elementars",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnleash",
+   "name": "Erweckte Unterstützung: Entfesseln",
+   "frag": "erwe.*eln",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedUnboundAilments",
+   "name": "Erweckte Unterstützung: Entfesselte Beeinträchtigungen",
+   "frag": " unterstützung: entfesselt",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEnlighten",
+   "name": "Erweckte Unterstützung: Erleuchtung",
+   "frag": " unterstützung: erl",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedEmpower",
+   "name": "Erweckte Unterstützung: Ermächtigung",
+   "frag": "erw.*erm",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedFork",
+   "name": "Erweckte Unterstützung: Gabelung",
+   "frag": "erw.*gab",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGreaterMultipleProjectiles",
+   "name": "Erweckte Unterstützung: Größere Projektilaufteilung",
+   "frag": " unterstützung: grö",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedGenerosity",
+   "name": "Erweckte Unterstützung: Großzügigkeit",
+   "frag": "erw.*gro",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedControlledDestruction",
+   "name": "Erweckte Unterstützung: Kontrollierte Zerstörung",
+   "frag": "erw.*kon",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMinionDamage",
+   "name": "Erweckte Unterstützung: Kreaturenschaden",
+   "frag": " unterstützung: kr",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedVoidManipulation",
+   "name": "Erweckte Unterstützung: Manipulation der Leere",
+   "frag": "erw.*lee",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMultistrike",
+   "name": "Erweckte Unterstützung: Mehrfachschlag",
+   "frag": "erwe.*meh",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleeSplash",
+   "name": "Erweckte Unterstützung: Nahkampf-Streuschaden",
+   "frag": " unterstützung: n",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedArrowNova",
+   "name": "Erweckte Unterstützung: Pfeilnova",
+   "frag": "erw.*ova",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedMeleePhysicalDamage",
+   "name": "Erweckte Unterstützung: Physischer Nahkampfschaden",
+   "frag": " unterstützung: ph",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAncestralCall",
+   "name": "Erweckte Unterstützung: Ruf der Ahnen",
+   "frag": "erw.*ahn",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSwiftAffliction",
+   "name": "Erweckte Unterstützung: Schneller Verfall",
+   "frag": "erwe.*schn",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedDeadlyAilments",
+   "name": "Erweckte Unterstützung: Tödliche Beeinträchtigungen",
+   "frag": " unterstützung: t",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedIncreasedAreaofEffect",
+   "name": "Erweckte Unterstützung: Vergrößerter Wirkungsbereich",
+   "frag": " unterstützung: verg",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedHextouch",
+   "name": "Erweckte Unterstützung: Verhexende Berührung",
+   "frag": "erw.*berü",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedChain",
+   "name": "Erweckte Unterstützung: Verkettung",
+   "frag": " unterstützung: verk",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellEcho",
+   "name": "Erweckte Unterstützung: Zauberecho",
+   "frag": "erw.*cho",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedSpellCascade",
+   "name": "Erweckte Unterstützung: Zauberkaskade",
+   "frag": " unterstützung: zauberk",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastOnCriticalStrike",
+   "name": "Erweckte Unterstützung: Zaubern bei kritischem Treffer",
+   "frag": " unterstützung: zaubern b",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedCastWhileChannelling",
+   "name": "Erweckte Unterstützung: Zaubern während Kanalisierung",
+   "frag": " unterstützung: zaubern w",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedLightningDamage",
+   "name": "Erweckte Unterstützung: Zusätzlicher Blitzschaden",
+   "frag": " unterstützung: zusätzlicher b",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedChaosDamage",
+   "name": "Erweckte Unterstützung: Zusätzlicher Chaosschaden",
+   "frag": " unterstützung: zusätzlicher c",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedFireDamage",
+   "name": "Erweckte Unterstützung: Zusätzlicher Feuerschaden",
+   "frag": " unterstützung: zusätzlicher f",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "SupportAwakenedAddedColdDamage",
+   "name": "Erweckte Unterstützung: Zusätzlicher Kälteschaden",
+   "frag": " unterstützung: zusätzlicher k",
+   "kinds": [
+    "support",
+    "awakened"
+   ]
+  },
+  {
+   "id": "Unearth",
+   "name": "Exhumieren",
+   "frag": "^exh",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hexblast",
+   "name": "Explodierende Verhexung",
+   "frag": "de verhexung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HexblastAltY",
+   "name": "Explodierende Verhexung der Verwüstung",
+   "frag": "r verwü",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HexblastAltX",
+   "name": "Explodierende Verhexung des Widerspruchs",
+   "frag": "dersp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlastRain",
+   "name": "Explosionsregen",
+   "frag": "sregen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlastRainAltX",
+   "name": "Explosionsregen von Trarthus",
+   "frag": "regen v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveArrow",
+   "name": "Explosiver Pfeil",
+   "frag": "ver pfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDead",
+   "name": "Explosiver Tod",
+   "frag": "r tod$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltX",
+   "name": "Explosiver Tod der Begrenzung",
+   "frag": "od der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VolatileDeadAltY",
+   "name": "Explosiver Tod des Wimmelns",
+   "frag": "wim",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoction",
+   "name": "Explosiver Trank",
+   "frag": "ver trank$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveConcoctionAltX",
+   "name": "Explosiver Trank der Zerstörung",
+   "frag": "nk der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulTwo",
+   "name": "Fallende Kristalle",
+   "frag": "de kri",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TemporalChains",
+   "name": "Fesseln der Zeit",
+   "frag": "^fesseln ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnsnaringArrow",
+   "name": "Fesselnder Pfeil",
+   "frag": "^fesselnd",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Fireball",
+   "name": "Feuerball",
+   "frag": "^feuerball$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FireballAltX",
+   "name": "Feuerball der Strahlung",
+   "frag": "ahlu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameWall",
+   "name": "Feuermauer",
+   "frag": "^feuerm",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Firestorm",
+   "name": "Feuerregen",
+   "frag": "^feuerregen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FirestormAltX",
+   "name": "Feuerregen der Meteore",
+   "frag": "eore$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FirestormAltY",
+   "name": "Feuerregen des Niederprasselns",
+   "frag": "derp",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conflagration",
+   "name": "Feuersbrunst",
+   "frag": "rsb",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurge",
+   "name": "Feuerschwall",
+   "frag": "hwall$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameSurgeAltX",
+   "name": "Feuerschwall des Verbrennens",
+   "frag": "wall d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FireWeapon",
+   "name": "Feuerwaffe",
+   "frag": "rwaf",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvo",
+   "name": "Feurige Salve",
+   "frag": "rige salve$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlazingSalvoAltX",
+   "name": "Feurige Salve des Wildfeuers",
+   "frag": " wildf",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DarkPact",
+   "name": "Finstere Übereinkunft",
+   "frag": "inkunft$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DarkPactAltX",
+   "name": "Finstere Übereinkunft von Trarthus",
+   "frag": "nft ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Flameblast",
+   "name": "Flammenexplosion",
+   "frag": "^flammenexplosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameblastAltY",
+   "name": "Flammenexplosion der Konzentration",
+   "frag": "der kon",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameblastAltX",
+   "name": "Flammenexplosion der Schnelligkeit",
+   "frag": "ion der s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolem",
+   "name": "Flammengolem beschwören",
+   "frag": "^flammengolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltX",
+   "name": "Flammengolem der Horden beschwören",
+   "frag": "fla.*hor",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonFlameGolemAltY",
+   "name": "Flammengolem des Meteors beschwören",
+   "frag": "ors b",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonRagingSpirit",
+   "name": "Flammenschädel beschwören",
+   "frag": "l beschwören$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonRagingSpiritAltX",
+   "name": "Flammenschädel der Ungeheuerlichkeit beschwören",
+   "frag": "del d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameDash",
+   "name": "Flammenspurt",
+   "frag": "nspurt$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlameDashAltY",
+   "name": "Flammenspurt der Rückkehr",
+   "frag": " rückk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FlameLink",
+   "name": "Flammenverbindung",
+   "frag": "^flammenv",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrap",
+   "name": "Flammenwerferfalle",
+   "frag": "ferfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlamethrowerTrapAltX",
+   "name": "Flammenwerferfalle der Stabilität",
+   "frag": "r stabi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FleshAndStone",
+   "name": "Fleisch und Stein",
+   "frag": " stein$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FleshOffering",
+   "name": "Fleischopfer",
+   "frag": "^fleischo",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrike",
+   "name": "Flimmerschlag",
+   "frag": "^flimmerschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FlickerStrikeAltX",
+   "name": "Flimmerschlag der Energie",
+   "frag": "rschlag ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBomb",
+   "name": "Frostbombe",
+   "frag": "mbe$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBombAltX",
+   "name": "Frostbombe der Instabilität",
+   "frag": "be der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBombAltY",
+   "name": "Frostbombe des Bevorstehens",
+   "frag": "ehens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialHammer",
+   "name": "Frosthammer",
+   "frag": "^frosthammer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialHammerAltX",
+   "name": "Frosthammer des Zerschmetterns",
+   "frag": "ammer d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBlades",
+   "name": "Frostklingen",
+   "frag": "tklingen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostBladesAltX",
+   "name": "Frostklingen der Katabasis",
+   "frag": "abas",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrostBolt",
+   "name": "Frostkugel",
+   "frag": "^frostkugel$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWall",
+   "name": "Frostmauer",
+   "frag": "tmauer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostWallAltX",
+   "name": "Frostmauer des Übergriffs",
+   "frag": "rgri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FreezingPulse",
+   "name": "Frostpuls",
+   "frag": "tpuls$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostShield",
+   "name": "Frostschild",
+   "frag": "tschild$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frostblink",
+   "name": "Frostspurt",
+   "frag": "tspurt$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrostblinkAltX",
+   "name": "Frostspurt der eisigen Explosion",
+   "frag": "r eisi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GlacialCascade",
+   "name": "Frostwelle",
+   "frag": "twelle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GlacialCascadeAltX",
+   "name": "Frostwelle des Risses",
+   "frag": "e des r",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Spark",
+   "name": "Funken",
+   "frag": "^funken$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SparkAltX",
+   "name": "Funken der Nova",
+   "frag": "r nov",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SparkAltY",
+   "name": "Funken der Unberechenbarkeit",
+   "frag": "nbark",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrow",
+   "name": "Galvanischer Pfeil",
+   "frag": "her pfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltX",
+   "name": "Galvanischer Pfeil der Energie",
+   "frag": "l der e",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicArrowAltY",
+   "name": "Galvanischer Pfeil der Welle",
+   "frag": "l der w",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GalvanicField",
+   "name": "Galvanisches Feld",
+   "frag": "s feld$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GalvanicFieldAltX",
+   "name": "Galvanisches Feld der Intensität",
+   "frag": "eld d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "FrozenLegion",
+   "name": "Gefrorene Legion",
+   "frag": "gion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrozenLegionAltX",
+   "name": "Gefrorene Legion des Versammelns",
+   "frag": "ersa",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftXophFour",
+   "name": "Geheul des Grauwinds",
+   "frag": "auw",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TempestShield",
+   "name": "Geladener Schild",
+   "frag": "ner schild$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrike",
+   "name": "Geladener Schlag",
+   "frag": "ner schlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticStrikeAltX",
+   "name": "Geladener Schlag des Blitzgewitters",
+   "frag": "tters$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChargedDash",
+   "name": "Geladener Sprint",
+   "frag": " sprint$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChargedDashAltX",
+   "name": "Geladener Sprint der Projektion",
+   "frag": "int d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ConsecratedPath",
+   "name": "Geweihter Pfad",
+   "frag": "fad$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConsecratedPathAltX",
+   "name": "Geweihter Pfad des Widerstands",
+   "frag": "fad d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormCall",
+   "name": "Gewitterbeschwörung",
+   "frag": "^gewitterbeschwörung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormCallAltX",
+   "name": "Gewitterbeschwörung von Trarthus",
+   "frag": "örung v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStorms",
+   "name": "Gewittersphäre",
+   "frag": "ttersphäre$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "OrbOfStormsAltX",
+   "name": "Gewittersphäre der Sturmböen",
+   "frag": "böe",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Thunderstorm",
+   "name": "Gewittersturm",
+   "frag": "rsturm$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormblastMine",
+   "name": "Gewittersturmmine",
+   "frag": "mmine$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoction",
+   "name": "Giftiger Trank",
+   "frag": "ger trank$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoisonousConcoctionAltX",
+   "name": "Giftiger Trank des Aufprallens",
+   "frag": "k des",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VenomGyre",
+   "name": "Giftwirbel",
+   "frag": "^giftw",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Zealotry",
+   "name": "Glaubenseifer",
+   "frag": "^gla",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshTwo",
+   "name": "Glühende Silhouette",
+   "frag": "hou",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlast",
+   "name": "Göttliche Explosion",
+   "frag": "tliche explosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineBlastAltX",
+   "name": "Göttliche Explosion der Herrlichkeit",
+   "frag": "rrlichk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineRetribution",
+   "name": "Göttliche Vergeltung",
+   "frag": "he verge",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIre",
+   "name": "Göttlicher Zorn",
+   "frag": "r zorn$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DivineIreAltY",
+   "name": "Göttlicher Zorn der Auslöschung",
+   "frag": "orn der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DivineIreAltX",
+   "name": "Göttlicher Zorn des Heiligen Blitzes",
+   "frag": "iligen b",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftUulnetolTwo",
+   "name": "Griff nach Fleisch",
+   "frag": "^gri",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hatred",
+   "name": "Hass",
+   "frag": "^hass",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Haste",
+   "name": "Hast",
+   "frag": "^hast",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrike",
+   "name": "Heftiger Schlag",
+   "frag": "^heftiger schlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltX",
+   "name": "Heftiger Schlag der Keilerei",
+   "frag": "keil",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeavyStrikeAltY",
+   "name": "Heftiger Schlag von Trarthus",
+   "frag": "ag vo",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolThree",
+   "name": "Heftiges Verlangen",
+   "frag": "ges v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammers",
+   "name": "Heilige Hämmer",
+   "frag": "ämmer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyHammersAltX",
+   "name": "Heilige Hämmer der Spirale",
+   "frag": "mer der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Sweep",
+   "name": "Heiliger Rundumschlag",
+   "frag": "ger rundumschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepAltX",
+   "name": "Heiliger Rundumschlag der Hammereinschläge",
+   "frag": "der ham",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HolyStrike",
+   "name": "Heiliger Schlag",
+   "frag": "^heiliger s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotem",
+   "name": "Heiliges Flammentotem",
+   "frag": "mentotem$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HolyFlameTotemAltX",
+   "name": "Heiliges Flammentotem des Zorns",
+   "frag": "orns$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonHolyRelic",
+   "name": "Heiliges Relikt beschwören",
+   "frag": "ges relikt b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonHolyRelicAltX",
+   "name": "Heiliges Relikt der Verurteilung beschwören",
+   "frag": "ilung b",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "HeraldOfAgony",
+   "name": "Herold der Agonie",
+   "frag": "r agonie$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfAsh",
+   "name": "Herold der Asche",
+   "frag": "r asche$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfPurity",
+   "name": "Herold der Reinheit",
+   "frag": "^herold der r",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfThunder",
+   "name": "Herold des Donners",
+   "frag": "onners$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "HeraldOfIce",
+   "name": "Herold des Eises",
+   "frag": "d des eises$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophOne",
+   "name": "Herz der Flamme",
+   "frag": "^herz",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Ambush",
+   "name": "Hinterhalt",
+   "frag": "^hinterhalt$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlow",
+   "name": "Höllenschlag",
+   "frag": "lenschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalBlowAltX",
+   "name": "Höllenschlag der Selbstverbrennung",
+   "frag": "ag der s",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSweep",
+   "name": "Höllischer Rundumschlag",
+   "frag": "her ru",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "InfernalCry",
+   "name": "Höllischer Schrei",
+   "frag": "^höllischer s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Hydrosphere",
+   "name": "Hydrosphäre",
+   "frag": "^hyd",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshOne",
+   "name": "In Licht gewunden",
+   "frag": "ewun",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IntuitiveLink",
+   "name": "Intuitive Verbindung",
+   "frag": "^intu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHook",
+   "name": "Kettenhaken",
+   "frag": "tenhaken$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ChainHookAltX",
+   "name": "Kettenhaken des Angelns",
+   "frag": "gelns",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ChainHookAltY",
+   "name": "Kettenhaken von Trarthus",
+   "frag": "aken v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlast",
+   "name": "Kinetische Explosion",
+   "frag": "etische explosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBlastAltX",
+   "name": "Kinetische Explosion des Gruppierens",
+   "frag": "ppie",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticFusillade",
+   "name": "Kinetische Salve",
+   "frag": "sche salve$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticFusilladeAltX",
+   "name": "Kinetische Salve der Detonation",
+   "frag": "e der d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticRain",
+   "name": "Kinetischer Regen",
+   "frag": "tischer regen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticRainAltX",
+   "name": "Kinetischer Regen des Einschlags",
+   "frag": "n des ei",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "KineticBolt",
+   "name": "Kinetisches Geschoss",
+   "frag": " geschoss$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "KineticBoltAltX",
+   "name": "Kinetisches Geschoss der Aufteilung",
+   "frag": " aufteilu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Clarity",
+   "name": "Klarheit",
+   "frag": "^kla",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlast",
+   "name": "Klingenexplosion",
+   "frag": "genexplosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeBlastAltY",
+   "name": "Klingenexplosion der Dolchexplosion",
+   "frag": "chex",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeBlastAltX",
+   "name": "Klingenexplosion der Entfesselung",
+   "frag": "selu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrap",
+   "name": "Klingenfalle",
+   "frag": "genfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeTrapAltX",
+   "name": "Klingenfalle der Großschwerter",
+   "frag": "oßs",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeTrapAltY",
+   "name": "Klingenfalle der Zerfleischung",
+   "frag": " zerfl",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bladefall",
+   "name": "Klingenhagel",
+   "frag": "agel$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladefallAltX",
+   "name": "Klingenhagel der Salven",
+   "frag": "gel der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltY",
+   "name": "Klingenhagel des Aufspießens",
+   "frag": "agel des",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladefallAltZ",
+   "name": "Klingenhagel von Trarthus",
+   "frag": "agel v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Bladestorm",
+   "name": "Klingensturm",
+   "frag": "gensturm$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladestormAltX",
+   "name": "Klingensturm der Ungewissheit",
+   "frag": "ssh",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeFlurry",
+   "name": "Klingentanz",
+   "frag": "^klingentanz$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeFlurryAltX",
+   "name": "Klingentanz des Einschnitts",
+   "frag": "tts$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BladeVortex",
+   "name": "Klingenwirbel",
+   "frag": "^klingenwirbel$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BladeVortexAltX",
+   "name": "Klingenwirbel der Sense",
+   "frag": "r sen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrow",
+   "name": "Klonpfeil",
+   "frag": "onpfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltX",
+   "name": "Klonpfeil der bombardierenden Klone",
+   "frag": "klo.*bom",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MirrorArrowAltY",
+   "name": "Klonpfeil der prismatischen Klone",
+   "frag": "klo.*pri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Boneshatter",
+   "name": "Knochenbrechen",
+   "frag": "brechen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneshatterAltY",
+   "name": "Knochenbrechen des Gemetzels",
+   "frag": "kno.*els",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneshatterAltX",
+   "name": "Knochenbrechen des schweren Traumas",
+   "frag": "mas$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BoneOffering",
+   "name": "Knochenopfer",
+   "frag": "^knocheno",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BoneArmour",
+   "name": "Knochenrüstung",
+   "frag": "^knochenr",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CobraLash",
+   "name": "Kobraschlag",
+   "frag": "^kob",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DecoyTotem",
+   "name": "Ködertotem",
+   "frag": "^ködert",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarBanner",
+   "name": "Kriegsbanner",
+   "frag": "^kriegsb",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightning",
+   "name": "Kugelblitz",
+   "frag": "lblitz$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BallLightningAltY",
+   "name": "Kugelblitz der Statik",
+   "frag": "tatik",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BallLightningAltX",
+   "name": "Kugelblitz des Umkreisens",
+   "frag": "isens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PyroclastMine",
+   "name": "Lavageschossmine",
+   "frag": "smine$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PyroclastMineAltX",
+   "name": "Lavageschossmine der Sabotage",
+   "frag": "smine ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "MoltenShell",
+   "name": "Lavaschilde",
+   "frag": "^lavaschi",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrike",
+   "name": "Lavaschlag",
+   "frag": "^lavaschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "MoltenStrikeAltX",
+   "name": "Lavaschlag des Zenits",
+   "frag": " zen",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDead",
+   "name": "Leichenexplosion",
+   "frag": "^leichenexplosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltY",
+   "name": "Leichenexplosion der Kettenreaktion",
+   "frag": "aktion$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DetonateDeadAltX",
+   "name": "Leichenexplosion der Plünderung",
+   "frag": "r plü",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Conductivity",
+   "name": "Leitfähigkeit",
+   "frag": "^leitf",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Arc",
+   "name": "Lichtbogen",
+   "frag": "^lichtbogen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArcAltY",
+   "name": "Lichtbogen der Schwingung",
+   "frag": "wingu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArcAltX",
+   "name": "Lichtbogen der Welle",
+   "frag": "gen der w",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RollingMagma",
+   "name": "Magmakugel",
+   "frag": "akugel$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AlchemistsMark",
+   "name": "Mal des Alchemisten",
+   "frag": "misten$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AssassinsMark",
+   "name": "Mal des Assassinen",
+   "frag": "sinen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WarlordsMark",
+   "name": "Mal des Kriegsfürsten",
+   "frag": "^mal des k",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SnipersMark",
+   "name": "Mal des Scharfschützen",
+   "frag": "^mal des s",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PoachersMark",
+   "name": "Mal des Wilderers",
+   "frag": "derers$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Manabond",
+   "name": "Manaband",
+   "frag": "^manab",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ManaInfusedStaff",
+   "name": "Manaverstärkter Stab",
+   "frag": "avers",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GemDetonateMines",
+   "name": "Minenzündung",
+   "frag": "^minenzündung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CaptureMonster",
+   "name": "Monster einfangen",
+   "frag": "nfange",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Envy",
+   "name": "Neid",
+   "frag": "^nei",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "NewShockNova",
+   "name": "Neue Schocknova",
+   "frag": "^neu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfBeidat",
+   "name": "Pakt von Beidat",
+   "frag": "kt von b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfGhorr",
+   "name": "Pakt von Ghorr",
+   "frag": "kt von g",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfKtash",
+   "name": "Pakt von K'Tash",
+   "frag": "kt von k",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PactOfLycia",
+   "name": "Pakt von Lycia",
+   "frag": " ly",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Perforate",
+   "name": "Perforieren",
+   "frag": "forieren$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PerforateAltX",
+   "name": "Perforieren der Dualität",
+   "frag": "duali",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PerforateAltY",
+   "name": "Perforieren des Blutvergießens",
+   "frag": "utv",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PlagueBearer",
+   "name": "Pestbringer",
+   "frag": "^pestb",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Blight",
+   "name": "Pesthauch",
+   "frag": "^pesthauch$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlightAltY",
+   "name": "Pesthauch der Atrophie",
+   "frag": " atr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlightAltX",
+   "name": "Pesthauch der Verseuchung",
+   "frag": "h der v",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplitArrow",
+   "name": "Pfeilfächer",
+   "frag": "^pfeilfächer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplitArrowAltX",
+   "name": "Pfeilfächer der Spaltung",
+   "frag": "ächer ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrows",
+   "name": "Pfeilregen",
+   "frag": "^pfeilregen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltX",
+   "name": "Pfeilregen der Artillerie",
+   "frag": "lerie$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RainOfArrowsAltY",
+   "name": "Pfeilregen der Flächendeckung",
+   "frag": "ndec",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PlaytestAttack",
+   "name": "Playtest Angriff",
+   "frag": "est a",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSlam",
+   "name": "Playtest Hieb",
+   "frag": "est h",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PlaytestSpell",
+   "name": "Playtest Zauber",
+   "frag": "est z",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Portal",
+   "name": "Portal",
+   "frag": "^portal$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Precision",
+   "name": "Präzision",
+   "frag": "ision$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Frenzy",
+   "name": "Raserei",
+   "frag": "serei$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "FrenzyAltX",
+   "name": "Raserei des Ansturms",
+   "frag": "erei d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SmokeMine",
+   "name": "Rauchmine",
+   "frag": "^rauc",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortex",
+   "name": "Rauschender Vortex",
+   "frag": " vortex$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RageVortexAltX",
+   "name": "Rauschender Vortex des Wütens",
+   "frag": "s wüt",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RejuvenationTotem",
+   "name": "Regenerationstotem",
+   "frag": "^regenera",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfElements",
+   "name": "Reinheit der Elemente",
+   "frag": "r elemente$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfLightning",
+   "name": "Reinheit des Blitzes",
+   "frag": "^reinheit des b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfIce",
+   "name": "Reinheit des Eises",
+   "frag": "^reinheit des e",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurityOfFire",
+   "name": "Reinheit des Feuers",
+   "frag": "^reinheit des f",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlame",
+   "name": "Reinigende Flamme",
+   "frag": "gende flamme$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PurifyingFlameAltX",
+   "name": "Reinigende Flamme der Offenbarungen",
+   "frag": " off",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bodyswap",
+   "name": "Reinkarnation",
+   "frag": "rnation$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BodyswapAltX",
+   "name": "Reinkarnation des Opfers",
+   "frag": "n des o",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Riptide",
+   "name": "Reißende Flut",
+   "frag": " flut",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolOne",
+   "name": "Rückkehr zu Staub",
+   "frag": "stau",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophThree",
+   "name": "Ruf des Scheiterhaufens",
+   "frag": "fens$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SweepRoyale",
+   "name": "Rundumschlag",
+   "frag": "^rund",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SigilOfPower",
+   "name": "Rune der Macht",
+   "frag": "^rune ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ConvocationOld",
+   "name": "Sammeln",
+   "frag": "ammeln$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DamageInfusion",
+   "name": "Schadensverstärkung",
+   "frag": "densv",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Snipe",
+   "name": "Scharfschuss",
+   "frag": "^schar",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShadowBlades",
+   "name": "Schattenklingen",
+   "frag": "enkl",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseSpectreAltX",
+   "name": "Schemen der Vergänglichkeit erwecken",
+   "frag": "emen d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseSpectre",
+   "name": "Schemen erwecken",
+   "frag": "^schemen e",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PhaseRun",
+   "name": "Schemensprint",
+   "frag": "nsprint$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldOfLight",
+   "name": "Schild des Lichts",
+   "frag": "lichts$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCharge",
+   "name": "Schildansturm",
+   "frag": "^schilda",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RallyingCry",
+   "name": "Schlachtruf",
+   "frag": "truf$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrost",
+   "name": "Schleichender Frost",
+   "frag": "der frost$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CreepingFrostAltX",
+   "name": "Schleichender Frost der Eisschollen",
+   "frag": "chol",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GroundSlam",
+   "name": "Schmetterhieb",
+   "frag": "^schmetterhieb$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GroundSlamAltX",
+   "name": "Schmetterhieb der Erderschütterungen",
+   "frag": "rhieb d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Frostbite",
+   "name": "Schneidende Kälte",
+   "frag": "^schnei",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickstepHardMode",
+   "name": "Schnelle Schritte",
+   "frag": "ritte$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaper",
+   "name": "Schnitter beschwören",
+   "frag": "^schnitter bes",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonReaperAltY",
+   "name": "Schnitter der Ausweidung beschwören",
+   "frag": "weidu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonReaperAltX",
+   "name": "Schnitter der Wiedergänger beschwören",
+   "frag": "dergä",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockNova",
+   "name": "Schocknova",
+   "frag": "^schocknova$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockNovaAltX",
+   "name": "Schocknova des Voranschreitens",
+   "frag": "hreit",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShockwaveTotem",
+   "name": "Schockwellen-Totem",
+   "frag": "n-totem$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShockwaveTotemAltX",
+   "name": "Schockwellen-Totem der Autorität",
+   "frag": "ritä",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShrapnelBallista",
+   "name": "Schrapnell-Balliste",
+   "frag": "l-balliste$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShrapnelBallistaAltX",
+   "name": "Schrapnell-Balliste des Stahls",
+   "frag": "tahls$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AncestralCry",
+   "name": "Schrei der Ahnen",
+   "frag": "i der ahnen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ImmortalCall",
+   "name": "Schrei der Unsterblichkeit",
+   "frag": "^schrei der u",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VengefulCry",
+   "name": "Schrei der Vergeltung",
+   "frag": "i der v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GeneralsCry",
+   "name": "Schrei des Generals",
+   "frag": "rals$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BattlemagesCry",
+   "name": "Schrei des Kampfmagiers",
+   "frag": "fmagiers$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ProtectiveLink",
+   "name": "Schützende Verbindung",
+   "frag": "^schüt",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Enfeeble",
+   "name": "Schwächen",
+   "frag": "ächen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Swordstorm",
+   "name": "Schwertsturm",
+   "frag": "tsturm$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpiritOffering",
+   "name": "Seelenopfer",
+   "frag": "^seeleno",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Soulrend",
+   "name": "Seelenriss",
+   "frag": "nriss$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SoulrendAltY",
+   "name": "Seelenriss der Spirale",
+   "frag": "iss der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulrendAltX",
+   "name": "Seelenriss des Entzugs",
+   "frag": "ntzu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SoulLink",
+   "name": "Seelenverbindung",
+   "frag": "^seelenv",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftXophTwo",
+   "name": "Seine brennende Botschaft",
+   "frag": "otsc",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrap",
+   "name": "Seismische Falle",
+   "frag": "sche falle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SeismicTrapAltX",
+   "name": "Seismische Falle der Wogen",
+   "frag": "r wog",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SeismicCry",
+   "name": "Seismischer Schrei",
+   "frag": "^seismischer",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRay",
+   "name": "Sengender Strahl",
+   "frag": "r strahl$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScorchingRayAltX",
+   "name": "Sengender Strahl der Selbstverbrennung",
+   "frag": "rahl d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SearingBond",
+   "name": "Sengendes Band",
+   "frag": "des band$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SearingBondAltX",
+   "name": "Sengendes Band der Detonation",
+   "frag": " band ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reap",
+   "name": "Sense",
+   "frag": "^sense$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReapAltX",
+   "name": "Sense des Gemetzels",
+   "frag": "nse d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PestilentStrike",
+   "name": "Seuchenschlag",
+   "frag": "^seu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletons",
+   "name": "Skelette beschwören",
+   "frag": "^skelette beschwören$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsChannelled",
+   "name": "Skelette beschwören (kanalisiert)",
+   "frag": "rt\\)",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltY",
+   "name": "Skelette der Zauberei beschwören",
+   "frag": "berei ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonSkeletonsAltX",
+   "name": "Skelette des Bogenschießens beschwören",
+   "frag": "nschi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SomaticShell",
+   "name": "Somatische Hülle",
+   "frag": "^som",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cleave",
+   "name": "Spalten",
+   "frag": "^spalten$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CleaveAltX",
+   "name": "Spalten des Rausches",
+   "frag": "hes$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralSpinningWeapon",
+   "name": "Spektrale Wirbelklinge",
+   "frag": "lkl",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelix",
+   "name": "Spektralhelix",
+   "frag": "lix$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralHelixAltY",
+   "name": "Spektralhelix von Trarthus",
+   "frag": "ix ",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrow",
+   "name": "Spektralschildwurf",
+   "frag": "dwurf$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltX",
+   "name": "Spektralschildwurf des Zerschmetterns",
+   "frag": "dwurf d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralShieldThrowAltY",
+   "name": "Spektralschildwurf von Trarthus",
+   "frag": "dwurf v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrow",
+   "name": "Spektralwurf",
+   "frag": "^spektralwurf$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltX",
+   "name": "Spektralwurf des Materialisierens",
+   "frag": "eria",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SpectralThrowAltY",
+   "name": "Spektralwurf von Trarthus",
+   "frag": "lwurf v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Barrage",
+   "name": "Sperrfeuer",
+   "frag": "^sperrfeuer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BarrageAltX",
+   "name": "Sperrfeuer der Salven",
+   "frag": "r der sa",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VoidSphere",
+   "name": "Sphäre der Leere",
+   "frag": "^sphäre der leere$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoidSphereAltX",
+   "name": "Sphäre der Leere des Zerreißens",
+   "frag": "ißens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrap",
+   "name": "Sprengfalle",
+   "frag": "gfalle$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltY",
+   "name": "Sprengfalle der Magnitude",
+   "frag": "ude$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ExplosiveTrapAltX",
+   "name": "Sprengfalle des Schrapnells",
+   "frag": "nells$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LeapSlam",
+   "name": "Sprunghieb",
+   "frag": "ghieb$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LeapSlamAltX",
+   "name": "Sprunghieb der Erdspaltung",
+   "frag": " erds",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Dash",
+   "name": "Spurt",
+   "frag": "^spurt$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "QuickGuard",
+   "name": "Stahlhaut",
+   "frag": "lhaut$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StaticTether",
+   "name": "Statische Bindung",
+   "frag": "^stati",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteel",
+   "name": "Stechender Stahl",
+   "frag": "hender stahl$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LancingSteelAltX",
+   "name": "Stechender Stahl der Verteilung",
+   "frag": "der vert",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolem",
+   "name": "Steingolem beschwören",
+   "frag": "ingolem b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltX",
+   "name": "Steingolem der Horden beschwören",
+   "frag": "stei.*hor",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SummonStoneGolemAltY",
+   "name": "Steingolem der Obhut beschwören",
+   "frag": "hut b",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "GraftTulFour",
+   "name": "Stille bewahren",
+   "frag": "ewah",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Pride",
+   "name": "Stolz",
+   "frag": "^stol",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurst",
+   "name": "Sturmexplosion",
+   "frag": "mexplosion$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBurstAltX",
+   "name": "Sturmexplosion des Rückstoßes",
+   "frag": "ßes$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRain",
+   "name": "Sturmregen",
+   "frag": "mregen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormRainAltY",
+   "name": "Sturmregen der Abgrenzung",
+   "frag": "bgre",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormRainAltX",
+   "name": "Sturmregen der Leitung",
+   "frag": "gen der l",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "StormBind",
+   "name": "Sturmrune",
+   "frag": "une$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBindAltX",
+   "name": "Sturmrune der Teleportation",
+   "frag": "der te",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RighteousLightning",
+   "name": "Sühnender Blitz",
+   "frag": "hnender",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFire",
+   "name": "Sühnendes Feuer",
+   "frag": "^sühnendes feuer$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RighteousFireAltX",
+   "name": "Sühnendes Feuer der arkanen Hingabe",
+   "frag": "anen h",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VigilantStrike",
+   "name": "Taktischer Schlag",
+   "frag": "^tak",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftTulOne",
+   "name": "Tanz im Weiß",
+   "frag": "^tan",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlam",
+   "name": "Tektonischer Hieb",
+   "frag": "r hieb$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TectonicSlamAltX",
+   "name": "Tektonischer Hieb der Katastrophe",
+   "frag": "phe$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrow",
+   "name": "Teleportpfeil",
+   "frag": "tpfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltX",
+   "name": "Teleportpfeil der bombardierenden Klone",
+   "frag": "tel.*bom",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BlinkArrowAltY",
+   "name": "Teleportpfeil der prismatischen Klone",
+   "frag": "tele.*pri",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TemporalRift",
+   "name": "Temporaler Riss",
+   "frag": "r riss$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DeathAura",
+   "name": "Todesaura",
+   "frag": "saura$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DreadBanner",
+   "name": "Todesbanner",
+   "frag": "^todesb",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Tornado",
+   "name": "Tornado",
+   "frag": "^tornado$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoAltY",
+   "name": "Tornado der Elementarturbulenz",
+   "frag": "bul",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "TornadoShot",
+   "name": "Tornadoschuss",
+   "frag": "oschuss$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "TornadoShotAltX",
+   "name": "Tornadoschuss der Wolkenexplosion",
+   "frag": "kene",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRain",
+   "name": "Toxischer Regen",
+   "frag": "xischer regen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ToxicRainAltX",
+   "name": "Toxischer Regen der Sporenexplosion",
+   "frag": "r spo",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ToxicRainAltY",
+   "name": "Toxischer Regen der Verkümmerung",
+   "frag": "tox.*ung",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DefianceBanner",
+   "name": "Trotzbanner",
+   "frag": "^trotzb",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftEshFour",
+   "name": "Überlastete Sehnen",
+   "frag": "sehn",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SupportCooldownRecovery",
+   "name": "Unterstützung: Abklingzeit",
+   "frag": ": abk",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifetap",
+   "name": "Unterstützung: Aderlass",
+   "frag": ": ade",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArcaneSurge",
+   "name": "Unterstützung: Arkane Woge",
+   "frag": "g: ark",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDestitution",
+   "name": "Unterstützung: Armut",
+   "frag": "rmut",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrogance",
+   "name": "Unterstützung: Arroganz",
+   "frag": "oga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNullification",
+   "name": "Unterstützung: Aufhebung",
+   "frag": " aufhe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInnervate",
+   "name": "Unterstützung: Aufladen",
+   "frag": ": aufl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpale",
+   "name": "Unterstützung: Aufspießen",
+   "frag": ": aufsp",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnhance",
+   "name": "Unterstützung: Aufwertung",
+   "frag": "^unterstützung: aufw",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPointBlank",
+   "name": "Unterstützung: Aus nächster Nähe",
+   "frag": ": aus ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAnnhilation",
+   "name": "Unterstützung: Auslöschung",
+   "frag": ": ausl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBallistaTotem",
+   "name": "Unterstützung: Ballistentotem",
+   "frag": ": bal",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExcommunicate",
+   "name": "Unterstützung: Bannen",
+   "frag": "g: ban",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPoverty",
+   "name": "Unterstützung: Bedürftigkeit",
+   "frag": "edü",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEncumbrance",
+   "name": "Unterstützung: Belastung",
+   "frag": "astu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTaxation",
+   "name": "Unterstützung: Besteuerung",
+   "frag": "esteu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportStun",
+   "name": "Unterstützung: Betäuben",
+   "frag": "g: bet",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlasphemy",
+   "name": "Unterstützung: Blasphemie",
+   "frag": "^unterstützung: bla",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlind",
+   "name": "Unterstützung: Blenden",
+   "frag": ": blen",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodthirst",
+   "name": "Unterstützung: Blutdurst",
+   "frag": "tdu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodsoakedBanner",
+   "name": "Unterstützung: Blutgetränktes Banner",
+   "frag": "ktes ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBloodlust",
+   "name": "Unterstützung: Blutlust",
+   "frag": "tlu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportViciousProjectiles",
+   "name": "Unterstützung: Bösartige Projektile",
+   "frag": "^unterstützung: bö",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBurningDamage",
+   "name": "Unterstützung: Brandschaden",
+   "frag": "^unterstützung: bra",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFlamewood",
+   "name": "Unterstützung: Brennholz",
+   "frag": "holz$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBrutality",
+   "name": "Unterstützung: Brutalität",
+   "frag": "^unterstützung: bru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPenance",
+   "name": "Unterstützung: Buße",
+   "frag": ": bu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoBleed",
+   "name": "Unterstützung: Chance auf Bluten",
+   "frag": "e auf blu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoPoison",
+   "name": "Unterstützung: Chance auf Vergiften",
+   "frag": ": chance auf v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChancetoFlee",
+   "name": "Unterstützung: Chance in die Flucht zu schlagen",
+   "frag": "ce in",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullTheWeak",
+   "name": "Unterstützung: Die Schwachen ausmerzen",
+   "frag": "usm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrinity",
+   "name": "Unterstützung: Dreieinigkeit",
+   "frag": ": dre",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUrgentOrders",
+   "name": "Unterstützung: Dringliche Befehle",
+   "frag": "hle$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpendingDoom",
+   "name": "Unterstützung: Drohendes Unheil",
+   "frag": ": dro",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPierce",
+   "name": "Unterstützung: Durchbohren",
+   "frag": ": durchb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalPenetration",
+   "name": "Unterstützung: Durchdringende Elemente",
+   "frag": "ngende e",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdPenetration",
+   "name": "Unterstützung: Durchdringende Kälte",
+   "frag": "^unterstützung: durchdringende k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLightningPenetration",
+   "name": "Unterstützung: Durchdringender Blitz",
+   "frag": "^unterstützung: durchdringender",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFirePenetration",
+   "name": "Unterstützung: Durchdringendes Feuer",
+   "frag": "^unterstützung: durchdringendes",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConstriction",
+   "name": "Unterstützung: Einschnürung",
+   "frag": "hnü",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronGrip",
+   "name": "Unterstützung: Eiserner Griff",
+   "frag": " eiserner g",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIronWill",
+   "name": "Unterstützung: Eiserner Wille",
+   "frag": "ng:.*wil",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrigidBond",
+   "name": "Unterstützung: Eisiges Band",
+   "frag": "ges b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalArmy",
+   "name": "Unterstützung: Elementararmee",
+   "frag": "arar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalFocus",
+   "name": "Unterstützung: Elementarfokus",
+   "frag": "^unterstützung: elementarf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalDamageWithAttacks",
+   "name": "Unterstützung: Elementarschaden mit Angriffen",
+   "frag": "^unterstützung: elementars",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportElementalProliferation",
+   "name": "Unterstützung: Elementarübertragung",
+   "frag": "arübert",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPowerChargeOnCritical",
+   "name": "Unterstützung: Energie-Ladung bei kritischem Treffer",
+   "frag": ": energie-",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnergyLeech",
+   "name": "Unterstützung: Energieraub",
+   "frag": "eraub$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnleash",
+   "name": "Unterstützung: Entfesseln",
+   "frag": "^unterstützung: entfesseln",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnboundAilments",
+   "name": "Unterstützung: Entfesselte Beeinträchtigungen",
+   "frag": "^unterstützung: entfesselt",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCombustion",
+   "name": "Unterstützung: Entflammen",
+   "frag": ": entfl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBehead",
+   "name": "Unterstützung: Enthaupten",
+   "frag": "pten",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDisempower",
+   "name": "Unterstützung: Entmachtung",
+   "frag": "ntma",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEdify",
+   "name": "Unterstützung: Erbauen",
+   "frag": "rbau",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEarthbreaker",
+   "name": "Unterstützung: Erdbrecher",
+   "frag": "dbre",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvention",
+   "name": "Unterstützung: Erfindung",
+   "frag": "rfin",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIceBite",
+   "name": "Unterstützung: Erfrierung",
+   "frag": "rfr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalStrikes",
+   "name": "Unterstützung: Erhöhte kritische Trefferchance",
+   "frag": ": erhöhte ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedCriticalDamage",
+   "name": "Unterstützung: Erhöhter kritischer Trefferschaden",
+   "frag": "hter kri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnlighten",
+   "name": "Unterstützung: Erleuchtung",
+   "frag": "^unterstützung: erl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEmpower",
+   "name": "Unterstützung: Ermächtigung",
+   "frag": "^unterstützung: erm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArchmage",
+   "name": "Unterstützung: Erzmagier",
+   "frag": ": erz",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEternalBlessing",
+   "name": "Unterstützung: Ewige Segnung",
+   "frag": "g: ew",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExemplar",
+   "name": "Unterstützung: Exempel",
+   "frag": "xem",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrap",
+   "name": "Unterstützung: Falle",
+   "frag": ": falle$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrapAndMineDamage",
+   "name": "Unterstützung: Fallen- und Minenschaden",
+   "frag": "ng:.*en-",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportClusterTraps",
+   "name": "Unterstützung: Fallenverbund",
+   "frag": "bund$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFoulgrasp",
+   "name": "Unterstützung: Fauliger Griff",
+   "frag": "g: faul",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFistofWar",
+   "name": "Unterstützung: Faust des Krieges",
+   "frag": "ges$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImmolate",
+   "name": "Unterstützung: Feueropferung",
+   "frag": "erop",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIgniteProliferation",
+   "name": "Unterstützung: Feuerübertragung",
+   "frag": "erüb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEclipse",
+   "name": "Unterstützung: Finsternis",
+   "frag": "nis$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeatShield",
+   "name": "Unterstützung: Fleischschild",
+   "frag": "schsc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRupture",
+   "name": "Unterstützung: Fleischwunde",
+   "frag": ": fleischw",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedChannelling",
+   "name": "Unterstützung: Fokussiertes Kanalisieren",
+   "frag": ": fok",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdvancedTraps",
+   "name": "Unterstützung: Fortschrittliche Fallen",
+   "frag": ": for",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFeedingFrenzy",
+   "name": "Unterstützung: Fressrausch",
+   "frag": ": fres",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFreshMeat",
+   "name": "Unterstützung: Frischfleisch",
+   "frag": "hfl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFrostmage",
+   "name": "Unterstützung: Frostmagier",
+   "frag": "stmag",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFork",
+   "name": "Unterstützung: Gabelung",
+   "frag": "^unterstützung: ga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCompanionship",
+   "name": "Unterstützung: Gefährtenschaft",
+   "frag": "fährt",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCloseCombat",
+   "name": "Unterstützung: Gefecht",
+   "frag": "echt$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemQuantity",
+   "name": "Unterstützung: Gegenstandsmenge",
+   "frag": ": gegenstandsm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportItemRarity",
+   "name": "Unterstützung: Gegenstandsseltenheit",
+   "frag": ": gegenstandss",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedTraps",
+   "name": "Unterstützung: Geladene Fallen",
+   "frag": "adene f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChargedMines",
+   "name": "Unterstützung: Geladene Minen",
+   "frag": "ene mi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportExpertRetaliation",
+   "name": "Unterstützung: Geschickter Gegenschlag",
+   "frag": "ickter",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlessedCall",
+   "name": "Unterstützung: Gesegneter Ruf",
+   "frag": " ruf$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineBlessing",
+   "name": "Unterstützung: Göttliche Segnung",
+   "frag": "he seg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDivineSentinel",
+   "name": "Unterstützung: Göttlicher Wächter",
+   "frag": "icher wä",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCruelty",
+   "name": "Unterstützung: Grausamkeit",
+   "frag": "g: gra",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterFork",
+   "name": "Unterstützung: Größere Gabelung",
+   "frag": "re ga",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterKineticInstability",
+   "name": "Unterstützung: Größere Kinetische Instabilität",
+   "frag": ": größere k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultipleProjectiles",
+   "name": "Unterstützung: Größere Projektilaufteilung",
+   "frag": "^unterstützung: größere projektilaufteilung",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterVolley",
+   "name": "Unterstützung: Größere Projektilsalve",
+   "frag": "grö.*lve",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterChain",
+   "name": "Unterstützung: Größere Verkettung",
+   "frag": "ßere v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellCascade",
+   "name": "Unterstützung: Größere Zauberkaskade",
+   "frag": "ßere z",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterMultistrike",
+   "name": "Unterstützung: Größerer Mehrfachschlag",
+   "frag": "erer m",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterAncestralCall",
+   "name": "Unterstützung: Größerer Ruf der Ahnen",
+   "frag": "r ruf ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterUnleash",
+   "name": "Unterstützung: Größeres Entfesseln",
+   "frag": "eres en",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterDevour",
+   "name": "Unterstützung: Größeres Verschlingen",
+   "frag": "eres v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGreaterSpellEcho",
+   "name": "Unterstützung: Größeres Zauberecho",
+   "frag": "ßeres z",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGenerosity",
+   "name": "Unterstützung: Großzügigkeit",
+   "frag": "^unterstützung: gro",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacredWisps",
+   "name": "Unterstützung: Heilige Irrlichter",
+   "frag": "ng:.*irr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHallow",
+   "name": "Unterstützung: Heiligen",
+   "frag": "ligen$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportScornfulHerald",
+   "name": "Unterstützung: Herold der Verachtung",
+   "frag": "erac",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHypothermia",
+   "name": "Unterstützung: Hypothermie",
+   "frag": "ypo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportImpotence",
+   "name": "Unterstützung: Impotenz",
+   "frag": "impo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInspiration",
+   "name": "Unterstützung: Inspiration",
+   "frag": "g: ins",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIntensify",
+   "name": "Unterstützung: Intensivieren",
+   "frag": "nsivi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportColdtoFire",
+   "name": "Unterstützung: Kälte zu Feuer",
+   "frag": "g: kä",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKineticInstability",
+   "name": "Unterstützung: Kinetische Instabilität",
+   "frag": "g: ki",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonechill",
+   "name": "Unterstützung: Knochenfrost",
+   "frag": "enfro",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBonespire",
+   "name": "Unterstützung: Knochenspitze",
+   "frag": ": knochensp",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledDestruction",
+   "name": "Unterstützung: Kontrollierte Zerstörung",
+   "frag": "^unterstützung: kontrollierte ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportControlledBlaze",
+   "name": "Unterstützung: Kontrollierter Brand",
+   "frag": " brand$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFocusedBallista",
+   "name": "Unterstützung: Konzentrierte Balliste",
+   "frag": "te bal",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportConcentratedEffect",
+   "name": "Unterstützung: Konzentrierte Wirkung",
+   "frag": "ierte w",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfusedChannelling",
+   "name": "Unterstützung: Konzentriertes Kanalisieren",
+   "frag": "riertes",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionSpeed",
+   "name": "Unterstützung: Kreaturengeschwindigkeit",
+   "frag": "ureng",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionLife",
+   "name": "Unterstützung: Kreaturenleben",
+   "frag": ": kreaturenl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionDamage",
+   "name": "Unterstützung: Kreaturenschaden",
+   "frag": "^unterstützung: kreaturens",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrystalfall",
+   "name": "Unterstützung: Kristallfall",
+   "frag": ": kris",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCriticalStrikeAffliction",
+   "name": "Unterstützung: Kritische Beeinträchtigungen",
+   "frag": ": krit",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextoad",
+   "name": "Unterstützung: Krötenverhexung",
+   "frag": ": krö",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSlowerProjectiles",
+   "name": "Unterstützung: Langsamere Projektile",
+   "frag": ": la",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLivingLightning",
+   "name": "Unterstützung: Lebendiger Blitz",
+   "frag": "g: lebend",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeGainOnHit",
+   "name": "Unterstützung: Lebenserhalt bei Treffer",
+   "frag": "nser",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLifeLeech",
+   "name": "Unterstützung: Lebensraub",
+   "frag": "g: lebensr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidShockwave",
+   "name": "Unterstützung: Leerenschockwelle",
+   "frag": ": leerensc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidstorm",
+   "name": "Unterstützung: Leerensturm",
+   "frag": "ng:.*urm",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInfernalLegion",
+   "name": "Unterstützung: Legion des Höllenfeuers",
+   "frag": "nfeu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethargy",
+   "name": "Unterstützung: Lethargie",
+   "frag": "argi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLocusMine",
+   "name": "Unterstützung: Locus-Mine",
+   "frag": "cus",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMachinations",
+   "name": "Unterstützung: Machenschaften",
+   "frag": "achens",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMagnetism",
+   "name": "Unterstützung: Magnetismus",
+   "frag": "agne",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMarkOnHit",
+   "name": "Unterstützung: Mal bei Treffer",
+   "frag": "g: mal",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaforgedArrows",
+   "name": "Unterstützung: Manageschmiedete Pfeile",
+   "frag": " manag",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportManaLeech",
+   "name": "Unterstützung: Manaraub",
+   "frag": ": manar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVoidManipulation",
+   "name": "Unterstützung: Manipulation der Leere",
+   "frag": "^unterstützung: mani",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMoreDuration",
+   "name": "Unterstützung: Mehr Dauer",
+   "frag": ": mehr ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTotems",
+   "name": "Unterstützung: Mehrere Totems",
+   "frag": "ere to",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultipleTraps",
+   "name": "Unterstützung: Mehrfachfallen",
+   "frag": "hfa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMultistrike",
+   "name": "Unterstützung: Mehrfachschlag",
+   "frag": "^unterstützung: mehrfachs",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinefield",
+   "name": "Unterstützung: Minenfeld",
+   "frag": "nfel",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlastchainMine",
+   "name": "Unterstützung: Minenkettenexplosion",
+   "frag": "nenk",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMediocrity",
+   "name": "Unterstützung: Mittelmaß",
+   "frag": "lma",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMomentum",
+   "name": "Unterstützung: Momentum",
+   "frag": ": mo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportNightblade",
+   "name": "Unterstützung: Nachtklinge",
+   "frag": ": nac",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleeSplash",
+   "name": "Unterstützung: Nahkampf-Streuschaden",
+   "frag": "^unterstützung: nah",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVileToxins",
+   "name": "Unterstützung: Niederträchtiges Gift",
+   "frag": "g: ni",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSacrifice",
+   "name": "Unterstützung: Opfer",
+   "frag": ": op",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPacifism",
+   "name": "Unterstützung: Pazifismus",
+   "frag": " paz",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportArrowNova",
+   "name": "Unterstützung: Pfeilnova",
+   "frag": "^unterstützung: pf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSummonPhantasm",
+   "name": "Unterstützung: Phantasma beschwören",
+   "frag": ": phanta",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMirageArcher",
+   "name": "Unterstützung: Phantombogenschütze",
+   "frag": ": phanto",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPhysicalToLightning",
+   "name": "Unterstützung: Physisch zu Blitz",
+   "frag": "h zu bli",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMeleePhysicalDamage",
+   "name": "Unterstützung: Physischer Nahkampfschaden",
+   "frag": "^unterstützung: physische",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPrismaticBurst",
+   "name": "Unterstützung: Prismatische Explosion",
+   "frag": ": pri",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserMultipleProjectiles",
+   "name": "Unterstützung: Projektilaufteilung",
+   "frag": ": projektila",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSplitProjectiles",
+   "name": "Unterstützung: Projektilfächer",
+   "frag": "tilfä",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportReturningProjectiles",
+   "name": "Unterstützung: Projektilrückkehr",
+   "frag": "lrü",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolley",
+   "name": "Unterstützung: Projektilsalve",
+   "frag": ": projektils",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPulverise",
+   "name": "Unterstützung: Pulverisieren",
+   "frag": "ulv",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHarrowingThrong",
+   "name": "Unterstützung: Qualvolles Gedränge",
+   "frag": "drä",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftbrand",
+   "name": "Unterstützung: Rasante Zeichen",
+   "frag": "asan",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRage",
+   "name": "Unterstützung: Rausch",
+   "frag": ": raus",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportInvertTheRules",
+   "name": "Unterstützung: Regelumkehr",
+   "frag": "g: re",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCrustaceousGrasp",
+   "name": "Unterstützung: Rippströme",
+   "frag": "pps",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAncestralCall",
+   "name": "Unterstützung: Ruf der Ahnen",
+   "frag": "^unterstützung: ru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSadism",
+   "name": "Unterstützung: Sadismus",
+   "frag": "dism",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDamageOnFullLife",
+   "name": "Unterstützung: Schaden bei vollem Leben",
+   "frag": "g: scha",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPyre",
+   "name": "Unterstützung: Scheiterhaufen",
+   "frag": ": sche",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAssembly",
+   "name": "Unterstützung: Schneller Aufbau",
+   "frag": "bau$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSwiftAffliction",
+   "name": "Unterstützung: Schneller Verfall",
+   "frag": "^unterstützung: schneller v",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterAttacks",
+   "name": "Unterstützung: Schnellere Angriffe",
+   "frag": "ere angriffe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterProjectiles",
+   "name": "Unterstützung: Schnellere Projektile",
+   "frag": "lere p",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFasterCasting",
+   "name": "Unterstützung: Schnelleres Zaubern",
+   "frag": "leres",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportShockwave",
+   "name": "Unterstützung: Schockwelle",
+   "frag": "g: scho",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWard",
+   "name": "Unterstützung: Schutz",
+   "frag": "g: schu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLesserReducedManaCost",
+   "name": "Unterstützung: Schwache Manareduktion",
+   "frag": "duk",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHiveborn",
+   "name": "Unterstützung: Schwarmgeborene",
+   "frag": ": schwar",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGuardiansBlessing",
+   "name": "Unterstützung: Segen des Wächters",
+   "frag": ": seg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFissure",
+   "name": "Unterstützung: Spalte",
+   "frag": ": spa",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBarrage",
+   "name": "Unterstützung: Sperrfeuer",
+   "frag": ": sper",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCullingStrike",
+   "name": "Unterstützung: Todesstoß",
+   "frag": "g: tode",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPredator",
+   "name": "Unterstützung: Todfeind",
+   "frag": ": todf",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDeadlyAilments",
+   "name": "Unterstützung: Tödliche Beeinträchtigungen",
+   "frag": "^unterstützung: tödliche b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLethalDose",
+   "name": "Unterstützung: Tödliche Dosis",
+   "frag": " dos",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTransfusion",
+   "name": "Unterstützung: Transfusion",
+   "frag": "sfu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportTrauma",
+   "name": "Unterstützung: Trauma",
+   "frag": ": trau",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverheat",
+   "name": "Unterstützung: Überhitzung",
+   "frag": "hitz",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOvercharge",
+   "name": "Unterstützung: Überladen",
+   "frag": "rladen$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverloadedIntensity",
+   "name": "Unterstützung: Überladene Intensität",
+   "frag": ": überladene",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEldritchBlasphemy",
+   "name": "Unterstützung: Übernatürliche Blasphemie",
+   "frag": "e blas",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportOverexertion",
+   "name": "Unterstützung: Überpotenzierung",
+   "frag": "rpo",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexpass",
+   "name": "Unterstützung: Unausweichliche Verhexung",
+   "frag": "ichl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportRuthless",
+   "name": "Unterstützung: Unbarmherzigkeit",
+   "frag": ": unb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportUnholyTrinity",
+   "name": "Unterstützung: Unheilige Dreieinigkeit",
+   "frag": "ge dr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalSacrifice",
+   "name": "Unterstützung: Vaal-Opfer",
+   "frag": "-op",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMinionPact",
+   "name": "Unterstützung: Verbundenheit",
+   "frag": "denh",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCorruptingCry",
+   "name": "Unterstützung: Verderbender Schrei",
+   "frag": ": verd",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDecay",
+   "name": "Unterstützung: Verfall",
+   "frag": ": verfal",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCursedGround",
+   "name": "Unterstützung: Verfluchter Boden",
+   "frag": ": verfl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedAreaofEffect",
+   "name": "Unterstützung: Vergrößerter Wirkungsbereich",
+   "frag": "^unterstützung: verg",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHighImpactMine",
+   "name": "Unterstützung: Verheerende Minen",
+   "frag": "nde min",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHextouch",
+   "name": "Unterstützung: Verhexende Berührung",
+   "frag": "^unterstützung: verhexe",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportHexBloom",
+   "name": "Unterstützung: Verhexte Blüte",
+   "frag": "xte b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportChain",
+   "name": "Unterstützung: Verkettung",
+   "frag": "^unterstützung: verke",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWitheringTouch",
+   "name": "Unterstützung: Verkümmernde Berührung",
+   "frag": "rnde b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDurationRoyale",
+   "name": "Unterstützung: Verkürzte Dauer",
+   "frag": ": verkür",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportIncreasedDurationRoyale",
+   "name": "Unterstützung: Verlängerte Dauer",
+   "frag": ": verl",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDiminishment",
+   "name": "Unterstützung: Verminderung",
+   "frag": "rmin",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportBlockChanceReduction",
+   "name": "Unterstützung: Verringerte Blockchance",
+   "frag": ": verr",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportDevour",
+   "name": "Unterstützung: Verschlingen",
+   "frag": "g: versc",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportFortify",
+   "name": "Unterstützung: Verstärken",
+   "frag": "ng:.*ken",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportMaim",
+   "name": "Unterstützung: Verstümmeln",
+   "frag": ": verstü",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVaalTemptation",
+   "name": "Unterstützung: Versuchung der Vaal",
+   "frag": ": versu",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportVolatility",
+   "name": "Unterstützung: Volatilität",
+   "frag": "tili",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportGluttony",
+   "name": "Unterstützung: Völlerei",
+   "frag": ": vö",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportLessDuration",
+   "name": "Unterstützung: Weniger Dauer",
+   "frag": ": wen",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEnduranceChargeOnMeleeStun",
+   "name": "Unterstützung: Widerstands-Ladung bei Nahkampfbetäubung",
+   "frag": "pfb",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportWindburst",
+   "name": "Unterstützung: Windexplosion",
+   "frag": "g: win",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastLinkedCursesOnCurse",
+   "name": "Unterstützung: WIP Support",
+   "frag": "p s",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportEfficacy",
+   "name": "Unterstützung: Wirkmacht",
+   "frag": "kma",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellEcho",
+   "name": "Unterstützung: Zauberecho",
+   "frag": "^unterstützung: zaubere",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellCascade",
+   "name": "Unterstützung: Zauberkaskade",
+   "frag": "^unterstützung: zauberka",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellblade",
+   "name": "Unterstützung: Zauberklinge",
+   "frag": "rkli",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenStunned",
+   "name": "Unterstützung: Zaubern bei Betäubung",
+   "frag": "bern bei b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhenDamageTaken",
+   "name": "Unterstützung: Zaubern bei erlittenem Schaden",
+   "frag": "ng:.*nem",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnCriticalStrike",
+   "name": "Unterstützung: Zaubern bei kritischem Treffer",
+   "frag": "^unterstützung: zaubern bei k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastonMeleeKill",
+   "name": "Unterstützung: Zaubern bei Nahkampftötung",
+   "frag": "ftötung$",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnWardBreak",
+   "name": "Unterstützung: Zaubern bei Schutzbruch",
+   "frag": "zbru",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastOnDeath",
+   "name": "Unterstützung: Zaubern bei Tod",
+   "frag": "rn bei to",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCastWhileChannelling",
+   "name": "Unterstützung: Zaubern während Kanalisierung",
+   "frag": "^unterstützung: zaubern w",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSpellTotem",
+   "name": "Unterstützung: Zaubertotem",
+   "frag": ": zaubert",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportPinpoint",
+   "name": "Unterstützung: Zielgenauigkeit",
+   "frag": ": zi",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportKnockback",
+   "name": "Unterstützung: Zurückstoßen",
+   "frag": ": zur",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportCongregation",
+   "name": "Unterstützung: Zusammenkunft",
+   "frag": "enkun",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAdditionalAccuracy",
+   "name": "Unterstützung: Zusätzliche Treffgenauigkeit",
+   "frag": ": zusätzliche ",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedLightningDamage",
+   "name": "Unterstützung: Zusätzlicher Blitzschaden",
+   "frag": "^unterstützung: zusätzlicher b",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedChaosDamage",
+   "name": "Unterstützung: Zusätzlicher Chaosschaden",
+   "frag": "^unterstützung: zusätzlicher c",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedFireDamage",
+   "name": "Unterstützung: Zusätzlicher Feuerschaden",
+   "frag": "^unterstützung: zusätzlicher f",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportAddedColdDamage",
+   "name": "Unterstützung: Zusätzlicher Kälteschaden",
+   "frag": "^unterstützung: zusätzlicher k",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "SupportSecondWind",
+   "name": "Unterstützung: Zweite Luft",
+   "frag": "g: zw",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalAbsolution",
+   "name": "Vaal-Absolution",
+   "frag": "-abs",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAncestralWarchief",
+   "name": "Vaal-Ahnen-Kriegshäuptling",
+   "frag": "-ah",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGrace",
+   "name": "Vaal-Anmut",
+   "frag": "-anm",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArcticArmour",
+   "name": "Vaal-Arktische Rüstung",
+   "frag": "-ark",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCausticArrow",
+   "name": "Vaal-Ätzender Pfeil",
+   "frag": "-ät",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDomination",
+   "name": "Vaal-Beherrschung",
+   "frag": "-beh",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalColdSnap",
+   "name": "Vaal-Blitzeis",
+   "frag": "-blitze",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningTrap",
+   "name": "Vaal-Blitzfalle",
+   "frag": "-blitzf",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningArrow",
+   "name": "Vaal-Blitzpfeil",
+   "frag": "-blitzp",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningStrike",
+   "name": "Vaal-Blitzschlag",
+   "frag": "l-blitzs",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalLightningWarp",
+   "name": "Vaal-Blitzteleportation",
+   "frag": "-blitzt",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBurningArrow",
+   "name": "Vaal-Brennender Pfeil",
+   "frag": "-bre",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDiscipline",
+   "name": "Vaal-Disziplin",
+   "frag": "l-di",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDoubleStrike",
+   "name": "Vaal-Doppelschlag",
+   "frag": "-do",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceShot",
+   "name": "Vaal-Eisgeschoss",
+   "frag": "-eisg",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalIceNova",
+   "name": "Vaal-Eisnova",
+   "frag": "-eisn",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPowerSiphon",
+   "name": "Vaal-Energieentladung",
+   "frag": "l-en",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalEarthquake",
+   "name": "Vaal-Erdbeben",
+   "frag": "-erd",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireball",
+   "name": "Vaal-Feuerball",
+   "frag": "-feuerb",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFireTrap",
+   "name": "Vaal-Feuerfalle",
+   "frag": "-feuerf",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFirestorm",
+   "name": "Vaal-Feuerregen",
+   "frag": "-feuerr",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlameblast",
+   "name": "Vaal-Flammenexplosion",
+   "frag": "l-fla",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFleshOffering",
+   "name": "Vaal-Fleischopfer",
+   "frag": "-fle",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalFlickerStrike",
+   "name": "Vaal-Flimmerschlag",
+   "frag": "-fli",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGlacialHammer",
+   "name": "Vaal-Frosthammer",
+   "frag": "-fro",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpark",
+   "name": "Vaal-Funken",
+   "frag": "-fun",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalStormCall",
+   "name": "Vaal-Gewitterbeschwörung",
+   "frag": "l-gew",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVenomGyre",
+   "name": "Vaal-Giftwirbel",
+   "frag": "-gi",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHaste",
+   "name": "Vaal-Hast",
+   "frag": "-has",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalHeavyStrike",
+   "name": "Vaal-Heftiger Schlag",
+   "frag": "-hef",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalClarity",
+   "name": "Vaal-Klarheit",
+   "frag": "-kla",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeFlurry",
+   "name": "Vaal-Klingentanz",
+   "frag": "-klingent",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBladeVortex",
+   "name": "Vaal-Klingenwirbel",
+   "frag": "-klingenw",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenShell",
+   "name": "Vaal-Lavaschilde",
+   "frag": "vaa.*lde",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalMoltenStrike",
+   "name": "Vaal-Lavaschlag",
+   "frag": "-lavaschlag$",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalDetonateDead",
+   "name": "Vaal-Leichenexplosion",
+   "frag": "l-le",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalArc",
+   "name": "Vaal-Lichtbogen",
+   "frag": "-li",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalBlight",
+   "name": "Vaal-Pesthauch",
+   "frag": "-pe",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSplitArrow",
+   "name": "Vaal-Pfeilfächer",
+   "frag": "-pfeilf",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRainOfArrows",
+   "name": "Vaal-Pfeilregen",
+   "frag": "-pfeilr",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRejuvenationTotem",
+   "name": "Vaal-Regenerationstotem",
+   "frag": "l-reg",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalPortal",
+   "name": "Vaal-Riss",
+   "frag": "al-ri",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSweep",
+   "name": "Vaal-Rundumschlag",
+   "frag": "-run",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalGroundSlam",
+   "name": "Vaal-Schmetterhieb",
+   "frag": "-schme",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImmortalCall",
+   "name": "Vaal-Schrei der Unsterblichkeit",
+   "frag": "l-schr",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "SupportVaalSoulHarvesting",
+   "name": "Vaal-Seelenernte",
+   "frag": "enern",
+   "kinds": [
+    "support"
+   ]
+  },
+  {
+   "id": "VaalReap",
+   "name": "Vaal-Sense",
+   "frag": "-sen",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSummonSkeletons",
+   "name": "Vaal-Skelette beschwören",
+   "frag": "-sk",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCleave",
+   "name": "Vaal-Spalten",
+   "frag": "l-spa",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSpectralThrow",
+   "name": "Vaal-Spektralwurf",
+   "frag": "^vaal-spe",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalRighteousFire",
+   "name": "Vaal-Sühnendes Feuer",
+   "frag": "-sü",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfLightning",
+   "name": "Vaal-Unreinheit des Blitzes",
+   "frag": "vaa.*zes",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfIce",
+   "name": "Vaal-Unreinheit des Eises",
+   "frag": "vaa.*eise",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalImpurityOfFire",
+   "name": "Vaal-Unreinheit des Feuers",
+   "frag": "nreinheit des f",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalVolcanicFissure",
+   "name": "Vaal-Vulkanische Spalte",
+   "frag": "^vaal-v",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalAnimateWeapon",
+   "name": "Vaal-Waffe beseelen",
+   "frag": "l-wa",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalCyclone",
+   "name": "Vaal-Wirbelsturm",
+   "frag": "l-wi",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalReave",
+   "name": "Vaal-Zerreißen",
+   "frag": "^vaal-zerr",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VaalSmite",
+   "name": "Vaal-Zerschmettern",
+   "frag": "-zers",
+   "kinds": [
+    "skill",
+    "vaal"
+   ]
+  },
+  {
+   "id": "VampiricLink",
+   "name": "Vampirische Verbindung",
+   "frag": "^vam",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRite",
+   "name": "Verbotener Ritus",
+   "frag": "tus$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ForbiddenRiteAltX",
+   "name": "Verbotener Ritus der Seelenopferung",
+   "frag": "tus ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Incinerate",
+   "name": "Verbrennen",
+   "frag": "ennen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "IncinerateAltX",
+   "name": "Verbrennen der Ausbreitung",
+   "frag": "r ausb",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "IncinerateAltY",
+   "name": "Verbrennen der Entlüftung",
+   "frag": "lüf",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Bane",
+   "name": "Verdammung",
+   "frag": "ammung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BaneAltX",
+   "name": "Verdammung des Urteils",
+   "frag": "ils$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CorruptingFever",
+   "name": "Verderbendes Fieber",
+   "frag": "ieber$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrow",
+   "name": "Verhängnispfeil",
+   "frag": "spfeil$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ScourgeArrowAltX",
+   "name": "Verhängnispfeil der Bedrohung",
+   "frag": "ohu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Wither",
+   "name": "Verkümmern",
+   "frag": "ümmern$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WitheringStep",
+   "name": "Verkümmernder Schritt",
+   "frag": "hritt$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Contagion",
+   "name": "Verseuchung",
+   "frag": "^verseuchung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ContagionAltX",
+   "name": "Verseuchung des Abklingens",
+   "frag": "s abk",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ContagionAltY",
+   "name": "Verseuchung des Übertragens",
+   "frag": "agens$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vulnerability",
+   "name": "Verwundbarkeit",
+   "frag": "^verwu",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Sunder",
+   "name": "Verwüsten",
+   "frag": "wüsten$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SunderAltX",
+   "name": "Verwüsten der Erderschütterung",
+   "frag": "üsten d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SunderAltY",
+   "name": "Verwüsten von Trarthus",
+   "frag": "üsten v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Despair",
+   "name": "Verzweiflung",
+   "frag": "^verzw",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrike",
+   "name": "Vipernschlag",
+   "frag": "rnschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ViperStrikeAltX",
+   "name": "Vipernschlag der Mamba",
+   "frag": "mam",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Vitality",
+   "name": "Vitalität",
+   "frag": "^vit",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VoltaxicBurst",
+   "name": "Voltaxische Explosion",
+   "frag": "^vol",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Vortex",
+   "name": "Vortex",
+   "frag": "^vortex$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VortexAltX",
+   "name": "Vortex der Projektion",
+   "frag": "ex der",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "VortexOld",
+   "name": "Vortexmine",
+   "frag": "exm",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissure",
+   "name": "Vulkanische Spalte",
+   "frag": "^vulkanische spalte$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "VolcanicFissureAltX",
+   "name": "Vulkanische Spalte der Bewegung",
+   "frag": "lte d",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateGuardian",
+   "name": "Wächter beseelen",
+   "frag": "r beseele",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateGuardianAltX",
+   "name": "Wächter des Zerschmetterns beseelen",
+   "frag": "ns bese",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeapon",
+   "name": "Waffe beseelen",
+   "frag": "^waffe b",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltY",
+   "name": "Waffe der Fernwaffen beseelen",
+   "frag": "rnw",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "AnimateWeaponAltX",
+   "name": "Waffe der Selbstreflexion beseelen",
+   "frag": "bstr",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WaveOfConviction",
+   "name": "Welle der Verurteilung",
+   "frag": "urteilung$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WaveOfConvictionAltY",
+   "name": "Welle der Verurteilung von Trarthus",
+   "frag": "ilung v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "EnduringCry",
+   "name": "Widerstandsschrei",
+   "frag": "^wid",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrike",
+   "name": "Wilder Schlag",
+   "frag": "lder schlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WildStrikeAltX",
+   "name": "Wilder Schlag der Extreme",
+   "frag": "eme$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "InfernalSwarm",
+   "name": "Wildfeuer",
+   "frag": "^wildf",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WinterOrb",
+   "name": "Wintersphäre",
+   "frag": "^wint",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WhirlingBlades",
+   "name": "Wirbelnde Klingen",
+   "frag": "^wirbeln",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Cyclone",
+   "name": "Wirbelsturm",
+   "frag": "^wirbelsturm$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "CycloneAltX",
+   "name": "Wirbelsturm des Tumults",
+   "frag": "umu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Anger",
+   "name": "Wut",
+   "frag": "^wut",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Berserk",
+   "name": "Wüten",
+   "frag": "^wüt",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "GraftUulnetolFour",
+   "name": "Zärtliche Umarmung",
+   "frag": "zär",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Spellslinger",
+   "name": "Zauberschwinger",
+   "frag": "winger$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "WandTeleport",
+   "name": "Zauberstabteleport",
+   "frag": "abte",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrand",
+   "name": "Zeichen der Buße",
+   "frag": "r buße$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltX",
+   "name": "Zeichen der Buße der Auflösung",
+   "frag": "flösu",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "PenanceBrandAltY",
+   "name": "Zeichen der Buße der Leitung",
+   "frag": "ße der l",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "BrandSupport",
+   "name": "Zeichen des Arkanisten",
+   "frag": "nisten$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrand",
+   "name": "Zeichen des Sturms",
+   "frag": "en des sturms$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "StormBrandAltX",
+   "name": "Zeichen des Sturms des Zögerns",
+   "frag": " zö",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrand",
+   "name": "Zeichen des Untergangs",
+   "frag": "angs$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltX",
+   "name": "Zeichen des Untergangs der Explosivität",
+   "frag": "osivi",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ArmageddonBrandAltY",
+   "name": "Zeichen des Untergangs des Rückrufs",
+   "frag": "rufs",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "WintertideBrand",
+   "name": "Zeichen des Winters",
+   "frag": "^zeichen des w",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "BrandRecall",
+   "name": "Zeichen zurückrufen",
+   "frag": "rufen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Lacerate",
+   "name": "Zerfleischen",
+   "frag": "ischen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "LacerateAltX",
+   "name": "Zerfleischen des Schlachtens",
+   "frag": "htens",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "LacerateAltY",
+   "name": "Zerfleischen des Verblutens",
+   "frag": "rblute",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "ShieldCrush",
+   "name": "Zermalmender Schild",
+   "frag": "der schild$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShieldCrushAltX",
+   "name": "Zermalmender Schild des Stammesführers",
+   "frag": "hrers",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "Reave",
+   "name": "Zerreißen",
+   "frag": "^zerreißen$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ReaveAltX",
+   "name": "Zerreißen der Brechung",
+   "frag": " brec",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RendingSteel",
+   "name": "Zerreißender Stahl",
+   "frag": "rreißend",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Smite",
+   "name": "Zerschmettern",
+   "frag": "^zerschmettern$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SmiteAltX",
+   "name": "Zerschmettern des göttlichen Gerichts",
+   "frag": "richts$",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "CrushingFist",
+   "name": "Zerschmetternde Faust",
+   "frag": "aust$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteel",
+   "name": "Zerschmetternder Stahl",
+   "frag": "etternder stahl$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "ShatteringSteelAltX",
+   "name": "Zerschmetternder Stahl der Munition",
+   "frag": "etternder stahl ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "SplittingSteel",
+   "name": "Zersplitternder Stahl",
+   "frag": "itternder stahl$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "SplittingSteelAltX",
+   "name": "Zersplitternder Stahl der Munition",
+   "frag": "itternder stahl ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "DestructiveLink",
+   "name": "Zerstörerische Verbindung",
+   "frag": "^zerstörerische v",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltY",
+   "name": "Zombie des Fallens erwecken",
+   "frag": "lens e",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombieAltX",
+   "name": "Zombie des Hiebes erwecken",
+   "frag": "bes ",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  },
+  {
+   "id": "RaiseZombie",
+   "name": "Zombie erwecken",
+   "frag": "^zombie e",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "Wrath",
+   "name": "Zorn",
+   "frag": "^zor",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrike",
+   "name": "Zweifachschlag",
+   "frag": "ifachschlag$",
+   "kinds": [
+    "skill"
+   ]
+  },
+  {
+   "id": "DualStrikeAltX",
+   "name": "Zweifachschlag der Beidhändigkeit",
+   "frag": "dhä",
+   "kinds": [
+    "skill",
+    "transfigured"
+   ]
+  }
+ ]
+}

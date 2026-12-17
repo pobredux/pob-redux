@@ -1,0 +1,525 @@
+{
+ "version": "1.0.0.5",
+ "links": false,
+ "stats": [
+  [
+   {
+    "id": "life",
+    "text": "Maksimum cana +#",
+    "frag": "ana \\+\\d+$",
+    "min": [
+     "ana \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "mana",
+    "text": "Maksimum manaya +#",
+    "frag": "anay",
+    "min": [
+     "naya \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "es",
+    "text": "Maksimum Enerji Kalkanına +#",
+    "frag": "^maksimum enerji kalkanına",
+    "min": [
+     "^maksimum enerji kalkanına \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "spirit",
+    "text": "Ruha +#",
+    "frag": "uha \\+\\d+$",
+    "min": [
+     "uha \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "fireRes",
+    "text": "Ateş Direncine %+#",
+    "frag": "^ateş d",
+    "min": [
+     "^ateş direncine %\\+",
+     "$"
+    ]
+   },
+   {
+    "id": "coldRes",
+    "text": "Soğuk Direncine %+#",
+    "frag": "^soğuk d",
+    "min": [
+     "^soğuk direncine %\\+",
+     "$"
+    ]
+   },
+   {
+    "id": "lightningRes",
+    "text": "Yıldırım Direncine %+#",
+    "frag": "^yıldırım d",
+    "min": [
+     "^yıldırım direncine %\\+",
+     "$"
+    ]
+   },
+   {
+    "id": "chaosRes",
+    "text": "Kaos Direncine %+#",
+    "frag": "^kaos diren",
+    "min": [
+     "^kaos direncine %\\+",
+     "$"
+    ]
+   },
+   {
+    "id": "allRes",
+    "text": "Tüm Elemental Dirençlere %+#",
+    "frag": "^tüm e",
+    "min": [
+     "üm elemental dirençlere %\\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "str",
+    "text": "Kuvvete +#",
+    "frag": "vete",
+    "min": [
+     "te \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "dex",
+    "text": "Çevikliğe +#",
+    "frag": "liğe",
+    "min": [
+     "ğe \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "int",
+    "text": "Zekâya +#",
+    "frag": "âya",
+    "min": [
+     "âya \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "allAttr",
+    "text": "Tüm niteliklere +#",
+    "frag": " nit",
+    "min": [
+     "re \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "moveSpeed",
+    "text": "%# hareket hızı artışı",
+    "frag": "\\d har",
+    "min": [
+     "^%",
+     " h"
+    ]
+   },
+   {
+    "id": "attackSpeed",
+    "text": "Saldırı hızında %# artış",
+    "frag": "rı hı",
+    "min": [
+     "ı hızında %",
+     " "
+    ]
+   },
+   {
+    "id": "castSpeed",
+    "text": "Büyü kullanma hızında %# artış",
+    "frag": "a hızınd",
+    "min": [
+     "a hızında %",
+     " "
+    ]
+   },
+   {
+    "id": "rarity",
+    "text": "Bulunan eşyalar için %# artırılmış eşya nadirliği",
+    "frag": "ış eş",
+    "min": [
+     "%",
+     " .*şy"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "physDamage",
+    "text": "#% increased Physical Damage",
+    "frag": "d ph",
+    "min": [
+     "^",
+     "%.*d ph"
+    ]
+   },
+   {
+    "id": "addsPhys",
+    "text": "Adds # to # Physical Damage",
+    "frag": "\\d p.*l d.*ge$"
+   },
+   {
+    "id": "addsFire",
+    "text": "Adds # to # Fire Damage",
+    "frag": "\\d f.*ge$"
+   },
+   {
+    "id": "addsCold",
+    "text": "Adds # to # Cold Damage",
+    "frag": "\\d c.*ge$"
+   },
+   {
+    "id": "addsLightning",
+    "text": "Adds # to # Lightning Damage",
+    "frag": "\\d l.*ge$"
+   }
+  ],
+  [
+   {
+    "id": "spellDamage",
+    "text": "%# Büyü Hasarı artışı",
+    "frag": "\\d bü",
+    "min": [
+     "%",
+     " bü"
+    ]
+   },
+   {
+    "id": "extraFire",
+    "text": "Gain #% of Damage as Extra Fire Damage",
+    "frag": "a fir",
+    "min": [
+     " ",
+     "%.*fi"
+    ]
+   },
+   {
+    "id": "extraCold",
+    "text": "Gain #% of Damage as Extra Cold Damage",
+    "frag": "a col",
+    "min": [
+     " ",
+     "%.*a c"
+    ]
+   },
+   {
+    "id": "extraLightning",
+    "text": "Gain #% of Damage as Extra Lightning Damage",
+    "frag": "\\d%.*g damage$",
+    "min": [
+     "^gain ",
+     "%.* l"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "crit",
+    "text": "kritik vuruş şansında %# artış",
+    "frag": "sınd",
+    "min": [
+     "sında %",
+     " "
+    ]
+   },
+   {
+    "id": "critBonus",
+    "text": "Kritik Hasar Bonusunda %# artış",
+    "frag": "r bonusund",
+    "min": [
+     "r bonusunda %",
+     " "
+    ]
+   }
+  ],
+  [
+   {
+    "id": "spellLevels",
+    "text": "Tüm büyü yeteneklerinin seviyesine +#",
+    "frag": "tüm b",
+    "min": [
+     "m büyü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "fireSpells",
+    "text": "Tüm Ateş Büyüsü yeteneklerinin seviyesine +#",
+    "frag": "teş b",
+    "min": [
+     "ş büyüsü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "coldSpells",
+    "text": "Tüm Soğuk Büyüsü yeteneklerinin seviyesine +#",
+    "frag": "ğuk b",
+    "min": [
+     "k büyüsü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "lightningSpells",
+    "text": "Tüm Yıldırım Büyüsü yeteneklerinin seviyesine +#",
+    "frag": "rım b",
+    "min": [
+     "m büyüsü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "chaosSpells",
+    "text": "Tüm Kaos Büyüsü yeteneklerinin seviyesine +#",
+    "frag": "tüm k",
+    "min": [
+     "s büyüsü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "physSpells",
+    "text": "Tüm Fiziksel Büyü yeteneklerinin seviyesine +#",
+    "frag": "m fiz",
+    "min": [
+     "l büyü yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   }
+  ],
+  [
+   {
+    "id": "minionLevels",
+    "text": "Tüm minyon yeteneklerinin seviyesine +#",
+    "frag": "m min",
+    "min": [
+     "n yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "meleeLevels",
+    "text": "Tüm Yakın Dövüş yeteneklerinin seviyesine +#",
+    "frag": "üş y",
+    "min": [
+     "üş yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   },
+   {
+    "id": "projectileLevels",
+    "text": "Tüm atış yeteneklerinin seviyesine +#",
+    "frag": "tış y",
+    "min": [
+     "ış yeteneklerinin seviyesine \\+",
+     "$"
+    ]
+   }
+  ]
+ ],
+ "classes": [
+  {
+   "id": "LifeFlask",
+   "name": "Can Şişesi",
+   "frag": "ca"
+  },
+  {
+   "id": "ManaFlask",
+   "name": "Mana Şişesi",
+   "frag": "ma"
+  },
+  {
+   "id": "Amulet",
+   "name": "Kolye",
+   "frag": "kol"
+  },
+  {
+   "id": "Ring",
+   "name": "Yüzük",
+   "frag": "yü"
+  },
+  {
+   "id": "Claw",
+   "name": "Pençe",
+   "frag": "pe"
+  },
+  {
+   "id": "Dagger",
+   "name": "Hançer",
+   "frag": "han"
+  },
+  {
+   "id": "Wand",
+   "name": "Değnek",
+   "frag": "değ"
+  },
+  {
+   "id": "One Hand Sword",
+   "name": "Tek Elli Kılıç",
+   "frag": "tek.elli.k"
+  },
+  {
+   "id": "One Hand Axe",
+   "name": "Tek Elli Balta",
+   "frag": "tek.elli.b"
+  },
+  {
+   "id": "One Hand Mace",
+   "name": "Tek Elli Topuz",
+   "frag": "tek.elli.t"
+  },
+  {
+   "id": "Bow",
+   "name": "Yay",
+   "frag": "yay"
+  },
+  {
+   "id": "Staff",
+   "name": "Asa",
+   "frag": "as"
+  },
+  {
+   "id": "Two Hand Sword",
+   "name": "Çift Elli Kılıç",
+   "frag": ".*t.elli.k"
+  },
+  {
+   "id": "Two Hand Axe",
+   "name": "Çift Elli Balta",
+   "frag": ".*t.elli.b"
+  },
+  {
+   "id": "Two Hand Mace",
+   "name": "Çift Elli Topuz",
+   "frag": ".*t.elli.t"
+  },
+  {
+   "id": "Quiver",
+   "name": "Sadak",
+   "frag": "sa"
+  },
+  {
+   "id": "Belt",
+   "name": "Kemer",
+   "frag": "kem"
+  },
+  {
+   "id": "Gloves",
+   "name": "Eldiven",
+   "frag": "e"
+  },
+  {
+   "id": "Boots",
+   "name": "Ayakkabı",
+   "frag": "ay"
+  },
+  {
+   "id": "Body Armour",
+   "name": "Gövde Zırhı",
+   "frag": "göv"
+  },
+  {
+   "id": "Helmet",
+   "name": "Başlık",
+   "frag": "başl"
+  },
+  {
+   "id": "TowerShield",
+   "name": "Kule Kalkanı",
+   "frag": "kule"
+  },
+  {
+   "id": "Sceptre",
+   "name": "Septer",
+   "frag": "se"
+  },
+  {
+   "id": "UtilityFlask",
+   "name": "Tılsım",
+   "frag": "tı"
+  },
+  {
+   "id": "Warstaff",
+   "name": "Dövüş Sopası",
+   "frag": "dö"
+  },
+  {
+   "id": "Spear",
+   "name": "Mızrak",
+   "frag": "mı"
+  },
+  {
+   "id": "Crossbow",
+   "name": "Arbalet",
+   "frag": "arb"
+  },
+  {
+   "id": "Focus",
+   "name": "Odak",
+   "frag": "od"
+  },
+  {
+   "id": "Flail",
+   "name": "Gürz",
+   "frag": "gü"
+  },
+  {
+   "id": "Buckler",
+   "name": "Küçük Kalkan",
+   "frag": ".*k.kalk"
+  },
+  {
+   "id": "TrapTool",
+   "name": "Tuzak",
+   "frag": "tu"
+  },
+  {
+   "id": "Talisman",
+   "name": "Talisman",
+   "frag": "tal"
+  },
+  {
+   "id": "Targe",
+   "name": "Targe",
+   "frag": "tar"
+  },
+  {
+   "id": "CrestShield",
+   "name": "Armalı Kalkan",
+   "frag": "arm"
+  }
+ ],
+ "labels": {
+  "className": "ı:.",
+  "sockets": "va:",
+  "quality": "e:.\\+",
+  "itemLevel": "si:.",
+  "reqLevel": "i:.seviye."
+ },
+ "fixed": {
+  "normal": "k: no",
+  "magic": "k: b",
+  "rare": ": na"
+ }
+}

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { compileMaps, emptyMaps, MAP_RARITIES, MAX_TIER, type MapRarity, type MapsData, type MapsMod, type MapsState, type Tri } from "$lib/regex/maps";
   import { regexes } from "$lib/state/regex.svelte";
-  import { game, type Game } from "$lib/state/game.svelte";
+  import { loadRegexData } from "$lib/regex/data";
+  import { game } from "$lib/state/game.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import RegexOutbar from "./RegexOutbar.svelte";
@@ -9,11 +10,6 @@
   import { m } from "$lib/paraglide/messages";
 
   let { picks = $bindable(), editing = $bindable(null), label }: { picks: MapsState; editing?: string | null; label: string } = $props();
-
-  const LOADERS: Record<Game, () => Promise<{ default: unknown }>> = {
-    poe1: () => import("$lib/regex/data/poe1/maps.json"),
-    poe2: () => import("$lib/regex/data/poe2/waystones.json"),
-  };
 
   let data = $state.raw<MapsData | null>(null);
   let error = $state<string | null>(null);
@@ -25,8 +21,8 @@
     let live = true;
     data = null;
     error = null;
-    LOADERS[game.current]()
-      .then((mod) => live && (data = mod.default as MapsData))
+    loadRegexData<MapsData>(game.current, game.current === "poe1" ? "maps" : "waystones", regexes.lang)
+      .then((d) => live && (data = d))
       .catch((e) => live && (error = String(e)));
     return () => (live = false);
   });

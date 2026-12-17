@@ -1,0 +1,265 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "RunegraftConnection",
+   "name": "Marque runique de Connexion",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Aptitudes de Lien ont 50% d'Augmentation de portée",
+   "frag": "nexion$"
+  },
+  {
+   "id": "RunegraftConsecratedGround",
+   "name": "Marque runique de Consécration",
+   "kinds": [],
+   "facets": {},
+   "note": "Le Sol consacré que vous créez octroie 30% d'Augmentation de Régénération de Mana à vous et à vos Alliés",
+   "frag": "de consé"
+  },
+  {
+   "id": "RunegraftLifeFlaskRage",
+   "name": "Marque runique de Fureur",
+   "kinds": [],
+   "facets": {},
+   "note": "Vous gagnez 3 de Rage lorsque vous utilisez un Flacon de Vie",
+   "frag": "ue de fu"
+  },
+  {
+   "id": "RunegraftLifeFromManaFlasks",
+   "name": "Marque runique de l'Abreuvement",
+   "kinds": [],
+   "facets": {},
+   "note": "La Récupération de Mana non instantanée des Flacons rend également de la Vie, 25% de Réduction de la Récupération de Mana des Flacons",
+   "frag": "'abre"
+  },
+  {
+   "id": "RunegraftSouls",
+   "name": "Marque runique de l'Absorption d'âmes",
+   "kinds": [],
+   "facets": {},
+   "note": "Vous gagnez 1 Âme vaal par seconde",
+   "frag": "rption d"
+  },
+  {
+   "id": "RunegraftElusive",
+   "name": "Marque runique de l'Agile",
+   "kinds": [],
+   "facets": {},
+   "note": "L'Effet d'Insaisissable sur vous est augmenté à la place pendant les 2 premières secondes",
+   "frag": "'agile"
+  },
+  {
+   "id": "RunegraftTinctures",
+   "name": "Marque runique de l'Imprégné",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Teintures vous affectant ont 30% d'Augmentation d'Effet tant qu'aucun Flacon ne vous affecte",
+   "frag": "mar.*gné"
+  },
+  {
+   "id": "RunegraftBuffScaling",
+   "name": "Marque runique de la Distorsion",
+   "kinds": [],
+   "facets": {},
+   "note": "L'Effet bénéfique fait expirer les Effets néfastes vous affectant 30% plus rapidement, Les Effets néfastes vous affectant expirent 30% plus rapidement, Les Effets bénéfiques affectant vous et vos Alliés expirent 30% plus lentement, Les Effets bénéfiques vous affectant expirent 30% plus lentement",
+   "frag": "a disto"
+  },
+  {
+   "id": "RunegraftAttributeGlobalDefences",
+   "name": "Marque runique de la Forteresse",
+   "kinds": [],
+   "facets": {},
+   "note": "10% de Réduction des Attributs, 40% d'Augmentation des Défenses, 40% d'Augmentation des Défenses Globales",
+   "frag": "run.*for"
+  },
+  {
+   "id": "RunegraftNovaMarkedTarget",
+   "name": "Marque runique de la Nova",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Sorts de Nova sont Lancés à partir de la Cible Marquée au lieu de l'être autour de vous, si possible",
+   "frag": "mar.*nov"
+  },
+  {
+   "id": "RunegraftLowLifeRestore",
+   "name": "Marque runique de la Rivière",
+   "kinds": [],
+   "facets": {},
+   "note": "Lorsque votre Vie devient Basse, vous avez 20% de chances de Récupérer toute votre Vie",
+   "frag": "mar.*rivi"
+  },
+  {
+   "id": "RunegraftSpellLifeCost",
+   "name": "Marque runique de la Sorcellerie",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Sorts Coûtent +8% de Vie, Les Sorts infligent des Dégâts de chaos supplémentaires équivalents à 2% de votre Vie maximale",
+   "frag": "a sorce"
+  },
+  {
+   "id": "RunegraftAilmentRedirect",
+   "name": "Marque runique de Loyauté",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Altérations élémentaires qui vous sont infligées ont 40% de chances d'être infligées à la place à une Créature dans un rayon de 4 mètres",
+   "frag": "mar.*loy"
+  },
+  {
+   "id": "RunegraftFortificationBanner",
+   "name": "Marque runique de Ralliement",
+   "kinds": [],
+   "facets": {},
+   "note": "Vous gagnez 1 cumul de Renforcement tous les 5 de Vaillance consommés pour placer un Étendard",
+   "frag": "ue de ra"
+  },
+  {
+   "id": "RunegraftChainMana",
+   "name": "Marque runique de Réfraction",
+   "kinds": [],
+   "facets": {},
+   "note": "Tire au maximum 1 Projectile, Les Projectiles se Scindent, Les Projectiles des Aptitudes modifiées se Scindent, Les Projectiles Ricochent une fois supplémentaire",
+   "frag": "de réfr"
+  },
+  {
+   "id": "RunegraftResurgence",
+   "name": "Marque runique de Résurgence",
+   "kinds": [],
+   "facets": {},
+   "note": "Éruption arcanique vous octroie également 15% d'Augmentation de Taux de Régénération de Vie",
+   "frag": "ue de rés"
+  },
+  {
+   "id": "RunegraftPoisonConversion",
+   "name": "Marque runique de Sangpourri",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Ennemis que vous Empoisonnez convertissent 10% des Dégâts physiques qu'ils infligent en Dégâts de chaos",
+   "frag": "gpou"
+  },
+  {
+   "id": "RunegraftSuffering",
+   "name": "Marque runique de Souffrance",
+   "kinds": [],
+   "facets": {},
+   "note": "50% d'Augmentation de Dégâts avec les Altérations infligeant des Dégâts que vous infligez tant que cette même Altération vous affecte",
+   "frag": "run.*sou"
+  },
+  {
+   "id": "RunegraftUnexciting",
+   "name": "Marque runique de Stabilité",
+   "kinds": [],
+   "facets": {},
+   "note": "Vos Effets Favorables et Défavorables sont désormais Quelconques",
+   "frag": "de stab"
+  },
+  {
+   "id": "RunegraftTreacherousAuras",
+   "name": "Marque runique de Trahison",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Auras émanant de vos Aptitudes qui affectent les Alliés affectent également les Ennemis, 15% d'Augmentation de l'Efficacité de la Réservation, Les Aptitudes modifiées ont 15% d'Augmentation de l'Efficacité de la Réservation, 15% d'Augmentation de l'Efficacité de la Réservation des Aptitudes",
+   "frag": "e trah"
+  },
+  {
+   "id": "RunegraftRandomCurse",
+   "name": "Marque runique du Blasphème",
+   "kinds": [],
+   "facets": {},
+   "note": "30% de chances de Maudire au Toucher les Ennemis qui ne sont pas Maudits avec une Calamité au hasard",
+   "frag": "ue du bl"
+  },
+  {
+   "id": "RunegraftMatchedAttackDamage",
+   "name": "Marque runique du Combattant",
+   "kinds": [],
+   "facets": {},
+   "note": "Vos Attaques ont 50% d'Augmentation de Dégâts contre les Ennemis qui ont un plus haut pourcentage de Vie restante que vous",
+   "frag": "ue du com"
+  },
+  {
+   "id": "RunegraftWarcrySpeed",
+   "name": "Marque runique du Hurlement",
+   "kinds": [],
+   "facets": {},
+   "note": "100% d'Augmentation de la Vitesse des Cris de guerre si vous n'avez pas poussé de Cri de guerre Récemment",
+   "frag": "run.*hur"
+  },
+  {
+   "id": "RunegraftDamagePerSocket",
+   "name": "Marque runique du Joaillier",
+   "kinds": [],
+   "facets": {},
+   "note": "10% d'Augmentation de Dégâts pour chaque Châsse non reliée sur l'arme à deux mains Équipée",
+   "frag": "ue du j"
+  },
+  {
+   "id": "RunegraftSupportLevels",
+   "name": "Marque runique du Lapidaire",
+   "kinds": [],
+   "facets": {},
+   "note": "+1 au Niveau de toutes les Gemmes de Soutien non Exceptionnelles",
+   "frag": "ue du la"
+  },
+  {
+   "id": "RunegraftBootsGloves",
+   "name": "Marque runique du Lien",
+   "kinds": [],
+   "facets": {},
+   "note": "20% d'Augmentation des Bonus octroyés par les Gants Équipés, 20% de Réduction des Bonus octroyés par les Bottes Équipées",
+   "frag": "ue du lie"
+  },
+  {
+   "id": "RunegraftOffhandInvert",
+   "name": "Marque runique du Maladroit",
+   "kinds": [],
+   "facets": {},
+   "note": "Les valeurs des Résistances élémentaires des Monstres sont inversées lorsqu'ils subissent des Dégâts au Toucher de la part de votre main secondaire",
+   "frag": "ladr"
+  },
+  {
+   "id": "RunegraftFishing",
+   "name": "Marque runique du Pêcheur",
+   "kinds": [],
+   "facets": {},
+   "note": "Tant que vous maniez une Canne à pêche, toutes vos Touches sont des Coups critiques",
+   "frag": "ue du pê"
+  },
+  {
+   "id": "RunegraftCritRecoup",
+   "name": "Marque runique du Recouvrement",
+   "kinds": [],
+   "facets": {},
+   "note": "40% des Dégâts émanants de Coups critiques subis sont Recouvrés sous forme de Vie",
+   "frag": "uvrem"
+  },
+  {
+   "id": "RunegraftFlatOffhandAttackTime",
+   "name": "Marque runique du Sénestre",
+   "kinds": [],
+   "facets": {},
+   "note": "10% Davantage de Vitesse d'attaque avec la main secondaire",
+   "frag": "ue du sé"
+  },
+  {
+   "id": "RunegraftSpellbound",
+   "name": "Marque runique du Sort-lié",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Sorts bénéficient de Dégâts des Sorts supplémentaires équivalents à 30% des Dégâts physiques de votre Arme à deux mains Équipée",
+   "frag": "-li"
+  },
+  {
+   "id": "RunegraftCooldownRefresh",
+   "name": "Marque runique du Temps",
+   "kinds": [],
+   "facets": {},
+   "note": "Les Aptitudes ont 20% de chances de ne pas consommer de charge d'utilisation lorsqu'elles sont utilisées",
+   "frag": "ue du te"
+  }
+ ]
+}

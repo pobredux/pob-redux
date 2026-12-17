@@ -1,0 +1,4752 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [
+  "currency",
+  "unique",
+  "gem",
+  "item",
+  "card",
+  "other"
+ ],
+ "facets": [],
+ "labels": {},
+ "items": [
+  {
+   "id": "DivinationCardTriskaidekaphobia",
+   "name": "13 공포증",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, <size:26>{지도 등급: 13, 환영: 100%, 속성: 8, 타락}",
+   "frag": "^\\d+(\\.\\d+)?(\\([^)]+\\))? 공포증$"
+  },
+  {
+   "id": "DivinationCardThreeVoices",
+   "name": "3개의 목소리",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "에센스 x3",
+   "frag": "개의 목소리$"
+  },
+  {
+   "id": "DivinationCardSevenYearsBadLuck",
+   "name": "7년 간의 불운",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "거울 파편",
+   "frag": " 불운$"
+  },
+  {
+   "id": "DivinationCardTheObscured",
+   "name": "가려진 자",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "려진 자$"
+  },
+  {
+   "id": "DivinationCardTheFoxInTheBrambles",
+   "name": "가시나무에 얽힌 여우",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "가시나무 갑옷, 두 번 타락",
+   "frag": "힌 여우$"
+  },
+  {
+   "id": "DivinationCardTheWarden",
+   "name": "간수",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "목걸이, 타락",
+   "frag": "^간수$"
+  },
+  {
+   "id": "DivinationCardTheNurse",
+   "name": "간호사",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "의사",
+   "frag": "^간호사",
+   "also": [
+    "환자"
+   ]
+  },
+  {
+   "id": "DivinationCardTheHook",
+   "name": "갈고리",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 변성 젬, 퀄리티: +23%, 타락",
+   "frag": "^갈고리$"
+  },
+  {
+   "id": "DivinationCardTheCraving",
+   "name": "갈망",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "끝없는 허기(Unending Hunger)",
+   "frag": "^갈망$"
+  },
+  {
+   "id": "DivinationCardCovetedPossession",
+   "name": "갈망하던 소유",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "제왕의 오브 x5",
+   "frag": " 소유$"
+  },
+  {
+   "id": "DivinationCardSoulQuenched",
+   "name": "갈증을 푼 영혼",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^갈증을"
+  },
+  {
+   "id": "DivinationCardTheWatcher",
+   "name": "감시자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "눈알 왕관(Crown of Eyes)",
+   "frag": "^감시자$"
+  },
+  {
+   "id": "DivinationCardCostlyCurio",
+   "name": "값비싼 예술품",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아이템, 영향을 2개 받은 아이템",
+   "frag": "^값비싼"
+  },
+  {
+   "id": "DivinationCardTheValleyOfSteelBoxes",
+   "name": "강철 상자의 계곡",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^강철 상자"
+  },
+  {
+   "id": "DivinationCardTheDeal",
+   "name": "거래",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^거래$"
+  },
+  {
+   "id": "DivinationCardTheWeb",
+   "name": "거미줄",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "무기 - 제작",
+   "frag": "거미줄$"
+  },
+  {
+   "id": "DivinationCardHouseOfMirrors",
+   "name": "거울의 집",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "칼란드라의 거울",
+   "frag": "^거울의",
+   "also": [
+    "불멸자"
+   ]
+  },
+  {
+   "id": "DivinationCardTheHaleHeart",
+   "name": "건강한 심장",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "아이템, 아이템 레벨: 100, 엘더 아이템",
+   "frag": "^건강한 심"
+  },
+  {
+   "id": "DivinationCardTheBrawnyBattleMage",
+   "name": "건장한 전투 마법사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "무자비한 회오리 마법봉, 아이템 레벨: 100",
+   "frag": "^건장한 전"
+  },
+  {
+   "id": "DivinationCardTheSwordKingsSalute",
+   "name": "검의 제왕의 경례",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "다레소의 경례(Daresso's Salute)",
+   "frag": "왕의 경례$"
+  },
+  {
+   "id": "DivinationCardTheGladiator",
+   "name": "검투사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "악몽의 배서닛",
+   "frag": "^검투사$"
+  },
+  {
+   "id": "DivinationCardWintersEmbrace",
+   "name": "겨울의 포옹",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "두려움의 고리(Circle of Fear), 고정 속성 3개 부여, 결합됨",
+   "frag": "^겨울의 포"
+  },
+  {
+   "id": "DivinationCardTheInnocent",
+   "name": "결백한 자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "후회의 오브 x40",
+   "frag": "백한 자$"
+  },
+  {
+   "id": "DivinationCardSuccorOfTheSinless",
+   "name": "결백한 자의 원조",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "병에 담긴 믿음(Bottled Faith)",
+   "frag": " 원조$"
+  },
+  {
+   "id": "DivinationCardTheUnion",
+   "name": "결합",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "세공사의 프리즘 x10",
+   "frag": "^결합$"
+  },
+  {
+   "id": "DivinationCardTheWeddingGift",
+   "name": "결혼 선물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아라칼리의 송곳니",
+   "frag": "^결혼 "
+  },
+  {
+   "id": "DivinationCardHumility",
+   "name": "겸손",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "타뷸라 라사(Tabula Rasa)",
+   "frag": "^겸손$"
+  },
+  {
+   "id": "DivinationCardDisdain",
+   "name": "경멸",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "환영의 오브",
+   "frag": "^경멸$"
+  },
+  {
+   "id": "DivinationCardTheEnlightened",
+   "name": "계몽된 자",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "3레벨 계몽 보조 젬",
+   "frag": "^계몽된"
+  },
+  {
+   "id": "DivinationCardThePact",
+   "name": "계약",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "손으로 맺은 서약(Pledge of Hands)",
+   "frag": "^계약$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardCouncilOfCats",
+   "name": "고양이 의회",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "페룰 아이템",
+   "frag": " 의회$"
+  },
+  {
+   "id": "DivinationCardHome",
+   "name": "고향",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "특출난 보조 젬, 퀄리티: +1-20%",
+   "frag": "^고향$"
+  },
+  {
+   "id": "DivinationCardTheOffering",
+   "name": "공물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "샤브론의 겉옷(Shavronne's Wrappings)",
+   "frag": "^공물$"
+  },
+  {
+   "id": "DivinationCardTheVisionary",
+   "name": "공상가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "라이온아이의 시각(Lioneye's Vision)",
+   "frag": "^공상가"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTerror",
+   "name": "공포의 눈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마법사의 피, <brequelmutated> {삿된}",
+   "frag": "포의 눈$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheVoid",
+   "name": "공허",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "",
+   "frag": "^공허$"
+  },
+  {
+   "id": "DivinationCardTheVast",
+   "name": "광대함",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "사이렌의 노래(Song of the Sirens)",
+   "frag": "^광대함"
+  },
+  {
+   "id": "DivinationCardTheRabidRhoa",
+   "name": "광포한 로아",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "악의적인 쌍생아 클로, 아이템 레벨: 83",
+   "frag": "^광포한 로",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheProfessor",
+   "name": "교수",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "악취 나는 수도원(The Putrid Cloister)",
+   "frag": "^교수$"
+  },
+  {
+   "id": "DivinationCardTheStandoff",
+   "name": "교착 상태",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "소박한 띠",
+   "frag": "^교착 "
+  },
+  {
+   "id": "DivinationCardTheHunger",
+   "name": "굶주림",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "증오의 맛(Taste of Hate)",
+   "frag": "^굶주림"
+  },
+  {
+   "id": "DivinationCardAFamiliarCall",
+   "name": "귀에 익은 외침",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "장신구 - 페룰, 아이템 레벨: 100, 쉐이퍼 + 사냥꾼 아이템",
+   "frag": "^귀에 "
+  },
+  {
+   "id": "DivinationCardTheBreach",
+   "name": "균열",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "균열 아이템",
+   "frag": "^균열$"
+  },
+  {
+   "id": "DivinationCardHerMask",
+   "name": "그녀의 가면",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^그녀의 가"
+  },
+  {
+   "id": "DivinationCardFireOfUnknownOrigin",
+   "name": "근원을 알 수 없는 화염",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "니미스",
+   "frag": "^근원을"
+  },
+  {
+   "id": "DivinationCardTheForbiddenFruit",
+   "name": "금단의 열매",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "우버 최종 조각",
+   "frag": " 열매$"
+  },
+  {
+   "id": "DivinationCardTheMetalsmithsGift",
+   "name": "금속 세공사의 선물",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "분광 반지",
+   "frag": "^금속 "
+  },
+  {
+   "id": "DivinationCardForbiddenPower",
+   "name": "금지된 힘",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "대화재(Balefire), 타락",
+   "frag": "지된 힘$"
+  },
+  {
+   "id": "DivinationCardTheLongCon",
+   "name": "기나긴 속임수",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엘더슬레이어의 엑잘티드 오브",
+   "frag": "속임수$"
+  },
+  {
+   "id": "DivinationCardTheDeceiver",
+   "name": "기만자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "기만자의 허리띠(Belt of the Deceiver), 타락",
+   "frag": "기만자$"
+  },
+  {
+   "id": "DivinationCardParasiticPassengers",
+   "name": "기생충 밥벌레",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "밥벌레$"
+  },
+  {
+   "id": "DivinationCardTheMiracle",
+   "name": "기적",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "각성한 특출난 젬",
+   "frag": "^기적$"
+  },
+  {
+   "id": "DivinationCardTheCatalyst",
+   "name": "기폭제",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "바알 오브",
+   "frag": "^기폭제$"
+  },
+  {
+   "id": "DivinationCardTheFathomlessDepths",
+   "name": "깊이 모를 심연",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "빛의 밀렵꾼(Lightpoacher)",
+   "frag": "를 심연$"
+  },
+  {
+   "id": "DivinationCardTheCarrionCrow",
+   "name": "까마귀",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "생명 방어구",
+   "frag": "^까마귀$"
+  },
+  {
+   "id": "DivinationCardJackInTheBox",
+   "name": "깜짝 상자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아이템",
+   "frag": "^깜짝 "
+  },
+  {
+   "id": "DivinationCardTheAwakened",
+   "name": "깨어난 자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "장신구, 아이템 레벨: 86, 영향을 2개 받은 아이템",
+   "frag": "난 자$"
+  },
+  {
+   "id": "DivinationCardBrokenPromises",
+   "name": "깨진 약속",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^깨진 약"
+  },
+  {
+   "id": "DivinationCardBrokenTruce",
+   "name": "깨진 휴전",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "날붙이 끝",
+   "frag": " 휴전$"
+  },
+  {
+   "id": "DivinationCardTheDreamland",
+   "name": "꿈의 세계",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "푸어조이의 은신처(Poorjoy's Asylum)",
+   "frag": "^꿈의 세"
+  },
+  {
+   "id": "DivinationCardTheTirelessExtractor",
+   "name": "끈기 있는 추출자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "성유 x10",
+   "frag": "추출자$"
+  },
+  {
+   "id": "DivinationCardEndlessNight",
+   "name": "끝없는 밤",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "말로니의 기계 장치",
+   "frag": "는 밤$"
+  },
+  {
+   "id": "DivinationCardTheEndlessDarkness",
+   "name": "끝없는 어둠",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "공허의 탄생(Voidforge)",
+   "frag": "^끝없는 어"
+  },
+  {
+   "id": "DivinationCardMoreIsNeverEnough",
+   "name": "끝없는 욕심",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": " 욕심$"
+  },
+  {
+   "id": "DivinationCardTheOldMan",
+   "name": "노인",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "낚싯대, 두 번 타락",
+   "frag": "^노인$"
+  },
+  {
+   "id": "DivinationCardTheIronBard",
+   "name": "녹슨 음유시인",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "더럽혀진 신화 오브 x4",
+   "frag": "유시인$"
+  },
+  {
+   "id": "DivinationCardWhoAsked",
+   "name": "누가 물었느냐",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "독재자의 무기, 아이템 레벨: 83, <fractured>[분열]",
+   "frag": "었느냐$"
+  },
+  {
+   "id": "DivinationCardNooksCrown",
+   "name": "누크의 왕관",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "뼈 투구, 아이템 레벨: 100, 엘더 아이템",
+   "frag": "크의 왕관$"
+  },
+  {
+   "id": "DivinationCardLachrymalNecrosis",
+   "name": "눈물샘의 괴사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "주얼, 고정 속성 부여:, 타락한 피 면역, 타락",
+   "frag": " 괴사$"
+  },
+  {
+   "id": "DivinationCardTheWolf",
+   "name": "늑대",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그월드 아이템",
+   "frag": "^늑대$"
+  },
+  {
+   "id": "DivinationCardTheWolvenKingsBite",
+   "name": "늑대왕의 이빨",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그월드의 화살(Rigwald's Quills)",
+   "frag": "^늑대왕"
+  },
+  {
+   "id": "DivinationCardTheWolfsShadow",
+   "name": "늑대의 그림자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "하야온의 광분(Hyaon's Fury)",
+   "frag": "^늑대의 그"
+  },
+  {
+   "id": "DivinationCardTheWolfsLegacy",
+   "name": "늑대의 유산",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 금고실(Vaults of Atziri)",
+   "frag": "^늑대의 유"
+  },
+  {
+   "id": "DivinationCardTheComingStorm",
+   "name": "다가오는 태풍",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "번개 도선(Lightning Coil)",
+   "frag": "는 태풍$"
+  },
+  {
+   "id": "DivinationCardTurnTheOtherCheek",
+   "name": "다른 뺨을 내밀라",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "평화주의(Pacifism), 타락",
+   "frag": "내밀라$"
+  },
+  {
+   "id": "DivinationCardMonochrome",
+   "name": "단색화",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "발도의 퍼즐 상자",
+   "frag": "^단색화"
+  },
+  {
+   "id": "DivinationCardAzureRage",
+   "name": "담청색 격노",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "응징하는 지도, 지도 등급: 16",
+   "frag": "색 격노$"
+  },
+  {
+   "id": "DivinationCardTheMaster",
+   "name": "대가",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^대가$"
+  },
+  {
+   "id": "DivinationCardAudacity",
+   "name": "대담성",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "도리아니의 주먹(Doryani's Fist), 타락",
+   "frag": "^대담성"
+  },
+  {
+   "id": "DivinationCardTheArchmagesRightHand",
+   "name": "대마법사의 심복",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "상형 문자 예언 마법봉, 아이템 레벨: 100",
+   "frag": " 심복$"
+  },
+  {
+   "id": "DivinationCardTheCataclysm",
+   "name": "대재앙",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 주문 젬, 타락",
+   "frag": "^대재앙$"
+  },
+  {
+   "id": "DivinationCardEarthDrinker",
+   "name": "대지 흡수자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "화강암 플라스크",
+   "frag": "흡수자$"
+  },
+  {
+   "id": "DivinationCardTheDungeonMaster",
+   "name": "던전의 주인",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "허리띠, 영향을 2개 받은 아이템",
+   "frag": "^던전의"
+  },
+  {
+   "id": "DivinationCardTheConduit",
+   "name": "도관",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "도리아니의 주먹(Doryani's Fist)",
+   "frag": "^도관$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardDoryanisEpiphany",
+   "name": "도리아니의 통찰",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 변성 젬, 퀄리티: +20%, 타락",
+   "frag": "니의 통찰$"
+  },
+  {
+   "id": "DivinationCardTheOneThatGotAway",
+   "name": "도망친 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "약해진 숨결(Bated Breath) 모조품",
+   "frag": "^도망친"
+  },
+  {
+   "id": "DivinationCardTheGambler",
+   "name": "도박꾼",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "점술 카드",
+   "frag": "^도박꾼"
+  },
+  {
+   "id": "DivinationCardDoedresMadness",
+   "name": "도이드리의 광기",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "도이드리 아이템",
+   "frag": "의 광기$"
+  },
+  {
+   "id": "DivinationCardPoisonedFaith",
+   "name": "독을 품은 믿음",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아라칼리의 송곳니, 타락",
+   "frag": "^독을 품"
+  },
+  {
+   "id": "DivinationCardPearlsBeforeSwine",
+   "name": "돼지 목에 진주 목걸이",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "전창조",
+   "frag": "^돼지 목"
+  },
+  {
+   "id": "DivinationCardDrapedInDreams",
+   "name": "드리운 꿈",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 우주의 판금 갑옷, 아이템 레벨: 100, 영향을 받은 아이템",
+   "frag": "^드리운"
+  },
+  {
+   "id": "DivinationCardDiallasSubjugation",
+   "name": "디알라의 예속",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "<size:31>{보조 젬, 퀄리티:  +23%, 타락}",
+   "frag": " 예속$"
+  },
+  {
+   "id": "DivinationCardTheTinkerersTable",
+   "name": "땜장이의 작업대",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "화석 x5",
+   "frag": "작업대$"
+  },
+  {
+   "id": "DivinationCardTheUnexpectedPrize",
+   "name": "뜻밖의 포상",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "능력치 변환 주얼, 타락",
+   "frag": " 포상$"
+  },
+  {
+   "id": "DivinationCardLysahsRespite",
+   "name": "라이사의 휴식",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마노 목걸이, 타락",
+   "frag": "^라이사"
+  },
+  {
+   "id": "DivinationCardLantadorsLostLove",
+   "name": "란타도어의 죽은 연인",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "쌍보석 반지",
+   "frag": " 연인$"
+  },
+  {
+   "id": "DivinationCardTheLeviathan",
+   "name": "레비아탄",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "메이븐 아이템, 두 번 타락",
+   "frag": "^레비아탄$"
+  },
+  {
+   "id": "DivinationCardLetheanTemptation",
+   "name": "레테의 유혹",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "성운",
+   "frag": "^레테의 유"
+  },
+  {
+   "id": "DivinationCardTheLunarisPriestess",
+   "name": "루나리스 여사제",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "파편의 영주(Sire of Shards)",
+   "frag": "여사제$"
+  },
+  {
+   "id": "DivinationCardTheProgenyOfLunaris",
+   "name": "루나리스의 자손",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "죽어가는 해(Dying Sun)",
+   "frag": "의 자손$"
+  },
+  {
+   "id": "DivinationCardRunicLuck",
+   "name": "룬 행운",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "탐험 상인 갱신 화폐 x10",
+   "frag": "^룬 행"
+  },
+  {
+   "id": "DivinationCardTheLich",
+   "name": "리치",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "심야의 교섭(Midnight Bargain), 타락",
+   "frag": "^리치$"
+  },
+  {
+   "id": "DivinationCardTheFiend",
+   "name": "마귀",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "헤드헌터(Headhunter), 타락",
+   "frag": "^마귀$"
+  },
+  {
+   "id": "DivinationCardTheMagmaCrab",
+   "name": "마그마 게",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 바알 용암 방패, 두 번 타락",
+   "frag": "마 게$"
+  },
+  {
+   "id": "DivinationCardTheWitch",
+   "name": "마녀",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "키아라의 결의(Kiara's Determination)",
+   "frag": "^마녀$"
+  },
+  {
+   "id": "DivinationCardGiftOfTheGemlingQueen",
+   "name": "마석 여왕의 선물",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "20레벨 보조 젬",
+   "frag": "^마석 여"
+  },
+  {
+   "id": "DivinationCardTheThaumaturgist",
+   "name": "마석학자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "샤브론의 계시(Shavronne's Revelation), 타락",
+   "frag": "석학자$"
+  },
+  {
+   "id": "DivinationCardTheMindsEyes",
+   "name": "마음의 눈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "우주의 영사기(Astral Projector)",
+   "frag": "마음의 눈$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardLastStand",
+   "name": "마지막 저항",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "포기",
+   "frag": "막 저항$"
+  },
+  {
+   "id": "DivinationCardOneLastScore",
+   "name": "마지막 한 번의 기회",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "실험적 장신구, 아이템 레벨: 86",
+   "frag": "의 기회$"
+  },
+  {
+   "id": "DivinationCardMatryoshka",
+   "name": "마트료시카",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아이템, 흔적, 아이템 레벨: 86",
+   "frag": "^마트료"
+  },
+  {
+   "id": "DivinationCardTheGulf",
+   "name": "만",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "희망의 실타래, 두 번 타락",
+   "frag": "^만$"
+  },
+  {
+   "id": "DivinationCardTheOneWithAll",
+   "name": "만인과 함께하는 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "만인의 르 흐프(Le Heup of All), 타락",
+   "frag": "^만인과"
+  },
+  {
+   "id": "DivinationCardTheInsatiable",
+   "name": "만족을 모르는 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "수확(The Harvest), 타락",
+   "frag": "모르는 자$"
+  },
+  {
+   "id": "DivinationCardTheDrunkenAristocrat",
+   "name": "만취한 귀족",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "예언의 정수(Divination Distillate)",
+   "frag": " 귀족$"
+  },
+  {
+   "id": "DivinationCardTheBrittleEmperor",
+   "name": "말라붙은 황제",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "볼의 헌신(Voll's Devotion), 타락",
+   "frag": "은 황제$"
+  },
+  {
+   "id": "DivinationCardTheDapperProdigy",
+   "name": "말쑥한 영재",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 갑옷, 아이템 레벨: 100",
+   "frag": "^말쑥한"
+  },
+  {
+   "id": "DivinationCardTheBlazingFire",
+   "name": "맹렬한 화염",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "친 솔",
+   "frag": "맹렬한 화염$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardADustyMemory",
+   "name": "먼지 쌓인 기억",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "아이템, 아이템 레벨: 100, 분열",
+   "frag": "^먼지 쌓"
+  },
+  {
+   "id": "DivinationCardTheUndisputed",
+   "name": "모두가 인정하는 자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "무자비한 바알 도끼, 아이템 레벨: 100, 엘더 아이템",
+   "frag": "^모두가"
+  },
+  {
+   "id": "DivinationCardMawrBlaidd",
+   "name": "모어 블레이드",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "위대한 늑대의 눈(Eyes of the Greatwolf)",
+   "frag": "^모어 "
+  },
+  {
+   "id": "DivinationCardTheAdventuringSpirit",
+   "name": "모험 정신",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "빅타리오의 영향력(Victario's Influence)",
+   "frag": "^모험 "
+  },
+  {
+   "id": "DivinationCardTheDestination",
+   "name": "목적지",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "감시자의 눈, 두 번 타락",
+   "frag": "^목적지"
+  },
+  {
+   "id": "DivinationCardPrideBeforeTheFall",
+   "name": "몰락 직전의 긍지",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "카옴의 심장(Kaom's Heart), 타락",
+   "frag": "^몰락 "
+  },
+  {
+   "id": "DivinationCardTheBody",
+   "name": "몸통",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "갑옷",
+   "frag": "^몸통$"
+  },
+  {
+   "id": "DivinationCardTheDreamer",
+   "name": "몽상가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "차율라 아이템",
+   "frag": "몽상가$"
+  },
+  {
+   "id": "DivinationCardDestinedToCrumble",
+   "name": "무너질 운명",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "갑옷, 아이템 레벨: 100",
+   "frag": "^무너질"
+  },
+  {
+   "id": "DivinationCardGraveKnowledge",
+   "name": "무덤의 지식",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "격노의 유령 소환, 퀄리티:  +20%",
+   "frag": "의 지식$"
+  },
+  {
+   "id": "DivinationCardThePackLeader",
+   "name": "무리의 우두머리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "우두머리의 울부짖음(Alpha's Howl)",
+   "frag": "^무리의 우"
+  },
+  {
+   "id": "DivinationCardBlindVenture",
+   "name": "무모한 모험",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "반지, 타락",
+   "frag": "^무모한 모"
+  },
+  {
+   "id": "DivinationCardRecklessAmbition",
+   "name": "무모한 야망",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "오메이오칸(Omeyocan)",
+   "frag": "^무모한 야"
+  },
+  {
+   "id": "DivinationCardTheBlessingOfMoosh",
+   "name": "무쉬의 축복",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 변성 젬, 타락",
+   "frag": "^무쉬의"
+  },
+  {
+   "id": "DivinationCardMercilessArmament",
+   "name": "무자비한 병기",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{무자비한 양손 무기, 아이템 레벨: 100}",
+   "frag": "한 병기$"
+  },
+  {
+   "id": "DivinationCardTheRuthlessCeinture",
+   "name": "무정한 허리띠",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "메기노드의 허리띠(Meginord's Girdle), 타락",
+   "frag": "^무정한 허"
+  },
+  {
+   "id": "DivinationCardBoundlessRealms",
+   "name": "무한한 영역",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도",
+   "frag": "^무한한 영"
+  },
+  {
+   "id": "DivinationCardTheFormlessSea",
+   "name": "무형의 바다",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "바루나스트라(Varunastra)",
+   "frag": "^무형의 바"
+  },
+  {
+   "id": "DivinationCardTheMadKing",
+   "name": "미치광이 왕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "바알 위상",
+   "frag": "^미치광"
+  },
+  {
+   "id": "DivinationCardMitts",
+   "name": "미트",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "장갑",
+   "frag": "^미트$"
+  },
+  {
+   "id": "DivinationCardScholarOfTheSeas",
+   "name": "바다의 학자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마오 쿤(Mao Kun)",
+   "frag": "의 학자$"
+  },
+  {
+   "id": "DivinationCardTheWind",
+   "name": "바람",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "윈드리퍼(Windripper)",
+   "frag": "^바람$"
+  },
+  {
+   "id": "DivinationCardANoteInTheWind",
+   "name": "바람 속의 기록",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아세나스의 징표",
+   "frag": "^바람 속의"
+  },
+  {
+   "id": "DivinationCardTreasuresOfTheVaal",
+   "name": "바알의 보물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "바알 주얼, 고정 속성 2개 부여, 타락",
+   "frag": "알의 보물$"
+  },
+  {
+   "id": "DivinationCardArroganceOfTheVaal",
+   "name": "바알의 오만",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아이템, 두 번 타락",
+   "frag": "^바알의 오"
+  },
+  {
+   "id": "DivinationCardLuckOfTheVaal",
+   "name": "바알의 행운",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "바알 건틀릿, 타락",
+   "frag": "^바알의 행"
+  },
+  {
+   "id": "DivinationCardThePolymath",
+   "name": "박식가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "별의 보석(Astramentis)",
+   "frag": "^박식가"
+  },
+  {
+   "id": "DivinationCardDemigodsWager",
+   "name": "반신의 내기",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "소멸의 오브",
+   "frag": "^반신의 내"
+  },
+  {
+   "id": "DivinationCardTheInventor",
+   "name": "발명가",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "바알 오브 x10",
+   "frag": "^발명가"
+  },
+  {
+   "id": "DivinationCardTheValkyrie",
+   "name": "발키리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "천벌 아이템",
+   "frag": "^발키리"
+  },
+  {
+   "id": "DivinationCardTheShieldbearer",
+   "name": "방패 운반자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "종자",
+   "frag": "^방패 운"
+  },
+  {
+   "id": "DivinationCardTheTraitor",
+   "name": "배반자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마법봉, 타락",
+   "frag": "배반자$"
+  },
+  {
+   "id": "DivinationCardTheBetrayal",
+   "name": "배신",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "말리가로의 기교(Maligaro's Virtuosity)",
+   "frag": "^배신$"
+  },
+  {
+   "id": "DivinationCardTheWhiteKnight",
+   "name": "백기사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 우주의 판금 갑옷, 아이템 레벨: 100, 십자군 아이템",
+   "frag": "^백기사"
+  },
+  {
+   "id": "DivinationCardTheWhiteout",
+   "name": "백시",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "코스프리의 장난(Cospri's Malice)",
+   "frag": "^백시$"
+  },
+  {
+   "id": "DivinationCardAbandonedWealth",
+   "name": "버려진 재산",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브 x3",
+   "frag": "진 재산$"
+  },
+  {
+   "id": "DivinationCardTheSpoiledPrince",
+   "name": "버릇 없이 자란 왕자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "독재자의 예언 마법봉, 아이템 레벨: 100",
+   "frag": " 왕자$"
+  },
+  {
+   "id": "DivinationCardTheForsaken",
+   "name": "버림받은 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "불멸의 탯줄(Umbilicus Immortalis)",
+   "frag": "^버림받은 자$"
+  },
+  {
+   "id": "DivinationCardStruckByLightning",
+   "name": "번개에 맞다",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "전기 처형의 장신구, 아이템 레벨: 76",
+   "frag": " 맞다$"
+  },
+  {
+   "id": "DivinationCardProsperity",
+   "name": "번영",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "페란두스의 황금 반지",
+   "frag": "^번영$"
+  },
+  {
+   "id": "DivinationCardAlteredPerception",
+   "name": "변질된 감각",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "복제된 영토",
+   "frag": " 감각$"
+  },
+  {
+   "id": "DivinationCardTheTransformation",
+   "name": "변화",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "더럽혀진 신화 오브",
+   "frag": "^변화$"
+  },
+  {
+   "id": "DivinationCardEverChanging",
+   "name": "변화무쌍",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "취소의 오브 x10",
+   "frag": "화무쌍$"
+  },
+  {
+   "id": "DivinationCardKeepersCorruption",
+   "name": "보관자의 타락",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "섬뜩한 뼈 투구(효과 집중), 아이템 레벨: 89, 엘더 아이템",
+   "frag": "의 타락$"
+  },
+  {
+   "id": "DivinationCardTreasureHunter",
+   "name": "보물 사냥꾼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 금고실(Vaults of Atziri), 타락",
+   "frag": "물 사냥꾼$"
+  },
+  {
+   "id": "DivinationCardBijoux",
+   "name": "보석",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "스킬 군 주얼, 아이템 레벨: 84",
+   "frag": "^보석$"
+  },
+  {
+   "id": "DivinationCardTheJewellersBoon",
+   "name": "보석 상인의 은혜",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "5연결 갑옷, 영향을 받은 아이템",
+   "frag": "^보석 "
+  },
+  {
+   "id": "DivinationCardThePriceOfProtection",
+   "name": "보호의 대가",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:28>{엘더 수호자의 손에 넘어간 지도, 속성: 8, 타락}",
+   "frag": "^보호의 대"
+  },
+  {
+   "id": "DivinationCardTheAvenger",
+   "name": "복수자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "묠니르(Mjölner), 타락",
+   "frag": "^복수자$"
+  },
+  {
+   "id": "DivinationCardTheSideQuest",
+   "name": "부가 임무",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "화신 메아리",
+   "frag": "^부가 임"
+  },
+  {
+   "id": "DivinationCardWealthAndPower",
+   "name": "부와 권력",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "4레벨 계몽 보조 젬, 타락",
+   "frag": "^부와 "
+  },
+  {
+   "id": "DivinationCardTheSigil",
+   "name": "부적",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "빈틈 없는 목걸이",
+   "frag": "^부적$",
+   "also": [
+    "최초의 존재들에게 외치다"
+   ]
+  },
+  {
+   "id": "DivinationCardRebirth",
+   "name": "부활",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "차란의 검(Charan's Sword)",
+   "frag": "^부활$"
+  },
+  {
+   "id": "DivinationCardRebirthAndRenewal",
+   "name": "부활과 새로운 시작",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "평범한 목걸이, 아이템 레벨: 86",
+   "frag": "^부활과"
+  },
+  {
+   "id": "DivinationCardTheDoppelganger",
+   "name": "분신",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "거울 화살, 퀄리티: +20%",
+   "frag": "^분신$"
+  },
+  {
+   "id": "DivinationCardBoundByFlame",
+   "name": "불길의 속박",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 화염의 연결, 퀄리티: +20%, 타락",
+   "frag": "^불길의 속"
+  },
+  {
+   "id": "DivinationCardTheSparkAndTheFlame",
+   "name": "불꽃과 화염",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "베렉의 유예(Berek's Respite)",
+   "frag": "^불꽃과"
+  },
+  {
+   "id": "DivinationCardImmortalResolve",
+   "name": "불멸의 결의",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 갑옷, 영향을 받은 아이템",
+   "frag": "^불멸의 결"
+  },
+  {
+   "id": "DivinationCardTheImmortal",
+   "name": "불멸자",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "거울의 집",
+   "frag": "불멸자$"
+  },
+  {
+   "id": "DivinationCardVolatilePower",
+   "name": "불안한 권력",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "바알 젬, 퀄리티: +20%, 타락",
+   "frag": "한 권력$"
+  },
+  {
+   "id": "DivinationCardImperfectMemories",
+   "name": "불완전한 기억",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "관측기",
+   "frag": "전한 기억$"
+  },
+  {
+   "id": "DivinationCardTheWretched",
+   "name": "불운아",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "허리띠",
+   "frag": "^불운아$"
+  },
+  {
+   "id": "DivinationCardThirstForKnowledge",
+   "name": "불타는 지식욕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "폭식(Gluttony)",
+   "frag": "지식욕$"
+  },
+  {
+   "id": "DivinationCardBurningBlood",
+   "name": "불타는 피",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "조프의 피(Xoph's Blood), 타락",
+   "frag": "타는 피$"
+  },
+  {
+   "id": "DivinationCardTheCacophony",
+   "name": "불협화음",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "귀를 찢는 에센스 x3",
+   "frag": "^불협화"
+  },
+  {
+   "id": "DivinationCardBrushPaintAndPalette",
+   "name": "붓, 물감과 팔레트",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "예술가",
+   "frag": "^붓, "
+  },
+  {
+   "id": "DivinationCardRainTempter",
+   "name": "비 유혹자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급:  6",
+   "frag": "^비 유"
+  },
+  {
+   "id": "DivinationCardViniasToken",
+   "name": "비니아의 증표",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "후회의 오브 x10",
+   "frag": "^비니아"
+  },
+  {
+   "id": "DivinationCardTheHoarder",
+   "name": "비축가",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브",
+   "frag": "^비축가$"
+  },
+  {
+   "id": "DivinationCardLightAndTruth",
+   "name": "빛과 진실",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "수정 셉터",
+   "frag": "^빛과 "
+  },
+  {
+   "id": "DivinationCardLuminousTrove",
+   "name": "빛나는 발견물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "목소리(Voices), 타락",
+   "frag": "는 발견물$"
+  },
+  {
+   "id": "DivinationCardTheBones",
+   "name": "뼈",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 바알 해골 소환, 두 번 타락",
+   "frag": "^뼈$"
+  },
+  {
+   "id": "DivinationCardFromBoneToAshes",
+   "name": "뼈에서 재로",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "나마후의 불꽃, 두 번 타락",
+   "frag": " 재로$"
+  },
+  {
+   "id": "DivinationCardTheCheater",
+   "name": "사기꾼",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^사기꾼$"
+  },
+  {
+   "id": "DivinationCardHuntersResolve",
+   "name": "사냥꾼의 결의",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "활",
+   "frag": "꾼의 결의$"
+  },
+  {
+   "id": "DivinationCardHuntersReward",
+   "name": "사냥꾼의 보상",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "조련(The Taming)",
+   "frag": "꾼의 보상$"
+  },
+  {
+   "id": "DivinationCardManWithBear",
+   "name": "사람과 곰",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^사람과"
+  },
+  {
+   "id": "DivinationCardEchoesOfLove",
+   "name": "사랑의 메아리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "피델리타스의 가시, 두 번 타락",
+   "frag": "^사랑의"
+  },
+  {
+   "id": "DivinationCardTheSamuraisEye",
+   "name": "사무라이의 눈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "감시자의 눈(Watcher's Eye)",
+   "frag": "^사무라"
+  },
+  {
+   "id": "DivinationCardVilePower",
+   "name": "사악한 힘",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "죽음의 깃",
+   "frag": "악한 힘$"
+  },
+  {
+   "id": "DivinationCardTheSiren",
+   "name": "사이렌",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "속삭이는 얼음(The Whispering Ice), 타락",
+   "frag": "^사이렌$"
+  },
+  {
+   "id": "DivinationCardTheLion",
+   "name": "사자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "라이온아이 아이템",
+   "frag": "^사자$"
+  },
+  {
+   "id": "DivinationCardSocietysRemorse",
+   "name": "사회의 회한",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "변화의 오브 x10",
+   "frag": " 회한$"
+  },
+  {
+   "id": "DivinationCardTheMountain",
+   "name": "산",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "주얼 - 잠재력",
+   "frag": "^산$"
+  },
+  {
+   "id": "DivinationCardSambodhisVow",
+   "name": "삼보디의 맹세",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "디의 맹세$"
+  },
+  {
+   "id": "DivinationCardSambodhisWisdom",
+   "name": "삼보디의 지혜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "타뷸라 라사, 두 번 타락",
+   "frag": "디의 지혜$"
+  },
+  {
+   "id": "DivinationCardTheLanding",
+   "name": "상륙",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^상륙$"
+  },
+  {
+   "id": "DivinationCardAuspiciousAmbitions",
+   "name": "상서로운 야망",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "실험적 아이템, 아이템 레벨: 100, 영향을 2개 받은 아이템",
+   "frag": "운 야망$"
+  },
+  {
+   "id": "DivinationCardTheScarredMeadow",
+   "name": "상처 입은 초원",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "파괴의 경야(Wake of Destruction)",
+   "frag": "^상처 입"
+  },
+  {
+   "id": "DivinationCardAvianPursuit",
+   "name": "새의 추적",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "혈기 생기 결정 x1,500",
+   "frag": "^새의 추"
+  },
+  {
+   "id": "DivinationCardTheLifeThief",
+   "name": "생명력 도둑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "제르피의 심장(Zerphi's Heart)",
+   "frag": " 도둑$"
+  },
+  {
+   "id": "DivinationCardTheFishmonger",
+   "name": "생선 장수",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "흰 로아 깃털",
+   "frag": "^생선 장"
+  },
+  {
+   "id": "DivinationCardTheSurvivalist",
+   "name": "생존주의자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "연금술의 오브 x7",
+   "frag": "^생존주"
+  },
+  {
+   "id": "DivinationCardTheOath",
+   "name": "서약",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "죽음의 서약(Death's Oath)",
+   "frag": "^서약$"
+  },
+  {
+   "id": "DivinationCardThePriceOfPrescience",
+   "name": "선지의 대가",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "바알 사원 지도, 환영: 100%, 타락",
+   "frag": "^선지의"
+  },
+  {
+   "id": "DivinationCardTheChosen",
+   "name": "선택받은 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "군주의 가죽(Skin of the Lords), 타락",
+   "frag": "^선택받은 자"
+  },
+  {
+   "id": "DivinationCardTheEldritchDecay",
+   "name": "섬뜩한 부패",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "우버 엘더 조각",
+   "frag": "한 부패$"
+  },
+  {
+   "id": "DivinationCardEldritchPerfection",
+   "name": "섬뜩한 완벽",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "아이템, 아이템 레벨: 100, 완벽한 섬뜩한 고정 속성",
+   "frag": " 완벽$"
+  },
+  {
+   "id": "DivinationCardTheSaintsTreasure",
+   "name": "성자의 보물",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브 x2",
+   "frag": "^성자의 보"
+  },
+  {
+   "id": "DivinationCardBirthOfTheThree",
+   "name": "세 여신의 탄생",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "속박된 여신(The Goddess Bound)",
+   "frag": "^세 여신"
+  },
+  {
+   "id": "DivinationCardTheWorldEater",
+   "name": "세계를 먹는 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "별의 탄생(Starforge)",
+   "frag": "^세계를"
+  },
+  {
+   "id": "DivinationCardTheGemcutter",
+   "name": "세공사",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "세공사의 프리즘",
+   "frag": "^세공사$"
+  },
+  {
+   "id": "DivinationCardGemcuttersPromise",
+   "name": "세공사의 약속",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "젬, 퀄리티: +20%",
+   "frag": "사의 약속$"
+  },
+  {
+   "id": "DivinationCardGemcuttersMercy",
+   "name": "세공사의 자비",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "강화, 향상 또는 계몽",
+   "frag": "사의 자비$"
+  },
+  {
+   "id": "DivinationCardTheSephirot",
+   "name": "세피로트",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "신성한 오브 x10",
+   "frag": "^세피로"
+  },
+  {
+   "id": "DivinationCardTheCalling",
+   "name": "소명",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "이계 아이템",
+   "frag": "^소명$"
+  },
+  {
+   "id": "DivinationCardAModestRequest",
+   "name": "소박한 부탁",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "과대망상(Megalomaniac), 타락",
+   "frag": " 부탁$"
+  },
+  {
+   "id": "DivinationCardTheSummoner",
+   "name": "소환자",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "소환수 젬, 퀄리티: +20%",
+   "frag": "^소환자"
+  },
+  {
+   "id": "DivinationCardTheChainsThatBind",
+   "name": "속박의 사슬",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 갑옷",
+   "frag": "^속박의 사"
+  },
+  {
+   "id": "DivinationCardThePuzzle",
+   "name": "수수께끼",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "수께끼$"
+  },
+  {
+   "id": "DivinationCardGuardiansChallenge",
+   "name": "수호자의 시련",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "쉐이퍼 수호자 지도",
+   "frag": "자의 시련$"
+  },
+  {
+   "id": "DivinationCardTheHarvester",
+   "name": "수확자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "수확(The Harvest)",
+   "frag": "^수확자$"
+  },
+  {
+   "id": "DivinationCardAcclimatisation",
+   "name": "순응",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "변화의 오브 x20",
+   "frag": "^순응$"
+  },
+  {
+   "id": "DivinationCardChokingGuilt",
+   "name": "숨막히는 죄책감",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "교살의 손아귀",
+   "frag": "는 죄책감$"
+  },
+  {
+   "id": "DivinationCardTheAdmirer",
+   "name": "숭배자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리 아이템(Atziri Item)",
+   "frag": "^숭배자"
+  },
+  {
+   "id": "DivinationCardTheWiltedRose",
+   "name": "시들은 장미",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 오라 젬, 타락",
+   "frag": "^시들은"
+  },
+  {
+   "id": "DivinationCardThePoet",
+   "name": "시인",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "타락의 피(Blood of Corruption), 타락",
+   "frag": "^시인$"
+  },
+  {
+   "id": "DivinationCardTheMayor",
+   "name": "시장",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "의미의 빛",
+   "frag": "^시장$"
+  },
+  {
+   "id": "DivinationCardTheScavenger",
+   "name": "시체 청소부",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "시체 상인(Carcass Jack)",
+   "frag": "^시체 청"
+  },
+  {
+   "id": "DivinationCardTheTrial",
+   "name": "시험",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급: 15, 타락",
+   "frag": "^시험$"
+  },
+  {
+   "id": "DivinationCardTheFlorasGift",
+   "name": "식물의 선물",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "5연결 지팡이, 아이템 레벨: 66",
+   "frag": "^식물의"
+  },
+  {
+   "id": "DivinationCardTheGentleman",
+   "name": "신사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "검, 타락",
+   "frag": "^신사$"
+  },
+  {
+   "id": "DivinationCardDivineBeauty",
+   "name": "신성한 아름다움",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "신성한 오브 x7",
+   "frag": "^신성한 아"
+  },
+  {
+   "id": "DivinationCardDivineJustice",
+   "name": "신성한 정의",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "장대한 파장, 타락",
+   "frag": "한 정의$"
+  },
+  {
+   "id": "DivinationCardDivineShard",
+   "name": "신성한 파편",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "성스러운 시험관",
+   "frag": "성한 파편$"
+  },
+  {
+   "id": "DivinationCardBlessingOfGod",
+   "name": "신의 축복",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "엘레온의 장신구, 아이템 레벨: 85",
+   "frag": "^신의 축"
+  },
+  {
+   "id": "DivinationCardDementophobia",
+   "name": "실성 공포증",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "환영의 오브 x10",
+   "frag": "^실성 "
+  },
+  {
+   "id": "DivinationCardTheInsaneCat",
+   "name": "실성한 고양이",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마법사의 피, 아이템 레벨: 84, 타락",
+   "frag": "^실성한"
+  },
+  {
+   "id": "DivinationCardTheReflectionoftheHeart",
+   "name": "심장의 투영",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "칼란드라의 손길",
+   "frag": "^심장의"
+  },
+  {
+   "id": "DivinationCardTheDeepOnes",
+   "name": "심해의 존재",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "물결 분쇄기(Tidebreaker)",
+   "frag": "해의 존재$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardAChillingWind",
+   "name": "싸늘한 바람",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 바알 한파, 퀄리티: +20%, 두 번 타락",
+   "frag": "^싸늘한"
+  },
+  {
+   "id": "DivinationCardTheTwins",
+   "name": "쌍둥이",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "쌍생아 클로 - 축제, 아이템 레벨: 83",
+   "frag": "^쌍둥이$"
+  },
+  {
+   "id": "DivinationCardTheBitterBlossom",
+   "name": "쓰라린 만개",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 카오스 젬, 퀄리티: +23%, 두 번 타락",
+   "frag": " 만개$"
+  },
+  {
+   "id": "DivinationCardEtchedInBlood",
+   "name": "아로새겨진 피",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그월드의 화살, 두 번 타락",
+   "frag": "진 피$"
+  },
+  {
+   "id": "DivinationCardFathersLove",
+   "name": "아버지의 사랑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "숭고한 환영",
+   "frag": "^아버지",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardGiftOfAsenath",
+   "name": "아세나스의 선물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아세나스의 부드러운 손길, 두 번 타락",
+   "frag": "나스의 선물$"
+  },
+  {
+   "id": "DivinationCardAzyransReward",
+   "name": "아지란의 보상",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "분광 주얼, 타락",
+   "frag": "^아지란"
+  },
+  {
+   "id": "DivinationCardAkilsProphecy",
+   "name": "아킬의 예언",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "고상한 원형 방패, 두 번 타락",
+   "frag": "^아킬의"
+  },
+  {
+   "id": "DivinationCardTheDemon",
+   "name": "악마",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "헤드헌터, 두 번 타락",
+   "frag": "^악마$"
+  },
+  {
+   "id": "DivinationCardAliviasGrace",
+   "name": "알리비아의 은총",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "숲의 여왕",
+   "frag": "^알리비"
+  },
+  {
+   "id": "DivinationCardAssassinsGift",
+   "name": "암살자의 선물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "디비나리우스, 두 번 타락",
+   "frag": "^암살자의 선"
+  },
+  {
+   "id": "DivinationCardAssassinsFavour",
+   "name": "암살자의 호의",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "단검",
+   "frag": " 호의$"
+  },
+  {
+   "id": "DivinationCardTheDarkestDream",
+   "name": "암울한 꿈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "야습(Severed in Sleep), 타락",
+   "frag": "^암울한"
+  },
+  {
+   "id": "DivinationCardDarkDreams",
+   "name": "암흑의 꿈",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "뼈 투구, 엘더 아이템",
+   "frag": "흑의 꿈$"
+  },
+  {
+   "id": "DivinationCardAtzirisArsenal",
+   "name": "앗지리의 병기창",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "무기, 타락",
+   "frag": "^앗지리의 병"
+  },
+  {
+   "id": "DivinationCardAmbitiousObsession",
+   "name": "야심찬 집착",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "달리는 환영의 오브",
+   "frag": " 집착$"
+  },
+  {
+   "id": "DivinationCardADabOfInk",
+   "name": "약간의 잉크",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "시인의 펜(The Poet's Pen)",
+   "frag": " 잉크$"
+  },
+  {
+   "id": "DivinationCardTheApothecary",
+   "name": "약제사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마법사의 피",
+   "frag": "^약제사"
+  },
+  {
+   "id": "DivinationCardTheShepherdsSandals",
+   "name": "양치기의 샌들",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "장화, 아이템 레벨: 100, 두 번 타락",
+   "frag": " 샌들$"
+  },
+  {
+   "id": "DivinationCardSomethingDark",
+   "name": "어두운 것",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "도면, 지역 레벨: 83, 완전히 드러남",
+   "frag": "운 것$"
+  },
+  {
+   "id": "DivinationCardDarkerHalf",
+   "name": "어두운 이면",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "섬뜩한 카오스 오브 x5",
+   "frag": " 이면$"
+  },
+  {
+   "id": "DivinationCardTheDarkMage",
+   "name": "어둠 마법사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 지팡이, 아이템 레벨: 55",
+   "frag": "^어둠 마"
+  },
+  {
+   "id": "DivinationCardMiseryInDarkness",
+   "name": "어둠 속 비참함",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "무광의 연막(Shroud of the Lightless)",
+   "frag": "비참함$"
+  },
+  {
+   "id": "DivinationCardAloneInTheDarkness",
+   "name": "어둠 속에서 홀로",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "탐광 아이템",
+   "frag": " 홀로$"
+  },
+  {
+   "id": "DivinationCardTheLordInBlack",
+   "name": "어둠 속의 군주",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "반지 - 바메스, 아이템 레벨: 83",
+   "frag": "속의 군주$"
+  },
+  {
+   "id": "DivinationCardThreeFacesInTheDark",
+   "name": "어둠 속의 세 얼굴",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "카오스 오브 x3",
+   "frag": "세 얼굴$"
+  },
+  {
+   "id": "DivinationCardThePrinceOfDarkness",
+   "name": "어둠의 대공",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "고상한 오만(Elegant Hubris)",
+   "frag": " 대공$"
+  },
+  {
+   "id": "DivinationCardDarkTemptation",
+   "name": "어둠의 유혹",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "말살(Obliteration)",
+   "frag": "^어둠의 유"
+  },
+  {
+   "id": "DivinationCardTheSillyBoy",
+   "name": "어리석은 남자아이",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "자아이$"
+  },
+  {
+   "id": "DivinationCardTheFool",
+   "name": "어리석은 자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "기회의 오브 x20",
+   "frag": "석은 자$"
+  },
+  {
+   "id": "DivinationCardTheJester",
+   "name": "어릿광대",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{무자비한 한손 무기, 아이템 레벨: 100}",
+   "frag": "릿광대$"
+  },
+  {
+   "id": "DivinationCardAMothersPartingGift",
+   "name": "어머니의 이별 선물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "풍요로운 마음, 타락",
+   "frag": "별 선물$"
+  },
+  {
+   "id": "DivinationCardLoveThroughIce",
+   "name": "얼음을 가르는 사랑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "기이한 본능, 두 번 타락",
+   "frag": "^얼음을"
+  },
+  {
+   "id": "DivinationCardEnergySword",
+   "name": "에너지 검",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "덧없는 칼날",
+   "frag": "지 검$"
+  },
+  {
+   "id": "DivinationCardTheDemoness",
+   "name": "여악마",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "죽음의 손길(Death's Hand)",
+   "frag": "^여악마"
+  },
+  {
+   "id": "DivinationCardTheQueen",
+   "name": "여왕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 예리함(Atziri's Acuity)",
+   "frag": "^여왕$"
+  },
+  {
+   "id": "DivinationCardTheFox",
+   "name": "여우",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "20레벨 젬",
+   "frag": "^여우$"
+  },
+  {
+   "id": "DivinationCardTheJourney",
+   "name": "여행",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "여정 문신",
+   "frag": "^여행$"
+  },
+  {
+   "id": "DivinationCardHistory",
+   "name": "역사",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "히네코라의 머리카락 x2",
+   "frag": "^역사$"
+  },
+  {
+   "id": "DivinationCardTheLover",
+   "name": "연인",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "장신구, 아이템 레벨: 79",
+   "frag": "^연인$"
+  },
+  {
+   "id": "DivinationCardTheFeast",
+   "name": "연회",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "로미라의 연회(Romira's Banquet), 타락",
+   "frag": "^연회$"
+  },
+  {
+   "id": "DivinationCardTheEnthusiasts",
+   "name": "열광자들",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "빅타리오의 영향력, 두 번 타락",
+   "frag": "^열광자"
+  },
+  {
+   "id": "DivinationCardTheEverlasting",
+   "name": "영속하는 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "태초자 화신 아이템",
+   "frag": "속하는 자$"
+  },
+  {
+   "id": "DivinationCardTheRealm",
+   "name": "영역",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "포탈, 퀄리티: +1-20%",
+   "frag": "^영역$"
+  },
+  {
+   "id": "DivinationCardTheHeroicShot",
+   "name": "영웅적인 시도",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "색채의 오브 x17",
+   "frag": " 시도$"
+  },
+  {
+   "id": "DivinationCardEternalBonds",
+   "name": "영원한 유대",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "코텍스(Cortex) 모조품",
+   "frag": "^영원한 유"
+  },
+  {
+   "id": "DivinationCardTheEternalWar",
+   "name": "영원한 전쟁",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "무궁한 주얼, 두 번 타락",
+   "frag": "한 전쟁$"
+  },
+  {
+   "id": "DivinationCardTheSoul",
+   "name": "영혼",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "영혼 수확자(Soul Taker)",
+   "frag": "^영혼$"
+  },
+  {
+   "id": "DivinationCardHarmonyOfSouls",
+   "name": "영혼의 조화",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "악을 쓰는 에센스 x9",
+   "frag": "^영혼의 조"
+  },
+  {
+   "id": "DivinationCardTheArtist",
+   "name": "예술가",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "4레벨 향상 보조 젬, 타락",
+   "frag": "^예술가$",
+   "also": [
+    "붓, 물감과 팔레트"
+   ]
+  },
+  {
+   "id": "DivinationCardTimeLostRelic",
+   "name": "오래된 유물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그 전용 아이템",
+   "frag": "^오래된 유"
+  },
+  {
+   "id": "DivinationCardTheLongWatch",
+   "name": "오랜 감시",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "네 번째 맹세",
+   "frag": "^오랜 감"
+  },
+  {
+   "id": "DivinationCardHubris",
+   "name": "오만",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "반지",
+   "frag": "^오만$"
+  },
+  {
+   "id": "DivinationCardTheWolverine",
+   "name": "오소리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "클로, 타락",
+   "frag": "^오소리"
+  },
+  {
+   "id": "DivinationCardPerfection",
+   "name": "완벽",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "장신구, 아이템 레벨: 100, 쉐이퍼 아이템",
+   "frag": "^완벽$"
+  },
+  {
+   "id": "DivinationCardAStonePerfected",
+   "name": "완벽해진 돌",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "주얼, 태고, 고정 속성 1~2개 부여, 타락",
+   "frag": "^완벽해"
+  },
+  {
+   "id": "DivinationCardTheKingsBlade",
+   "name": "왕의 검",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:31>{피에 목마른 영원의 검, 아이템 레벨: 66}",
+   "frag": "^왕의 검"
+  },
+  {
+   "id": "DivinationCardTheKingsHeart",
+   "name": "왕의 심장",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "카옴의 심장(Kaom's Heart)",
+   "frag": "^왕의 심"
+  },
+  {
+   "id": "DivinationCardTheThrone",
+   "name": "왕좌",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "카옴의 근본(Kaom's Roots), 타락",
+   "frag": "^왕좌$"
+  },
+  {
+   "id": "DivinationCardTheSurgeon",
+   "name": "외과의사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "의사의 플라스크",
+   "frag": "^외과의"
+  },
+  {
+   "id": "DivinationCardLonelyWarrior",
+   "name": "외로운 전사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "운명의 저항",
+   "frag": "운 전사$"
+  },
+  {
+   "id": "DivinationCardTheDragon",
+   "name": "용",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "빛나는 묘약(Coruscating Elixir)",
+   "frag": "^용$"
+  },
+  {
+   "id": "DivinationCardTheMercenary",
+   "name": "용병",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "방패, 타락",
+   "frag": "^용병$"
+  },
+  {
+   "id": "DivinationCardTheEyeOfTheDragon",
+   "name": "용의 눈",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "주얼, 타락",
+   "frag": "용의 눈$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheDragonsHeart",
+   "name": "용의 심장",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "4레벨 강화 보조 젬, 타락",
+   "frag": "^용의 심장",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardFriendship",
+   "name": "우정",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아울의 반란",
+   "frag": "^우정$"
+  },
+  {
+   "id": "DivinationCardTerribleSecretOfSpace",
+   "name": "우주의 끔찍한 비밀",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 변성 골렘 젬, 퀄리티: +23%, 타락",
+   "frag": "^우주의 끔"
+  },
+  {
+   "id": "DivinationCardAstralProtection",
+   "name": "우주의 보호",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "방패, 쉐이퍼 아이템",
+   "frag": "주의 보호$"
+  },
+  {
+   "id": "DivinationCardLeftToFate",
+   "name": "운명에 맡기다",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급:  16, 미확인 타락",
+   "frag": "^운명에"
+  },
+  {
+   "id": "DivinationCardShardOfFate",
+   "name": "운명의 파편",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "선명한 주얼",
+   "frag": "명의 파편$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardFatefulMeeting",
+   "name": "운명적인 만남",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그 전용 아이템, 영향을 2개 받은 아이템, 아이템 레벨: 97, 두 번 타락",
+   "frag": " 만남$"
+  },
+  {
+   "id": "DivinationCardTheBearWoman",
+   "name": "웅녀",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "다산의 곰 가죽모, 전쟁군주 아이템",
+   "frag": "^웅녀$"
+  },
+  {
+   "id": "DivinationCardVoidOfTheElements",
+   "name": "원소의 공허",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "압도하는 오팔 반지, 아이템 레벨: 100, 엘더 아이템",
+   "frag": "^원소의 공"
+  },
+  {
+   "id": "DivinationCardTheRiteOfElements",
+   "name": "원소의 의식",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 골렘 젬, 타락",
+   "frag": "^원소의 의"
+  },
+  {
+   "id": "DivinationCardTheCatch",
+   "name": "월척",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "낚싯대, 아이템 레벨: 99",
+   "frag": "^월척$"
+  },
+  {
+   "id": "DivinationCardTheGreatestIntentions",
+   "name": "위대한 뜻",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "구원자, 두 번 타락",
+   "frag": "한 뜻$"
+  },
+  {
+   "id": "DivinationCardTheRisk",
+   "name": "위험",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "벤토의 도박(Ventor's Gamble)",
+   "frag": "^위험$"
+  },
+  {
+   "id": "DivinationCardChasingRisk",
+   "name": "위험을 좇아서",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "결합 아이템",
+   "frag": "^위험을"
+  },
+  {
+   "id": "DivinationCardToxicTidings",
+   "name": "유독한 소식",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "화살독 갑옷, 두 번 타락",
+   "frag": " 소식$"
+  },
+  {
+   "id": "DivinationCardBrotherhoodInExile",
+   "name": "유배의 형제",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "맨주먹(One With Nothing), 타락",
+   "frag": " 형제$"
+  },
+  {
+   "id": "DivinationCardAlluringBounty",
+   "name": "유혹의 하사품",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브 x10",
+   "frag": "^유혹의 하"
+  },
+  {
+   "id": "DivinationCardTheCache",
+   "name": "은닉처",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "장신구(Jewellery)",
+   "frag": "^은닉처"
+  },
+  {
+   "id": "DivinationCardTheHermit",
+   "name": "은둔자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "생명의 가지(Lifesprig)",
+   "frag": "은둔자$"
+  },
+  {
+   "id": "DivinationCardTheDoctor",
+   "name": "의사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "헤드헌터(Headhunter)",
+   "frag": "^의사$",
+   "also": [
+    "간호사"
+   ]
+  },
+  {
+   "id": "DivinationCardTheUndaunted",
+   "name": "의연한 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "천벌 아이템(Nemesis Item), 타락",
+   "frag": "^의연한"
+  },
+  {
+   "id": "DivinationCardHeterochromia",
+   "name": "이색증",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "쌍보석 반지",
+   "frag": "^이색증"
+  },
+  {
+   "id": "DivinationCardDuality",
+   "name": "이중성",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "갑옷, 아이템 레벨: 100, 영향을 2개 받은 아이템",
+   "frag": "이중성$"
+  },
+  {
+   "id": "DivinationCardTheEndurance",
+   "name": "인내",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "선명한 진홍색 주얼",
+   "frag": "^인내$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardLostWorlds",
+   "name": "잃어버린 세계",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급:  15",
+   "frag": "린 세계$"
+  },
+  {
+   "id": "DivinationCardTheForgottenTreasure",
+   "name": "잊혀진 보물",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "가죽 허리띠, 영향을 2개 받은 아이템",
+   "frag": "혀진 보물$"
+  },
+  {
+   "id": "DivinationCardVanity",
+   "name": "자만심",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "타뷸라 라사(Tabula Rasa), 타락",
+   "frag": "^자만심"
+  },
+  {
+   "id": "DivinationCardTheOffspring",
+   "name": "자손",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리슬라사의 감개(Ryslatha's Coil)",
+   "frag": "^자손$"
+  },
+  {
+   "id": "DivinationCardTheSustenance",
+   "name": "자양분",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^자양분"
+  },
+  {
+   "id": "DivinationCardTemperance",
+   "name": "자제",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "유물, 아이템 레벨: 83",
+   "frag": "^자제$"
+  },
+  {
+   "id": "DivinationCardTheSlumberingBeast",
+   "name": "잠든 야수",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "히네코라의 머리카락",
+   "frag": "^잠든 "
+  },
+  {
+   "id": "DivinationCardTheEncroachingDarkness",
+   "name": "잠식해오는 어둠",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "지도, 타락",
+   "frag": "^잠식해"
+  },
+  {
+   "id": "DivinationCardTheMasterArtisan",
+   "name": "장인",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "퀄리티 화폐 x20",
+   "frag": "^장인$"
+  },
+  {
+   "id": "DivinationCardTheCursedKing",
+   "name": "저주받은 왕",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "리그월드의 저주(Rigwald's Curse)",
+   "frag": "은 왕$"
+  },
+  {
+   "id": "DivinationCardTheDamned",
+   "name": "저주받은 자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "영혼 거열기",
+   "frag": "^저주받은 자$"
+  },
+  {
+   "id": "DivinationCardCursedWords",
+   "name": "저주의 말",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "말썽의 나락(Maw of Mischief)",
+   "frag": "의 말$"
+  },
+  {
+   "id": "DivinationCardTheMessenger",
+   "name": "전달자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "선구자 아이템",
+   "frag": "^전달자"
+  },
+  {
+   "id": "DivinationCardTheStrategist",
+   "name": "전략가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "탁월한 학습(Inspired Learning), 타락",
+   "frag": "^전략가"
+  },
+  {
+   "id": "DivinationCardTheForwardGaze",
+   "name": "전면 응시",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "모조품 아이템",
+   "frag": "^전면 "
+  },
+  {
+   "id": "DivinationCardTheWarlord",
+   "name": "전쟁군주",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 광환의 대형 망치, 아이템 레벨: 83",
+   "frag": "^전쟁군주$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheAstromancer",
+   "name": "점성술사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "<size:27>{영원의 연막, 두 번 타락}",
+   "frag": "^점성술"
+  },
+  {
+   "id": "DivinationCardTheInoculated",
+   "name": "접종자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "고위 천사의 방어구",
+   "frag": "^접종자"
+  },
+  {
+   "id": "DivinationCardJustifiedAmbition",
+   "name": "정당한 야망",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "결합 지도",
+   "frag": "^정당한"
+  },
+  {
+   "id": "DivinationCardBoonOfJustice",
+   "name": "정의의 은혜",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "여신에게 바치는 공물",
+   "frag": "의의 은혜$"
+  },
+  {
+   "id": "DivinationCardTheScout",
+   "name": "정찰병",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브 x7",
+   "frag": "정찰병$"
+  },
+  {
+   "id": "DivinationCardEmperorOfPurity",
+   "name": "정화의 황제",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 신성한 사슬 갑옷, 아이템 레벨: 60",
+   "frag": "의 황제$"
+  },
+  {
+   "id": "DivinationCardImperialLegacy",
+   "name": "제국의 유산",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 제국 활, 아이템 레벨: 100",
+   "frag": "국의 유산$"
+  },
+  {
+   "id": "DivinationCardApocalypse",
+   "name": "종말",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "위대한 늑대의 눈, 아이템 레벨: 82, 타락",
+   "frag": "^종말$"
+  },
+  {
+   "id": "DivinationCardTheIncantation",
+   "name": "주문",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "속삭이는 얼음(The Whispering Ice)",
+   "frag": "^주문$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardDyingLight",
+   "name": "죽어가는 빛",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "다이아몬드 반지, 아이템 레벨: 100, 쉐이퍼 + 엘더 아이템",
+   "frag": "는 빛$"
+  },
+  {
+   "id": "DivinationCardDeath",
+   "name": "죽음",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "몬트레굴의 장악(Mon'tregul's Grasp)",
+   "frag": "^죽음$"
+  },
+  {
+   "id": "DivinationCardAFateWorseThanDeath",
+   "name": "죽음보다 더한 운명",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "코텍스, 타락",
+   "frag": "^죽음보"
+  },
+  {
+   "id": "DivinationCardBeautyThroughDeath",
+   "name": "죽음을 지나온 아름다움",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 성찰(Atziri's Reflection)",
+   "frag": "^죽음을 지"
+  },
+  {
+   "id": "DivinationCardDyingAnguish",
+   "name": "죽음의 비통함",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "19레벨 변성 젬, 퀄리티: +19%",
+   "frag": "비통함$"
+  },
+  {
+   "id": "DivinationCardRats",
+   "name": "쥐",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "쥐의 둥지(Rat's Nest)",
+   "frag": "^쥐$"
+  },
+  {
+   "id": "DivinationCardTheReturnOfTheRat",
+   "name": "쥐의 귀환",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "타부카이",
+   "frag": " 귀환$"
+  },
+  {
+   "id": "DivinationCardTheCartographer",
+   "name": "지도제작자",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "제작자$"
+  },
+  {
+   "id": "DivinationCardCartographersDelight",
+   "name": "지도제작자의 기쁨",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급:  5",
+   "frag": "작자의 기쁨$"
+  },
+  {
+   "id": "DivinationCardTheShortcut",
+   "name": "지름길",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "수은 플라스크 - 치타, 아이템 레벨: 100",
+   "frag": "^지름길"
+  },
+  {
+   "id": "DivinationCardTheAspirant",
+   "name": "지망자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "아이템, 고양된 아이템, 영향을 받은 아이템",
+   "frag": "지망자$"
+  },
+  {
+   "id": "DivinationCardLingeringRemnants",
+   "name": "지속되는 유물",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "바알 사원 지도, 타락",
+   "frag": "되는 유물$"
+  },
+  {
+   "id": "DivinationCardTheHiveOfKnowledge",
+   "name": "지식의 산실",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마키나 미트, 두 번 타락",
+   "frag": " 산실$"
+  },
+  {
+   "id": "DivinationCardUndergroundForest",
+   "name": "지하 숲",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "우수한 섬뜩한 영액 x10",
+   "frag": "하 숲$"
+  },
+  {
+   "id": "DivinationCardTheWrath",
+   "name": "진노",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "카오스 오브 x10",
+   "frag": "^진노$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardTheBeast",
+   "name": "짐승",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "짐승의 소굴(Belly of the Beast)",
+   "frag": "^짐승$"
+  },
+  {
+   "id": "DivinationCardTheJournalist",
+   "name": "집필가",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "투구, 이중 장막 아이템",
+   "frag": "^집필가"
+  },
+  {
+   "id": "DivinationCardTheEnforcer",
+   "name": "집행자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "가시 장갑 - 점령자(마무리 타격), 아이템 레벨: 86, 전쟁군주 아이템",
+   "frag": "^집행자$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardUnrequitedLove",
+   "name": "짝사랑",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "거울 파편 x19",
+   "frag": "^짝사랑"
+  },
+  {
+   "id": "DivinationCardThePenitent",
+   "name": "참회자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "무보석 반지",
+   "frag": "^참회자"
+  },
+  {
+   "id": "DivinationCardTheCelestialStone",
+   "name": "천공의 돌",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "오팔 반지, 아이템 레벨: 100, 쉐이퍼 아이템",
+   "frag": "공의 돌$"
+  },
+  {
+   "id": "DivinationCardTheCelestialJusticar",
+   "name": "천공의 심판관",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 우주의 판금 갑옷",
+   "frag": "심판관$"
+  },
+  {
+   "id": "DivinationCardThunderousSkies",
+   "name": "천둥 치는 하늘",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "태풍 구름(Storm Cloud)",
+   "frag": "는 하늘$"
+  },
+  {
+   "id": "DivinationCardDamnation",
+   "name": "천벌",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "원형의 성서, 아이템 레벨: 83",
+   "frag": "^천벌$"
+  },
+  {
+   "id": "DivinationCardTheEthereal",
+   "name": "천상에 속한 자",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 바알 예복",
+   "frag": "^천상에 속한 자$"
+  },
+  {
+   "id": "DivinationCardCheckmate",
+   "name": "체크메이트",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "복제된 영토 파편 x76",
+   "frag": "^체크메"
+  },
+  {
+   "id": "DivinationCardCallToTheFirstOnes",
+   "name": "최초의 존재들에게 외치다",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "부적",
+   "frag": "외치다$"
+  },
+  {
+   "id": "DivinationCardBoonOfTheFirstOnes",
+   "name": "최초의 존재들의 은혜",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "야수 도감 아이템",
+   "frag": "들의 은혜$"
+  },
+  {
+   "id": "DivinationCardPrideOfTheFirstOnes",
+   "name": "최초의 존재들의 자부심",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "페룰의 모피(Farrul's Fur)",
+   "frag": "들의 자부심$"
+  },
+  {
+   "id": "DivinationCardTheLastSupper",
+   "name": "최후의 만찬",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "비노의 부엌칼(Bino's Kitchen Knife)",
+   "frag": " 만찬$"
+  },
+  {
+   "id": "DivinationCardTheLastOneStanding",
+   "name": "최후의 승자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 경멸(Atziri's Disfavour)",
+   "frag": " 승자$"
+  },
+  {
+   "id": "DivinationCardTheLastLaugh",
+   "name": "최후의 웃음",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "용송곳니의 비상 모조품, 타락",
+   "frag": "^최후의 웃"
+  },
+  {
+   "id": "DivinationCardLastHope",
+   "name": "최후의 희망",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^최후의 희"
+  },
+  {
+   "id": "DivinationCardFurtherInvention",
+   "name": "추가 발명",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "투구, 영향을 2개 받은 아이템, 아이템 레벨: 100",
+   "frag": " 발명$"
+  },
+  {
+   "id": "DivinationCardRemembrance",
+   "name": "추모",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "선도자의 상징, 타락",
+   "frag": "^추모$"
+  },
+  {
+   "id": "DivinationCardTheLordOfCelebration",
+   "name": "축제의 군주",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "셉터- 축제, 쉐이퍼 아이템",
+   "frag": "^축제의"
+  },
+  {
+   "id": "DivinationCardHauntingShadows",
+   "name": "출몰하는 그림자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "변형 아이템",
+   "frag": "^출몰하는 그"
+  },
+  {
+   "id": "DivinationCardLoyalty",
+   "name": "충성심",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "연결의 오브 x3",
+   "frag": "충성심$"
+  },
+  {
+   "id": "DivinationCardThePriceOfLoyalty",
+   "name": "충성의 대가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "충신의 가죽, <size:26>{아이템 레벨: 25, 두 번 타락}",
+   "frag": "^충성의 대"
+  },
+  {
+   "id": "DivinationCardTheSurveyor",
+   "name": "측량사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급:  14",
+   "frag": "측량사$"
+  },
+  {
+   "id": "DivinationCardDeadlyJoy",
+   "name": "치명적인 기쁨",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "격류의 교화, 두 번 타락",
+   "frag": "^치명적인 기"
+  },
+  {
+   "id": "DivinationCardDeathlyDesigns",
+   "name": "치명적인 설계",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "21레벨 덫 젬, 퀄리티: +23%, 두 번 타락",
+   "frag": "인 설계$"
+  },
+  {
+   "id": "DivinationCardSilenceAndFrost",
+   "name": "침묵과 서리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "대혼란(The Pandemonius)",
+   "frag": "^침묵과"
+  },
+  {
+   "id": "DivinationCardTheCardSharp",
+   "name": "카드 사기꾼",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^카드 사"
+  },
+  {
+   "id": "DivinationCardCameriasCut",
+   "name": "카메리아의 상처",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "아의 상처$"
+  },
+  {
+   "id": "DivinationCardRainOfChaos",
+   "name": "카오스의 비",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "카오스 오브",
+   "frag": "^카오스의"
+  },
+  {
+   "id": "DivinationCardTheBattleBorn",
+   "name": "타고난 전투원",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "도끼",
+   "frag": "^타고난 전"
+  },
+  {
+   "id": "DivinationCardTheEscape",
+   "name": "탈주",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "바람의 걸음(Seven-League Step)",
+   "frag": "^탈주$"
+  },
+  {
+   "id": "DivinationCardTheAesthete",
+   "name": "탐미주의자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "샤브론 아이템",
+   "frag": "^탐미주"
+  },
+  {
+   "id": "DivinationCardTheSeeker",
+   "name": "탐색자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "소멸의 오브 x3",
+   "frag": "^탐색자$"
+  },
+  {
+   "id": "DivinationCardTheExplorer",
+   "name": "탐험가",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 타락",
+   "frag": "탐험가$"
+  },
+  {
+   "id": "DivinationCardTheTower",
+   "name": "탑",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "지팡이",
+   "frag": "^탑$"
+  },
+  {
+   "id": "DivinationCardThePrimordial",
+   "name": "태고",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "주얼, 태고",
+   "frag": "^태고$",
+   "also": [
+    "완벽해진 돌"
+   ]
+  },
+  {
+   "id": "DivinationCardTheSun",
+   "name": "태양",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "불사조의 비상(Rise of the Phoenix)",
+   "frag": "^태양$"
+  },
+  {
+   "id": "DivinationCardTheRabbitsFoot",
+   "name": "토끼 발",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^토끼 "
+  },
+  {
+   "id": "DivinationCardTheArenaChampion",
+   "name": "투기장의 용사",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급: 12",
+   "frag": "^투기장의"
+  },
+  {
+   "id": "DivinationCardTheDevastator",
+   "name": "파괴자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "앗지리의 경멸(Atziri's Disfavour), 타락",
+   "frag": "^파괴자$"
+  },
+  {
+   "id": "DivinationCardBuriedTreasure",
+   "name": "파묻힌 보물",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^파묻힌"
+  },
+  {
+   "id": "DivinationCardJudgingVoices",
+   "name": "판단하는 목소리",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "금단의 샤코(Forbidden Shako)",
+   "frag": "^판단하는 목"
+  },
+  {
+   "id": "DivinationCardPrejudice",
+   "name": "편견",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아이템, 영향을 받은 아이템",
+   "frag": "^편견$"
+  },
+  {
+   "id": "DivinationCardTheEasyStroll",
+   "name": "편안한 산책",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "지도, 지도 등급: 15, 속성: 8, 타락",
+   "frag": " 산책$"
+  },
+  {
+   "id": "DivinationCardTranquillity",
+   "name": "평온",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "전도성 균열(Voltaxic Rift)",
+   "frag": "^평온$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardPeacefulMoments",
+   "name": "평화로운 순간들",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "무궁한 주얼(Timeless Jewel)",
+   "frag": "순간들$"
+  },
+  {
+   "id": "DivinationCardTheTyrant",
+   "name": "폭군",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "무자비한 무기, 아이템 레벨: 100",
+   "frag": "^폭군$"
+  },
+  {
+   "id": "DivinationCardTheStormcaller",
+   "name": "폭풍 소환사",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "아그네로드 지팡이",
+   "frag": "폭풍 소환사$",
+   "shared": true
+  },
+  {
+   "id": "DivinationCardASeaOfBlue",
+   "name": "푸른색의 바다",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "변화의 오브 x13",
+   "frag": "^푸른색"
+  },
+  {
+   "id": "DivinationCardPrometheusArmoury",
+   "name": "프로메테우스의 무기고",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "한손 무기, 아이템 레벨: 100, 영향을 2개 받은 아이템",
+   "frag": "^프로메"
+  },
+  {
+   "id": "DivinationCardTheArmyOfBlood",
+   "name": "피의 군대",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "피붙이(Bloodbond)",
+   "frag": "의 군대$"
+  },
+  {
+   "id": "DivinationCardDesperateCrusade",
+   "name": "필사적인 성전",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "분광의 수호자(Prism Guardian)",
+   "frag": "인 성전$"
+  },
+  {
+   "id": "DivinationCardMagnumOpus",
+   "name": "필생의 걸작",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^필생의"
+  },
+  {
+   "id": "DivinationCardTheAcademic",
+   "name": "학구열",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "탁월한 학습(Inspired Learning)",
+   "frag": "^학구열"
+  },
+  {
+   "id": "DivinationCardTheScholar",
+   "name": "학자",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "감정 주문서 x40",
+   "frag": "^학자$"
+  },
+  {
+   "id": "DivinationCardOutfoxed",
+   "name": "한 수 밀림",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "장막의 엑잘티드 오브",
+   "frag": " 밀림$"
+  },
+  {
+   "id": "DivinationCardTheSkeleton",
+   "name": "해골",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "레벨 1 해골 소환, 퀄리티:  +23%, 타락",
+   "frag": "^해골$"
+  },
+  {
+   "id": "DivinationCardUnchained",
+   "name": "해방",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "페이스브레이커, 두 번 타락",
+   "frag": "^해방$"
+  },
+  {
+   "id": "DivinationCardTheFortunate",
+   "name": "행운아",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "신성한 오브 x2",
+   "frag": "^행운아"
+  },
+  {
+   "id": "DivinationCardLuckyBastion",
+   "name": "행운의 보루",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "스발린",
+   "frag": "^행운의 보"
+  },
+  {
+   "id": "DivinationCardLuckyConnections",
+   "name": "행운의 연결",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "연결의 오브 x20",
+   "frag": "^행운의 연"
+  },
+  {
+   "id": "DivinationCardLuckyDeck",
+   "name": "행운의 카드 묶음",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "카드 묶음 x10",
+   "frag": "^행운의 카"
+  },
+  {
+   "id": "DivinationCardTheEmptiness",
+   "name": "허무",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^허무$"
+  },
+  {
+   "id": "DivinationCardSquanderedProsperity",
+   "name": "허비된 번영",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "의미의 빛, 타락",
+   "frag": "된 번영$"
+  },
+  {
+   "id": "DivinationCardThePriceOfDevotion",
+   "name": "헌신의 대가",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "마법사의 피, 퀄리티: +20%, 두 번 타락",
+   "frag": "^헌신의 대"
+  },
+  {
+   "id": "DivinationCardBaitedExpectations",
+   "name": "현혹된 기대",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "낚시 아이템",
+   "frag": "^현혹된"
+  },
+  {
+   "id": "DivinationCardTheBargain",
+   "name": "협상",
+   "kinds": [
+    "other"
+   ],
+   "facets": {},
+   "note": "비활성",
+   "frag": "^협상$"
+  },
+  {
+   "id": "DivinationCardISeeBrothers",
+   "name": "형제가 보인다",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "분열의 오브 x2",
+   "frag": "^형제가"
+  },
+  {
+   "id": "DivinationCardBrothersStash",
+   "name": "형제의 보관함",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "엑잘티드 오브 x5",
+   "frag": "^형제의 보"
+  },
+  {
+   "id": "DivinationCardBrothersGift",
+   "name": "형제의 선물",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "신성한 오브 x5",
+   "frag": "^형제의 선"
+  },
+  {
+   "id": "DivinationCardTheLake",
+   "name": "호수",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "투영하는 안개",
+   "frag": "^호수$"
+  },
+  {
+   "id": "DivinationCardThePorcupine",
+   "name": "호저",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 단궁, 아이템 레벨: 50",
+   "frag": "^호저$"
+  },
+  {
+   "id": "DivinationCardTheOpulecent",
+   "name": "호화로움",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "반지, 아이템 레벨: 100",
+   "frag": "화로움$"
+  },
+  {
+   "id": "DivinationCardChaoticDisposition",
+   "name": "혼돈의 결정",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "카오스 오브 x5",
+   "frag": "의 결정$"
+  },
+  {
+   "id": "DivinationCardAnarchysPrice",
+   "name": "혼란의 가치",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "전도성 균열(Voltaxic Rift), 타락",
+   "frag": "^혼란의 가"
+  },
+  {
+   "id": "DivinationCardTheGarishPower",
+   "name": "화려한 힘",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "주얼",
+   "frag": "려한 힘$"
+  },
+  {
+   "id": "DivinationCardTheFinishingTouch",
+   "name": "화룡점정",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "풍요의 기폭제 x1",
+   "frag": "^화룡점"
+  },
+  {
+   "id": "DivinationCardTheFletcher",
+   "name": "화살 제조자",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "치명적 송곳(Drillneck), 타락",
+   "frag": "제조자$"
+  },
+  {
+   "id": "DivinationCardThePatient",
+   "name": "환자",
+   "kinds": [
+    "card"
+   ],
+   "facets": {},
+   "note": "간호사",
+   "frag": "^환자$"
+  },
+  {
+   "id": "DivinationCardBowyersDream",
+   "name": "활장이의 꿈",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 선구자 활, 아이템 레벨: 91",
+   "frag": "장이의 꿈$"
+  },
+  {
+   "id": "DivinationCardTheGoldenEra",
+   "name": "황금시대",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "빛을 뿜는 월식 지팡이, 아이템 레벨: 100",
+   "frag": "^황금시"
+  },
+  {
+   "id": "DivinationCardEmperorsLuck",
+   "name": "황제의 행운",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "화폐 x5",
+   "frag": "^황제의 행"
+  },
+  {
+   "id": "DivinationCardTheTwilightMoon",
+   "name": "황혼의 달",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "황혼의 사원(The Twilight Temple)",
+   "frag": "혼의 달$"
+  },
+  {
+   "id": "DivinationCardTheTumbleweed",
+   "name": "회전초",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "<size:30>{다이아몬드 반지 - 구원, 아이템 레벨: 100, 대속자 아이템}",
+   "frag": "^회전초"
+  },
+  {
+   "id": "DivinationCardDesecratedVirtue",
+   "name": "훼손된 미덕",
+   "kinds": [
+    "gem"
+   ],
+   "facets": {},
+   "note": "4레벨 특출난 보조 젬, 퀄리티: +23%, 두 번 타락",
+   "frag": " 미덕$"
+  },
+  {
+   "id": "DivinationCardWhenCurrentsBlaze",
+   "name": "흐름이 타오를 때",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "태풍불길, 퀄리티: +20%, 타락",
+   "frag": "^흐름이"
+  },
+  {
+   "id": "DivinationCardNoTraces",
+   "name": "흔적 없음",
+   "kinds": [
+    "currency"
+   ],
+   "facets": {},
+   "note": "정제의 오브 x30",
+   "frag": "^흔적 "
+  },
+  {
+   "id": "DivinationCardHope",
+   "name": "희망",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "분광 반지, 타락",
+   "frag": "^희망$"
+  },
+  {
+   "id": "DivinationCardGlimmerOfHope",
+   "name": "희망의 빛",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "황금 반지",
+   "frag": "망의 빛$"
+  },
+  {
+   "id": "DivinationCardTheSacrifice",
+   "name": "희생",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "6연결 희생의 의복, 아이템 레벨: 100",
+   "frag": "^희생$"
+  },
+  {
+   "id": "DivinationCardTheRoadToPower",
+   "name": "힘에 이르는 길",
+   "kinds": [
+    "item"
+   ],
+   "facets": {},
+   "note": "룬 한손 무기, 아이템 레벨: 100",
+   "frag": "^힘에 이"
+  },
+  {
+   "id": "DivinationCardMightIsRight",
+   "name": "힘이 정의다",
+   "kinds": [
+    "unique"
+   ],
+   "facets": {},
+   "note": "트리파논(Trypanon)",
+   "frag": "정의다$"
+  }
+ ]
+}

@@ -3,7 +3,7 @@ import { anyOf, joinTerms, term } from "./search";
 export const QUERY_LIMIT = 250;
 
 export type PickItem = { id: string; name: string; frag: string; kinds: string[]; facets: Record<string, string>; note?: string; also?: string[]; shared?: true };
-export type PickData = { version: string; scope: string; kinds: string[]; facets: string[]; items: PickItem[] };
+export type PickData = { version: string; scope: string; kinds: string[]; facets: string[]; labels: Record<string, Record<string, string>>; items: PickItem[] };
 
 export interface PickState {
   picks: string[];
@@ -32,8 +32,8 @@ export function parsePicks(raw: unknown): PickState {
   return s;
 }
 
-export const showPick = (item: PickItem, s: PickState) =>
-  (!s.kinds.length || item.kinds.some((k) => s.kinds.includes(k))) && Object.entries(s.facets).every(([f, v]) => !v || item.facets[f] === v);
+export const showPick = (data: PickData, item: PickItem, s: PickState) =>
+  (!s.kinds.length || item.kinds.some((k) => s.kinds.includes(k))) && Object.entries(s.facets).every(([f, v]) => !data.labels[f]?.[v] || item.facets[f] === v);
 
 function build(data: PickData, frags: string[], custom: string): string[] {
   return [...(frags.length ? [term(data.scope), term(anyOf(frags))] : []), custom].filter(Boolean);

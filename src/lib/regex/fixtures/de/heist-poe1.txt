@@ -1,0 +1,309 @@
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Klage-Schwur
+Auftrag: Bunker
+--------
+Auftraggeber: Remus Hestor
+Auftragsziel: Goldene Statue von Matatl (Hoher Wert)
+Gebietsstufe: 63
+Erfordert Fallenentschärfung (Stufe 1)
+Gegenstandsseltenheit: +66% (augmented)
+Reduzierung der Alarmstufe: +21% (augmented)
+Zeit vor der Abriegelung: +21% (augmented)
+Maximale Verstärkungen: +21% (augmented)
+--------
+Gegenstandsstufe: 63
+--------
+Monster vergiften bei Treffer
+Monster haben 50% Chance, bei Treffer eine Widerstands-Ladung zu erhalten
+Belohnungsräume haben 15% erhöhte Monster
+15% weniger Wirkung von Flüchen auf Monster
+--------
+"Man muss, wie es auch sein sollte, die bleibenden Werke derer bewundern, die vor uns kamen.
+Die Vaal waren bis zu uns die unangefochten größten Architekten,
+und Matatl hat sich über ihre Besten erhoben."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Leichen-Pakt
+Auftrag: Bunker
+--------
+Auftraggeber: Aline Koltz
+Auftragsziel: Abberathische Hörner (Mäßiger Wert)
+Gebietsstufe: 47
+Erfordert Schlossknacken (Stufe 1)
+Gegenstandsseltenheit: +90% (augmented)
+Reduzierung der Alarmstufe: +29% (augmented)
+Zeit vor der Abriegelung: +29% (augmented)
+Maximale Verstärkungen: +29% (augmented)
+--------
+Gegenstandsstufe: 47
+--------
+11% erhöhter Monsterschaden
+Monster verursachen 48% zusätzlichen physischen Schaden als Feuerschaden
+16% erhöhte Gesamtkosten des Raubüberfalls
+Verstärkungen haben 16% erhöhte Angriffsgeschwindigkeit
+Verstärkungen haben 18% erhöhte Zaubergeschwindigkeit
+Verstärkungen haben 11% erhöhte Bewegungsgeschwindigkeit
+Spieler haben 10% weniger Wirkungsbereich
+--------
+"So warm wie lebendiges Fleisch und stark nach Sulfit riechend.
+Meine morbide Neugier zwingt mich, es meiner Sammlung von Kuriositäten hinzuzufügen."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Golem-Schrift
+Auftrag: Tunnel
+--------
+Auftraggeber: Der Mitternachtstüftler
+Auftragsziel: Blut von Innocence (Kostbar)
+Gebietsstufe: 78
+Erfordert Sprengung (Stufe 2)
+Gegenstandsseltenheit: +94% (augmented)
+Reduzierung der Alarmstufe: +31% (augmented)
+Zeit vor der Abriegelung: +31% (augmented)
+Maximale Verstärkungen: +31% (augmented)
+--------
+Gegenstandsstufe: 78
+--------
+Monster haben 364% erhöhte kritische Trefferchance
+Monster haben +42% zu Multiplikator für kritische Treffer
+25% erhöhte Monster-Bewegungsgeschwindigkeit
+36% erhöhte Monster-Angriffsgeschwindigkeit
+44% erhöhte Monster-Zaubergeschwindigkeit
+Monster verursachen 104% zusätzlichen physischen Schaden als Kälteschaden
+Spieler haben 8% weniger Rüstung pro 25% Alarmstufe
+Verstärkungen haben 21% erhöhte Angriffsgeschwindigkeit
+Verstärkungen haben 23% erhöhte Zaubergeschwindigkeit
+Verstärkungen haben 17% erhöhte Bewegungsgeschwindigkeit
+--------
+"In der Frühzeit seiner Religion sagte Innocence seinen Anhängern,
+sie sollten von seinem Blut trinken und sich des ewigen Lebens erfreuen.
+Wenn sein alter Ichor diese Macht besitzt, hoffe ich, dass er auch wiederbeleben kann."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Pest-Befehle
+Auftrag: Archiv
+--------
+Auftraggeber: Bazira
+Auftragsziel: Weihrauchgefäß von Keth (Mäßiger Wert)
+Gebietsstufe: 62
+Erfordert Brachialgewalt (Stufe 2)
+Gegenstandsseltenheit: +74% (augmented)
+Reduzierung der Alarmstufe: +24% (augmented)
+Zeit vor der Abriegelung: +24% (augmented)
+Maximale Verstärkungen: +24% (augmented)
+--------
+Gegenstandsstufe: 62
+--------
+11% mehr Monsterleben
+11% erhöhter Monsterschaden
+Monster können nicht betäubt werden
+Monster in Belohnungsräumen erleiden 16% verringerten Schaden
+Spieler haben 5% weniger Rüstung pro 25% Alarmstufe
+--------
+"Der Saft des Aturibaums, der nur dort wächst, wo die sieben Wasser aufeinandertreffen.
+Nichts konnte seit seinem Verschwinden seinen wunderbaren Duft übertreffen."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Dämmer-Testament
+Auftrag: Untergrund
+--------
+Auftraggeber: Marcine Clavus
+Auftragsziel: Rätselhafte Konstruktion A4 (Mäßiger Wert)
+Gebietsstufe: 54
+Erfordert Brachialgewalt (Stufe 1)
+Gegenstandsseltenheit: +74% (augmented)
+Reduzierung der Alarmstufe: +24% (augmented)
+Zeit vor der Abriegelung: +24% (augmented)
+Maximale Verstärkungen: +24% (augmented)
+--------
+Gegenstandsstufe: 54
+--------
+11% erhöhter Monsterschaden
+Monster mit +15% physischer Schadensminderung
+Spieler haben 6% weniger Energieschildwiederherstellungs-Rate pro 25% Alarmstufe
+Spieler haben 5% weniger Ausweichen pro 25% Alarmstufe
+--------
+"Ich besitze derzeit vierhundertvierundvierundvierzig Stücke dieses alten
+und rätselhaften Geräts. Einige scheinen zu fehlen. Dieser Teil ist entscheidend."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Triumph-Vereinbarung
+Auftrag: Bunker
+--------
+Auftraggeber: Der Mitternachtstüftler
+Auftragsziel: Hand von Arimor (Mäßiger Wert)
+Gebietsstufe: 48
+Erfordert Schlossknacken (Stufe 1)
+Gegenstandsseltenheit: +62% (augmented)
+Reduzierung der Alarmstufe: +20% (augmented)
+Zeit vor der Abriegelung: +20% (augmented)
+Maximale Verstärkungen: +20% (augmented)
+--------
+Gegenstandsstufe: 48
+--------
+25% erhöhte Anzahl magischer Monster
+12% erhöhter Monsterschaden
+Monster haben 20% erhöhte Treffgenauigkeit
+Monster können nicht verspottet werden
+Aktionsgeschwindigkeit von Monstern kann nicht unter den Basiswert modifiziert werden
+Bewegungsgeschwindigkeit von Monstern kann nicht unter den Basiswert modifiziert werden
+Spieler haben -5% zur Menge des verhinderten unterdrückten Zauberschadens
+--------
+Balabus Arimor war ein wenig bekannter Priester unter Kaiser Chitus,
+der daran glaubte, dass ewiges Leben durch rituelle Opfer erreicht werden kann.
+Leider fanden seine Lehren in der Zeit nach der Katastrophe verheerenden Zuspruch."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Tumult-Bürgschaft
+Auftrag: Verbotene Bibliothek
+--------
+Auftraggeber: Tsvet Matvei
+Auftragsziel: Duftrauchbrenner (Kostbar)
+Gebietsstufe: 83
+Erfordert Ingenieurwesen (Stufe 5)
+Gegenstandsseltenheit: +78% (augmented)
+Reduzierung der Alarmstufe: +25% (augmented)
+Zeit vor der Abriegelung: +25% (augmented)
+Maximale Verstärkungen: +25% (augmented)
+--------
+Gegenstandsstufe: 83
+--------
+Spieler sind verflucht mit 'Fesseln der Zeit'
+26% erhöhte Monster-Bewegungsgeschwindigkeit
+35% erhöhte Monster-Angriffsgeschwindigkeit
+40% erhöhte Monster-Zaubergeschwindigkeit
+Monster feuern 2 zusätzliche Projektile
+Spieler haben 8% weniger Ausweichen pro 25% Alarmstufe
+--------
+"Vertraut den Wissenschaftlern, um Werkzeuge 
+für eine bessere Arzneimitteldestillation zu schaffen.
+Sie kennen den Wert dieser schönen Werkzeuge nicht, die sie haben.
+Lasst uns dafür sorgen, dass es so bleibt."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Ghul-Pakt
+Auftrag: Repositorium
+--------
+Auftraggeber: Kondor Larcius
+Auftragsziel: Uraltes Siegel (Kostbar)
+Gebietsstufe: 55
+Erfordert Agilität (Stufe 1)
+Gegenstandsseltenheit: +80% (augmented)
+Reduzierung der Alarmstufe: +26% (augmented)
+Zeit vor der Abriegelung: +26% (augmented)
+Maximale Verstärkungen: +26% (augmented)
+--------
+Gegenstandsstufe: 55
+--------
+Monster haben 30% vergrößerten Wirkungsbereich
+Monster feuern 2 zusätzliche Projektile
+Monster vergiften bei Treffer
+Monster können nicht verspottet werden
+Monster blenden bei Treffer
+Aktionsgeschwindigkeit von Monstern kann nicht unter den Basiswert modifiziert werden
+Bewegungsgeschwindigkeit von Monstern kann nicht unter den Basiswert modifiziert werden
+--------
+"Auf den ersten Blick scheint dieses Siegel nicht mehr als ein Ornament zu sein.
+Aber wenn man genauer hinsieht, erkennt man, dass das Muster
+aus keiner uns bisher bekannten Kultur stammt."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~price 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Klage-Gelöbnis
+Auftrag: Bunker
+--------
+Auftraggeber: Selwyn Eddard
+Auftragsziel: Spiegel von Teklatipitzi (Hoher Wert)
+Gebietsstufe: 83
+Erfordert Sprengung (Stufe 4)
+Gegenstandsseltenheit: +98% (augmented)
+Reduzierung der Alarmstufe: +32% (augmented)
+Zeit vor der Abriegelung: +32% (augmented)
+Maximale Verstärkungen: +32% (augmented)
+--------
+Gegenstandsstufe: 83
+--------
+Gebiet hat stellenweise entweihten Boden
+Spieler haben -11% zu allen maximalen Widerständen
+Seltene Monster haben elementare Dornen, die 1500 Elementarschaden reflektieren
+Monster erhalten bei Treffer eine Raserei-Ladung
+Monster in Belohnungsräumen erleiden 27% verringerten Schaden
+Verstärkungen haben 26% erhöhte Angriffsgeschwindigkeit
+Verstärkungen haben 31% erhöhte Zaubergeschwindigkeit
+Verstärkungen haben 23% erhöhte Bewegungsgeschwindigkeit
+--------
+"Ich werde es ihr geben und ihr sagen
+'Einst reflektierte es das Spiegelbild einer Königin, und jetzt wird es wieder so sein.'
+Anton kann Vastiri auf den Früchten seiner Familie überqueren, 
+wenn er glaubt, sie so zu lieben wie ich."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch
+=====
+Gegenstandsklasse: Aufträge
+Seltenheit: Selten
+Grimm-Schwur
+Auftrag: Bunker
+--------
+Auftraggeber: Marcine Clavus
+Auftragsziel: Herzspule (Mäßiger Wert)
+Gebietsstufe: 50
+Erfordert Sprengung (Stufe 1)
+Gegenstandsseltenheit: +66% (augmented)
+Reduzierung der Alarmstufe: +21% (augmented)
+Zeit vor der Abriegelung: +21% (augmented)
+Maximale Verstärkungen: +21% (augmented)
+--------
+Gegenstandsstufe: 50
+--------
+25% erhöhte Anzahl von seltenen Monstern
+Spieler erhalten 6% verringerte Fläschchenfüllungen pro 25% Alarmstufe
+Verstärkungen haben 42% erhöhte Angriffsgeschwindigkeit
+Verstärkungen haben 44% erhöhte Zaubergeschwindigkeit
+Verstärkungen haben 29% erhöhte Bewegungsgeschwindigkeit
+Spieler haben 10% weniger Wirkungsbereich
+--------
+"Es gibt nur sehr wenige Geräte auf der Welt, die als Herz für eine Maschine taugen.
+Hierbei handelt sich um alte Überreste der Arbeit von Vaal-Ingenieuren."
+--------
+Übergebt diesen Auftrag an Adiyah im Hafen der Abtrünnigen, um Euch auf den Weg zum Raubüberfall zu machen.
+--------
+Hinweis: ~b/o 1 alch

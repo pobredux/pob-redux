@@ -1,0 +1,1308 @@
+{
+ "version": "3.30.0.9.2",
+ "base": "牒雕刻",
+ "level": [
+  "域等級: ",
+  "$"
+ ],
+ "unique": "獻祭: (?!.* x\\d|可鏡像)",
+ "challenges": [
+  {
+   "id": "Exterminate",
+   "name": "擊敗數波怪物",
+   "frag": " 擊敗"
+  },
+  {
+   "id": "Survival",
+   "name": "存活",
+   "frag": " 存活"
+  },
+  {
+   "id": "Defense",
+   "name": "保護神壇",
+   "frag": " 保護"
+  },
+  {
+   "id": "Conquer",
+   "name": "站在符文上",
+   "frag": " 站在"
+  }
+ ],
+ "rewards": [
+  {
+   "id": "currency",
+   "name": "翻倍獻祭的通貨",
+   "frag": "的通貨"
+  },
+  {
+   "id": "cards",
+   "name": "翻倍獻祭的命運卡",
+   "frag": "命運卡"
+  },
+  {
+   "id": "mirror",
+   "name": "物品和複製品",
+   "frag": " 物品"
+  }
+ ],
+ "sacrifices": [
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRare",
+   "name": "混沌石",
+   "frag": "沌石 "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
+   "name": "祝福石",
+   "frag": " 祝福"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
+   "name": "重鑄石",
+   "frag": " 重鑄"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
+   "name": "鏈結石",
+   "frag": " 鏈結"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
+   "name": "後悔石",
+   "frag": " 後悔"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyGemQuality",
+   "name": "寶石匠的稜鏡",
+   "frag": "匠的稜"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyCorrupt",
+   "name": "瓦爾寶珠",
+   "frag": "寶珠 "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
+   "name": "富豪石",
+   "frag": " 富豪"
+  },
+  {
+   "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
+   "name": "豐裕牌組",
+   "frag": " 豐裕"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyModValues",
+   "name": "神聖石",
+   "frag": "神聖石"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollUnique",
+   "name": "古變石",
+   "frag": " 古變"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRemoveMod",
+   "name": "無效石",
+   "frag": " 無效"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAddModToRare",
+   "name": "崇高石",
+   "frag": " 崇高石"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
+   "name": "撤銷石",
+   "frag": " 撤銷"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
+   "name": "神諭石",
+   "frag": "神諭石"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMapType",
+   "name": "地平石",
+   "frag": " 地平"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollRareVeiled",
+   "name": "隱匿崇高石",
+   "frag": " 隱匿"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyMapQuality",
+   "name": "製圖釘",
+   "frag": "圖釘 "
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollDefences",
+   "name": "聖玉",
+   "frag": " 聖玉"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyFractureRare",
+   "name": "破裂石",
+   "frag": " 破裂"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
+   "name": "機會石",
+   "frag": " 機會"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyRerollMagic",
+   "name": "改造石",
+   "frag": " 改造"
+  },
+  {
+   "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
+   "name": "點金石",
+   "frag": " 點金"
+  }
+ ],
+ "families": [
+  {
+   "id": "MonsterPhysAsExtraEachElement",
+   "name": "三相怪物",
+   "frag": "三相怪",
+   "tiers": [
+    {
+     "id": "MonsterPhysAsExtraEachElement",
+     "tier": 1,
+     "name": "三相怪物",
+     "text": "怪物獲得 50% 物理傷害的每種額外元素傷害",
+     "frag": "三相怪"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSlowProtection",
+   "name": "不可阻擋怪物",
+   "frag": "不可阻",
+   "tiers": [
+    {
+     "id": "MonsterSlowProtection",
+     "tier": 1,
+     "name": "不可阻擋怪物",
+     "text": "怪物不能被緩速或暈眩",
+     "frag": "不可阻"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffExtraCriticalRolls",
+   "name": "不幸運暴擊",
+   "frag": "不幸運",
+   "tiers": [
+    {
+     "id": "PlayerDebuffExtraCriticalRolls",
+     "tier": 1,
+     "name": "不幸運暴擊",
+     "text": "你的暴擊率很不幸\r\n怪物減少承受 50% 來自暴擊的額外傷害",
+     "frag": "不幸運"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffMinusMaxElementalResistances",
+   "name": "不潔血脈",
+   "frag": "不潔血",
+   "tiers": [
+    {
+     "id": "PlayerDebuffMinusMaxElementalResistances",
+     "tier": 1,
+     "name": "不潔血脈",
+     "text": "玩家-9%全元素抗性",
+     "frag": "不潔血"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+   "name": "乾旱",
+   "frag": "^乾旱$",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCancelFlaskEffectOnFlaskUse",
+     "tier": 1,
+     "name": "乾旱",
+     "text": "不能獲得藥劑充能",
+     "frag": "^乾旱$"
+    }
+   ]
+  },
+  {
+   "id": "DaemonGrantProximityShield",
+   "name": "保護屏障",
+   "frag": "保護屏",
+   "tiers": [
+    {
+     "id": "DaemonGrantProximityShield",
+     "tier": 1,
+     "name": "保護屏障",
+     "text": "你週期性的獲得靈能神盾",
+     "frag": "保護屏"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterCatalystDropChance1",
+   "name": "催化戰鬥",
+   "frag": "催化戰",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterCatalystDropChance1",
+     "tier": 1,
+     "name": "催化戰鬥 I",
+     "text": "稀有怪物在被擊殺時有 3% 機率掉落催化劑",
+     "frag": "鬥 i$"
+    },
+    {
+     "id": "UltimatumMonsterCatalystDropChance2",
+     "tier": 2,
+     "name": "催化戰鬥 II",
+     "text": "稀有怪物在被擊殺時有 6% 機率掉落催化劑",
+     "frag": "鬥 ii"
+    }
+   ]
+  },
+  {
+   "id": "Radius1",
+   "name": "受限競技場",
+   "frag": "受限競",
+   "tiers": [
+    {
+     "id": "Radius1",
+     "tier": 1,
+     "name": "受限競技場",
+     "text": "事件區域更小",
+     "frag": "受限競"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterExperienceGranted1",
+   "name": "嚴酷課堂",
+   "frag": "嚴酷課",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterExperienceGranted1",
+     "tier": 1,
+     "name": "嚴酷課堂 I",
+     "text": "增加 10% 怪物擊殺時所賦予的經驗值",
+     "frag": "堂 i$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted2",
+     "tier": 2,
+     "name": "嚴酷課堂 II",
+     "text": "增加 15% 怪物擊殺時所賦予的經驗值",
+     "frag": "堂 ii$"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted3",
+     "tier": 3,
+     "name": "嚴酷課堂 III",
+     "text": "增加 20% 怪物擊殺時所賦予的經驗值",
+     "frag": "堂 iii"
+    },
+    {
+     "id": "UltimatumMonsterExperienceGranted4",
+     "tier": 4,
+     "name": "嚴酷課堂 IV",
+     "text": "增加 25% 怪物擊殺時所賦予的經驗值",
+     "frag": "堂 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffAcceleratingSpeed",
+   "name": "增加怪物速度",
+   "frag": "加怪物",
+   "tiers": [
+    {
+     "id": "MonsterBuffAcceleratingSpeed",
+     "tier": 1,
+     "name": "增加怪物速度",
+     "text": "全部怪物每活 1 秒增加 5% 攻擊、施放和移動速度，最多 50%",
+     "frag": "加怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffIncreasingVulnerability",
+   "name": "增加承受傷害",
+   "frag": "加承受",
+   "tiers": [
+    {
+     "id": "PlayerDebuffIncreasingVulnerability",
+     "tier": 1,
+     "name": "增加承受傷害",
+     "text": "在剩下的事件中，每秒慢慢增加 2% 承受的，最多 50%",
+     "frag": "加承受"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffBuffsExpireFaster",
+   "name": "增益效果失效加速",
+   "frag": "增益效",
+   "tiers": [
+    {
+     "id": "PlayerDebuffBuffsExpireFaster",
+     "tier": 1,
+     "name": "增益效果失效加速",
+     "text": "玩家身上的增益效果失效加快 5 倍",
+     "frag": "增益效"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAurasAffectAllies",
+   "name": "奸詐光環",
+   "frag": "奸詐光",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAurasAffectAllies",
+     "tier": 1,
+     "name": "奸詐光環",
+     "text": "你影響友方的光環同時影響敵人",
+     "frag": "奸詐光"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBlock",
+   "name": "巨盾怪物",
+   "frag": "巨盾怪",
+   "tiers": [
+    {
+     "id": "MonsterBlock",
+     "tier": 1,
+     "name": "巨盾怪物",
+     "text": "怪物有 50% 攻擊和法術傷害格擋率",
+     "frag": "巨盾怪"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonstersWeakened1",
+   "name": "弱化之敵",
+   "frag": "化之敵",
+   "tiers": [
+    {
+     "id": "UltimatumMonstersWeakened1",
+     "tier": 1,
+     "name": "弱化之敵 I",
+     "text": "減少 8% 怪物所造成的傷害",
+     "frag": "化之敵 i$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened2",
+     "tier": 2,
+     "name": "弱化之敵 II",
+     "text": "減少 12% 怪物所造成的傷害",
+     "frag": "化之敵 ii$"
+    },
+    {
+     "id": "UltimatumMonstersWeakened3",
+     "tier": 3,
+     "name": "弱化之敵 III",
+     "text": "減少 16% 怪物所造成的傷害",
+     "frag": "敵 iii"
+    },
+    {
+     "id": "UltimatumMonstersWeakened4",
+     "tier": 4,
+     "name": "弱化之敵 IV",
+     "text": "減少 20% 怪物所造成的傷害，且其無法造成暴擊",
+     "frag": "敵 iv"
+    }
+   ]
+  },
+  {
+   "id": "FlamespitterDaemon1",
+   "name": "憤怒亡者",
+   "frag": "怒亡者",
+   "tiers": [
+    {
+     "id": "FlamespitterDaemon1",
+     "tier": 1,
+     "name": "憤怒亡者",
+     "text": "若你持續待在附近，會出現骷髏並噴火",
+     "frag": "怒亡者$"
+    },
+    {
+     "id": "FlamespitterDaemon2",
+     "tier": 2,
+     "name": "憤怒亡者 II",
+     "text": "若你持續待在附近，會出現骷髏並噴火",
+     "frag": "者 ii$"
+    },
+    {
+     "id": "FlamespitterDaemon3",
+     "tier": 3,
+     "name": "憤怒亡者 III",
+     "text": "若你持續待在附近，會出現追著你的骷髏並噴火",
+     "frag": "者 iii"
+    },
+    {
+     "id": "FlamespitterDaemon4",
+     "tier": 4,
+     "name": "憤怒亡者 IV",
+     "text": "若你持續待在附近，會出現追著你的骷髏並快速噴大火",
+     "frag": "者 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistances",
+   "name": "抗性怪物",
+   "frag": "性怪物",
+   "tiers": [
+    {
+     "id": "MonsterResistances",
+     "tier": 1,
+     "name": "抗性怪物",
+     "text": "怪物 +50% 全部抗性",
+     "frag": "性怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffGainAsElemental",
+   "name": "折射突襲",
+   "frag": "射突襲",
+   "tiers": [
+    {
+     "id": "PlayerBuffGainAsElemental",
+     "tier": 1,
+     "name": "折射突襲",
+     "text": "你獲得等同於 50% 物理傷害的額外隨機元素種類傷害",
+     "frag": "射突襲"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffIncreasedAoE",
+   "name": "擴張之觸",
+   "frag": "張之觸",
+   "tiers": [
+    {
+     "id": "PlayerBuffIncreasedAoE",
+     "tier": 1,
+     "name": "擴張之觸",
+     "text": "你增加 80% 範圍效果",
+     "frag": "張之觸"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffExtraProjectiles",
+   "name": "散碎投射",
+   "frag": "散碎投",
+   "tiers": [
+    {
+     "id": "PlayerBuffExtraProjectiles",
+     "tier": 1,
+     "name": "散碎投射",
+     "text": "你發射 2 個額外投射物",
+     "frag": "散碎投"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+   "name": "暫時失效",
+   "frag": "時失效",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumDealNoDamageFor2SecondEvery8Seconds",
+     "tier": 1,
+     "name": "暫時失效",
+     "text": "每 8 秒你和你的召喚物有 2 秒不會造成傷害",
+     "frag": "時失效"
+    }
+   ]
+  },
+  {
+   "id": "FrostInfectionDaemon1",
+   "name": "極凍",
+   "frag": "^極凍( [ivx]|$)",
+   "tiers": [
+    {
+     "id": "FrostInfectionDaemon1",
+     "tier": 1,
+     "name": "極凍",
+     "text": "冰凍的膿瘡會持續出現，當你靠近時爆炸",
+     "frag": "^極凍$"
+    },
+    {
+     "id": "FrostInfectionDaemon2",
+     "tier": 2,
+     "name": "極凍 II",
+     "text": "許多冰凍的膿瘡會持續出現，當你靠近時迅速爆炸",
+     "frag": "凍 ii$"
+    },
+    {
+     "id": "FrostInfectionDaemon3",
+     "tier": 3,
+     "name": "極凍 III",
+     "text": "許多冰凍的膿瘡會持續出現冰緩你，當你靠近時迅速爆炸",
+     "frag": "凍 iii"
+    },
+    {
+     "id": "FrostInfectionDaemon4",
+     "tier": 4,
+     "name": "極凍 IV",
+     "text": "許多冰凍的膿瘡會持續出現冰緩你，當你靠近時迅速爆炸，若他們擊中冰凍",
+     "frag": "凍 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonstersApplyRuin1",
+   "name": "毀滅",
+   "frag": "^毀滅( [ivx]|$)",
+   "tiers": [
+    {
+     "id": "MonstersApplyRuin1",
+     "tier": 1,
+     "name": "毀滅",
+     "text": "一種怪物種類會用他的特殊能力造成毀滅\r\n到達 7 毀滅時失效",
+     "frag": "^毀滅$"
+    },
+    {
+     "id": "MonstersApplyRuin2",
+     "tier": 2,
+     "name": "毀滅 II",
+     "text": "一種怪物種類會用他的特殊能力造成雙倍毀滅\r\n到達 7 毀滅時失效",
+     "frag": "滅 ii$"
+    },
+    {
+     "id": "MonstersApplyRuin3",
+     "tier": 3,
+     "name": "毀滅 III",
+     "text": "兩種怪物種類會用他的特殊能力造成雙倍毀滅\r\n到達 7 毀滅時失效",
+     "frag": "滅 iii"
+    },
+    {
+     "id": "MonstersApplyRuin4",
+     "tier": 4,
+     "name": "毀滅 IV",
+     "text": "兩種怪物種類會用他的特殊能力造成四倍毀滅\r\n到達 7 毀滅時失效",
+     "frag": "滅 iv"
+    }
+   ]
+  },
+  {
+   "id": "RevenantDaemon1",
+   "name": "毀滅迷蹤",
+   "frag": "毀滅迷",
+   "tiers": [
+    {
+     "id": "RevenantDaemon1",
+     "tier": 1,
+     "name": "毀滅迷蹤",
+     "text": "一個無敵的陰影跟隨你，它的近戰攻擊造成毀滅\r\n到達 7 毀滅時失效",
+     "frag": "滅迷蹤$"
+    },
+    {
+     "id": "RevenantDaemon2",
+     "tier": 2,
+     "name": "毀滅迷蹤 II",
+     "text": "一個無敵的陰影跟隨你，它的近戰攻擊和法術造成毀滅\r\n到達 7 毀滅時失效",
+     "frag": "蹤 ii$"
+    },
+    {
+     "id": "RevenantDaemon3",
+     "tier": 3,
+     "name": "毀滅迷蹤 III",
+     "text": "一個無敵的陰影跟隨你，它的近戰攻擊和強力法術造成毀滅\r\n到達 10 毀滅時失效",
+     "frag": "蹤 iii"
+    },
+    {
+     "id": "RevenantDaemon4",
+     "tier": 4,
+     "name": "毀滅迷蹤 IV",
+     "text": "一個無敵的陰影跟隨你，隨機傳送位置時，積極施放法術造成毀滅\r\n到達 10 毀滅時失效",
+     "frag": "蹤 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRecoveryReduction1",
+   "name": "減少回復",
+   "frag": "少回復",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRecoveryReduction1",
+     "tier": 1,
+     "name": "減少回復",
+     "text": "減少 60% 生命、魔力和能量護盾回復率",
+     "frag": "少回復$"
+    },
+    {
+     "id": "PlayerDebuffRecoveryReduction2",
+     "tier": 2,
+     "name": "減少回復 II",
+     "text": "減少 90% 生命、魔力和能量護盾回復率",
+     "frag": "回復 "
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterEquipmentConvertedToGold1",
+   "name": "湧泉財富",
+   "frag": "泉財富",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold1",
+     "tier": 1,
+     "name": "湧泉財富 I",
+     "text": "怪物會將 50% 的掉落裝備轉換為金幣",
+     "frag": "富 i$"
+    },
+    {
+     "id": "UltimatumMonsterEquipmentConvertedToGold2",
+     "tier": 2,
+     "name": "湧泉財富 II",
+     "text": "怪物會掉落的裝備轉換為金幣",
+     "frag": "富 ii"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+   "name": "異常狀態和詛咒反射",
+   "frag": "和詛咒",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCursesandNonDamagingAilmentsReflectedToSelf",
+     "tier": 1,
+     "name": "異常狀態和詛咒反射",
+     "text": "你造成的詛咒和非傷害型異常狀態被反射\r\n怪物不被詛咒影響",
+     "frag": "和詛咒"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterQuantityIncrease1",
+   "name": "盆滿缽滿",
+   "frag": "滿缽滿",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterQuantityIncrease1",
+     "tier": 1,
+     "name": "盆滿缽滿 I",
+     "text": "增加 5% 怪物掉落的物品數量",
+     "frag": "滿 i$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease2",
+     "tier": 2,
+     "name": "盆滿缽滿 II",
+     "text": "增加 8% 怪物掉落的物品數量",
+     "frag": "滿 ii$"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease3",
+     "tier": 3,
+     "name": "盆滿缽滿 III",
+     "text": "增加 11% 怪物掉落的物品數量",
+     "frag": "滿 iii"
+    },
+    {
+     "id": "UltimatumMonsterQuantityIncrease4",
+     "tier": 4,
+     "name": "盆滿缽滿 IV",
+     "text": "增加 14% 怪物掉落的物品數量",
+     "frag": "滿 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCannotBlock",
+   "name": "破碎盾牌",
+   "frag": "破碎盾",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCannotBlock",
+     "tier": 1,
+     "name": "破碎盾牌",
+     "text": "你無法格擋",
+     "frag": "破碎盾"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterDivinationCardIncrease1",
+   "name": "神聖命運",
+   "frag": "神聖命",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease1",
+     "tier": 1,
+     "name": "神聖命運 I",
+     "text": "增加 80% 怪物掉落命運卡的機率",
+     "frag": "運 i$"
+    },
+    {
+     "id": "UltimatumMonsterDivinationCardIncrease2",
+     "tier": 2,
+     "name": "神聖命運 II",
+     "text": "增加 120% 怪物掉落命運卡的機率",
+     "frag": "運 ii"
+    }
+   ]
+  },
+  {
+   "id": "MonsterResistancesCannotBePenetrated",
+   "name": "禦穿魔物",
+   "frag": "禦穿魔",
+   "tiers": [
+    {
+     "id": "MonsterResistancesCannotBePenetrated",
+     "tier": 1,
+     "name": "禦穿魔物",
+     "text": "怪物的元素抗性無法被穿透",
+     "frag": "禦穿魔"
+    }
+   ]
+  },
+  {
+   "id": "ChaosCloudDaemon1",
+   "name": "窒息迷霧",
+   "frag": "息迷霧",
+   "tiers": [
+    {
+     "id": "ChaosCloudDaemon1",
+     "tier": 1,
+     "name": "窒息迷霧",
+     "text": "一團雲跟隨你，造成混沌持續傷害",
+     "frag": "息迷霧$"
+    },
+    {
+     "id": "ChaosCloudDaemon2",
+     "tier": 2,
+     "name": "窒息迷霧 II",
+     "text": "一團大的雲跟隨你，造成混沌持續傷害",
+     "frag": "霧 ii$"
+    },
+    {
+     "id": "ChaosCloudDaemon3",
+     "tier": 3,
+     "name": "窒息迷霧 III",
+     "text": "一團大且迅速的雲跟隨你，造成混沌持續傷害",
+     "frag": "霧 iii"
+    },
+    {
+     "id": "ChaosCloudDaemon4",
+     "tier": 4,
+     "name": "窒息迷霧 IV",
+     "text": "一團大且非常迅速的雲跟隨你，會緩速你和造成混沌持續傷害",
+     "frag": "霧 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsCantBeEvaded",
+   "name": "精準怪物",
+   "frag": "準怪物",
+   "tiers": [
+    {
+     "id": "MonsterHitsCantBeEvaded",
+     "tier": 1,
+     "name": "精準怪物",
+     "text": "怪物擊中不能被閃避",
+     "frag": "準怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffAreaAndProjectileSpeed",
+   "name": "縮小範圍",
+   "frag": "小範圍",
+   "tiers": [
+    {
+     "id": "PlayerDebuffAreaAndProjectileSpeed",
+     "tier": 1,
+     "name": "縮小範圍",
+     "text": "玩家有 60% 更少範圍效果和投射物速度",
+     "frag": "小範圍"
+    }
+   ]
+  },
+  {
+   "id": "PhysTotemDaemon",
+   "name": "耗力圖騰",
+   "frag": "力圖騰",
+   "tiers": [
+    {
+     "id": "PhysTotemDaemon",
+     "tier": 1,
+     "name": "耗力圖騰",
+     "text": "無敵的圖騰增強友方和敵人，更快速和強力的物理傷害加成，但使敵人每秒承受 10% 他們最大生命和能量護盾的物理傷害",
+     "frag": "力圖騰"
+    }
+   ]
+  },
+  {
+   "id": "EleTotemDaemon",
+   "name": "耗能圖騰",
+   "frag": "耗能圖",
+   "tiers": [
+    {
+     "id": "EleTotemDaemon",
+     "tier": 1,
+     "name": "耗能圖騰",
+     "text": "無敵的圖騰增強友方和敵人，更快速和強力的元素傷害加成，但使敵人每秒承受 15% 他們最大生命和能量護盾的物理傷害",
+     "frag": "耗能圖"
+    }
+   ]
+  },
+  {
+   "id": "MonsterAlwaysPoisonBleed",
+   "name": "腐爛魔物",
+   "frag": "爛魔物",
+   "tiers": [
+    {
+     "id": "MonsterAlwaysPoisonBleed",
+     "tier": 1,
+     "name": "腐爛魔物",
+     "text": "怪物擊中時施加中毒和流血",
+     "frag": "爛魔物"
+    }
+   ]
+  },
+  {
+   "id": "MonsterHitsAreCriticalStrikes",
+   "name": "致命怪物",
+   "frag": "命怪物",
+   "tiers": [
+    {
+     "id": "MonsterHitsAreCriticalStrikes",
+     "tier": 1,
+     "name": "致命怪物",
+     "text": "怪物擊中必定暴擊",
+     "frag": "命怪物"
+    }
+   ]
+  },
+  {
+   "id": "MonsterExtraRareModifiers",
+   "name": "致死稀有怪物",
+   "frag": "有怪物",
+   "tiers": [
+    {
+     "id": "MonsterExtraRareModifiers",
+     "tier": 1,
+     "name": "致死稀有怪物",
+     "text": "稀有怪物有 2 個額外詞綴",
+     "frag": "有怪物"
+    }
+   ]
+  },
+  {
+   "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+   "name": "虹吸怪物",
+   "frag": "吸怪物",
+   "tiers": [
+    {
+     "id": "MonsterRemoveEnergyShieldAndManaOnHit",
+     "tier": 1,
+     "name": "虹吸怪物",
+     "text": "怪物擊中移除 10% 目前能量護盾和魔力",
+     "frag": "吸怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+   "name": "虹吸球",
+   "frag": "虹吸球",
+   "tiers": [
+    {
+     "id": "PlayerDebuffUltimatumLoseChargesEverySecond",
+     "tier": 1,
+     "name": "虹吸球",
+     "text": "每秒失去 1 顆暴擊、狂怒和耐力球\r\n怪物擊中時獲得暴擊、狂怒和耐力球",
+     "frag": "虹吸球"
+    }
+   ]
+  },
+  {
+   "id": "AltarDaemon1",
+   "name": "血腥神壇",
+   "frag": "腥神壇",
+   "tiers": [
+    {
+     "id": "AltarDaemon1",
+     "tier": 1,
+     "name": "血腥神壇",
+     "text": "神壇被一圈鮮血圍繞，造成大量物理持續傷害",
+     "frag": "腥神壇$"
+    },
+    {
+     "id": "AltarDaemon2",
+     "tier": 2,
+     "name": "血腥神壇 II",
+     "text": "神壇被一大圈鮮血圍繞，造成大量物理持續傷害",
+     "frag": "壇 i"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterRarirtyIncrease1",
+   "name": "血色微光",
+   "frag": "色微光",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterRarirtyIncrease1",
+     "tier": 1,
+     "name": "血色微光 I",
+     "text": "增加 10% 怪物掉落的物品稀有度",
+     "frag": "光 i$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease2",
+     "tier": 2,
+     "name": "血色微光 II",
+     "text": "增加 14% 怪物掉落的物品稀有度",
+     "frag": "光 ii$"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease3",
+     "tier": 3,
+     "name": "血色微光 III",
+     "text": "增加 18% 怪物掉落的物品稀有度",
+     "frag": "光 iii"
+    },
+    {
+     "id": "UltimatumMonsterRarirtyIncrease4",
+     "tier": 4,
+     "name": "血色微光 IV",
+     "text": "增加 22% 怪物掉落的物品稀有度",
+     "frag": "光 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+   "name": "褻瀆怪物",
+   "frag": "瀆怪物",
+   "tiers": [
+    {
+     "id": "MonsterBuffNonChaosDamageToAddAsChaosDamage",
+     "tier": 1,
+     "name": "褻瀆怪物",
+     "text": "怪物造成 80% 物理傷害的附加混沌傷害",
+     "frag": "瀆怪物"
+    }
+   ]
+  },
+  {
+   "id": "BossTrialMaster",
+   "name": "試煉大師",
+   "frag": "^試煉大",
+   "tiers": [
+    {
+     "id": "BossTrialMaster",
+     "tier": 1,
+     "name": "試煉大師",
+     "text": "",
+     "frag": "^試煉大"
+    }
+   ]
+  },
+  {
+   "id": "GraveyardDaemon1",
+   "name": "躁動地面",
+   "frag": "動地面",
+   "tiers": [
+    {
+     "id": "GraveyardDaemon1",
+     "tier": 1,
+     "name": "躁動地面",
+     "text": "出現數道邪惡之地對玩家施加阻礙，使被擊殺的怪物以殭屍復活",
+     "frag": "動地面$"
+    },
+    {
+     "id": "GraveyardDaemon2",
+     "tier": 2,
+     "name": "躁動地面 II",
+     "text": "出現許多邪惡之地對玩家施加阻礙，使被擊殺的怪物以殭屍復活",
+     "frag": "面 ii$"
+    },
+    {
+     "id": "GraveyardDaemon3",
+     "tier": 3,
+     "name": "躁動地面 III",
+     "text": "出現許多邪惡之地對玩家施加阻礙，使被擊殺的怪物以造成毀滅的殭屍復活\r\n到達 7 毀滅時失效",
+     "frag": "面 iii"
+    },
+    {
+     "id": "GraveyardDaemon4",
+     "tier": 4,
+     "name": "躁動地面 IV",
+     "text": "出現許多邪惡之地對玩家施加阻礙，並防止他們恢復生命和能量護盾，使被擊殺的怪物以造成毀滅的殭屍復活\r\n到達 7 毀滅時失效",
+     "frag": "面 iv"
+    }
+   ]
+  },
+  {
+   "id": "MonsterSuppressionAndEvasion",
+   "name": "輕巧怪物",
+   "frag": "巧怪物",
+   "tiers": [
+    {
+     "id": "MonsterSuppressionAndEvasion",
+     "tier": 1,
+     "name": "輕巧怪物",
+     "text": "怪物壓抑法術傷害和增加 500% 閃避值",
+     "frag": "巧怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffOnslaught",
+   "name": "迅捷反應",
+   "frag": "捷反應",
+   "tiers": [
+    {
+     "id": "PlayerBuffOnslaught",
+     "tier": 1,
+     "name": "迅捷反應",
+     "text": "你擁有猛攻",
+     "frag": "捷反應"
+    }
+   ]
+  },
+  {
+   "id": "QuicksandDaemon1",
+   "name": "迅捷飛沙",
+   "frag": "捷飛沙",
+   "tiers": [
+    {
+     "id": "QuicksandDaemon1",
+     "tier": 1,
+     "name": "迅捷飛沙 I",
+     "text": "一個充滿緩速飛沙的沙坑會週期性的出現",
+     "frag": "沙 i$"
+    },
+    {
+     "id": "QuicksandDaemon2",
+     "tier": 2,
+     "name": "迅捷飛沙 II",
+     "text": "一個充滿緩速飛沙的巨大沙坑會週期性的出現",
+     "frag": "沙 ii$"
+    },
+    {
+     "id": "QuicksandDaemon3",
+     "tier": 3,
+     "name": "迅捷飛沙 III",
+     "text": "許多充滿緩速飛沙的巨大沙坑會週期性的出現",
+     "frag": "沙 iii"
+    },
+    {
+     "id": "QuicksandDaemon4",
+     "tier": 4,
+     "name": "迅捷飛沙 IV",
+     "text": "許多充滿緩速飛沙，且會降低50%生命回復率的巨大沙坑會週期性的出現",
+     "frag": "沙 iv"
+    }
+   ]
+  },
+  {
+   "id": "UltimatumMonsterSlower1",
+   "name": "遲緩之敵",
+   "frag": "緩之敵",
+   "tiers": [
+    {
+     "id": "UltimatumMonsterSlower1",
+     "tier": 1,
+     "name": "遲緩之敵 I",
+     "text": "減少 10% 怪物攻擊、施放、和移動速度",
+     "frag": "緩之敵 i$"
+    },
+    {
+     "id": "UltimatumMonsterSlower2",
+     "tier": 2,
+     "name": "遲緩之敵 II",
+     "text": "減少 20% 怪物攻擊、施放、和移動速度",
+     "frag": "緩之敵 ii"
+    }
+   ]
+  },
+  {
+   "id": "MonsterOverwhelm",
+   "name": "鎮壓怪物",
+   "frag": "壓怪物",
+   "tiers": [
+    {
+     "id": "MonsterOverwhelm",
+     "tier": 1,
+     "name": "鎮壓怪物",
+     "text": "怪物擊中鎮壓全部物理傷害減免",
+     "frag": "壓怪物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffHinderedMsOnFlaskUse",
+   "name": "阻礙藥劑",
+   "frag": "礙藥劑",
+   "tiers": [
+    {
+     "id": "PlayerDebuffHinderedMsOnFlaskUse",
+     "tier": 1,
+     "name": "阻礙藥劑",
+     "text": "使用藥劑使你被阻礙 50% 4 秒",
+     "frag": "礙藥劑"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffCooldownSpeed",
+   "name": "降低冷卻時間恢復",
+   "frag": "低冷卻",
+   "tiers": [
+    {
+     "id": "PlayerDebuffCooldownSpeed",
+     "tier": 1,
+     "name": "降低冷卻時間恢復",
+     "text": "冷卻時間要 5 倍的時間恢復",
+     "frag": "低冷卻"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffRandomProjectileDirection",
+   "name": "隨機投射物",
+   "frag": "投射物",
+   "tiers": [
+    {
+     "id": "PlayerDebuffRandomProjectileDirection",
+     "tier": 1,
+     "name": "隨機投射物",
+     "text": "你的投射物以隨機方向發射\r\n怪物發射額外投射物",
+     "frag": "投射物"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffReducedNonCurseAuraEffect",
+   "name": "靈魂衰弱",
+   "frag": "靈魂衰",
+   "tiers": [
+    {
+     "id": "PlayerDebuffReducedNonCurseAuraEffect",
+     "tier": 1,
+     "name": "靈魂衰弱",
+     "text": "玩家減少50%來自技能的非詛咒光環效果",
+     "frag": "靈魂衰"
+    }
+   ]
+  },
+  {
+   "id": "PlayerBuffStealMods",
+   "name": "顱內竊取",
+   "frag": "內竊取",
+   "tiers": [
+    {
+     "id": "PlayerBuffStealMods",
+     "tier": 1,
+     "name": "顱內竊取",
+     "text": "擊殺稀有怪物時獲得其一條隨機詞綴，持續 20 秒",
+     "frag": "內竊取"
+    }
+   ]
+  },
+  {
+   "id": "LightningRuneDaemon1",
+   "name": "風暴喚者符文",
+   "frag": "喚者符",
+   "tiers": [
+    {
+     "id": "LightningRuneDaemon1",
+     "tier": 1,
+     "name": "風暴喚者符文",
+     "text": "若你持續在符文中，符文會顯現並召喚致命的雷霆風暴",
+     "frag": "者符文$"
+    },
+    {
+     "id": "LightningRuneDaemon2",
+     "tier": 2,
+     "name": "風暴喚者符文 II",
+     "text": "若你持續在符文中，大符文會顯現並召喚致命的雷霆風暴",
+     "frag": "文 ii$"
+    },
+    {
+     "id": "LightningRuneDaemon3",
+     "tier": 3,
+     "name": "風暴喚者符文 III",
+     "text": "若你持續在符文中，更大的符文會顯現並召喚致命的雷霆風暴",
+     "frag": "文 iii"
+    },
+    {
+     "id": "LightningRuneDaemon4",
+     "tier": 4,
+     "name": "風暴喚者符文 IV",
+     "text": "若你持續在符文中，更大的符文會顯現並召喚致命的雷霆風暴，持續一小段時間",
+     "frag": "文 iv"
+    }
+   ]
+  },
+  {
+   "id": "SawbladeDaemon1",
+   "name": "飛刃舞步",
+   "frag": "刃舞步",
+   "tiers": [
+    {
+     "id": "SawbladeDaemon1",
+     "tier": 1,
+     "name": "飛刃舞步",
+     "text": "刀刃持續出現並向你發射，擊中時造成腐化之血",
+     "frag": "刃舞步$"
+    },
+    {
+     "id": "SawbladeDaemon2",
+     "tier": 2,
+     "name": "飛刃舞步 II",
+     "text": "許多刀刃持續出現並向你發射，擊中時造成腐化之血",
+     "frag": "步 ii$"
+    },
+    {
+     "id": "SawbladeDaemon3",
+     "tier": 3,
+     "name": "飛刃舞步 III",
+     "text": "更多刀刃持續出現並向你發射，擊中時造成腐化之血",
+     "frag": "步 iii"
+    },
+    {
+     "id": "SawbladeDaemon4",
+     "tier": 4,
+     "name": "飛刃舞步 IV",
+     "text": "更多刀刃持續出現並向你發射，擊中時造成腐化之血並留下一道鮮血地面",
+     "frag": "步 iv"
+    }
+   ]
+  },
+  {
+   "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+   "name": "魔力消耗的閃電傷害",
+   "frag": "力消耗",
+   "tiers": [
+    {
+     "id": "PlayerDebuffSelfLightningDamageOnSkillUseManaSpentOnCostHigh",
+     "tier": 1,
+     "name": "魔力消耗的閃電傷害",
+     "text": "承受 1000% 魔力消耗的閃電傷害",
+     "frag": "力消耗"
+    }
+   ]
+  }
+ ]
+}

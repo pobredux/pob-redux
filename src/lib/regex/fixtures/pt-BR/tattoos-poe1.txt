@@ -1,0 +1,112 @@
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Capitão das Marés de Tasalio
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Destreza
+--------
+10% de chance de evitar atordoamentos
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Guerreiro de Tukohama
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Força
+--------
+Acertos Corpo a Corpo que Atordoam têm 5% de chance de Fortificar
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Tempestuoso de Valako
+--------
+Tamanho da Pilha: 7/10
+Substitui uma Habilidade Passiva Pequena de Inteligência
+--------
++6% de Resistência a Raio
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+Pressione o Shift e clique para desempilhar.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Dançarino das Lâminas de Tasalio
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Força
+--------
+Ataques têm 5% de chance de Mutilar ao Acertar
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Bruto de Rongokurai
+--------
+Tamanho da Pilha: 2/10
+Substitui uma Habilidade Passiva Pequena de Força
+--------
+Ponto de Atordoamento aumentado em 10%
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+Pressione o Shift e clique para desempilhar.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Naturalista de Tawhoa
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Destreza
+--------
+Vida Recuperada de Frascos aumentada em 8%
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Dançarino das Lâminas de Tasalio
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Força
+--------
+Ataques têm 5% de chance de Mutilar ao Acertar
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Guerreiro de Tawhoa
+--------
+Tamanho da Pilha: 7/10
+Substitui uma Habilidade Passiva Pequena de Inteligência
+--------
+Dano de Caos aumentado em 5%
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+Pressione o Shift e clique para desempilhar.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem da Tartaruga de Rongokurai
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Inteligência
+--------
+Dano Extra recebido de Acertos Críticos em Você reduzido em 5%
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.
+=====
+Classe do Item: Moedas Empilháveis
+Raridade: Moeda
+Tatuagem do Xamã de Tasalio
+--------
+Tamanho da Pilha: 1/10
+Substitui uma Habilidade Passiva Pequena de Inteligência
+--------
+5% de chance de Desacelerar Inimigos ao Acertar com Magias
+--------
+Clique com o botão direito neste item, depois clique em uma Habilidade Passiva alocada. Máximo de 50 Tatuagens.

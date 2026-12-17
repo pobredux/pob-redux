@@ -1,0 +1,54 @@
+Les Joueurs sont périodiquement Maudits avec Chaînes temporelles
+Les Monstres Rajoutent 5% de leurs Dégâts sous forme de Dégâts de Chaos
+Les monstres ont 15% de Réduction des Dégâts supplémentaires
+découlant de Touches critiques qu'ils subissent
+Les Monstres ont 6% de chances d'infliger le Saignement au Toucher
+Les Monstres ont 50% d'Augmentation d'Accumulation d'Étourdissement
+Les Monstres Rajoutent 25% de leur Vie Maximale sous forme de Bouclier d'énergie
+=====
+12% Davantage de Vie des Monstres
+Les monstres ont 18% de Réduction des Dégâts supplémentaires
+découlant de Touches critiques qu'ils subissent
+Les Monstres ont 14% de chances d'Empoisonner au Toucher
+Les Malédictions ont 25% de Perte d'Effet sur les Monstres
+Les Joueurs ont 15% de Perte de Vitesse de recharge
+=====
+Les Monstres ont 84% d'Augmentation des Chances de Touche critique
++15% au Bonus de Dégâts critiques des Monstres
+Les Monstres Rajoutent 7% de leurs Dégâts sous forme de Dégâts de Chaos
++22% à la Résistance élémentaire des Monstres
+Les Monstres Brisent l'Armure à hauteur de 18% des Dégâts Physiques infligés
+=====
+La Zone contient des surfaces de Sol frigorifiant
+18% d'Augmentation des Dégâts des Monstres
+Les Monstres Rajoutent 16% de leurs Dégâts sous forme de Dégâts de Chaos
+Les Monstres ont 99% d'Augmentation d'Accumulation d'Étourdissement
+=====
+Les Joueurs sont périodiquement Maudits par Sensibilité aux éléments
+22% Davantage de Vie des Monstres
+17% d'Augmentation des Dégâts des Monstres
+Les Monstres Rajoutent 19% de leurs Dégâts sous forme de Dégâts de Chaos
+Les Monstres ont 111% d'Augmentation d'Application des Altérations Élémentaires
+Les joueurs ont 39% de Perte de Récupération de Vie et de Bouclier d'énergie
+=====
+Les Monstres ont 91% d'Augmentation des Chances de Touche critique
++12% au Bonus de Dégâts critiques des Monstres
+Les monstres ont 15% de Réduction des Dégâts supplémentaires
+découlant de Touches critiques qu'ils subissent
+Les Monstres sont Évasifs
+Les Malédictions ont 23% de Perte d'Effet sur les Monstres
+Les Monstres ont 52% d'Augmentation d'Accumulation d'Étourdissement
+=====
+Les Joueurs sont périodiquement Maudits avec Chaînes temporelles
+-3% aux Résistances maximales des joueurs
+Les Monstres ont 89% d'Augmentation des Chances de Touche critique
++13% au Bonus de Dégâts critiques des Monstres
+Les monstres ont 16% de Réduction des Dégâts supplémentaires
+découlant de Touches critiques qu'ils subissent
+=====
+La Zone a des surfaces de Sol embrasé
+11% Davantage de Vie des Monstres
+Les Monstres Rajoutent 8% de leurs Dégâts sous forme de Dégâts de Froid
+Les monstres ont 18% de Réduction des Dégâts supplémentaires
+découlant de Touches critiques qu'ils subissent
+Les Monstres ont 54% d'Augmentation d'Accumulation d'Étourdissement

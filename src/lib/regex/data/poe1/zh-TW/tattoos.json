@@ -1,0 +1,1104 @@
+{
+ "version": "3.30.0.9.2",
+ "scope": "",
+ "kinds": [],
+ "facets": [
+  "group",
+  "target"
+ ],
+ "labels": {
+  "group": {
+   "Ngamahu": "拿瑪乎",
+   "Kitava": "奇塔弗",
+   "Tukohama": "圖克哈瑪",
+   "Rongokurai": "隆格庫萊",
+   "Tasalio": "塔薩里奧",
+   "Arohongui": "艾蘿紅薇",
+   "Ramako": "雷默科",
+   "Hinekora": "悉妮蔻拉",
+   "Tawhoa": "塔赫亞",
+   "Valako": "瓦拉庫"
+  },
+  "target": {
+   "small-strength": "小型力量",
+   "small-intelligence": "小型智慧",
+   "small-dexterity": "小型敏捷",
+   "small-attribute": "小型能力",
+   "notable": "核心天賦",
+   "keystone": "關鍵天賦",
+   "ascendancy-notable": "昇華天賦"
+  }
+ },
+ "items": [
+  {
+   "id": "AncestralTattooArohongui6",
+   "name": "伊基亞呼的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "有傳奇敵人在你的存在範圍內且你使用快行技能時，, 觸發等級 1 的召喚伊基亞呼之靈技能",
+   "frag": "呼的忠"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode4",
+   "name": "劫掠者的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+3%物品稀有度",
+   "frag": "劫掠者"
+  },
+  {
+   "id": "AncestralTattooRongokurai6",
+   "name": "卡胡圖羅亞的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "受到傳奇敵人暴擊時，, 觸發等級 1 的召喚卡胡圖羅亞之靈技能",
+   "frag": "羅亞的忠"
+  },
+  {
+   "id": "AncestralTattooTukohama2",
+   "name": "圖克哈瑪戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "近戰擊中造成暈眩有 5% 機率護體",
+   "frag": "瑪戰士"
+  },
+  {
+   "id": "AncestralTattooTukohama5",
+   "name": "圖克哈瑪戰爭喚者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "被輔助的戰吼增加8%冷卻時間恢復率, 增加 8% 戰吼冷卻時間恢復率",
+   "frag": "戰爭喚"
+  },
+  {
+   "id": "AncestralTattooTukohama4",
+   "name": "圖克哈瑪戰鬥王的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "增加 5% 近戰傷害, 被輔助的技能增加 5% 近戰傷害",
+   "frag": "瑪戰鬥"
+  },
+  {
+   "id": "AncestralTattooTukohama1",
+   "name": "圖克哈瑪薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "你與附近友方每秒回復 0.3% 生命, 你和附近友方每秒回復 0.3% 生命, 每秒回復 0.3% 生命",
+   "frag": "哈瑪薩"
+  },
+  {
+   "id": "AncestralTattooTukohama7",
+   "name": "圖克哈瑪馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "附近敵人增加 16% 生命回復, 增加 16% 生命回復率",
+   "frag": "哈瑪馬"
+  },
+  {
+   "id": "AncestralTattooTukohama3",
+   "name": "圖克哈瑪鬥士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "10% 機率擊退敵人, 被輔助的技能擊中敵人時有 10% 機率造成擊退, 此攻擊和召喚物有額外 10% 機率擊中敵人時造成擊退, 召喚物有額外 10% 機率擊中敵人時造成擊退, 此法術和召喚物擊中時有 10% 額外機率擊退敵人, 擊中時有 10% 機率擊退敵人",
+   "frag": "哈瑪鬥"
+  },
+  {
+   "id": "AncestralTattooValako6",
+   "name": "基洛阿瓦的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "格擋傳奇敵人的傷害時，觸發等級 1 的召喚基洛阿瓦之靈技能",
+   "frag": "瓦的忠"
+  },
+  {
+   "id": "AncestralTattooHinekora6",
+   "name": "塔瓦努庫的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "有傳奇敵人在你的存在範圍內且能量護盾充能開始時，, 觸發等級 1 的召喚塔瓦努庫之靈技能",
+   "frag": "庫的忠"
+  },
+  {
+   "id": "AncestralTattooTasalio5",
+   "name": "塔薩里奧哨兵的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "增加 4% 印記效果, 增加 4% 來自被輔助技能的印記效果, 增加 4% 你印記的效果",
+   "frag": "奧哨兵"
+  },
+  {
+   "id": "AncestralTattooTasalio4",
+   "name": "塔薩里奧戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "攻擊擊中時有 5% 機率造成致盲",
+   "frag": "奧戰士"
+  },
+  {
+   "id": "AncestralTattooTasalio2",
+   "name": "塔薩里奧潮汐變幻者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "你和附近友方有 10% 機率避免被暈眩, 10% 機率避免被暈眩",
+   "frag": "奧潮汐"
+  },
+  {
+   "id": "AncestralTattooTasalio1",
+   "name": "塔薩里奧舞劍者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-strength"
+   },
+   "note": "被輔助的攻擊擊中時有 5% 機率造成癱瘓, 攻擊和召喚物攻擊擊中有 5% 機率造成癱瘓, 召喚物攻擊擊中時有 5% 機率造成癱瘓, 擊中時有 5% 機率造成癱瘓, 攻擊擊中時有 5% 機率造成癱瘓",
+   "frag": "劍者的"
+  },
+  {
+   "id": "AncestralTattooTasalio3",
+   "name": "塔薩里奧薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "擊中時有 5% 機率阻礙敵人, 法術擊中時有 5% 機率阻礙敵人",
+   "frag": "奧薩滿"
+  },
+  {
+   "id": "AncestralTattooTasalio7",
+   "name": "塔薩里奧馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-intelligence"
+   },
+   "note": "被輔助的技能增加 8% 冷卻時間恢復率, 附近敵人增加 8% 冷卻時間恢復率, 增加 8% 冷卻時間恢復率",
+   "frag": "奧馬坎"
+  },
+  {
+   "id": "AncestralTattooTawhoa2",
+   "name": "塔赫亞哨兵的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "10% 機率避免被中毒",
+   "frag": "亞哨兵"
+  },
+  {
+   "id": "AncestralTattooTawhoa3",
+   "name": "塔赫亞戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "增加 5% 混沌傷害, 被輔助的技能增加 5% 混沌傷害, 召喚物增加 5% 混沌傷害",
+   "frag": "亞戰士"
+  },
+  {
+   "id": "AncestralTattooTawhoa1",
+   "name": "塔赫亞自然的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "增加 8% 來自藥劑的生命恢復",
+   "frag": "亞自然"
+  },
+  {
+   "id": "AncestralTattooTawhoa5",
+   "name": "塔赫亞薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "被輔助的技能擊中時有 5% 機率造成中毒, 攻擊和召喚物擊中時有 5% 機率造成中毒, 召喚物擊中時有 5% 機率造成中毒, 此法術和召喚物擊中時有 5% 機率造成中毒, 擊中有 5% 機率使敵人中毒, 擊中時有 5% 機率使敵人中毒",
+   "frag": "亞薩滿"
+  },
+  {
+   "id": "AncestralTattooTawhoa4",
+   "name": "塔赫亞藥草師的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "增加 4% 藥劑效果持續時間",
+   "frag": "亞藥草"
+  },
+  {
+   "id": "AncestralTattooTawhoa7",
+   "name": "塔赫亞馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-dexterity"
+   },
+   "note": "作用於你的藥劑增加 8% 效果",
+   "frag": "亞馬坎"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode2",
+   "name": "天際的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "你與附近的友方獲得 +3% 全元素抗性, 被詛咒的敵人有 +3% 的元素抗性, 召喚物獲得 +3% 全部元素抗性, +3% 全部元素抗性",
+   "frag": "天際的"
+  },
+  {
+   "id": "AncestralTattooKitava2",
+   "name": "奇塔弗叛亂的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "10% 機率避免流血",
+   "frag": "亂的紋"
+  },
+  {
+   "id": "AncestralTattooKitava4",
+   "name": "奇塔弗嗜心者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-intelligence"
+   },
+   "note": "擊殺之擊有 4% 機率消耗屍體恢復 10% 最大生命",
+   "frag": "嗜心者"
+  },
+  {
+   "id": "AncestralTattooKitava3",
+   "name": "奇塔弗戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "增加 5% 物理傷害, 你與附近的友方獲得 5% 物理傷害, 被輔助的技能增加 5% 物理傷害, 召喚物增加 5% 物理傷害, 增加 5% 全域物理傷害",
+   "frag": "塔弗戰"
+  },
+  {
+   "id": "AncestralTattooKitava5",
+   "name": "奇塔弗薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "怪物的攻擊擊中有 5% 機率造成流血, 被輔助的攻擊有 5% 機率造成流血, 攻擊和召喚物有 5% 機率造成流血, 攻擊和召喚物造成流血, 攻擊和召喚物不能造成流血, 召喚物的攻擊有 5% 機率造成流血, 召喚物的攻擊造成流血, 召喚物的攻擊不能造成流血, 召喚物的攻擊造成流血g, 召喚物不能造成流血, 有 5% 機率造成流血, 攻擊有 5% 機率造成流血",
+   "frag": "塔弗薩"
+  },
+  {
+   "id": "AncestralTattooKitava1",
+   "name": "奇塔弗飲血者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "0.5% 攻擊傷害偷取生命, 被輔助的技能 0.5% 攻擊傷害偷取生命",
+   "frag": "塔弗飲"
+  },
+  {
+   "id": "AncestralTattooKitava7",
+   "name": "奇塔弗馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "增加 80% 來自偷取每秒最大總生命恢復",
+   "frag": "塔弗馬"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Witch",
+   "name": "女巫的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機女巫昇華天賦",
+   "frag": "巫的禁"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr2",
+   "name": "山巒的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大火焰抗性, +1% 最大火焰抗性, +1 最大耐力球數量, +1 最大耐力球",
+   "frag": "山巒的"
+  },
+  {
+   "id": "AncestralTattooNgamahu6",
+   "name": "岡姆的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "有傳奇敵人在你的存在範圍內且有圖騰死亡時，, 觸發等級 1 的召喚岡姆之靈技能",
+   "frag": "姆的忠"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode5",
+   "name": "巨龜的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "增加3%全域防禦, 增加 3% 全域防禦",
+   "frag": "龜的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr3",
+   "name": "帕的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "近戰擊中護體",
+   "frag": "帕的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique4",
+   "name": "心智的歷練紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "每個配置的心智的歷練紋身，+30 最大魔力",
+   "frag": "^心智的"
+  },
+  {
+   "id": "AncestralTattooHinekora1",
+   "name": "悉妮蔻拉戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "增加 3% 最大能量護盾",
+   "frag": "拉戰士"
+  },
+  {
+   "id": "AncestralTattooHinekora5",
+   "name": "悉妮蔻拉戰鬥王的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "被輔助的技能增加 5% 召喚物最大生命, 增加 5% 召喚物最大生命, 召喚物增加 5% 最大生命",
+   "frag": "拉戰鬥"
+  },
+  {
+   "id": "AncestralTattooHinekora2",
+   "name": "悉妮蔻拉死護衛的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "減少在你身上的詛咒效果 6%",
+   "frag": "拉死護"
+  },
+  {
+   "id": "AncestralTattooHinekora3",
+   "name": "悉妮蔻拉薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "增加 8% 魔力恢復率",
+   "frag": "拉薩滿"
+  },
+  {
+   "id": "AncestralTattooHinekora4",
+   "name": "悉妮蔻拉說書人的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "被詛咒的敵人 +3% 混沌抗性, 敵人獲得 +3% 混沌抗性, 給予召喚物 +3% 混沌抗性, 附近敵人 +3% 混沌抗性, +3% 混沌抗性",
+   "frag": "人的紋"
+  },
+  {
+   "id": "AncestralTattooHinekora7",
+   "name": "悉妮蔻拉馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Hinekora",
+    "target": "small-intelligence"
+   },
+   "note": "增加 8% 輔助的詛咒效果, 增加 8% 詛咒效果, 增加 8% 你所施放詛咒的效果",
+   "frag": "拉馬坎"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableStr1",
+   "name": "戰爭君王的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全部力量技能寶石等級 +1",
+   "frag": "戰爭君"
+  },
+  {
+   "id": "AncestralTattooNgamahu3",
+   "name": "拿瑪乎戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "增加 5% 火焰傷害, 被輔助的技能增加 5% 火焰傷害, 召喚物增加 5% 火焰傷害",
+   "frag": "乎戰士"
+  },
+  {
+   "id": "AncestralTattooNgamahu4",
+   "name": "拿瑪乎戰鬥王的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "5% 機率造成點燃, 怪物的擊中有 5% 機率造成點燃, 被輔助的火焰技能有 5% 機率造成點燃, 攻擊與召喚物造成火焰傷害有 5% 機率點燃敵人, 召喚物火焰傷害有 5% 機率點燃敵人, 此法術和召喚物有 5% 機率點燃敵人, 5% 機率點燃敵人, 5% 機率使用火焰傷害擊中敵人造成點燃效果",
+   "frag": "乎戰鬥"
+  },
+  {
+   "id": "AncestralTattooNgamahu5",
+   "name": "拿瑪乎木工的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "被輔助的技能增加 5% 圖騰生命, 增加 5% 圖騰生命",
+   "frag": "乎木工"
+  },
+  {
+   "id": "AncestralTattooNgamahu1",
+   "name": "拿瑪乎火行者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "你與附近的友方獲得 6% 額外火焰抗性, 被詛咒的敵人有 +6% 的火焰抗性, 火焰曝曬 +6% 火焰抗性, +6% 火焰抗性",
+   "frag": "乎火行"
+  },
+  {
+   "id": "AncestralTattooNgamahu2",
+   "name": "拿瑪乎薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "被詛咒敵人減少 10% 點燃持續時間, 減少 10% 你被點燃的持續時間",
+   "frag": "乎薩滿"
+  },
+  {
+   "id": "AncestralTattooNgamahu7",
+   "name": "拿瑪乎馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ngamahu",
+    "target": "small-strength"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大火焰抗性, +1% 最大火焰抗性",
+   "frag": "乎馬坎"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt1",
+   "name": "智者的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全部智慧技能寶石等級 +1",
+   "frag": "智者的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Shadow",
+   "name": "暗影刺客的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機暗影刺客昇華天賦",
+   "frag": "客的禁"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex3",
+   "name": "暴徒的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "你擊中時獲得 4 秒猛攻",
+   "frag": "徒的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode6",
+   "name": "歐克的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "怪物增加 2% 最大生命, 增加 2% 最大生命",
+   "frag": "克的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt3",
+   "name": "水難的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "法術擊中時獲得秘能波動",
+   "frag": "水難的"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Duelist",
+   "name": "決鬥者的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機決鬥者昇華天賦",
+   "frag": "者的禁"
+  },
+  {
+   "id": "AncestralTattooKitava6",
+   "name": "烏圖拉的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Kitava",
+    "target": "small-strength"
+   },
+   "note": "受到傳奇敵人的殘暴之擊時，觸發等級 1 的召喚烏圖拉之靈技能",
+   "frag": "拉的忠"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex1",
+   "name": "獵人的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "全部敏捷技能寶石等級 +1",
+   "frag": "獵人的尊"
+  },
+  {
+   "id": "AncestralTattooTawhoa6",
+   "name": "瑪塔的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tawhoa",
+    "target": "small-intelligence"
+   },
+   "note": "有傳奇敵人在你的存在範圍內且你進入貧血狀態時，, 觸發等級 1 的召喚瑪塔之靈技能",
+   "frag": "瑪塔的忠"
+  },
+  {
+   "id": "AncestralTattooValako2",
+   "name": "瓦拉庫哨兵的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "減少 10% 你身上的感電效果",
+   "frag": "庫哨兵"
+  },
+  {
+   "id": "AncestralTattooValako3",
+   "name": "瓦拉庫戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "增加 5% 閃電傷害, 被輔助的技能增加 5% 閃電傷害, 召喚物增加 5% 閃電傷害",
+   "frag": "庫戰士"
+  },
+  {
+   "id": "AncestralTattooValako5",
+   "name": "瓦拉庫薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "5% 機率造成感電, 怪物的擊中有 5% 機率造成感電, 被輔助的技能有 5% 機率造成感電, 攻擊與召喚物擊中時有 5% 機率感電敵人, 召喚物有 5% 機率感電敵人, 此法術和召喚物有 5% 機率感電敵人, 5% 機率感電敵人, 5% 機率使用閃電傷害擊中敵人造成感電效果",
+   "frag": "庫薩滿"
+  },
+  {
+   "id": "AncestralTattooValako4",
+   "name": "瓦拉庫護盾大師的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-strength"
+   },
+   "note": "鬥旗使你和友方有 +1% 攻擊傷害格擋率, +1% 攻擊傷害格擋率",
+   "frag": "庫護盾"
+  },
+  {
+   "id": "AncestralTattooValako1",
+   "name": "瓦拉庫風暴馭者的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "你與附近的友方獲得 6% 額外閃電抗性, 被詛咒的敵人有 +6% 的閃電抗性, 閃電曝曬 +6% 閃電抗性, +6% 閃電抗性",
+   "frag": "庫風暴"
+  },
+  {
+   "id": "AncestralTattooValako7",
+   "name": "瓦拉庫馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Valako",
+    "target": "small-intelligence"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大閃電抗性, +1% 最大閃電抗性",
+   "frag": "庫馬坎"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode8",
+   "name": "群的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "增加 1% 光環效果, 被輔助的技能為非詛咒光環增加 1% 效果, 增加 1% 你技能的非詛咒光環效果",
+   "frag": "群的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Templar",
+   "name": "聖堂武僧的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機聖堂武僧昇華天賦",
+   "frag": "僧的禁"
+  },
+  {
+   "id": "AncestralTattooTukohama6",
+   "name": "艾古亞的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tukohama",
+    "target": "small-strength"
+   },
+   "note": "有傳奇敵人在你的存在範圍內且你達到最大盛怒時，, 觸發等級 1 的召喚艾古亞之靈技能",
+   "frag": "古亞的忠"
+  },
+  {
+   "id": "AncestralTattooArohongui2",
+   "name": "艾蘿紅薇哨兵的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "怪物有 10% 機率避免被冰緩, 避免冰緩, 10% 機率避免被冰緩, 你和附近友方有 10% 機率避免被冰凍, 怪物有 10% 機率避免被冰凍, 避免冰凍, 10% 機率避免被冰凍",
+   "frag": "紅薇哨"
+  },
+  {
+   "id": "AncestralTattooArohongui3",
+   "name": "艾蘿紅薇戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "增加 5% 冰冷傷害, 被輔助的技能增加 5% 冰冷傷害, 召喚物增加 5% 冰冷傷害",
+   "frag": "薇戰士"
+  },
+  {
+   "id": "AncestralTattooArohongui4",
+   "name": "艾蘿紅薇戰鬥王的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "5% 機率造成冰凍, 怪物的擊中有 5% 機率造成冰凍, 輔助的冰冷技能有 5% 機率造成冰凍, 攻擊與召喚物擊中時有 5% 機率冰凍敵人, 召喚物有 5% 機率冰凍敵人, 此法術和召喚物有 5% 機率冰凍敵人, 5% 機率冰凍敵人, 5% 機率使用冰冷傷害擊中敵人造成冰凍效果",
+   "frag": "薇戰鬥"
+  },
+  {
+   "id": "AncestralTattooArohongui1",
+   "name": "艾蘿紅薇月護衛的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "你與附近的友方獲得 6% 額外冰冷抗性, 被詛咒的敵人有 +6% 的冰冷抗性, 冰冷曝曬 +6% 冰冷抗性, 附近敵人 +6% 冰冷抗性, +6% 冰冷抗性",
+   "frag": "月護衛"
+  },
+  {
+   "id": "AncestralTattooArohongui5",
+   "name": "艾蘿紅薇薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-intelligence"
+   },
+   "note": "增加 5% 你身上捷光環的效果",
+   "frag": "紅薇薩"
+  },
+  {
+   "id": "AncestralTattooArohongui7",
+   "name": "艾蘿紅薇馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Arohongui",
+    "target": "small-dexterity"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大冰冷抗性, +1% 最大冰冷抗性",
+   "frag": "紅薇馬"
+  },
+  {
+   "id": "AncestralTattooTasalio6",
+   "name": "萊基亞塔的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Tasalio",
+    "target": "small-dexterity"
+   },
+   "note": "對帶有印記的傳奇敵人造成暴擊時，觸發等級 1 的召喚萊基亞塔之靈技能",
+   "frag": "亞塔的忠"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode3",
+   "name": "蜥蜴人的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "+4 全能力",
+   "frag": "蜥蜴人"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique1",
+   "name": "血族的祖靈紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "每個你配置紋身的部落，增加 2% 生命、魔力和能量護盾恢復率",
+   "frag": "族的祖"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Scion",
+   "name": "貴族的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機貴族昇華天賦",
+   "frag": "族的禁"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique3",
+   "name": "軀體的歷練紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "每個配置的軀體的歷練紋身，+25 最大生命",
+   "frag": "^軀體的"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Ranger",
+   "name": "遊俠的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機遊俠昇華天賦",
+   "frag": "俠的禁"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableDex2",
+   "name": "野蠻人的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大冰冷抗性, +1% 最大冰冷抗性, +1 最大狂怒球數量, +1 最大狂怒球",
+   "frag": "蠻人的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique7Marauder",
+   "name": "野蠻人的禁忌紋身",
+   "kinds": [],
+   "facets": {
+    "target": "ascendancy-notable"
+   },
+   "note": "賦予一個隨機野蠻人昇華天賦",
+   "frag": "人的禁"
+  },
+  {
+   "id": "AncestralTattooRamako6",
+   "name": "阿呼阿娜的忠誠紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "壓抑傳奇敵人的法術傷害時，, 觸發等級 1 的召喚阿呼阿娜之靈技能",
+   "frag": "娜的忠"
+  },
+  {
+   "id": "AncestralTattooRongokurai5",
+   "name": "隆格庫萊守衛的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "守衛技能增加 6% 持續時間",
+   "frag": "庫萊守"
+  },
+  {
+   "id": "AncestralTattooRongokurai3",
+   "name": "隆格庫萊巨獸的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "增加 10% 敵人暈眩時間, 被輔助的技能增加 10% 敵人暈眩時間, 攻擊與召喚物增加 10% 敵人暈眩時間, 召喚物增加 10% 敵人暈眩時間, 此法術和召喚物增加 10% 敵人的暈眩持續時間",
+   "frag": "獸的紋"
+  },
+  {
+   "id": "AncestralTattooRongokurai4",
+   "name": "隆格庫萊巨龜的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-intelligence"
+   },
+   "note": "受詛咒的敵人減少 5% 承受的暴擊傷害, 減少 5% 承受的暴擊傷害",
+   "frag": "萊巨龜"
+  },
+  {
+   "id": "AncestralTattooRongokurai1",
+   "name": "隆格庫萊戰士的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "增益效果增加 6% 護甲, 增加 6% 護甲",
+   "frag": "庫萊戰"
+  },
+  {
+   "id": "AncestralTattooRongokurai2",
+   "name": "隆格庫萊暴徒的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "增加 10% 暈眩門檻",
+   "frag": "庫萊暴"
+  },
+  {
+   "id": "AncestralTattooRongokurai7",
+   "name": "隆格庫萊馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Rongokurai",
+    "target": "small-strength"
+   },
+   "note": "8% 機率使用 200% 護甲防禦",
+   "frag": "庫萊馬"
+  },
+  {
+   "id": "AncestralTattooRamako4",
+   "name": "雷默科偵瞬步的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "你與附近的友方獲得 2% 移動速度, 鬥旗使你和友方增加 2% 移動速度, 增益效果增加 2% 移動速度, 怪物增加 2% 移動速度, 召喚物增加 2% 移動速度, 你和友方增加 2% 移動速度, 增加 2% 移動速度",
+   "frag": "偵瞬步"
+  },
+  {
+   "id": "AncestralTattooRamako1",
+   "name": "雷默科哨兵的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "增加 6% 閃避值",
+   "frag": "科哨兵"
+  },
+  {
+   "id": "AncestralTattooRamako2",
+   "name": "雷默科射手的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "增加 5% 命中值, 你與附近的友方獲得 5% 命中值, 鬥旗使你和友方增加 5% 命中值, 被詛咒敵人增加 5% 命中率, 被輔助的技能增加 5% 命中率, 此攻擊與召喚物增加 5% 命中值, 召喚物增加 5% 命中率, 增加 5% 命中率, 增加 5% 全域命中值",
+   "frag": "射手的"
+  },
+  {
+   "id": "AncestralTattooRamako3",
+   "name": "雷默科狙擊手的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "增加 5% 投射物速度, 你和附近友方增加 5% 投射物速度, 被輔助的技能增加 5% 投射物速度, 此攻擊和召喚物增加 5% 投射物速度, 召喚物增加 5% 投射物速度",
+   "frag": "科狙擊"
+  },
+  {
+   "id": "AncestralTattooRamako5",
+   "name": "雷默科薩滿的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "鬥旗使你和友方有 +2% 壓抑法術傷害率, +2% 壓抑法術傷害率",
+   "frag": "科薩滿"
+  },
+  {
+   "id": "AncestralTattooRamako7",
+   "name": "雷默科馬坎加的紋身",
+   "kinds": [],
+   "facets": {
+    "group": "Ramako",
+    "target": "small-dexterity"
+   },
+   "note": "發射 1 個額外投射物, 被輔助的技能發射 1 個額外投射物, 召喚物發射 1 個額外投射物, 技能有額外一個投射物, 技能發射 1 個額外投射物",
+   "frag": "科馬坎"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode7",
+   "name": "靈語者的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "增加 1% 保留效用, 被輔助的技能增加 1% 保留效用, 增加 1% 技能的保留效用",
+   "frag": "語者的"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique5",
+   "name": "靈魂的歷練紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "每個配置的靈魂的歷練紋身，+40 最大能量護盾",
+   "frag": "^靈魂的"
+  },
+  {
+   "id": "AncestralTattooSpecialNotableInt2",
+   "name": "風暴的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "notable"
+   },
+   "note": "你與附近的友方獲得 1% 額外最大閃電抗性, +1% 最大閃電抗性, +1 最大暴擊球數量, +1 最大暴擊球",
+   "frag": "暴的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique6",
+   "name": "馬卡努伊的歷練紋身",
+   "kinds": [],
+   "facets": {
+    "target": "keystone"
+   },
+   "note": "獲得 1 個隨機關鍵天賦",
+   "frag": "伊的歷"
+  },
+  {
+   "id": "AncestralTattooSpecialUnique2",
+   "name": "馬坎加的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "怪物 +2% 全部最大抗性, +2% 最大全部抗性",
+   "frag": "加的尊"
+  },
+  {
+   "id": "AncestralTattooSpecialSmallNode1",
+   "name": "鴿子的尊榮紋身",
+   "kinds": [],
+   "facets": {
+    "target": "small-attribute"
+   },
+   "note": "被詛咒的敵人 +4% 混沌抗性, 敵人獲得 +4% 混沌抗性, 給予召喚物 +4% 混沌抗性, 附近敵人 +4% 混沌抗性, +4% 混沌抗性",
+   "frag": "子的尊"
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Contagion
+--------
+Sort, Zone, Durée, Chaos
+Niveau: 1
+Coût: 5 de Mana
+Temps d'incantation: 0.60 sec.
+--------
+Prérequis::
+Niveau: 4
+--------
+Un sort qui contamine les ennemis avec un effet leur infligeant des dégâts de chaos sur la durée. Si un ennemi meurt alors qu'il est affecté par Contagion, elle se propage aux autres ennemis.
+--------
+Inflige 3.4 Dégâts de chaos de base par seconde
+La Durée de base est de 5.00 secondes
+Les Modificateurs aux Dégâts des Sorts s'appliquent aux Dégâts sur la durée de cette Aptitude
+Le Rayon de base est de 1.7 mètres
+Se propage lorsque l'Ennemi affecté meurt
+--------
+Expérience: 1/841
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Pureté de la foudre
+--------
+Aura, Sort, Zone, Foudre
+Niveau: 1
+Réservation: 35% de Mana
+Temps de recharge: 1.20 sec.
+Temps d'incantation: Instantané
+Qualité: +10% (augmented)
+--------
+Prérequis::
+Niveau: 24
+Int: 58
+--------
+Une aura qui octroie de la Résistance à la foudre, affectant le lanceur et ses alliés.
+--------
+Vous et les Alliés à proximité avez 27% de Résistance à la foudre supplémentaire
+--------
+Expérience: 1/118383
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes de soutien
+Rareté: Gemme
+Soutien : Éruption arcanique
+--------
+Arcane, Soutien, Sort, Durée
+Niveau: 4
+Multiplicateur de Coût & de Réservation: 130%
+--------
+Prérequis::
+Niveau: 7
+Int: 16
+--------
+Tous les sorts modifiés gardent en mémoire la quantité de mana qu'ils consomment, octroyant un effet bénéfique lorsque le total de mana consommé atteint un certain seuil. Ne peut modifier les totems, pièges ou mines.
+--------
+Vous gagnez Éruption arcanique après avoir dépensé un total de 19 de Mana en Coûts fixes et Effets d'une Aptitude modifiée
+Éruption arcanique octroie 20% d'Augmentation de Vitesse d'incantation
+Éruption arcanique octroie 30% d'Augmentation du Taux de Régénération de Mana
+Éruption arcanique dure 4 secondes
+Les Aptitudes modifiées ont 17% Davantage de Dégâts des Sorts tant que vous avez Éruption arcanique
+--------
+Expérience: 2721/6667
+--------
+Ceci est une Gemme de Soutien : plutôt que de donner un bonus à votre personnage, elle modifie les Aptitudes auxquelles elle est liée. Insérez-la dans une châsse reliée à une autre châsse qui contient la Gemme d'Aptitude que vous souhaitez modifier. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Marque de l'Alchimiste
+--------
+Sort, Malédiction, Marque, Zone, Durée, Feu, Chaos
+Niveau: 1
+Coût: 16 de Mana
+Temps d'incantation: 0.50 sec.
+--------
+Prérequis::
+Niveau: 24
+Dex: 58
+--------
+Maudit un ennemi unique, ce qui vous octroie des charges de Flacon lorsque vous le Touchez et génère du Sol brûlant en dessous de lui lorsque vous l'Embrasez et du Sol caustique lorsque vous l'Empoisonnez. Les modificateurs de Dégâts ne s'appliquent pas à ces effets de sol. Vous ne pouvez Marquer qu'un seul ennemi à la fois.
+--------
+La Durée de base est de 4.00 secondes
+Le Sol brûlant inflige 20% des Dégâts de feu par seconde de l'Embrasement le plus puissant affectant l'Ennemi
+Le Sol caustique inflige 60% des Dégâts de chaos par seconde du Poison le plus puissant affectant l'Ennemi
+Vous ne pouvez pas créer plus d'un effet de Sol par seconde pour chacun des types de Sol
+Vous gagnez 1 Charge de Flacon lorsque vous Touchez un Ennemi Maudit, avec un maximum d'une Charge toutes les 3 secondes
+--------
+Expérience: 1/118383
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Flèche de foudre
+--------
+Attaque, Zone, Projectile, Foudre, Vaal, Arc
+Niveau: 1
+Coût: 6 de Mana
+Dégâts d'Attaque: 149.5% de base
+Efficacité des Dégâts supplémentaires: 149%
+--------
+Prérequis::
+Niveau: 12
+Dex: 33
+--------
+Une attaque qui tire une flèche chargée d'électricité sur la cible. La foudre frappe la cible à l'impact et inflige des dégâts à un certain nombre d'ennemis à proximité.
+--------
+50% des Dégâts physiques sont Convertis en Dégâts de foudre
+Touche jusqu'à 3 Ennemis supplémentaires proches de la cible
+Électrocute les Ennemis comme si vous aviez 100% Davantage de Dégâts
+--------
+Flèche de foudre vaal
+--------
+Âmes par utilisation: 20
+Peut contenir 2 utilisations
+Empêchement de gain d'Âmes: 8 sec.
+Dégâts d'Attaque: 71.3% de base
+Efficacité des Dégâts supplémentaires: 72%
+--------
+Tire des flèches chargées d'électricité qui changent à plusieurs reprises de direction lors de leur trajet. Lorsqu'elles touchent des ennemis, la foudre s'abat à leur emplacement et inflige des dégâts à un certain nombre d'ennemis situés aux alentours.
+--------
+Les Projectiles Transpercent toutes les cibles
+50% des Dégâts physiques sont Convertis en Dégâts de foudre
+Tire 5 Flèches
+Les Projectiles changent 9 fois de direction
+Les Projectiles peuvent Toucher des cibles après chaque changement de diection
+Les Modificateurs qui augmentent le nombre de Scindements et Ricochets des Projectiles augmentent à la place leur nombre de changements de directions
+Tire des Projectiles de manière séquencée
+Touche jusqu'à 3 Ennemis supplémentaires proches de la cible
+Projectiles ne peuvent pas se Diviser
+--------
+Expérience: 1/15249
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+--------
+Corrompu
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Embuscade
+--------
+Critique, Sort, Déplacement, Durée, Trajet
+Niveau: 1
+Coût: 8 de Mana
+Temps de recharge: 5.00 sec.
+Temps d'incantation: 0.30 sec.
+Qualité: +8% (augmented)
+--------
+Prérequis::
+Niveau: 34
+Dex: 50
+Int: 35
+--------
+Vous téléporte à côté d'un ennemi à proximité avant de vous octroyer un effet bénéfique de courte durée, et d'aveugler l'ennemi pour une durée secondaire. Votre prochaine attaque de mêlée avec une arme à une main retirera l'effet bénéfique afin de stimuler cette attaque.
+--------
+La Durée de base est de 1.50 secondes
+L'Effet bénéfique est consommé pour Stimuler votre prochaine Attaque de mêlée
+Les Attaques Stimulées par cette Aptitude ne peuvent être Stimulées par d'autres Aptitudes
+Les Attaques Stimulées ont +29% aux Chances de Coup critique
+Les Attaques Stimulées ont +100% au Multiplicateur de coup critique
+La Durée de Base de l'Effet néfaste est de 3.00 secondes
+--------
+Expérience: 1/252595
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Mine d'éclats de glace
+--------
+Mine, Critique, Sort, Projectile, Froid, Aura, Zone
+Niveau: 1
+Coût: 3 de Mana
+Réservation: 3 de Mana
+Temps d'incantation: 0.75 sec.
+Chances de coup critique: 6.00%
+Efficacité des Dégâts supplémentaires: 110%
+--------
+Prérequis::
+Niveau: 12
+Dex: 14
+Int: 21
+--------
+Lance une mine qui tire des projectiles autour d'elle lorsqu'elle est activée. Ces projectiles se dissipent rapidement sur leur trajet avant de disparaître.
+--------
+Inflige 16 à 24 Dégâts de froid
+La Mine dure 5 secondes
+Le Délai d'activation de base est de 0.30 secondes
+Tire 5 Projectiles
+Tire des Projectiles en cercle
+Tire un Projectile supplémentaire toutes les 2 Mines précédentes dans la Chaîne d'explosions
+Chaque Mine ajoute 10% d'Augmentation des Chances de Coup critique au Toucher contre les Ennemis à proximité d'elle, jusqu'à un maximum de 500%
+--------
+Expérience: 1/15249
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+--------
+Commentaire: ~b/o 1 alch
+=====
+Classe d'objet: Gemmes de soutien
+Rareté: Gemme
+Soutien : Propagation élémentaire
+--------
+Froid, Feu, Foudre, Soutien, Zone
+Niveau: 5
+Multiplicateur de Coût & de Réservation: 110%
+--------
+Prérequis::
+Niveau: 11
+Int: 22
+--------
+Modifie toutes les aptitudes qui touchent les ennemis, ou qui à défaut peuvent appliquer des altérations élémentaires.
+--------
+4% d'Augmentation de la Durée des Altérations élémentaires sur les Ennemis
+Les Altérations élémentaires causées par les Aptitudes modifiées se propagent aux autres Ennemis situés à 1.2 mètres ou moins
+Les Aptitudes modifiées ont 20% de chances de Geler, Électrocuter et Embraser
+--------
+Expérience: 3626/26047
+--------
+Ceci est une Gemme de Soutien : plutôt que de donner un bonus à votre personnage, elle modifie les Aptitudes auxquelles elle est liée. Insérez-la dans une châsse reliée à une autre châsse qui contient la Gemme d'Aptitude que vous souhaitez modifier. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Contagion
+--------
+Sort, Zone, Durée, Chaos
+Niveau: 1
+Coût: 5 de Mana
+Temps d'incantation: 0.60 sec.
+--------
+Prérequis::
+Niveau: 4
+--------
+Un sort qui contamine les ennemis avec un effet leur infligeant des dégâts de chaos sur la durée. Si un ennemi meurt alors qu'il est affecté par Contagion, elle se propage aux autres ennemis.
+--------
+Inflige 3.4 Dégâts de chaos de base par seconde
+La Durée de base est de 5.00 secondes
+Les Modificateurs aux Dégâts des Sorts s'appliquent aux Dégâts sur la durée de cette Aptitude
+Le Rayon de base est de 1.7 mètres
+Se propage lorsque l'Ennemi affecté meurt
+--------
+Expérience: 1/841
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
+=====
+Classe d'objet: Gemmes d'aptitude
+Rareté: Gemme
+Cadavres instables
+--------
+Sort, Zone, Feu
+Niveau: 1
+Coût: 9 de Mana
+Temps d'incantation: 0.80 sec.
+Chances de coup critique: 5.00%
+Efficacité des Dégâts supplémentaires: 210%
+--------
+Prérequis::
+Niveau: 12
+Dex: 21
+Int: 14
+--------
+Les cadavres à côté de l'emplacement ciblé explosent, infligeant des dégâts dans une petite zone tout en créant un orbe qui se déplace en direction des ennemis proches avant d'infliger des dégâts de sorts dans une zone plus grande. L'explosion du cadavre n'est pas affectée par les modificateurs aux dégâts des sorts et ne peut être renvoyée.
+--------
+Inflige 25 à 37 Dégâts de feu
+Consomme jusqu'à 3 Cadavres
+L'Explosion inflige des Dégâts de feu de base équivalents à 3% de la Vie maximale du Cadavre
+Le Rayon de base est de 2 mètres
+Le Rayon de base de l'Explosion est de 1.5 mètres
+60 Orbes au maximum à la fois
+--------
+Expérience: 1/15249
+--------
+Insérez cette Gemme dans une châsse pour acquérir cette Aptitude. Retirez-la à l'aide d'un clic droit.
