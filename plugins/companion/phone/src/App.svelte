@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Icon, { type IconName } from "$lib/components/Icon.svelte";
-  import { token } from "./api";
+  import { auth, unpair } from "./api";
   import { classArt } from "./art";
   import Config from "./Config.svelte";
   import { phone, type Tab } from "./data.svelte";
@@ -23,6 +23,9 @@
   $effect(() => sessionStorage.setItem("pobredux-phone-tab", tab));
 
   onMount(() => phone.connect());
+  $effect(() => {
+    if (phone.lost && auth.paired) unpair();
+  });
   $effect(() => phone.need("core"));
 
   const info = $derived(phone.info);
@@ -35,10 +38,10 @@
   });
 </script>
 
-{#if !token || phone.lost}
+{#if !auth.token || phone.lost}
   <main class="gone">
     <h1>PoB Redux</h1>
-    <p>{phone.lost ? "This link no longer works because the phone server stopped or restarted." : "This page needs the link from the QR code."}</p>
+    <p>{!phone.lost ? "This page needs the link from the QR code." : auth.paired ? "PoB Redux no longer knows this phone." : "This link no longer works because the phone server stopped or restarted."}</p>
     <p>Open Tools, then Phone, in PoB Redux and scan the code again.</p>
   </main>
 {:else}

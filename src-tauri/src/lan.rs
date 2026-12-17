@@ -4,17 +4,19 @@ use std::net::{IpAddr, Ipv4Addr, UdpSocket};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use axum::body::{Body, Bytes};
 use axum::extract::{DefaultBodyLimit, Path, Request, State};
-use axum::http::{header, HeaderValue, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
+use axum::Extension;
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager};
 
 const LAN_PLUGINS: &[&str] = &["companion"];
@@ -48,6 +50,136 @@ pub(crate) const READ_ONLY: &[&str] = &[
 const IDLE_STOP: Duration = Duration::from_secs(30 * 60);
 const MAX_STREAMS: usize = 4;
 const CALL_WAIT: Duration = Duration::from_secs(15);
+const MAX_PHONES: usize = 10;
+const LAST_USED_STEP: u64 = 60 * 60;
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct Paired {
+    id: String,
+    name: String,
+    hash: String,
+    paired: u64,
+    last_used: u64,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct PhoneView {
+    id: String,
+    name: String,
+    paired: u64,
+    last_used: u64,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+struct Saved {
+    #[serde(default)]
+    host: Option<String>,
+    #[serde(default)]
+    phones: Vec<Paired>,
+}
+
+impl Saved {
+    fn add(&mut self, phone: Paired) {
+        while self.phones.len() >= MAX_PHONES {
+            let Some(oldest) = self.phones.iter().enumerate().min_by_key(|(_, p)| p.last_used).map(|(i, _)| i) else { break };
+            self.phones.remove(oldest);
+        }
+        self.phones.push(phone);
+    }
+
+    fn find(&self, token: &str) -> Option<usize> {
+        let hash = token_hash(token);
+        self.phones.iter().position(|p| same(p.hash.as_bytes(), hash.as_bytes()))
+    }
+
+    fn forget(&mut self, id: Option<&str>) -> bool {
+        let before = self.phones.len();
+        self.phones.retain(|p| id.is_some_and(|id| p.id != id));
+        self.phones.len() != before
+    }
+
+    fn views(&self) -> Vec<PhoneView> {
+        let mut out: Vec<PhoneView> = self.phones.iter().map(|p| PhoneView { id: p.id.clone(), name: p.name.clone(), paired: p.paired, last_used: p.last_used }).collect();
+        out.sort_by(|a, b| b.last_used.cmp(&a.last_used));
+        out
+    }
+}
+
+static SAVED: Mutex<Option<Saved>> = Mutex::new(None);
+
+fn saved_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|d| d.join("phone.json"))
+}
+
+fn with_saved<T>(app: &AppHandle, f: impl FnOnce(&mut Saved) -> T) -> T {
+    let mut guard = SAVED.lock().unwrap();
+    let saved = guard.get_or_insert_with(|| saved_path(app).and_then(|p| std::fs::read(p).ok()).and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default());
+    f(saved)
+}
+
+fn persist(app: &AppHandle, saved: &Saved) {
+    if let (Some(path), Ok(bytes)) = (saved_path(app), serde_json::to_vec_pretty(saved)) {
+        if !crate::art::write_atomic(&path, &bytes) {
+            log::warn!("could not save paired phones");
+        }
+    }
+}
+
+fn unix_now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
+}
+
+fn token_hash(token: &str) -> String {
+    Sha256::digest(token.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn phone_name(agent: &str) -> String {
+    let device = if agent.contains("iPad") {
+        "iPad"
+    } else if agent.contains("iPhone") {
+        "iPhone"
+    } else if agent.contains("Android") {
+        if agent.contains("Mobile") { "Android phone" } else { "Android tablet" }
+    } else {
+        "Browser"
+    };
+    let browser = [("SamsungBrowser", "Samsung Internet"), ("EdgA", "Edge"), ("EdgiOS", "Edge"), ("Edg/", "Edge"), ("FxiOS", "Firefox"), ("Firefox", "Firefox"), ("CriOS", "Chrome"), ("Chrome", "Chrome"), ("Safari", "Safari")]
+        .iter()
+        .find(|(mark, _)| agent.contains(mark))
+        .map(|(_, name)| *name);
+    match browser {
+        Some(b) => format!("{device}, {b}"),
+        None => device.to_string(),
+    }
+}
+
+#[derive(Clone)]
+enum Caller {
+    Link,
+    Phone(String),
+}
+
+fn phone_for(app: &AppHandle, token: &str) -> Option<String> {
+    if token.len() != 64 {
+        return None;
+    }
+    let now = unix_now();
+    with_saved(app, |s| {
+        let i = s.find(token)?;
+        if now.saturating_sub(s.phones[i].last_used) >= LAST_USED_STEP {
+            s.phones[i].last_used = now;
+            persist(app, s);
+        }
+        Some(s.phones[i].id.clone())
+    })
+}
+
+fn still_paired(app: &AppHandle, id: &str) -> bool {
+    with_saved(app, |s| s.phones.iter().any(|p| p.id == id))
+}
 
 struct Shared {
     app: AppHandle,
@@ -80,25 +212,28 @@ pub(crate) struct LanStatus {
     address: Option<String>,
     qr_svg: Option<String>,
     phones: usize,
+    paired: Vec<PhoneView>,
     warnings: Vec<String>,
 }
 
-fn status() -> LanStatus {
-    let guard = RUNNING.lock().unwrap();
-    let Some(r) = guard.as_ref() else { return LanStatus::default() };
-    LanStatus {
+fn status(app: &AppHandle) -> LanStatus {
+    let running = RUNNING.lock().unwrap().as_ref().map(|r| LanStatus {
         running: true,
         plugin: Some(r.shared.plugin.clone()),
         url: Some(r.url.clone()),
         address: Some(r.shared.origin.clone()),
         qr_svg: qr_svg(&r.url),
         phones: r.shared.streams.load(Ordering::Relaxed),
+        paired: Vec::new(),
         warnings: r.warnings.clone(),
-    }
+    });
+    let mut out = running.unwrap_or_default();
+    out.paired = with_saved(app, |s| s.views());
+    out
 }
 
 fn publish(app: &AppHandle) -> LanStatus {
-    let s = status();
+    let s = status(app);
     let _ = app.emit("lan:status", s.clone());
     s
 }
@@ -193,13 +328,24 @@ pub(crate) async fn lan_start(app: AppHandle, plugin: String, files: BTreeMap<St
     }
     lan_stop_inner();
     let ip = lan_address()?;
-    let listener = tokio::net::TcpListener::bind((ip, 0)).await.map_err(|e| format!("cannot listen on {ip}: {e}"))?;
+    let (last_host, paired) = with_saved(&app, |s| (s.host.clone(), !s.phones.is_empty()));
+    let last_port = last_host.as_deref().and_then(|h| h.rsplit_once(':')).and_then(|(_, p)| p.parse::<u16>().ok());
+    let listener = bind(ip, last_port).await?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let token = new_token()?;
     let host = format!("{ip}:{port}");
     let origin = format!("http://{host}");
     let url = format!("{origin}/#t={token}");
     let mut warnings = vec!["plain-http".to_string()];
+    if paired && last_host.as_deref().is_some_and(|h| h != host) {
+        warnings.push("address-changed".into());
+    }
+    if last_host.as_deref() != Some(host.as_str()) {
+        with_saved(&app, |s| {
+            s.host = Some(host.clone());
+            persist(&app, s);
+        });
+    }
     let category = tauri::async_runtime::spawn_blocking(move || network_category(ip)).await.ok().flatten();
     if category.as_deref() == Some("Public") {
         warnings.push("public-network".into());
@@ -219,6 +365,7 @@ pub(crate) async fn lan_start(app: AppHandle, plugin: String, files: BTreeMap<St
     let router = Router::new()
         .route("/api/engine", post(engine))
         .route("/api/events", get(events))
+        .route("/api/pair", post(pair))
         .route("/tree/{*rel}", get(tree_file))
         .route("/art/{*rel}", get(art_file))
         .fallback(file)
@@ -255,6 +402,19 @@ pub(crate) async fn lan_start(app: AppHandle, plugin: String, files: BTreeMap<St
     Ok(publish(&app))
 }
 
+// A stopped server's listener closes when its aborted task next wakes, so the old port can be busy for a moment.
+async fn bind(ip: Ipv4Addr, port: Option<u16>) -> Result<tokio::net::TcpListener, String> {
+    if let Some(port) = port {
+        for _ in 0..10 {
+            if let Ok(listener) = tokio::net::TcpListener::bind((ip, port)).await {
+                return Ok(listener);
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    }
+    tokio::net::TcpListener::bind((ip, 0)).await.map_err(|e| format!("cannot listen on {ip}: {e}"))
+}
+
 fn lan_stop_inner() {
     if let Some(r) = RUNNING.lock().unwrap().take() {
         r.shared.stopped.store(true, Ordering::Relaxed);
@@ -270,8 +430,18 @@ pub(crate) fn lan_stop(app: AppHandle) -> LanStatus {
 }
 
 #[tauri::command]
-pub(crate) fn lan_status() -> LanStatus {
-    status()
+pub(crate) fn lan_status(app: AppHandle) -> LanStatus {
+    status(&app)
+}
+
+#[tauri::command]
+pub(crate) fn lan_forget(app: AppHandle, id: Option<String>) -> LanStatus {
+    with_saved(&app, |s| {
+        if s.forget(id.as_deref()) {
+            persist(&app, s);
+        }
+    });
+    publish(&app)
 }
 
 pub(crate) fn plugin_switched_off(app: &AppHandle, plugin: &str) {
@@ -287,7 +457,7 @@ fn deny(code: StatusCode, msg: &'static str) -> Response {
     (code, msg).into_response()
 }
 
-async fn guard(State(s): State<Arc<Shared>>, req: Request, next: Next) -> Response {
+async fn guard(State(s): State<Arc<Shared>>, mut req: Request, next: Next) -> Response {
     if s.stopped.load(Ordering::Relaxed) {
         return deny(StatusCode::SERVICE_UNAVAILABLE, "stopped");
     }
@@ -308,10 +478,17 @@ async fn guard(State(s): State<Arc<Shared>>, req: Request, next: Next) -> Respon
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
             .and_then(|v| v.strip_prefix("Bearer "))
-            .unwrap_or("");
-        if !same(token.trim().as_bytes(), s.token.as_bytes()) {
+            .unwrap_or("")
+            .trim()
+            .to_string();
+        let caller = if same(token.as_bytes(), s.token.as_bytes()) {
+            Caller::Link
+        } else if let Some(id) = phone_for(&s.app, &token) {
+            Caller::Phone(id)
+        } else {
             return deny(StatusCode::UNAUTHORIZED, "missing or wrong token");
-        }
+        };
+        req.extensions_mut().insert(caller);
         *s.last_seen.lock().unwrap() = Instant::now();
     }
     let mut res = next.run(req).await;
@@ -334,6 +511,7 @@ async fn file(State(s): State<Arc<Shared>>, req: Request) -> Response {
     let rel = if rel.is_empty() { "index.html" } else { rel };
     let Some(path) = s.files.get(rel).cloned() else { return (StatusCode::NOT_FOUND, "not found").into_response() };
     let mime = match rel.rsplit_once('.').map(|(_, e)| e) {
+        _ if rel == "manifest.json" => "application/manifest+json",
         Some("html") => "text/html; charset=utf-8",
         Some("js") => "text/javascript; charset=utf-8",
         Some("css") => "text/css; charset=utf-8",
@@ -345,7 +523,8 @@ async fn file(State(s): State<Arc<Shared>>, req: Request) -> Response {
         Some("json") => "application/json",
         _ => "application/octet-stream",
     };
-    let cache = if rel == "index.html" { "no-cache" } else { "max-age=31536000, immutable" };
+    let hashed = rel.starts_with("assets/");
+    let cache = if hashed { "max-age=31536000, immutable" } else { "no-cache" };
     match tokio::fs::read(&path).await {
         Ok(bytes) => ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, cache)], bytes).into_response(),
         Err(_) => (StatusCode::NOT_FOUND, "not found").into_response(),
@@ -413,6 +592,23 @@ async fn engine(State(s): State<Arc<Shared>>, Json(call): Json<EngineCall>) -> R
     }
 }
 
+async fn pair(State(s): State<Arc<Shared>>, Extension(caller): Extension<Caller>, headers: HeaderMap) -> Response {
+    if !matches!(caller, Caller::Link) {
+        return (StatusCode::FORBIDDEN, Json(json!({ "error": "only the code from PoB Redux can pair a phone" }))).into_response();
+    }
+    let (Ok(token), Ok(id)) = (new_token(), new_token()) else {
+        return (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": "no random source" }))).into_response();
+    };
+    let name = phone_name(headers.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or(""));
+    let now = unix_now();
+    with_saved(&s.app, |saved| {
+        saved.add(Paired { id: id[..16].to_string(), name, hash: token_hash(&token), paired: now, last_used: now });
+        persist(&s.app, saved);
+    });
+    publish(&s.app);
+    Json(json!({ "token": token })).into_response()
+}
+
 struct StreamSlot(Arc<Shared>);
 
 impl Drop for StreamSlot {
@@ -423,7 +619,7 @@ impl Drop for StreamSlot {
 }
 
 // EventSource cannot send the Authorization header, so the phone reads this with fetch.
-async fn events(State(s): State<Arc<Shared>>) -> Response {
+async fn events(State(s): State<Arc<Shared>>, Extension(caller): Extension<Caller>) -> Response {
     if s.streams.fetch_add(1, Ordering::Relaxed) >= MAX_STREAMS {
         s.streams.fetch_sub(1, Ordering::Relaxed);
         return (StatusCode::TOO_MANY_REQUESTS, "too many phones").into_response();
@@ -437,6 +633,11 @@ async fn events(State(s): State<Arc<Shared>>) -> Response {
         loop {
             if slot.0.stopped.load(Ordering::Relaxed) {
                 break;
+            }
+            if let Caller::Phone(id) = &caller {
+                if !still_paired(&slot.0.app, id) {
+                    break;
+                }
             }
             let engine = slot.0.app.state::<crate::AppState>().engine();
             let rev = tauri::async_runtime::spawn_blocking(move || engine.call("build_rev", Value::Null)).await;
@@ -487,6 +688,58 @@ mod tests {
         assert!(!same(b"abc", b"abd"));
         assert!(!same(b"abc", b"ab"));
         assert!(!same(b"", b"a"));
+    }
+
+    fn phone(id: &str, token: &str, last_used: u64) -> Paired {
+        Paired { id: id.into(), name: "iPhone, Safari".into(), hash: token_hash(token), paired: 1, last_used }
+    }
+
+    #[test]
+    fn paired_phones_are_found_by_token_and_stored_only_as_hashes() {
+        let mut s = Saved::default();
+        let token = "ab".repeat(32);
+        s.add(phone("p1", &token, 10));
+        assert_eq!(s.find(&token), Some(0));
+        assert_eq!(s.find(&"cd".repeat(32)), None);
+        let json = serde_json::to_string(&s).unwrap();
+        assert!(!json.contains(&token), "the token itself must never be written");
+        assert!(!serde_json::to_string(&s.views()).unwrap().contains(&token_hash(&token)), "the desktop list must not carry the hash");
+    }
+
+    #[test]
+    fn pairing_past_the_limit_drops_the_least_recently_used() {
+        let mut s = Saved::default();
+        for i in 0..MAX_PHONES {
+            s.add(phone(&format!("p{i}"), &format!("{i:064}"), 100 + i as u64));
+        }
+        s.phones[0].last_used = 999;
+        s.add(phone("new", &"ef".repeat(32), 1000));
+        assert_eq!(s.phones.len(), MAX_PHONES);
+        assert!(s.phones.iter().any(|p| p.id == "p0"), "a recently used phone stays");
+        assert!(!s.phones.iter().any(|p| p.id == "p1"), "the least recently used phone goes");
+        assert_eq!(s.views()[0].id, "new");
+    }
+
+    #[test]
+    fn forgetting_one_phone_or_all() {
+        let mut s = Saved::default();
+        s.add(phone("a", &"01".repeat(32), 1));
+        s.add(phone("b", &"02".repeat(32), 2));
+        assert!(s.forget(Some("a")));
+        assert!(!s.forget(Some("a")));
+        assert_eq!(s.phones.len(), 1);
+        assert!(s.forget(None));
+        assert!(s.phones.is_empty());
+    }
+
+    #[test]
+    fn phone_names_come_from_the_user_agent() {
+        assert_eq!(phone_name("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"), "iPhone, Safari");
+        assert_eq!(phone_name("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1"), "iPhone, Chrome");
+        assert_eq!(phone_name("Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36"), "Android phone, Chrome");
+        assert_eq!(phone_name("Mozilla/5.0 (Linux; Android 14; SM-S921B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36"), "Android phone, Samsung Internet");
+        assert_eq!(phone_name("Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"), "Android tablet, Chrome");
+        assert_eq!(phone_name(""), "Browser");
     }
 
     #[test]

@@ -1687,6 +1687,7 @@ pub fn run() {
             lan::lan_start,
             lan::lan_stop,
             lan::lan_status,
+            lan::lan_forget,
             ai_tools,
             ai_instructions,
             ai_log_append,

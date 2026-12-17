@@ -19,6 +19,7 @@ export { readText as readClipboard, writeText as writeClipboard } from "@tauri-a
 export { isTextField, keycaps, modKey, osKeys } from "$lib/keys";
 export { moduleScope } from "$lib/state/module-scope.svelte";
 export { scrollHint } from "$lib/scroll-hint";
+export { formatDate } from "$lib/i18n/format";
 export { openUrl };
 export type { Game, PluginData, PluginDef, PluginFile, PluginView };
 
@@ -63,8 +64,11 @@ export type LanStatus = {
   address: string | null;
   qrSvg: string | null;
   phones: number;
-  warnings: ("plain-http" | "public-network")[];
+  paired: PairedPhone[];
+  warnings: ("plain-http" | "public-network" | "address-changed")[];
 };
+
+export type PairedPhone = { id: string; name: string; paired: number; lastUsed: number };
 
 /** Serves the plugin's `phone/` files to browsers on the local network; the app owns the server, its token and the read-only method list. */
 export function lanServer(id: string) {
@@ -80,6 +84,7 @@ export function lanServer(id: string) {
     },
     stop: () => invoke<LanStatus>("lan_stop"),
     status: () => invoke<LanStatus>("lan_status"),
+    forget: (phone?: string) => invoke<LanStatus>("lan_forget", { id: phone ?? null }),
     listen: (handler: (s: LanStatus) => void): Promise<UnlistenFn> => listen<LanStatus>("lan:status", (e) => handler(e.payload)),
   };
 }

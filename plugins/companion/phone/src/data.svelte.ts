@@ -12,7 +12,7 @@ import type {
   SlotsResponse,
   TreeState,
 } from "$lib/engine.svelte";
-import { call, token, Unauthorized, watch, type Rev } from "./api";
+import { auth, call, Unauthorized, watch, type Rev } from "./api";
 
 export type Tab = "overview" | "tree" | "gear" | "skills" | "config";
 export type Game = "poe1" | "poe2";
@@ -72,7 +72,7 @@ class Phone {
   need(part: Part) {
     const g = this.gen;
     void this.tick;
-    if (!token || this.loaded.get(part) === g || this.pending.get(part) === g) return;
+    if (!auth.token || this.loaded.get(part) === g || this.pending.get(part) === g) return;
     this.pending.set(part, g);
     this.load(part)
       .then(() => {
@@ -158,7 +158,7 @@ class Phone {
     let last: Rev | null = null;
     void (async () => {
       let wait = 1000;
-      while (!stop.signal.aborted && !this.lost && token) {
+      while (!stop.signal.aborted && !this.lost && auth.token) {
         try {
           await watch((r) => {
             this.live = true;

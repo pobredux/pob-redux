@@ -1,5 +1,9 @@
 {
   "poe1": {
+    "phone/apple-touch-icon.png": {
+      "hash": "9c23a3314975663ae714b69d5d5d07a5eebe7cbc6ddec126585e152d326de9fa",
+      "size": 3760
+    },
     "phone/assets/Figtree-Italic-Be74KLPS.ttf": {
       "hash": "94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653",
       "size": 62632
@@ -16,16 +20,32 @@
       "hash": "f70b12926591bfa1e80d5e407da5529e83987f77e4a2bb342613107ded5c785d",
       "size": 48354
     },
-    "phone/assets/index-DUjRAU70.js": {
-      "hash": "8490f8c238a5039add8b3cdd56af0f6e4e545de024311d8cf07094dd815e66c2",
-      "size": 163736
+    "phone/assets/index-DpyTRwAp.js": {
+      "hash": "0ea959aca5b7a8ec9a321caf23063b956d26adec998762a53c65dcac2398b025",
+      "size": 164817
+    },
+    "phone/icon-192.png": {
+      "hash": "367f3172ebb61c6033adf473198cf997beb1b2ac8212a628a533c2f813c0fdd6",
+      "size": 4066
+    },
+    "phone/icon-512.png": {
+      "hash": "a02a2ad013af2994a5fba819a5b3cd33a3e7a8b0789072ef1f8a1da32939d5de",
+      "size": 9435
     },
     "phone/index.html": {
-      "hash": "62354185ee8787a96f2265a41494634e8316d8140864fbdba6fcafa51a8236cb",
-      "size": 575
+      "hash": "07a61c9ef6a33558459dc25535b6a28366f5a8cbf4d762c9ab8c120c6b0bca79",
+      "size": 993
+    },
+    "phone/manifest.json": {
+      "hash": "4eec221f85599689ee3902d5e16abbeb5bea93bdfd17d8c92999457dcdfd7d10",
+      "size": 306
     }
   },
   "poe2": {
+    "phone/apple-touch-icon.png": {
+      "hash": "9c23a3314975663ae714b69d5d5d07a5eebe7cbc6ddec126585e152d326de9fa",
+      "size": 3760
+    },
     "phone/assets/Figtree-Italic-Be74KLPS.ttf": {
       "hash": "94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653",
       "size": 62632
@@ -42,13 +62,25 @@
       "hash": "f70b12926591bfa1e80d5e407da5529e83987f77e4a2bb342613107ded5c785d",
       "size": 48354
     },
-    "phone/assets/index-DUjRAU70.js": {
-      "hash": "8490f8c238a5039add8b3cdd56af0f6e4e545de024311d8cf07094dd815e66c2",
-      "size": 163736
+    "phone/assets/index-DpyTRwAp.js": {
+      "hash": "0ea959aca5b7a8ec9a321caf23063b956d26adec998762a53c65dcac2398b025",
+      "size": 164817
+    },
+    "phone/icon-192.png": {
+      "hash": "367f3172ebb61c6033adf473198cf997beb1b2ac8212a628a533c2f813c0fdd6",
+      "size": 4066
+    },
+    "phone/icon-512.png": {
+      "hash": "a02a2ad013af2994a5fba819a5b3cd33a3e7a8b0789072ef1f8a1da32939d5de",
+      "size": 9435
     },
     "phone/index.html": {
-      "hash": "62354185ee8787a96f2265a41494634e8316d8140864fbdba6fcafa51a8236cb",
-      "size": 575
+      "hash": "07a61c9ef6a33558459dc25535b6a28366f5a8cbf4d762c9ab8c120c6b0bca79",
+      "size": 993
+    },
+    "phone/manifest.json": {
+      "hash": "4eec221f85599689ee3902d5e16abbeb5bea93bdfd17d8c92999457dcdfd7d10",
+      "size": 306
     }
   }
 }

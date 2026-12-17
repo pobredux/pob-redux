@@ -563,6 +563,12 @@ the phone's browser blocks copying the build code. **Stop**, switching the plugi
 or 30 minutes without use ends it, and the old code stops working. If Windows marks the network as
 Public, the tab warns before anyone scans.
 
+Scanning the code also pairs the phone. A paired phone can add the page to its home screen and open it
+later without the code, but only while the server is running. The server keeps the same port between
+starts; if the PC gets a new network address, the tab warns that paired phones must scan again. The
+tab lists paired phones with the date each was last used. **Forget** removes one and **Forget all**
+removes every one, and a forgotten phone must scan the code again.
+
 ## Settings (Ctrl+,)
 
 Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and Ctrl+B does

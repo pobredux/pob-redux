@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Icon, lanServer, m, type LanStatus } from "$lib/plugin-api";
+  import { formatDate, Icon, lanServer, m, type LanStatus } from "$lib/plugin-api";
 
   const lan = lanServer("companion");
   let status = $state<LanStatus | null>(null);
@@ -30,6 +30,10 @@
     } finally {
       busy = false;
     }
+  }
+
+  async function forget(phone?: string) {
+    status = await lan.forget(phone);
   }
 
   async function stop() {
@@ -70,11 +74,29 @@
       <dd class="num">{m.companion_phones({ count: status.phones })}</dd>
     </dl>
     <ul class="notes">
+      {#if status.warnings.includes("address-changed")}<li class="warn">{m.companion_warn_moved()}</li>{/if}
       {#if status.warnings.includes("public-network")}<li class="warn">{m.companion_warn_public()}</li>{/if}
       {#if status.warnings.includes("plain-http")}<li class="warn">{m.companion_warn_http()}</li>{/if}
+      <li>{m.companion_home_screen()}</li>
       <li>{m.companion_firewall()}</li>
       <li>{m.companion_stops()}</li>
     </ul>
+  {/if}
+
+  {#if status?.paired.length}
+    <section class="paired" aria-labelledby="companion-paired">
+      <h3 id="companion-paired">{m.companion_paired()}</h3>
+      <ul>
+        {#each status.paired as p (p.id)}
+          <li>
+            <span class="name">{p.name}</span>
+            <span class="used">{m.companion_last_used({ date: formatDate(p.lastUsed * 1000, { dateStyle: "medium" }) })}</span>
+            <button class="btn sm ghost" onclick={() => forget(p.id)}>{m.companion_forget()}</button>
+          </li>
+        {/each}
+      </ul>
+      {#if status.paired.length > 1}<button class="btn sm ghost all" onclick={() => forget()}>{m.companion_forget_all()}</button>{/if}
+    </section>
   {/if}
 </div>
 
@@ -138,6 +160,36 @@
   }
   .warn {
     color: var(--warn);
+  }
+  .paired {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line-0);
+  }
+  h3 {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+  .paired ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .paired li {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+  }
+  .used {
+    color: var(--fg-3);
+  }
+  .all {
+    align-self: flex-start;
   }
   .bad {
     margin: 0;
