@@ -568,7 +568,10 @@ last field adds your own search text.
 **Inscribed Ultimatum** in PoE1 finds Trialmaster trials. **Modifiers to avoid** lists each modifier with its
 tiers: **−** or a click on the name avoids every tier, and the tier buttons avoid one tier. **Reward** wants doubled
 currency, doubled divination cards, a mirrored copy or a unique item, and **Sacrifice** keeps doubled currency for the
-picked currencies only. **Area level**, **Challenge** and your own search text narrow it further.
+picked currencies only; a picked currency with several amounts shows them (such as ×1, ×4 and ×8 for Divine Orb),
+and picking amounts keeps only those. **Challenge** buttons cycle: one click looks for that challenge, a second skips
+it (shown with **!**), a third clears it; the search uses whichever of the two forms is shorter. **Area level** and your
+own search text narrow it further.
 **Heist** (PoE1) finds contracts and blueprints. **Jobs** takes a Min and Max level for each job; an item matches
 when it needs any of those jobs inside its span. The **Rogues** buttons fill in a rogue's job levels, and **+1 from
 gear** counts every maximum one higher. **Target value** keeps contracts whose target has one of the picked values,

@@ -49,72 +49,272 @@
   {
    "id": "Metadata/Items/Currency/CurrencyRerollRare",
    "name": "Chaos Orb",
-   "frag": "os o"
+   "frag": "os o",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "s orb x1$"
+    },
+    {
+     "n": 2,
+     "frag": "s orb x2$"
+    },
+    {
+     "n": 5,
+     "frag": "s orb x5"
+    },
+    {
+     "n": 10,
+     "frag": "s orb x10"
+    },
+    {
+     "n": 20,
+     "frag": "aos.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
    "name": "Blessed Orb",
-   "frag": "ssed"
+   "frag": "ssed",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "d orb x10"
+    },
+    {
+     "n": 20,
+     "frag": "d orb x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
    "name": "Orb of Scouring",
-   "frag": "f sc"
+   "frag": "f sc",
+   "amounts": [
+    {
+     "n": 15,
+     "frag": "x15"
+    },
+    {
+     "n": 30,
+     "frag": "x30"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
    "name": "Orb of Fusing",
-   "frag": "fusi"
+   "frag": "fusi",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "sing x1$"
+    },
+    {
+     "n": 2,
+     "frag": "sing x2$"
+    },
+    {
+     "n": 3,
+     "frag": "sing x3"
+    },
+    {
+     "n": 10,
+     "frag": "sing x10"
+    },
+    {
+     "n": 20,
+     "frag": "sing x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
    "name": "Orb of Regret",
-   "frag": "gret "
+   "frag": "gret ",
+   "amounts": [
+    {
+     "n": 20,
+     "frag": "t x20"
+    },
+    {
+     "n": 40,
+     "frag": "x40"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyGemQuality",
    "name": "Gemcutter's Prism",
-   "frag": "ism x"
+   "frag": "ism x",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "ism x5"
+    },
+    {
+     "n": 10,
+     "frag": "ism x1"
+    },
+    {
+     "n": 20,
+     "frag": "m x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyCorrupt",
    "name": "Vaal Orb",
-   "frag": "aal o"
+   "frag": "aal o",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "l orb x1$"
+    },
+    {
+     "n": 2,
+     "frag": "l orb x2$"
+    },
+    {
+     "n": 5,
+     "frag": "aal orb x5"
+    },
+    {
+     "n": 10,
+     "frag": "aal orb x10"
+    },
+    {
+     "n": 20,
+     "frag": "aal.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
    "name": "Regal Orb",
-   "frag": "rega"
+   "frag": "rega",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "gal.*x5"
+    },
+    {
+     "n": 10,
+     "frag": "gal.*x10"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
    "name": "สำรับไพ่ปริศนา",
-   "frag": "นา "
+   "frag": "นา ",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "า x5"
+    },
+    {
+     "n": 10,
+     "frag": "า x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyModValues",
    "name": "Divine Orb",
-   "frag": "e orb"
+   "frag": "e orb",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "e orb x1"
+    },
+    {
+     "n": 4,
+     "frag": "e orb x4"
+    },
+    {
+     "n": 8,
+     "frag": "e orb x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollUnique",
    "name": "Ancient Orb",
-   "frag": "t or"
+   "frag": "t or",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "t orb x1"
+    },
+    {
+     "n": 2,
+     "frag": "t orb x2"
+    },
+    {
+     "n": 4,
+     "frag": "t orb x4"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRemoveMod",
    "name": "Orb of Annulment",
-   "frag": "nnu"
+   "frag": "nnu",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "ann.*x1"
+    },
+    {
+     "n": 4,
+     "frag": "ann.*x4"
+    },
+    {
+     "n": 8,
+     "frag": "ann.*x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAddModToRare",
    "name": "Exalted Orb",
-   "frag": ": exa"
+   "frag": ": exa",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "exa.*x1"
+    },
+    {
+     "n": 4,
+     "frag": "exa.*x4"
+    },
+    {
+     "n": 8,
+     "frag": "exa.*x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
    "name": "Orb of Unmaking",
-   "frag": "nma"
+   "frag": "nma",
+   "amounts": [
+    {
+     "n": 3,
+     "frag": "unm.*x3"
+    },
+    {
+     "n": 10,
+     "frag": "aking x1"
+    },
+    {
+     "n": 20,
+     "frag": "aking x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
@@ -134,7 +334,17 @@
   {
    "id": "Metadata/Items/Currency/CurrencyMapQuality",
    "name": "สิ่วนักเขียนแผนที่",
-   "frag": "นัก"
+   "frag": "นัก",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "่ x1"
+    },
+    {
+     "n": 20,
+     "frag": "่ x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollDefences",
@@ -149,17 +359,59 @@
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
    "name": "Orb of Chance",
-   "frag": "hanc"
+   "frag": "hanc",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "hance x1"
+    },
+    {
+     "n": 2,
+     "frag": "hance x2"
+    },
+    {
+     "n": 3,
+     "frag": "hance x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollMagic",
    "name": "Orb of Alteration",
-   "frag": "f alt"
+   "frag": "f alt",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "eration x1"
+    },
+    {
+     "n": 2,
+     "frag": "eration x2"
+    },
+    {
+     "n": 3,
+     "frag": "eration x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
    "name": "Orb of Alchemy",
-   "frag": "emy"
+   "frag": "emy",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "my x1"
+    },
+    {
+     "n": 2,
+     "frag": "my x2"
+    },
+    {
+     "n": 3,
+     "frag": "my x3"
+    }
+   ]
   }
  ],
  "families": [

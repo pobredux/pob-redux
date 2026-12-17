@@ -1394,7 +1394,14 @@ function buildUltimatum(game: Game, dir: string, otherItems: string[] | null): {
   });
   const outSacrifices = sacrifices.map((x) => {
     const own = x.amounts.map((n) => sacrificeLine(x.name, n));
-    return { id: x.id, name: x.name, frag: solve(sacrificeLine(x.name, x.amounts[0]), own, (l) => own.includes(l)) };
+    const frag = solve(sacrificeLine(x.name, x.amounts[0]), own, (l) => own.includes(l));
+    if (x.amounts.length < 2) return { id: x.id, name: x.name, frag };
+    const amounts = x.amounts.map((n) => {
+      const line = sacrificeLine(x.name, n);
+      const ends = [...line].map((_, i) => `${escapeRegex(line.toLowerCase().slice(-(i + 1)))}$`);
+      return { n, frag: solve(line, [line], (l) => l === line, ends) };
+    });
+    return { id: x.id, name: x.name, frag, amounts };
   });
   const outFamilies: UltimatumFamily[] = [...families.values()].map((f) => {
     const tiers = [...f.tiers].sort((a, b) => a[0] - b[0]).map(([tier, t]) => ({ id: t.id, tier, name: t.name, text: t.text, frag: solve(t.name, [t.name], (l) => l === t.name) }));

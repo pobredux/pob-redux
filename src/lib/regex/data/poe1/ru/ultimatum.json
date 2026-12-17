@@ -49,72 +49,272 @@
   {
    "id": "Metadata/Items/Currency/CurrencyRerollRare",
    "name": "Сфера хаоса",
-   "frag": "ра х"
+   "frag": "ра х",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "а хаоса x1$"
+    },
+    {
+     "n": 2,
+     "frag": "а хаоса x2$"
+    },
+    {
+     "n": 5,
+     "frag": "а хаоса x5"
+    },
+    {
+     "n": 10,
+     "frag": "а хаоса x10"
+    },
+    {
+     "n": 20,
+     "frag": "са x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
    "name": "Благодатная сфера",
-   "frag": "атн"
+   "frag": "атн",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "фера x10"
+    },
+    {
+     "n": 20,
+     "frag": "ра x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
    "name": "Сфера очищения",
-   "frag": " оч"
+   "frag": " оч",
+   "amounts": [
+    {
+     "n": 15,
+     "frag": "x15"
+    },
+    {
+     "n": 30,
+     "frag": "x30"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
    "name": "Сфера соединения",
-   "frag": "сое"
+   "frag": "сое",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "нения x1$"
+    },
+    {
+     "n": 2,
+     "frag": "нения x2$"
+    },
+    {
+     "n": 3,
+     "frag": "сое.*x3"
+    },
+    {
+     "n": 10,
+     "frag": "сое.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "ения x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
    "name": "Сфера раскаяния",
-   "frag": "аяния"
+   "frag": "аяния",
+   "amounts": [
+    {
+     "n": 20,
+     "frag": "яния x2"
+    },
+    {
+     "n": 40,
+     "frag": "x40"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyGemQuality",
    "name": "Призма камнереза",
-   "frag": "зма к"
+   "frag": "зма к",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "зма.*x5"
+    },
+    {
+     "n": 10,
+     "frag": "зма.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "за x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyCorrupt",
    "name": "Сфера ваал",
-   "frag": "ра ва"
+   "frag": "ра ва",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "ра ваал x1$"
+    },
+    {
+     "n": 2,
+     "frag": "ра ваал x2$"
+    },
+    {
+     "n": 5,
+     "frag": "ра ваал x5"
+    },
+    {
+     "n": 10,
+     "frag": "ра ваал x10"
+    },
+    {
+     "n": 20,
+     "frag": "л x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
    "name": "Сфера царей",
-   "frag": "ра ц"
+   "frag": "ра ц",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "царей x5"
+    },
+    {
+     "n": 10,
+     "frag": "царей x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
    "name": "Колода карт",
-   "frag": "рт "
+   "frag": "рт ",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "рт x5"
+    },
+    {
+     "n": 10,
+     "frag": "рт x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyModValues",
    "name": "Божественная сфера",
-   "frag": "венная с"
+   "frag": "венная с",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "венная сфера x1"
+    },
+    {
+     "n": 4,
+     "frag": "ая сфера x4"
+    },
+    {
+     "n": 8,
+     "frag": "фера x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollUnique",
    "name": "Древняя сфера",
-   "frag": "вняя"
+   "frag": "вняя",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "древ.*x1"
+    },
+    {
+     "n": 2,
+     "frag": "фера x2$"
+    },
+    {
+     "n": 4,
+     "frag": "древ.*x4"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRemoveMod",
    "name": "Сфера отмены",
-   "frag": "а отм"
+   "frag": "а отм",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "отм.*x1"
+    },
+    {
+     "n": 4,
+     "frag": "отм.*x4"
+    },
+    {
+     "n": 8,
+     "frag": "отм.*x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAddModToRare",
    "name": "Сфера возвышения",
-   "frag": "а воз"
+   "frag": "а воз",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "шения x1"
+    },
+    {
+     "n": 4,
+     "frag": "шения x4"
+    },
+    {
+     "n": 8,
+     "frag": "шения x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
    "name": "Сфера небытия",
-   "frag": "ебы"
+   "frag": "ебы",
+   "amounts": [
+    {
+     "n": 3,
+     "frag": "тия x3"
+    },
+    {
+     "n": 10,
+     "frag": "тия x1"
+    },
+    {
+     "n": 20,
+     "frag": "тия x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
@@ -134,7 +334,17 @@
   {
    "id": "Metadata/Items/Currency/CurrencyMapQuality",
    "name": "Резец картографа",
-   "frag": "зец"
+   "frag": "зец",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "зец.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "фа x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollDefences",
@@ -149,17 +359,59 @@
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
    "name": "Сфера удачи",
-   "frag": "чи "
+   "frag": "чи ",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "чи x1"
+    },
+    {
+     "n": 2,
+     "frag": "чи x2"
+    },
+    {
+     "n": 3,
+     "frag": "чи x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollMagic",
    "name": "Сфера перемен",
-   "frag": "емен "
+   "frag": "емен ",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "емен x1"
+    },
+    {
+     "n": 2,
+     "frag": "емен x2"
+    },
+    {
+     "n": 3,
+     "frag": "емен x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
    "name": "Сфера алхимии",
-   "frag": "алх"
+   "frag": "алх",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "мии x1"
+    },
+    {
+     "n": 2,
+     "frag": "мии x2"
+    },
+    {
+     "n": 3,
+     "frag": "мии x3"
+    }
+   ]
   }
  ],
  "families": [

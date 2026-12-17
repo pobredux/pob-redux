@@ -49,72 +49,272 @@
   {
    "id": "Metadata/Items/Currency/CurrencyRerollRare",
    "name": "Orbe de caos",
-   "frag": "be de c"
+   "frag": "be de c",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "e de caos x1$"
+    },
+    {
+     "n": 2,
+     "frag": "e de caos x2$"
+    },
+    {
+     "n": 5,
+     "frag": "e de caos x5"
+    },
+    {
+     "n": 10,
+     "frag": "e de caos x10"
+    },
+    {
+     "n": 20,
+     "frag": "os x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
    "name": "Orbe bendito",
-   "frag": "be b"
+   "frag": "be b",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "ndito x1"
+    },
+    {
+     "n": 20,
+     "frag": "ito x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
    "name": "Orbe de purga",
-   "frag": "purg"
+   "frag": "purg",
+   "amounts": [
+    {
+     "n": 15,
+     "frag": "x15"
+    },
+    {
+     "n": 30,
+     "frag": "x30"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
    "name": "Orbe de fusión",
-   "frag": "e fus"
+   "frag": "e fus",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "sión x1$"
+    },
+    {
+     "n": 2,
+     "frag": "sión x2$"
+    },
+    {
+     "n": 3,
+     "frag": "sión x3"
+    },
+    {
+     "n": 10,
+     "frag": "sión x10"
+    },
+    {
+     "n": 20,
+     "frag": "sión x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
    "name": "Orbe de arrepentimiento",
-   "frag": "e de ar"
+   "frag": "e de ar",
+   "amounts": [
+    {
+     "n": 20,
+     "frag": "nto x20"
+    },
+    {
+     "n": 40,
+     "frag": "x40"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyGemQuality",
    "name": "Prisma del tallador de gemas",
-   "frag": "sma del"
+   "frag": "sma del",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "sma.*x5"
+    },
+    {
+     "n": 10,
+     "frag": "sma.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "as x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyCorrupt",
    "name": "Orbe vaal",
-   "frag": "be v"
+   "frag": "be v",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "e vaal x1$"
+    },
+    {
+     "n": 2,
+     "frag": "e vaal x2$"
+    },
+    {
+     "n": 5,
+     "frag": "e vaal x5"
+    },
+    {
+     "n": 10,
+     "frag": "e vaal x10"
+    },
+    {
+     "n": 20,
+     "frag": "l x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
    "name": "Orbe regio",
-   "frag": "be r"
+   "frag": "be r",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "egio x5"
+    },
+    {
+     "n": 10,
+     "frag": "egio x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
    "name": "Baraja apilada",
-   "frag": " api"
+   "frag": " api",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "lada x5"
+    },
+    {
+     "n": 10,
+     "frag": "lada x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyModValues",
    "name": "Orbe divino",
-   "frag": "be di"
+   "frag": "be di",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "vino x1"
+    },
+    {
+     "n": 4,
+     "frag": "vino x4"
+    },
+    {
+     "n": 8,
+     "frag": "vino x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollUnique",
    "name": "Orbe antiguo",
-   "frag": "uo "
+   "frag": "uo ",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "uo x1"
+    },
+    {
+     "n": 2,
+     "frag": "uo x2"
+    },
+    {
+     "n": 4,
+     "frag": "uo x4"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRemoveMod",
    "name": "Orbe de anulación",
-   "frag": "e anu"
+   "frag": "e anu",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "anu.*x1"
+    },
+    {
+     "n": 4,
+     "frag": "anu.*x4"
+    },
+    {
+     "n": 8,
+     "frag": "anu.*x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAddModToRare",
    "name": "Orbe exaltado",
-   "frag": "ltado x"
+   "frag": "ltado x",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "exa.*x1"
+    },
+    {
+     "n": 4,
+     "frag": "exa.*x4"
+    },
+    {
+     "n": 8,
+     "frag": "exa.*x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
    "name": "Orbe de destrucción",
-   "frag": "be de d"
+   "frag": "be de d",
+   "amounts": [
+    {
+     "n": 3,
+     "frag": "ucción x3"
+    },
+    {
+     "n": 10,
+     "frag": "ucción x1"
+    },
+    {
+     "n": 20,
+     "frag": "ción x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
@@ -134,7 +334,17 @@
   {
    "id": "Metadata/Items/Currency/CurrencyMapQuality",
    "name": "Cincel del cartógrafo",
-   "frag": "cel "
+   "frag": "cel ",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "cin.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "fo x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollDefences",
@@ -149,17 +359,59 @@
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
    "name": "Orbe de azar",
-   "frag": "zar "
+   "frag": "zar ",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "zar x1"
+    },
+    {
+     "n": 2,
+     "frag": "zar x2"
+    },
+    {
+     "n": 3,
+     "frag": "zar x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollMagic",
    "name": "Orbe de alteración",
-   "frag": "e alt"
+   "frag": "e alt",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "eración x1"
+    },
+    {
+     "n": 2,
+     "frag": "eración x2"
+    },
+    {
+     "n": 3,
+     "frag": "eración x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
    "name": "Orbe de alquimia",
-   "frag": "uim"
+   "frag": "uim",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "mia x1"
+    },
+    {
+     "n": 2,
+     "frag": "mia x2"
+    },
+    {
+     "n": 3,
+     "frag": "mia x3"
+    }
+   ]
   }
  ],
  "families": [

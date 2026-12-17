@@ -49,72 +49,272 @@
   {
    "id": "Metadata/Items/Currency/CurrencyRerollRare",
    "name": "카오스 오브",
-   "frag": "스 오"
+   "frag": "스 오",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "스 오브 x1개"
+    },
+    {
+     "n": 2,
+     "frag": "스 오브 x2개"
+    },
+    {
+     "n": 5,
+     "frag": "스 오브 x5"
+    },
+    {
+     "n": 10,
+     "frag": "스 오브 x10"
+    },
+    {
+     "n": 20,
+     "frag": "스 오브 x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
    "name": "축복의 오브",
-   "frag": "복의 "
+   "frag": "복의 ",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "복의 오브 x1"
+    },
+    {
+     "n": 20,
+     "frag": "복의 오브 x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
    "name": "정제의 오브",
-   "frag": "정제의"
+   "frag": "정제의",
+   "amounts": [
+    {
+     "n": 15,
+     "frag": "15개"
+    },
+    {
+     "n": 30,
+     "frag": "30개"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
    "name": "연결의 오브",
-   "frag": "연결의"
+   "frag": "연결의",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "연결의.*x1개"
+    },
+    {
+     "n": 2,
+     "frag": "연결의.*x2개"
+    },
+    {
+     "n": 3,
+     "frag": "결의 오브 x3"
+    },
+    {
+     "n": 10,
+     "frag": "연결의.*10개"
+    },
+    {
+     "n": 20,
+     "frag": "연결의.*20개"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
    "name": "후회의 오브",
-   "frag": "후회의 오"
+   "frag": "후회의 오",
+   "amounts": [
+    {
+     "n": 20,
+     "frag": "후회의.*20개"
+    },
+    {
+     "n": 40,
+     "frag": "40개"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyGemQuality",
    "name": "세공사의 프리즘",
-   "frag": " 프리"
+   "frag": " 프리",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "즘 x5"
+    },
+    {
+     "n": 10,
+     "frag": "즘 x1"
+    },
+    {
+     "n": 20,
+     "frag": "즘 x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyCorrupt",
    "name": "바알 오브",
-   "frag": "바알 "
+   "frag": "바알 ",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "알 오브 x1개"
+    },
+    {
+     "n": 2,
+     "frag": "알 오브 x2개"
+    },
+    {
+     "n": 5,
+     "frag": "알 오브 x5"
+    },
+    {
+     "n": 10,
+     "frag": "알 오브 x10"
+    },
+    {
+     "n": 20,
+     "frag": "바알.*20개"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
    "name": "제왕의 오브",
-   "frag": ": 제왕"
+   "frag": ": 제왕",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "의 오브 x5"
+    },
+    {
+     "n": 10,
+     "frag": "왕의 오브 x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
    "name": "카드 묶음",
-   "frag": ": 카드 묶"
+   "frag": ": 카드 묶",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": ": 카드 묶음 x5"
+    },
+    {
+     "n": 10,
+     "frag": ": 카드 묶음 x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyModValues",
    "name": "신성한 오브",
-   "frag": "성한 오"
+   "frag": "성한 오",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "한 오브 x1"
+    },
+    {
+     "n": 4,
+     "frag": "한 오브 x4"
+    },
+    {
+     "n": 8,
+     "frag": "한 오브 x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollUnique",
    "name": "고대의 오브",
-   "frag": "대의 오"
+   "frag": "대의 오",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "대의 오브 x1"
+    },
+    {
+     "n": 2,
+     "frag": "대의 오브 x2"
+    },
+    {
+     "n": 4,
+     "frag": "대의 오브 x4"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRemoveMod",
    "name": "소멸의 오브",
-   "frag": "소멸의"
+   "frag": "소멸의",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "멸의 오브 x1"
+    },
+    {
+     "n": 4,
+     "frag": "멸의 오브 x4"
+    },
+    {
+     "n": 8,
+     "frag": "의 오브 x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAddModToRare",
    "name": "엑잘티드 오브",
-   "frag": ": 엑"
+   "frag": ": 엑",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "드 오브 x1"
+    },
+    {
+     "n": 4,
+     "frag": "드 오브 x4"
+    },
+    {
+     "n": 8,
+     "frag": "드 오브 x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
    "name": "취소의 오브",
-   "frag": " 취소"
+   "frag": " 취소",
+   "amounts": [
+    {
+     "n": 3,
+     "frag": "소의 오브 x3"
+    },
+    {
+     "n": 10,
+     "frag": "소의 오브 x1"
+    },
+    {
+     "n": 20,
+     "frag": "소의 오브 x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
@@ -134,7 +334,17 @@
   {
    "id": "Metadata/Items/Currency/CurrencyMapQuality",
    "name": "지도제작자의 끌",
-   "frag": "끌 x"
+   "frag": "끌 x",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "끌 x1"
+    },
+    {
+     "n": 20,
+     "frag": "끌 x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollDefences",
@@ -149,17 +359,59 @@
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
    "name": "기회의 오브",
-   "frag": "기회의"
+   "frag": "기회의",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "회의 오브 x1"
+    },
+    {
+     "n": 2,
+     "frag": "기회의.*x2개"
+    },
+    {
+     "n": 3,
+     "frag": "회의 오브 x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollMagic",
    "name": "변화의 오브",
-   "frag": "화의 오"
+   "frag": "화의 오",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "화의 오브 x1"
+    },
+    {
+     "n": 2,
+     "frag": "화의 오브 x2"
+    },
+    {
+     "n": 3,
+     "frag": "화의 오브 x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
    "name": "연금술의 오브",
-   "frag": " 연금"
+   "frag": " 연금",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "술의 오브 x1"
+    },
+    {
+     "n": 2,
+     "frag": "술의 오브 x2"
+    },
+    {
+     "n": 3,
+     "frag": "술의 오브 x3"
+    }
+   ]
   }
  ],
  "families": [

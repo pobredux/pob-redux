@@ -43,8 +43,15 @@
     return (data?.families ?? []).filter((f) => !q || f.name.toLowerCase().includes(q) || f.tiers.some((t) => t.text.toLowerCase().includes(q)));
   });
   const dirty = $derived(
-    picks.level.some((v) => v !== null) || picks.challenges.length > 0 || picks.rewards.length > 0 || picks.sacrifices.length > 0 || picks.avoid.length > 0 || !!picks.custom.trim(),
+    picks.level.some((v) => v !== null) ||
+      picks.challenges.length > 0 ||
+      picks.skip.length > 0 ||
+      picks.rewards.length > 0 ||
+      picks.sacrifices.length > 0 ||
+      picks.avoid.length > 0 ||
+      !!picks.custom.trim(),
   );
+  const skipChips = $derived((data?.challenges ?? []).filter((c) => picks.skip.includes(c.id)));
 
   const flip = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
@@ -52,6 +59,28 @@
     const n = Number.parseInt(v, 10);
     return Number.isFinite(n) && n > 0 ? Math.min(MAX_AREA_LEVEL, n) : null;
   };
+
+  function cycleChallenge(id: string) {
+    if (picks.challenges.includes(id)) {
+      picks.challenges = picks.challenges.filter((x) => x !== id);
+      picks.skip = [...picks.skip, id];
+    } else if (picks.skip.includes(id)) picks.skip = picks.skip.filter((x) => x !== id);
+    else picks.challenges = [...picks.challenges, id];
+  }
+
+  function toggleSacrifice(id: string) {
+    picks.sacrifices = flip(picks.sacrifices, id);
+    if (!picks.sacrifices.includes(id) && picks.amounts[id]) {
+      const rest = { ...picks.amounts };
+      delete rest[id];
+      picks.amounts = rest;
+    }
+  }
+
+  function toggleAmount(id: string, n: number) {
+    const list = flip(picks.amounts[id] ?? [], n);
+    picks.amounts = { ...picks.amounts, [id]: list };
+  }
 
   function setLevel(i: 0 | 1, v: string) {
     picks.level = i === 0 ? [num(v), picks.level[1]] : [picks.level[0], num(v)];
@@ -86,6 +115,13 @@
     bind:tester={testerOpen}
   >
     {#snippet chips()}
+      {#each skipChips as c (c.id)}
+        <span class="chip excl" title={c.frag}>
+          <span class="chip-sign">!</span>
+          <span class="chip-lbl">{c.name}</span>
+          <button class="chip-x" aria-label={m.common_remove()} onclick={() => (picks.skip = picks.skip.filter((x) => x !== c.id))}>✕</button>
+        </span>
+      {/each}
       {#each avoidChips as c (c.key)}
         <span class="chip excl" title={c.frag}>
           <span class="chip-sign">!</span>
@@ -112,10 +148,19 @@
           <input class="input xs num minval" type="number" min="1" max={MAX_AREA_LEVEL} placeholder={m.common_max()} aria-label={`${m.regex_area_level()} ${m.common_max()}`} value={picks.level[1] ?? ""} oninput={(e) => setLevel(1, e.currentTarget.value)} />
         </div>
         <span class="sep"></span>
-        <div class="fld-inline" role="group" aria-label={m.regex_ult_challenge()}>
+        <div class="fld-inline" role="group" aria-label={m.regex_ult_challenge()} title={m.regex_ult_challenge_title()}>
           <span class="flbl">{m.regex_ult_challenge()}</span>
           {#each data.challenges as c (c.id)}
-            <button type="button" class="tag" class:on={picks.challenges.includes(c.id)} aria-pressed={picks.challenges.includes(c.id)} onclick={() => (picks.challenges = flip(picks.challenges, c.id))}>{c.name}</button>
+            {@const on = picks.challenges.includes(c.id)}
+            {@const skipped = picks.skip.includes(c.id)}
+            <button
+              type="button"
+              class="tag"
+              class:on
+              class:skip={skipped}
+              aria-label={skipped ? m.regex_ult_challenge_skipped({ name: c.name }) : c.name}
+              aria-pressed={on ? "true" : skipped ? "mixed" : "false"}
+              onclick={() => cycleChallenge(c.id)}>{#if skipped}<span class="sign">!</span>{/if}{c.name}</button>
           {/each}
         </div>
       </div>
@@ -129,7 +174,16 @@
       <div class="cfg-row tags" role="group" aria-label={m.regex_ult_sacrifice()} title={m.regex_ult_sacrifice_title()}>
         <span class="flbl">{m.regex_ult_sacrifice()}</span>
         {#each data.sacrifices as x (x.id)}
-          <button type="button" class="tag" class:on={picks.sacrifices.includes(x.id)} aria-pressed={picks.sacrifices.includes(x.id)} onclick={() => (picks.sacrifices = flip(picks.sacrifices, x.id))}>{x.name}</button>
+          {@const on = picks.sacrifices.includes(x.id)}
+          <span class="sac" class:open={on && (x.amounts?.length ?? 0) > 1}>
+            <button type="button" class="tag" class:on aria-pressed={on} onclick={() => toggleSacrifice(x.id)}>{x.name}</button>
+            {#if on && x.amounts && x.amounts.length > 1}
+              {#each x.amounts as a (a.n)}
+                {@const amountOn = picks.amounts[x.id]?.includes(a.n) ?? false}
+                <button type="button" class="tier amt num" class:on={amountOn} aria-pressed={amountOn} aria-label={m.regex_ult_amount({ name: x.name, count: a.n })} title={a.frag} onclick={() => toggleAmount(x.id, a.n)}>×{a.n}</button>
+              {/each}
+            {/if}
+          </span>
         {/each}
       </div>
       <div class="cfg-row">
@@ -240,6 +294,25 @@
     background: var(--bg-3);
     border-color: var(--fg-3);
   }
+  .tag.skip {
+    color: var(--fg-1);
+    border-color: color-mix(in oklab, var(--bad) 60%, var(--line-1));
+  }
+  .sign {
+    margin-right: 3px;
+    color: var(--bad);
+    font-weight: 700;
+  }
+  .sac {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .sac.open {
+    padding-right: 2px;
+    border-right: 1px solid var(--line-0);
+    margin-right: 2px;
+  }
   .colhead {
     display: flex;
     align-items: center;
@@ -332,6 +405,11 @@
     background: var(--bad);
     border-color: var(--bad);
     color: var(--bg-0);
+  }
+  .tier.amt.on {
+    background: var(--bg-3);
+    border-color: var(--fg-3);
+    color: var(--fg-0);
   }
   .frag {
     flex: 0 0 14ch;

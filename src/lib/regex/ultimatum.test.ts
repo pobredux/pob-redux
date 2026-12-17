@@ -65,6 +65,20 @@ describe("PoE1 Ultimatum", () => {
     assert.equal(compileUltimatum(data, state({ challenges: data.challenges.map((c) => c.id) })).query, "");
   });
 
+  test("a skipped challenge hides those items and shares the avoid term", () => {
+    for (const c of data.challenges) {
+      const q = compileUltimatum(data, state({ skip: [c.id] })).query;
+      for (const t of samples) assert.equal(matches(q, t), line(t, "Challenge") !== c.name, `${q}:\n${t}`);
+    }
+    const both = compileUltimatum(data, state({ skip: [data.challenges[0].id], avoid: [tiers[0].id] })).query;
+    assert.equal(both.split("!").length, 2, both);
+    const three = data.challenges.slice(0, 3).map((c) => c.id);
+    const q = compileUltimatum(data, state({ challenges: three })).query;
+    assert.ok(q.includes("!"), q);
+    for (const t of samples) assert.equal(matches(q, t), three.some((id) => data.challenges.find((c) => c.id === id)!.name === line(t, "Challenge")), `${q}:\n${t}`);
+    assert.deepEqual(parseUltimatum({ challenges: ["Survival"], skip: ["Survival", "Conquer"] }).skip, ["Conquer"]);
+  });
+
   test("rewards and sacrifices find the items that give or need them", () => {
     const picks: string[][] = [["currency"], ["cards"], [UNIQUE_REWARD], ["currency", "cards"], ["currency", UNIQUE_REWARD], ["cards", UNIQUE_REWARD]];
     for (const pick of picks) {
@@ -80,6 +94,22 @@ describe("PoE1 Ultimatum", () => {
       for (const t of samples) assert.equal(matches(withUnique, t), sacrifice(t) === id || reward(t) === UNIQUE_REWARD, `${id} + unique ${withUnique}:\n${t}`);
       const withCards = compileUltimatum(data, state({ sacrifices: [id], rewards: ["currency", "cards"] })).query;
       for (const t of samples) assert.equal(matches(withCards, t), sacrifice(t) === id || reward(t) === "cards", `${id} + cards ${withCards}:\n${t}`);
+    }
+  });
+
+  test("sacrifice amounts keep only those amounts", () => {
+    const base = samples.find((t) => reward(t) === "currency")!;
+    const counted = data.sacrifices.filter((x) => x.amounts);
+    assert.ok(counted.length >= 10, `${counted.length} sacrifices with amounts`);
+    const made = counted.flatMap((x) => x.amounts!.map((a) => ({ id: x.id, n: a.n, text: base.replace(/^Requires Sacrifice: .*$/m, `Requires Sacrifice: ${x.name} x${a.n}`) })));
+    const amountOf = (t: string) => Number(/ x(\d+)$/.exec(line(t, "Requires Sacrifice"))?.[1] ?? 0);
+    for (const x of counted) {
+      const all = x.amounts!.map((a) => a.n);
+      for (const pick of [[all[0]], [all.at(-1)!], all.slice(0, 2), all]) {
+        const q = compileUltimatum(data, state({ sacrifices: [x.id], amounts: { [x.id]: pick } })).query;
+        for (const m of made) assert.equal(matches(q, m.text), m.id === x.id && pick.includes(m.n), `${x.name} ${pick} ${q}: ${m.id} x${m.n}`);
+        for (const t of samples) assert.equal(matches(q, t), sacrifice(t) === x.id && pick.includes(amountOf(t)), `${x.name} ${pick} ${q}:\n${t}`);
+      }
     }
   });
 

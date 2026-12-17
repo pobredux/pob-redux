@@ -49,72 +49,272 @@
   {
    "id": "Metadata/Items/Currency/CurrencyRerollRare",
    "name": "Chaossphäre",
-   "frag": "aoss"
+   "frag": "aoss",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "ossphäre x1$"
+    },
+    {
+     "n": 2,
+     "frag": "ossphäre x2$"
+    },
+    {
+     "n": 5,
+     "frag": "ssphäre x5"
+    },
+    {
+     "n": 10,
+     "frag": "ossphäre x10"
+    },
+    {
+     "n": 20,
+     "frag": "cha.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollImplicit",
    "name": "Gesegnete Sphäre",
-   "frag": "eseg"
+   "frag": "eseg",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "ete sphäre x1"
+    },
+    {
+     "n": 20,
+     "frag": "ete.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyConvertToNormal",
    "name": "Sphäre der Läuterung",
-   "frag": " läu"
+   "frag": " läu",
+   "amounts": [
+    {
+     "n": 15,
+     "frag": "x15"
+    },
+    {
+     "n": 30,
+     "frag": "x30"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollSocketLinks",
    "name": "Verbindungssphäre",
-   "frag": "dungs"
+   "frag": "dungs",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "dungssphäre x1$"
+    },
+    {
+     "n": 2,
+     "frag": "dungssphäre x2$"
+    },
+    {
+     "n": 3,
+     "frag": "dungssphäre x3"
+    },
+    {
+     "n": 10,
+     "frag": "gssphäre x10"
+    },
+    {
+     "n": 20,
+     "frag": "ver.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyPassiveRefund",
    "name": "Sphäre der Reue",
-   "frag": " reue x"
+   "frag": " reue x",
+   "amounts": [
+    {
+     "n": 20,
+     "frag": "ue x20"
+    },
+    {
+     "n": 40,
+     "frag": "x40"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyGemQuality",
    "name": "Prisma des Gemmenschneiders",
-   "frag": "ma "
+   "frag": "ma ",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "sma.*x5"
+    },
+    {
+     "n": 10,
+     "frag": "sma.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "s x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyCorrupt",
    "name": "Vaalsphäre",
-   "frag": "aals"
+   "frag": "aals",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "lsphäre x1$"
+    },
+    {
+     "n": 2,
+     "frag": "lsphäre x2$"
+    },
+    {
+     "n": 5,
+     "frag": "lsphäre x5"
+    },
+    {
+     "n": 10,
+     "frag": "lsphäre x10"
+    },
+    {
+     "n": 20,
+     "frag": "vaa.*x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMagicToRare",
    "name": "Hoheitliche Sphäre",
-   "frag": "ohei"
+   "frag": "ohei",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "hoh.*x5"
+    },
+    {
+     "n": 10,
+     "frag": "hoh.*x10"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/DivinationCards/DivinationCardDeck",
    "name": "Kartenstapel",
-   "frag": "apel"
+   "frag": "apel",
+   "amounts": [
+    {
+     "n": 5,
+     "frag": "pel x5"
+    },
+    {
+     "n": 10,
+     "frag": "pel x1"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyModValues",
    "name": "Göttliche Sphäre",
-   "frag": "göt.*sph"
+   "frag": "göt.*sph",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "he sphäre x1$"
+    },
+    {
+     "n": 4,
+     "frag": "he sphäre x4"
+    },
+    {
+     "n": 8,
+     "frag": "he sphäre x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollUnique",
    "name": "Uralte Sphäre",
-   "frag": "lte s"
+   "frag": "lte s",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "ural.*x1"
+    },
+    {
+     "n": 2,
+     "frag": "ural.*x2"
+    },
+    {
+     "n": 4,
+     "frag": "ural.*x4"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRemoveMod",
    "name": "Sphäre der Annullierung",
-   "frag": " ann"
+   "frag": " ann",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "lierung x1"
+    },
+    {
+     "n": 4,
+     "frag": "lierung x4"
+    },
+    {
+     "n": 8,
+     "frag": "lierung x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAddModToRare",
    "name": "Erhabene Sphäre",
-   "frag": ": erh"
+   "frag": ": erh",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "ne sphäre x1"
+    },
+    {
+     "n": 4,
+     "frag": "ne sphäre x4"
+    },
+    {
+     "n": 8,
+     "frag": "ne sphäre x8"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyAtlasPassiveRefund",
    "name": "Sphäre der Umkehr",
-   "frag": "hr x"
+   "frag": "hr x",
+   "amounts": [
+    {
+     "n": 3,
+     "frag": "hr x3"
+    },
+    {
+     "n": 10,
+     "frag": "hr x1"
+    },
+    {
+     "n": 20,
+     "frag": "hr x2"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeMapTier",
@@ -134,7 +334,17 @@
   {
    "id": "Metadata/Items/Currency/CurrencyMapQuality",
    "name": "Meißel des Kartographen",
-   "frag": "meiß"
+   "frag": "meiß",
+   "amounts": [
+    {
+     "n": 10,
+     "frag": "ßel.*x10"
+    },
+    {
+     "n": 20,
+     "frag": "n x20"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollDefences",
@@ -149,17 +359,59 @@
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeRandomly",
    "name": "Sphäre der Möglichkeiten",
-   "frag": " mög"
+   "frag": " mög",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "iten x1"
+    },
+    {
+     "n": 2,
+     "frag": "iten x2"
+    },
+    {
+     "n": 3,
+     "frag": "iten x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyRerollMagic",
    "name": "Veränderungssphäre",
-   "frag": "rungss"
+   "frag": "rungss",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "rungssphäre x1"
+    },
+    {
+     "n": 2,
+     "frag": "rungssphäre x2"
+    },
+    {
+     "n": 3,
+     "frag": "rungssphäre x3"
+    }
+   ]
   },
   {
    "id": "Metadata/Items/Currency/CurrencyUpgradeToRare",
    "name": "Sphäre der Alchemie",
-   "frag": "alc"
+   "frag": "alc",
+   "amounts": [
+    {
+     "n": 1,
+     "frag": "emie x1"
+    },
+    {
+     "n": 2,
+     "frag": "emie x2"
+    },
+    {
+     "n": 3,
+     "frag": "emie x3"
+    }
+   ]
   }
  ],
  "families": [
