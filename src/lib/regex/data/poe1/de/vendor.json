@@ -10,6 +10,207 @@
     "min": [
      "\\+",
      " .* l"
+    ],
+    "names": [
+     {
+      "name": "Rüstiger",
+      "lo": 3,
+      "hi": 9,
+      "level": 1,
+      "frag": "üsti"
+     },
+     {
+      "name": "Gesunder",
+      "lo": 10,
+      "hi": 24,
+      "level": 5,
+      "frag": "sunde"
+     },
+     {
+      "name": "Quicklebendiger",
+      "lo": 25,
+      "hi": 39,
+      "level": 11,
+      "frag": "uic"
+     },
+     {
+      "name": "Kräftiger",
+      "lo": 40,
+      "hi": 54,
+      "level": 18,
+      "frag": "äfti"
+     },
+     {
+      "name": "Stämmiger",
+      "lo": 55,
+      "hi": 69,
+      "level": 24,
+      "frag": "täm"
+     },
+     {
+      "name": "Der Auster",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "auste"
+     },
+     {
+      "name": "Des Flohs",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "ohs"
+     },
+     {
+      "name": "Des Mönchs",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "mön"
+     },
+     {
+      "name": "Annests",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "nnes"
+     },
+     {
+      "name": "Robuster",
+      "lo": 70,
+      "hi": 84,
+      "level": 30
+     },
+     {
+      "name": "Rundlicher",
+      "lo": 85,
+      "hi": 99,
+      "level": 36,
+      "frag": "undl"
+     },
+     {
+      "name": "Viriler",
+      "lo": 100,
+      "hi": 114,
+      "level": 44,
+      "frag": "viri"
+     },
+     {
+      "name": "Des Igels",
+      "lo": 24,
+      "hi": 28,
+      "level": 46
+     },
+     {
+      "name": "Des Rehkitz",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "ehk"
+     },
+     {
+      "name": "Des Priors",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "ior"
+     },
+     {
+      "name": "Owens",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "ow"
+     },
+     {
+      "name": "Sportmännischer",
+      "lo": 115,
+      "hi": 129,
+      "level": 54,
+      "frag": "rtm"
+     },
+     {
+      "name": "Der Meeresschnecke",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "nec"
+     },
+     {
+      "name": "Des Widders",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "idd"
+     },
+     {
+      "name": "Des Abtes",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "abte"
+     },
+     {
+      "name": "Gwaynes",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "ay"
+     },
+     {
+      "name": "Fruchtbarer",
+      "lo": 130,
+      "hi": 144,
+      "level": 64,
+      "frag": "tba"
+     },
+     {
+      "name": "Energischer",
+      "lo": 145,
+      "hi": 159,
+      "level": 73,
+      "frag": "rgis"
+     },
+     {
+      "name": "Des Krokodils",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "kod"
+     },
+     {
+      "name": "Des Steinbocks",
+      "lo": 34,
+      "hi": 38,
+      "level": 78
+     },
+     {
+      "name": "Des Exarchen",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "exa"
+     },
+     {
+      "name": "Cadigans",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "cad"
+     },
+     {
+      "name": "Stürmischer",
+      "lo": 160,
+      "hi": 174,
+      "level": 81
+     },
+     {
+      "name": "Glanzzeitlicher",
+      "lo": 175,
+      "hi": 189,
+      "level": 86,
+      "frag": "nzz"
+     }
     ]
    },
    {
@@ -19,6 +220,221 @@
     "min": [
      "\\+",
      " .*na$"
+    ],
+    "names": [
+     {
+      "name": "Blassblauer",
+      "lo": 15,
+      "hi": 49,
+      "level": 1,
+      "frag": "ssbl"
+     },
+     {
+      "name": "Des Zaubermeisters",
+      "lo": 17,
+      "hi": 30,
+      "level": 2,
+      "frag": "berme"
+     },
+     {
+      "name": "Des Barons",
+      "lo": 17,
+      "hi": 20,
+      "level": 2,
+      "frag": "rons"
+     },
+     {
+      "name": "Kobaltblauer",
+      "lo": 20,
+      "hi": 59,
+      "level": 11,
+      "frag": "ltb"
+     },
+     {
+      "name": "Des Hexers",
+      "lo": 21,
+      "hi": 35,
+      "level": 11
+     },
+     {
+      "name": "Des Viscounts",
+      "lo": 21,
+      "hi": 24,
+      "level": 11,
+      "frag": "sco"
+     },
+     {
+      "name": "Azurblauer",
+      "lo": 25,
+      "hi": 69,
+      "level": 17,
+      "frag": "urb"
+     },
+     {
+      "name": "Des Zauberers",
+      "lo": 25,
+      "hi": 41,
+      "level": 23
+     },
+     {
+      "name": "Des Markgrafen",
+      "lo": 25,
+      "hi": 28,
+      "level": 23,
+      "frag": "kgra"
+     },
+     {
+      "name": "Saphirblauer",
+      "lo": 30,
+      "hi": 79,
+      "level": 23,
+      "frag": "hirb"
+     },
+     {
+      "name": "Himmelblauer",
+      "lo": 35,
+      "hi": 89,
+      "level": 29,
+      "frag": "melb"
+     },
+     {
+      "name": "Des Akolythen",
+      "lo": 11,
+      "hi": 15,
+      "level": 30
+     },
+     {
+      "name": "Des Magus",
+      "lo": 29,
+      "hi": 47,
+      "level": 35,
+      "frag": "magu"
+     },
+     {
+      "name": "Des Grafen",
+      "lo": 29,
+      "hi": 33,
+      "level": 35,
+      "frag": "\\bgraf"
+     },
+     {
+      "name": "Wasserblauer",
+      "lo": 40,
+      "hi": 99,
+      "level": 35,
+      "frag": "serb"
+     },
+     {
+      "name": "Opalblauer",
+      "lo": 45,
+      "hi": 119,
+      "level": 42,
+      "frag": "palb"
+     },
+     {
+      "name": "Des Diakons",
+      "lo": 16,
+      "hi": 19,
+      "level": 46,
+      "frag": "iak"
+     },
+     {
+      "name": "Des Magiers",
+      "lo": 34,
+      "hi": 53,
+      "level": 46
+     },
+     {
+      "name": "Des Herzogs",
+      "lo": 34,
+      "hi": 37,
+      "level": 46,
+      "frag": "ogs"
+     },
+     {
+      "name": "Enzianblauer",
+      "lo": 50,
+      "hi": 139,
+      "level": 51,
+      "frag": "anb"
+     },
+     {
+      "name": "Des Erzmagiers",
+      "lo": 38,
+      "hi": 59,
+      "level": 58,
+      "frag": "rzm"
+     },
+     {
+      "name": "Des Prinzen",
+      "lo": 38,
+      "hi": 41,
+      "level": 58,
+      "frag": "inzen"
+     },
+     {
+      "name": "Stahlblauer",
+      "lo": 55,
+      "hi": 159,
+      "level": 60,
+      "frag": "hlbl"
+     },
+     {
+      "name": "Des Priesters",
+      "lo": 20,
+      "hi": 22,
+      "level": 62,
+      "frag": "prie"
+     },
+     {
+      "name": "Dunkelblauer",
+      "lo": 60,
+      "hi": 179,
+      "level": 69,
+      "frag": "kelb"
+     },
+     {
+      "name": "Blauer",
+      "lo": 65,
+      "hi": 199,
+      "level": 75,
+      "frag": "\\bblaue"
+     },
+     {
+      "name": "Des Bischoffs",
+      "lo": 23,
+      "hi": 25,
+      "level": 78,
+      "frag": "bisc"
+     },
+     {
+      "name": "Des Lichs",
+      "lo": 42,
+      "hi": 64,
+      "level": 80,
+      "frag": "lichs"
+     },
+     {
+      "name": "Des Königs",
+      "lo": 42,
+      "hi": 45,
+      "level": 80,
+      "frag": "\\bkönigs\\b"
+     },
+     {
+      "name": "Zaffreblauer",
+      "lo": 69,
+      "hi": 229,
+      "level": 81,
+      "frag": "zaf"
+     },
+     {
+      "name": "Ultramarinblauer",
+      "lo": 74,
+      "hi": 78,
+      "level": 85,
+      "frag": "ultr"
+     }
     ]
    },
    {
@@ -28,6 +444,250 @@
     "min": [
      "\\+",
      " .*il"
+    ],
+    "names": [
+     {
+      "name": "Gesegneter",
+      "lo": 3,
+      "hi": 4,
+      "level": 1,
+      "frag": "seg"
+     },
+     {
+      "name": "Des Irrwisches",
+      "lo": 3,
+      "hi": 4,
+      "level": 1,
+      "frag": "wis"
+     },
+     {
+      "name": "Blitzender",
+      "lo": 1,
+      "hi": 5,
+      "level": 3,
+      "frag": "litzen"
+     },
+     {
+      "name": "Flimmernder",
+      "lo": 4,
+      "hi": 11,
+      "level": 11,
+      "frag": "flim"
+     },
+     {
+      "name": "Glitzernder",
+      "lo": 9,
+      "hi": 16,
+      "level": 17,
+      "frag": "zernd"
+     },
+     {
+      "name": "Gesalbter",
+      "lo": 5,
+      "hi": 12,
+      "level": 18,
+      "frag": "esal"
+     },
+     {
+      "name": "Der Nymphe",
+      "lo": 5,
+      "hi": 12,
+      "level": 18,
+      "frag": "nym"
+     },
+     {
+      "name": "Glühender",
+      "lo": 13,
+      "hi": 23,
+      "level": 23
+     },
+     {
+      "name": "Strahlender",
+      "lo": 16,
+      "hi": 30,
+      "level": 29,
+      "frag": "rahle"
+     },
+     {
+      "name": "Des Mönchs",
+      "lo": 8,
+      "hi": 10,
+      "level": 30,
+      "frag": "mön"
+     },
+     {
+      "name": "Des Akolythen",
+      "lo": 8,
+      "hi": 10,
+      "level": 30
+     },
+     {
+      "name": "Sakraler",
+      "lo": 13,
+      "hi": 22,
+      "level": 30
+     },
+     {
+      "name": "Der Sylphe",
+      "lo": 13,
+      "hi": 22,
+      "level": 30,
+      "frag": "yl"
+     },
+     {
+      "name": "Pulsierender",
+      "lo": 20,
+      "hi": 38,
+      "level": 35
+     },
+     {
+      "name": "Geheiligter",
+      "lo": 23,
+      "hi": 28,
+      "level": 38
+     },
+     {
+      "name": "Des Kerubs",
+      "lo": 23,
+      "hi": 28,
+      "level": 38,
+      "frag": "ubs"
+     },
+     {
+      "name": "Siedender",
+      "lo": 23,
+      "hi": 49,
+      "level": 42
+     },
+     {
+      "name": "Des Priors",
+      "lo": 11,
+      "hi": 15,
+      "level": 46,
+      "frag": "ior"
+     },
+     {
+      "name": "Des Diakons",
+      "lo": 11,
+      "hi": 15,
+      "level": 46,
+      "frag": "iak"
+     },
+     {
+      "name": "Seliggesprochener",
+      "lo": 29,
+      "hi": 48,
+      "level": 46,
+      "frag": "gg"
+     },
+     {
+      "name": "Des Geists",
+      "lo": 29,
+      "hi": 48,
+      "level": 46,
+      "frag": "ists\\b"
+     },
+     {
+      "name": "Flammender",
+      "lo": 27,
+      "hi": 61,
+      "level": 50,
+      "frag": "ammend"
+     },
+     {
+      "name": "Geweihter",
+      "lo": 49,
+      "hi": 60,
+      "level": 58
+     },
+     {
+      "name": "Des Trugbilds",
+      "lo": 49,
+      "hi": 60,
+      "level": 58,
+      "frag": "gbilds"
+     },
+     {
+      "name": "Brillanter",
+      "lo": 32,
+      "hi": 76,
+      "level": 59
+     },
+     {
+      "name": "Des Abtes",
+      "lo": 16,
+      "hi": 25,
+      "level": 62,
+      "frag": "abte"
+     },
+     {
+      "name": "Des Priesters",
+      "lo": 16,
+      "hi": 25,
+      "level": 62,
+      "frag": "prie"
+     },
+     {
+      "name": "Weißglühender",
+      "lo": 38,
+      "hi": 90,
+      "level": 68,
+      "frag": "ßg"
+     },
+     {
+      "name": "Frommer",
+      "lo": 61,
+      "hi": 72,
+      "level": 69
+     },
+     {
+      "name": "Der Erscheinung",
+      "lo": 61,
+      "hi": 72,
+      "level": 69,
+      "frag": "einu"
+     },
+     {
+      "name": "Prächtiger",
+      "lo": 44,
+      "hi": 100,
+      "level": 74
+     },
+     {
+      "name": "Des Exarchen",
+      "lo": 26,
+      "hi": 30,
+      "level": 78,
+      "frag": "exa"
+     },
+     {
+      "name": "Des Bischoffs",
+      "lo": 26,
+      "hi": 30,
+      "level": 78,
+      "frag": "bisc"
+     },
+     {
+      "name": "Gottesfürchtiger",
+      "lo": 73,
+      "hi": 80,
+      "level": 79,
+      "frag": "ürc"
+     },
+     {
+      "name": "Des Phantasmas",
+      "lo": 73,
+      "hi": 80,
+      "level": 79,
+      "frag": "asma"
+     },
+     {
+      "name": "Blendender",
+      "lo": 48,
+      "hi": 51,
+      "level": 80,
+      "frag": "endend"
+     }
     ]
    }
   ],
@@ -39,6 +699,64 @@
     "min": [
      "\\+",
      "% zu f.*rw"
+    ],
+    "names": [
+     {
+      "name": "des Welplings",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "lpl"
+     },
+     {
+      "name": "des Salamanders",
+      "lo": 12,
+      "hi": 17,
+      "level": 12,
+      "frag": "sala"
+     },
+     {
+      "name": "des Drachens",
+      "lo": 18,
+      "hi": 23,
+      "level": 24,
+      "frag": "achens\\b"
+     },
+     {
+      "name": "des Brennofens",
+      "lo": 24,
+      "hi": 29,
+      "level": 36,
+      "frag": "nofens"
+     },
+     {
+      "name": "des Ofens",
+      "lo": 30,
+      "hi": 35,
+      "level": 48,
+      "frag": "\\bofe"
+     },
+     {
+      "name": "des Vulkans",
+      "lo": 36,
+      "hi": 41,
+      "level": 60,
+      "frag": "kans"
+     },
+     {
+      "name": "des Magmas",
+      "lo": 42,
+      "hi": 45,
+      "level": 72,
+      "frag": "gmas"
+     },
+     {
+      "name": "des Tzteosh",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "eos"
+     }
     ]
    },
    {
@@ -48,6 +766,60 @@
     "min": [
      "\\+",
      "% zu k.*ew"
+    ],
+    "names": [
+     {
+      "name": "der Inuit",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "nui"
+     },
+     {
+      "name": "der Robbe",
+      "lo": 12,
+      "hi": 17,
+      "level": 14
+     },
+     {
+      "name": "des Pinguins",
+      "lo": 18,
+      "hi": 23,
+      "level": 26
+     },
+     {
+      "name": "des Yetis",
+      "lo": 24,
+      "hi": 29,
+      "level": 38,
+      "frag": "ye"
+     },
+     {
+      "name": "des Walrosses",
+      "lo": 30,
+      "hi": 35,
+      "level": 50
+     },
+     {
+      "name": "des Eisbären",
+      "lo": 36,
+      "hi": 41,
+      "level": 60,
+      "frag": "isb"
+     },
+     {
+      "name": "des Eises",
+      "lo": 42,
+      "hi": 45,
+      "level": 72
+     },
+     {
+      "name": "von Haast",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "haa"
+     }
     ]
    },
    {
@@ -57,6 +829,64 @@
     "min": [
      "\\+",
      "% zu b"
+    ],
+    "names": [
+     {
+      "name": "der Wolke",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "\\bwolke\\b"
+     },
+     {
+      "name": "der Windbö",
+      "lo": 12,
+      "hi": 17,
+      "level": 13,
+      "frag": "dbö"
+     },
+     {
+      "name": "des Sturms",
+      "lo": 18,
+      "hi": 23,
+      "level": 25,
+      "frag": "\\bsturms"
+     },
+     {
+      "name": "der Gewitterwolke",
+      "lo": 24,
+      "hi": 29,
+      "level": 37,
+      "frag": "rwo"
+     },
+     {
+      "name": "des Gewitters",
+      "lo": 30,
+      "hi": 35,
+      "level": 49,
+      "frag": "tters"
+     },
+     {
+      "name": "des Mahlstroms",
+      "lo": 36,
+      "hi": 41,
+      "level": 60,
+      "frag": "roms\\b"
+     },
+     {
+      "name": "des Blitzes",
+      "lo": 42,
+      "hi": 45,
+      "level": 72,
+      "frag": "itzes"
+     },
+     {
+      "name": "des Ephij",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "ij"
+     }
     ]
    },
    {
@@ -66,6 +896,50 @@
     "min": [
      "\\+",
      "%.*u c"
+    ],
+    "names": [
+     {
+      "name": "der Verirrten",
+      "lo": 5,
+      "hi": 10,
+      "level": 16,
+      "frag": "veri"
+     },
+     {
+      "name": "der Ausstoßung",
+      "lo": 11,
+      "hi": 15,
+      "level": 30,
+      "frag": "ssto"
+     },
+     {
+      "name": "der Vertreibung",
+      "lo": 16,
+      "hi": 20,
+      "level": 44,
+      "frag": "eibu"
+     },
+     {
+      "name": "der Ausweisung",
+      "lo": 21,
+      "hi": 25,
+      "level": 56,
+      "frag": "sweis"
+     },
+     {
+      "name": "der Verbannung",
+      "lo": 26,
+      "hi": 30,
+      "level": 65,
+      "frag": "bannu"
+     },
+     {
+      "name": "des Bameth",
+      "lo": 31,
+      "hi": 35,
+      "level": 81,
+      "frag": "bam"
+     }
     ]
    },
    {
@@ -75,6 +949,47 @@
     "min": [
      "^\\+",
      "%.* e"
+    ],
+    "names": [
+     {
+      "name": "des Kristalls",
+      "lo": 3,
+      "hi": 5,
+      "level": 12
+     },
+     {
+      "name": "des Prismas",
+      "lo": 6,
+      "hi": 8,
+      "level": 24,
+      "frag": "ismas"
+     },
+     {
+      "name": "des Kaleidoskops",
+      "lo": 9,
+      "hi": 11,
+      "level": 36
+     },
+     {
+      "name": "der Buntheit",
+      "lo": 12,
+      "hi": 14,
+      "level": 48,
+      "frag": "r bu"
+     },
+     {
+      "name": "des Regenbogens",
+      "lo": 15,
+      "hi": 16,
+      "level": 60
+     },
+     {
+      "name": "des Spektrums",
+      "lo": 17,
+      "hi": 18,
+      "level": 85,
+      "frag": "ktru"
+     }
     ]
    }
   ],
@@ -86,6 +1001,77 @@
     "min": [
      "\\+",
      " .*ke$"
+    ],
+    "names": [
+     {
+      "name": "des Wüstlings",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "üstlin"
+     },
+     {
+      "name": "des Ringers",
+      "lo": 13,
+      "hi": 17,
+      "level": 11,
+      "frag": "s ringe"
+     },
+     {
+      "name": "des Bären",
+      "lo": 18,
+      "hi": 22,
+      "level": 22,
+      "frag": "\\bbären\\b"
+     },
+     {
+      "name": "des Löwen",
+      "lo": 23,
+      "hi": 27,
+      "level": 33,
+      "frag": "\\blöwen\\b"
+     },
+     {
+      "name": "des Gorillas",
+      "lo": 28,
+      "hi": 32,
+      "level": 44,
+      "frag": "gor"
+     },
+     {
+      "name": "des Goliaths",
+      "lo": 33,
+      "hi": 37,
+      "level": 55,
+      "frag": "ths"
+     },
+     {
+      "name": "des Giganten",
+      "lo": 38,
+      "hi": 42,
+      "level": 66
+     },
+     {
+      "name": "des Titanen",
+      "lo": 43,
+      "hi": 50,
+      "level": 74,
+      "frag": "tane"
+     },
+     {
+      "name": "der Götter",
+      "lo": 51,
+      "hi": 55,
+      "level": 82,
+      "frag": "ötte"
+     },
+     {
+      "name": "des Gottesmörders",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "rders"
+     }
     ]
    },
    {
@@ -95,6 +1081,76 @@
     "min": [
      "\\+",
      " zu g.*ck$"
+    ],
+    "names": [
+     {
+      "name": "der Manguste",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "mang"
+     },
+     {
+      "name": "des Luchses",
+      "lo": 13,
+      "hi": 17,
+      "level": 11
+     },
+     {
+      "name": "des Fuchses",
+      "lo": 18,
+      "hi": 22,
+      "level": 22
+     },
+     {
+      "name": "des Falken",
+      "lo": 23,
+      "hi": 27,
+      "level": 33,
+      "frag": "falk"
+     },
+     {
+      "name": "des Panthers",
+      "lo": 28,
+      "hi": 32,
+      "level": 44,
+      "frag": "nther"
+     },
+     {
+      "name": "des Leoparden",
+      "lo": 33,
+      "hi": 37,
+      "level": 55,
+      "frag": "leo"
+     },
+     {
+      "name": "des Jaguars",
+      "lo": 38,
+      "hi": 42,
+      "level": 66,
+      "frag": "jagu"
+     },
+     {
+      "name": "des Phantoms",
+      "lo": 43,
+      "hi": 50,
+      "level": 74,
+      "frag": "toms\\b"
+     },
+     {
+      "name": "des Windes",
+      "lo": 51,
+      "hi": 55,
+      "level": 82,
+      "frag": "indes"
+     },
+     {
+      "name": "der Trübung",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "übu"
+     }
     ]
    },
    {
@@ -104,6 +1160,78 @@
     "min": [
      "\\+",
      " zu i"
+    ],
+    "names": [
+     {
+      "name": "des Schülers",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "üle"
+     },
+     {
+      "name": "des Studenten",
+      "lo": 13,
+      "hi": 17,
+      "level": 11,
+      "frag": "stude"
+     },
+     {
+      "name": "des Wunders",
+      "lo": 18,
+      "hi": 22,
+      "level": 22,
+      "frag": "es wu"
+     },
+     {
+      "name": "der Prophezeiung",
+      "lo": 23,
+      "hi": 27,
+      "level": 33,
+      "frag": "zeiung\\b"
+     },
+     {
+      "name": "des Philosophen",
+      "lo": 28,
+      "hi": 32,
+      "level": 44,
+      "frag": "oso"
+     },
+     {
+      "name": "des Weisen",
+      "lo": 33,
+      "hi": 37,
+      "level": 55,
+      "frag": "weisen\\b"
+     },
+     {
+      "name": "des Gelehrten",
+      "lo": 38,
+      "hi": 42,
+      "level": 66,
+      "frag": "hrten\\b"
+     },
+     {
+      "name": "des Virtuosen",
+      "lo": 43,
+      "hi": 50,
+      "level": 74,
+      "frag": "uo"
+     },
+     {
+      "name": "des Genies",
+      "lo": 51,
+      "hi": 55,
+      "level": 82,
+      "frag": "geni"
+     },
+     {
+      "name": "der Polymathie",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "lym"
+     }
     ]
    },
    {
@@ -113,6 +1241,71 @@
     "min": [
      "\\+",
      " .*tt"
+    ],
+    "names": [
+     {
+      "name": "der Wolken",
+      "lo": 1,
+      "hi": 4,
+      "level": 1,
+      "frag": "olken\\b"
+     },
+     {
+      "name": "des Firmaments",
+      "lo": 5,
+      "hi": 8,
+      "level": 11,
+      "frag": "fir"
+     },
+     {
+      "name": "des Meteoriten",
+      "lo": 9,
+      "hi": 12,
+      "level": 22,
+      "frag": "eor"
+     },
+     {
+      "name": "des Kometen",
+      "lo": 13,
+      "hi": 16,
+      "level": 33,
+      "frag": "kome"
+     },
+     {
+      "name": "der Himmel",
+      "lo": 17,
+      "hi": 20,
+      "level": 44,
+      "frag": "mel\\b"
+     },
+     {
+      "name": "der Galaxie",
+      "lo": 21,
+      "hi": 24,
+      "level": 55,
+      "frag": "xie"
+     },
+     {
+      "name": "des Universums",
+      "lo": 25,
+      "hi": 28,
+      "level": 66,
+      "frag": "niv"
+     },
+     {
+      "name": "des Unendlichen",
+      "lo": 29,
+      "hi": 32,
+      "level": 77,
+      "frag": "s unen"
+     },
+     {
+      "name": "der Parallelwelten",
+      "lo": 33,
+      "hi": 35,
+      "level": 85,
+      "frag": "lel"
+     }
     ]
    }
   ],
@@ -124,6 +1317,49 @@
     "min": [
      "^",
      "% e.* b.*it$"
+    ],
+    "names": [
+     {
+      "name": "Des Boten",
+      "lo": 10,
+      "hi": 10,
+      "level": 1,
+      "frag": "\\bbot"
+     },
+     {
+      "name": "Des Sprinters",
+      "lo": 15,
+      "hi": 25,
+      "level": 5,
+      "frag": "rinte"
+     },
+     {
+      "name": "Des Hengsts",
+      "lo": 20,
+      "hi": 20,
+      "level": 30,
+      "frag": "engs"
+     },
+     {
+      "name": "Der Gazelle",
+      "lo": 25,
+      "hi": 25,
+      "level": 40
+     },
+     {
+      "name": "Des Geparden",
+      "lo": 30,
+      "hi": 30,
+      "level": 55,
+      "frag": "eparde"
+     },
+     {
+      "name": "Des Biests",
+      "lo": 35,
+      "hi": 35,
+      "level": 86,
+      "frag": "\\bbie"
+     }
     ]
    },
    {
@@ -133,6 +1369,70 @@
     "min": [
      "^",
      "%.*fsg"
+    ],
+    "names": [
+     {
+      "name": "der Fertigkeit",
+      "lo": 5,
+      "hi": 7,
+      "level": 1,
+      "frag": "der fert"
+     },
+     {
+      "name": "der Leichtigkeit",
+      "lo": 8,
+      "hi": 25,
+      "level": 4,
+      "frag": "htigk"
+     },
+     {
+      "name": "der Beherrschung",
+      "lo": 11,
+      "hi": 13,
+      "level": 22
+     },
+     {
+      "name": "des Ansehens",
+      "lo": 14,
+      "hi": 16,
+      "level": 30,
+      "frag": "anse"
+     },
+     {
+      "name": "des Beifalls",
+      "lo": 17,
+      "hi": 19,
+      "level": 37,
+      "frag": "beif"
+     },
+     {
+      "name": "des Ruhms",
+      "lo": 20,
+      "hi": 22,
+      "level": 45,
+      "frag": "hms"
+     },
+     {
+      "name": "der Berüchtigten",
+      "lo": 23,
+      "hi": 25,
+      "level": 60,
+      "frag": "erüc"
+     },
+     {
+      "name": "der Großmeister",
+      "lo": 14,
+      "hi": 16,
+      "level": 76,
+      "frag": "ßm"
+     },
+     {
+      "name": "des Zelebrierens",
+      "lo": 26,
+      "hi": 27,
+      "level": 77,
+      "frag": "zele"
+     }
     ]
    },
    {
@@ -142,6 +1442,64 @@
     "min": [
      "^",
      "%.*te z"
+    ],
+    "names": [
+     {
+      "name": "des Talents",
+      "lo": 5,
+      "hi": 13,
+      "level": 2,
+      "frag": "talen"
+     },
+     {
+      "name": "der Gewandtheit",
+      "lo": 8,
+      "hi": 19,
+      "level": 4,
+      "frag": "dt"
+     },
+     {
+      "name": "des Zauberns",
+      "lo": 24,
+      "hi": 28,
+      "level": 10,
+      "frag": "uberns"
+     },
+     {
+      "name": "der Sachkunde",
+      "lo": 13,
+      "hi": 25,
+      "level": 30,
+      "frag": "hku"
+     },
+     {
+      "name": "der Zauberei",
+      "lo": 17,
+      "hi": 31,
+      "level": 40,
+      "frag": "uberei"
+     },
+     {
+      "name": "der Fingerfertigkeit",
+      "lo": 21,
+      "hi": 37,
+      "level": 55,
+      "frag": "gerf"
+     },
+     {
+      "name": "des Zaubers",
+      "lo": 25,
+      "hi": 43,
+      "level": 72,
+      "frag": "ubers\\b"
+     },
+     {
+      "name": "der Finesse",
+      "lo": 29,
+      "hi": 49,
+      "level": 83,
+      "frag": "fine"
+     }
     ]
    },
    {
@@ -151,6 +1509,63 @@
     "min": [
      "\\+",
      "%.*ur"
+    ],
+    "names": [
+     {
+      "name": "der Beute",
+      "lo": 6,
+      "hi": 10,
+      "level": 3,
+      "frag": "r beu"
+     },
+     {
+      "name": "Der Elster",
+      "lo": 8,
+      "hi": 12,
+      "level": 20,
+      "frag": "lste"
+     },
+     {
+      "name": "des Raubzugs",
+      "lo": 11,
+      "hi": 14,
+      "level": 30,
+      "frag": "ubz"
+     },
+     {
+      "name": "Des Piraten",
+      "lo": 13,
+      "hi": 18,
+      "level": 39,
+      "frag": "irat"
+     },
+     {
+      "name": "der Archäologie",
+      "lo": 15,
+      "hi": 20,
+      "level": 53,
+      "frag": "äo"
+     },
+     {
+      "name": "Des Drachen",
+      "lo": 19,
+      "hi": 24,
+      "level": 62
+     },
+     {
+      "name": "des Freilegens",
+      "lo": 21,
+      "hi": 26,
+      "level": 75,
+      "frag": "ilege"
+     },
+     {
+      "name": "Perandus'",
+      "lo": 25,
+      "hi": 28,
+      "level": 84,
+      "frag": "s'"
+     }
     ]
    }
   ],
@@ -162,6 +1577,116 @@
     "min": [
      "^",
      "%.*ter ph"
+    ],
+    "names": [
+     {
+      "name": "Bäuerlicher",
+      "lo": 15,
+      "hi": 19,
+      "level": 1,
+      "frag": "äue"
+     },
+     {
+      "name": "Schwerer",
+      "lo": 40,
+      "hi": 49,
+      "level": 1
+     },
+     {
+      "name": "Bürgerlicher",
+      "lo": 20,
+      "hi": 24,
+      "level": 11,
+      "frag": "bürge"
+     },
+     {
+      "name": "Gezackter",
+      "lo": 50,
+      "hi": 64,
+      "level": 11
+     },
+     {
+      "name": "Milizionärischer",
+      "lo": 25,
+      "hi": 34,
+      "level": 23,
+      "frag": "zio"
+     },
+     {
+      "name": "Verruchter",
+      "lo": 65,
+      "hi": 84,
+      "level": 23,
+      "frag": "rru"
+     },
+     {
+      "name": "Freischärlerischer",
+      "lo": 35,
+      "hi": 44,
+      "level": 35,
+      "frag": "ärl"
+     },
+     {
+      "name": "Boshafter",
+      "lo": 85,
+      "hi": 109,
+      "level": 35,
+      "frag": "bos"
+     },
+     {
+      "name": "Zweikampfstarker",
+      "lo": 45,
+      "hi": 54,
+      "level": 46,
+      "frag": "eik"
+     },
+     {
+      "name": "Blutrünstiger",
+      "lo": 110,
+      "hi": 134,
+      "level": 46,
+      "frag": "utrü"
+     },
+     {
+      "name": "Bezwingerischer",
+      "lo": 55,
+      "hi": 64,
+      "level": 60,
+      "frag": "ngeri"
+     },
+     {
+      "name": "Grausamer",
+      "lo": 135,
+      "hi": 154,
+      "level": 60
+     },
+     {
+      "name": "Majestätischer",
+      "lo": 65,
+      "hi": 74,
+      "level": 73
+     },
+     {
+      "name": "Tyrannischer",
+      "lo": 155,
+      "hi": 169,
+      "level": 73,
+      "frag": "anni"
+     },
+     {
+      "name": "Beherrschender",
+      "lo": 75,
+      "hi": 79,
+      "level": 83,
+      "frag": "rrsche"
+     },
+     {
+      "name": "Unerbittlicher",
+      "lo": 170,
+      "hi": 179,
+      "level": 83,
+      "frag": "nerb"
+     }
     ]
    },
    {
@@ -172,17 +1697,213 @@
    {
     "id": "addsFire",
     "text": "Fügt # bis # Feuerschaden hinzu",
-    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? feuerschaden hinzu$"
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? feuerschaden hinzu$",
+    "names": [
+     {
+      "name": "Erhitzter",
+      "lo": 1,
+      "hi": 5,
+      "level": 1
+     },
+     {
+      "name": "Schwelender",
+      "lo": 8,
+      "hi": 20,
+      "level": 11
+     },
+     {
+      "name": "Rauchender",
+      "lo": 12,
+      "hi": 31,
+      "level": 18
+     },
+     {
+      "name": "Brennender",
+      "lo": 17,
+      "hi": 44,
+      "level": 26
+     },
+     {
+      "name": "Lodernder",
+      "lo": 24,
+      "hi": 61,
+      "level": 33
+     },
+     {
+      "name": "Sengender",
+      "lo": 34,
+      "hi": 85,
+      "level": 42
+     },
+     {
+      "name": "Verzehrender",
+      "lo": 46,
+      "hi": 115,
+      "level": 51
+     },
+     {
+      "name": "Explodierend",
+      "lo": 59,
+      "hi": 150,
+      "level": 62
+     },
+     {
+      "name": "Einäschernder",
+      "lo": 74,
+      "hi": 188,
+      "level": 74
+     },
+     {
+      "name": "Verschwelender",
+      "lo": 89,
+      "hi": 225,
+      "level": 82,
+      "frag": "verschw"
+     },
+     {
+      "name": "Verwüstender",
+      "lo": 102,
+      "hi": 140,
+      "level": 82,
+      "frag": "üstend"
+     }
+    ]
    },
    {
     "id": "addsCold",
     "text": "Fügt # bis # Kälteschaden hinzu",
-    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? kälteschaden hinzu$"
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? kälteschaden hinzu$",
+    "names": [
+     {
+      "name": "Gefrorener",
+      "lo": 1,
+      "hi": 3,
+      "level": 2
+     },
+     {
+      "name": "Unterkühlter",
+      "lo": 7,
+      "hi": 17,
+      "level": 12
+     },
+     {
+      "name": "Eisiger",
+      "lo": 11,
+      "hi": 28,
+      "level": 19
+     },
+     {
+      "name": "Kühler",
+      "lo": 16,
+      "hi": 40,
+      "level": 27
+     },
+     {
+      "name": "Einfrierender",
+      "lo": 22,
+      "hi": 55,
+      "level": 34
+     },
+     {
+      "name": "Eingefrorener",
+      "lo": 31,
+      "hi": 77,
+      "level": 43
+     },
+     {
+      "name": "Vereister",
+      "lo": 41,
+      "hi": 104,
+      "level": 52
+     },
+     {
+      "name": "Polarer",
+      "lo": 54,
+      "hi": 136,
+      "level": 63
+     },
+     {
+      "name": "Umschließender",
+      "lo": 68,
+      "hi": 170,
+      "level": 75
+     },
+     {
+      "name": "Kristallisierender",
+      "lo": 81,
+      "hi": 204,
+      "level": 82,
+      "frag": "allis"
+     }
+    ]
    },
    {
     "id": "addsLightning",
     "text": "Fügt # bis # Blitzschaden hinzu",
-    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? blitzschaden hinzu$"
+    "frag": "^fügt \\d+(\\.\\d+)?(\\([^)]+\\))? bis \\d+(\\.\\d+)?(\\([^)]+\\))? blitzschaden hinzu$",
+    "names": [
+     {
+      "name": "Summender",
+      "lo": 1,
+      "hi": 2,
+      "level": 3
+     },
+     {
+      "name": "Surrender",
+      "lo": 2,
+      "hi": 3,
+      "level": 13
+     },
+     {
+      "name": "Reißender",
+      "lo": 2,
+      "hi": 5,
+      "level": 19
+     },
+     {
+      "name": "Knisternder",
+      "lo": 3,
+      "hi": 8,
+      "level": 31
+     },
+     {
+      "name": "Funkensprühender",
+      "lo": 4,
+      "hi": 10,
+      "level": 34
+     },
+     {
+      "name": "Funkender",
+      "lo": 5,
+      "hi": 14,
+      "level": 42
+     },
+     {
+      "name": "Schockender",
+      "lo": 8,
+      "hi": 20,
+      "level": 51
+     },
+     {
+      "name": "Entladender",
+      "lo": 10,
+      "hi": 25,
+      "level": 63
+     },
+     {
+      "name": "Elektrisierender",
+      "lo": 13,
+      "hi": 32,
+      "level": 74
+     },
+     {
+      "name": "Verdunstender",
+      "lo": 15,
+      "hi": 38,
+      "level": 82,
+      "frag": "verdu"
+     }
+    ]
    },
    {
     "id": "addsChaos",
@@ -198,6 +1919,131 @@
     "min": [
      "^",
      "%.*r za"
+    ],
+    "names": [
+     {
+      "name": "Des Zaubermeisters",
+      "lo": 8,
+      "hi": 22,
+      "level": 2,
+      "frag": "berme"
+     },
+     {
+      "name": "Des Lehrlings",
+      "lo": 10,
+      "hi": 34,
+      "level": 2
+     },
+     {
+      "name": "Des Sängers",
+      "lo": 3,
+      "hi": 7,
+      "level": 5,
+      "frag": "\\bsän"
+     },
+     {
+      "name": "Des Hexers",
+      "lo": 13,
+      "hi": 32,
+      "level": 11
+     },
+     {
+      "name": "Des Eingeweihten",
+      "lo": 20,
+      "hi": 52,
+      "level": 11,
+      "frag": "ingew"
+     },
+     {
+      "name": "Des Magiers",
+      "lo": 8,
+      "hi": 63,
+      "level": 20,
+      "frag": "\\bmagiers"
+     },
+     {
+      "name": "Des Zauberers",
+      "lo": 19,
+      "hi": 43,
+      "level": 23,
+      "frag": "uberers\\b"
+     },
+     {
+      "name": "Des Studierten",
+      "lo": 30,
+      "hi": 69,
+      "level": 23
+     },
+     {
+      "name": "Des Magus",
+      "lo": 25,
+      "hi": 53,
+      "level": 35,
+      "frag": "magu"
+     },
+     {
+      "name": "Des Professors",
+      "lo": 40,
+      "hi": 95,
+      "level": 35,
+      "frag": "sso"
+     },
+     {
+      "name": "Des Zauberkünstlers",
+      "lo": 13,
+      "hi": 17,
+      "level": 38,
+      "frag": "kün"
+     },
+     {
+      "name": "Des Okkultisten",
+      "lo": 55,
+      "hi": 120,
+      "level": 46,
+      "frag": "tisten\\b"
+     },
+     {
+      "name": "Des Thaumaturgen",
+      "lo": 18,
+      "hi": 22,
+      "level": 56,
+      "frag": "haum"
+     },
+     {
+      "name": "Des Erzmagiers",
+      "lo": 37,
+      "hi": 76,
+      "level": 58,
+      "frag": "rzm"
+     },
+     {
+      "name": "Des Hexenmeisters",
+      "lo": 70,
+      "hi": 149,
+      "level": 58,
+      "frag": "xenmeisters"
+     },
+     {
+      "name": "Glyphischer",
+      "lo": 85,
+      "hi": 174,
+      "level": 64,
+      "frag": "yphi"
+     },
+     {
+      "name": "Des Lichs",
+      "lo": 44,
+      "hi": 86,
+      "level": 80,
+      "frag": "lichs"
+     },
+     {
+      "name": "Runischer",
+      "lo": 100,
+      "hi": 200,
+      "level": 84,
+      "frag": "runi"
+     }
     ]
    },
    {
@@ -224,6 +2070,45 @@
     "min": [
      "^",
      "% erhöhte kritische trefferchance$"
+    ],
+    "names": [
+     {
+      "name": "der Stichelei",
+      "lo": 10,
+      "hi": 14,
+      "level": 1
+     },
+     {
+      "name": "des Stiches",
+      "lo": 15,
+      "hi": 19,
+      "level": 20
+     },
+     {
+      "name": "der Durchbohrung",
+      "lo": 20,
+      "hi": 24,
+      "level": 30
+     },
+     {
+      "name": "der Durchstoßung",
+      "lo": 25,
+      "hi": 29,
+      "level": 44,
+      "frag": "hsto"
+     },
+     {
+      "name": "der Durchdringung",
+      "lo": 30,
+      "hi": 34,
+      "level": 59
+     },
+     {
+      "name": "des Einschnitts",
+      "lo": 35,
+      "hi": 38,
+      "level": 73
+     }
     ]
    },
    {
@@ -262,6 +2147,43 @@
     "min": [
      "\\+",
      "%.*ür f"
+    ],
+    "names": [
+     {
+      "name": "der Ernsthaftigkeit",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "sth"
+     },
+     {
+      "name": "des Feurigen",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "s feur"
+     },
+     {
+      "name": "des Inbrünstigen",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "inbr"
+     },
+     {
+      "name": "des Eifrigen",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "ifr"
+     },
+     {
+      "name": "des Fanatikers",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "natikers\\b"
+     }
     ]
    },
    {
@@ -271,6 +2193,42 @@
     "min": [
      "\\+",
      "%.*es"
+    ],
+    "names": [
+     {
+      "name": "der Rauheit",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "auh"
+     },
+     {
+      "name": "der Kälte",
+      "lo": 19,
+      "hi": 45,
+      "level": 12
+     },
+     {
+      "name": "des Borealen",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "\\bbore"
+     },
+     {
+      "name": "der Eiseskälte",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "skä"
+     },
+     {
+      "name": "des Herzstoppens",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "zst"
+     }
     ]
    },
    {
@@ -280,6 +2238,43 @@
     "min": [
      "\\+",
      "%.*r c"
+    ],
+    "names": [
+     {
+      "name": "des Abflauens",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "bf"
+     },
+     {
+      "name": "des Zehrens",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "\\bzeh"
+     },
+     {
+      "name": "der Verschlechterung",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "hlec"
+     },
+     {
+      "name": "des Atrophierens",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "atro"
+     },
+     {
+      "name": "der Zersetzung",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "rset"
+     }
     ]
    },
    {
@@ -289,6 +2284,43 @@
     "min": [
      "\\+",
      "%.*ph"
+    ],
+    "names": [
+     {
+      "name": "des Tropfens",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "opfens"
+     },
+     {
+      "name": "des Spritzens",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "ritz"
+     },
+     {
+      "name": "der Phlebotomie",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "phl"
+     },
+     {
+      "name": "der Hämorrhagie",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "rrh"
+     },
+     {
+      "name": "des Ausblutens",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "usbl"
+     }
     ]
    }
   ],
@@ -300,6 +2332,36 @@
     "min": [
      "\\+",
      " .*r g"
+    ],
+    "names": [
+     {
+      "name": "Vorbildlicher",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "ldli"
+     },
+     {
+      "name": "Des Vorbilds",
+      "lo": 1,
+      "hi": 1,
+      "level": 50,
+      "frag": "rbilds"
+     },
+     {
+      "name": "Vollkommener",
+      "lo": 2,
+      "hi": 2,
+      "level": 50,
+      "frag": "ollk"
+     },
+     {
+      "name": "Makelloser",
+      "lo": 3,
+      "hi": 3,
+      "level": 76,
+      "frag": "mak"
+     }
     ]
    },
    {
@@ -309,6 +2371,22 @@
     "min": [
      "\\+",
      " .*r-g"
+    ],
+    "names": [
+     {
+      "name": "Des Flammenspinners",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "enspi"
+     },
+     {
+      "name": "Des Lavarufers",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "avar"
+     }
     ]
    },
    {
@@ -318,6 +2396,22 @@
     "min": [
      "\\+",
      " .*e-g"
+    ],
+    "names": [
+     {
+      "name": "Des Frostwebers",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "stw"
+     },
+     {
+      "name": "Des Winterbringers",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "rbri"
+     }
     ]
    },
    {
@@ -327,6 +2421,22 @@
     "min": [
      "\\+",
      " .*z-g"
+    ],
+    "names": [
+     {
+      "name": "Des Donnerfürsten",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "rfür"
+     },
+     {
+      "name": "Des Sturmkönigs",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "mkö"
+     }
     ]
    },
    {
@@ -336,6 +2446,22 @@
     "min": [
      "\\+",
      " .*s-g"
+    ],
+    "names": [
+     {
+      "name": "Des Nihilisten",
+      "lo": 1,
+      "hi": 1,
+      "level": 4,
+      "frag": "nih"
+     },
+     {
+      "name": "Des Anarchisten",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "rchist"
+     }
     ]
    },
    {
@@ -345,6 +2471,21 @@
     "min": [
      "\\+",
      " .*bo"
+    ],
+    "names": [
+     {
+      "name": "Des Pfeilmachers",
+      "lo": 1,
+      "hi": 1,
+      "level": 9,
+      "frag": "lma"
+     },
+     {
+      "name": "Des Heckenschützen",
+      "lo": 2,
+      "hi": 2,
+      "level": 64
+     }
     ]
    },
    {
@@ -354,6 +2495,21 @@
     "min": [
      "\\+",
      " .* n"
+    ],
+    "names": [
+     {
+      "name": "Des Kombattanten",
+      "lo": 1,
+      "hi": 1,
+      "level": 8
+     },
+     {
+      "name": "Des Waffenmeisters",
+      "lo": 2,
+      "hi": 2,
+      "level": 63,
+      "frag": "fenm"
+     }
     ]
    }
   ],
@@ -365,6 +2521,22 @@
     "min": [
      "\\+",
      " .*r z"
+    ],
+    "names": [
+     {
+      "name": "Des Magisters",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "giste"
+     },
+     {
+      "name": "Des Archons",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "hons"
+     }
     ]
    },
    {
@@ -374,6 +2546,29 @@
     "min": [
      "\\+",
      " .*rz"
+    ],
+    "names": [
+     {
+      "name": "Des Flammenformers",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "mmenfo"
+     },
+     {
+      "name": "Des Lavabeschwörers",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "vab"
+     },
+     {
+      "name": "Des Magmabeschwörers",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "mab"
+     }
     ]
    },
    {
@@ -383,6 +2578,29 @@
     "min": [
      "\\+",
      " .*ez"
+    ],
+    "names": [
+     {
+      "name": "Des Frostsängers",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "tsä"
+     },
+     {
+      "name": "Des Winterschwärmers",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "hwä"
+     },
+     {
+      "name": "Des Eisformers",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "isf"
+     }
     ]
    },
    {
@@ -392,6 +2610,29 @@
     "min": [
      "\\+",
      " .*zz"
+    ],
+    "names": [
+     {
+      "name": "Der Donnerhand",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "onnerh"
+     },
+     {
+      "name": "Des Sturmmeisters",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "rmm"
+     },
+     {
+      "name": "Des Taifunfürsten",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "tai"
+     }
     ]
    },
    {
@@ -401,6 +2642,29 @@
     "min": [
      "\\+",
      " .*sz"
+    ],
+    "names": [
+     {
+      "name": "Des Verrückten",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "rrüc"
+     },
+     {
+      "name": "Des Zwiespältigen",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "pä"
+     },
+     {
+      "name": "Des Schismatikers",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "hism"
+     }
     ]
    },
    {
@@ -410,6 +2674,29 @@
     "min": [
      "\\+",
      " .*en z"
+    ],
+    "names": [
+     {
+      "name": "Des Lithomagiers",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "hom"
+     },
+     {
+      "name": "Des Tektonen",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "s tek"
+     },
+     {
+      "name": "Des Steinsängers",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "nsä"
+     }
     ]
    },
    {
@@ -419,6 +2706,27 @@
     "min": [
      "\\+",
      " .*kr"
+    ],
+    "names": [
+     {
+      "name": "Des Zuchtmeisters",
+      "lo": 1,
+      "hi": 1,
+      "level": 14
+     },
+     {
+      "name": "des Drillmeisters",
+      "lo": 1,
+      "hi": 1,
+      "level": 60,
+      "frag": "dril"
+     },
+     {
+      "name": "Des Aufsehers",
+      "lo": 2,
+      "hi": 2,
+      "level": 75
+     }
     ]
    }
   ]

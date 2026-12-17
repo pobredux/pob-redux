@@ -10,6 +10,354 @@
     "min": [
      "\\+",
      " .*fe"
+    ],
+    "names": [
+     {
+      "name": "Hale",
+      "lo": 10,
+      "hi": 19,
+      "level": 1,
+      "frag": "\\bhale"
+     },
+     {
+      "name": "Healthy",
+      "lo": 20,
+      "hi": 29,
+      "level": 6,
+      "frag": "heal"
+     },
+     {
+      "name": "Oyster's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "oys"
+     },
+     {
+      "name": "Flea's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "ea'"
+     },
+     {
+      "name": "Monk's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "onk"
+     },
+     {
+      "name": "Bully's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "lly'"
+     },
+     {
+      "name": "Augur's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "gur'"
+     },
+     {
+      "name": "Poet's",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "poe"
+     },
+     {
+      "name": "Lobster's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "bster'"
+     },
+     {
+      "name": "Fawn's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "faw"
+     },
+     {
+      "name": "Prior's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "prio"
+     },
+     {
+      "name": "Thug's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "hug"
+     },
+     {
+      "name": "Auspex's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "ausp"
+     },
+     {
+      "name": "Musician's",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "mus"
+     },
+     {
+      "name": "Sanguine",
+      "lo": 30,
+      "hi": 39,
+      "level": 16,
+      "frag": "sang"
+     },
+     {
+      "name": "Stalwart",
+      "lo": 40,
+      "hi": 59,
+      "level": 24,
+      "frag": "alwa"
+     },
+     {
+      "name": "Urchin's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "urch"
+     },
+     {
+      "name": "Mouflon's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "ouf"
+     },
+     {
+      "name": "Abbot's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "bbo"
+     },
+     {
+      "name": "Brute's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "ute'"
+     },
+     {
+      "name": "Druid's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "id'"
+     },
+     {
+      "name": "Troubadour's",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "roub"
+     },
+     {
+      "name": "Stout",
+      "lo": 60,
+      "hi": 79,
+      "level": 33
+     },
+     {
+      "name": "Robust",
+      "lo": 80,
+      "hi": 99,
+      "level": 38
+     },
+     {
+      "name": "Nautilus'",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "tilu"
+     },
+     {
+      "name": "Ram's",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "am'"
+     },
+     {
+      "name": "Bishop's",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "bis"
+     },
+     {
+      "name": "Assailant's",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "ilan"
+     },
+     {
+      "name": "Haruspex's",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "aru"
+     },
+     {
+      "name": "Bard's",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "bard'"
+     },
+     {
+      "name": "Rotund",
+      "lo": 100,
+      "hi": 119,
+      "level": 46,
+      "frag": "otu"
+     },
+     {
+      "name": "Virile",
+      "lo": 120,
+      "hi": 139,
+      "level": 54,
+      "frag": "viri"
+     },
+     {
+      "name": "Octopus'",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "pus"
+     },
+     {
+      "name": "Ibex's",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "bex"
+     },
+     {
+      "name": "Exarch's",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "xar"
+     },
+     {
+      "name": "Aggressor's",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "ggr"
+     },
+     {
+      "name": "Visionary's",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "isiona"
+     },
+     {
+      "name": "Minstrel's",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "mins"
+     },
+     {
+      "name": "Athlete's",
+      "lo": 140,
+      "hi": 159,
+      "level": 60,
+      "frag": "hlet"
+     },
+     {
+      "name": "Medved's",
+      "lo": 19,
+      "hi": 189,
+      "level": 65
+     },
+     {
+      "name": "Fecund",
+      "lo": 160,
+      "hi": 179,
+      "level": 65
+     },
+     {
+      "name": "Vigorous",
+      "lo": 180,
+      "hi": 199,
+      "level": 70,
+      "frag": "igo"
+     },
+     {
+      "name": "Rapturous",
+      "lo": 200,
+      "hi": 224,
+      "level": 75,
+      "frag": "pturo"
+     },
+     {
+      "name": "Crocodile's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "oco"
+     },
+     {
+      "name": "Stag's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "ag'"
+     },
+     {
+      "name": "Pope's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "pop"
+     },
+     {
+      "name": "Predator's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "pred"
+     },
+     {
+      "name": "Prophet's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "prop"
+     },
+     {
+      "name": "Maestro's",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "aes"
+     },
+     {
+      "name": "Prime",
+      "lo": 225,
+      "hi": 250,
+      "level": 80,
+      "frag": "rime\\b"
+     }
     ]
    },
    {
@@ -19,6 +367,455 @@
     "min": [
      "\\+",
      " .*na"
+    ],
+    "names": [
+     {
+      "name": "Beryl",
+      "lo": 10,
+      "hi": 28,
+      "level": 1,
+      "frag": "ryl"
+     },
+     {
+      "name": "Caster's",
+      "lo": 17,
+      "hi": 40,
+      "level": 2,
+      "frag": "caste"
+     },
+     {
+      "name": "Advisor's",
+      "lo": 17,
+      "hi": 20,
+      "level": 2,
+      "frag": "adv"
+     },
+     {
+      "name": "Cobalt",
+      "lo": 15,
+      "hi": 48,
+      "level": 6,
+      "frag": "cob"
+     },
+     {
+      "name": "Imposing",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "impo"
+     },
+     {
+      "name": "Nomad's",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "ad'"
+     },
+     {
+      "name": "Imbued",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "bue"
+     },
+     {
+      "name": "Rhoa's",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "oa'"
+     },
+     {
+      "name": "Coelacanth's",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "oel"
+     },
+     {
+      "name": "Vulture's",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "vul"
+     },
+     {
+      "name": "Conjuror's",
+      "lo": 21,
+      "hi": 48,
+      "level": 11,
+      "frag": "juro"
+     },
+     {
+      "name": "Counselor's",
+      "lo": 21,
+      "hi": 24,
+      "level": 11,
+      "frag": "ouns"
+     },
+     {
+      "name": "Venerable",
+      "lo": 9,
+      "hi": 16,
+      "level": 16
+     },
+     {
+      "name": "Drifter's",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "drif"
+     },
+     {
+      "name": "Serene",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "ene\\b"
+     },
+     {
+      "name": "Rhex's",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "rhex"
+     },
+     {
+      "name": "Swordfish's",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "rdf"
+     },
+     {
+      "name": "Kingfisher's",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "gf"
+     },
+     {
+      "name": "Azure",
+      "lo": 25,
+      "hi": 68,
+      "level": 16
+     },
+     {
+      "name": "Wizard's",
+      "lo": 25,
+      "hi": 56,
+      "level": 23,
+      "frag": "wiz"
+     },
+     {
+      "name": "Teal",
+      "lo": 35,
+      "hi": 54,
+      "level": 25,
+      "frag": "\\bteal"
+     },
+     {
+      "name": "Sapphire",
+      "lo": 69,
+      "hi": 108,
+      "level": 25
+     },
+     {
+      "name": "Emissary's",
+      "lo": 25,
+      "hi": 28,
+      "level": 26,
+      "frag": "issa"
+     },
+     {
+      "name": "Regal",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "egal\\b"
+     },
+     {
+      "name": "Traveller's",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "avel"
+     },
+     {
+      "name": "Sacred",
+      "lo": 17,
+      "hi": 20,
+      "level": 33
+     },
+     {
+      "name": "Chimeral's",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "imera"
+     },
+     {
+      "name": "Shark's",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "rk'"
+     },
+     {
+      "name": "Owl's",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "wl'"
+     },
+     {
+      "name": "Cerulean",
+      "lo": 55,
+      "hi": 128,
+      "level": 33,
+      "frag": "rul"
+     },
+     {
+      "name": "Minister's",
+      "lo": 29,
+      "hi": 33,
+      "level": 36,
+      "frag": "ister'"
+     },
+     {
+      "name": "Warlock's",
+      "lo": 29,
+      "hi": 66,
+      "level": 38,
+      "frag": "ock'"
+     },
+     {
+      "name": "Aqua",
+      "lo": 65,
+      "hi": 158,
+      "level": 38,
+      "frag": "ua\\b"
+     },
+     {
+      "name": "Colossal",
+      "lo": 21,
+      "hi": 26,
+      "level": 46
+     },
+     {
+      "name": "Explorer's",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "orer'"
+     },
+     {
+      "name": "Celestial",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "lest"
+     },
+     {
+      "name": "Bull's",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "ll'"
+     },
+     {
+      "name": "Dolphin's",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "olp"
+     },
+     {
+      "name": "Hawk's",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "wk'"
+     },
+     {
+      "name": "Mage's",
+      "lo": 34,
+      "hi": 74,
+      "level": 46
+     },
+     {
+      "name": "Opalescent",
+      "lo": 80,
+      "hi": 178,
+      "level": 46,
+      "frag": "opal"
+     },
+     {
+      "name": "Envoy's",
+      "lo": 34,
+      "hi": 37,
+      "level": 48,
+      "frag": "oy'"
+     },
+     {
+      "name": "Gentian",
+      "lo": 90,
+      "hi": 208,
+      "level": 54,
+      "frag": "tian"
+     },
+     {
+      "name": "Diplomat's",
+      "lo": 38,
+      "hi": 41,
+      "level": 58,
+      "frag": "dip"
+     },
+     {
+      "name": "Chieftain's",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "ftain'"
+     },
+     {
+      "name": "Wayfarer's",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "arer'"
+     },
+     {
+      "name": "Heavenly",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "nly"
+     },
+     {
+      "name": "Minotaur's",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "inot"
+     },
+     {
+      "name": "Orca's",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "ca'"
+     },
+     {
+      "name": "Eagle's",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "gle'"
+     },
+     {
+      "name": "Archmage's",
+      "lo": 38,
+      "hi": 82,
+      "level": 60,
+      "frag": "rchm"
+     },
+     {
+      "name": "Chalybeous",
+      "lo": 105,
+      "hi": 248,
+      "level": 60,
+      "frag": "yb"
+     },
+     {
+      "name": "Medved's",
+      "lo": 7,
+      "hi": 189,
+      "level": 65
+     },
+     {
+      "name": "Mazarine",
+      "lo": 125,
+      "hi": 298,
+      "level": 65,
+      "frag": "aza"
+     },
+     {
+      "name": "Chancellor's",
+      "lo": 42,
+      "hi": 45,
+      "level": 70,
+      "frag": "ncel"
+     },
+     {
+      "name": "Blue",
+      "lo": 150,
+      "hi": 328,
+      "level": 70,
+      "frag": "lue\\b"
+     },
+     {
+      "name": "Zaffre",
+      "lo": 165,
+      "hi": 179,
+      "level": 75,
+      "frag": "zaf"
+     },
+     {
+      "name": "Ancestral",
+      "lo": 33,
+      "hi": 39,
+      "level": 78
+     },
+     {
+      "name": "Wanderer's",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "erer'"
+     },
+     {
+      "name": "Angel's",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "gel'"
+     },
+     {
+      "name": "Cerberus'",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "cerb"
+     },
+     {
+      "name": "Whale's",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "ale'"
+     },
+     {
+      "name": "Falcon's",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "lcon'"
+     },
+     {
+      "name": "Lich's",
+      "lo": 42,
+      "hi": 90,
+      "level": 79,
+      "frag": "lich"
+     },
+     {
+      "name": "Ultramarine",
+      "lo": 180,
+      "hi": 189,
+      "level": 82,
+      "frag": "ltr"
+     }
     ]
    },
    {
@@ -28,6 +825,314 @@
     "min": [
      "^\\+",
      " .*rg"
+    ],
+    "names": [
+     {
+      "name": "Blessed",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "bles"
+     },
+     {
+      "name": "Will-o-wisp's",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "-o"
+     },
+     {
+      "name": "Shining",
+      "lo": 8,
+      "hi": 17,
+      "level": 1
+     },
+     {
+      "name": "Faithful",
+      "lo": 2,
+      "hi": 4,
+      "level": 8
+     },
+     {
+      "name": "Pursuer's",
+      "lo": 2,
+      "hi": 4,
+      "level": 8,
+      "frag": "purs"
+     },
+     {
+      "name": "Deacon's",
+      "lo": 4,
+      "hi": 7,
+      "level": 8,
+      "frag": "deac"
+     },
+     {
+      "name": "Glimmering",
+      "lo": 15,
+      "hi": 24,
+      "level": 8,
+      "frag": "limmeri"
+     },
+     {
+      "name": "Noble's",
+      "lo": 5,
+      "hi": 6,
+      "level": 16,
+      "frag": "ble'"
+     },
+     {
+      "name": "Tracker's",
+      "lo": 5,
+      "hi": 6,
+      "level": 16,
+      "frag": "racke"
+     },
+     {
+      "name": "Cardinal's",
+      "lo": 8,
+      "hi": 13,
+      "level": 16,
+      "frag": "dina"
+     },
+     {
+      "name": "Anointed",
+      "lo": 9,
+      "hi": 15,
+      "level": 16,
+      "frag": "noi"
+     },
+     {
+      "name": "Nymph's",
+      "lo": 9,
+      "hi": 15,
+      "level": 16,
+      "frag": "nym"
+     },
+     {
+      "name": "Glittering",
+      "lo": 21,
+      "hi": 30,
+      "level": 16,
+      "frag": "glit"
+     },
+     {
+      "name": "Glowing",
+      "lo": 25,
+      "hi": 35,
+      "level": 25,
+      "frag": "glowi"
+     },
+     {
+      "name": "Inquisitor's",
+      "lo": 7,
+      "hi": 8,
+      "level": 33,
+      "frag": "itor'"
+     },
+     {
+      "name": "Chaser's",
+      "lo": 7,
+      "hi": 8,
+      "level": 33,
+      "frag": "chas"
+     },
+     {
+      "name": "Priest's",
+      "lo": 14,
+      "hi": 16,
+      "level": 33
+     },
+     {
+      "name": "Sanctified",
+      "lo": 16,
+      "hi": 21,
+      "level": 33
+     },
+     {
+      "name": "Sylph's",
+      "lo": 16,
+      "hi": 21,
+      "level": 33,
+      "frag": "ylp"
+     },
+     {
+      "name": "Radiating",
+      "lo": 34,
+      "hi": 41,
+      "level": 33,
+      "frag": "diati"
+     },
+     {
+      "name": "Crusader's",
+      "lo": 9,
+      "hi": 10,
+      "level": 46,
+      "frag": "usa"
+     },
+     {
+      "name": "Phantom's",
+      "lo": 9,
+      "hi": 10,
+      "level": 46,
+      "frag": "om'"
+     },
+     {
+      "name": "High Priest's",
+      "lo": 17,
+      "hi": 20,
+      "level": 46,
+      "frag": "hig"
+     },
+     {
+      "name": "Hallowed",
+      "lo": 22,
+      "hi": 25,
+      "level": 46
+     },
+     {
+      "name": "Cherub's",
+      "lo": 22,
+      "hi": 25,
+      "level": 46,
+      "frag": "ub'"
+     },
+     {
+      "name": "Pulsing",
+      "lo": 42,
+      "hi": 51,
+      "level": 46,
+      "frag": "lsin"
+     },
+     {
+      "name": "Beatified",
+      "lo": 26,
+      "hi": 29,
+      "level": 54,
+      "frag": "beati"
+     },
+     {
+      "name": "Spirit's",
+      "lo": 26,
+      "hi": 29,
+      "level": 54,
+      "frag": "it'"
+     },
+     {
+      "name": "Blazing",
+      "lo": 48,
+      "hi": 61,
+      "level": 54
+     },
+     {
+      "name": "Paladin's",
+      "lo": 11,
+      "hi": 12,
+      "level": 60,
+      "frag": "alad"
+     },
+     {
+      "name": "Rogue's",
+      "lo": 11,
+      "hi": 12,
+      "level": 60,
+      "frag": "ue'"
+     },
+     {
+      "name": "Archon's",
+      "lo": 21,
+      "hi": 25,
+      "level": 60,
+      "frag": "hon'"
+     },
+     {
+      "name": "Consecrated",
+      "lo": 30,
+      "hi": 36,
+      "level": 60,
+      "frag": "nsec"
+     },
+     {
+      "name": "Eidolon's",
+      "lo": 30,
+      "hi": 36,
+      "level": 60,
+      "frag": "\\bei"
+     },
+     {
+      "name": "Dazzling",
+      "lo": 61,
+      "hi": 73,
+      "level": 60,
+      "frag": "azz"
+     },
+     {
+      "name": "Saintly",
+      "lo": 37,
+      "hi": 42,
+      "level": 65
+     },
+     {
+      "name": "Apparition's",
+      "lo": 37,
+      "hi": 42,
+      "level": 65,
+      "frag": "ppari"
+     },
+     {
+      "name": "Scintillating",
+      "lo": 71,
+      "hi": 80,
+      "level": 65,
+      "frag": "cint"
+     },
+     {
+      "name": "Incandescent",
+      "lo": 80,
+      "hi": 90,
+      "level": 70,
+      "frag": "cand"
+     },
+     {
+      "name": "Godly",
+      "lo": 43,
+      "hi": 48,
+      "level": 75,
+      "frag": "odly"
+     },
+     {
+      "name": "Banshee's",
+      "lo": 43,
+      "hi": 48,
+      "level": 75,
+      "frag": "nsh"
+     },
+     {
+      "name": "Grand",
+      "lo": 13,
+      "hi": 15,
+      "level": 78
+     },
+     {
+      "name": "Stalker's",
+      "lo": 13,
+      "hi": 15,
+      "level": 78,
+      "frag": "lker'"
+     },
+     {
+      "name": "Divine",
+      "lo": 26,
+      "hi": 30,
+      "level": 78
+     },
+     {
+      "name": "Resplendent",
+      "lo": 91,
+      "hi": 96,
+      "level": 79,
+      "frag": "resp"
+     }
     ]
    },
    {
@@ -37,6 +1142,70 @@
     "min": [
      "\\+",
      " .*pi"
+    ],
+    "names": [
+     {
+      "name": "Lady's",
+      "lo": 30,
+      "hi": 33,
+      "level": 16,
+      "frag": "dy'"
+     },
+     {
+      "name": "Baronness'",
+      "lo": 34,
+      "hi": 37,
+      "level": 25,
+      "frag": "ronn"
+     },
+     {
+      "name": "Viscountess'",
+      "lo": 38,
+      "hi": 42,
+      "level": 33,
+      "frag": "scounte"
+     },
+     {
+      "name": "Marchioness'",
+      "lo": 43,
+      "hi": 46,
+      "level": 46,
+      "frag": "rchio"
+     },
+     {
+      "name": "Countess'",
+      "lo": 47,
+      "hi": 50,
+      "level": 54,
+      "frag": "\\bcountes"
+     },
+     {
+      "name": "Duchess'",
+      "lo": 51,
+      "hi": 53,
+      "level": 60,
+      "frag": "duch"
+     },
+     {
+      "name": "Medved's",
+      "lo": 1,
+      "hi": 24,
+      "level": 65
+     },
+     {
+      "name": "Princess'",
+      "lo": 54,
+      "hi": 56,
+      "level": 65,
+      "frag": "inces"
+     },
+     {
+      "name": "Queen's",
+      "lo": 57,
+      "hi": 61,
+      "level": 78,
+      "frag": "uee"
+     }
     ]
    }
   ],
@@ -48,6 +1217,64 @@
     "min": [
      "\\+",
      "%.*o fire r"
+    ],
+    "names": [
+     {
+      "name": "of the Whelpling",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "lpl"
+     },
+     {
+      "name": "of the Salamander",
+      "lo": 11,
+      "hi": 15,
+      "level": 12,
+      "frag": "sala"
+     },
+     {
+      "name": "of the Drake",
+      "lo": 16,
+      "hi": 20,
+      "level": 24,
+      "frag": "rake\\b"
+     },
+     {
+      "name": "of the Kiln",
+      "lo": 21,
+      "hi": 25,
+      "level": 36,
+      "frag": "iln"
+     },
+     {
+      "name": "of the Furnace",
+      "lo": 26,
+      "hi": 30,
+      "level": 48,
+      "frag": "furn"
+     },
+     {
+      "name": "of the Volcano",
+      "lo": 31,
+      "hi": 35,
+      "level": 60,
+      "frag": "cano"
+     },
+     {
+      "name": "of Magma",
+      "lo": 36,
+      "hi": 40,
+      "level": 71,
+      "frag": "gma\\b"
+     },
+     {
+      "name": "of Tzteosh",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "zt"
+     }
     ]
    },
    {
@@ -57,6 +1284,64 @@
     "min": [
      "\\+",
      "%.*o cold r"
+    ],
+    "names": [
+     {
+      "name": "of the Seal",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "seal\\b"
+     },
+     {
+      "name": "of the Penguin",
+      "lo": 11,
+      "hi": 15,
+      "level": 14,
+      "frag": "peng"
+     },
+     {
+      "name": "of the Narwhal",
+      "lo": 16,
+      "hi": 20,
+      "level": 26,
+      "frag": "arw"
+     },
+     {
+      "name": "of the Yeti",
+      "lo": 21,
+      "hi": 25,
+      "level": 38,
+      "frag": "yet"
+     },
+     {
+      "name": "of the Walrus",
+      "lo": 26,
+      "hi": 30,
+      "level": 50,
+      "frag": "wal"
+     },
+     {
+      "name": "of the Polar Bear",
+      "lo": 31,
+      "hi": 35,
+      "level": 60,
+      "frag": "he po"
+     },
+     {
+      "name": "of the Ice",
+      "lo": 36,
+      "hi": 40,
+      "level": 71,
+      "frag": "\\bice"
+     },
+     {
+      "name": "of Haast",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "haa"
+     }
     ]
    },
    {
@@ -66,6 +1351,63 @@
     "min": [
      "\\+",
      "% to l.*ce$"
+    ],
+    "names": [
+     {
+      "name": "of the Cloud",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "loud\\b"
+     },
+     {
+      "name": "of the Squall",
+      "lo": 11,
+      "hi": 15,
+      "level": 13,
+      "frag": "squa"
+     },
+     {
+      "name": "of the Storm",
+      "lo": 16,
+      "hi": 20,
+      "level": 25,
+      "frag": "he storm\\b"
+     },
+     {
+      "name": "of the Thunderhead",
+      "lo": 21,
+      "hi": 25,
+      "level": 37,
+      "frag": "erh"
+     },
+     {
+      "name": "of the Tempest",
+      "lo": 26,
+      "hi": 30,
+      "level": 49,
+      "frag": "e tempes"
+     },
+     {
+      "name": "of the Maelstrom",
+      "lo": 31,
+      "hi": 35,
+      "level": 60,
+      "frag": "trom"
+     },
+     {
+      "name": "of the Lightning",
+      "lo": 36,
+      "hi": 40,
+      "level": 71
+     },
+     {
+      "name": "of Ephij",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "ij"
+     }
     ]
    },
    {
@@ -75,6 +1417,50 @@
     "min": [
      "\\+",
      "%.*o ch"
+    ],
+    "names": [
+     {
+      "name": "of the Lost",
+      "lo": 4,
+      "hi": 7,
+      "level": 16,
+      "frag": "he los"
+     },
+     {
+      "name": "of Banishment",
+      "lo": 8,
+      "hi": 11,
+      "level": 30,
+      "frag": "bani"
+     },
+     {
+      "name": "of Eviction",
+      "lo": 12,
+      "hi": 15,
+      "level": 44,
+      "frag": "f evi"
+     },
+     {
+      "name": "of Expulsion",
+      "lo": 16,
+      "hi": 19,
+      "level": 56,
+      "frag": "xpu"
+     },
+     {
+      "name": "of Exile",
+      "lo": 20,
+      "hi": 23,
+      "level": 68,
+      "frag": "\\bexi"
+     },
+     {
+      "name": "of Bameth",
+      "lo": 24,
+      "hi": 27,
+      "level": 81,
+      "frag": "bam"
+     }
     ]
    },
    {
@@ -84,6 +1470,50 @@
     "min": [
      "^\\+",
      "%.*l e"
+    ],
+    "names": [
+     {
+      "name": "of the Crystal",
+      "lo": 3,
+      "hi": 5,
+      "level": 12,
+      "frag": "he cr"
+     },
+     {
+      "name": "of the Prism",
+      "lo": 6,
+      "hi": 8,
+      "level": 26,
+      "frag": "he pri"
+     },
+     {
+      "name": "of the Kaleidoscope",
+      "lo": 9,
+      "hi": 11,
+      "level": 40,
+      "frag": "lei"
+     },
+     {
+      "name": "of Variegation",
+      "lo": 12,
+      "hi": 14,
+      "level": 54,
+      "frag": "vari"
+     },
+     {
+      "name": "of the Rainbow",
+      "lo": 15,
+      "hi": 16,
+      "level": 68,
+      "frag": "inb"
+     },
+     {
+      "name": "of the Span",
+      "lo": 17,
+      "hi": 18,
+      "level": 80,
+      "frag": "he sp"
+     }
     ]
    }
   ],
@@ -95,6 +1525,71 @@
     "min": [
      "\\+",
      " .*gt"
+    ],
+    "names": [
+     {
+      "name": "of the Brute",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "he bru"
+     },
+     {
+      "name": "of the Wrestler",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "wres"
+     },
+     {
+      "name": "of the Bear",
+      "lo": 13,
+      "hi": 16,
+      "level": 22,
+      "frag": "he bea"
+     },
+     {
+      "name": "of the Lion",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "he lio"
+     },
+     {
+      "name": "of the Gorilla",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "gori"
+     },
+     {
+      "name": "of the Goliath",
+      "lo": 25,
+      "hi": 27,
+      "level": 55,
+      "frag": "he gol"
+     },
+     {
+      "name": "of the Leviathan",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "e lev"
+     },
+     {
+      "name": "of the Titan",
+      "lo": 31,
+      "hi": 33,
+      "level": 74,
+      "frag": "he ti"
+     },
+     {
+      "name": "of the Gods",
+      "lo": 34,
+      "hi": 36,
+      "level": 81,
+      "frag": "gods"
+     }
     ]
    },
    {
@@ -104,6 +1599,71 @@
     "min": [
      "\\+",
      " .*ex"
+    ],
+    "names": [
+     {
+      "name": "of the Mongoose",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "goo"
+     },
+     {
+      "name": "of the Lynx",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "yn"
+     },
+     {
+      "name": "of the Fox",
+      "lo": 13,
+      "hi": 16,
+      "level": 22,
+      "frag": "fox"
+     },
+     {
+      "name": "of the Falcon",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "he fa"
+     },
+     {
+      "name": "of the Panther",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "nther"
+     },
+     {
+      "name": "of the Leopard",
+      "lo": 25,
+      "hi": 27,
+      "level": 55,
+      "frag": "leo"
+     },
+     {
+      "name": "of the Jaguar",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "he j"
+     },
+     {
+      "name": "of the Phantom",
+      "lo": 31,
+      "hi": 33,
+      "level": 74,
+      "frag": "he pha"
+     },
+     {
+      "name": "of the Wind",
+      "lo": 34,
+      "hi": 36,
+      "level": 81,
+      "frag": "he win"
+     }
     ]
    },
    {
@@ -113,6 +1673,71 @@
     "min": [
      "\\+",
      " to i"
+    ],
+    "names": [
+     {
+      "name": "of the Pupil",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "pupi"
+     },
+     {
+      "name": "of the Student",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "stude"
+     },
+     {
+      "name": "of the Prodigy",
+      "lo": 13,
+      "hi": 16,
+      "level": 22,
+      "frag": "igy"
+     },
+     {
+      "name": "of the Augur",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "he au"
+     },
+     {
+      "name": "of the Philosopher",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "ilo"
+     },
+     {
+      "name": "of the Sage",
+      "lo": 25,
+      "hi": 27,
+      "level": 55,
+      "frag": "\\bsage"
+     },
+     {
+      "name": "of the Savant",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "avan"
+     },
+     {
+      "name": "of the Virtuoso",
+      "lo": 31,
+      "hi": 33,
+      "level": 74,
+      "frag": "irt"
+     },
+     {
+      "name": "of the Genius",
+      "lo": 34,
+      "hi": 36,
+      "level": 81,
+      "frag": "eniu"
+     }
     ]
    },
    {
@@ -122,6 +1747,71 @@
     "min": [
      "\\+",
      " .*tt"
+    ],
+    "names": [
+     {
+      "name": "of the Clouds",
+      "lo": 2,
+      "hi": 4,
+      "level": 1,
+      "frag": "uds"
+     },
+     {
+      "name": "of the Sky",
+      "lo": 5,
+      "hi": 7,
+      "level": 11,
+      "frag": "sky\\b"
+     },
+     {
+      "name": "of the Meteor",
+      "lo": 8,
+      "hi": 10,
+      "level": 22,
+      "frag": "eor"
+     },
+     {
+      "name": "of the Comet",
+      "lo": 11,
+      "hi": 13,
+      "level": 33,
+      "frag": "omet"
+     },
+     {
+      "name": "of the Heavens",
+      "lo": 14,
+      "hi": 16,
+      "level": 44,
+      "frag": "vens"
+     },
+     {
+      "name": "of the Galaxy",
+      "lo": 17,
+      "hi": 18,
+      "level": 55,
+      "frag": "xy"
+     },
+     {
+      "name": "of the Universe",
+      "lo": 19,
+      "hi": 20,
+      "level": 66,
+      "frag": "he u"
+     },
+     {
+      "name": "of the Multiverse",
+      "lo": 21,
+      "hi": 22,
+      "level": 75,
+      "frag": "ltiv"
+     },
+     {
+      "name": "of the Infinite",
+      "lo": 23,
+      "hi": 24,
+      "level": 82,
+      "frag": "he in"
+     }
     ]
    }
   ],
@@ -133,6 +1823,56 @@
     "min": [
      "^",
      "%.*me.*ed$"
+    ],
+    "names": [
+     {
+      "name": "Runner's",
+      "lo": 10,
+      "hi": 10,
+      "level": 1,
+      "frag": "nner'"
+     },
+     {
+      "name": "Sprinter's",
+      "lo": 15,
+      "hi": 15,
+      "level": 16,
+      "frag": "rinte"
+     },
+     {
+      "name": "Stallion's",
+      "lo": 20,
+      "hi": 20,
+      "level": 33,
+      "frag": "tallio"
+     },
+     {
+      "name": "Gazelle's",
+      "lo": 25,
+      "hi": 25,
+      "level": 46,
+      "frag": "zel"
+     },
+     {
+      "name": "Uhtred's",
+      "lo": 24,
+      "hi": 32,
+      "level": 65
+     },
+     {
+      "name": "Cheetah's",
+      "lo": 30,
+      "hi": 30,
+      "level": 65,
+      "frag": "tah"
+     },
+     {
+      "name": "Hellion's",
+      "lo": 35,
+      "hi": 35,
+      "level": 82,
+      "frag": "ellio"
+     }
     ]
    },
    {
@@ -142,6 +1882,60 @@
     "min": [
      "^",
      "%.*ck s"
+    ],
+    "names": [
+     {
+      "name": "of Skill",
+      "lo": 5,
+      "hi": 7,
+      "level": 1
+     },
+     {
+      "name": "of Ease",
+      "lo": 8,
+      "hi": 10,
+      "level": 11
+     },
+     {
+      "name": "of Mastery",
+      "lo": 11,
+      "hi": 13,
+      "level": 22
+     },
+     {
+      "name": "of Renown",
+      "lo": 14,
+      "hi": 16,
+      "level": 30
+     },
+     {
+      "name": "of Acclaim",
+      "lo": 17,
+      "hi": 19,
+      "level": 37,
+      "frag": "ccla"
+     },
+     {
+      "name": "of Fame",
+      "lo": 20,
+      "hi": 22,
+      "level": 45,
+      "frag": "fame"
+     },
+     {
+      "name": "of Infamy",
+      "lo": 23,
+      "hi": 25,
+      "level": 60,
+      "frag": "amy"
+     },
+     {
+      "name": "of Celebration",
+      "lo": 26,
+      "hi": 28,
+      "level": 77,
+      "frag": "leb"
+     }
     ]
    },
    {
@@ -151,6 +1945,53 @@
     "min": [
      "^",
      "%.*st.*ed$"
+    ],
+    "names": [
+     {
+      "name": "of Talent",
+      "lo": 9,
+      "hi": 18,
+      "level": 1
+     },
+     {
+      "name": "of Nimbleness",
+      "lo": 13,
+      "hi": 23,
+      "level": 15
+     },
+     {
+      "name": "of Expertise",
+      "lo": 15,
+      "hi": 28,
+      "level": 30
+     },
+     {
+      "name": "of Sortilege",
+      "lo": 17,
+      "hi": 33,
+      "level": 45
+     },
+     {
+      "name": "of Legerdemain",
+      "lo": 19,
+      "hi": 37,
+      "level": 60,
+      "frag": "eger"
+     },
+     {
+      "name": "of Prestidigitation",
+      "lo": 21,
+      "hi": 42,
+      "level": 66,
+      "frag": "stid"
+     },
+     {
+      "name": "of Finesse",
+      "lo": 28,
+      "hi": 48,
+      "level": 80,
+      "frag": "ines"
+     }
     ]
    },
    {
@@ -160,6 +2001,50 @@
     "min": [
      "^",
      "%.*f i"
+    ],
+    "names": [
+     {
+      "name": "of Plunder",
+      "lo": 6,
+      "hi": 10,
+      "level": 3,
+      "frag": "plun"
+     },
+     {
+      "name": "Magpie's",
+      "lo": 8,
+      "hi": 11,
+      "level": 10,
+      "frag": "gp"
+     },
+     {
+      "name": "of Raiding",
+      "lo": 11,
+      "hi": 14,
+      "level": 24,
+      "frag": "aidi"
+     },
+     {
+      "name": "Collector's",
+      "lo": 12,
+      "hi": 15,
+      "level": 29,
+      "frag": "lecto"
+     },
+     {
+      "name": "of Archaeology",
+      "lo": 15,
+      "hi": 18,
+      "level": 40,
+      "frag": "hae"
+     },
+     {
+      "name": "Hoarder's",
+      "lo": 16,
+      "hi": 19,
+      "level": 47,
+      "frag": "hoar"
+     }
     ]
    }
   ],
@@ -171,6 +2056,116 @@
     "min": [
      "^",
      "%.*d ph"
+    ],
+    "names": [
+     {
+      "name": "Heavy",
+      "lo": 40,
+      "hi": 49,
+      "level": 1
+     },
+     {
+      "name": "Squire's",
+      "lo": 15,
+      "hi": 19,
+      "level": 8,
+      "frag": "ire'"
+     },
+     {
+      "name": "Serrated",
+      "lo": 50,
+      "hi": 64,
+      "level": 8
+     },
+     {
+      "name": "Journeyman's",
+      "lo": 20,
+      "hi": 24,
+      "level": 14,
+      "frag": "eym"
+     },
+     {
+      "name": "Wicked",
+      "lo": 65,
+      "hi": 84,
+      "level": 16,
+      "frag": "icked"
+     },
+     {
+      "name": "Reaver's",
+      "lo": 25,
+      "hi": 34,
+      "level": 23,
+      "frag": "aver'"
+     },
+     {
+      "name": "Vicious",
+      "lo": 85,
+      "hi": 109,
+      "level": 33
+     },
+     {
+      "name": "Mercenary's",
+      "lo": 35,
+      "hi": 44,
+      "level": 38,
+      "frag": "enary'"
+     },
+     {
+      "name": "Bloodthirsty",
+      "lo": 110,
+      "hi": 134,
+      "level": 46,
+      "frag": "odt"
+     },
+     {
+      "name": "Champion's",
+      "lo": 45,
+      "hi": 54,
+      "level": 54,
+      "frag": "pion'"
+     },
+     {
+      "name": "Cruel",
+      "lo": 135,
+      "hi": 154,
+      "level": 60
+     },
+     {
+      "name": "Conqueror's",
+      "lo": 55,
+      "hi": 64,
+      "level": 65,
+      "frag": "ueror'"
+     },
+     {
+      "name": "Emperor's",
+      "lo": 65,
+      "hi": 74,
+      "level": 70,
+      "frag": "pero"
+     },
+     {
+      "name": "Tyrannical",
+      "lo": 155,
+      "hi": 169,
+      "level": 75,
+      "frag": "rann"
+     },
+     {
+      "name": "Dictator's",
+      "lo": 75,
+      "hi": 79,
+      "level": 81,
+      "frag": "tato"
+     },
+     {
+      "name": "Merciless",
+      "lo": 170,
+      "hi": 179,
+      "level": 82,
+      "frag": "cil"
+     }
     ]
    },
    {
@@ -181,17 +2176,206 @@
    {
     "id": "addsFire",
     "text": "Adds # to # Fire Damage",
-    "frag": "\\d f.*ge$"
+    "frag": "\\d f.*ge$",
+    "names": [
+     {
+      "name": "Heated",
+      "lo": 1,
+      "hi": 4,
+      "level": 1
+     },
+     {
+      "name": "Smouldering",
+      "lo": 4,
+      "hi": 9,
+      "level": 8
+     },
+     {
+      "name": "Smoking",
+      "lo": 7,
+      "hi": 16,
+      "level": 16
+     },
+     {
+      "name": "Burning",
+      "lo": 13,
+      "hi": 25,
+      "level": 33
+     },
+     {
+      "name": "Flaming",
+      "lo": 20,
+      "hi": 34,
+      "level": 46
+     },
+     {
+      "name": "Scorching",
+      "lo": 25,
+      "hi": 49,
+      "level": 54
+     },
+     {
+      "name": "Incinerating",
+      "lo": 35,
+      "hi": 64,
+      "level": 60
+     },
+     {
+      "name": "Blasting",
+      "lo": 47,
+      "hi": 89,
+      "level": 65
+     },
+     {
+      "name": "Cremating",
+      "lo": 62,
+      "hi": 119,
+      "level": 75
+     },
+     {
+      "name": "Carbonising",
+      "lo": 88,
+      "hi": 143,
+      "level": 81,
+      "frag": "carb"
+     }
+    ]
    },
    {
     "id": "addsCold",
     "text": "Adds # to # Cold Damage",
-    "frag": "\\d c.*ge$"
+    "frag": "\\d c.*ge$",
+    "names": [
+     {
+      "name": "Frosted",
+      "lo": 1,
+      "hi": 3,
+      "level": 1
+     },
+     {
+      "name": "Chilled",
+      "lo": 3,
+      "hi": 8,
+      "level": 8
+     },
+     {
+      "name": "Icy",
+      "lo": 6,
+      "hi": 13,
+      "level": 16
+     },
+     {
+      "name": "Frigid",
+      "lo": 11,
+      "hi": 22,
+      "level": 33
+     },
+     {
+      "name": "Freezing",
+      "lo": 17,
+      "hi": 28,
+      "level": 46
+     },
+     {
+      "name": "Frozen",
+      "lo": 22,
+      "hi": 40,
+      "level": 54
+     },
+     {
+      "name": "Glaciated",
+      "lo": 31,
+      "hi": 53,
+      "level": 60
+     },
+     {
+      "name": "Polar",
+      "lo": 40,
+      "hi": 74,
+      "level": 65
+     },
+     {
+      "name": "Entombing",
+      "lo": 55,
+      "hi": 98,
+      "level": 75
+     },
+     {
+      "name": "Crystalising",
+      "lo": 72,
+      "hi": 114,
+      "level": 81,
+      "frag": "lisi"
+     }
+    ]
    },
    {
     "id": "addsLightning",
     "text": "Adds # to # Lightning Damage",
-    "frag": "\\d l.*ge$"
+    "frag": "\\d l.*ge$",
+    "names": [
+     {
+      "name": "Humming",
+      "lo": 1,
+      "hi": 1,
+      "level": 1
+     },
+     {
+      "name": "Buzzing",
+      "lo": 1,
+      "hi": 2,
+      "level": 8
+     },
+     {
+      "name": "Snapping",
+      "lo": 1,
+      "hi": 3,
+      "level": 16
+     },
+     {
+      "name": "Crackling",
+      "lo": 1,
+      "hi": 4,
+      "level": 33
+     },
+     {
+      "name": "Sparking",
+      "lo": 1,
+      "hi": 4,
+      "level": 46
+     },
+     {
+      "name": "Arcing",
+      "lo": 1,
+      "hi": 6,
+      "level": 54
+     },
+     {
+      "name": "Shocking",
+      "lo": 1,
+      "hi": 8,
+      "level": 60
+     },
+     {
+      "name": "Discharging",
+      "lo": 1,
+      "hi": 12,
+      "level": 65
+     },
+     {
+      "name": "Electrocuting",
+      "lo": 1,
+      "hi": 15,
+      "level": 75
+     },
+     {
+      "name": "Vapourising",
+      "lo": 1,
+      "hi": 18,
+      "level": 81,
+      "frag": "apou"
+     }
+    ]
    }
   ],
   [
@@ -211,6 +2395,49 @@
     "min": [
      " ",
      "%.*a f"
+    ],
+    "names": [
+     {
+      "name": "Fervent",
+      "lo": 13,
+      "hi": 30,
+      "level": 5,
+      "frag": "rven"
+     },
+     {
+      "name": "Ardent",
+      "lo": 16,
+      "hi": 36,
+      "level": 16,
+      "frag": "rdent"
+     },
+     {
+      "name": "Fanatic's",
+      "lo": 19,
+      "hi": 42,
+      "level": 33,
+      "frag": "c'"
+     },
+     {
+      "name": "Zealot's",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "lot'"
+     },
+     {
+      "name": "Infernal",
+      "lo": 25,
+      "hi": 54,
+      "level": 60
+     },
+     {
+      "name": "Flamebound",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "meb"
+     }
     ]
    },
    {
@@ -220,6 +2447,49 @@
     "min": [
      " ",
      "%.*a c"
+    ],
+    "names": [
+     {
+      "name": "Malignant",
+      "lo": 13,
+      "hi": 30,
+      "level": 5
+     },
+     {
+      "name": "Pernicious",
+      "lo": 16,
+      "hi": 36,
+      "level": 16,
+      "frag": "pern"
+     },
+     {
+      "name": "Destructive",
+      "lo": 19,
+      "hi": 42,
+      "level": 33,
+      "frag": "uctiv"
+     },
+     {
+      "name": "Malicious",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "malic"
+     },
+     {
+      "name": "Ruthless",
+      "lo": 25,
+      "hi": 54,
+      "level": 60,
+      "frag": "uth"
+     },
+     {
+      "name": "Frostbound",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "ostbo"
+     }
     ]
    },
    {
@@ -229,6 +2499,49 @@
     "min": [
      "^gain ",
      "%.* l"
+    ],
+    "names": [
+     {
+      "name": "Deadly",
+      "lo": 13,
+      "hi": 30,
+      "level": 5,
+      "frag": "eadl"
+     },
+     {
+      "name": "Lethal",
+      "lo": 16,
+      "hi": 36,
+      "level": 16
+     },
+     {
+      "name": "Fatal",
+      "lo": 19,
+      "hi": 42,
+      "level": 33,
+      "frag": "fata"
+     },
+     {
+      "name": "Vorpal",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "vorp"
+     },
+     {
+      "name": "Electrifying",
+      "lo": 25,
+      "hi": 54,
+      "level": 60,
+      "frag": "rify"
+     },
+     {
+      "name": "Stormbound",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "rmb"
+     }
     ]
    }
   ],
@@ -260,6 +2573,63 @@
     "min": [
      "\\+",
      " .*all s"
+    ],
+    "names": [
+     {
+      "name": "Mage's",
+      "lo": 1,
+      "hi": 1,
+      "level": 5
+     },
+     {
+      "name": "of the Mage",
+      "lo": 1,
+      "hi": 1,
+      "level": 10,
+      "frag": "he mag"
+     },
+     {
+      "name": "Enchanter's",
+      "lo": 2,
+      "hi": 2,
+      "level": 33,
+      "frag": "hanter'"
+     },
+     {
+      "name": "of the Enchanter",
+      "lo": 2,
+      "hi": 2,
+      "level": 41,
+      "frag": "he enc"
+     },
+     {
+      "name": "of Jordan",
+      "lo": 1,
+      "hi": 1,
+      "level": 45,
+      "frag": "jor"
+     },
+     {
+      "name": "Evoker's",
+      "lo": 3,
+      "hi": 3,
+      "level": 55,
+      "frag": "evok"
+     },
+     {
+      "name": "Sorceror's",
+      "lo": 3,
+      "hi": 4,
+      "level": 60,
+      "frag": "ceror"
+     },
+     {
+      "name": "of the Sorcerer",
+      "lo": 3,
+      "hi": 3,
+      "level": 75,
+      "frag": "rcere"
+     }
     ]
    },
    {
@@ -269,6 +2639,39 @@
     "min": [
      "\\+",
      " .* f"
+    ],
+    "names": [
+     {
+      "name": "Scorching",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "Searing",
+      "lo": 2,
+      "hi": 2,
+      "level": 18
+     },
+     {
+      "name": "Blazing",
+      "lo": 3,
+      "hi": 3,
+      "level": 36
+     },
+     {
+      "name": "Immolating",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "mmol"
+     },
+     {
+      "name": "Infernal",
+      "lo": 5,
+      "hi": 5,
+      "level": 78
+     }
     ]
    },
    {
@@ -278,6 +2681,41 @@
     "min": [
      "\\+",
      " .*d sp"
+    ],
+    "names": [
+     {
+      "name": "Icy",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "Snowing",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "nowi"
+     },
+     {
+      "name": "Frostbitten",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "tbi"
+     },
+     {
+      "name": "Glacial",
+      "lo": 4,
+      "hi": 4,
+      "level": 55
+     },
+     {
+      "name": "Winter's",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "wint"
+     }
     ]
    },
    {
@@ -287,6 +2725,41 @@
     "min": [
      "\\+",
      " .*gh"
+    ],
+    "names": [
+     {
+      "name": "Sparking",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "Static",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "\\bstat"
+     },
+     {
+      "name": "Electric",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "\\belectric"
+     },
+     {
+      "name": "Storming",
+      "lo": 4,
+      "hi": 4,
+      "level": 55
+     },
+     {
+      "name": "Thunderous",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "dero"
+     }
     ]
    },
    {
@@ -296,6 +2769,43 @@
     "min": [
      "\\+",
      " .*ch"
+    ],
+    "names": [
+     {
+      "name": "Chaotic",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "aot"
+     },
+     {
+      "name": "Ruinous",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "uino"
+     },
+     {
+      "name": "Cataclysmic",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "ysmi"
+     },
+     {
+      "name": "Annihilating",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "ih"
+     },
+     {
+      "name": "Apocalyptic",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "lypt"
+     }
     ]
    },
    {
@@ -305,6 +2815,43 @@
     "min": [
      "\\+",
      " .*ph"
+    ],
+    "names": [
+     {
+      "name": "Agonising",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "goni"
+     },
+     {
+      "name": "Torturous",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "rturo"
+     },
+     {
+      "name": "Tormenting",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "menti"
+     },
+     {
+      "name": "Desolating",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "solati"
+     },
+     {
+      "name": "Ravaging",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "vagi"
+     }
     ]
    }
   ],
@@ -316,6 +2863,57 @@
     "min": [
      "\\+",
      " .*n s"
+    ],
+    "names": [
+     {
+      "name": "Taskmaster's",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "master'"
+     },
+     {
+      "name": "of the Taskmaster",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "he tas"
+     },
+     {
+      "name": "Despot's",
+      "lo": 2,
+      "hi": 2,
+      "level": 25,
+      "frag": "pot'"
+     },
+     {
+      "name": "of the Despot",
+      "lo": 2,
+      "hi": 2,
+      "level": 41,
+      "frag": "he despo"
+     },
+     {
+      "name": "Overseer's",
+      "lo": 3,
+      "hi": 3,
+      "level": 55,
+      "frag": "seer'"
+     },
+     {
+      "name": "of the Overseer",
+      "lo": 3,
+      "hi": 3,
+      "level": 75,
+      "frag": "he o"
+     },
+     {
+      "name": "Slavedriver's",
+      "lo": 4,
+      "hi": 4,
+      "level": 78,
+      "frag": "edr"
+     }
     ]
    },
    {
@@ -325,6 +2923,43 @@
     "min": [
      "\\+",
      " t.*ee"
+    ],
+    "names": [
+     {
+      "name": "of Combat",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "mbat\\b"
+     },
+     {
+      "name": "of Dueling",
+      "lo": 1,
+      "hi": 2,
+      "level": 18,
+      "frag": "of due"
+     },
+     {
+      "name": "of Conflict",
+      "lo": 2,
+      "hi": 3,
+      "level": 36,
+      "frag": "onfli"
+     },
+     {
+      "name": "of Battle",
+      "lo": 3,
+      "hi": 4,
+      "level": 55,
+      "frag": "of bat"
+     },
+     {
+      "name": "of War",
+      "lo": 4,
+      "hi": 5,
+      "level": 81,
+      "frag": "of war\\b"
+     }
     ]
    },
    {
@@ -334,6 +2969,49 @@
     "min": [
      "\\+",
      " .*ro"
+    ],
+    "names": [
+     {
+      "name": "of the Archer",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "rcher"
+     },
+     {
+      "name": "of the Fletcher",
+      "lo": 1,
+      "hi": 2,
+      "level": 18,
+      "frag": "he fle"
+     },
+     {
+      "name": "of the Sharpshooter",
+      "lo": 2,
+      "hi": 3,
+      "level": 36,
+      "frag": "psh"
+     },
+     {
+      "name": "of the Hunt",
+      "lo": 1,
+      "hi": 2,
+      "level": 45
+     },
+     {
+      "name": "of the Marksman",
+      "lo": 3,
+      "hi": 4,
+      "level": 55,
+      "frag": "rks"
+     },
+     {
+      "name": "of the Sniper",
+      "lo": 4,
+      "hi": 5,
+      "level": 81,
+      "frag": "sni"
+     }
     ]
    }
   ]

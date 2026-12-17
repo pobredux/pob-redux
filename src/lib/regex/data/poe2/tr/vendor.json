@@ -10,6 +10,349 @@
     "min": [
      "ana \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Zinde",
+      "lo": 10,
+      "hi": 19,
+      "level": 1,
+      "frag": "zinde\\b"
+     },
+     {
+      "name": "Sağlıklı",
+      "lo": 20,
+      "hi": 29,
+      "level": 6,
+      "frag": "ğlıkl"
+     },
+     {
+      "name": "İstiridyenin",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "idy"
+     },
+     {
+      "name": "Pirenin",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "pire"
+     },
+     {
+      "name": "Keşişin",
+      "lo": 7,
+      "hi": 10,
+      "level": 8
+     },
+     {
+      "name": "Zorbanın",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "orb"
+     },
+     {
+      "name": "Kuş Kâhininin",
+      "lo": 7,
+      "hi": 10,
+      "level": 8,
+      "frag": "ş kâhinin"
+     },
+     {
+      "name": "Şairin",
+      "lo": 7,
+      "hi": 10,
+      "level": 8
+     },
+     {
+      "name": "Istakozun",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "stak"
+     },
+     {
+      "name": "Karacanın",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "raca"
+     },
+     {
+      "name": "Kıdemli Rahibin",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "demli r"
+     },
+     {
+      "name": "Eşkıyanın",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "kıyan"
+     },
+     {
+      "name": "Alamet Kâhininin",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "amet kâ"
+     },
+     {
+      "name": "Müzisyenin",
+      "lo": 11,
+      "hi": 19,
+      "level": 16,
+      "frag": "müz"
+     },
+     {
+      "name": "İyimser",
+      "lo": 30,
+      "hi": 39,
+      "level": 16,
+      "frag": "yim"
+     },
+     {
+      "name": "Metin",
+      "lo": 40,
+      "hi": 59,
+      "level": 24
+     },
+     {
+      "name": "Denizkestanesinin",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "zke"
+     },
+     {
+      "name": "Muflonun",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "muf"
+     },
+     {
+      "name": "Başkeşişin",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "şkeş"
+     },
+     {
+      "name": "İzbandutun",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "ndutu"
+     },
+     {
+      "name": "Druidin",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "uidin"
+     },
+     {
+      "name": "Gezgin Şairin",
+      "lo": 20,
+      "hi": 25,
+      "level": 33,
+      "frag": "zgin ş"
+     },
+     {
+      "name": "Heybetli",
+      "lo": 60,
+      "hi": 79,
+      "level": 33
+     },
+     {
+      "name": "Sağlam",
+      "lo": 80,
+      "hi": 99,
+      "level": 38
+     },
+     {
+      "name": "Notilusun",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "ilu"
+     },
+     {
+      "name": "Koçun",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "oçu"
+     },
+     {
+      "name": "Piskoposun",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "opo"
+     },
+     {
+      "name": "Saldırganın",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "dırg"
+     },
+     {
+      "name": "Bağırsak Kâhininin",
+      "lo": 26,
+      "hi": 32,
+      "level": 46,
+      "frag": "ğırs"
+     },
+     {
+      "name": "Ozanın",
+      "lo": 26,
+      "hi": 32,
+      "level": 46
+     },
+     {
+      "name": "Tombul",
+      "lo": 100,
+      "hi": 119,
+      "level": 46,
+      "frag": "tomb"
+     },
+     {
+      "name": "Kudretli",
+      "lo": 120,
+      "hi": 139,
+      "level": 54,
+      "frag": "udr"
+     },
+     {
+      "name": "Ahtapotun",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "otu"
+     },
+     {
+      "name": "Dağ Keçisinin",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "ğ k"
+     },
+     {
+      "name": "Eksarhın",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "arh"
+     },
+     {
+      "name": "Tehditkârın",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "kârı"
+     },
+     {
+      "name": "Vizyonerin",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "vizy"
+     },
+     {
+      "name": "Gezgin Ozanın",
+      "lo": 33,
+      "hi": 41,
+      "level": 60,
+      "frag": "zgin o"
+     },
+     {
+      "name": "Sporcunun",
+      "lo": 140,
+      "hi": 159,
+      "level": 60,
+      "frag": "spor"
+     },
+     {
+      "name": "Medved'in",
+      "lo": 19,
+      "hi": 189,
+      "level": 65
+     },
+     {
+      "name": "Mahsuldar",
+      "lo": 160,
+      "hi": 179,
+      "level": 65
+     },
+     {
+      "name": "Dinç",
+      "lo": 180,
+      "hi": 199,
+      "level": 70,
+      "frag": "dinç"
+     },
+     {
+      "name": "Mestane",
+      "lo": 200,
+      "hi": 224,
+      "level": 75,
+      "frag": "mest"
+     },
+     {
+      "name": "Timsahın",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "ahı"
+     },
+     {
+      "name": "Alageyiğin",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "lag"
+     },
+     {
+      "name": "Papanın",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "panı"
+     },
+     {
+      "name": "Yırtıcının",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "tıcın"
+     },
+     {
+      "name": "Peygamberin",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "pey"
+     },
+     {
+      "name": "Maestronun",
+      "lo": 42,
+      "hi": 49,
+      "level": 78,
+      "frag": "ae"
+     },
+     {
+      "name": "Üstün",
+      "lo": 225,
+      "hi": 250,
+      "level": 80
+     }
     ]
    },
    {
@@ -19,6 +362,452 @@
     "min": [
      "naya \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Beril",
+      "lo": 10,
+      "hi": 28,
+      "level": 1,
+      "frag": "beril"
+     },
+     {
+      "name": "Büyü Kullananın",
+      "lo": 17,
+      "hi": 40,
+      "level": 2,
+      "frag": "llana"
+     },
+     {
+      "name": "Danışmanın",
+      "lo": 17,
+      "hi": 20,
+      "level": 2,
+      "frag": "nış"
+     },
+     {
+      "name": "Kobalt",
+      "lo": 15,
+      "hi": 48,
+      "level": 6
+     },
+     {
+      "name": "Azametli",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "azam"
+     },
+     {
+      "name": "Göçebenin",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "öç"
+     },
+     {
+      "name": "Büyü Dolu",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "yü d"
+     },
+     {
+      "name": "Roanın",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "oan"
+     },
+     {
+      "name": "Selakantın",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "sela"
+     },
+     {
+      "name": "Akbabanın",
+      "lo": 6,
+      "hi": 8,
+      "level": 8,
+      "frag": "kb"
+     },
+     {
+      "name": "Çağırıcının",
+      "lo": 21,
+      "hi": 48,
+      "level": 11,
+      "frag": "ğırı"
+     },
+     {
+      "name": "Müşavirin",
+      "lo": 21,
+      "hi": 24,
+      "level": 11,
+      "frag": "üşa"
+     },
+     {
+      "name": "Ulu",
+      "lo": 9,
+      "hi": 16,
+      "level": 16
+     },
+     {
+      "name": "Başıboşun",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "ıb"
+     },
+     {
+      "name": "Dingin",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "ngin\\b"
+     },
+     {
+      "name": "Reksin",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "\\breks"
+     },
+     {
+      "name": "Kılıç Balığının",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "ıç balı"
+     },
+     {
+      "name": "Yalıçapkınının",
+      "lo": 9,
+      "hi": 16,
+      "level": 16,
+      "frag": "alıç"
+     },
+     {
+      "name": "Gök Mavisi",
+      "lo": 25,
+      "hi": 68,
+      "level": 16
+     },
+     {
+      "name": "Sihirbazın",
+      "lo": 25,
+      "hi": 56,
+      "level": 23,
+      "frag": "sih"
+     },
+     {
+      "name": "Camgöbeği",
+      "lo": 35,
+      "hi": 54,
+      "level": 25,
+      "frag": "mgö"
+     },
+     {
+      "name": "Safir",
+      "lo": 69,
+      "hi": 108,
+      "level": 25
+     },
+     {
+      "name": "Temsilcinin",
+      "lo": 25,
+      "hi": 28,
+      "level": 26,
+      "frag": "ilc"
+     },
+     {
+      "name": "Asil",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "asil"
+     },
+     {
+      "name": "Yolcunun",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "lcun"
+     },
+     {
+      "name": "Kutsal",
+      "lo": 17,
+      "hi": 20,
+      "level": 33
+     },
+     {
+      "name": "Kimeranın",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "mera"
+     },
+     {
+      "name": "Köpek Balığının",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "k balığın"
+     },
+     {
+      "name": "Baykuşun",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "bay"
+     },
+     {
+      "name": "Deniz Mavisi",
+      "lo": 55,
+      "hi": 128,
+      "level": 33,
+      "frag": "niz m"
+     },
+     {
+      "name": "Vezirin",
+      "lo": 29,
+      "hi": 33,
+      "level": 36,
+      "frag": "vez"
+     },
+     {
+      "name": "Kara Büyücünün",
+      "lo": 29,
+      "hi": 66,
+      "level": 38,
+      "frag": "ara büyücün"
+     },
+     {
+      "name": "Su Mavisi",
+      "lo": 65,
+      "hi": 158,
+      "level": 38,
+      "frag": "u mavis"
+     },
+     {
+      "name": "Muazzam",
+      "lo": 21,
+      "hi": 26,
+      "level": 46
+     },
+     {
+      "name": "Kâşifin",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "şifi"
+     },
+     {
+      "name": "Göksel",
+      "lo": 21,
+      "hi": 26,
+      "level": 46
+     },
+     {
+      "name": "Boğanın",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "boğa"
+     },
+     {
+      "name": "Yunusun",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "yunu"
+     },
+     {
+      "name": "Atmacanın",
+      "lo": 21,
+      "hi": 26,
+      "level": 46,
+      "frag": "tmac"
+     },
+     {
+      "name": "Büyücünün",
+      "lo": 34,
+      "hi": 74,
+      "level": 46
+     },
+     {
+      "name": "Rengarenk",
+      "lo": 80,
+      "hi": 178,
+      "level": 46,
+      "frag": "ngar"
+     },
+     {
+      "name": "Elçinin",
+      "lo": 34,
+      "hi": 37,
+      "level": 48,
+      "frag": "lçi"
+     },
+     {
+      "name": "Kantaron",
+      "lo": 90,
+      "hi": 208,
+      "level": 54,
+      "frag": "taro"
+     },
+     {
+      "name": "Diplomatın",
+      "lo": 38,
+      "hi": 41,
+      "level": 58,
+      "frag": "dip"
+     },
+     {
+      "name": "Reisin",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "eisi"
+     },
+     {
+      "name": "Yolgezerin",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "ezeri"
+     },
+     {
+      "name": "Cennetvari",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "tv"
+     },
+     {
+      "name": "Minotorun",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "oto"
+     },
+     {
+      "name": "Katil Balinanın",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "til b"
+     },
+     {
+      "name": "Kartalın",
+      "lo": 27,
+      "hi": 32,
+      "level": 60,
+      "frag": "rtalı"
+     },
+     {
+      "name": "Başbüyücünün",
+      "lo": 38,
+      "hi": 82,
+      "level": 60,
+      "frag": "şbü"
+     },
+     {
+      "name": "Çelik Mavisi",
+      "lo": 105,
+      "hi": 248,
+      "level": 60,
+      "frag": "ik mavis"
+     },
+     {
+      "name": "Medved'in",
+      "lo": 7,
+      "hi": 189,
+      "level": 65
+     },
+     {
+      "name": "Mazarin Mavisi",
+      "lo": 125,
+      "hi": 298,
+      "level": 65,
+      "frag": "maza"
+     },
+     {
+      "name": "Şansölyenin",
+      "lo": 42,
+      "hi": 45,
+      "level": 70,
+      "frag": "nsö"
+     },
+     {
+      "name": "Mavi",
+      "lo": 150,
+      "hi": 328,
+      "level": 70,
+      "frag": "mavi\\b"
+     },
+     {
+      "name": "Kobalt Mavisi",
+      "lo": 165,
+      "hi": 179,
+      "level": 75,
+      "frag": "t mavis"
+     },
+     {
+      "name": "Atasal",
+      "lo": 33,
+      "hi": 39,
+      "level": 78
+     },
+     {
+      "name": "Gezginin",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "gini"
+     },
+     {
+      "name": "Meleğin",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "meleğ"
+     },
+     {
+      "name": "Kerberusun",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "kerb"
+     },
+     {
+      "name": "Balinanın",
+      "lo": 33,
+      "hi": 39,
+      "level": 78
+     },
+     {
+      "name": "Doğanın",
+      "lo": 33,
+      "hi": 39,
+      "level": 78,
+      "frag": "doğanı"
+     },
+     {
+      "name": "Lichin",
+      "lo": 42,
+      "hi": 90,
+      "level": 79,
+      "frag": "ich"
+     },
+     {
+      "name": "Ultramarin Mavisi",
+      "lo": 180,
+      "hi": 189,
+      "level": 82,
+      "frag": "ult"
+     }
     ]
    },
    {
@@ -28,6 +817,315 @@
     "min": [
      "^maksimum enerji kalkanına \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kutlu",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "kutlu"
+     },
+     {
+      "name": "Ham Hayalin",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "yali"
+     },
+     {
+      "name": "Parlak",
+      "lo": 8,
+      "hi": 17,
+      "level": 1,
+      "frag": "rlak\\b"
+     },
+     {
+      "name": "Sadık",
+      "lo": 2,
+      "hi": 4,
+      "level": 8
+     },
+     {
+      "name": "İzleyenin",
+      "lo": 2,
+      "hi": 4,
+      "level": 8,
+      "frag": "̇zl"
+     },
+     {
+      "name": "Diyakozun",
+      "lo": 4,
+      "hi": 7,
+      "level": 8,
+      "frag": "iyak"
+     },
+     {
+      "name": "Pırıltılı",
+      "lo": 15,
+      "hi": 24,
+      "level": 8,
+      "frag": "ırıltıl"
+     },
+     {
+      "name": "Soylunun",
+      "lo": 5,
+      "hi": 6,
+      "level": 16,
+      "frag": "ylun"
+     },
+     {
+      "name": "İz Sürücünün",
+      "lo": 5,
+      "hi": 6,
+      "level": 16,
+      "frag": "̇z s"
+     },
+     {
+      "name": "Kardinalin",
+      "lo": 8,
+      "hi": 13,
+      "level": 16,
+      "frag": "kard"
+     },
+     {
+      "name": "Meshedilmiş",
+      "lo": 9,
+      "hi": 15,
+      "level": 16,
+      "frag": "she"
+     },
+     {
+      "name": "Su Perisinin",
+      "lo": 9,
+      "hi": 15,
+      "level": 16,
+      "frag": "u peri"
+     },
+     {
+      "name": "Parıltılı",
+      "lo": 21,
+      "hi": 30,
+      "level": 16,
+      "frag": "arıltıl"
+     },
+     {
+      "name": "Işık Saçan",
+      "lo": 25,
+      "hi": 35,
+      "level": 25,
+      "frag": "k saç"
+     },
+     {
+      "name": "Müfettişin",
+      "lo": 7,
+      "hi": 8,
+      "level": 33,
+      "frag": "tişi"
+     },
+     {
+      "name": "Kovalayanın",
+      "lo": 7,
+      "hi": 8,
+      "level": 33,
+      "frag": "kova"
+     },
+     {
+      "name": "Rahibin",
+      "lo": 14,
+      "hi": 16,
+      "level": 33
+     },
+     {
+      "name": "Takdisli",
+      "lo": 16,
+      "hi": 21,
+      "level": 33,
+      "frag": "kd"
+     },
+     {
+      "name": "Hava Perisinin",
+      "lo": 16,
+      "hi": 21,
+      "level": 33,
+      "frag": "hava"
+     },
+     {
+      "name": "Işıldayan",
+      "lo": 34,
+      "hi": 41,
+      "level": 33
+     },
+     {
+      "name": "Sefercinin",
+      "lo": 9,
+      "hi": 10,
+      "level": 46,
+      "frag": "ferc"
+     },
+     {
+      "name": "Heyulanın",
+      "lo": 9,
+      "hi": 10,
+      "level": 46,
+      "frag": "yulan"
+     },
+     {
+      "name": "Başrahibin",
+      "lo": 17,
+      "hi": 20,
+      "level": 46,
+      "frag": "şr"
+     },
+     {
+      "name": "Mukaddes",
+      "lo": 22,
+      "hi": 25,
+      "level": 46
+     },
+     {
+      "name": "Keruvun",
+      "lo": 22,
+      "hi": 25,
+      "level": 46,
+      "frag": "ruv"
+     },
+     {
+      "name": "Titreşen",
+      "lo": 42,
+      "hi": 51,
+      "level": 46,
+      "frag": "reşe"
+     },
+     {
+      "name": "Yüceltilmiş",
+      "lo": 26,
+      "hi": 29,
+      "level": 54,
+      "frag": "yüce"
+     },
+     {
+      "name": "Ruhun",
+      "lo": 26,
+      "hi": 29,
+      "level": 54,
+      "frag": "hun"
+     },
+     {
+      "name": "Alev Saçan",
+      "lo": 48,
+      "hi": 61,
+      "level": 54
+     },
+     {
+      "name": "Paladinin",
+      "lo": 11,
+      "hi": 12,
+      "level": 60,
+      "frag": "alad"
+     },
+     {
+      "name": "Haydutun",
+      "lo": 11,
+      "hi": 12,
+      "level": 60,
+      "frag": "ydutu"
+     },
+     {
+      "name": "Arkonun",
+      "lo": 21,
+      "hi": 25,
+      "level": 60,
+      "frag": "rkonu"
+     },
+     {
+      "name": "Kutsanmış",
+      "lo": 30,
+      "hi": 36,
+      "level": 60
+     },
+     {
+      "name": "İdolenin",
+      "lo": 30,
+      "hi": 36,
+      "level": 60,
+      "frag": "dole"
+     },
+     {
+      "name": "Göz Kamaştıran",
+      "lo": 61,
+      "hi": 73,
+      "level": 60,
+      "frag": "amaş"
+     },
+     {
+      "name": "Aziz",
+      "lo": 37,
+      "hi": 42,
+      "level": 65,
+      "frag": "ziz"
+     },
+     {
+      "name": "Görüngünün",
+      "lo": 37,
+      "hi": 42,
+      "level": 65,
+      "frag": "üng"
+     },
+     {
+      "name": "Kıvılcımlı",
+      "lo": 71,
+      "hi": 80,
+      "level": 65,
+      "frag": "cıml"
+     },
+     {
+      "name": "Akkor",
+      "lo": 80,
+      "hi": 90,
+      "level": 70,
+      "frag": "kko"
+     },
+     {
+      "name": "Tanrısal",
+      "lo": 43,
+      "hi": 48,
+      "level": 75,
+      "frag": "rısa"
+     },
+     {
+      "name": "Ölüm Perisinin",
+      "lo": 43,
+      "hi": 48,
+      "level": 75,
+      "frag": "m peri"
+     },
+     {
+      "name": "Görkemli",
+      "lo": 13,
+      "hi": 15,
+      "level": 78
+     },
+     {
+      "name": "Takipçinin",
+      "lo": 13,
+      "hi": 15,
+      "level": 78,
+      "frag": "pçin"
+     },
+     {
+      "name": "İlahi",
+      "lo": 26,
+      "hi": 30,
+      "level": 78
+     },
+     {
+      "name": "Ziyadar",
+      "lo": 91,
+      "hi": 96,
+      "level": 79,
+      "frag": "iyad"
+     }
     ]
    },
    {
@@ -37,6 +1135,70 @@
     "min": [
      "uha \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Leydinin",
+      "lo": 30,
+      "hi": 33,
+      "level": 16,
+      "frag": "ydi"
+     },
+     {
+      "name": "Baronesin",
+      "lo": 34,
+      "hi": 37,
+      "level": 25,
+      "frag": "rone"
+     },
+     {
+      "name": "Vikontesin",
+      "lo": 38,
+      "hi": 42,
+      "level": 33,
+      "frag": "ikonte"
+     },
+     {
+      "name": "Markizin",
+      "lo": 43,
+      "hi": 46,
+      "level": 46,
+      "frag": "rkiz"
+     },
+     {
+      "name": "Kontesin",
+      "lo": 47,
+      "hi": 50,
+      "level": 54,
+      "frag": "\\bkonte"
+     },
+     {
+      "name": "Düşesin",
+      "lo": 51,
+      "hi": 53,
+      "level": 60,
+      "frag": "üşe"
+     },
+     {
+      "name": "Medved'in",
+      "lo": 1,
+      "hi": 24,
+      "level": 65
+     },
+     {
+      "name": "Prensesin",
+      "lo": 54,
+      "hi": 56,
+      "level": 65,
+      "frag": "nses"
+     },
+     {
+      "name": "Kraliçenin",
+      "lo": 57,
+      "hi": 61,
+      "level": 78,
+      "frag": "liç"
+     }
     ]
    }
   ],
@@ -48,6 +1210,63 @@
     "min": [
      "^ateş direncine %\\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Ejder Yavrusu",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "vrus"
+     },
+     {
+      "name": "Semender",
+      "lo": 11,
+      "hi": 15,
+      "level": 12,
+      "frag": "seme"
+     },
+     {
+      "name": "Ejder",
+      "lo": 16,
+      "hi": 20,
+      "level": 24
+     },
+     {
+      "name": "Kiremit",
+      "lo": 21,
+      "hi": 25,
+      "level": 36,
+      "frag": "kire"
+     },
+     {
+      "name": "Fırın",
+      "lo": 26,
+      "hi": 30,
+      "level": 48,
+      "frag": "fırı"
+     },
+     {
+      "name": "Volkan",
+      "lo": 31,
+      "hi": 35,
+      "level": 60,
+      "frag": "olkan\\b"
+     },
+     {
+      "name": "Magma",
+      "lo": 36,
+      "hi": 40,
+      "level": 71,
+      "frag": "gma\\b"
+     },
+     {
+      "name": "Tzteosh",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "zt"
+     }
     ]
    },
    {
@@ -57,6 +1276,63 @@
     "min": [
      "^soğuk direncine %\\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Fok",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "fok"
+     },
+     {
+      "name": "Penguen",
+      "lo": 11,
+      "hi": 15,
+      "level": 14,
+      "frag": "gue"
+     },
+     {
+      "name": "Denizgergedanı",
+      "lo": 16,
+      "hi": 20,
+      "level": 26,
+      "frag": "izg"
+     },
+     {
+      "name": "Yeti",
+      "lo": 21,
+      "hi": 25,
+      "level": 38,
+      "frag": "yeti"
+     },
+     {
+      "name": "Mors",
+      "lo": 26,
+      "hi": 30,
+      "level": 50,
+      "frag": "mors"
+     },
+     {
+      "name": "Kutup Ayısı",
+      "lo": 31,
+      "hi": 35,
+      "level": 60,
+      "frag": "yıs"
+     },
+     {
+      "name": "Buz",
+      "lo": 36,
+      "hi": 40,
+      "level": 71
+     },
+     {
+      "name": "Haast",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "haa"
+     }
     ]
    },
    {
@@ -66,6 +1342,61 @@
     "min": [
      "^yıldırım direncine %\\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Bulut",
+      "lo": 6,
+      "hi": 10,
+      "level": 1,
+      "frag": "lut\\b"
+     },
+     {
+      "name": "Bora",
+      "lo": 11,
+      "hi": 15,
+      "level": 13,
+      "frag": "bora"
+     },
+     {
+      "name": "Fırtına",
+      "lo": 16,
+      "hi": 20,
+      "level": 25
+     },
+     {
+      "name": "Fırtına Bulutu",
+      "lo": 21,
+      "hi": 25,
+      "level": 37,
+      "frag": "lutu"
+     },
+     {
+      "name": "Kasırga",
+      "lo": 26,
+      "hi": 30,
+      "level": 49,
+      "frag": "kasır"
+     },
+     {
+      "name": "Girdap",
+      "lo": 31,
+      "hi": 35,
+      "level": 60
+     },
+     {
+      "name": "Yıldırım",
+      "lo": 36,
+      "hi": 40,
+      "level": 71
+     },
+     {
+      "name": "Ephij",
+      "lo": 41,
+      "hi": 45,
+      "level": 82,
+      "frag": "ij"
+     }
     ]
    },
    {
@@ -75,6 +1406,50 @@
     "min": [
      "^kaos direncine %\\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kayıp",
+      "lo": 4,
+      "hi": 7,
+      "level": 16,
+      "frag": "yıp"
+     },
+     {
+      "name": "Aforoz",
+      "lo": 8,
+      "hi": 11,
+      "level": 30,
+      "frag": "afo"
+     },
+     {
+      "name": "Tahliye",
+      "lo": 12,
+      "hi": 15,
+      "level": 44,
+      "frag": "tahl"
+     },
+     {
+      "name": "Kovulma",
+      "lo": 16,
+      "hi": 19,
+      "level": 56,
+      "frag": "vul"
+     },
+     {
+      "name": "Sürgün",
+      "lo": 20,
+      "hi": 23,
+      "level": 68,
+      "frag": "rgün"
+     },
+     {
+      "name": "Bameth",
+      "lo": 24,
+      "hi": 27,
+      "level": 81,
+      "frag": "bam"
+     }
     ]
    },
    {
@@ -84,6 +1459,48 @@
     "min": [
      "üm elemental dirençlere %\\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kristal",
+      "lo": 3,
+      "hi": 5,
+      "level": 12
+     },
+     {
+      "name": "Prizma",
+      "lo": 6,
+      "hi": 8,
+      "level": 26
+     },
+     {
+      "name": "Kaleydoskop",
+      "lo": 9,
+      "hi": 11,
+      "level": 40,
+      "frag": "ydo"
+     },
+     {
+      "name": "Renklilik",
+      "lo": 12,
+      "hi": 14,
+      "level": 54,
+      "frag": "nkl"
+     },
+     {
+      "name": "Gökkuşağı",
+      "lo": 15,
+      "hi": 16,
+      "level": 68,
+      "frag": "şağ"
+     },
+     {
+      "name": "Genişlik",
+      "lo": 17,
+      "hi": 18,
+      "level": 80,
+      "frag": "nişli"
+     }
     ]
    }
   ],
@@ -95,6 +1512,66 @@
     "min": [
      "te \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "İzbandut",
+      "lo": 5,
+      "hi": 8,
+      "level": 1
+     },
+     {
+      "name": "Pehlivan",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "peh"
+     },
+     {
+      "name": "Ayı",
+      "lo": 13,
+      "hi": 16,
+      "level": 22
+     },
+     {
+      "name": "Aslan",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "slan\\b"
+     },
+     {
+      "name": "Goril",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "gor"
+     },
+     {
+      "name": "Golyat",
+      "lo": 25,
+      "hi": 27,
+      "level": 55
+     },
+     {
+      "name": "Leviathan",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "via"
+     },
+     {
+      "name": "Titan",
+      "lo": 31,
+      "hi": 33,
+      "level": 74
+     },
+     {
+      "name": "Tanrı",
+      "lo": 34,
+      "hi": 36,
+      "level": 81
+     }
     ]
    },
    {
@@ -104,6 +1581,68 @@
     "min": [
      "ğe \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Firavun Faresi",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "fira"
+     },
+     {
+      "name": "Vaşak",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "vaşa"
+     },
+     {
+      "name": "Tilki",
+      "lo": 13,
+      "hi": 16,
+      "level": 22,
+      "frag": "ilk"
+     },
+     {
+      "name": "Doğan",
+      "lo": 17,
+      "hi": 20,
+      "level": 33
+     },
+     {
+      "name": "Panter",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "panter"
+     },
+     {
+      "name": "Leopar",
+      "lo": 25,
+      "hi": 27,
+      "level": 55,
+      "frag": "leo"
+     },
+     {
+      "name": "Jaguar",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "ja"
+     },
+     {
+      "name": "Heyula",
+      "lo": 31,
+      "hi": 33,
+      "level": 74
+     },
+     {
+      "name": "Rüzgâr",
+      "lo": 34,
+      "hi": 36,
+      "level": 81
+     }
     ]
    },
    {
@@ -113,6 +1652,71 @@
     "min": [
      "âya \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Talebe",
+      "lo": 5,
+      "hi": 8,
+      "level": 1,
+      "frag": "alebe\\b"
+     },
+     {
+      "name": "Öğrenci",
+      "lo": 9,
+      "hi": 12,
+      "level": 11,
+      "frag": "öğr"
+     },
+     {
+      "name": "Deha",
+      "lo": 13,
+      "hi": 16,
+      "level": 22,
+      "frag": "deha"
+     },
+     {
+      "name": "Kuş Kâhini",
+      "lo": 17,
+      "hi": 20,
+      "level": 33,
+      "frag": "hini\\b"
+     },
+     {
+      "name": "Filozof",
+      "lo": 21,
+      "hi": 24,
+      "level": 44,
+      "frag": "loz"
+     },
+     {
+      "name": "Bilge",
+      "lo": 25,
+      "hi": 27,
+      "level": 55,
+      "frag": "ilge\\b"
+     },
+     {
+      "name": "Bilgin",
+      "lo": 28,
+      "hi": 30,
+      "level": 66,
+      "frag": "ilgi"
+     },
+     {
+      "name": "Virtüöz",
+      "lo": 31,
+      "hi": 33,
+      "level": 74,
+      "frag": "üö"
+     },
+     {
+      "name": "Dâhi",
+      "lo": 34,
+      "hi": 36,
+      "level": 81,
+      "frag": "dâ"
+     }
     ]
    },
    {
@@ -122,6 +1726,69 @@
     "min": [
      "re \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Gök",
+      "lo": 2,
+      "hi": 4,
+      "level": 1
+     },
+     {
+      "name": "Gökyüzü",
+      "lo": 5,
+      "hi": 7,
+      "level": 11,
+      "frag": "öky"
+     },
+     {
+      "name": "Meteor",
+      "lo": 8,
+      "hi": 10,
+      "level": 22,
+      "frag": "eor"
+     },
+     {
+      "name": "Kuyruklu Yıldız",
+      "lo": 11,
+      "hi": 13,
+      "level": 33,
+      "frag": "kuyr"
+     },
+     {
+      "name": "Sema",
+      "lo": 14,
+      "hi": 16,
+      "level": 44,
+      "frag": "sema"
+     },
+     {
+      "name": "Galaksi",
+      "lo": 17,
+      "hi": 18,
+      "level": 55,
+      "frag": "gala"
+     },
+     {
+      "name": "Evren",
+      "lo": 19,
+      "hi": 20,
+      "level": 66
+     },
+     {
+      "name": "Çoklu Evren",
+      "lo": 21,
+      "hi": 22,
+      "level": 75,
+      "frag": "oklu\\b"
+     },
+     {
+      "name": "Sonsuzluk",
+      "lo": 23,
+      "hi": 24,
+      "level": 82,
+      "frag": "suzl"
+     }
     ]
    }
   ],
@@ -133,6 +1800,56 @@
     "min": [
      "^%",
      " h"
+    ],
+    "names": [
+     {
+      "name": "Koşucunun",
+      "lo": 10,
+      "hi": 10,
+      "level": 1,
+      "frag": "şucun"
+     },
+     {
+      "name": "Deparcının",
+      "lo": 15,
+      "hi": 15,
+      "level": 16,
+      "frag": "rcı"
+     },
+     {
+      "name": "Aygırın",
+      "lo": 20,
+      "hi": 20,
+      "level": 33,
+      "frag": "ygır"
+     },
+     {
+      "name": "Ceylanın",
+      "lo": 25,
+      "hi": 25,
+      "level": 46,
+      "frag": "cey"
+     },
+     {
+      "name": "Uthred'in",
+      "lo": 24,
+      "hi": 32,
+      "level": 65
+     },
+     {
+      "name": "Çitanın",
+      "lo": 30,
+      "hi": 30,
+      "level": 65,
+      "frag": "çita"
+     },
+     {
+      "name": "Cehennem Tazısının",
+      "lo": 35,
+      "hi": 35,
+      "level": 82,
+      "frag": "taz"
+     }
     ]
    },
    {
@@ -142,6 +1859,59 @@
     "min": [
      "ı hızında %",
      " "
+    ],
+    "names": [
+     {
+      "name": "Hüner",
+      "lo": 5,
+      "hi": 7,
+      "level": 1
+     },
+     {
+      "name": "Kolaylık",
+      "lo": 8,
+      "hi": 10,
+      "level": 11
+     },
+     {
+      "name": "Ustalık",
+      "lo": 11,
+      "hi": 13,
+      "level": 22
+     },
+     {
+      "name": "Nam",
+      "lo": 14,
+      "hi": 16,
+      "level": 30
+     },
+     {
+      "name": "Övgü",
+      "lo": 17,
+      "hi": 19,
+      "level": 37,
+      "frag": "övg"
+     },
+     {
+      "name": "Şöhret",
+      "lo": 20,
+      "hi": 22,
+      "level": 45
+     },
+     {
+      "name": "Kötü Şöhret",
+      "lo": 23,
+      "hi": 25,
+      "level": 60,
+      "frag": "ötü ş"
+     },
+     {
+      "name": "Kutlama",
+      "lo": 26,
+      "hi": 28,
+      "level": 77,
+      "frag": "kutla"
+     }
     ]
    },
    {
@@ -151,6 +1921,53 @@
     "min": [
      "a hızında %",
      " "
+    ],
+    "names": [
+     {
+      "name": "Maharet",
+      "lo": 9,
+      "hi": 18,
+      "level": 1
+     },
+     {
+      "name": "Atiklik",
+      "lo": 13,
+      "hi": 23,
+      "level": 15
+     },
+     {
+      "name": "Uzmanlık",
+      "lo": 15,
+      "hi": 28,
+      "level": 30
+     },
+     {
+      "name": "Falcılık",
+      "lo": 17,
+      "hi": 33,
+      "level": 45
+     },
+     {
+      "name": "El Çabukluğu",
+      "lo": 19,
+      "hi": 37,
+      "level": 60,
+      "frag": "kluğ"
+     },
+     {
+      "name": "Hokkabazlık",
+      "lo": 21,
+      "hi": 42,
+      "level": 66,
+      "frag": "bazl"
+     },
+     {
+      "name": "İncelik",
+      "lo": 28,
+      "hi": 48,
+      "level": 80,
+      "frag": "̇ncel"
+     }
     ]
    },
    {
@@ -160,6 +1977,49 @@
     "min": [
      "%",
      " .*şy"
+    ],
+    "names": [
+     {
+      "name": "Yağma",
+      "lo": 6,
+      "hi": 10,
+      "level": 3,
+      "frag": "ağma\\b"
+     },
+     {
+      "name": "Saksağanın",
+      "lo": 8,
+      "hi": 11,
+      "level": 10,
+      "frag": "saks"
+     },
+     {
+      "name": "Akın",
+      "lo": 11,
+      "hi": 14,
+      "level": 24
+     },
+     {
+      "name": "Koleksiyoncunun",
+      "lo": 12,
+      "hi": 15,
+      "level": 29,
+      "frag": "olek"
+     },
+     {
+      "name": "Arkeoloji",
+      "lo": 15,
+      "hi": 18,
+      "level": 40,
+      "frag": "keo"
+     },
+     {
+      "name": "İstifçinin",
+      "lo": 16,
+      "hi": 19,
+      "level": 47,
+      "frag": "tifç"
+     }
     ]
    }
   ],
@@ -171,6 +2031,117 @@
     "min": [
      "^",
      "%.*d ph"
+    ],
+    "names": [
+     {
+      "name": "Ağır",
+      "lo": 40,
+      "hi": 49,
+      "level": 1
+     },
+     {
+      "name": "Yaverin",
+      "lo": 15,
+      "hi": 19,
+      "level": 8,
+      "frag": "yave"
+     },
+     {
+      "name": "Testere Dişli",
+      "lo": 50,
+      "hi": 64,
+      "level": 8,
+      "frag": "tere d"
+     },
+     {
+      "name": "Kalfanın",
+      "lo": 20,
+      "hi": 24,
+      "level": 14,
+      "frag": "kalf"
+     },
+     {
+      "name": "Melun",
+      "lo": 65,
+      "hi": 84,
+      "level": 16,
+      "frag": "elu"
+     },
+     {
+      "name": "Biçicinin",
+      "lo": 25,
+      "hi": 34,
+      "level": 23,
+      "frag": "çicin"
+     },
+     {
+      "name": "Hırçın",
+      "lo": 85,
+      "hi": 109,
+      "level": 33
+     },
+     {
+      "name": "Paralı Askerin",
+      "lo": 35,
+      "hi": 44,
+      "level": 38,
+      "frag": "keri"
+     },
+     {
+      "name": "Kana Susamış",
+      "lo": 110,
+      "hi": 134,
+      "level": 46,
+      "frag": "kana\\b"
+     },
+     {
+      "name": "Şampiyonun",
+      "lo": 45,
+      "hi": 54,
+      "level": 54,
+      "frag": "iyonu"
+     },
+     {
+      "name": "Zalim",
+      "lo": 135,
+      "hi": 154,
+      "level": 60
+     },
+     {
+      "name": "Fatihin",
+      "lo": 55,
+      "hi": 64,
+      "level": 65,
+      "frag": "tihi"
+     },
+     {
+      "name": "İmparatorun",
+      "lo": 65,
+      "hi": 74,
+      "level": 70,
+      "frag": "atoru"
+     },
+     {
+      "name": "Tiranvari",
+      "lo": 155,
+      "hi": 169,
+      "level": 75,
+      "frag": "nv"
+     },
+     {
+      "name": "Diktatörün",
+      "lo": 75,
+      "hi": 79,
+      "level": 81,
+      "frag": "ktat"
+     },
+     {
+      "name": "Merhametsiz",
+      "lo": 170,
+      "hi": 179,
+      "level": 82,
+      "frag": "tsi"
+     }
     ]
    },
    {
@@ -181,17 +2152,206 @@
    {
     "id": "addsFire",
     "text": "Adds # to # Fire Damage",
-    "frag": "\\d f.*ge$"
+    "frag": "\\d f.*ge$",
+    "names": [
+     {
+      "name": "Isınmış",
+      "lo": 1,
+      "hi": 4,
+      "level": 1
+     },
+     {
+      "name": "Közlenen",
+      "lo": 4,
+      "hi": 9,
+      "level": 8
+     },
+     {
+      "name": "Tüten",
+      "lo": 7,
+      "hi": 16,
+      "level": 16
+     },
+     {
+      "name": "Yanan",
+      "lo": 13,
+      "hi": 25,
+      "level": 33
+     },
+     {
+      "name": "Alevli",
+      "lo": 20,
+      "hi": 34,
+      "level": 46
+     },
+     {
+      "name": "Yakıcı",
+      "lo": 25,
+      "hi": 49,
+      "level": 54
+     },
+     {
+      "name": "Kül Eden",
+      "lo": 35,
+      "hi": 64,
+      "level": 60
+     },
+     {
+      "name": "Patlayan",
+      "lo": 47,
+      "hi": 89,
+      "level": 65
+     },
+     {
+      "name": "Yakan",
+      "lo": 62,
+      "hi": 119,
+      "level": 75
+     },
+     {
+      "name": "Kömürleştiren",
+      "lo": 88,
+      "hi": 143,
+      "level": 81,
+      "frag": "köm"
+     }
+    ]
    },
    {
     "id": "addsCold",
     "text": "Adds # to # Cold Damage",
-    "frag": "\\d c.*ge$"
+    "frag": "\\d c.*ge$",
+    "names": [
+     {
+      "name": "Ayazlı",
+      "lo": 1,
+      "hi": 3,
+      "level": 1
+     },
+     {
+      "name": "Soğumuş",
+      "lo": 3,
+      "hi": 8,
+      "level": 8
+     },
+     {
+      "name": "Buzlu",
+      "lo": 6,
+      "hi": 13,
+      "level": 16
+     },
+     {
+      "name": "Zemheri",
+      "lo": 11,
+      "hi": 22,
+      "level": 33
+     },
+     {
+      "name": "Donduran",
+      "lo": 17,
+      "hi": 28,
+      "level": 46
+     },
+     {
+      "name": "Donmuş",
+      "lo": 22,
+      "hi": 40,
+      "level": 54
+     },
+     {
+      "name": "Buzullaşmış",
+      "lo": 31,
+      "hi": 53,
+      "level": 60
+     },
+     {
+      "name": "Kutup",
+      "lo": 40,
+      "hi": 74,
+      "level": 65
+     },
+     {
+      "name": "Buz Mezar",
+      "lo": 55,
+      "hi": 98,
+      "level": 75
+     },
+     {
+      "name": "Kristalleştiren",
+      "lo": 72,
+      "hi": 114,
+      "level": 81,
+      "frag": "stall"
+     }
+    ]
    },
    {
     "id": "addsLightning",
     "text": "Adds # to # Lightning Damage",
-    "frag": "\\d l.*ge$"
+    "frag": "\\d l.*ge$",
+    "names": [
+     {
+      "name": "Uğuldayan",
+      "lo": 1,
+      "hi": 1,
+      "level": 1
+     },
+     {
+      "name": "Vızıldayan",
+      "lo": 1,
+      "hi": 2,
+      "level": 8
+     },
+     {
+      "name": "Çıtlayan",
+      "lo": 1,
+      "hi": 3,
+      "level": 16
+     },
+     {
+      "name": "Çatırtılı",
+      "lo": 1,
+      "hi": 4,
+      "level": 33
+     },
+     {
+      "name": "Kıvılcım Saçan",
+      "lo": 1,
+      "hi": 4,
+      "level": 46
+     },
+     {
+      "name": "Arklanan",
+      "lo": 1,
+      "hi": 6,
+      "level": 54
+     },
+     {
+      "name": "Şoklayan",
+      "lo": 1,
+      "hi": 8,
+      "level": 60
+     },
+     {
+      "name": "Salınan",
+      "lo": 1,
+      "hi": 12,
+      "level": 65
+     },
+     {
+      "name": "Çarpan",
+      "lo": 1,
+      "hi": 15,
+      "level": 75
+     },
+     {
+      "name": "Buharlaştıran",
+      "lo": 1,
+      "hi": 18,
+      "level": 81,
+      "frag": "buh"
+     }
+    ]
    }
   ],
   [
@@ -211,6 +2371,48 @@
     "min": [
      " ",
      "%.*fi"
+    ],
+    "names": [
+     {
+      "name": "Tutkulu",
+      "lo": 13,
+      "hi": 30,
+      "level": 5,
+      "frag": "utk"
+     },
+     {
+      "name": "Coşkulu",
+      "lo": 16,
+      "hi": 36,
+      "level": 16
+     },
+     {
+      "name": "Fanatiğin",
+      "lo": 19,
+      "hi": 42,
+      "level": 33,
+      "frag": "tiğ"
+     },
+     {
+      "name": "Bağnazın",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "nazı"
+     },
+     {
+      "name": "Cehennemî",
+      "lo": 25,
+      "hi": 54,
+      "level": 60
+     },
+     {
+      "name": "Alevbağlı",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "vb"
+     }
     ]
    },
    {
@@ -220,6 +2422,48 @@
     "min": [
      " ",
      "%.*a c"
+    ],
+    "names": [
+     {
+      "name": "Kötücül",
+      "lo": 13,
+      "hi": 30,
+      "level": 5
+     },
+     {
+      "name": "Hınzır",
+      "lo": 16,
+      "hi": 36,
+      "level": 16,
+      "frag": "ınz"
+     },
+     {
+      "name": "Yıkıcı",
+      "lo": 19,
+      "hi": 42,
+      "level": 33
+     },
+     {
+      "name": "Zararlı",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "zarar"
+     },
+     {
+      "name": "Acımasız",
+      "lo": 25,
+      "hi": 54,
+      "level": 60,
+      "frag": "acım"
+     },
+     {
+      "name": "Buzbağlı",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "uzb"
+     }
     ]
    },
    {
@@ -229,6 +2473,48 @@
     "min": [
      "^gain ",
      "%.* l"
+    ],
+    "names": [
+     {
+      "name": "Öldürücü",
+      "lo": 13,
+      "hi": 30,
+      "level": 5,
+      "frag": "dürüc"
+     },
+     {
+      "name": "Ölümcül",
+      "lo": 16,
+      "hi": 36,
+      "level": 16
+     },
+     {
+      "name": "Can Alıcı",
+      "lo": 19,
+      "hi": 42,
+      "level": 33,
+      "frag": "n alıc"
+     },
+     {
+      "name": "Biçici",
+      "lo": 22,
+      "hi": 48,
+      "level": 46,
+      "frag": "çici\\b"
+     },
+     {
+      "name": "Elektrik Yüklü",
+      "lo": 25,
+      "hi": 54,
+      "level": 60
+     },
+     {
+      "name": "Yıldırımbağlı",
+      "lo": 28,
+      "hi": 60,
+      "level": 80,
+      "frag": "ımb"
+     }
     ]
    }
   ],
@@ -260,6 +2546,62 @@
     "min": [
      "m büyü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Büyücünün",
+      "lo": 1,
+      "hi": 1,
+      "level": 5
+     },
+     {
+      "name": "Büyücü",
+      "lo": 1,
+      "hi": 1,
+      "level": 10
+     },
+     {
+      "name": "Enchanter's",
+      "lo": 2,
+      "hi": 2,
+      "level": 33,
+      "frag": "ench"
+     },
+     {
+      "name": "Efsunger",
+      "lo": 2,
+      "hi": 2,
+      "level": 41,
+      "frag": "sung"
+     },
+     {
+      "name": "Jordan",
+      "lo": 1,
+      "hi": 1,
+      "level": 45,
+      "frag": "jo"
+     },
+     {
+      "name": "Evoker's",
+      "lo": 3,
+      "hi": 3,
+      "level": 55,
+      "frag": "evo"
+     },
+     {
+      "name": "Sorceror's",
+      "lo": 3,
+      "hi": 4,
+      "level": 60,
+      "frag": "sor"
+     },
+     {
+      "name": "Büyü Ustası",
+      "lo": 3,
+      "hi": 3,
+      "level": 75,
+      "frag": "yü u"
+     }
     ]
    },
    {
@@ -269,6 +2611,39 @@
     "min": [
      "ş büyüsü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Yakıcı",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "Kavurucu",
+      "lo": 2,
+      "hi": 2,
+      "level": 18
+     },
+     {
+      "name": "Alev Saçan",
+      "lo": 3,
+      "hi": 3,
+      "level": 36
+     },
+     {
+      "name": "Immolating",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "mol"
+     },
+     {
+      "name": "Cehennemî",
+      "lo": 5,
+      "hi": 5,
+      "level": 78
+     }
     ]
    },
    {
@@ -278,6 +2653,35 @@
     "min": [
      "k büyüsü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Buzlu",
+      "lo": 1,
+      "hi": 4,
+      "level": 2
+     },
+     {
+      "name": "Snowing",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "sno"
+     },
+     {
+      "name": "Soğuk Isırmış",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "sırm"
+     },
+     {
+      "name": "Winter's",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "wint"
+     }
     ]
    },
    {
@@ -287,6 +2691,41 @@
     "min": [
      "m büyüsü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kıvılcım Saçan",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "Static",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "tati"
+     },
+     {
+      "name": "Electric",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "ctric"
+     },
+     {
+      "name": "Esip Gürleyen",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "esip"
+     },
+     {
+      "name": "Gürleyen",
+      "lo": 5,
+      "hi": 5,
+      "level": 78
+     }
     ]
    },
    {
@@ -296,6 +2735,43 @@
     "min": [
      "s büyüsü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kaotik",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "aot"
+     },
+     {
+      "name": "Ruinous",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "uin"
+     },
+     {
+      "name": "Cataclysmic",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "acl"
+     },
+     {
+      "name": "Yok Eden",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "ok ede"
+     },
+     {
+      "name": "Apocalyptic",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "yp"
+     }
     ]
    },
    {
@@ -305,6 +2781,43 @@
     "min": [
      "l büyü yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Kıvrandıran",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "vran"
+     },
+     {
+      "name": "Torturous",
+      "lo": 2,
+      "hi": 2,
+      "level": 18,
+      "frag": "uro"
+     },
+     {
+      "name": "Tormenting",
+      "lo": 3,
+      "hi": 3,
+      "level": 36,
+      "frag": "rmen"
+     },
+     {
+      "name": "Desolating",
+      "lo": 4,
+      "hi": 4,
+      "level": 55,
+      "frag": "eso"
+     },
+     {
+      "name": "Ravaging",
+      "lo": 5,
+      "hi": 5,
+      "level": 78,
+      "frag": "vagi"
+     }
     ]
    }
   ],
@@ -316,6 +2829,56 @@
     "min": [
      "n yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Taskmaster's",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "skm"
+     },
+     {
+      "name": "İş Kahyası",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "ahy"
+     },
+     {
+      "name": "Despot's",
+      "lo": 2,
+      "hi": 2,
+      "level": 25,
+      "frag": "t'"
+     },
+     {
+      "name": "Despot",
+      "lo": 2,
+      "hi": 2,
+      "level": 41
+     },
+     {
+      "name": "Gözetmenin",
+      "lo": 3,
+      "hi": 3,
+      "level": 55,
+      "frag": "zetmeni"
+     },
+     {
+      "name": "Gözetmen",
+      "lo": 3,
+      "hi": 3,
+      "level": 75,
+      "frag": "etmen\\b"
+     },
+     {
+      "name": "Slavedriver's",
+      "lo": 4,
+      "hi": 4,
+      "level": 78,
+      "frag": "edr"
+     }
     ]
    },
    {
@@ -325,6 +2888,39 @@
     "min": [
      "üş yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Cenk",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "cenk"
+     },
+     {
+      "name": "Düello",
+      "lo": 1,
+      "hi": 2,
+      "level": 18
+     },
+     {
+      "name": "Çatışma",
+      "lo": 2,
+      "hi": 3,
+      "level": 36
+     },
+     {
+      "name": "Harp",
+      "lo": 3,
+      "hi": 4,
+      "level": 55
+     },
+     {
+      "name": "Savaş",
+      "lo": 4,
+      "hi": 5,
+      "level": 81
+     }
     ]
    },
    {
@@ -334,6 +2930,47 @@
     "min": [
      "ış yeteneklerinin seviyesine \\+",
      "$"
+    ],
+    "names": [
+     {
+      "name": "Okçu",
+      "lo": 1,
+      "hi": 1,
+      "level": 5,
+      "frag": "okçu"
+     },
+     {
+      "name": "Ok Yapımcısı",
+      "lo": 1,
+      "hi": 2,
+      "level": 18,
+      "frag": "ımc"
+     },
+     {
+      "name": "Keskin Nişancı",
+      "lo": 2,
+      "hi": 3,
+      "level": 36
+     },
+     {
+      "name": "Av",
+      "lo": 1,
+      "hi": 2,
+      "level": 45
+     },
+     {
+      "name": "Nişancı",
+      "lo": 3,
+      "hi": 4,
+      "level": 55
+     },
+     {
+      "name": "Pusu Nişancısı",
+      "lo": 4,
+      "hi": 5,
+      "level": 81,
+      "frag": "ncıs"
+     }
     ]
    }
   ]

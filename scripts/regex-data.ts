@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { join, resolve } from "node:path";
 import { escapeRegex, solveShortestFragment } from "../src/lib/regex/fragment";
 import { compileAffix, emptyAffix, type AffixData, type AffixMod } from "../src/lib/regex/affix";
-import { compileVendor, emptyVendor, linkPick, type VendorData } from "../src/lib/regex/vendor";
+import { compileVendor, emptyVendor, linkPick, type VendorData, type VendorName } from "../src/lib/regex/vendor";
 import { compileChaos, emptyChaos, type ChaosData } from "../src/lib/regex/chaos";
 import { compileUltimatum, emptyUltimatum, type UltimatumData, type UltimatumFamily } from "../src/lib/regex/ultimatum";
 import { compileHeist, emptyHeist, type HeistData } from "../src/lib/regex/heist";
@@ -759,6 +759,96 @@ const sellable = (m: Row) =>
   (m.generation_type === "prefix" || m.generation_type === "suffix") &&
   (m.spawn_weights ?? []).some((w: Row) => w.weight > 0 && !INFLUENCE_TAG.test(String(w.tag)));
 const NOT_FOR_SALE = new Set(["FishingRod", "HiddenItem"]);
+const vendorRolls = (m: Row) => (m.spawn_weights ?? []).some((w: Row) => w.weight > 0 && !INFLUENCE_TAG.test(String(w.tag)) && !String(w.tag).startsWith("necropolis_"));
+
+function rawModNames(dir: string): Map<string, string> {
+  const root = join(dir, "raw", "data");
+  const files = existsSync(root) ? [root, join(root, "balance")].filter(existsSync).flatMap((d) => readdirSync(d).map((f) => join(d, f, "mods.json"))).filter(existsSync) : [];
+  return new Map(files.flatMap((f) => (readJson(f) as Row[]).filter((r) => r.Name).map((r) => [String(r.Id), String(r.Name)] as [string, string])));
+}
+
+const nameForms = (raw: string) => {
+  const forms = [...raw.matchAll(MARKUP_FORM)].map((f) => plain(f[2]).trim()).filter(Boolean);
+  return [...new Set(forms.length ? forms : [plain(raw).trim()])];
+};
+
+function firstRange(line: string): [number, number] {
+  const m = /\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)|(-?\d+(?:\.\d+)?)/.exec(line);
+  if (!m) return [0, 0];
+  if (m[3] !== undefined) return [Number(m[3]), Number(m[3])];
+  return [Math.min(Number(m[1]), Number(m[2])), Math.max(Number(m[1]), Number(m[2]))];
+}
+
+// A magic item's name line holds its affix names, so a name that only ever carries one stat finds that stat.
+function vendorNames(dir: string, mods: Row[], baseNames: string[], foreignLines: string[], corpus: Corpus) {
+  const raw = rawModNames(dir);
+  const keyOf = (m: Row) => raw.get(String(m.id)) ?? String(m.name ?? "");
+  const rolled = mods.filter(vendorRolls);
+  const formsOf = new Map<string, string[]>();
+  const modsByKey = new Map<string, Row[]>();
+  for (const m of rolled) {
+    const k = keyOf(m);
+    if (!k) continue;
+    if (!formsOf.has(k)) formsOf.set(k, nameForms(k));
+    (modsByKey.get(k) ?? modsByKey.set(k, []).get(k)!).push(m);
+  }
+  const keysByForm = new Map<string, Set<string>>();
+  for (const [k, forms] of formsOf) for (const f of forms) (keysByForm.get(f.toLowerCase()) ?? keysByForm.set(f.toLowerCase(), new Set()).get(f.toLowerCase())!).add(k);
+  const peersOf = (k: string) => [...new Set(formsOf.get(k)!.flatMap((f) => [...keysByForm.get(f.toLowerCase())!]))].flatMap((x) => modsByKey.get(x)!);
+  const lines = [...new Set([...foreignLines, ...[...formsOf.values()].flat()].map((l) => l.toLowerCase()))];
+  const words = [...new Set([...baseNames, ...[...formsOf.values()].flat()].map((l) => l.toLowerCase()))];
+  // The name line joins prefix, base and suffix with spaces, so a term with a space could start in one and end in the next.
+  const crosses = (sub: string) =>
+    sub.split(" ").some((_, j, parts) => j > 0 && words.some((w) => w.endsWith(parts.slice(0, j).join(" "))) && words.some((w) => w.startsWith(parts.slice(j).join(" "))));
+  const frags = new Map<string, string | null>();
+  const fragOf = (k: string): string | null => {
+    if (frags.has(k)) return frags.get(k)!;
+    const forms = formsOf.get(k)!.map((f) => f.toLowerCase());
+    const own = new Set(forms);
+    const foreign = lines.filter((l) => !own.has(l));
+    const hits = new Map<string, string[]>();
+    const hitsOf = (sub: string) => hits.get(sub) ?? hits.set(sub, foreign.filter((l) => l.includes(sub))).get(sub)!;
+    const options: [string, string][] = [];
+    for (let len = 2; len <= forms[0].length; len++)
+      for (let i = 0; i + len <= forms[0].length; i++) {
+        const sub = forms[0].slice(i, i + len);
+        if (!/\p{L}/u.test(sub) || /^\s|\s$/.test(sub) || !forms.every((f) => f.includes(sub))) continue;
+        const lit = escapeRegex(sub);
+        options.push([sub, lit]);
+        if (spaceless(dir)) continue;
+        if (/^[a-z]/.test(sub)) options.push([sub, `\\b${lit}`]);
+        if (/[a-z]$/.test(sub)) options.push([sub, `${lit}\\b`]);
+        if (/^[a-z]/.test(sub) && /[a-z]$/.test(sub)) options.push([sub, `\\b${lit}\\b`]);
+      }
+    options.sort((a, b) => a[1].length - b[1].length);
+    const found =
+      options.find(([sub, expr]) => {
+        const re = new RegExp(expr, "i");
+        return forms.every((f) => re.test(f)) && !hitsOf(sub).some((l) => re.test(l)) && !corpus.straddles(expr).length && !crosses(sub);
+      })?.[1] ?? null;
+    frags.set(k, found);
+    return found;
+  };
+  return (isOwn: (line: string) => boolean): VendorName[] | undefined => {
+    const lineOf = (m: Row) => plain(String(m.text ?? "")).split("\n").map((l) => l.trim()).find(isOwn);
+    const tiers = new Map<string, VendorName>();
+    for (const m of rolled) {
+      const line = lineOf(m);
+      if (!line) continue;
+      const k = keyOf(m);
+      const [lo, hi] = firstRange(line);
+      const level = Number(m.required_level ?? 1);
+      const t = tiers.get(k);
+      if (t) Object.assign(t, { lo: Math.min(t.lo, lo), hi: Math.max(t.hi, hi), level: Math.min(t.level, level) });
+      else tiers.set(k, { name: shownForm(k), lo, hi, level });
+    }
+    const out = [...tiers].map(([k, t]) => {
+      const frag = k && peersOf(k).every((p) => !!lineOf(p)) ? fragOf(k) : null;
+      return frag ? { ...t, frag } : t;
+    });
+    return out.some((t) => t.frag) ? out.sort((a, b) => a.level - b.level || a.lo - b.lo) : undefined;
+  };
+}
 
 function pieces(s: string, min = 2, max = 6): string[] {
   const out = new Set<string>();
@@ -877,6 +967,7 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
   ];
   const corpus = new Corpus(background, ...rareNames(words, dir));
   const allLines = [...modLines, ...corpus.lines];
+  const namesFor = vendorNames(dir, mods, bases.map((b) => String(b.name)), [...[...modLines].flatMap(samples), ...corpus.lines], corpus);
   const stats = VENDOR_STATS[game].map((group) =>
     group.map(([id, english]) => {
       const text = localTemplate(dir, english);
@@ -901,7 +992,8 @@ function buildVendor(game: Game, dir: string): Omit<VendorData, "version"> {
       const whole = numbers === 1 && !ownSamples.some((l) => /\d\.\d/.test(l));
       const bound = whole ? anchored(text, 0, ownSamples, foreign, false) : undefined;
       const at = bound?.indexOf("\\d+") ?? -1;
-      return { id, text, frag, ...(bound && at >= 0 ? { min: [bound.slice(0, at), bound.slice(at + 3)] as [string, string] } : {}) };
+      const names = namesFor(isOwn);
+      return { id, text, frag, ...(bound && at >= 0 ? { min: [bound.slice(0, at), bound.slice(at + 3)] as [string, string] } : {}), ...(names ? { names } : {}) };
     }),
   );
 

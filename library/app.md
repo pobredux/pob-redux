@@ -553,7 +553,12 @@ or any one. **Sockets** (at least that many) and **Quality** are wanted picks to
 finds a linked group: pick its size and the least number of R, G and B sockets in it, then **Add** (shown
 as R-G-*, where * is any colour); each added group is one more wanted pick. **Rarity** and **Item class**
 narrow the search, PoE2 adds **Item level** and **Required level** spans, and the last field adds your own
-search text.
+search text. **Affix names** finds magic items by the affix names in their item name (such as Runner's for
+10% movement speed) wherever that gives a shorter term than the stat text. Rare items never match these
+names, so a search for rare items only keeps the stat text. With it on, the item level maximum (in PoE1 an
+**Item level** field that appears next to it) leaves out the affix tiers that cannot roll at that level,
+which keeps levelling searches short. A stat keeps its text when one of its tiers has no name that is safe
+to search for.
 **Tablet** and **Relics** (PoE2) find precursor tablets and Trial of the Sekhemas relics in a stash. **Type**
 picks the tablet or relic types to keep, and the modifier lists show only what those types can roll, grouped
 under the types that roll them. Each modifier has **+** to want it and **−** to avoid it, a click on its text

@@ -10,6 +10,207 @@
     "min": [
      "\\+",
      " .*vi"
+    ],
+    "names": [
+     {
+      "name": "Sadio",
+      "lo": 3,
+      "hi": 9,
+      "level": 1,
+      "frag": "sadi"
+     },
+     {
+      "name": "Saudável",
+      "lo": 10,
+      "hi": 24,
+      "level": 5,
+      "frag": "sau"
+     },
+     {
+      "name": "Sanguinário",
+      "lo": 25,
+      "hi": 39,
+      "level": 11
+     },
+     {
+      "name": "Rijo",
+      "lo": 40,
+      "hi": 54,
+      "level": 18,
+      "frag": "\\brij"
+     },
+     {
+      "name": "Corpulento",
+      "lo": 55,
+      "hi": 69,
+      "level": 24,
+      "frag": "rpu"
+     },
+     {
+      "name": "da Ostra",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "\\bost"
+     },
+     {
+      "name": "da Pulga",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "pulg"
+     },
+     {
+      "name": "do Monge",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "mong"
+     },
+     {
+      "name": "da Annest",
+      "lo": 18,
+      "hi": 23,
+      "level": 30,
+      "frag": "nn"
+     },
+     {
+      "name": "Robusto",
+      "lo": 70,
+      "hi": 84,
+      "level": 30,
+      "frag": "robu"
+     },
+     {
+      "name": "Rotundo",
+      "lo": 85,
+      "hi": 99,
+      "level": 36,
+      "frag": "rotu"
+     },
+     {
+      "name": "Viril",
+      "lo": 100,
+      "hi": 114,
+      "level": 44,
+      "frag": "viri"
+     },
+     {
+      "name": "do Ouriço",
+      "lo": 24,
+      "hi": 28,
+      "level": 46
+     },
+     {
+      "name": "do Cervato",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "vat"
+     },
+     {
+      "name": "do Prior",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "prio"
+     },
+     {
+      "name": "do Owen",
+      "lo": 24,
+      "hi": 28,
+      "level": 46,
+      "frag": "ow"
+     },
+     {
+      "name": "Atlético",
+      "lo": 115,
+      "hi": 129,
+      "level": 54,
+      "frag": "tlé"
+     },
+     {
+      "name": "do Náutilo",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "o ná"
+     },
+     {
+      "name": "do Carneiro",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "nei"
+     },
+     {
+      "name": "do Abade",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "abad"
+     },
+     {
+      "name": "de Gwayne",
+      "lo": 29,
+      "hi": 33,
+      "level": 62,
+      "frag": "gw"
+     },
+     {
+      "name": "Fecundo",
+      "lo": 130,
+      "hi": 144,
+      "level": 64,
+      "frag": "cun"
+     },
+     {
+      "name": "Vigoroso",
+      "lo": 145,
+      "hi": 159,
+      "level": 73,
+      "frag": "goro"
+     },
+     {
+      "name": "do Crocodilo",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "cod"
+     },
+     {
+      "name": "do Íbex",
+      "lo": 34,
+      "hi": 38,
+      "level": 78
+     },
+     {
+      "name": "do Exarca",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "xar"
+     },
+     {
+      "name": "de Cardigan",
+      "lo": 34,
+      "hi": 38,
+      "level": 78,
+      "frag": "rdig"
+     },
+     {
+      "name": "Arrebatador",
+      "lo": 160,
+      "hi": 174,
+      "level": 81,
+      "frag": "batad"
+     },
+     {
+      "name": "Primordial",
+      "lo": 175,
+      "hi": 189,
+      "level": 86
+     }
     ]
    },
    {
@@ -19,6 +220,281 @@
     "min": [
      "\\+",
      " de m.*mo"
+    ],
+    "names": [
+     {
+      "name": "Berilo",
+      "lo": 15,
+      "hi": 49,
+      "level": 1,
+      "frag": "rilo"
+     },
+     {
+      "name": "do Invocador",
+      "lo": 17,
+      "hi": 30,
+      "level": 2,
+      "frag": "invocad"
+     },
+     {
+      "name": "do Barão",
+      "lo": 17,
+      "hi": 20,
+      "level": 2,
+      "frag": "\\bbarã"
+     },
+     {
+      "name": "Cobalto",
+      "lo": 20,
+      "hi": 24,
+      "level": 11,
+      "frag": "coba"
+     },
+     {
+      "name": "do Conjurador",
+      "lo": 21,
+      "hi": 35,
+      "level": 11
+     },
+     {
+      "name": "do Visconde",
+      "lo": 21,
+      "hi": 24,
+      "level": 11
+     },
+     {
+      "name": "Cobalto",
+      "lo": 40,
+      "hi": 59,
+      "level": 11,
+      "frag": "balto\\b"
+     },
+     {
+      "name": "Azul-Celeste",
+      "lo": 25,
+      "hi": 29,
+      "level": 17,
+      "frag": "l-c"
+     },
+     {
+      "name": "Azul-celeste",
+      "lo": 50,
+      "hi": 69,
+      "level": 17,
+      "frag": "l-c"
+     },
+     {
+      "name": "do Bruxo",
+      "lo": 25,
+      "hi": 41,
+      "level": 23
+     },
+     {
+      "name": "do Marquês",
+      "lo": 25,
+      "hi": 28,
+      "level": 23
+     },
+     {
+      "name": "Safira",
+      "lo": 30,
+      "hi": 34,
+      "level": 23
+     },
+     {
+      "name": "Safira",
+      "lo": 60,
+      "hi": 79,
+      "level": 23
+     },
+     {
+      "name": "Cerúleo",
+      "lo": 35,
+      "hi": 39,
+      "level": 29
+     },
+     {
+      "name": "Cerúleo",
+      "lo": 70,
+      "hi": 89,
+      "level": 29
+     },
+     {
+      "name": "do Acólito",
+      "lo": 11,
+      "hi": 15,
+      "level": 30
+     },
+     {
+      "name": "do Mandingueiro",
+      "lo": 29,
+      "hi": 47,
+      "level": 35,
+      "frag": "ndin"
+     },
+     {
+      "name": "do Conde",
+      "lo": 29,
+      "hi": 33,
+      "level": 35,
+      "frag": "\\bconde\\b"
+     },
+     {
+      "name": "Azul-piscina",
+      "lo": 40,
+      "hi": 44,
+      "level": 35,
+      "frag": "l-p"
+     },
+     {
+      "name": "Aqua",
+      "lo": 80,
+      "hi": 99,
+      "level": 35,
+      "frag": "aqua"
+     },
+     {
+      "name": "Opalescente",
+      "lo": 45,
+      "hi": 49,
+      "level": 42,
+      "frag": "pale"
+     },
+     {
+      "name": "Opalescente",
+      "lo": 90,
+      "hi": 119,
+      "level": 42,
+      "frag": "lescente\\b"
+     },
+     {
+      "name": "do Diácono",
+      "lo": 16,
+      "hi": 19,
+      "level": 46,
+      "frag": "áco"
+     },
+     {
+      "name": "do Mago",
+      "lo": 34,
+      "hi": 53,
+      "level": 46
+     },
+     {
+      "name": "do Duque",
+      "lo": 34,
+      "hi": 37,
+      "level": 46,
+      "frag": "o duq"
+     },
+     {
+      "name": "Genciano",
+      "lo": 50,
+      "hi": 54,
+      "level": 51,
+      "frag": "genc"
+     },
+     {
+      "name": "Gentiana",
+      "lo": 100,
+      "hi": 139,
+      "level": 51,
+      "frag": "ntia"
+     },
+     {
+      "name": "do Arquimago",
+      "lo": 38,
+      "hi": 59,
+      "level": 58,
+      "frag": "uima"
+     },
+     {
+      "name": "do Príncipe",
+      "lo": 38,
+      "hi": 41,
+      "level": 58,
+      "frag": "prí"
+     },
+     {
+      "name": "Calíbeo",
+      "lo": 55,
+      "hi": 59,
+      "level": 60,
+      "frag": "calí"
+     },
+     {
+      "name": "Azul-de-Aço",
+      "lo": 110,
+      "hi": 159,
+      "level": 60,
+      "frag": "l-d"
+     },
+     {
+      "name": "do Padre",
+      "lo": 20,
+      "hi": 22,
+      "level": 62,
+      "frag": "padr"
+     },
+     {
+      "name": "Azul-Ferrete",
+      "lo": 60,
+      "hi": 64,
+      "level": 69,
+      "frag": "-ferre"
+     },
+     {
+      "name": "Azul-Ferrete",
+      "lo": 120,
+      "hi": 179,
+      "level": 69,
+      "frag": "l-f"
+     },
+     {
+      "name": "Azul",
+      "lo": 65,
+      "hi": 68,
+      "level": 75
+     },
+     {
+      "name": "Azul",
+      "lo": 130,
+      "hi": 199,
+      "level": 75
+     },
+     {
+      "name": "do Bispo",
+      "lo": 23,
+      "hi": 25,
+      "level": 78,
+      "frag": "bisp"
+     },
+     {
+      "name": "do Lich",
+      "lo": 42,
+      "hi": 64,
+      "level": 80
+     },
+     {
+      "name": "do Rei",
+      "lo": 42,
+      "hi": 45,
+      "level": 80
+     },
+     {
+      "name": "Azul-Safira",
+      "lo": 69,
+      "hi": 229,
+      "level": 81,
+      "frag": "-s"
+     },
+     {
+      "name": "Ultramarino",
+      "lo": 74,
+      "hi": 78,
+      "level": 85,
+      "frag": "\\bul"
+     }
     ]
    },
    {
@@ -28,6 +504,245 @@
     "min": [
      "\\+",
      " .*sc"
+    ],
+    "names": [
+     {
+      "name": "Abençoado",
+      "lo": 3,
+      "hi": 4,
+      "level": 1,
+      "frag": "aben"
+     },
+     {
+      "name": "do Fogo-Fátuo",
+      "lo": 3,
+      "hi": 4,
+      "level": 1,
+      "frag": "fá"
+     },
+     {
+      "name": "Brilhante",
+      "lo": 1,
+      "hi": 5,
+      "level": 3
+     },
+     {
+      "name": "Refulgente",
+      "lo": 4,
+      "hi": 11,
+      "level": 11,
+      "frag": "eful"
+     },
+     {
+      "name": "Lustroso",
+      "lo": 9,
+      "hi": 16,
+      "level": 17
+     },
+     {
+      "name": "Ungido",
+      "lo": 5,
+      "hi": 12,
+      "level": 18
+     },
+     {
+      "name": "da Ninfa",
+      "lo": 5,
+      "hi": 12,
+      "level": 18,
+      "frag": "ninf"
+     },
+     {
+      "name": "Reluzente",
+      "lo": 13,
+      "hi": 23,
+      "level": 23,
+      "frag": "uze"
+     },
+     {
+      "name": "Radiante",
+      "lo": 16,
+      "hi": 30,
+      "level": 29,
+      "frag": "radia"
+     },
+     {
+      "name": "do Monge",
+      "lo": 8,
+      "hi": 10,
+      "level": 30,
+      "frag": "mong"
+     },
+     {
+      "name": "do Acólito",
+      "lo": 8,
+      "hi": 10,
+      "level": 30
+     },
+     {
+      "name": "Santificado",
+      "lo": 13,
+      "hi": 22,
+      "level": 30
+     },
+     {
+      "name": "da Sílfide",
+      "lo": 13,
+      "hi": 22,
+      "level": 30,
+      "frag": "ílf"
+     },
+     {
+      "name": "Pulsante",
+      "lo": 20,
+      "hi": 38,
+      "level": 35,
+      "frag": "ulsa"
+     },
+     {
+      "name": "Sacro",
+      "lo": 23,
+      "hi": 28,
+      "level": 38
+     },
+     {
+      "name": "do Querubim",
+      "lo": 23,
+      "hi": 28,
+      "level": 38,
+      "frag": "bim"
+     },
+     {
+      "name": "Fervente",
+      "lo": 23,
+      "hi": 49,
+      "level": 42
+     },
+     {
+      "name": "do Prior",
+      "lo": 11,
+      "hi": 15,
+      "level": 46,
+      "frag": "prio"
+     },
+     {
+      "name": "do Diácono",
+      "lo": 11,
+      "hi": 15,
+      "level": 46,
+      "frag": "áco"
+     },
+     {
+      "name": "Beatificado",
+      "lo": 29,
+      "hi": 48,
+      "level": 46,
+      "frag": "beat"
+     },
+     {
+      "name": "do Espírito",
+      "lo": 29,
+      "hi": 48,
+      "level": 46
+     },
+     {
+      "name": "Ardente",
+      "lo": 27,
+      "hi": 61,
+      "level": 50
+     },
+     {
+      "name": "Consagrado",
+      "lo": 49,
+      "hi": 60,
+      "level": 58
+     },
+     {
+      "name": "do Eidolon",
+      "lo": 49,
+      "hi": 60,
+      "level": 58,
+      "frag": "\\bei"
+     },
+     {
+      "name": "Cintilante",
+      "lo": 32,
+      "hi": 76,
+      "level": 59
+     },
+     {
+      "name": "do Abade",
+      "lo": 16,
+      "hi": 25,
+      "level": 62,
+      "frag": "abad"
+     },
+     {
+      "name": "do Padre",
+      "lo": 16,
+      "hi": 25,
+      "level": 62,
+      "frag": "padr"
+     },
+     {
+      "name": "Incandescente",
+      "lo": 38,
+      "hi": 90,
+      "level": 68,
+      "frag": "inca"
+     },
+     {
+      "name": "Santo",
+      "lo": 61,
+      "hi": 72,
+      "level": 69
+     },
+     {
+      "name": "da Aparição",
+      "lo": 61,
+      "hi": 72,
+      "level": 69
+     },
+     {
+      "name": "Resplandecente",
+      "lo": 44,
+      "hi": 100,
+      "level": 74,
+      "frag": "resp"
+     },
+     {
+      "name": "do Exarca",
+      "lo": 26,
+      "hi": 30,
+      "level": 78,
+      "frag": "xar"
+     },
+     {
+      "name": "do Bispo",
+      "lo": 26,
+      "hi": 30,
+      "level": 78,
+      "frag": "bisp"
+     },
+     {
+      "name": "Divino",
+      "lo": 73,
+      "hi": 80,
+      "level": 79
+     },
+     {
+      "name": "do Fantasma",
+      "lo": 73,
+      "hi": 80,
+      "level": 79
+     },
+     {
+      "name": "Ofuscante",
+      "lo": 48,
+      "hi": 51,
+      "level": 80,
+      "frag": "uscan"
+     }
     ]
    }
   ],
@@ -39,6 +754,61 @@
     "min": [
      "\\+",
      "%.*go$"
+    ],
+    "names": [
+     {
+      "name": "do Filhote",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "filh"
+     },
+     {
+      "name": "da Salamandra",
+      "lo": 12,
+      "hi": 17,
+      "level": 12
+     },
+     {
+      "name": "do Dragonete",
+      "lo": 18,
+      "hi": 23,
+      "level": 24,
+      "frag": "gone"
+     },
+     {
+      "name": "do Forno",
+      "lo": 24,
+      "hi": 29,
+      "level": 36
+     },
+     {
+      "name": "da Fornalha",
+      "lo": 30,
+      "hi": 35,
+      "level": 48,
+      "frag": "da forn"
+     },
+     {
+      "name": "do Vulcão",
+      "lo": 36,
+      "hi": 41,
+      "level": 60,
+      "frag": "ulcã"
+     },
+     {
+      "name": "do Magma",
+      "lo": 42,
+      "hi": 45,
+      "level": 72
+     },
+     {
+      "name": "de Tzteosh",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "zt"
+     }
     ]
    },
    {
@@ -48,6 +818,62 @@
     "min": [
      "\\+",
      "%.*lo$"
+    ],
+    "names": [
+     {
+      "name": "do Inuíte",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "uít"
+     },
+     {
+      "name": "da Foca",
+      "lo": 12,
+      "hi": 17,
+      "level": 14,
+      "frag": "foca\\b"
+     },
+     {
+      "name": "do Pinguim",
+      "lo": 18,
+      "hi": 23,
+      "level": 26,
+      "frag": "guim"
+     },
+     {
+      "name": "do Yeti",
+      "lo": 24,
+      "hi": 29,
+      "level": 38,
+      "frag": "o y"
+     },
+     {
+      "name": "da Morsa",
+      "lo": 30,
+      "hi": 35,
+      "level": 50
+     },
+     {
+      "name": "do Urso Polar",
+      "lo": 36,
+      "hi": 41,
+      "level": 60
+     },
+     {
+      "name": "da Neve",
+      "lo": 42,
+      "hi": 45,
+      "level": 72,
+      "frag": "a nev"
+     },
+     {
+      "name": "de Haast",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "haa"
+     }
     ]
    },
    {
@@ -57,6 +883,61 @@
     "min": [
      "\\+",
      "%.*aio$"
+    ],
+    "names": [
+     {
+      "name": "da Nuvem",
+      "lo": 6,
+      "hi": 11,
+      "level": 1,
+      "frag": "da nuv"
+     },
+     {
+      "name": "do Guincho",
+      "lo": 12,
+      "hi": 17,
+      "level": 13,
+      "frag": "uinc"
+     },
+     {
+      "name": "da Tempestade",
+      "lo": 18,
+      "hi": 23,
+      "level": 25
+     },
+     {
+      "name": "do Temporal",
+      "lo": 24,
+      "hi": 29,
+      "level": 37
+     },
+     {
+      "name": "da Tormenta",
+      "lo": 30,
+      "hi": 35,
+      "level": 49,
+      "frag": "\\bda torm"
+     },
+     {
+      "name": "do Vórtice",
+      "lo": 36,
+      "hi": 41,
+      "level": 60
+     },
+     {
+      "name": "do Relâmpago",
+      "lo": 42,
+      "hi": 45,
+      "level": 72,
+      "frag": "elâ"
+     },
+     {
+      "name": "de Ephij",
+      "lo": 46,
+      "hi": 48,
+      "level": 84,
+      "frag": "eph"
+     }
     ]
    },
    {
@@ -66,6 +947,50 @@
     "min": [
      "\\+",
      "%.*aos$"
+    ],
+    "names": [
+     {
+      "name": "dos Perdidos",
+      "lo": 5,
+      "hi": 10,
+      "level": 16,
+      "frag": "\\bdos perd"
+     },
+     {
+      "name": "de Banimento",
+      "lo": 11,
+      "hi": 15,
+      "level": 30,
+      "frag": "e bani"
+     },
+     {
+      "name": "de Despejo",
+      "lo": 16,
+      "hi": 20,
+      "level": 44,
+      "frag": "pej"
+     },
+     {
+      "name": "de Expulsão",
+      "lo": 21,
+      "hi": 25,
+      "level": 56,
+      "frag": "xpul"
+     },
+     {
+      "name": "de Exílio",
+      "lo": 26,
+      "hi": 30,
+      "level": 65,
+      "frag": "xíl"
+     },
+     {
+      "name": "de Bameth",
+      "lo": 31,
+      "hi": 35,
+      "level": 81,
+      "frag": "bam"
+     }
     ]
    },
    {
@@ -75,6 +1000,46 @@
     "min": [
      "^\\+",
      "%.*le"
+    ],
+    "names": [
+     {
+      "name": "do Cristal",
+      "lo": 3,
+      "hi": 5,
+      "level": 12
+     },
+     {
+      "name": "do Prisma",
+      "lo": 6,
+      "hi": 8,
+      "level": 24
+     },
+     {
+      "name": "do Caleidoscópio",
+      "lo": 9,
+      "hi": 11,
+      "level": 36
+     },
+     {
+      "name": "da Variegação",
+      "lo": 12,
+      "hi": 14,
+      "level": 48,
+      "frag": "ieg"
+     },
+     {
+      "name": "do Arco-Íris",
+      "lo": 15,
+      "hi": 16,
+      "level": 60
+     },
+     {
+      "name": "da Variedade",
+      "lo": 17,
+      "hi": 18,
+      "level": 85,
+      "frag": "aried"
+     }
     ]
    }
   ],
@@ -86,6 +1051,74 @@
     "min": [
      "\\+",
      " .*ça$"
+    ],
+    "names": [
+     {
+      "name": "do Bruto",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "do brut"
+     },
+     {
+      "name": "do Rixador",
+      "lo": 13,
+      "hi": 17,
+      "level": 11,
+      "frag": "rix"
+     },
+     {
+      "name": "do Urso",
+      "lo": 18,
+      "hi": 22,
+      "level": 22
+     },
+     {
+      "name": "do Leão",
+      "lo": 23,
+      "hi": 27,
+      "level": 33
+     },
+     {
+      "name": "do Gorila",
+      "lo": 28,
+      "hi": 32,
+      "level": 44,
+      "frag": "gori"
+     },
+     {
+      "name": "do Golias",
+      "lo": 33,
+      "hi": 37,
+      "level": 55,
+      "frag": "o goli"
+     },
+     {
+      "name": "do Leviatã",
+      "lo": 38,
+      "hi": 42,
+      "level": 66
+     },
+     {
+      "name": "do Titã",
+      "lo": 43,
+      "hi": 50,
+      "level": 74
+     },
+     {
+      "name": "dos Deuses",
+      "lo": 51,
+      "hi": 55,
+      "level": 82,
+      "frag": "deu"
+     },
+     {
+      "name": "do Deicida",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "eici"
+     }
     ]
    },
    {
@@ -95,6 +1128,74 @@
     "min": [
      "\\+",
      " de d.*za$"
+    ],
+    "names": [
+     {
+      "name": "do Mangusto",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "gus"
+     },
+     {
+      "name": "do Lince",
+      "lo": 13,
+      "hi": 17,
+      "level": 11,
+      "frag": "o linc"
+     },
+     {
+      "name": "da Raposa",
+      "lo": 18,
+      "hi": 22,
+      "level": 22
+     },
+     {
+      "name": "do Falcão",
+      "lo": 23,
+      "hi": 27,
+      "level": 33,
+      "frag": "falc"
+     },
+     {
+      "name": "da Pantera",
+      "lo": 28,
+      "hi": 32,
+      "level": 44,
+      "frag": "ntera"
+     },
+     {
+      "name": "do Leopardo",
+      "lo": 33,
+      "hi": 37,
+      "level": 55,
+      "frag": "eop"
+     },
+     {
+      "name": "do Jaguar",
+      "lo": 38,
+      "hi": 42,
+      "level": 66
+     },
+     {
+      "name": "dos Fantasmas",
+      "lo": 43,
+      "hi": 50,
+      "level": 74
+     },
+     {
+      "name": "do Vento",
+      "lo": 51,
+      "hi": 55,
+      "level": 82
+     },
+     {
+      "name": "do Borrão",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "orrã"
+     }
     ]
    },
    {
@@ -104,6 +1205,73 @@
     "min": [
      "\\+",
      " de i"
+    ],
+    "names": [
+     {
+      "name": "do Pupilo",
+      "lo": 8,
+      "hi": 12,
+      "level": 1,
+      "frag": "pup"
+     },
+     {
+      "name": "do Aluno",
+      "lo": 13,
+      "hi": 17,
+      "level": 11,
+      "frag": "luno"
+     },
+     {
+      "name": "do Prodígio",
+      "lo": 18,
+      "hi": 22,
+      "level": 22
+     },
+     {
+      "name": "do Áugure",
+      "lo": 23,
+      "hi": 27,
+      "level": 33,
+      "frag": "áug"
+     },
+     {
+      "name": "do Filósofo",
+      "lo": 28,
+      "hi": 32,
+      "level": 44
+     },
+     {
+      "name": "do Erudito",
+      "lo": 33,
+      "hi": 37,
+      "level": 55
+     },
+     {
+      "name": "do Sábio",
+      "lo": 38,
+      "hi": 42,
+      "level": 66
+     },
+     {
+      "name": "do Virtuoso",
+      "lo": 43,
+      "hi": 50,
+      "level": 74,
+      "frag": "virt"
+     },
+     {
+      "name": "do Gênio",
+      "lo": 51,
+      "hi": 55,
+      "level": 82
+     },
+     {
+      "name": "do Polímata",
+      "lo": 56,
+      "hi": 60,
+      "level": 85,
+      "frag": "olí"
+     }
     ]
    },
    {
@@ -113,6 +1281,71 @@
     "min": [
      "\\+",
      " .*at"
+    ],
+    "names": [
+     {
+      "name": "das Nuvens",
+      "lo": 1,
+      "hi": 4,
+      "level": 1,
+      "frag": "s nu"
+     },
+     {
+      "name": "do Céu",
+      "lo": 5,
+      "hi": 8,
+      "level": 11,
+      "frag": "céu"
+     },
+     {
+      "name": "do Meteoro",
+      "lo": 9,
+      "hi": 12,
+      "level": 22,
+      "frag": "eor"
+     },
+     {
+      "name": "do Cometa",
+      "lo": 13,
+      "hi": 16,
+      "level": 33,
+      "frag": "come"
+     },
+     {
+      "name": "do Paraíso",
+      "lo": 17,
+      "hi": 20,
+      "level": 44,
+      "frag": "raí"
+     },
+     {
+      "name": "da Galáxia",
+      "lo": 21,
+      "hi": 24,
+      "level": 55,
+      "frag": "láx"
+     },
+     {
+      "name": "do Universo",
+      "lo": 25,
+      "hi": 28,
+      "level": 66,
+      "frag": "niv"
+     },
+     {
+      "name": "do Infinito",
+      "lo": 29,
+      "hi": 32,
+      "level": 77,
+      "frag": "o infin"
+     },
+     {
+      "name": "do Multiverso",
+      "lo": 33,
+      "hi": 35,
+      "level": 85,
+      "frag": "ultiv"
+     }
     ]
    }
   ],
@@ -124,6 +1357,55 @@
     "min": [
      "imento aumentada em ",
      "%$"
+    ],
+    "names": [
+     {
+      "name": "do Corredor",
+      "lo": 10,
+      "hi": 10,
+      "level": 1,
+      "frag": "redor\\b"
+     },
+     {
+      "name": "do Velocista",
+      "lo": 15,
+      "hi": 25,
+      "level": 5,
+      "frag": "ocis"
+     },
+     {
+      "name": "do Velocista",
+      "lo": 15,
+      "hi": 15,
+      "level": 15,
+      "frag": "ocis"
+     },
+     {
+      "name": "do Garanhão",
+      "lo": 20,
+      "hi": 20,
+      "level": 30,
+      "frag": "gara"
+     },
+     {
+      "name": "da Gazela",
+      "lo": 25,
+      "hi": 25,
+      "level": 40
+     },
+     {
+      "name": "do Guepardo",
+      "lo": 30,
+      "hi": 30,
+      "level": 55
+     },
+     {
+      "name": "do Cão",
+      "lo": 35,
+      "hi": 35,
+      "level": 86,
+      "frag": "o cã"
+     }
     ]
    },
    {
@@ -133,6 +1415,78 @@
     "min": [
      "e aumentada em ",
      "%$"
+    ],
+    "names": [
+     {
+      "name": "da Habilidade",
+      "lo": 5,
+      "hi": 7,
+      "level": 1,
+      "frag": "\\bda hab"
+     },
+     {
+      "name": "de Facilidade",
+      "lo": 8,
+      "hi": 25,
+      "level": 4,
+      "frag": "faci"
+     },
+     {
+      "name": "de Facilidade",
+      "lo": 8,
+      "hi": 10,
+      "level": 11,
+      "frag": "faci"
+     },
+     {
+      "name": "da Maestria",
+      "lo": 11,
+      "hi": 13,
+      "level": 22,
+      "frag": "a mae"
+     },
+     {
+      "name": "do Renome",
+      "lo": 14,
+      "hi": 16,
+      "level": 30,
+      "frag": "enom"
+     },
+     {
+      "name": "de Aclamação",
+      "lo": 17,
+      "hi": 19,
+      "level": 37,
+      "frag": "acla"
+     },
+     {
+      "name": "da Fama",
+      "lo": 20,
+      "hi": 22,
+      "level": 45,
+      "frag": "fam"
+     },
+     {
+      "name": "da Infâmia",
+      "lo": 23,
+      "hi": 25,
+      "level": 60,
+      "frag": "fâ"
+     },
+     {
+      "name": "de Grão-Maestria",
+      "lo": 14,
+      "hi": 16,
+      "level": 76,
+      "frag": "grã"
+     },
+     {
+      "name": "de Celebração",
+      "lo": 26,
+      "hi": 27,
+      "level": 77,
+      "frag": "eleb"
+     }
     ]
    },
    {
@@ -142,6 +1496,84 @@
     "min": [
      "de conjuração aumentada em ",
      "%$"
+    ],
+    "names": [
+     {
+      "name": "do Talento",
+      "lo": 5,
+      "hi": 13,
+      "level": 2
+     },
+     {
+      "name": "de Vivacidade",
+      "lo": 8,
+      "hi": 15,
+      "level": 4,
+      "frag": "vac"
+     },
+     {
+      "name": "de Conjurar",
+      "lo": 24,
+      "hi": 28,
+      "level": 10,
+      "frag": "urar"
+     },
+     {
+      "name": "de Vivacidade",
+      "lo": 9,
+      "hi": 19,
+      "level": 15,
+      "frag": "vac"
+     },
+     {
+      "name": "da Especialização",
+      "lo": 13,
+      "hi": 25,
+      "level": 30,
+      "frag": "ializ"
+     },
+     {
+      "name": "de Malabarismo",
+      "lo": 17,
+      "hi": 20,
+      "level": 40,
+      "frag": "e mala"
+     },
+     {
+      "name": "do Malabarismo",
+      "lo": 26,
+      "hi": 31,
+      "level": 40,
+      "frag": "o malabarism"
+     },
+     {
+      "name": "de Prestidigitação",
+      "lo": 21,
+      "hi": 24,
+      "level": 55,
+      "frag": "e prest"
+     },
+     {
+      "name": "da Prestidigitação",
+      "lo": 32,
+      "hi": 37,
+      "level": 55,
+      "frag": "a prest"
+     },
+     {
+      "name": "de Sortilégio",
+      "lo": 25,
+      "hi": 43,
+      "level": 72,
+      "frag": "ilé"
+     },
+     {
+      "name": "da Fineza",
+      "lo": 29,
+      "hi": 49,
+      "level": 83,
+      "frag": "nez"
+     }
     ]
    },
    {
@@ -151,6 +1583,63 @@
     "min": [
      "\\+",
      "%.* i"
+    ],
+    "names": [
+     {
+      "name": "do Saque",
+      "lo": 6,
+      "hi": 10,
+      "level": 3,
+      "frag": "o saq"
+     },
+     {
+      "name": "da Pega",
+      "lo": 8,
+      "hi": 12,
+      "level": 20,
+      "frag": "peg"
+     },
+     {
+      "name": "da Pilhagem",
+      "lo": 11,
+      "hi": 14,
+      "level": 30,
+      "frag": "lhag"
+     },
+     {
+      "name": "do Pirata",
+      "lo": 13,
+      "hi": 18,
+      "level": 39,
+      "frag": "irat"
+     },
+     {
+      "name": "da Arqueologia",
+      "lo": 15,
+      "hi": 20,
+      "level": 53,
+      "frag": "ueo"
+     },
+     {
+      "name": "de Dragão",
+      "lo": 19,
+      "hi": 24,
+      "level": 62
+     },
+     {
+      "name": "da Escavação",
+      "lo": 21,
+      "hi": 26,
+      "level": 75,
+      "frag": "\\bda escav"
+     },
+     {
+      "name": "de Perandus",
+      "lo": 25,
+      "hi": 28,
+      "level": 84,
+      "frag": "dus"
+     }
     ]
    }
   ],
@@ -162,6 +1651,113 @@
     "min": [
      "sico aumentado em ",
      "%$"
+    ],
+    "names": [
+     {
+      "name": "do Escudeiro",
+      "lo": 15,
+      "hi": 19,
+      "level": 1,
+      "frag": "cude"
+     },
+     {
+      "name": "Pesado",
+      "lo": 40,
+      "hi": 49,
+      "level": 1
+     },
+     {
+      "name": "do Trabalhador",
+      "lo": 20,
+      "hi": 24,
+      "level": 11,
+      "frag": "raba"
+     },
+     {
+      "name": "Serrilhado",
+      "lo": 50,
+      "hi": 64,
+      "level": 11
+     },
+     {
+      "name": "do Assolador",
+      "lo": 25,
+      "hi": 34,
+      "level": 23
+     },
+     {
+      "name": "Perverso",
+      "lo": 65,
+      "hi": 84,
+      "level": 23,
+      "frag": "perve"
+     },
+     {
+      "name": "do Mercenário",
+      "lo": 35,
+      "hi": 44,
+      "level": 35,
+      "frag": "ená"
+     },
+     {
+      "name": "Terrível",
+      "lo": 85,
+      "hi": 109,
+      "level": 35
+     },
+     {
+      "name": "do Campeão",
+      "lo": 45,
+      "hi": 54,
+      "level": 46
+     },
+     {
+      "name": "Sanguinolento",
+      "lo": 110,
+      "hi": 134,
+      "level": 46,
+      "frag": "nole"
+     },
+     {
+      "name": "do Conquistador",
+      "lo": 55,
+      "hi": 64,
+      "level": 60
+     },
+     {
+      "name": "Cruel",
+      "lo": 135,
+      "hi": 154,
+      "level": 60
+     },
+     {
+      "name": "do Imperador",
+      "lo": 65,
+      "hi": 74,
+      "level": 73,
+      "frag": "imperad"
+     },
+     {
+      "name": "Tirânico",
+      "lo": 155,
+      "hi": 169,
+      "level": 73,
+      "frag": "irâ"
+     },
+     {
+      "name": "do Ditador",
+      "lo": 75,
+      "hi": 79,
+      "level": 83,
+      "frag": "\\bdit"
+     },
+     {
+      "name": "Impiedoso",
+      "lo": 170,
+      "hi": 179,
+      "level": 83,
+      "frag": "impi"
+     }
     ]
    },
    {
@@ -172,12 +1768,144 @@
    {
     "id": "addsFire",
     "text": "Adiciona de # a # de dano de fogo",
-    "frag": "\\d d.*go$"
+    "frag": "\\d d.*go$",
+    "names": [
+     {
+      "name": "Aquecido",
+      "lo": 1,
+      "hi": 5,
+      "level": 1
+     },
+     {
+      "name": "Latente",
+      "lo": 8,
+      "hi": 20,
+      "level": 11
+     },
+     {
+      "name": "Fumegante",
+      "lo": 12,
+      "hi": 31,
+      "level": 18
+     },
+     {
+      "name": "Incendiado",
+      "lo": 17,
+      "hi": 44,
+      "level": 26
+     },
+     {
+      "name": "Flamejante",
+      "lo": 24,
+      "hi": 61,
+      "level": 33
+     },
+     {
+      "name": "Tórrido",
+      "lo": 34,
+      "hi": 85,
+      "level": 42
+     },
+     {
+      "name": "Incinerante",
+      "lo": 46,
+      "hi": 115,
+      "level": 51
+     },
+     {
+      "name": "Detonante",
+      "lo": 59,
+      "hi": 150,
+      "level": 62
+     },
+     {
+      "name": "Cremante",
+      "lo": 74,
+      "hi": 188,
+      "level": 74
+     },
+     {
+      "name": "Carbonizante",
+      "lo": 89,
+      "hi": 225,
+      "level": 82,
+      "frag": "bonizan"
+     },
+     {
+      "name": "Devastação",
+      "lo": 102,
+      "hi": 140,
+      "level": 82
+     }
+    ]
    },
    {
     "id": "addsCold",
     "text": "Adiciona de # a # de dano de frio",
-    "frag": "\\d .*rio$"
+    "frag": "\\d .*rio$",
+    "names": [
+     {
+      "name": "Enregelado",
+      "lo": 1,
+      "hi": 3,
+      "level": 2
+     },
+     {
+      "name": "Resfriado",
+      "lo": 7,
+      "hi": 17,
+      "level": 12
+     },
+     {
+      "name": "Gelado",
+      "lo": 11,
+      "hi": 28,
+      "level": 19
+     },
+     {
+      "name": "Frígido",
+      "lo": 16,
+      "hi": 40,
+      "level": 27
+     },
+     {
+      "name": "Congelante",
+      "lo": 22,
+      "hi": 55,
+      "level": 34
+     },
+     {
+      "name": "Congelado",
+      "lo": 31,
+      "hi": 77,
+      "level": 43
+     },
+     {
+      "name": "Glaciado",
+      "lo": 41,
+      "hi": 104,
+      "level": 52
+     },
+     {
+      "name": "Polar",
+      "lo": 54,
+      "hi": 136,
+      "level": 63
+     },
+     {
+      "name": "Sepultante",
+      "lo": 68,
+      "hi": 170,
+      "level": 75
+     },
+     {
+      "name": "Cristalizante",
+      "lo": 81,
+      "hi": 204,
+      "level": 82,
+      "frag": "staliz"
+     }
+    ]
    },
    {
     "id": "addsLightning",
@@ -198,6 +1926,126 @@
     "min": [
      "gico aumentado em ",
      "%$"
+    ],
+    "names": [
+     {
+      "name": "do Invocador",
+      "lo": 8,
+      "hi": 22,
+      "level": 2,
+      "frag": "invocad"
+     },
+     {
+      "name": "do Aprendiz",
+      "lo": 10,
+      "hi": 34,
+      "level": 2
+     },
+     {
+      "name": "do Chantre",
+      "lo": 3,
+      "hi": 7,
+      "level": 5,
+      "frag": "chant"
+     },
+     {
+      "name": "do Conjurador",
+      "lo": 13,
+      "hi": 32,
+      "level": 11
+     },
+     {
+      "name": "do Adepto",
+      "lo": 20,
+      "hi": 52,
+      "level": 11,
+      "frag": "dep"
+     },
+     {
+      "name": "do Mago",
+      "lo": 8,
+      "hi": 63,
+      "level": 20,
+      "frag": "o mago"
+     },
+     {
+      "name": "do Bruxo",
+      "lo": 19,
+      "hi": 43,
+      "level": 23
+     },
+     {
+      "name": "do Estudante",
+      "lo": 30,
+      "hi": 69,
+      "level": 23,
+      "frag": "stud"
+     },
+     {
+      "name": "do Mandingueiro",
+      "lo": 25,
+      "hi": 53,
+      "level": 35,
+      "frag": "ndin"
+     },
+     {
+      "name": "do Professor",
+      "lo": 40,
+      "hi": 95,
+      "level": 35,
+      "frag": "ofes"
+     },
+     {
+      "name": "do Feiticeiro",
+      "lo": 13,
+      "hi": 17,
+      "level": 38
+     },
+     {
+      "name": "do Ocultista",
+      "lo": 55,
+      "hi": 120,
+      "level": 46
+     },
+     {
+      "name": "do Taumaturgista",
+      "lo": 18,
+      "hi": 22,
+      "level": 56,
+      "frag": "taum"
+     },
+     {
+      "name": "do Arquimago",
+      "lo": 37,
+      "hi": 76,
+      "level": 58,
+      "frag": "uima"
+     },
+     {
+      "name": "do Encantador",
+      "lo": 70,
+      "hi": 149,
+      "level": 58
+     },
+     {
+      "name": "Glífico",
+      "lo": 85,
+      "hi": 174,
+      "level": 64,
+      "frag": "glí"
+     },
+     {
+      "name": "do Lich",
+      "lo": 44,
+      "hi": 86,
+      "level": 80
+     },
+     {
+      "name": "Rúnico",
+      "lo": 100,
+      "hi": 200,
+      "level": 84
+     }
     ]
    },
    {
@@ -262,6 +2110,41 @@
     "min": [
      "\\+",
      "%.*go d"
+    ],
+    "names": [
+     {
+      "name": "do Cuidadoso",
+      "lo": 14,
+      "hi": 35,
+      "level": 4
+     },
+     {
+      "name": "do Férvido",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "fér"
+     },
+     {
+      "name": "do Ardente",
+      "lo": 24,
+      "hi": 55,
+      "level": 36
+     },
+     {
+      "name": "do Zeloso",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "zelos"
+     },
+     {
+      "name": "do Fanático",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "nát"
+     }
     ]
    },
    {
@@ -271,6 +2154,42 @@
     "min": [
      "\\+",
      "%.*io d"
+    ],
+    "names": [
+     {
+      "name": "do Severo",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "sev"
+     },
+     {
+      "name": "do Ermo",
+      "lo": 19,
+      "hi": 45,
+      "level": 12
+     },
+     {
+      "name": "do Boreal",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "o bore"
+     },
+     {
+      "name": "do Gélido",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "o gé"
+     },
+     {
+      "name": "do Infarto",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "nfar"
+     }
     ]
    },
    {
@@ -280,6 +2199,43 @@
     "min": [
      "\\+",
      "%.*e ca"
+    ],
+    "names": [
+     {
+      "name": "da Minguante",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "ming"
+     },
+     {
+      "name": "do Desperdício",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "rdí"
+     },
+     {
+      "name": "da Deterioração",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "erio"
+     },
+     {
+      "name": "da Atrofia",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "fia\\b"
+     },
+     {
+      "name": "da Desintegração",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "desi"
+     }
     ]
    },
    {
@@ -289,6 +2245,43 @@
     "min": [
      "\\+",
      "%.*fí"
+    ],
+    "names": [
+     {
+      "name": "do Penetrador",
+      "lo": 14,
+      "hi": 35,
+      "level": 4,
+      "frag": "etrado"
+     },
+     {
+      "name": "do Derramador",
+      "lo": 19,
+      "hi": 45,
+      "level": 12,
+      "frag": "derra"
+     },
+     {
+      "name": "do Flebotomistador",
+      "lo": 24,
+      "hi": 55,
+      "level": 36,
+      "frag": "ebo"
+     },
+     {
+      "name": "da Hemorragia",
+      "lo": 29,
+      "hi": 65,
+      "level": 64,
+      "frag": "a he"
+     },
+     {
+      "name": "do Ensanguentado",
+      "lo": 34,
+      "hi": 75,
+      "level": 78,
+      "frag": "guen"
+     }
     ]
    }
   ],
@@ -300,6 +2293,33 @@
     "min": [
      "\\+",
      " .*mas en"
+    ],
+    "names": [
+     {
+      "name": "Exemplar",
+      "lo": 1,
+      "hi": 1,
+      "level": 2
+     },
+     {
+      "name": "do Exemplar",
+      "lo": 1,
+      "hi": 1,
+      "level": 50
+     },
+     {
+      "name": "Quintessencial",
+      "lo": 2,
+      "hi": 2,
+      "level": 50,
+      "frag": "tess"
+     },
+     {
+      "name": "Impecável",
+      "lo": 3,
+      "hi": 3,
+      "level": 76
+     }
     ]
    },
    {
@@ -309,6 +2329,22 @@
     "min": [
      "\\+",
      " .*go "
+    ],
+    "names": [
+     {
+      "name": "do Malabarista de Chamas",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "arist"
+     },
+     {
+      "name": "do Convocador da Lava",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "a lav"
+     }
     ]
    },
    {
@@ -318,6 +2354,22 @@
     "min": [
      "\\+",
      " .*fri"
+    ],
+    "names": [
+     {
+      "name": "do Tecelão do Gelo",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "lão d"
+     },
+     {
+      "name": "do Portador do Inverno",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "porta"
+     }
     ]
    },
    {
@@ -327,6 +2379,21 @@
     "min": [
      "\\+",
      " .*lé"
+    ],
+    "names": [
+     {
+      "name": "do Lorde do Trovão",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "rde d"
+     },
+     {
+      "name": "do Rei da Tempestade",
+      "lo": 2,
+      "hi": 2,
+      "level": 55
+     }
     ]
    },
    {
@@ -336,6 +2403,22 @@
     "min": [
      "\\+",
      " .*aos "
+    ],
+    "names": [
+     {
+      "name": "do Niilista",
+      "lo": 1,
+      "hi": 1,
+      "level": 4,
+      "frag": "ii"
+     },
+     {
+      "name": "do Anarquista",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "rquis"
+     }
     ]
    },
    {
@@ -345,6 +2428,22 @@
     "min": [
      "\\+",
      " .*rc"
+    ],
+    "names": [
+     {
+      "name": "do Flecheiro",
+      "lo": 1,
+      "hi": 1,
+      "level": 9,
+      "frag": "leche"
+     },
+     {
+      "name": "do Atirador Preciso",
+      "lo": 2,
+      "hi": 2,
+      "level": 64,
+      "frag": "iso\\b"
+     }
     ]
    },
    {
@@ -354,6 +2453,21 @@
     "min": [
      "\\+",
      " .*rp"
+    ],
+    "names": [
+     {
+      "name": "do Combatente",
+      "lo": 1,
+      "hi": 1,
+      "level": 8
+     },
+     {
+      "name": "do Mestre das Armas",
+      "lo": 2,
+      "hi": 2,
+      "level": 63,
+      "frag": "o mestre das a"
+     }
     ]
    }
   ],
@@ -365,6 +2479,22 @@
     "min": [
      "\\+",
      " .*ág"
+    ],
+    "names": [
+     {
+      "name": "do Magistério",
+      "lo": 1,
+      "hi": 1,
+      "level": 2,
+      "frag": "isté"
+     },
+     {
+      "name": "(Arconte)",
+      "lo": 2,
+      "hi": 2,
+      "level": 55,
+      "frag": "\\(a"
+     }
     ]
    },
    {
@@ -374,6 +2504,29 @@
     "min": [
      "\\+",
      " .*es.*go$"
+    ],
+    "names": [
+     {
+      "name": "do Criador Flamejante",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "riador f"
+     },
+     {
+      "name": "do Conjurador de Lava",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "e lav"
+     },
+     {
+      "name": "(Magmante)",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "\\(m"
+     }
     ]
    },
    {
@@ -383,6 +2536,29 @@
     "min": [
      "\\+",
      " .*s de g"
+    ],
+    "names": [
+     {
+      "name": "do Cantor da Geada",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "o cantor"
+     },
+     {
+      "name": "do Sinal Invernal",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "sinal"
+     },
+     {
+      "name": "(Escultor de Gelo)",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "\\(e"
+     }
     ]
    },
    {
@@ -392,6 +2568,29 @@
     "min": [
      "\\+",
      " .*s de r"
+    ],
+    "names": [
+     {
+      "name": "da Mão de Trovão",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "a mão d"
+     },
+     {
+      "name": "do Mestre da Tempestade",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "o mestre da\\b"
+     },
+     {
+      "name": "(Senhor do Tufão)",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "\\(s"
+     }
     ]
    },
    {
@@ -401,6 +2600,29 @@
     "min": [
      "\\+",
      " .*ag.*os$"
+    ],
+    "names": [
+     {
+      "name": "do Lorde Louco",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "lou"
+     },
+     {
+      "name": "da Mente Fragmentada",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "mente f"
+     },
+     {
+      "name": "(Cismático)",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "\\(ci"
+     }
     ]
    },
    {
@@ -410,6 +2632,29 @@
     "min": [
      "\\+",
      " .*s f"
+    ],
+    "names": [
+     {
+      "name": "do Litomante",
+      "lo": 1,
+      "hi": 2,
+      "level": 2,
+      "frag": "itom"
+     },
+     {
+      "name": "do Tecton",
+      "lo": 3,
+      "hi": 3,
+      "level": 35,
+      "frag": "ecto"
+     },
+     {
+      "name": "(Cantor das Pedras)",
+      "lo": 4,
+      "hi": 4,
+      "level": 77,
+      "frag": "s\\)"
+     }
     ]
    },
    {
@@ -419,6 +2664,29 @@
     "min": [
      "\\+",
      " .* l"
+    ],
+    "names": [
+     {
+      "name": "do Mestre das Provações",
+      "lo": 1,
+      "hi": 1,
+      "level": 14,
+      "frag": "vaçõ"
+     },
+     {
+      "name": "do Autoritário",
+      "lo": 1,
+      "hi": 1,
+      "level": 60,
+      "frag": "auto"
+     },
+     {
+      "name": "do Vigilha",
+      "lo": 2,
+      "hi": 2,
+      "level": 75,
+      "frag": "gilh"
+     }
     ]
    }
   ]

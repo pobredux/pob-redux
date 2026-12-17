@@ -1,6 +1,7 @@
 import { anyOf, atLeast, between, joinTerms, RARITIES, rarityTerm, term, type Rarity } from "./search";
 
-export type VendorStat = { id: string; text: string; frag: string; min?: [string, string] };
+export type VendorName = { name: string; lo: number; hi: number; level: number; frag?: string };
+export type VendorStat = { id: string; text: string; frag: string; min?: [string, string]; names?: VendorName[] };
 export type VendorClass = { id: string; name: string; frag: string };
 export type VendorLabels = { sockets: string; quality: string; className: string; itemLevel?: string; reqLevel?: string };
 export type VendorData = {
@@ -26,6 +27,7 @@ export interface VendorState {
   classes: string[];
   itemLevel: LevelSpan;
   reqLevel: LevelSpan;
+  names: boolean;
   custom: string;
 }
 
@@ -33,7 +35,7 @@ export const MAX_SOCKETS = 6;
 export const COLOURS = ["r", "g", "b"] as const;
 
 export function emptyVendor(): VendorState {
-  return { want: [], mins: {}, wantAll: false, links: [], sockets: null, quality: null, rarity: [], classes: [], itemLevel: [null, null], reqLevel: [null, null], custom: "" };
+  return { want: [], mins: {}, wantAll: false, links: [], sockets: null, quality: null, rarity: [], classes: [], itemLevel: [null, null], reqLevel: [null, null], names: false, custom: "" };
 }
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : []);
@@ -73,6 +75,7 @@ export function parseVendor(raw: unknown): VendorState {
   s.classes = strings(r.classes);
   s.itemLevel = levels(r.itemLevel);
   s.reqLevel = levels(r.reqLevel);
+  s.names = r.names === true;
   s.custom = typeof r.custom === "string" ? r.custom : "";
   return s;
 }
@@ -112,10 +115,24 @@ export function statBody(stat: VendorStat, min: number | undefined): string {
   return min && stat.min ? `${stat.min[0]}${atLeast(min)}${stat.min[1]}` : stat.frag;
 }
 
+export function nameBody(stat: VendorStat, min: number | undefined, level: number | null): string | null {
+  const tiers = (stat.names ?? []).filter((t) => (!min || !stat.min || t.hi >= min) && (level === null || t.level <= level));
+  if (!tiers.length || tiers.some((t) => !t.frag)) return null;
+  return anyOf(tiers.map((t) => t.frag!));
+}
+
+// Only magic items show their affixes in the name line, so a rare-only search keeps the stat text.
+export function wantBody(stat: VendorStat, s: VendorState): string {
+  const text = statBody(stat, s.mins[stat.id]);
+  if (!s.names || (s.rarity.length && !s.rarity.includes("magic"))) return text;
+  const names = nameBody(stat, s.mins[stat.id], s.itemLevel[1]);
+  return names !== null && term(names).length < term(text).length ? names : text;
+}
+
 export function compileVendor(data: VendorData, s: VendorState): { query: string; terms: string[] } {
   const stats = new Map(data.stats.flat().map((x) => [x.id, x]));
   const wants = [
-    ...s.want.map((id) => stats.get(id)).filter((x): x is VendorStat => !!x).map((x) => statBody(x, s.mins[x.id])),
+    ...s.want.map((id) => stats.get(id)).filter((x): x is VendorStat => !!x).map((x) => wantBody(x, s)),
     ...(data.links ? s.links.map((p) => linkBody(data.labels.sockets, p)) : []),
     s.sockets ? socketsBody(data, s.sockets) : "",
     s.quality ? `${data.labels.quality}${atLeast(s.quality)}%` : "",

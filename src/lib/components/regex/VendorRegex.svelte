@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { COLOURS, compileVendor, emptyVendor, linkLabel, linkPick, MAX_SOCKETS, statBody, type LevelSpan, type VendorData, type VendorState, type VendorStat } from "$lib/regex/vendor";
+  import { COLOURS, compileVendor, emptyVendor, linkLabel, linkPick, MAX_SOCKETS, wantBody, type LevelSpan, type VendorData, type VendorState, type VendorStat } from "$lib/regex/vendor";
   import { RARITIES, type Rarity } from "$lib/regex/search";
   import { regexes } from "$lib/state/regex.svelte";
   import { loadRegexData } from "$lib/regex/data";
@@ -48,6 +48,7 @@
       picks.quality !== null ||
       picks.rarity.length > 0 ||
       picks.classes.length > 0 ||
+      picks.names ||
       [...picks.itemLevel, ...picks.reqLevel].some((v) => v !== null) ||
       !!picks.custom.trim(),
   );
@@ -125,7 +126,7 @@
       {#each picks.want as id (id)}
         {@const x = byId.get(id)}
         {#if x}
-          <span class="chip" title={statBody(x, picks.mins[id])}>
+          <span class="chip" title={wantBody(x, picks)}>
             <span class="chip-sign">+</span>
             <span class="chip-lbl">{chipText(x)}</span>
             <button class="chip-x" aria-label={m.common_remove()} onclick={() => toggle(id)}>✕</button>
@@ -168,6 +169,14 @@
         <span class="sep"></span>
         {@render count(m.items_sockets(), picks.sockets, MAX_SOCKETS, (v) => (picks.sockets = cap(v, MAX_SOCKETS)))}
         {@render count(m.items_quality(), picks.quality, 100, (v) => (picks.quality = cap(v, 100)))}
+        <span class="sep"></span>
+        <button type="button" class="tag" class:on={picks.names} aria-pressed={picks.names} title={m.regex_vendor_names_title()} onclick={() => (picks.names = !picks.names)}>{m.regex_vendor_names()}</button>
+        {#if picks.names && !data.labels.itemLevel}
+          <label class="fld-inline" title={m.regex_vendor_names_level_title()}>
+            <span class="flbl">{m.items_item_level()}</span>
+            <input class="input xs num minval" type="number" min="1" max="100" placeholder={m.common_max()} value={picks.itemLevel[1] ?? ""} oninput={(e) => setSpan("itemLevel", 1, e.currentTarget.value)} />
+          </label>
+        {/if}
       </div>
 
       {#if data.links}
@@ -217,13 +226,14 @@
         <div class="group">
           {#each g as x (x.id)}
             {@const want = picks.want.includes(x.id)}
+            {@const body = wantBody(x, picks)}
             <div class="srow" class:inc={want}>
               <button type="button" class="actbtn add" class:on={want} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id)}>+</button>
               <button type="button" class="stxt" title={gameLocale.statLine(x.text)} onclick={() => toggle(x.id)}>{gameLocale.statLine(x.text)}</button>
               {#if x.min}
                 <input class="input xs num minval" type="number" min="1" placeholder={m.common_min()} aria-label={`${gameLocale.statLine(x.text)} ${m.common_min()}`} value={picks.mins[x.id] ?? ""} oninput={(e) => setMin(x.id, e.currentTarget.value)} />
               {/if}
-              <span class="frag mono" title={statBody(x, picks.mins[x.id])}>{statBody(x, picks.mins[x.id])}</span>
+              <span class="frag mono" title={body}>{body}</span>
             </div>
           {/each}
         </div>

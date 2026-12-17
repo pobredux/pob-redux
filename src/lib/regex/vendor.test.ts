@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import { explainItemRegexTest } from "./compiler";
-import { term } from "./search";
-import { compileVendor, emptyVendor, linkBody, linkLabel, linkPick, parseVendor, socketsBody, statBody, type LinkPick, type VendorData, type VendorState } from "./vendor";
+import { escapeRegex } from "./fragment";
+import { anyOf, term } from "./search";
+import { compileVendor, emptyVendor, linkBody, linkLabel, linkPick, nameBody, parseVendor, socketsBody, statBody, wantBody, type LinkPick, type VendorData, type VendorStat, type VendorState } from "./vendor";
 import poe1 from "./data/poe1/vendor.json";
 import poe2 from "./data/poe2/vendor.json";
 
@@ -27,6 +28,12 @@ const groups = (text: string) => {
   const line = lines(text).find((l) => l.startsWith("Sockets: "));
   return line ? line.slice(9).trim().split(" ").map((g) => g.split("-").map((s) => s.toLowerCase())) : [];
 };
+
+const nameLine = (text: string) => {
+  const head = text.split("\n--------\n")[0].split("\n");
+  return head[head.length - 1].trim();
+};
+const hasAffix = (text: string, name: string) => /^Rarity: Magic$/m.test(text) && new RegExp(`(^|\\s)${escapeRegex(name)}(\\s|$)`, "i").test(nameLine(text));
 
 const linkFits = (text: string, p: LinkPick) =>
   groups(text).some((g) => g.length >= p.size && (["r", "g", "b"] as const).every((c) => g.filter((s) => s === c).length >= p[c]));
@@ -116,6 +123,30 @@ for (const [name, data, fixture] of [
       }
     });
 
+    test("every affix name fragment finds exactly the magic items with that affix", () => {
+      let found = 0;
+      for (const s of stats)
+        for (const t of s.names ?? [])
+          if (t.frag)
+            for (const text of samples) {
+              const has = hasAffix(text, t.name);
+              if (has) found++;
+              assert.equal(matches(term(t.frag), text), has, `${s.id} ${t.name} (${t.frag}) ${has ? "misses" : "hits"}:\n${text}`);
+            }
+      assert.ok(found > 10, `only ${found} named affixes`);
+    });
+
+    test("affix names replace a stat when they are shorter", () => {
+      const ms = stats.find((x) => x.id === "moveSpeed")!;
+      const s = state({ want: ["moveSpeed"], names: true, itemLevel: [null, 12] });
+      const tiers = ms.names!.filter((t) => t.level <= 12);
+      assert.equal(wantBody(ms, s), anyOf(tiers.map((t) => t.frag!)));
+      const query = term(wantBody(ms, s));
+      for (const text of samples) assert.equal(matches(query, text), tiers.some((t) => hasAffix(text, t.name)), `${query}:\n${text}`);
+      assert.equal(wantBody(ms, { ...s, rarity: ["rare"] }), statBody(ms, undefined));
+      assert.equal(wantBody(ms, { ...s, names: false }), statBody(ms, undefined));
+    });
+
     test("an empty page gives no query, extra text goes last", () => {
       assert.equal(compileVendor(data, emptyVendor()).query, "");
       assert.equal(compileVendor(data, state({ custom: " foo " })).query, "foo");
@@ -173,9 +204,31 @@ describe("PoE2 levels", () => {
   });
 });
 
+describe("affix name tiers", () => {
+  const stat: VendorStat = {
+    id: "x",
+    text: "+# to X",
+    frag: "to x",
+    min: ["\\+", " to x"],
+    names: [
+      { name: "Low", lo: 1, hi: 5, level: 1, frag: "low" },
+      { name: "Mid", lo: 6, hi: 9, level: 10 },
+      { name: "High", lo: 10, hi: 14, level: 20, frag: "hig" },
+    ],
+  };
+
+  test("a tier without a fragment that could roll keeps the stat text", () => {
+    assert.equal(nameBody(stat, undefined, null), null);
+    assert.equal(nameBody(stat, undefined, 5), "low");
+    assert.equal(nameBody(stat, 10, null), "hig");
+    assert.equal(nameBody(stat, 7, 25), null);
+    assert.equal(nameBody(stat, 12, 15), null);
+  });
+});
+
 describe("saved vendor picks", () => {
   test("parse round trip and bad input", () => {
-    const s = state({ want: ["life"], mins: { life: 40 }, wantAll: true, links: [linkPick(4, 1, 1, 0)], sockets: 6, quality: 10, rarity: ["magic"], classes: ["Boots"], itemLevel: [60, null], reqLevel: [null, 40], custom: "x" });
+    const s = state({ want: ["life"], mins: { life: 40 }, wantAll: true, links: [linkPick(4, 1, 1, 0)], sockets: 6, quality: 10, rarity: ["magic"], classes: ["Boots"], itemLevel: [60, null], reqLevel: [null, 40], names: true, custom: "x" });
     assert.deepEqual(parseVendor(JSON.parse(JSON.stringify(s))), s);
     assert.deepEqual(parseVendor(null), emptyVendor());
     const bad = parseVendor({ mins: { life: -3, mana: "x" }, sockets: 9, quality: 0, rarity: ["unique"], links: [{ size: 12, r: 9 }], itemLevel: [0, 500] });
