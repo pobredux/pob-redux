@@ -1661,6 +1661,10 @@
   ],
   "tree_switch_current": "Esta árvore está em uso.",
   "tree_switch_same": "Mesmos atributos da árvore em uso.",
+  "tree_switch_same_pinned": "Mesmos atributos da árvore fixada.",
+  "tree_switch_pinned": "Comparado com {name}",
+  "tree_switch_pinned_here": "Troque de árvore para compará-la com esta.",
+  "tree_switch_pin_hint": "Alt+clique para trocar e manter esta comparação aberta.",
   "tree_switch_gold": "{gold} de ouro para trocar",
   "tree_switch_refund": [
     {

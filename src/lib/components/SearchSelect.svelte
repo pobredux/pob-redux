@@ -5,7 +5,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import { wheelStep } from "$lib/wheel-x";
 
-  let { value, options, label, placeholder, disabled = false, wheel = false, onchange, onhover, aside, lead }: {
+  let { value, options, label, placeholder, disabled = false, wheel = false, onchange, onalt, onhover, aside, lead }: {
     value: string;
     placeholder?: string;
     options: { value: string; label: string; color?: string; detail?: string; search?: string }[];
@@ -13,6 +13,7 @@
     disabled?: boolean;
     wheel?: boolean;
     onchange: (value: string) => void;
+    onalt?: (value: string) => void;
     onhover?: (value: string | null, anchor: HTMLElement | null) => void;
     aside?: Snippet<[string]>;
     lead?: Snippet<[string]>;
@@ -53,9 +54,10 @@
     if (refocus) trigger?.focus();
   }
 
-  function pick(o: { value: string }) {
+  function pick(o: { value: string }, alt = false) {
     close(true);
-    if (o.value !== value) onchange(o.value);
+    if (alt && onalt) onalt(o.value);
+    else if (o.value !== value) onchange(o.value);
   }
 
   function onKey(e: KeyboardEvent) {
@@ -66,7 +68,7 @@
       document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (shown[active]) pick(shown[active]);
+      if (shown[active]) pick(shown[active], e.altKey);
     } else if (e.key === "Escape") {
       e.preventDefault();
       close(true);
@@ -180,7 +182,7 @@
             style:color={o.color}
             onpointerenter={() => hover(i)}
             onpointermove={() => (active = i)}
-            onclick={() => pick(o)}
+            onclick={(e) => pick(o, e.altKey)}
           >
             {#if lead}
               {@render lead(o.value)}

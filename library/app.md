@@ -321,8 +321,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 ### Tree
 
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
-  previous tree; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
-  the respec refunds); **Compare** to overlay another
+  previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
+  the respec refunds; Alt+click a tree, or Alt+Enter, to switch to it and pin the comparison in a panel on the tree, which then compares
+  each tree you switch to with the one you were on; Esc or the panel's close button unpins it); **Compare** to overlay another
   tree (green to add, red to remove; in PoE1 a mastery's tooltip and effect picker show the effect the
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets (III appears once the build has an additional weapon set, such as Master at Arms' Manifold Master); the
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change

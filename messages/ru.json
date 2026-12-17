@@ -2058,6 +2058,10 @@
   ],
   "tree_switch_current": "Это дерево используется.",
   "tree_switch_same": "Характеристики как у текущего дерева.",
+  "tree_switch_same_pinned": "Характеристики как у закреплённого дерева.",
+  "tree_switch_pinned": "Сравнение с {name}",
+  "tree_switch_pinned_here": "Переключите дерево, чтобы сравнить его с этим.",
+  "tree_switch_pin_hint": "Alt+щелчок переключает и оставляет это сравнение открытым.",
   "tree_switch_gold": "{gold} золота за смену",
   "tree_switch_refund": [
     {

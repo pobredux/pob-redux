@@ -2085,6 +2085,10 @@
   ],
   "tree_switch_current": "Bu ağaç kullanımda.",
   "tree_switch_same": "Kullanımdaki ağaçla aynı değerler.",
+  "tree_switch_same_pinned": "Sabitlenen ağaçla aynı değerler.",
+  "tree_switch_pinned": "{name} ile karşılaştırma",
+  "tree_switch_pinned_here": "Bu ağaçla karşılaştırmak için ağaç değiştirin.",
+  "tree_switch_pin_hint": "Alt+tıklama ağacı değiştirir ve bu karşılaştırmayı açık tutar.",
   "tree_switch_gold": "Geçiş için {gold} altın",
   "tree_switch_refund": [
     {

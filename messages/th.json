@@ -1643,6 +1643,10 @@
   ],
   "tree_switch_current": "ต้นไม้นี้กำลังใช้งานอยู่",
   "tree_switch_same": "ค่าสถานะเท่ากับต้นไม้ที่ใช้อยู่",
+  "tree_switch_same_pinned": "ค่าสถานะเท่ากับต้นไม้ที่ปักหมุดไว้",
+  "tree_switch_pinned": "เทียบกับ {name}",
+  "tree_switch_pinned_here": "เปลี่ยนต้นไม้เพื่อเทียบกับต้นไม้นี้",
+  "tree_switch_pin_hint": "Alt+คลิกเพื่อเปลี่ยนและเปิดการเทียบนี้ค้างไว้",
   "tree_switch_gold": "ใช้ {gold} ทองในการเปลี่ยน",
   "tree_switch_refund": [
     {

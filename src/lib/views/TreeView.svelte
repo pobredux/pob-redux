@@ -1848,14 +1848,14 @@
     invalidate();
   }
 
-  function focusClass() {
+  function focusClass(keepZoom = false) {
     if (!model) return;
     const id = currentClass ? model.classStart.get(currentClass) : undefined;
     const n = id != null ? model.nodes.get(id) : undefined;
     if (n) {
       cx = n.x;
       cy = n.y;
-      scale = 0.13;
+      if (!keepZoom) scale = 0.13;
     } else {
       fitAll();
     }
@@ -2225,6 +2225,7 @@
     }
     const key = shortcutKey(e);
     if (key === "Escape" && pins.length) pins = [];
+    else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
     else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
     else if (key === "f" && modKey(e)) searchEl?.focus();
@@ -2335,8 +2336,23 @@
 
   const specOptions = $derived(build.specs.map((s) => ({ value: String(s.index), label: `${stripPobText(s.title)} (${s.allocatedNodeCount})` })));
   async function onSpecChange(index: number) {
+    const before = currentClass;
     await build.selectSpec(index);
-    focusClass();
+    if (currentClass !== before) focusClass(true);
+  }
+
+  let pinnedBase = $state<number | null>(null);
+  const pinnedSpec = $derived(pinnedBase == null ? null : (build.specs.find((s) => s.index === pinnedBase) ?? null));
+  const specCount = $derived(build.specs.length);
+  const buildKey = $derived(build.info ? build.info.name + build.info.file : "");
+  $effect(() => {
+    specCount;
+    buildKey;
+    untrack(() => (pinnedBase = null));
+  });
+  function pinSpec(index: number) {
+    pinnedBase = activeSpec?.index ?? null;
+    if (index !== activeSpec?.index) void onSpecChange(index);
   }
   async function commitRename() {
     renaming = false;
@@ -2627,9 +2643,10 @@
         />
       {:else}
         <div class="spec">
-          <SearchSelect value={String(activeSpec?.index ?? 1)} options={specOptions} label={m.tree_spec_title()} disabled={build.busy > 0} wheel onchange={(v) => onSpecChange(Number(v))}>
+          <SearchSelect value={String(activeSpec?.index ?? 1)} options={specOptions} label={m.tree_spec_title()} disabled={build.busy > 0} wheel onchange={(v) => onSpecChange(Number(v))} onalt={(v) => pinSpec(Number(v))}>
             {#snippet aside(v)}
               <SpecSwitch spec={build.specs.find((s) => String(s.index) === v)} />
+              <div class="pin-hint">{m.tree_switch_pin_hint()}</div>
             {/snippet}
           </SearchSelect>
         </div>
@@ -2703,7 +2720,7 @@
         {#if !search}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
-      <button class="btn sm ghost icon" onclick={focusClass} title={m.tree_class_title()} aria-label={m.tree_center_class()}><Icon name="crosshair-simple" size={14} /></button>
+      <button class="btn sm ghost icon" onclick={() => focusClass()} title={m.tree_class_title()} aria-label={m.tree_center_class()}><Icon name="crosshair-simple" size={14} /></button>
       <button class="btn sm ghost icon" onclick={focusAscendancy} disabled={!currentAsc} title={currentAsc ? m.tree_ascendancy_title() : m.tree_center_asc_none()} aria-label={m.tree_center_asc()}><Icon name="crown-simple" size={14} /></button>
       <button class="btn sm ghost icon" onclick={fitAll} title={m.tree_fit_title()} aria-label={m.tree_fit()}><Icon name="corners-out" size={14} /></button>
       <span class="vr"></span>
@@ -2782,6 +2799,16 @@
     {/key}
   
   
+    {#if pinnedSpec && activeSpec}
+      <div class="spec-pin" class:low={wsMode > 0} role="region" aria-label={m.tree_switch_pinned({ name: stripPobText(pinnedSpec.title) })}>
+        <div class="spec-pin-head">
+          <span>{m.tree_switch_pinned({ name: stripPobText(pinnedSpec.title) })}</span>
+          <button class="btn sm ghost icon" onclick={() => (pinnedBase = null)} title={m.common_close()} aria-label={m.common_close()}><Icon name="x" size={12} /></button>
+        </div>
+        <SpecSwitch spec={activeSpec} base={pinnedSpec.index} />
+      </div>
+    {/if}
+
     {#if wsMode > 0}
       <div class="wsbadge" class:set2={wsMode === 2} class:set3={wsMode === 3}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
     {/if}
@@ -3291,6 +3318,37 @@
     width: 24px;
     padding: 0;
     justify-content: center;
+  }
+  .pin-hint {
+    margin-top: 4px;
+    padding: 4px 6px 2px;
+    border-top: 1px solid var(--line-0);
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+  }
+  .spec-pin {
+    position: absolute;
+    z-index: 2;
+    top: var(--clear-top);
+    left: calc(var(--gap) + var(--rail-left, 0px));
+    width: 260px;
+    padding: 4px;
+    background: color-mix(in srgb, var(--bg-1) 94%, transparent);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+  }
+  .spec-pin.low {
+    top: calc(var(--clear-top) + 36px);
+  }
+  .spec-pin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 2px 4px 6px;
+    border-bottom: 1px solid var(--line-0);
+    color: var(--fg-1);
+    font-size: var(--fs-xs);
   }
   .wsbadge {
     position: absolute;

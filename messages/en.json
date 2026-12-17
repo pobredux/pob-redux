@@ -2056,6 +2056,10 @@
   ],
   "tree_switch_current": "This tree is in use.",
   "tree_switch_same": "Same stats as the tree in use.",
+  "tree_switch_same_pinned": "Same stats as the pinned tree.",
+  "tree_switch_pinned": "Compared with {name}",
+  "tree_switch_pinned_here": "Switch trees to compare them with this one.",
+  "tree_switch_pin_hint": "Alt+click to switch and keep this comparison open.",
   "tree_switch_gold": "{gold} gold to switch",
   "tree_switch_refund": [
     {

@@ -1503,6 +1503,10 @@
   ],
   "tree_switch_current": "正在使用此天賦樹。",
   "tree_switch_same": "與目前天賦樹屬性相同。",
+  "tree_switch_same_pinned": "與固定的天賦樹屬性相同。",
+  "tree_switch_pinned": "與 {name} 比較",
+  "tree_switch_pinned_here": "切換天賦樹即可與此天賦樹比較。",
+  "tree_switch_pin_hint": "Alt+點擊可切換並保持此比較開啟。",
   "tree_switch_gold": "切換需要 {gold} 金幣",
   "tree_switch_refund": [
     {

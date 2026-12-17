@@ -3882,8 +3882,17 @@ M.spec_compare = function(p)
 	local treeTab = build.treeTab
 	local index = tonumber(p.index)
 	if not (index and treeTab.specList[index]) then error("unknown tree index", 0) end
+	local base = tonumber(p.base)
 	local tt = new("Tooltip"):Tooltip()
-	treeTab.controls.specSelect.tooltipFunc(tt, "HOVER", index, nil)
+	if base and treeTab.specList[base] and base ~= index then
+		local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
+		if calcFunc then
+			local function outputOf(i) return i == treeTab.activeSpec and calcBase or calcFunc({ spec = treeTab.specList[i] }) end
+			build:AddStatComparesToTooltip(tt, outputOf(base), outputOf(index), "^7Switching to this tree will give you:")
+		end
+	else
+		treeTab.controls.specSelect.tooltipFunc(tt, "HOVER", index, nil)
+	end
 	local NL = string.char(10)
 	local used, _, _, sockets = treeTab.specList[index]:CountAllocNodes()
 	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = build.outputRevision }
