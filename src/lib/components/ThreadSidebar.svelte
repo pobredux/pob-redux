@@ -3,6 +3,7 @@
   import { tick } from "svelte";
   import { chat, type ThreadMeta } from "$lib/state/chat.svelte";
   import { locale } from "$lib/state/locale.svelte";
+  import { ago } from "$lib/ago";
   import Icon from "./Icon.svelte";
   import ContextMenu from "./ContextMenu.svelte";
   import type { MenuItem } from "./MoreMenu.svelte";
@@ -59,15 +60,6 @@
     if (chat.busy && t.id !== chat.thread.id) return m.threads_busy();
     return st === "wait" ? `${t.title} (${m.threads_needs_you()})` : st === "busy" ? `${t.title} (${m.threads_working()})` : t.title;
   }
-
-  const ago = (ts: number) => {
-    const fmt = new Intl.RelativeTimeFormat(locale.current, { numeric: "auto", style: "short" });
-    const s = (ts - Date.now()) / 1000;
-    for (const [unit, size] of [["year", 31_536_000], ["month", 2_592_000], ["week", 604_800], ["day", 86_400], ["hour", 3_600], ["minute", 60]] as const) {
-      if (Math.abs(s) >= size) return fmt.format(Math.round(s / size), unit);
-    }
-    return fmt.format(0, "minute");
-  };
 
   async function pick(t: ThreadMeta) {
     if (renaming || deleting) return;
@@ -193,7 +185,7 @@
             {:else if st === "busy" && chat.startedAt}
               <span class="working">{m.threads_working()} <WorkingTimer since={chat.startedAt} /></span>
             {:else}
-              <span>{ago(t.updatedAt)}</span>
+              <span>{ago(t.updatedAt, locale.current)}</span>
             {/if}
             {#if t.build}<span class="build">{t.build}</span>{/if}
           </span>

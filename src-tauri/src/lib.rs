@@ -4,6 +4,7 @@ use std::time::UNIX_EPOCH;
 mod art;
 mod build_index;
 mod downloads;
+mod economy;
 mod fonts;
 mod game_data;
 mod game_locale;
@@ -1659,6 +1660,7 @@ pub fn run() {
             fetch_build_code,
             mobalytics_resolve,
             maxroll_resolve,
+            economy::economy_prices,
             ggg::ggg_account,
             ggg::ggg_sign_in,
             ggg::ggg_sign_in_cancel,

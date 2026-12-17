@@ -600,8 +600,11 @@ shows the card's reward, the beast's genus or the tattoo's stats, and the search
 narrows cards by reward and beasts to red or Harvest beasts; **Family**, **Group** and **Genus** narrow beasts, and
 **Group** and **Replaces** narrow tattoos. A name marked * also matches other items: a card whose reward is another
 card, or a name a rare item or rare monster can carry too; its tooltip says which. When the picks do not fit in one
-search, the page splits them into parts with arrows to step through; **Save** keeps the part on screen. Prices are
-not shown yet.
+search, the page splits them into parts with arrows to step through; **Save** keeps the part on screen. Rows show
+the poe.ninja price in chaos, or in divines once an item is worth one or more. pobredux.com copies the prices from
+poe.ninja every hour for each league. **League** picks the league, **Worth at least** hides items cheaper than that
+many chaos (then **Pick all shown** picks every item at or above it), and **Sort by price** puts the most valuable
+first. The line beside them says when the prices were last checked; offline, the page shows the last prices it read.
 **Inscribed Ultimatum** in PoE2 finds Trial of Chaos items: an **Area level** span, the number of **Trials** (4, 7
 or 10, each from a higher area level), and on 10-trial ones the **Fate** the Trialmaster drops (Cowardly, Deadly
 or Victorious). The last field adds your own search text.
@@ -698,7 +701,7 @@ nothing until it closes.
   the tree toolbar position), appearance (theme, contrast, scale, font, cursor, tab icons, note colours),
   panels (section order and open sections in Overview, Calcs, Config, Items, Builds and the sidebar),
   build settings (tree options, number format, defaults, trade stat weights), hotkeys and overlays, and
-  saved regex. It leaves out sign-ins, the MCP token, assistant chats, characters, recent builds, folder
+  saved regex (with the page language, price filters and price league). It leaves out sign-ins, the MCP token, assistant chats, characters, recent builds, folder
   paths and window positions. **Import settings** opens such a file, lists the groups it holds with a
   tick box each, and **Import and reload** replaces only the ticked groups: a setting the file does not
   hold goes back to its default. The window then reloads and the open build stays open. A custom font
