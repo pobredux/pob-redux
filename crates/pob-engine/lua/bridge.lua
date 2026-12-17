@@ -766,6 +766,8 @@ end
 
 -- A build PoB rejects leaves its emptied tree tab behind, which breaks the next build's Init.
 local function openBuild(path, name, xml)
+	-- PoB stops reading a tree at an empty URL element, which Mobalytics codes carry; the nodes attribute holds the tree.
+	if xml then xml = xml:gsub("<URL>%s*</URL>", ""):gsub("<URL%s*/>", "") end
 	local before = build and main.mode == "BUILD" and build.calcsTab and build.calcsTab.mainOutput
 		and { xml = build:SaveDB("code"), path = build.dbFileName or false, name = build.buildName, unsaved = build.unsaved }
 	local reason
@@ -778,8 +780,12 @@ local function openBuild(path, name, xml)
 	main.__reduxBuildGeneration = main.__reduxBuildGeneration + 1
 	build = main.modes["BUILD"]
 	if not ok or launch.promptMsg or main.mode ~= "BUILD" or not (build.calcsTab and build.calcsTab.mainOutput) then
+		local prompt = launch.promptMsg and tostring(launch.promptMsg):match("^%^1Error:\n\n%^0([^\n]*)")
+		prompt = prompt and prompt:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", ""):gsub("^In 'OnFrame': ", "")
+		local damaged = prompt and prompt:match("^Error parsing '[^']*': (.+)")
 		local message = reason or (not ok and tostring(err))
-			or (launch.promptMsg and tostring(launch.promptMsg):match("In 'OnFrame': ([^\n]*)"))
+			or (damaged and "This build is damaged, so Path of Building cannot read it (" .. damaged .. ")")
+			or (prompt ~= "" and prompt)
 			or "Path of Building could not open this build"
 		launch.promptMsg = nil
 		build.treeTab, build.spec = nil, nil
